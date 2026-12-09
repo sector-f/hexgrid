@@ -405,15 +405,6 @@ func placeClusters(
 		if !routePowerFeeds(o.RouteAttempts, rng, routeOrder, clusters, powerAllowedRoutes, blockedForPower) {
 			continue
 		}
-
-		for clusterID := range clusters {
-			cluster := &clusters[clusterID]
-			if len(cluster.PowerSources) > 0 {
-				cluster.PowerSource = cluster.PowerSources[0].Position
-				cluster.PowerSide = cluster.PowerSources[0].Side
-				cluster.PowerPath = append([]hexgrid.GridPosition(nil), cluster.PowerPaths[0]...)
-			}
-		}
 		return placements, clusters, nil
 	}
 	if constrainedCandidatesFailed {
