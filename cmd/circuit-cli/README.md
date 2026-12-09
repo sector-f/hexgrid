@@ -120,7 +120,7 @@ By default, the CLI allows the generator to increase the routing pitch when nece
 | `--stroke-width` | `0.012` | Component outline width, in inches. |
 | `--trace-width` | `0.008` | Trace and terminal outline width, in inches. |
 | `--node-radius` | `0.014` | Radius of hollow terminal pads, in inches. |
-| `--trace-clearance` | `0.025` | Minimum requested centerline clearance between separate routes, in inches. |
+| `--trace-clearance` | `0.025` | Minimum extra separation requested between traces and other routes or unrelated components, in inches. |
 | `--detail-prob` | `0.48` | Base probability that an eligible component receives inner hexagonal details. |
 
 `--track-count-weights` must contain exactly one percentage for every possible bundle size from 1 through `--max-parallel`, and the percentages must total 100. For example, `--max-parallel 4` requires four values.

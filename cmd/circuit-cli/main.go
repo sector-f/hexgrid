@@ -89,7 +89,7 @@ func parseOptions(arguments []string, stderr *os.File) (CLIOptions, error) {
 	flags.Float64Var(&opts.Generator.StrokeWidth, "stroke-width", opts.Generator.StrokeWidth, "Hexagon component outline width in inches.")
 	flags.Float64Var(&opts.Generator.TraceWidth, "trace-width", opts.Generator.TraceWidth, "Circuit trace width in inches.")
 	flags.Float64Var(&opts.Generator.NodeRadius, "node-radius", opts.Generator.NodeRadius, "Radius of hollow terminal circles in inches.")
-	flags.Float64Var(&opts.Generator.TraceClearance, "trace-clearance", opts.Generator.TraceClearance, "Minimum centerline clearance between separate trace routes in inches.")
+	flags.Float64Var(&opts.Generator.TraceClearance, "trace-clearance", opts.Generator.TraceClearance, "Minimum extra separation between traces and other routes or unrelated components, in inches.")
 	flags.Float64Var(&opts.Generator.DetailProb, "detail-prob", opts.Generator.DetailProb, "Probability that a sufficiently large component gets inner hexagonal details (0 to 1).")
 	flags.IntVar(&opts.Generator.MaxRouteSteps, "max-route-steps", opts.Generator.MaxRouteSteps, "Maximum number of lattice steps in a route.")
 	flags.IntVar(&opts.Generator.RouteAttempts, "route-attempts", opts.Generator.RouteAttempts, "Routing attempts per candidate connection.")

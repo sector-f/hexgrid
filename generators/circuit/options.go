@@ -90,13 +90,13 @@ type Options struct {
 	LabelFont string
 	// LabelFontSize is the label font size in physical points (1/72 inch).
 	LabelFontSize float64
-	// LabelProbability is the probability that each component receives a label.
 	// FontColor is the explicit component-label text color.
 	FontColor string
 	// FontColorSpecified indicates whether FontColor was explicitly provided.
 	// When false, component labels use the existing Options.Color.
 	FontColorSpecified bool
-	LabelProbability   float64
+	// LabelProbability is the probability that each component receives a label.
+	LabelProbability float64
 	// LabelDistance is the minimum gap outside a component, or minimum inset when a label is inside.
 	LabelDistance float64
 	// LabelInsideComponents permits a label inside its component when no external position fits.
