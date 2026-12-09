@@ -31,44 +31,43 @@ var (
 )
 
 type generateRequest struct {
-	Width                     float64 `json:"width"`
-	Height                    float64 `json:"height"`
-	Color                     string  `json:"color"`
-	GridColor                 string  `json:"gridColor"`
-	Background                string  `json:"background"`
-	Orientation               string  `json:"orientation"`
-	ComponentCount            int     `json:"componentCount"`
-	ComponentRadius           float64 `json:"componentRadius"`
-	RoutingPitch              float64 `json:"routingPitch"`
-	AutoRoutingPitch          bool    `json:"autoRoutingPitch"`
-	GridRadius                float64 `json:"gridRadius"`
-	GridGap                   float64 `json:"gridGap"`
-	GridWidth                 float64 `json:"gridWidth"`
-	OmitPartialGridHexagons   bool    `json:"omitPartialGridHexagons"`
-	Connections               int     `json:"connections"`
-	MaxParallel               int     `json:"maxParallel"`
-	TrackCountWeights         string  `json:"trackCountWeights"`
-	ParallelSpacing           float64 `json:"parallelSpacing"`
-	StrokeWidth               float64 `json:"strokeWidth"`
-	TraceWidth                float64 `json:"traceWidth"`
-	NodeRadius                float64 `json:"nodeRadius"`
-	TraceClearance            float64 `json:"traceClearance"`
-	DetailProb                float64 `json:"detailProb"`
-	ShowLabels                bool    `json:"showLabels"`
-	LabelFont                 string  `json:"labelFont"`
-	LabelFontSize             float64 `json:"labelFontSize"`
-	LabelProbability          float64 `json:"labelProbability"`
-	FontColor                 string  `json:"fontColor"`
-	FontColorSpecified        bool    `json:"fontColorSpecified"`
-	LabelDistance             float64 `json:"labelDistance"`
-	LabelInsideComponents     bool    `json:"labelInsideComponents"`
-	UseDeterministicRouteCost bool    `json:"useDeterministicRouteCost"`
-	FallbackEdgeOrder         string  `json:"fallbackEdgeOrder"`
-	MaxRouteSteps             int     `json:"maxRouteSteps"`
-	RouteAttempts             int     `json:"routeAttempts"`
-	GenerationAttempts        int     `json:"generationAttempts"`
-	Seed                      string  `json:"seed"`
-	SeedSet                   bool    `json:"seedSet"`
+	Width                   float64 `json:"width"`
+	Height                  float64 `json:"height"`
+	Color                   string  `json:"color"`
+	GridColor               string  `json:"gridColor"`
+	Background              string  `json:"background"`
+	Orientation             string  `json:"orientation"`
+	ComponentCount          int     `json:"componentCount"`
+	ComponentRadius         float64 `json:"componentRadius"`
+	RoutingPitch            float64 `json:"routingPitch"`
+	AutoRoutingPitch        bool    `json:"autoRoutingPitch"`
+	GridRadius              float64 `json:"gridRadius"`
+	GridGap                 float64 `json:"gridGap"`
+	GridWidth               float64 `json:"gridWidth"`
+	OmitPartialGridHexagons bool    `json:"omitPartialGridHexagons"`
+	Connections             int     `json:"connections"`
+	MaxParallel             int     `json:"maxParallel"`
+	TrackCountWeights       string  `json:"trackCountWeights"`
+	ParallelSpacing         float64 `json:"parallelSpacing"`
+	StrokeWidth             float64 `json:"strokeWidth"`
+	TraceWidth              float64 `json:"traceWidth"`
+	NodeRadius              float64 `json:"nodeRadius"`
+	TraceClearance          float64 `json:"traceClearance"`
+	DetailProb              float64 `json:"detailProb"`
+	ShowLabels              bool    `json:"showLabels"`
+	LabelFont               string  `json:"labelFont"`
+	LabelFontSize           float64 `json:"labelFontSize"`
+	LabelProbability        float64 `json:"labelProbability"`
+	FontColor               string  `json:"fontColor"`
+	FontColorSpecified      bool    `json:"fontColorSpecified"`
+	LabelDistance           float64 `json:"labelDistance"`
+	LabelInsideComponents   bool    `json:"labelInsideComponents"`
+	FallbackEdgeOrder       string  `json:"fallbackEdgeOrder"`
+	MaxRouteSteps           int     `json:"maxRouteSteps"`
+	RouteAttempts           int     `json:"routeAttempts"`
+	GenerationAttempts      int     `json:"generationAttempts"`
+	Seed                    string  `json:"seed"`
+	SeedSet                 bool    `json:"seedSet"`
 }
 
 type generateResponse struct {
@@ -252,44 +251,43 @@ func (r generateRequest) options() (circuit.Options, error) {
 	}
 
 	return circuit.Options{
-		Width:                     r.Width,
-		Height:                    r.Height,
-		Color:                     r.Color,
-		GridColor:                 gridColor,
-		Background:                r.Background,
-		Orientation:               r.Orientation,
-		ComponentCount:            r.ComponentCount,
-		ComponentRadius:           r.ComponentRadius,
-		RoutingPitch:              r.RoutingPitch,
-		AutoRoutingPitch:          r.AutoRoutingPitch,
-		GridRadius:                r.GridRadius,
-		GridGap:                   r.GridGap,
-		GridWidth:                 r.GridWidth,
-		OmitPartialGridHexagons:   r.OmitPartialGridHexagons,
-		Connections:               r.Connections,
-		MaxParallel:               r.MaxParallel,
-		TrackCountWeights:         weights,
-		ParallelSpacing:           r.ParallelSpacing,
-		StrokeWidth:               r.StrokeWidth,
-		TraceWidth:                r.TraceWidth,
-		NodeRadius:                r.NodeRadius,
-		TraceClearance:            r.TraceClearance,
-		DetailProb:                r.DetailProb,
-		ShowLabels:                r.ShowLabels,
-		LabelFont:                 r.LabelFont,
-		LabelFontSize:             r.LabelFontSize,
-		LabelProbability:          r.LabelProbability,
-		FontColor:                 r.FontColor,
-		FontColorSpecified:        r.FontColorSpecified,
-		LabelDistance:             r.LabelDistance,
-		LabelInsideComponents:     r.LabelInsideComponents,
-		UseDeterministicRouteCost: r.UseDeterministicRouteCost,
-		FallbackEdgeOrder:         fallbackEdgeOrder,
-		MaxRouteSteps:             r.MaxRouteSteps,
-		RouteAttempts:             r.RouteAttempts,
-		GenerationAttempts:        generationAttempts,
-		Seed:                      seed,
-		SeedSet:                   r.SeedSet,
+		Width:                   r.Width,
+		Height:                  r.Height,
+		Color:                   r.Color,
+		GridColor:               gridColor,
+		Background:              r.Background,
+		Orientation:             r.Orientation,
+		ComponentCount:          r.ComponentCount,
+		ComponentRadius:         r.ComponentRadius,
+		RoutingPitch:            r.RoutingPitch,
+		AutoRoutingPitch:        r.AutoRoutingPitch,
+		GridRadius:              r.GridRadius,
+		GridGap:                 r.GridGap,
+		GridWidth:               r.GridWidth,
+		OmitPartialGridHexagons: r.OmitPartialGridHexagons,
+		Connections:             r.Connections,
+		MaxParallel:             r.MaxParallel,
+		TrackCountWeights:       weights,
+		ParallelSpacing:         r.ParallelSpacing,
+		StrokeWidth:             r.StrokeWidth,
+		TraceWidth:              r.TraceWidth,
+		NodeRadius:              r.NodeRadius,
+		TraceClearance:          r.TraceClearance,
+		DetailProb:              r.DetailProb,
+		ShowLabels:              r.ShowLabels,
+		LabelFont:               r.LabelFont,
+		LabelFontSize:           r.LabelFontSize,
+		LabelProbability:        r.LabelProbability,
+		FontColor:               r.FontColor,
+		FontColorSpecified:      r.FontColorSpecified,
+		LabelDistance:           r.LabelDistance,
+		LabelInsideComponents:   r.LabelInsideComponents,
+		FallbackEdgeOrder:       fallbackEdgeOrder,
+		MaxRouteSteps:           r.MaxRouteSteps,
+		RouteAttempts:           r.RouteAttempts,
+		GenerationAttempts:      generationAttempts,
+		Seed:                    seed,
+		SeedSet:                 r.SeedSet,
 	}, nil
 }
 

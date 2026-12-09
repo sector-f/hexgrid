@@ -21,17 +21,18 @@ const (
 	degreesPerHexStep   = 60.0
 	radiansPerHexStep   = math.Pi / 3.0
 
-	// The deterministic route-cost model charges for moves and turns only. The
-	// legacy model adds random jitter to each move; both models randomize queue ties.
+	// The route search charges routeStepCost for each move, adds routeTurnPenalty
+	// when a move changes direction, and adds random jitter below routeCostJitter
+	// to each move. It also breaks queue ties randomly.
 	routeStepCost           = 1.0
 	routeTurnPenalty        = 0.18
-	routeCostJitter         = 0.025 // Legacy mode adds this random range to each explored move's cost.
+	routeCostJitter         = 0.025
 	routeQueueTieBreakRange = 0.001
 	minLatticeMoves         = 3 // Three lattice moves are required for a valid connection.
 
 	// legacyEarlyGoalMoves preserves the old search's stopping behavior for
 	// compatibility: it stopped at a turned, two-move path, which router.buildConnection
-	// then rejected. Legacy mode now returns no route in that case, with the same
+	// then rejected. The search now returns no route in that case, with the same
 	// effect on subsequent attempts and random-number consumption.
 	legacyEarlyGoalMoves = 2
 
@@ -186,7 +187,6 @@ type routeState struct {
 // routeItem is a queued route state, ordered by estimated route cost and tie-breakers.
 type routeItem struct {
 	state    routeState
-	cost     float64 // Accumulated path cost; legacy mode includes random jitter.
 	priority float64 // Cost so far plus the axial-distance heuristic.
 	tie      float64 // Randomized tie-breaker; it does not affect path cost.
 	serial   int
@@ -1197,35 +1197,27 @@ func (rt *router) tryEdge(aIndex, bIndex int) *AcceptedConnection {
 	return nil
 }
 
-// nextDeterministicRouteCost scores a move using only its geometric properties.
-// A straight move costs routeStepCost; changing direction also incurs routeTurnPenalty.
-func nextDeterministicRouteCost(currentCost float64, turned bool) float64 {
+// nextRouteCost returns the cost of a path after one more move. The move costs
+// routeStepCost, plus routeTurnPenalty if it changes direction, plus random jitter.
+// Each call consumes one value from the router's RNG.
+func (rt *router) nextRouteCost(currentCost float64, turned bool) float64 {
 	cost := currentCost + routeStepCost
 	if turned {
 		cost += routeTurnPenalty
 	}
-	return cost
-}
-
-// nextLegacyRouteCost preserves the earlier cost model by adding random jitter to
-// every explored move. It is a router method because consuming the router's RNG is
-// part of the legacy search behavior.
-func (rt *router) nextLegacyRouteCost(currentCost float64, turned bool) float64 {
-	return nextDeterministicRouteCost(currentCost, turned) + rt.rng.Float64()*routeCostJitter
+	return cost + rt.rng.Float64()*routeCostJitter
 }
 
 // findRouteForSide searches for a route whose first step leaves src through
-// firstDirection. In deterministic-cost mode, each move has a fixed cost and turns
-// have a fixed penalty; legacy mode additionally adds random jitter to each move's
-// cost. Both modes retain randomized exploration order and queue tie-breaking.
-// Other components and points too near the canvas edge are blocked, and a valid route
-// must turn at least once and contain minLatticeMoves moves. It returns nil on failure.
+// firstDirection. It scores each move with nextRouteCost, and it randomizes both
+// the exploration order and the queue tie-breaking. Other components and points
+// too near the canvas edge are blocked, and a valid route must turn at least once
+// and contain minLatticeMoves moves. It returns nil on failure.
 func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]bool, firstDirection int) []Coord {
 	components := rt.components
 	width, height := rt.options.Width, rt.options.Height
 	pitch := rt.options.RoutingPitch
 	maxSteps, rng := rt.options.MaxRouteSteps, rt.rng
-	useDeterministicRouteCost := rt.options.UseDeterministicRouteCost
 
 	// Components other than this route's endpoints are impassable lattice cells.
 	blocked := make(map[Coord]bool)
@@ -1256,26 +1248,20 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 	queue := &routeQueue{}
 	heap.Init(queue)
 	serial := 0
-	heap.Push(queue, routeItem{state: start, cost: routeStepCost, priority: routeStepCost + float64(axialDistance(firstCoord, dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
+	heap.Push(queue, routeItem{state: start, priority: routeStepCost + float64(axialDistance(firstCoord, dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
 	var found routeState
 	foundOK := false
 	for queue.Len() > 0 {
 		item := heap.Pop(queue).(routeItem)
 		state := item.state
-		currentCost, known := bestCost[state]
-		if useDeterministicRouteCost && (!known || item.cost != currentCost) {
-			// In the deterministic search, discard entries superseded by a cheaper
-			// route. Legacy mode deliberately retains the old queue behavior so fixed
-			// seeds continue to reproduce the pre-refactor route network.
-			continue
-		}
+		currentCost := bestCost[state]
 		coord := Coord{Q: state.Q, R: state.R}
 		if coord == dst.Coord() {
 			if state.Turned && latticeMoves[state] >= minLatticeMoves {
 				found, foundOK = state, true
 				break
 			}
-			if !useDeterministicRouteCost && state.Turned && latticeMoves[state] >= legacyEarlyGoalMoves {
+			if state.Turned && latticeMoves[state] >= legacyEarlyGoalMoves {
 				// Historically, the search stopped at the first turned destination,
 				// even when it was too short for buildConnection. Returning nil here
 				// preserves that attempt's behavior without exposing an invalid path.
@@ -1306,12 +1292,7 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 			turned := nextDirection != state.LastDir
 			nextTurned := state.Turned || turned
 			nextState := routeState{Q: next.Q, R: next.R, LastDir: nextDirection, Turned: nextTurned}
-			var tentative float64
-			if useDeterministicRouteCost {
-				tentative = nextDeterministicRouteCost(currentCost, turned)
-			} else {
-				tentative = rt.nextLegacyRouteCost(currentCost, turned)
-			}
+			tentative := rt.nextRouteCost(currentCost, turned)
 			old, exists := bestCost[nextState]
 			if exists && tentative >= old {
 				continue
@@ -1320,7 +1301,7 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 			latticeMoves[nextState] = latticeMoves[state] + 1
 			cameFrom[nextState] = state
 			serial++
-			heap.Push(queue, routeItem{state: nextState, cost: tentative, priority: tentative + float64(axialDistance(next, dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
+			heap.Push(queue, routeItem{state: nextState, priority: tentative + float64(axialDistance(next, dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
 		}
 	}
 	if !foundOK {
