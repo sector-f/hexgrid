@@ -428,8 +428,8 @@ func placeClusters(
 // minimumAccentHexGap is the required edge-to-edge clearance between an
 // accent core outline and the closest nested outline on its base component.
 const (
-	minimumAccentHexGap        = 0.02
-	innerComponentStrokeScale  = 0.78
+	minimumAccentHexGap       = 0.02
+	innerComponentStrokeScale = 0.78
 )
 
 // accentCoreInnerHexClearance returns the edge-to-edge distance between an accent
@@ -875,7 +875,6 @@ func growCluster(
 	}
 	return cluster, nil
 }
-
 
 func clusterComponentRadiusScale(o Options, rng *rand.Rand, first bool) float64 {
 	// Preserve the pre-range output when callers leave both new options unset.

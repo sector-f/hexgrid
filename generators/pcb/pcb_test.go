@@ -395,34 +395,34 @@ func TestBuildBoardUsesDoubleStyleWhenPowerCoreNeedsTheInnerRing(t *testing.T) {
 func TestAccentCoreStyleUsesGeometricClearance(t *testing.T) {
 	o := DefaultOptions()
 	tests := []struct {
-		name                 string
-		style                hexgrid.ComponentStyle
-		baseRadiusScale      float64
-		accentRadiusScale    float64
-		want                 hexgrid.ComponentStyle
+		name              string
+		style             hexgrid.ComponentStyle
+		baseRadiusScale   float64
+		accentRadiusScale float64
+		want              hexgrid.ComponentStyle
 	}{
 		{
-			name: "preserves triple when both nested rings clear the accent core",
+			name:  "preserves triple when both nested rings clear the accent core",
 			style: hexgrid.ComponentStyleTriple, baseRadiusScale: 1, accentRadiusScale: 0.20,
 			want: hexgrid.ComponentStyleTriple,
 		},
 		{
-			name: "downgrades triple only when the innermost ring is too close",
+			name:  "downgrades triple only when the innermost ring is too close",
 			style: hexgrid.ComponentStyleTriple, baseRadiusScale: 1, accentRadiusScale: 0.22,
 			want: hexgrid.ComponentStyleDouble,
 		},
 		{
-			name: "downgrades double when the middle ring is too close",
+			name:  "downgrades double when the middle ring is too close",
 			style: hexgrid.ComponentStyleDouble, baseRadiusScale: 0.72, accentRadiusScale: 0.36,
 			want: hexgrid.ComponentStyleSingle,
 		},
 		{
-			name: "preserves double when the middle ring has enough gap",
+			name:  "preserves double when the middle ring has enough gap",
 			style: hexgrid.ComponentStyleDouble, baseRadiusScale: 0.90, accentRadiusScale: 0.36,
 			want: hexgrid.ComponentStyleDouble,
 		},
 		{
-			name: "single has no nested outline to clear",
+			name:  "single has no nested outline to clear",
 			style: hexgrid.ComponentStyleSingle, baseRadiusScale: 0.72, accentRadiusScale: 0.50,
 			want: hexgrid.ComponentStyleSingle,
 		},
@@ -662,7 +662,6 @@ func TestGenerateIsDeterministicForExplicitSeed(t *testing.T) {
 	}
 }
 
-
 func TestNormalizeOptionsValidatesComponentRadiusBounds(t *testing.T) {
 	tests := []struct {
 		name string
@@ -746,7 +745,6 @@ func TestClusterComponentsUseConfiguredRandomRadiusRange(t *testing.T) {
 	}
 }
 
-
 func TestClusterPowerCoreRadiusFollowsHostWhenVariableSizesAreEnabled(t *testing.T) {
 	o := DefaultOptions()
 	if got := clusterPowerCoreRadiusScale(o, 0.8); got != powerCoreRadiusScale {
@@ -759,7 +757,6 @@ func TestClusterPowerCoreRadiusFollowsHostWhenVariableSizesAreEnabled(t *testing
 		t.Fatalf("variable-size power core scale = %g, want %g", got, want)
 	}
 }
-
 
 func TestDefaultPowerSourceComponentRadiusMatchesComponentRadius(t *testing.T) {
 	o := DefaultOptions()
@@ -831,8 +828,6 @@ func TestAdjacentPowerSourcesDoNotOverlapAtDefaultPitch(t *testing.T) {
 		t.Fatalf("adjacent source contacts overlap: %v", err)
 	}
 }
-
-
 
 func TestNormalizeOptionsChecksSourceToClusterClearance(t *testing.T) {
 	o := DefaultOptions()
@@ -951,7 +946,6 @@ func TestSourceStyleControlsBaseLayerComponents(t *testing.T) {
 		}
 	}
 }
-
 
 func TestPowerSourceContactsRejectOverlappingGeometry(t *testing.T) {
 	o := DefaultOptions()
@@ -1454,7 +1448,6 @@ func TestAppendSVGLayerNamespacesOverlayIDs(t *testing.T) {
 	}
 }
 
-
 func TestChoosePowerTargetsPrefersLargestEligibleComponents(t *testing.T) {
 	o := DefaultOptions()
 	o.ComponentMinRadius = 0.04
@@ -1485,8 +1478,6 @@ func TestChoosePowerTargetsPrefersLargestEligibleComponents(t *testing.T) {
 		t.Fatalf("largest component supports %d tracks, want 2", got)
 	}
 }
-
-
 
 func TestPowerFeedLineCountsRespectEndpointCoreCapacity(t *testing.T) {
 	o := DefaultOptions()

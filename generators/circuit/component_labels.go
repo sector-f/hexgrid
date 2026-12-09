@@ -15,8 +15,8 @@ var defaultLabels = []string{
 }
 
 const (
-	componentLabelPadding          = 0.005
-	componentLabelObjectGap        = 0.006
+	componentLabelPadding   = 0.005
+	componentLabelObjectGap = 0.006
 )
 
 // componentLabelFontColor returns the explicitly configured label color when
@@ -56,9 +56,9 @@ func componentGeometryForLabel(scene hexgrid.Scene, index int) labelComponentGeo
 	center := coordToXY(Coord{Q: component.Position.Q, R: component.Position.R},
 		scene.Options.Width, scene.Options.Height, scene.Options.Grid.Pitch, scene.Options.Orientation)
 	return labelComponentGeometry{
-		Index: index,
-		X: center.X,
-		Y: center.Y,
+		Index:  index,
+		X:      center.X,
+		Y:      center.Y,
 		Radius: scene.Options.ComponentRadius * radiusScale,
 	}
 }
@@ -76,12 +76,12 @@ func componentLabelRequests(o Options, scene hexgrid.Scene, seed int64, wordList
 	for componentIndex, component := range scene.Components {
 		componentGeometry := componentGeometryForLabel(scene, componentIndex)
 		request := hexgrid.GridLabelRequest{
-			Component: component.Position,
-			Numbered: true,
+			Component:      component.Position,
+			Numbered:       true,
 			InsideFallback: o.LabelInsideComponents,
-			Gap: o.LabelDistance,
-			Padding: componentLabelPadding,
-			ObjectGap: componentLabelObjectGap,
+			Gap:            o.LabelDistance,
+			Padding:        componentLabelPadding,
+			ObjectGap:      componentLabelObjectGap,
 		}
 		// Defer random selection until Render processes this component. Side-order
 		// shuffles are also lazy, preserving the historical RNG consumption order:

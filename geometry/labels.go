@@ -17,9 +17,9 @@ import (
 // controls the order in which the component's six sides are tried. SideOrderProvider
 // is an optional lazy equivalent, useful when side order is selected randomly.
 type LabelCandidate struct {
-	Text               string
-	SideOrder          []int
-	SideOrderProvider  func() []int
+	Text              string
+	SideOrder         []int
+	SideOrderProvider func() []int
 }
 
 // LabelGroupRequest asks geometry to place at most one label for a component.
@@ -28,14 +28,14 @@ type LabelCandidate struct {
 // incremented only after a successful placement. InsideFallback tries a centered
 // placement after all external candidates fail.
 type LabelGroupRequest struct {
-	ComponentIndex   int
-	Candidates       []LabelCandidate
+	ComponentIndex    int
+	Candidates        []LabelCandidate
 	CandidateProvider func() []LabelCandidate
-	Numbered         bool
-	InsideFallback   bool
-	Gap              float64
-	Padding          float64
-	ObjectGap        float64
+	Numbered          bool
+	InsideFallback    bool
+	Gap               float64
+	Padding           float64
+	ObjectGap         float64
 }
 
 type labelFont struct {
@@ -110,7 +110,7 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 			if inside {
 				label, placeErr := TryPlaceLabel(*scene, LabelRequest{
 					ComponentIndex: request.ComponentIndex,
-					Text: text, Metrics: metrics, Inside: true,
+					Text:           text, Metrics: metrics, Inside: true,
 					Gap: request.Gap, Padding: request.Padding, ObjectGap: request.ObjectGap,
 				})
 				if placeErr == nil {
@@ -132,7 +132,7 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 				}
 				label, placeErr := TryPlaceLabel(*scene, LabelRequest{
 					ComponentIndex: request.ComponentIndex,
-					Text: text, Metrics: metrics, Side: side,
+					Text:           text, Metrics: metrics, Side: side,
 					Gap: request.Gap, Padding: request.Padding, ObjectGap: request.ObjectGap,
 				})
 				if placeErr == nil {

@@ -93,7 +93,7 @@ var flatAxialSteps = [...]Coord{
 
 // Point is a position in the SVG's internal coordinate system, measured in inches
 // while geometry is generated and converted to SVG user units only when rendered.
-type Point struct { X, Y float64 }
+type Point struct{ X, Y float64 }
 
 // Coord identifies a cell in the hexagonal lattice using axial (Q, R) coordinates.
 // For pointy-top layouts, positive Q points east and positive R points southeast.
