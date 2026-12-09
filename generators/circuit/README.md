@@ -65,14 +65,7 @@ Component sizes vary. Some components are relatively small, while others are lar
 
 ### 3. Build candidate connections
 
-The generator first considers the relationships created during component placement. It then considers fallback component pairs to fill the requested connection count when preferred connections cannot be routed.
-
-`FallbackEdgeOrder` controls how fallback pairs are considered:
-
-- `FallbackEdgeOrderRandomized` randomizes the fallback order.
-- `FallbackEdgeOrderRanked` prioritizes same-cluster pairs and then shorter axial distances.
-
-The command-line program selects ranked fallback ordering. Direct users of the package get the default randomized ordering unless they override it.
+The generator first considers the relationships created during component placement. It then considers fallback component pairs, in randomized order, to fill the requested connection count when preferred connections cannot be routed.
 
 ### 4. Search for routes on the lattice
 
@@ -136,7 +129,7 @@ Use `DefaultOptions` and modify only the values that need to change. The primary
 | Components | `ComponentCount`, `ComponentRadius`, `StrokeWidth`, `DetailProb` | Component population, size, outline, and internal details. |
 | Connections | `Connections`, `MaxParallel`, `TrackCountWeights`, `ParallelSpacing` | Target bundle count and distribution of bundle sizes. |
 | Trace geometry | `TraceWidth`, `NodeRadius`, `TraceClearance` | Track thickness, terminal pads, and route separation. |
-| Search | `MaxRouteSteps`, `RouteAttempts`, `FallbackEdgeOrder` | Route search bounds and candidate ordering. |
+| Search | `MaxRouteSteps`, `RouteAttempts` | Route search bounds. |
 | Reproducibility | `Seed`, `SeedSet`, `GenerationAttempts` | Control the random sequence and the number of complete-layout seed attempts (default 4, maximum 20). |
 | Labels | `ShowLabels`, `LabelWordList`, `LabelWordListSet`, `LabelFont`, `LabelFontSize`, `LabelProbability`, `FontColor`, `FontColorSpecified`, `LabelDistance`, `LabelInsideComponents` | Enable and customize component labels. |
 

@@ -7,17 +7,6 @@ import (
 	"strings"
 )
 
-// FallbackEdgeOrder controls how fallback component pairs are ordered after preferred edges.
-type FallbackEdgeOrder string
-
-const (
-	// FallbackEdgeOrderRandomized tries fallback pairs in randomized order.
-	// This preserves the generator's existing effective ordering behavior.
-	FallbackEdgeOrderRandomized FallbackEdgeOrder = "randomized"
-	// FallbackEdgeOrderRanked prioritizes same-cluster fallback pairs, then shorter axial distances.
-	FallbackEdgeOrderRanked FallbackEdgeOrder = "ranked"
-)
-
 const maxGenerationAttempts = 20
 
 // Options contains the configuration needed to generate the SVG. All dimensions are in inches.
@@ -102,9 +91,6 @@ type Options struct {
 	// LabelInsideComponents permits a label inside its component when no external position fits.
 	LabelInsideComponents bool
 
-	// FallbackEdgeOrder controls how fallback component pairs are tried. Preferred
-	// placement edges remain first in either mode. The zero value defaults to randomized.
-	FallbackEdgeOrder FallbackEdgeOrder
 	// MaxRouteSteps limits how many lattice steps the search may take before
 	// abandoning a candidate route.
 	MaxRouteSteps int
@@ -158,7 +144,6 @@ func DefaultOptions() Options {
 		LabelDistance:         0.025,
 		LabelInsideComponents: false,
 
-		FallbackEdgeOrder:  FallbackEdgeOrderRandomized, // Preserve the current effective fallback ordering.
 		MaxRouteSteps:      24,
 		RouteAttempts:      12,
 		GenerationAttempts: 4,
@@ -168,15 +153,6 @@ func DefaultOptions() Options {
 // normalizeOptions validates all generation options and, when enabled, raises the
 // routing pitch enough to fit the background grid.
 func normalizeOptions(o Options) (Options, error) {
-	// An empty value is the zero value for callers constructing Options directly;
-	// default it to the pre-existing randomized fallback order for compatibility.
-	if o.FallbackEdgeOrder == "" {
-		o.FallbackEdgeOrder = FallbackEdgeOrderRandomized
-	}
-	if o.FallbackEdgeOrder != FallbackEdgeOrderRandomized && o.FallbackEdgeOrder != FallbackEdgeOrderRanked {
-		return o, fmt.Errorf("fallback edge order must be %q or %q", FallbackEdgeOrderRandomized, FallbackEdgeOrderRanked)
-	}
-
 	// These measurements must be finite and positive; zero-width strokes/radii would
 	// produce degenerate geometry and negative dimensions are never meaningful here.
 	positive := []struct {

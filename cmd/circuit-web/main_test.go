@@ -24,7 +24,7 @@ func validGenerateRequest() generateRequest {
 		LabelFontSize: o.LabelFontSize, LabelProbability: o.LabelProbability,
 		FontColor: o.FontColor, FontColorSpecified: o.FontColorSpecified,
 		LabelDistance: o.LabelDistance, LabelInsideComponents: o.LabelInsideComponents,
-		FallbackEdgeOrder: string(o.FallbackEdgeOrder), MaxRouteSteps: o.MaxRouteSteps,
+		MaxRouteSteps: o.MaxRouteSteps,
 		RouteAttempts: o.RouteAttempts, GenerationAttempts: o.GenerationAttempts, Seed: "42", SeedSet: true,
 	}
 }

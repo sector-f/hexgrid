@@ -1326,8 +1326,8 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 }
 
 // edgeCandidates builds the order in which component pairs should be connected. The
-// placement algorithm's parent/cluster links are always preferred. Fallback pairs are
-// either randomized or ranked by same-cluster priority and axial distance.
+// placement algorithm's parent/cluster links are always preferred, and the fallback
+// pairs follow in randomized order.
 func (rt *router) edgeCandidates() [][2]int {
 	components := rt.components
 	baseEdges := rt.preferredEdges
@@ -1372,33 +1372,16 @@ func (rt *router) edgeCandidates() [][2]int {
 		return allPairs[i].distance < allPairs[j].distance
 	})
 
-	// Keep a copy of the ranked fallback sequence for ranked mode. result also gets
-	// these pairs because the existing full-list shuffle below is retained in both
-	// modes, keeping random-number consumption unchanged for a given seed.
-	fallbacks := make([][2]int, 0, len(allPairs))
 	for _, edge := range allPairs {
-		pair := [2]int{edge.a, edge.b}
-		fallbacks = append(fallbacks, pair)
-		result = append(result, pair)
+		result = append(result, [2]int{edge.a, edge.b})
 	}
 
-	// The randomized mode keeps the historical sequence exactly: shuffle the complete
-	// list, then stably move preferred edges ahead of fallback edges. In ranked mode,
-	// the same shuffle randomizes preferred-edge order, but fallback ranking is retained.
+	// Shuffle the complete list, then stably move preferred edges ahead of fallback
+	// edges.
 	rng.Shuffle(len(result), func(i, j int) { result[i], result[j] = result[j], result[i] })
 	baseSet := make(map[[2]int]bool, len(baseEdges))
 	for _, edge := range baseEdges {
 		baseSet[orderedPair(edge[0], edge[1])] = true
-	}
-
-	if rt.options.FallbackEdgeOrder == FallbackEdgeOrderRanked {
-		preferred := make([][2]int, 0, len(baseEdges))
-		for _, edge := range result {
-			if baseSet[edge] {
-				preferred = append(preferred, edge)
-			}
-		}
-		return append(preferred, fallbacks...)
 	}
 
 	sort.SliceStable(result, func(i, j int) bool {

@@ -62,7 +62,6 @@ type generateRequest struct {
 	FontColorSpecified      bool    `json:"fontColorSpecified"`
 	LabelDistance           float64 `json:"labelDistance"`
 	LabelInsideComponents   bool    `json:"labelInsideComponents"`
-	FallbackEdgeOrder       string  `json:"fallbackEdgeOrder"`
 	MaxRouteSteps           int     `json:"maxRouteSteps"`
 	RouteAttempts           int     `json:"routeAttempts"`
 	GenerationAttempts      int     `json:"generationAttempts"`
@@ -226,14 +225,6 @@ func (r generateRequest) options() (circuit.Options, error) {
 	if generationAttempts < 1 || generationAttempts > 20 {
 		return circuit.Options{}, fmt.Errorf("generation attempts must be between 1 and 20")
 	}
-	fallbackEdgeOrder := circuit.FallbackEdgeOrder(r.FallbackEdgeOrder)
-	if fallbackEdgeOrder == "" {
-		fallbackEdgeOrder = circuit.FallbackEdgeOrderRandomized
-	}
-	if fallbackEdgeOrder != circuit.FallbackEdgeOrderRandomized && fallbackEdgeOrder != circuit.FallbackEdgeOrderRanked {
-		return circuit.Options{}, fmt.Errorf("fallback edge order must be %q or %q", circuit.FallbackEdgeOrderRandomized, circuit.FallbackEdgeOrderRanked)
-	}
-
 	weights, err := parseWeights(r.TrackCountWeights, r.MaxParallel)
 	if err != nil {
 		return circuit.Options{}, err
@@ -282,7 +273,6 @@ func (r generateRequest) options() (circuit.Options, error) {
 		FontColorSpecified:      r.FontColorSpecified,
 		LabelDistance:           r.LabelDistance,
 		LabelInsideComponents:   r.LabelInsideComponents,
-		FallbackEdgeOrder:       fallbackEdgeOrder,
 		MaxRouteSteps:           r.MaxRouteSteps,
 		RouteAttempts:           r.RouteAttempts,
 		GenerationAttempts:      generationAttempts,

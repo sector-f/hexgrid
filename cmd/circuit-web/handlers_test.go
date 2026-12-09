@@ -40,7 +40,7 @@ func TestHandleIndexRendersCircuitInterface(t *testing.T) {
 	if got := response.Header().Get("Content-Type"); got != "text/html; charset=utf-8" {
 		t.Fatalf("content type = %q, want HTML", got)
 	}
-	for _, want := range []string{"componentCount", "routingPitch", "trackCountWeights", "traceClearance", "gridColor", "showLabels", "labelFontSize", "fallbackEdgeOrder", "generationAttempts"} {
+	for _, want := range []string{"componentCount", "routingPitch", "trackCountWeights", "traceClearance", "gridColor", "showLabels", "labelFontSize", "generationAttempts"} {
 		if !bytes.Contains(response.Body.Bytes(), []byte(want)) {
 			t.Errorf("rendered HTML is missing %q", want)
 		}
