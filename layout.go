@@ -1,6 +1,7 @@
 package hexgrid
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 
@@ -231,6 +232,9 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 			if i > 0 && !areOnSameGridAxis(positions[i-1], position) {
 				return geometry.Scene{}, fmt.Errorf("trace %d path positions %d and %d do not lie on the same straight grid axis", traceIndex, i-1, i)
 			}
+			if i > 1 && reversesDirection(positions[i-2], positions[i-1], position) {
+				return geometry.Scene{}, fmt.Errorf("trace %d reverses direction at path position %d", traceIndex, i-1)
+			}
 			points[i] = gridgeom.PositionToPoint(position.Q, position.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
 		}
 		if len(points) < 2 {
@@ -422,6 +426,15 @@ func areOnSameGridAxis(a, b GridPosition) bool {
 		return false
 	}
 	return dq == 0 || dr == 0 || dq+dr == 0
+}
+
+// reversesDirection reports whether the segment from b to c points in the
+// direction exactly opposite to the segment from a to b. Both segments must lie
+// on grid axes, so that the signs of their (dq, dr) vectors identify their
+// directions.
+func reversesDirection(a, b, c GridPosition) bool {
+	return cmp.Compare(b.Q-a.Q, 0) == -cmp.Compare(c.Q-b.Q, 0) &&
+		cmp.Compare(b.R-a.R, 0) == -cmp.Compare(c.R-b.R, 0)
 }
 
 func clipTrackStartToComponent(track []geometry.Point, component geometry.Component, baseAngle, margin float64) ([]geometry.Point, error) {

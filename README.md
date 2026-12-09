@@ -89,7 +89,7 @@ b.R - a.R == 0
 (b.Q - a.Q) + (b.R - a.R) == 0
 ```
 
-For example, a trace can move directly from `(0, 0)` to `(0, -2)` without listing `(0, -1)`. A trace that changes direction must include the location of the turn as a waypoint.
+For example, a trace can move directly from `(0, 0)` to `(0, -2)` without listing `(0, -1)`. A trace that changes direction must include the location of the turn as a waypoint. A segment cannot point in the direction exactly opposite to the previous segment, so the renderer rejects a path that doubles back on itself.
 
 `Lines` controls how many parallel tracks make up the trace bundle. A value of `1` draws a single track. Larger values draw parallel tracks separated by `Options.TraceSpacing`, measured perpendicular to the route centerline. The renderer checks that the bundle and its offsets fit within the source and destination components.
 
