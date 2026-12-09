@@ -114,6 +114,8 @@ For a manually authored composition, use `hexgrid.Scene` and `hexgrid.Render`:
 3. Add `GridTrace` values that connect those components or end at free terminal positions.
 4. Pass the scene to `Render` to receive an SVG string.
 
+The `Color`, `GridColor`, `Background`, and `LabelColor` options accept SVG paint values. `Render` returns an error if one of them contains `;`, `=`, `<`, `>`, `"`, `&`, a backslash, or a control character.
+
 `hexgrid.Scene` is the public grid-oriented scene type. It supports grid-oriented label requests in `Scene.Labels`. Each request identifies a component by axial position and supplies ordered text candidates, preferred sides, spacing, and an optional inside-component fallback. `Render` measures the text, places labels without collisions, and renders them. Label font family, size, and color are configured through `Options`. `Options.LabelFontSize` is measured in physical points (1/72 inch), so an 8 pt label is about 0.11 inch tall regardless of the canvas size, and `DefaultOptions` sets it to 8.
 
 Applications that need arbitrary inch-based geometry can import `github.com/sector-f/hexgrid/geometry` and use `geometry.Scene`, `geometry.Render`, and the lower-level geometry label-placement APIs. The low-level renderer draws supplied geometry without rearranging objects or preventing overlaps. Its layer order is background fill, background grid, traces, components, labels, and terminal pads. `geometry.Scene.GridColor` controls the background grid independently of `geometry.Scene.Color`; an empty grid color falls back to `Color`.

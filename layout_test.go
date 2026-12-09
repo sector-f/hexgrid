@@ -556,3 +556,50 @@ func TestSceneRejectsPathThatReversesDirection(t *testing.T) {
 		})
 	}
 }
+
+func TestRenderValidatesColorStrings(t *testing.T) {
+	fields := []struct {
+		name string
+		set  func(*Options, string)
+	}{
+		{"stroke color", func(o *Options, v string) { o.Color = v }},
+		{"grid color", func(o *Options, v string) { o.GridColor = v }},
+		{"background", func(o *Options, v string) { o.Background = v }},
+		{"label color", func(o *Options, v string) { o.LabelColor = v }},
+	}
+	invalid := []string{
+		"url(#a=b)", "red;stroke:blue", "<red>", ">", `"red"`, "a&b", `r\65 d`, "red\n", "red\x00",
+	}
+	valid := []string{"#396CF8", "rebeccapurple", "rgb(1, 2, 3)", "hsl(120 50% 50% / 0.5)", "url(#gradient)"}
+
+	for _, field := range fields {
+		t.Run(field.name, func(t *testing.T) {
+			for _, value := range invalid {
+				options := DefaultOptions()
+				field.set(&options, value)
+				_, err := Render(Scene{Options: options})
+				if err == nil || !strings.Contains(err.Error(), field.name) {
+					t.Errorf("Render() with %s %q returned error %v, want an error about the %s", field.name, value, err, field.name)
+				}
+			}
+			for _, value := range valid {
+				options := DefaultOptions()
+				field.set(&options, value)
+				svg, err := Render(Scene{Options: options})
+				if err != nil {
+					t.Errorf("Render() with %s %q returned error %v", field.name, value, err)
+					continue
+				}
+				svgtest.CheckWellFormed(t, svg)
+			}
+		})
+	}
+}
+
+func TestRenderAllowsEmptyOptionalColors(t *testing.T) {
+	options := DefaultOptions()
+	options.GridColor, options.Background, options.LabelColor = "", "", ""
+	if _, err := Render(Scene{Options: options}); err != nil {
+		t.Fatalf("Render() with empty optional colors returned error %v", err)
+	}
+}

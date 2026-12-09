@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"fmt"
 	"math"
+	"strings"
+	"unicode"
 
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
@@ -415,7 +417,28 @@ func validateOptions(o Options) error {
 	if o.Color == "" {
 		return fmt.Errorf("stroke color cannot be empty")
 	}
+	colors := []struct {
+		name  string
+		value string
+	}{
+		{"stroke color", o.Color},
+		{"grid color", o.GridColor},
+		{"background", o.Background},
+		{"label color", o.LabelColor},
+	}
+	for _, color := range colors {
+		if strings.ContainsFunc(color.value, isForbiddenInColor) {
+			return fmt.Errorf("%s %q cannot contain any of ; = < > \" & \\ or a control character", color.name, color.value)
+		}
+	}
 	return nil
+}
+
+// isForbiddenInColor reports whether r cannot appear in a color string. These
+// characters can escape the style declaration or attribute that holds the color.
+// In particular, svgo treats a style string that contains "=" as a raw attribute.
+func isForbiddenInColor(r rune) bool {
+	return strings.ContainsRune(`;=<>"&\`, r) || unicode.IsControl(r)
 }
 
 // areOnSameGridAxis reports whether two distinct axial coordinates are collinear
