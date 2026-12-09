@@ -276,7 +276,6 @@ func TestSceneHideTerminalClipsBundleToDestinationBoundary(t *testing.T) {
 	}
 }
 
-
 func TestRenderPlacesGridLabelRequests(t *testing.T) {
 	options := DefaultOptions()
 	options.LabelFontFamily = "DejaVu Sans Mono"
@@ -285,16 +284,16 @@ func TestRenderPlacesGridLabelRequests(t *testing.T) {
 		Options: options,
 		Components: []GridComponent{{
 			Position: GridPosition{},
-			Style: ComponentStyleSingle,
+			Style:    ComponentStyleSingle,
 		}},
 		Labels: []GridLabelRequest{{
 			Component: GridPosition{},
 			Candidates: []GridLabelCandidate{{
-				Text: "VCO",
+				Text:      "VCO",
 				SideOrder: []int{0, 1, 2, 3, 4, 5},
 			}},
-			Gap: 0.05,
-			Padding: 0.005,
+			Gap:       0.05,
+			Padding:   0.005,
 			ObjectGap: 0.006,
 		}},
 	}
@@ -436,4 +435,3 @@ func TestRenderRejectsInvalidGlowSettings(t *testing.T) {
 		})
 	}
 }
-

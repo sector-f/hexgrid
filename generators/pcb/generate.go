@@ -344,7 +344,6 @@ func sortClustersByX(clusters []clusterPlan, o Options) {
 	}
 }
 
-
 func clusterPowerCoreRadiusScale(o Options, componentRadiusScale float64) float64 {
 	if o.ComponentMinRadius == 0 && o.ComponentMaxRadius == 0 {
 		return powerCoreRadiusScale

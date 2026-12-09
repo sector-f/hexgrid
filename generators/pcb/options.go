@@ -410,7 +410,6 @@ func normalizeOptions(o Options) (Options, error) {
 	return o, nil
 }
 
-
 func clusterComponentRadiusBounds(o Options) (float64, float64) {
 	minimum, maximum := o.ComponentMinRadius, o.ComponentMaxRadius
 	if minimum == 0 {
@@ -421,7 +420,6 @@ func clusterComponentRadiusBounds(o Options) (float64, float64) {
 	}
 	return minimum, maximum
 }
-
 
 func maxParallelTracksForCore(o Options, coreRadius float64) int {
 	if coreRadius <= 0 || !isFinite(coreRadius) {

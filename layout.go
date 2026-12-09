@@ -21,10 +21,10 @@ func orientationBaseAngle(orientation string) float64 {
 	return -60 * math.Pi / 180
 }
 
-func cross(a, b geometry.Point) float64 { return a.X*b.Y - a.Y*b.X }
-func dot(a, b geometry.Point) float64 { return a.X*b.X + a.Y*b.Y }
+func cross(a, b geometry.Point) float64      { return a.X*b.Y - a.Y*b.X }
+func dot(a, b geometry.Point) float64        { return a.X*b.X + a.Y*b.Y }
 func sub(a, b geometry.Point) geometry.Point { return geometry.Point{X: a.X - b.X, Y: a.Y - b.Y} }
-func isFinite(value float64) bool { return !math.IsNaN(value) && !math.IsInf(value, 0) }
+func isFinite(value float64) bool            { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
 // GridLabelCandidate is one alternative text value for a label. Candidates are
 // tried in order until one can be placed without colliding with the scene. Hand-authored
@@ -47,10 +47,10 @@ type GridLabelRequest struct {
 	Candidates        []GridLabelCandidate
 	CandidateProvider func() []GridLabelCandidate
 	Numbered          bool
-	InsideFallback bool
-	Gap            float64
-	Padding        float64
-	ObjectGap      float64
+	InsideFallback    bool
+	Gap               float64
+	Padding           float64
+	ObjectGap         float64
 }
 
 // GridComponent places a component on one lattice cell. RadiusScale multiplies
@@ -159,7 +159,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		GlowEnabled:                 o.GlowEnabled,
 		GlowBlurRadius:              o.GlowBlurRadius,
 		GlowOpacity:                 o.GlowOpacity,
-		Grid: o.Grid,
+		Grid:                        o.Grid,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
 		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
@@ -168,7 +168,6 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		LabelColor:                  o.LabelColor,
 		LabelFontFamily:             o.LabelFontFamily,
 		LabelFontSize:               o.LabelFontSize,
-		
 	}
 
 	componentsByPosition := make(map[GridPosition]geometry.Component, len(layout.Components))
@@ -309,8 +308,8 @@ func Render(scene Scene) (string, error) {
 			candidates := make([]geometry.LabelCandidate, len(gridCandidates))
 			for i, candidate := range gridCandidates {
 				candidates[i] = geometry.LabelCandidate{
-					Text: candidate.Text,
-					SideOrder: append([]int(nil), candidate.SideOrder...),
+					Text:              candidate.Text,
+					SideOrder:         append([]int(nil), candidate.SideOrder...),
 					SideOrderProvider: candidate.SideOrderProvider,
 				}
 			}
@@ -318,11 +317,11 @@ func Render(scene Scene) (string, error) {
 		}
 		group := geometry.LabelGroupRequest{
 			ComponentIndex: componentIndex,
-			Numbered: request.Numbered,
+			Numbered:       request.Numbered,
 			InsideFallback: request.InsideFallback,
-			Gap: request.Gap,
-			Padding: request.Padding,
-			ObjectGap: request.ObjectGap,
+			Gap:            request.Gap,
+			Padding:        request.Padding,
+			ObjectGap:      request.ObjectGap,
 		}
 		if request.CandidateProvider != nil {
 			provider := request.CandidateProvider
