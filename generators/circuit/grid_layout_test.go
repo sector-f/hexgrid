@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 func TestGridSceneForRenderUsesAxialComponentsAndGridTraces(t *testing.T) {
@@ -154,7 +155,7 @@ func TestGridTraceGeometryMatchesRouterGeometry(t *testing.T) {
 	legacyTracks := make([][]Point, 2)
 	for line := range legacyTracks {
 		offset := (float64(line) - 0.5) * options.ParallelSpacing
-		legacyTracks[line] = offsetPolyline(routePoints, offset)
+		legacyTracks[line] = geometry.OffsetPolyline(routePoints, offset)
 	}
 
 	connection := AcceptedConnection{

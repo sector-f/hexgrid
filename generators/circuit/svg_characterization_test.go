@@ -176,31 +176,6 @@ func TestSegmentSegmentDistance(t *testing.T) {
 	}
 }
 
-func TestOffsetPolylineMiterAtRightAngle(t *testing.T) {
-	// A left-hand offset of this L-shaped path should keep a square miter at the bend.
-	path := []Point{
-		{X: 0, Y: 0},
-		{X: 1, Y: 0},
-		{X: 1, Y: 1},
-	}
-
-	got := offsetPolyline(path, 0.1)
-	want := []Point{
-		{X: 0, Y: 0.1},
-		{X: 0.9, Y: 0.1},
-		{X: 0.9, Y: 1},
-	}
-
-	if len(got) != len(want) {
-		t.Fatalf("got %d points, want %d", len(got), len(want))
-	}
-	for i := range want {
-		if distance(got[i], want[i]) > 1e-9 {
-			t.Errorf("point %d = %v, want %v", i, got[i], want[i])
-		}
-	}
-}
-
 func TestRouteHitsComponent(t *testing.T) {
 	component := Component{HexComponent: HexComponent{Index: 0, X: 0, Y: 0, Radius: 1}}
 

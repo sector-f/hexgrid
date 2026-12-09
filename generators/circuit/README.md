@@ -2,7 +2,7 @@
 
 The `circuit` package generates randomized SVG artwork built from a hexagonal lattice, larger component hexagons, and routed bundles of parallel traces. It is a procedural composition generator: it decides where components go, which components should connect, and how to route those connections while respecting the available geometry.
 
-The package uses [`github.com/sector-f/hexgrid`](https://github.com/sector-f/hexgrid) for grid-scene validation, label placement, and SVG rendering. This package supplies circuit-specific placement, network construction, routing, and visual variation, and does not import the lower-level `hexgrid/geometry` package.
+The package uses [`github.com/sector-f/hexgrid`](https://github.com/sector-f/hexgrid) for grid-scene validation, label placement, and SVG rendering. This package supplies circuit-specific placement, network construction, routing, and visual variation. It uses the lower-level `hexgrid/geometry` package for the geometry that its collision checks need.
 
 ## Usage
 

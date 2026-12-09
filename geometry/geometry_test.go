@@ -40,6 +40,31 @@ func TestHexVertices(t *testing.T) {
 	}
 }
 
+func TestOffsetPolylineMiterAtRightAngle(t *testing.T) {
+	// A left-hand offset of this L-shaped path should keep a square miter at the bend.
+	path := []Point{
+		{X: 0, Y: 0},
+		{X: 1, Y: 0},
+		{X: 1, Y: 1},
+	}
+
+	got := OffsetPolyline(path, 0.1)
+	want := []Point{
+		{X: 0, Y: 0.1},
+		{X: 0.9, Y: 0.1},
+		{X: 0.9, Y: 1},
+	}
+
+	if len(got) != len(want) {
+		t.Fatalf("got %d points, want %d", len(got), len(want))
+	}
+	for i := range want {
+		if math.Hypot(got[i].X-want[i].X, got[i].Y-want[i].Y) > 1e-9 {
+			t.Errorf("point %d = %v, want %v", i, got[i], want[i])
+		}
+	}
+}
+
 func TestSegmentsIntersect(t *testing.T) {
 	tests := []struct {
 		name string
