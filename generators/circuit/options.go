@@ -63,7 +63,9 @@ type Options struct {
 	// MaxParallel is the maximum number of parallel traces that a single bundle may contain.
 	MaxParallel int
 	// TrackCountWeights gives the percentage weight for each bundle size from
-	// 1 through MaxParallel; the values must sum to 100.
+	// 1 through MaxParallel; the values must sum to 100. The router considers
+	// only the sizes that fit inside both endpoint components. If every size that
+	// fits has a weight of zero, the router uses the smallest size that fits.
 	TrackCountWeights []float64
 	// ParallelSpacing is the perpendicular centerline distance between neighboring tracks in a bundle, in inches.
 	ParallelSpacing float64
@@ -142,7 +144,7 @@ func DefaultOptions() Options {
 		OmitPartialGridHexagons: false,
 		Connections:             18,
 		MaxParallel:             3,
-		// These percentages preserve the former 1:4:4 weighting for 1, 2, and 3 tracks.
+		// These percentages approximate a 1:4:4 weighting for 1, 2, and 3 tracks.
 		TrackCountWeights: []float64{11.1111, 44.44445, 44.44445},
 		ParallelSpacing:   0.035,
 		StrokeWidth:       0.012,
