@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid/internal/goldentest"
+	"github.com/sector-f/hexgrid/internal/svgtest"
 )
 
 func TestDefaultGolden(t *testing.T) {
@@ -25,6 +26,7 @@ func TestDefaultGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	svgtest.CheckWellFormed(t, got)
 	goldentest.Assert(t, filename, []byte(got))
 }
 
@@ -52,5 +54,26 @@ func TestOptionsGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	svgtest.CheckWellFormed(t, got)
 	goldentest.Assert(t, filename, []byte(got))
+}
+
+func TestAllFeaturesAreWellFormed(t *testing.T) {
+	opts := DefaultOptions()
+	opts.BaseGlow = true
+	opts.AccentGlow = true
+	opts.InterClusterTraces = true
+	opts.DecorativeTraceCount = 10
+	opts.Connections = 30
+	opts.ShowBackgroundGrid = true
+	opts.GridStrokeWidth = 0.004
+	opts.Seed = 7
+	opts.SeedSet = true
+
+	got, _, _, err := Generate(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	svgtest.CheckWellFormed(t, got)
 }
