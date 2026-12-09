@@ -4,8 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"math"
-	"strings"
-	"unicode"
+	"regexp"
 
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
@@ -16,6 +15,9 @@ const (
 	epsilon       = 1e-9
 	vectorEpsilon = 1e-12
 )
+
+// colorPattern matches the color strings that isValidColor accepts.
+var colorPattern = regexp.MustCompile(`^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$`)
 
 func orientationBaseAngle(orientation string) float64 {
 	if orientation == "flat" {
@@ -440,18 +442,20 @@ func validateOptions(o Options) error {
 		{"label color", o.LabelColor},
 	}
 	for _, color := range colors {
-		if strings.ContainsFunc(color.value, isForbiddenInColor) {
-			return fmt.Errorf("%s %q cannot contain any of ; = < > \" & \\ or a control character", color.name, color.value)
+		// The optional colors may be empty. An empty stroke color is rejected above.
+		if color.value != "" && !isValidColor(color.value) {
+			return fmt.Errorf("%s %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", color.name, color.value)
 		}
 	}
 	return nil
 }
 
-// isForbiddenInColor reports whether r cannot appear in a color string. These
-// characters can escape the style declaration or attribute that holds the color.
-// In particular, svgo treats a style string that contains "=" as a raw attribute.
-func isForbiddenInColor(r rune) bool {
-	return strings.ContainsRune(`;=<>"&\`, r) || unicode.IsControl(r)
+// isValidColor reports whether color is a 3- or 6-digit hex color or a name of 1
+// to 32 ASCII letters, such as "rebeccapurple", "none", or "transparent". It does
+// not check that a name is a real CSS color. The allow list prevents a color from
+// escaping the style declaration or attribute that holds it.
+func isValidColor(color string) bool {
+	return colorPattern.MatchString(color)
 }
 
 // areOnSameGridAxis reports whether two distinct axial coordinates are collinear

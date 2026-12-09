@@ -114,7 +114,7 @@ For a manually authored composition, use `hexgrid.Scene` and `hexgrid.Render`:
 3. Add `GridTrace` values that connect those components or end at free terminal positions.
 4. Pass the scene to `Render` to receive an SVG string.
 
-The `Color`, `GridColor`, `Background`, and `LabelColor` options accept SVG paint values. `Render` returns an error if one of them contains `;`, `=`, `<`, `>`, `"`, `&`, a backslash, or a control character.
+The `Color`, `GridColor`, `Background`, and `LabelColor` options accept a `#RGB` or `#RRGGBB` hex color, or a color name of 1 to 32 ASCII letters, which includes `none` and `transparent`. `Render` does not check that a name is a real CSS color. `GridColor`, `Background`, and `LabelColor` may also be empty. `Render` returns an error for any other value, including `rgb()`, `hsl()`, `url()`, and 8-digit hex values.
 
 `hexgrid.Scene` is the public grid-oriented scene type. It supports grid-oriented label requests in `Scene.Labels`. Each request identifies a component by axial position and supplies ordered text candidates, preferred sides, spacing, and an optional inside-component fallback. `Render` measures the text, places labels without collisions, and renders them. Label font family, size, and color are configured through `Options`. `Options.LabelFontSize` is measured in physical points (1/72 inch), so an 8 pt label is about 0.11 inch tall regardless of the canvas size, and `DefaultOptions` sets it to 8.
 

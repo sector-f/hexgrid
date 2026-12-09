@@ -569,8 +569,9 @@ func TestRenderValidatesColorStrings(t *testing.T) {
 	}
 	invalid := []string{
 		"url(#a=b)", "red;stroke:blue", "<red>", ">", `"red"`, "a&b", `r\65 d`, "red\n", "red\x00",
+		"rgb(1, 2, 3)", "hsl(120 50% 50% / 0.5)", "url(#gradient)", "#396CF8FF",
 	}
-	valid := []string{"#396CF8", "rebeccapurple", "rgb(1, 2, 3)", "hsl(120 50% 50% / 0.5)", "url(#gradient)"}
+	valid := []string{"#fff", "#396CF8", "rebeccapurple", "none", "transparent"}
 
 	for _, field := range fields {
 		t.Run(field.name, func(t *testing.T) {
