@@ -189,7 +189,7 @@ The inner and middle scales must satisfy `0 < inner < middle < 1`. Setting eithe
 | `--decorative-trace-max-length` | `10` | Maximum decorative trace length in grid steps. |
 | `--decorative-trace-max-bends` | `3` | Maximum number of direction changes per decorative trace. |
 | `--inter-cluster-traces` | `false` | Enable optional randomized accent-colored traces between clusters. |
-| `--max-parallel` | `3` | Maximum requested tracks in a bundle; power feeds automatically use fewer when an endpoint core is too small. |
+| `--max-parallel` | `3` | Maximum requested tracks in a bundle; bundles automatically use fewer when an endpoint component or core is too small. |
 | `--trace-stroke-width` | `0.009` | Width of each signal trace. |
 | `--trace-spacing` | `0.032` | Perpendicular centerline spacing between parallel traces. |
 | `--node-radius` | `0.014` | Radius of hollow terminal pads. |

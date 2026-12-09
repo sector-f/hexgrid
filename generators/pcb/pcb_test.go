@@ -135,6 +135,49 @@ func TestLegacyConnectorCountMapsToBottomRow(t *testing.T) {
 	}
 }
 
+func TestNormalizeOptionsRejectsTracesWiderThanTheSmallestComponent(t *testing.T) {
+	tests := []struct {
+		name string
+		edit func(*Options)
+	}{
+		{"minimum radius bound", func(o *Options) { o.ComponentMinRadius = 0.005 }},
+		// Without radius bounds, the smallest component is 0.72 times
+		// ComponentRadius, so a stroke that fits ComponentRadius can still be
+		// too wide.
+		{"unset radius bounds", func(o *Options) { o.TraceStrokeWidth = 0.35 }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			o := DefaultOptions()
+			tt.edit(&o)
+			_, err := normalizeOptions(o)
+			if err == nil || !strings.Contains(err.Error(), "smallest cluster component") {
+				t.Fatalf("normalizeOptions() error = %v, want an error about the smallest cluster component", err)
+			}
+		})
+	}
+}
+
+func TestMaxLinesBetween(t *testing.T) {
+	o := DefaultOptions()
+	tests := []struct {
+		name                string
+		source, destination float64
+		want                int
+	}{
+		{"both large", 0.26, 0.26, 3},
+		{"small source", 0.02, 0.26, 1},
+		{"small destination", 0.26, 0.02, 1},
+		{"free terminal", 0.26, 0, 3},
+		{"nothing fits", 0.005, 0.26, 0},
+	}
+	for _, tt := range tests {
+		if got := maxLinesBetween(o, tt.source, tt.destination); got != tt.want {
+			t.Errorf("%s: maxLinesBetween(%g, %g) = %d, want %d", tt.name, tt.source, tt.destination, got, tt.want)
+		}
+	}
+}
+
 func TestNormalizeOptionsAcceptsZeroPowerSourcesPerCluster(t *testing.T) {
 	o := DefaultOptions()
 	o.MinPowerSourcesPerCluster = 0

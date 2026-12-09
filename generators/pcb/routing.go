@@ -269,6 +269,7 @@ func addExtraSignalConnections(
 	type pair struct {
 		a, b hexgrid.GridPosition
 	}
+	radiusScales := clusterRadiusScales(clusters)
 	candidates := make([]pair, 0)
 	for _, cluster := range clusters {
 		for i := 0; i < len(cluster.Components); i++ {
@@ -288,6 +289,13 @@ func addExtraSignalConnections(
 		if len(traces) >= o.Connections {
 			break
 		}
+		maxLines := maxLinesBetween(o,
+			componentPhysicalRadius(o, radiusScales[candidate.a]),
+			componentPhysicalRadius(o, radiusScales[candidate.b]),
+		)
+		if maxLines == 0 {
+			continue
+		}
 		path, ok := findRoute(candidate.a, candidate.b, allowed, blocked, reserved, powerSideAny, rng)
 		if !ok || len(path) < 2 {
 			continue
@@ -295,7 +303,7 @@ func addExtraSignalConnections(
 		traces = append(traces, hexgrid.GridTrace{
 			Start:        candidate.a,
 			Path:         compressPath(path),
-			Lines:        randomLines(rng, o.MaxParallel),
+			Lines:        randomLines(rng, maxLines),
 			HideTerminal: true,
 		})
 		for _, position := range path[1 : len(path)-1] {
@@ -333,6 +341,7 @@ func addInterClusterConnections(
 	// A sparse random set of links creates occasional cross-cluster structure
 	// without making the board's clusters look like a fully connected mesh.
 	targetCount := rng.Intn(len(clusters))
+	radiusScales := clusterRadiusScales(clusters)
 	traces := make([]hexgrid.GridTrace, 0, targetCount)
 	for _, pair := range pairs {
 		if len(traces) >= targetCount {
@@ -347,6 +356,15 @@ func addInterClusterConnections(
 		}
 		rng.Shuffle(len(endpoints), func(i, j int) { endpoints[i], endpoints[j] = endpoints[j], endpoints[i] })
 		for _, endpoint := range endpoints {
+			// Inter-cluster traces are drawn between the accent cores of their
+			// endpoints, so the bundle must fit inside those cores.
+			maxLines := maxLinesBetween(o,
+				clusterPowerCorePhysicalRadius(o, radiusScales[endpoint[0]]),
+				clusterPowerCorePhysicalRadius(o, radiusScales[endpoint[1]]),
+			)
+			if maxLines == 0 {
+				continue
+			}
 			path, ok := findRoute(endpoint[0], endpoint[1], allowed, blocked, reserved, powerSideAny, rng)
 			if !ok || len(path) < 2 {
 				continue
@@ -354,7 +372,7 @@ func addInterClusterConnections(
 			traces = append(traces, hexgrid.GridTrace{
 				Start:        endpoint[0],
 				Path:         compressPath(path),
-				Lines:        randomLines(rng, o.MaxParallel),
+				Lines:        randomLines(rng, maxLines),
 				HideTerminal: true,
 			})
 			for _, position := range path[1 : len(path)-1] {
@@ -364,6 +382,22 @@ func addInterClusterConnections(
 		}
 	}
 	return traces
+}
+
+// clusterRadiusScales maps the position of every cluster component to its radius
+// scale. A scale of zero means 1.
+func clusterRadiusScales(clusters []clusterPlan) map[hexgrid.GridPosition]float64 {
+	scales := make(map[hexgrid.GridPosition]float64)
+	for _, cluster := range clusters {
+		for _, component := range cluster.Components {
+			scale := component.RadiusScale
+			if scale == 0 {
+				scale = 1
+			}
+			scales[component.Position] = scale
+		}
+	}
+	return scales
 }
 
 func hasTreeEdge(cluster clusterPlan, a, b hexgrid.GridPosition) bool {

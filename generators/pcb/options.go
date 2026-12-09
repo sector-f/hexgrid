@@ -14,6 +14,14 @@ const (
 	maxGenerationAttempts         = 20
 	maxDecorativeTraceCount       = 1000
 	powerCoreRadiusScale          = 0.36
+	sqrt3                         = 1.7320508075688772935
+
+	// If neither component radius bound is set, a cluster component's radius is
+	// ComponentRadius scaled by a value from unrangedMinimumRadiusScale up to
+	// unrangedMinimumRadiusScale+unrangedRadiusScaleRange. The hub keeps a scale
+	// of 1.
+	unrangedMinimumRadiusScale = 0.72
+	unrangedRadiusScaleRange   = 0.22
 )
 
 // PowerSourceSpacing controls the physical spacing between neighboring contacts
@@ -97,7 +105,8 @@ type Options struct {
 	// connecting components in different clusters. Generation may produce none.
 	InterClusterTraces bool
 	// MaxParallel is the maximum requested number of parallel tracks in a bundle (1-3).
-	// Power feeds automatically use fewer tracks when either endpoint core is smaller.
+	// A bundle automatically uses fewer tracks when it does not fit inside its
+	// endpoint components or cores.
 	MaxParallel int
 	// RouteAttempts is the number of randomized passes over all power feeds per placement.
 	RouteAttempts int
@@ -373,6 +382,11 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.PowerSourceStyle != PowerSourceStyleSingle && o.PowerSourceStyle != PowerSourceStyleDouble {
 		return o, fmt.Errorf("power-source style must be %q or %q", PowerSourceStyleSingle, PowerSourceStyleDouble)
 	}
+	// The mandatory signal traces connect every pair of parent and child
+	// components, so a single line must fit inside the smallest component.
+	if smallest := smallestClusterComponentRadius(o); o.TraceStrokeWidth/2 >= smallest*sqrt3/2 {
+		return o, fmt.Errorf("a single trace does not fit inside the smallest cluster component (radius %.6g); increase the component radius or reduce the trace stroke width", smallest)
+	}
 	if o.ConnectorInset >= o.Height/2 {
 		return o, fmt.Errorf("connector inset must be less than half the canvas height")
 	}
@@ -408,6 +422,41 @@ func normalizeOptions(o Options) (Options, error) {
 		}
 	}
 	return o, nil
+}
+
+// smallestClusterComponentRadius returns the smallest circumradius that a cluster
+// component can have.
+func smallestClusterComponentRadius(o Options) float64 {
+	if o.ComponentMinRadius == 0 && o.ComponentMaxRadius == 0 {
+		return o.ComponentRadius * unrangedMinimumRadiusScale
+	}
+	minimum, _ := clusterComponentRadiusBounds(o)
+	return minimum
+}
+
+// maxLinesBetween returns the largest line count, up to MaxParallel, of a bundle
+// that fits inside both of its endpoint components. The radii are physical
+// circumradii. A destinationRadius of zero means that the bundle ends at a free
+// terminal. maxLinesBetween returns zero if not even one line fits. The fit rule
+// matches the one that hexgrid.Render applies.
+func maxLinesBetween(o Options, sourceRadius, destinationRadius float64) int {
+	for lines := o.MaxParallel; lines >= 1; lines-- {
+		maxOffset := float64(lines-1) * o.TraceSpacing / 2
+		reach := maxOffset + o.TraceStrokeWidth/2
+		if reach < sourceRadius*sqrt3/2 && (destinationRadius <= 0 || reach < destinationRadius*sqrt3/2) {
+			return lines
+		}
+	}
+	return 0
+}
+
+// componentPhysicalRadius converts a component's radius scale into its
+// circumradius. As in hexgrid, a scale of zero means 1.
+func componentPhysicalRadius(o Options, radiusScale float64) float64 {
+	if radiusScale == 0 {
+		radiusScale = 1
+	}
+	return o.ComponentRadius * radiusScale
 }
 
 func clusterComponentRadiusBounds(o Options) (float64, float64) {
