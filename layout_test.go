@@ -531,3 +531,28 @@ func TestRenderRejectsInvalidGlowSettings(t *testing.T) {
 		})
 	}
 }
+
+func TestSceneRejectsPathThatReversesDirection(t *testing.T) {
+	tests := []struct {
+		name string
+		path []GridPosition
+	}{
+		{"back to the start", []GridPosition{{Q: 3, R: 0}, {Q: 0, R: 0}}},
+		{"partway back", []GridPosition{{Q: 3, R: 0}, {Q: 1, R: 0}}},
+		{"on the R axis", []GridPosition{{Q: 0, R: 3}, {Q: 0, R: 1}}},
+		{"on the S axis", []GridPosition{{Q: 3, R: -3}, {Q: 1, R: -1}}},
+		{"after a turn", []GridPosition{{Q: 2, R: 0}, {Q: 2, R: 2}, {Q: 2, R: 1}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := buildGeometryScene(Scene{
+				Options:    DefaultOptions(),
+				Components: []GridComponent{{Position: GridPosition{}, Style: ComponentStyleSingle}},
+				Traces:     []GridTrace{{Start: GridPosition{}, Path: tt.path, Lines: 1}},
+			})
+			if err == nil || !strings.Contains(err.Error(), "reverses direction") {
+				t.Fatalf("buildGeometryScene() error = %v, want an error about a reversed direction", err)
+			}
+		})
+	}
+}
