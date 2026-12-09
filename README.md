@@ -7,7 +7,7 @@ The repository separates three concerns:
 - **`hexgrid`** provides the axial grid, grid-oriented scene model, validation, and rendering entry points. It does not decide what an illustration should contain.
 - **`hexgrid/geometry`** provides the lower-level inch-based geometry types, collision checks, and SVG renderer for applications that need to work directly with physical coordinates.
 - **`generators/`** contains procedural composition algorithms that use `hexgrid` to create particular kinds of artwork. See [`generators/circuit`](generators/circuit/README.md).
-- **`cmd/`** contains executable programs that expose those generators through user interfaces, including [`circuit-cli`](cmd/circuit-cli/README.md), [`pcb-cli`](cmd/pcb-cli/README.md), and [`pcb-web`](cmd/pcb-web/README.md).
+- **`cmd/`** contains executable programs that expose those generators through user interfaces, including [`circuit-cli`](cmd/circuit-cli/README.md), [`circuit-web`](cmd/circuit-web), [`pcb-cli`](cmd/pcb-cli/README.md), and [`pcb-web`](cmd/pcb-web/README.md).
 
 The package produces vector graphics. Its output is SVG, which can be displayed in a browser or edited in a vector-graphics application such as Inkscape. Rendering supports optional neon glow on foreground traces, components, and terminal pads; the background grid and labels remain unfiltered.
 
@@ -31,7 +31,7 @@ The `geometry.Grid` type describes this lattice:
 | --- | --- |
 | `Pitch` | Center-to-center distance between neighboring cells, in inches. |
 | `Radius` | Distance from a hexagon's center to one of its vertices, in inches. |
-| `StrokeWidth` | Width of the background hexagon outlines, in inches. |
+| `StrokeWidth` | Width of the background hexagon outlines, in inches. A width of zero omits the grid from the SVG. |
 | `OmitPartial` | When true, omit background hexagons whose stroked outlines would extend beyond the canvas. |
 
 Grid pitch and hexagon radius are independent. The pitch determines the spacing of the coordinate lattice; the radius determines the size of the visible background hexagons. The radius, pitch, and stroke width should be chosen so neighboring outlines do not overlap unless that appearance is intentional.
@@ -89,7 +89,7 @@ b.R - a.R == 0
 (b.Q - a.Q) + (b.R - a.R) == 0
 ```
 
-For example, a trace can move directly from `(0, 0)` to `(0, -2)` without listing `(0, -1)`. A trace that changes direction must include the location of the turn as a waypoint.
+For example, a trace can move directly from `(0, 0)` to `(0, -2)` without listing `(0, -1)`. A trace that changes direction must include the location of the turn as a waypoint. A segment cannot point in the direction exactly opposite to the previous segment, so the renderer rejects a path that doubles back on itself.
 
 `Lines` controls how many parallel tracks make up the trace bundle. A value of `1` draws a single track. Larger values draw parallel tracks separated by `Options.TraceSpacing`, measured perpendicular to the route centerline. The renderer checks that the bundle and its offsets fit within the source and destination components.
 
@@ -113,6 +113,8 @@ For a manually authored composition, use `hexgrid.Scene` and `hexgrid.Render`:
 2. Add `GridComponent` values at the desired axial positions.
 3. Add `GridTrace` values that connect those components or end at free terminal positions.
 4. Pass the scene to `Render` to receive an SVG string.
+
+The `Color`, `GridColor`, `Background`, and `LabelColor` options accept SVG paint values. `Render` returns an error if one of them contains `;`, `=`, `<`, `>`, `"`, `&`, a backslash, or a control character.
 
 `hexgrid.Scene` is the public grid-oriented scene type. It supports grid-oriented label requests in `Scene.Labels`. Each request identifies a component by axial position and supplies ordered text candidates, preferred sides, spacing, and an optional inside-component fallback. `Render` measures the text, places labels without collisions, and renders them. Label font family, size, and color are configured through `Options`. `Options.LabelFontSize` is measured in physical points (1/72 inch), so an 8 pt label is about 0.11 inch tall regardless of the canvas size, and `DefaultOptions` sets it to 8.
 

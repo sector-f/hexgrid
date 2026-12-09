@@ -1,8 +1,11 @@
 package hexgrid
 
 import (
+	"cmp"
 	"fmt"
 	"math"
+	"strings"
+	"unicode"
 
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
@@ -231,6 +234,9 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 			if i > 0 && !areOnSameGridAxis(positions[i-1], position) {
 				return geometry.Scene{}, fmt.Errorf("trace %d path positions %d and %d do not lie on the same straight grid axis", traceIndex, i-1, i)
 			}
+			if i > 1 && reversesDirection(positions[i-2], positions[i-1], position) {
+				return geometry.Scene{}, fmt.Errorf("trace %d reverses direction at path position %d", traceIndex, i-1)
+			}
 			points[i] = gridgeom.PositionToPoint(position.Q, position.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
 		}
 		if len(points) < 2 {
@@ -411,7 +417,28 @@ func validateOptions(o Options) error {
 	if o.Color == "" {
 		return fmt.Errorf("stroke color cannot be empty")
 	}
+	colors := []struct {
+		name  string
+		value string
+	}{
+		{"stroke color", o.Color},
+		{"grid color", o.GridColor},
+		{"background", o.Background},
+		{"label color", o.LabelColor},
+	}
+	for _, color := range colors {
+		if strings.ContainsFunc(color.value, isForbiddenInColor) {
+			return fmt.Errorf("%s %q cannot contain any of ; = < > \" & \\ or a control character", color.name, color.value)
+		}
+	}
 	return nil
+}
+
+// isForbiddenInColor reports whether r cannot appear in a color string. These
+// characters can escape the style declaration or attribute that holds the color.
+// In particular, svgo treats a style string that contains "=" as a raw attribute.
+func isForbiddenInColor(r rune) bool {
+	return strings.ContainsRune(`;=<>"&\`, r) || unicode.IsControl(r)
 }
 
 // areOnSameGridAxis reports whether two distinct axial coordinates are collinear
@@ -422,6 +449,15 @@ func areOnSameGridAxis(a, b GridPosition) bool {
 		return false
 	}
 	return dq == 0 || dr == 0 || dq+dr == 0
+}
+
+// reversesDirection reports whether the segment from b to c points in the
+// direction exactly opposite to the segment from a to b. Both segments must lie
+// on grid axes, so that the signs of their (dq, dr) vectors identify their
+// directions.
+func reversesDirection(a, b, c GridPosition) bool {
+	return cmp.Compare(b.Q-a.Q, 0) == -cmp.Compare(c.Q-b.Q, 0) &&
+		cmp.Compare(b.R-a.R, 0) == -cmp.Compare(c.R-b.R, 0)
 }
 
 func clipTrackStartToComponent(track []geometry.Point, component geometry.Component, baseAngle, margin float64) ([]geometry.Point, error) {

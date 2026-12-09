@@ -1463,13 +1463,15 @@ func renderSVG(
 // assignComponentDetails makes randomized visual decisions in the generator. The
 // grid renderer receives an explicit ComponentStyle; it does not make random choices.
 // A separate RNG stream keeps detail selection from perturbing placement/routing.
+// The XOR with a constant keeps that stream from repeating the values that the
+// placement RNG draws from the same seed.
 func assignComponentDetails(o Options, components []Component, scene *hexgrid.Scene, seed int64) {
 	componentByIndex := make(map[int]Component, len(components))
 	for _, component := range components {
 		componentByIndex[component.Index] = component
 	}
 
-	detailRNG := rand.New(rand.NewSource(seed))
+	detailRNG := rand.New(rand.NewSource(seed ^ int64(0x44455441494c)))
 	for i := range scene.Components {
 		visualComponent := &scene.Components[i]
 		component, ok := componentByIndex[i]

@@ -48,7 +48,8 @@ type TextMetrics struct {
 func (m TextMetrics) Width() float64  { return m.MaxX - m.MinX }
 func (m TextMetrics) Height() float64 { return m.MaxY - m.MinY }
 
-// Grid describes the visible hexagonal lattice. Dimensions are in inches.
+// Grid describes the visible hexagonal lattice. Dimensions are in inches. A
+// StrokeWidth of zero omits the grid from the output.
 type Grid struct {
 	Pitch       float64
 	Radius      float64
@@ -362,27 +363,7 @@ func Render(scene Scene) string {
 	}
 
 	// Layer 1: continue grid hexagons beyond the canvas edge unless configured otherwise.
-	gridColor := strings.TrimSpace(scene.GridColor)
-	if gridColor == "" {
-		gridColor = scene.Color
-	}
-	canvas.Group(
-		`id="background-grid"`,
-		`fill="none"`,
-		fmt.Sprintf(`stroke="%s"`, html.EscapeString(gridColor)),
-		fmt.Sprintf(`stroke-width="%d"`, userUnits(scene.Grid.StrokeWidth)),
-		`stroke-linejoin="round"`,
-	)
-	for _, center := range gridCellCenters(scene.Width, scene.Height, scene.Grid.Pitch, scene.Orientation, -scene.Grid.Radius) {
-		if scene.Grid.OmitPartial && !hexagonFullyInsideCanvas(
-			center.X, center.Y, scene.Grid.Radius, scene.Grid.StrokeWidth,
-			scene.Width, scene.Height, scene.Orientation,
-		) {
-			continue
-		}
-		drawPolygon(canvas, HexVertices(center.X, center.Y, scene.Grid.Radius, scene.Orientation), "")
-	}
-	canvas.Gend()
+	drawBackgroundGrid(canvas, scene)
 
 	// Layer 2: shorten trace ends so each trace stops at the edge of its terminal pad.
 	traceGroup := []string{
@@ -468,6 +449,42 @@ func Render(scene Scene) string {
 		svg = addNeonGlowFilter(svg, scene)
 	}
 	return svg
+}
+
+// drawBackgroundGrid draws the background hexagons. It draws nothing if the grid
+// would be invisible, which is the case if the stroke width is zero or the grid
+// color, after the fallback to Color, is "none" or "transparent".
+func drawBackgroundGrid(canvas *svgo.SVG, scene Scene) {
+	gridColor := strings.TrimSpace(scene.GridColor)
+	if gridColor == "" {
+		gridColor = scene.Color
+	}
+	if scene.Grid.StrokeWidth == 0 || isNoPaint(gridColor) {
+		return
+	}
+	canvas.Group(
+		`id="background-grid"`,
+		`fill="none"`,
+		fmt.Sprintf(`stroke="%s"`, html.EscapeString(gridColor)),
+		fmt.Sprintf(`stroke-width="%d"`, userUnits(scene.Grid.StrokeWidth)),
+		`stroke-linejoin="round"`,
+	)
+	for _, center := range gridCellCenters(scene.Width, scene.Height, scene.Grid.Pitch, scene.Orientation, -scene.Grid.Radius) {
+		if scene.Grid.OmitPartial && !hexagonFullyInsideCanvas(
+			center.X, center.Y, scene.Grid.Radius, scene.Grid.StrokeWidth,
+			scene.Width, scene.Height, scene.Orientation,
+		) {
+			continue
+		}
+		drawPolygon(canvas, HexVertices(center.X, center.Y, scene.Grid.Radius, scene.Orientation), "")
+	}
+	canvas.Gend()
+}
+
+// isNoPaint reports whether an SVG paint value draws nothing.
+func isNoPaint(paint string) bool {
+	paint = strings.TrimSpace(paint)
+	return strings.EqualFold(paint, "none") || strings.EqualFold(paint, "transparent")
 }
 
 // addNeonGlowFilter inserts one SVG filter definition before the rendered scene's

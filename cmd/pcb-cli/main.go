@@ -155,18 +155,8 @@ func main() {
 		os.Exit(2)
 	}
 
-	file, err := os.Create(opts.Output)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "error opening file:", err)
-		os.Exit(1)
-	}
-	if _, err := io.WriteString(file, svgText); err != nil {
-		_ = file.Close()
+	if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
 		fmt.Fprintln(os.Stderr, "error writing file:", err)
-		os.Exit(1)
-	}
-	if err := file.Close(); err != nil {
-		fmt.Fprintln(os.Stderr, "error closing file:", err)
 		os.Exit(1)
 	}
 }
