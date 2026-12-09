@@ -431,7 +431,7 @@ func Render(scene Scene) string {
 			"font-family:%s;font-size:%spt;font-kerning:normal;font-variant-ligatures:none;text-anchor:%s",
 			cssFontFamily(scene.LabelFontFamily), formatFloat(scene.LabelFontSize), label.Anchor,
 		)
-		canvas.Text(userUnits(label.X), userUnits(label.Y), html.EscapeString(label.Text), html.EscapeString(style))
+		canvas.Text(userUnits(label.X), userUnits(label.Y), label.Text, html.EscapeString(style))
 	}
 	canvas.Gend()
 
