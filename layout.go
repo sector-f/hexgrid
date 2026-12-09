@@ -519,20 +519,3 @@ func clipTrackEndToComponent(track []geometry.Point, component geometry.Componen
 	}
 	return nil, fmt.Errorf("trace path never enters its destination component from outside")
 }
-
-func absInt(value int) int {
-	if value < 0 {
-		return -value
-	}
-	return value
-}
-
-func maxInt(values ...int) int {
-	maximum := values[0]
-	for _, value := range values[1:] {
-		if value > maximum {
-			maximum = value
-		}
-	}
-	return maximum
-}

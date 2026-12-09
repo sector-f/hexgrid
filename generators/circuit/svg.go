@@ -358,7 +358,7 @@ func degreesToRadians(degrees float64) float64 { return degrees * math.Pi / 180.
 // axialDistance is the axial hex-grid metric: max(|dq|, |dr|, |dq+dr|).
 func axialDistance(a, b Coord) int {
 	dq, dr := a.Q-b.Q, a.R-b.R
-	return maxInt(absInt(dq), absInt(dr), absInt(dq+dr))
+	return max(absInt(dq), absInt(dr), absInt(dq+dr))
 }
 
 // isAxisAligned reports whether the cells lie on one of the six principal lattice axes.
@@ -372,23 +372,6 @@ func absInt(v int) int {
 		return -v
 	}
 	return v
-}
-
-func maxInt(values ...int) int {
-	m := values[0]
-	for _, v := range values[1:] {
-		if v > m {
-			m = v
-		}
-	}
-	return m
-}
-
-func minInt(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }
 
 func add(a, b Point) Point { return Point{X: a.X + b.X, Y: a.Y + b.Y} }
@@ -435,7 +418,7 @@ func chooseComponents(o Options, rng *rand.Rand) ([]Component, [][2]int, error) 
 	// shuffled order when choosing among equally suitable positions.
 	rng.Shuffle(len(coords), func(i, j int) { coords[i], coords[j] = coords[j], coords[i] })
 
-	clusterCount := minInt(maximumClusterCount, maxInt(1, int(math.Ceil(float64(o.ComponentCount)/float64(componentsPerClusterAnchor)))))
+	clusterCount := min(maximumClusterCount, max(1, int(math.Ceil(float64(o.ComponentCount)/float64(componentsPerClusterAnchor)))))
 	anchors := chooseClusterAnchors(coords, candidateMap, clusterCount)
 	selected, err := growClusters(coords, anchors, o.ComponentCount, rng)
 	if err != nil {
@@ -745,7 +728,7 @@ func routeHitsComponent(track []Point, component Component, orientation string, 
 }
 
 func segmentPairs(points []Point) [][2]Point {
-	pairs := make([][2]Point, 0, maxInt(0, len(points)-1))
+	pairs := make([][2]Point, 0, max(0, len(points)-1))
 	for i := 0; i+1 < len(points); i++ {
 		pairs = append(pairs, [2]Point{points[i], points[i+1]})
 	}
