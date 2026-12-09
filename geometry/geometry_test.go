@@ -3,6 +3,7 @@ package geometry
 import (
 	"math"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -147,5 +148,37 @@ func midpointFacingAxis(min, max, normal float64) float64 {
 		return max
 	default:
 		return (min + max) / 2
+	}
+}
+
+func TestRenderOmitsInvisibleBackgroundGrid(t *testing.T) {
+	base := Scene{
+		Width: 2, Height: 2, Orientation: "pointy", Color: "#396CF8",
+		Grid: Grid{Pitch: 0.5, Radius: 0.26, StrokeWidth: 0.004},
+	}
+	tests := []struct {
+		name string
+		edit func(*Scene)
+		want bool
+	}{
+		{"visible grid", func(*Scene) {}, true},
+		{"zero stroke width", func(s *Scene) { s.Grid.StrokeWidth = 0 }, false},
+		{"grid color none", func(s *Scene) { s.GridColor = "none" }, false},
+		{"grid color transparent", func(s *Scene) { s.GridColor = " Transparent " }, false},
+		{"fallback color none", func(s *Scene) { s.Color = "none" }, false},
+		{"grid color overrides invisible color", func(s *Scene) { s.Color, s.GridColor = "none", "red" }, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			scene := base
+			tt.edit(&scene)
+			svg := Render(scene)
+			if got := strings.Contains(svg, `id="background-grid"`); got != tt.want {
+				t.Errorf("background grid present = %t, want %t", got, tt.want)
+			}
+			if got := strings.Contains(svg, "<polygon"); got != tt.want {
+				t.Errorf("grid polygons present = %t, want %t", got, tt.want)
+			}
+		})
 	}
 }

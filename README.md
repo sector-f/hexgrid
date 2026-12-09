@@ -31,7 +31,7 @@ The `geometry.Grid` type describes this lattice:
 | --- | --- |
 | `Pitch` | Center-to-center distance between neighboring cells, in inches. |
 | `Radius` | Distance from a hexagon's center to one of its vertices, in inches. |
-| `StrokeWidth` | Width of the background hexagon outlines, in inches. |
+| `StrokeWidth` | Width of the background hexagon outlines, in inches. A width of zero omits the grid from the SVG. |
 | `OmitPartial` | When true, omit background hexagons whose stroked outlines would extend beyond the canvas. |
 
 Grid pitch and hexagon radius are independent. The pitch determines the spacing of the coordinate lattice; the radius determines the size of the visible background hexagons. The radius, pitch, and stroke width should be chosen so neighboring outlines do not overlap unless that appearance is intentional.
