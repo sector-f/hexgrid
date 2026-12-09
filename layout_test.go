@@ -7,6 +7,7 @@ import (
 
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
+	"github.com/sector-f/hexgrid/internal/svgtest"
 )
 
 func TestSceneBuildsComponentsAndParallelTrace(t *testing.T) {
@@ -303,6 +304,40 @@ func TestRenderPlacesGridLabelRequests(t *testing.T) {
 	}
 	if !strings.Contains(svg, "VCO") {
 		t.Fatalf("rendered SVG does not contain the requested label: %s", svg)
+	}
+}
+
+func TestRenderEscapesLabelTextOnce(t *testing.T) {
+	const text = `R&D <x> "q"`
+
+	options := DefaultOptions()
+	options.LabelFontFamily = "DejaVu Sans Mono"
+	options.LabelFontSize = 40
+	scene := Scene{
+		Options: options,
+		Components: []GridComponent{{
+			Position: GridPosition{},
+			Style:    ComponentStyleSingle,
+		}},
+		Labels: []GridLabelRequest{{
+			Component: GridPosition{},
+			Candidates: []GridLabelCandidate{{
+				Text:      text,
+				SideOrder: []int{0, 1, 2, 3, 4, 5},
+			}},
+			Gap:       0.02,
+			Padding:   0.005,
+			ObjectGap: 0.006,
+		}},
+	}
+	svg, err := Render(scene)
+	if err != nil {
+		t.Fatalf("Render() error = %v", err)
+	}
+
+	doc := svgtest.CheckWellFormed(t, svg)
+	if len(doc.Texts) != 1 || doc.Texts[0] != text {
+		t.Fatalf("text elements = %q, want exactly [%q]", doc.Texts, text)
 	}
 }
 
