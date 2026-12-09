@@ -130,7 +130,7 @@ func TestGridTraceGeometryMatchesRouterGeometry(t *testing.T) {
 		{Q: 2, R: 1},
 		{Q: 2, R: 2},
 	}
-	baseAngle := degreesToRadians(-60)
+	baseAngle := geometry.OrientationBaseAngle("pointy")
 	components := []Component{
 		{
 			HexComponent: HexComponent{Index: 0, X: options.Width / 2, Y: options.Height / 2, Radius: options.ComponentRadius},

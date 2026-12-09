@@ -52,10 +52,7 @@ func TestFinalSceneInvariants(t *testing.T) {
 	for _, orientation := range []string{"pointy", "flat"} {
 		t.Run(orientation, func(t *testing.T) {
 			// The face normals of a hexagon start at these angles.
-			baseAngle := degreesToRadians(-60)
-			if orientation == "flat" {
-				baseAngle = degreesToRadians(30)
-			}
+			baseAngle := geometry.OrientationBaseAngle(orientation)
 			totalLabels := 0
 			for seed := int64(0); seed < 20; seed++ {
 				t.Run(fmt.Sprintf("seed %d", seed), func(t *testing.T) {

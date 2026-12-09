@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/rand"
 	"testing"
+
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 // routeForTest places components and routes connections for one seed, in the
@@ -20,10 +22,7 @@ func routeForTest(t *testing.T, opts Options, seed int64) ([]Component, []Accept
 	if err != nil {
 		t.Fatalf("chooseComponents: %v", err)
 	}
-	baseAngle := degreesToRadians(-60)
-	if opts.Orientation == "flat" {
-		baseAngle = degreesToRadians(30)
-	}
+	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
 	accepted, _ := newRouter(opts, components, edges, baseAngle, rng).route()
 	if len(accepted) == 0 {
 		t.Fatal("no connections were accepted, so the test cannot check any line counts")

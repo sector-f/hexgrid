@@ -226,13 +226,8 @@ func Generate(options Options) (string, int, int, error) {
 	}
 
 	// All routing directions use the same six 60-degree increments as the hexagonal
-	// lattice, starting from the outward normal of side 0. This code calculates the
-	// angle at run time on purpose: the constant in geometry.OrientationBaseAngle
-	// differs from it in the last bit, which changes the routes that a seed produces.
-	baseAngle := degreesToRadians(-60)
-	if opts.Orientation == "flat" {
-		baseAngle = degreesToRadians(30)
-	}
+	// lattice, starting from the outward normal of side 0.
+	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
 
 	return generateWithSeedAttempts(opts.GenerationAttempts, masterSeed, func(seed int64) (string, int, int, error) {
 		return generateAttempt(opts, seed, baseAngle)

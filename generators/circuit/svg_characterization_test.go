@@ -8,6 +8,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 // closeEnough compares floating-point geometry using an absolute tolerance.
@@ -259,7 +261,7 @@ func TestFindRouteForSide(t *testing.T) {
 	if minLatticeMoves != wantMinimumLatticeMoves {
 		t.Fatalf("minLatticeMoves = %d, want %d", minLatticeMoves, wantMinimumLatticeMoves)
 	}
-	baseAngle := degreesToRadians(-60)
+	baseAngle := geometry.OrientationBaseAngle("pointy")
 
 	// This destination requires at least one turn after leaving the source in direction 0.
 	src := Component{HexComponent: HexComponent{Index: 0}, Q: 0, R: 0}
@@ -337,7 +339,7 @@ func TestBuildConnectionRejectsRouteThatRevisitsACell(t *testing.T) {
 		p := coordToXY(coord, opts.Width, opts.Height, opts.RoutingPitch, opts.Orientation)
 		components[i] = Component{HexComponent: HexComponent{Index: i, X: p.X, Y: p.Y, Radius: opts.ComponentRadius}, Q: coord.Q, R: coord.R}
 	}
-	rt := newRouter(opts, components, nil, degreesToRadians(-60), rand.New(rand.NewSource(42)))
+	rt := newRouter(opts, components, nil, geometry.OrientationBaseAngle("pointy"), rand.New(rand.NewSource(42)))
 	if got := rt.buildConnection(components[0], components[1], path, directions[0]); got != nil {
 		t.Fatalf("buildConnection() accepted a route that crosses itself: %v", got.Path)
 	}
