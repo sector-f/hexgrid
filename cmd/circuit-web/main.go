@@ -8,6 +8,7 @@ import (
 	"flag"
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"math"
 	"net/http"
@@ -131,6 +132,10 @@ func handleGenerate(w http.ResponseWriter, r *http.Request) {
 	var request generateRequest
 	if err := decoder.Decode(&request); err != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
+		return
+	}
+	if err := decoder.Decode(&struct{}{}); err != io.EOF {
+		writeJSONError(w, http.StatusBadRequest, "invalid request: expected a single JSON object")
 		return
 	}
 

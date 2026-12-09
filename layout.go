@@ -296,9 +296,22 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 
 // Render validates, converts, places grid-oriented labels, and renders a scene as SVG.
 func Render(scene Scene) (string, error) {
-	visual, err := buildGeometryScene(scene)
+	visual, err := BuildGeometry(scene)
 	if err != nil {
 		return "", err
+	}
+	return geometry.Render(visual), nil
+}
+
+// BuildGeometry validates a scene, converts it to physical geometry, and places
+// its labels. It returns the geometry.Scene that Render draws, so that callers
+// and tests can inspect the components, traces, terminal pads, and placed labels
+// without parsing SVG. BuildGeometry calls the lazy candidate and side-order
+// providers of the label requests, just as Render does.
+func BuildGeometry(scene Scene) (geometry.Scene, error) {
+	visual, err := buildGeometryScene(scene)
+	if err != nil {
+		return geometry.Scene{}, err
 	}
 
 	componentIndices := make(map[GridPosition]int, len(scene.Components))
@@ -312,7 +325,7 @@ func Render(scene Scene) (string, error) {
 		}
 		componentIndex, exists := componentIndices[request.Component]
 		if !exists {
-			return "", fmt.Errorf("label %d refers to grid position (%d, %d), which has no component", labelIndex, request.Component.Q, request.Component.R)
+			return geometry.Scene{}, fmt.Errorf("label %d refers to grid position (%d, %d), which has no component", labelIndex, request.Component.Q, request.Component.R)
 		}
 		convertCandidates := func(gridCandidates []GridLabelCandidate) []geometry.LabelCandidate {
 			candidates := make([]geometry.LabelCandidate, len(gridCandidates))
@@ -346,7 +359,7 @@ func Render(scene Scene) (string, error) {
 
 	placedLabels, err := geometry.PlaceLabelGroups(&visual, groups)
 	if err != nil {
-		return "", err
+		return geometry.Scene{}, err
 	}
 	// An internal label occupies the component's center. Suppress nested outlines
 	// beneath that label without requiring callers to know its eventual placement.
@@ -356,7 +369,7 @@ func Render(scene Scene) (string, error) {
 			visual.Components[label.ComponentIndex].Detail = geometry.ComponentDetailNone
 		}
 	}
-	return geometry.Render(visual), nil
+	return visual, nil
 }
 
 func geometryComponentStyle(style ComponentStyle) (geometry.ComponentStyle, bool) {
