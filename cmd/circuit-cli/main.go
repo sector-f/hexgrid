@@ -8,7 +8,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"strconv"
 	"strings"
@@ -162,15 +161,7 @@ func main() {
 		os.Exit(2)
 	}
 
-	file, err := os.Create(opts.Output)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "error opening file:", err)
-		os.Exit(1)
-	}
-	defer file.Close()
-
-	_, err = io.WriteString(file, svgText)
-	if err != nil {
+	if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
 		fmt.Fprintln(os.Stderr, "error writing file:", err)
 		os.Exit(1)
 	}
