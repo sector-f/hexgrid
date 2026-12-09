@@ -128,6 +128,8 @@ func DefaultOptions() Options {
 		TraceStrokeWidth:            0.008,
 		TraceSpacing:                0.035,
 		NodeRadius:                  0.014,
+		LabelFontFamily:             "monospace",
+		LabelFontSize:               8,
 	}
 }
 

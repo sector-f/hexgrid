@@ -293,11 +293,20 @@ func labelFits(scene Scene, owner Component, candidate Label, request LabelReque
 
 	// Treat the entire component polygon as occupied, not just its thin outline.
 	componentCheck := expandRect(bounds, request.ObjectGap)
+	// An external label sits Gap away from its owner, so Gap alone controls that
+	// distance. Checking the owner without the ObjectGap expansion prevents a Gap
+	// that is not larger than ObjectGap from rejecting every external label.
+	ownerCheck := expandRect(bounds, -epsilon)
 	for _, component := range scene.Components {
-		if candidate.Inside && component.Index == owner.Index {
+		isOwner := component.Index == owner.Index
+		if candidate.Inside && isOwner {
 			continue
 		}
-		if rectIntersectsPolygon(componentCheck, HexVertices(component.X, component.Y, component.Radius, scene.Orientation)) {
+		check := componentCheck
+		if isOwner {
+			check = ownerCheck
+		}
+		if rectIntersectsPolygon(check, HexVertices(component.X, component.Y, component.Radius, scene.Orientation)) {
 			return fmt.Errorf("label intersects component %d", component.Index)
 		}
 	}
