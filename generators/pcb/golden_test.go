@@ -1,8 +1,16 @@
+// Golden files in testdata/ hold the expected SVG output. To regenerate them
+// after an intentional output change, run:
+//
+//	go test ./generators/pcb -run Golden -update
+//
+// Review the resulting diff before committing it.
+
 package pcb
 
 import (
-	"os"
 	"testing"
+
+	"github.com/sector-f/hexgrid/internal/goldentest"
 )
 
 func TestDefaultGolden(t *testing.T) {
@@ -17,14 +25,7 @@ func TestDefaultGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want, err := os.ReadFile(filename)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if got != string(want) {
-		t.Fatal("Generated SVG file did not match expected SVG file")
-	}
+	goldentest.Assert(t, filename, []byte(got))
 }
 
 func TestOptionsGolden(t *testing.T) {
@@ -51,12 +52,5 @@ func TestOptionsGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want, err := os.ReadFile(filename)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if got != string(want) {
-		t.Fatal("Generated SVG file did not match expected SVG file")
-	}
+	goldentest.Assert(t, filename, []byte(got))
 }
