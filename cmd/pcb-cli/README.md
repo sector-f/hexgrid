@@ -218,7 +218,6 @@ Power-feed line counts are randomized up to the capacity of both the fixed sourc
 | `--power-source-spacing` | `separated` | `separated` places physical contacts two lattice cells apart; `adjacent` places them in neighboring cells. |
 | `--power-source-style` | `single` | Base-layer style for all contacts: `single` or concentric `double` hexagons. |
 | `--connector-inset` | `0.25` | Requested gap between each enabled source row and its nearest canvas edge. |
-| `--connector-count` | `10` | Deprecated alias for `--bottom-power-source-count`. |
 
 The two row counts may individually be zero. Their sum must be at least `cluster-count × min-power-sources-per-cluster`; contacts beyond the selected number remain visible but unused. When the minimum is zero, no physical power contacts are required even when the maximum is nonzero. Each enabled row must fit on its corresponding canvas edge. In separated mode, each physical contact occupies every other lattice position.
 

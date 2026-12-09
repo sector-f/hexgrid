@@ -114,27 +114,6 @@ func TestDefaultOptionsUseSingleSeparatedPowerContacts(t *testing.T) {
 	}
 }
 
-func TestLegacyConnectorCountMapsToBottomRow(t *testing.T) {
-	o := DefaultOptions()
-	o.ConnectorCount = 9
-	normalized, err := normalizeOptions(o)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if normalized.BottomPowerSourceCount != 9 {
-		t.Fatalf("legacy connector count mapped to bottom count %d, want 9", normalized.BottomPowerSourceCount)
-	}
-	o = DefaultOptions()
-	o.BottomPowerSourceCount = 7
-	normalized, err = normalizeOptions(o)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if normalized.BottomPowerSourceCount != 7 {
-		t.Fatalf("explicit bottom source count was overridden: got %d, want 7", normalized.BottomPowerSourceCount)
-	}
-}
-
 func TestNormalizeOptionsRejectsTracesWiderThanTheSmallestComponent(t *testing.T) {
 	tests := []struct {
 		name string

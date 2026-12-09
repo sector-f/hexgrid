@@ -170,10 +170,6 @@ type Options struct {
 	// nearest canvas edge. Lattice snapping and component clearance may leave a larger gap.
 	ConnectorInset float64
 
-	// ConnectorCount is retained as a deprecated compatibility alias for
-	// BottomPowerSourceCount. New callers should use the explicit top/bottom fields.
-	ConnectorCount int
-
 	// Seed makes generation reproducible when SeedSet is true.
 	Seed int64
 	// SeedSet distinguishes an explicitly selected seed (including zero) from the
@@ -222,7 +218,6 @@ func DefaultOptions() Options {
 		GridStrokeWidth:                       0.0035,
 		TopPowerSourceCount:                   10,
 		BottomPowerSourceCount:                defaultBottomPowerSourceCount,
-		ConnectorCount:                        defaultBottomPowerSourceCount,
 		PowerSourceSpacing:                    PowerSourceSpacingSeparated,
 		PowerSourceStyle:                      PowerSourceStyleSingle,
 		ConstrainComponentsToPowerSourceSpan:  false,
@@ -232,12 +227,6 @@ func DefaultOptions() Options {
 }
 
 func normalizeOptions(o Options) (Options, error) {
-	// Preserve the old CLI/API field without making it authoritative for new
-	// callers that set BottomPowerSourceCount directly.
-	if o.ConnectorCount != 0 && o.ConnectorCount != defaultBottomPowerSourceCount &&
-		o.BottomPowerSourceCount == defaultBottomPowerSourceCount {
-		o.BottomPowerSourceCount = o.ConnectorCount
-	}
 	if strings.TrimSpace(o.BaseColor) == "" {
 		return o, fmt.Errorf("base color cannot be empty")
 	}

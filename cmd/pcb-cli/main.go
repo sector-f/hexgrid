@@ -89,7 +89,6 @@ func parseOptions(arguments []string, stderr io.Writer) (CLIOptions, error) {
 
 	flags.IntVar(&opts.Generator.TopPowerSourceCount, "top-power-source-count", opts.Generator.TopPowerSourceCount, "Number of potential power-source positions along the top edge.")
 	flags.IntVar(&opts.Generator.BottomPowerSourceCount, "bottom-power-source-count", opts.Generator.BottomPowerSourceCount, "Number of potential power-source positions along the bottom edge.")
-	flags.IntVar(&opts.Generator.ConnectorCount, "connector-count", opts.Generator.ConnectorCount, "Deprecated alias for --bottom-power-source-count.")
 	spacing := string(opts.Generator.PowerSourceSpacing)
 	flags.StringVar(&spacing, "power-source-spacing", spacing, "Spacing between active contacts: 'separated' leaves an empty position between them; 'adjacent' permits neighbors.")
 	style := string(opts.Generator.PowerSourceStyle)

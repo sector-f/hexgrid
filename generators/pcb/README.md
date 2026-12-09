@@ -110,5 +110,3 @@ Every configured physical contact is rendered in both modes. In separated mode, 
 `ConstrainLayoutToPowerSourceTrapezoid` is an independent, opt-in constraint. It uses the leftmost and rightmost configured physical contacts on each source row, then linearly interpolates the left and right boundaries between those rows. It requires both the top and bottom source rows. Components, cluster growth, signal traces, and power feeds are restricted to the resulting trapezoid. When both layout constraints are enabled, their allowed regions are intersected.
 
 `MinComponentsPerCluster` must be at least one, and the requested ordinary component count must be sufficient to satisfy that minimum across all clusters. Power-source limits must satisfy `0 <= MinPowerSourcesPerCluster <= MaxPowerSourcesPerCluster <= 6`. The current option limit is six feeds per cluster. Component density and route clearance may make lower practical maxima necessary.
-
-`ConnectorCount` is retained as a deprecated compatibility alias for `BottomPowerSourceCount`. New code should use the explicit top and bottom count fields.
