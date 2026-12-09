@@ -341,6 +341,67 @@ func TestRenderEscapesLabelTextOnce(t *testing.T) {
 	}
 }
 
+func TestRenderPlacesExternalLabelWithZeroGap(t *testing.T) {
+	options := DefaultOptions()
+	options.LabelFontFamily = "DejaVu Sans Mono"
+	options.LabelFontSize = 12
+	scene := Scene{
+		Options: options,
+		Components: []GridComponent{{
+			Position: GridPosition{},
+			Style:    ComponentStyleSingle,
+		}},
+		Labels: []GridLabelRequest{{
+			Component: GridPosition{},
+			Candidates: []GridLabelCandidate{{
+				Text:      "VCO",
+				SideOrder: []int{0, 1, 2, 3, 4, 5},
+			}},
+			Gap:       0,
+			Padding:   0.005,
+			ObjectGap: 0.006,
+		}},
+	}
+	svg, err := Render(scene)
+	if err != nil {
+		t.Fatalf("Render() error = %v", err)
+	}
+
+	doc := svgtest.CheckWellFormed(t, svg)
+	if len(doc.Texts) != 1 || doc.Texts[0] != "VCO" {
+		t.Fatalf("text elements = %q, want exactly [\"VCO\"]", doc.Texts)
+	}
+}
+
+func TestRenderPlacesLabelsWithDefaultOptions(t *testing.T) {
+	scene := Scene{
+		Options: DefaultOptions(),
+		Components: []GridComponent{{
+			Position: GridPosition{},
+			Style:    ComponentStyleSingle,
+		}},
+		Labels: []GridLabelRequest{{
+			Component: GridPosition{},
+			Candidates: []GridLabelCandidate{{
+				Text:      "VCO",
+				SideOrder: []int{0, 1, 2, 3, 4, 5},
+			}},
+			Gap:       0.05,
+			Padding:   0.005,
+			ObjectGap: 0.006,
+		}},
+	}
+	svg, err := Render(scene)
+	if err != nil {
+		t.Fatalf("Render() with DefaultOptions() error = %v", err)
+	}
+
+	doc := svgtest.CheckWellFormed(t, svg)
+	if len(doc.Texts) != 1 || doc.Texts[0] != "VCO" {
+		t.Fatalf("text elements = %q, want exactly [\"VCO\"]", doc.Texts)
+	}
+}
+
 func distance(a, b geometry.Point) float64 {
 	dx, dy := a.X-b.X, a.Y-b.Y
 	return math.Hypot(dx, dy)
