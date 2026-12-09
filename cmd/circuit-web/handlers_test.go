@@ -69,11 +69,6 @@ func TestHandleGenerateRejectsUnknownJSONFields(t *testing.T) {
 }
 
 func TestHandleGenerateRejectsTrailingJSONValues(t *testing.T) {
-	// handleGenerate decodes only the first JSON value, so it currently returns
-	// 200 for this request. pcb-web returns 400. Remove this skip when
-	// circuit-web rejects trailing values.
-	t.Skip("known bug: circuit-web accepts trailing JSON values")
-
 	// The first value is a valid request, so only the trailing value can cause
 	// the rejection.
 	body := append(validRequestBody(t), []byte(" {}")...)
