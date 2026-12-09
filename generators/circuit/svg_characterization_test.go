@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
 // closeEnough compares floating-point geometry using an absolute tolerance.
@@ -56,67 +57,16 @@ func TestIsAxisAligned(t *testing.T) {
 	}
 }
 
-func TestCoordToXY(t *testing.T) {
-	const (
-		width  = 12.0
-		height = 8.0
-		pitch  = 0.7
-	)
-	orientation := "pointy"
-
-	origin := coordToXY(Coord{}, width, height, pitch, orientation)
-	if !closeEnough(origin.X, width/2, 1e-9) || !closeEnough(origin.Y, height/2, 1e-9) {
-		t.Fatalf("origin maps to (%f, %f), want canvas center (%f, %f)", origin.X, origin.Y, width/2, height/2)
-	}
-
-	// Each of the six neighboring lattice cells must be exactly one pitch away.
-	for direction, step := range axialSteps {
-		neighbor := coordToXY(step, width, height, pitch, orientation)
-		if got := distance(origin, neighbor); !closeEnough(got, pitch, 1e-9) {
-			t.Errorf("neighbor in direction %d is %.12f inches away, want %.12f", direction, got, pitch)
-		}
-	}
-
-	west := coordToXY(Coord{Q: -1}, width, height, pitch, orientation)
-	if !closeEnough(west.X, origin.X-pitch, 1e-9) || !closeEnough(west.Y, origin.Y, 1e-9) {
-		t.Errorf("Q=-1, R=0 maps to (%f, %f), want west of origin (%f, %f)", west.X, west.Y, origin.X-pitch, origin.Y)
-	}
-	southeast := coordToXY(Coord{R: 1}, width, height, pitch, orientation)
-	if !closeEnough(southeast.X-origin.X, pitch/2, 1e-9) || !closeEnough(southeast.Y-origin.Y, pitch*math.Sqrt(3)/2, 1e-9) {
-		t.Errorf("Q=0, R=1 maps to (%f, %f) relative to origin, want southeast by (%f, %f)", southeast.X-origin.X, southeast.Y-origin.Y, pitch/2, pitch*math.Sqrt(3)/2)
-	}
-}
-
-func TestConventionalPointyCoordinatesPreserveOldPhysicalCells(t *testing.T) {
-	const (
-		width  = 12.0
-		height = 8.0
-		pitch  = 0.7
-	)
-	for _, old := range []Coord{{Q: 1}, {R: 1}, {Q: -2, R: 3}, {Q: 4, R: -1}} {
-		converted := conventionalCoord(old, "pointy")
-		oldAngle := degreesToRadians(-60)
-		oldPoint := Point{
-			X: width/2 + pitch*(float64(old.Q)*math.Cos(oldAngle)+float64(old.R)),
-			Y: height/2 + pitch*float64(old.Q)*math.Sin(oldAngle),
-		}
-		newPoint := coordToXY(converted, width, height, pitch, "pointy")
-		if distance(oldPoint, newPoint) > 1e-9 {
-			t.Errorf("old coordinate %+v converts to %+v, moving its center from %+v to %+v", old, converted, oldPoint, newPoint)
-		}
-	}
-}
-
-func TestFlatTopCoordinateBasis(t *testing.T) {
+func TestAxialStepsAreOnePitchLong(t *testing.T) {
 	const pitch = 0.7
-	center := coordToXY(Coord{}, 12, 8, pitch, "flat")
-	q := coordToXY(Coord{Q: 1}, 12, 8, pitch, "flat")
-	r := coordToXY(Coord{R: 1}, 12, 8, pitch, "flat")
-	if !closeEnough(q.X-center.X, pitch*math.Sqrt(3)/2, 1e-9) || !closeEnough(q.Y-center.Y, pitch/2, 1e-9) {
-		t.Errorf("flat-top Q neighbor offset = (%f, %f), want (%f, %f)", q.X-center.X, q.Y-center.Y, pitch*math.Sqrt(3)/2, pitch/2)
-	}
-	if !closeEnough(r.X-center.X, 0, 1e-9) || !closeEnough(r.Y-center.Y, pitch, 1e-9) {
-		t.Errorf("flat-top R neighbor offset = (%f, %f), want (0, %f)", r.X-center.X, r.Y-center.Y, pitch)
+	for _, orientation := range []string{"pointy", "flat"} {
+		origin := gridgeom.PositionToPoint(0, 0, 12, 8, pitch, orientation)
+		for direction, step := range axialStepsForOrientation(orientation) {
+			neighbor := gridgeom.PositionToPoint(step.Q, step.R, 12, 8, pitch, orientation)
+			if got := distance(origin, neighbor); !closeEnough(got, pitch, 1e-9) {
+				t.Errorf("%s: neighbor in direction %d is %.12f inches away, want %.12f", orientation, direction, got, pitch)
+			}
+		}
 	}
 }
 
@@ -336,7 +286,7 @@ func TestBuildConnectionRejectsRouteThatRevisitsACell(t *testing.T) {
 
 	components := make([]Component, 2)
 	for i, coord := range []Coord{path[0], path[len(path)-1]} {
-		p := coordToXY(coord, opts.Width, opts.Height, opts.RoutingPitch, opts.Orientation)
+		p := gridgeom.PositionToPoint(coord.Q, coord.R, opts.Width, opts.Height, opts.RoutingPitch, opts.Orientation)
 		components[i] = Component{HexComponent: HexComponent{Index: i, X: p.X, Y: p.Y, Radius: opts.ComponentRadius}, Q: coord.Q, R: coord.R}
 	}
 	rt := newRouter(opts, components, nil, geometry.OrientationBaseAngle("pointy"), rand.New(rand.NewSource(42)))

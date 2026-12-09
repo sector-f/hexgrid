@@ -8,6 +8,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
 func TestGridSceneForRenderUsesAxialComponentsAndGridTraces(t *testing.T) {
@@ -139,8 +140,8 @@ func TestGridTraceGeometryMatchesRouterGeometry(t *testing.T) {
 		{
 			HexComponent: HexComponent{
 				Index:  1,
-				X:      coordToXY(path[len(path)-1], options.Width, options.Height, options.RoutingPitch, options.Orientation).X,
-				Y:      coordToXY(path[len(path)-1], options.Width, options.Height, options.RoutingPitch, options.Orientation).Y,
+				X:      gridgeom.PositionToPoint(path[len(path)-1].Q, path[len(path)-1].R, options.Width, options.Height, options.RoutingPitch, options.Orientation).X,
+				Y:      gridgeom.PositionToPoint(path[len(path)-1].Q, path[len(path)-1].R, options.Width, options.Height, options.RoutingPitch, options.Orientation).Y,
 				Radius: options.ComponentRadius,
 			},
 			Q: 2, R: 2, RadiusScale: 1,
@@ -150,7 +151,7 @@ func TestGridTraceGeometryMatchesRouterGeometry(t *testing.T) {
 	// Reconstruct the router's established centerline and parallel tracks.
 	routePoints := []Point{faceMidpoint(components[0], 1, baseAngle)}
 	for _, coord := range path[1:] {
-		routePoints = append(routePoints, coordToXY(coord, options.Width, options.Height, options.RoutingPitch, options.Orientation))
+		routePoints = append(routePoints, gridgeom.PositionToPoint(coord.Q, coord.R, options.Width, options.Height, options.RoutingPitch, options.Orientation))
 	}
 	legacyTracks := make([][]Point, 2)
 	for line := range legacyTracks {
