@@ -352,7 +352,6 @@ func BuildGeometry(scene Scene) (geometry.Scene, error) {
 	for _, label := range placedLabels {
 		if label.Inside && label.ComponentIndex >= 0 && label.ComponentIndex < len(visual.Components) {
 			visual.Components[label.ComponentIndex].Style = geometry.ComponentStyleSingle
-			visual.Components[label.ComponentIndex].Detail = geometry.ComponentDetailNone
 		}
 	}
 	return visual, nil

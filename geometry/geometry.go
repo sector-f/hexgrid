@@ -22,8 +22,6 @@ const (
 	hexSideCount     = 6
 	degreesPerSide   = 60.0
 
-	largeInnerDetailScale  = 0.60
-	smallInnerDetailScale  = 0.34
 	innerDetailStrokeScale = 0.78
 )
 
@@ -81,22 +79,13 @@ func (style ComponentStyle) HexagonCount() int {
 	}
 }
 
-// ComponentDetail specifies which optional internal motif the renderer should draw.
-// The caller chooses the detail; rendering itself is deterministic.
-type ComponentDetail uint8
-
-const (
-	ComponentDetailNone ComponentDetail = iota
-	ComponentDetailNestedHexagons
-)
-
 // Component is the visual geometry of one circuit component. Index is an opaque ID
-// used to associate labels with components; it need not be sequential.
+// used to associate labels with components; it need not be sequential. A zero
+// Style draws only the outer outline.
 type Component struct {
 	Index  int
 	X, Y   float64
 	Radius float64
-	Detail ComponentDetail
 	Style  ComponentStyle
 }
 
@@ -519,13 +508,7 @@ func componentInnerScales(scene Scene, component Component) []float64 {
 		return []float64{scene.ComponentMiddleHexagonScale}
 	case ComponentStyleTriple:
 		return []float64{scene.ComponentMiddleHexagonScale, scene.ComponentInnerHexagonScale}
-	case ComponentStyleSingle:
-		return nil
 	default:
-		// Preserve the original low-level ComponentDetail API and its exact output.
-		if component.Detail == ComponentDetailNestedHexagons {
-			return []float64{largeInnerDetailScale, smallInnerDetailScale}
-		}
 		return nil
 	}
 }
