@@ -342,6 +342,32 @@ func TestFindRouteForSide(t *testing.T) {
 	}
 }
 
+func TestBuildConnectionRejectsRouteThatRevisitsACell(t *testing.T) {
+	opts := DefaultOptions()
+	opts.Width, opts.Height, opts.RoutingPitch = 20, 20, 1
+	// A single track has no neighboring track for tracksCollide to compare it with.
+	opts.TrackCountWeights = []float64{100, 0, 0}
+
+	// The route runs two cells in direction 0, circles back to the first of them
+	// through the other five directions, and then continues in direction 0.
+	directions := []int{0, 0, 1, 2, 3, 4, 5, 0, 0}
+	path := []Coord{{Q: 0, R: 0}}
+	for _, direction := range directions {
+		last, step := path[len(path)-1], axialSteps[direction]
+		path = append(path, Coord{Q: last.Q + step.Q, R: last.R + step.R})
+	}
+
+	components := make([]Component, 2)
+	for i, coord := range []Coord{path[0], path[len(path)-1]} {
+		p := coordToXY(coord, opts.Width, opts.Height, opts.RoutingPitch, opts.Orientation)
+		components[i] = Component{HexComponent: HexComponent{Index: i, X: p.X, Y: p.Y, Radius: opts.ComponentRadius}, Q: coord.Q, R: coord.R}
+	}
+	rt := newRouter(opts, components, nil, degreesToRadians(-60), rand.New(rand.NewSource(42)))
+	if got := rt.buildConnection(components[0], components[1], path, directions[0]); got != nil {
+		t.Fatalf("buildConnection() accepted a route that crosses itself: %v", got.Path)
+	}
+}
+
 func TestWeightedChoiceReturnsSelectedIndex(t *testing.T) {
 	// Only index 1 has a non-zero weight, so every random seed must select it.
 	got := weightedChoice(rand.New(rand.NewSource(42)), []float64{0, 10, 0})
