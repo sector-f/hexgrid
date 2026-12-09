@@ -529,7 +529,9 @@ func chooseClusterAnchors(coords []Coord, candidateMap map[Coord]Point, clusterC
 					minDistance = d
 				}
 			}
-			if minDistance > bestScore {
+			// Several candidates can be equally far from the anchors. Keep the first one
+			// in shuffled order, so that rounding noise does not decide between them.
+			if minDistance > bestScore+epsilon {
 				bestScore, best = minDistance, candidate
 			}
 		}
@@ -1025,7 +1027,10 @@ func (rt *router) tryEdge(aIndex, bIndex int) *AcceptedConnection {
 	for _, pair := range directions {
 		src, dst := rt.components[pair[0]], rt.components[pair[1]]
 		targetAngle := math.Atan2(dst.Y-src.Y, dst.X-src.X)
-		approxSide := int(math.Round((targetAngle-rt.baseAngle)/radiansPerHexStep)) % hexDirectionCount
+		// A target can lie exactly halfway between two sides. Round such an angle down,
+		// so that the last bit of the floating-point result does not decide the side.
+		// The other tied side is then the second entry in sides.
+		approxSide := int(math.Ceil((targetAngle-rt.baseAngle)/radiansPerHexStep-0.5-epsilon)) % hexDirectionCount
 		if approxSide < 0 {
 			approxSide += hexDirectionCount
 		}
