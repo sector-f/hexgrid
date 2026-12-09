@@ -78,7 +78,7 @@ The command-line program selects ranked fallback ordering. Direct users of the p
 
 Each candidate connection is routed through the six directions of the axial hexagonal lattice. A route leaves the source component through a selected side and reaches the destination component. A valid route must contain at least three lattice moves and at least one bend; straight, direct connections are deliberately not used.
 
-The route search uses a cost and distance heuristic to explore promising paths. The configured route-cost mode controls whether route cost is based on move count and turns alone or includes random jitter. Search is bounded by `MaxRouteSteps` and makes alternative attempts according to `RouteAttempts`.
+The route search uses a cost and distance heuristic to explore promising paths. The cost of a route depends on its number of moves and turns, and the search adds a small random jitter to the cost of each move. Search is bounded by `MaxRouteSteps` and makes alternative attempts according to `RouteAttempts`.
 
 Other components, cells reserved by earlier routes, and positions too close to the canvas boundary are excluded from candidate paths. This keeps routes from passing through unrelated components or running too close to the edge.
 
@@ -136,7 +136,7 @@ Use `DefaultOptions` and modify only the values that need to change. The primary
 | Components | `ComponentCount`, `ComponentRadius`, `StrokeWidth`, `DetailProb` | Component population, size, outline, and internal details. |
 | Connections | `Connections`, `MaxParallel`, `TrackCountWeights`, `ParallelSpacing` | Target bundle count and distribution of bundle sizes. |
 | Trace geometry | `TraceWidth`, `NodeRadius`, `TraceClearance` | Track thickness, terminal pads, and route separation. |
-| Search | `MaxRouteSteps`, `RouteAttempts`, `UseDeterministicRouteCost`, `FallbackEdgeOrder` | Route search bounds and candidate ordering/cost behavior. |
+| Search | `MaxRouteSteps`, `RouteAttempts`, `FallbackEdgeOrder` | Route search bounds and candidate ordering. |
 | Reproducibility | `Seed`, `SeedSet`, `GenerationAttempts` | Control the random sequence and the number of complete-layout seed attempts (default 4, maximum 20). |
 | Labels | `ShowLabels`, `LabelWordList`, `LabelWordListSet`, `LabelFont`, `LabelFontSize`, `LabelProbability`, `FontColor`, `FontColorSpecified`, `LabelDistance`, `LabelInsideComponents` | Enable and customize component labels. |
 

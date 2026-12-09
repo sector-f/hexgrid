@@ -102,10 +102,6 @@ type Options struct {
 	// LabelInsideComponents permits a label inside its component when no external position fits.
 	LabelInsideComponents bool
 
-	// UseDeterministicRouteCost selects the route-cost model. When true, route costs
-	// depend only on move count and turns. When false, the legacy model adds random
-	// jitter to each move's accumulated cost.
-	UseDeterministicRouteCost bool
 	// FallbackEdgeOrder controls how fallback component pairs are tried. Preferred
 	// placement edges remain first in either mode. The zero value defaults to randomized.
 	FallbackEdgeOrder FallbackEdgeOrder
@@ -162,11 +158,10 @@ func DefaultOptions() Options {
 		LabelDistance:         0.025,
 		LabelInsideComponents: false,
 
-		UseDeterministicRouteCost: false,                       // Preserve the legacy route-cost model by default.
-		FallbackEdgeOrder:         FallbackEdgeOrderRandomized, // Preserve the current effective fallback ordering.
-		MaxRouteSteps:             24,
-		RouteAttempts:             12,
-		GenerationAttempts:        4,
+		FallbackEdgeOrder:  FallbackEdgeOrderRandomized, // Preserve the current effective fallback ordering.
+		MaxRouteSteps:      24,
+		RouteAttempts:      12,
+		GenerationAttempts: 4,
 	}
 }
 

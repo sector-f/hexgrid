@@ -294,7 +294,6 @@ func TestFindRouteForSide(t *testing.T) {
 	opts := DefaultOptions()
 	opts.Width, opts.Height, opts.RoutingPitch = width, height, pitch
 	opts.MaxRouteSteps = 24
-	opts.UseDeterministicRouteCost = false
 	rt := newRouter(opts, components, nil, baseAngle, rand.New(rand.NewSource(42)))
 	path := rt.findRouteForSide(src, dst, nil, 0)
 	if path == nil {
@@ -340,58 +339,6 @@ func TestFindRouteForSide(t *testing.T) {
 	}
 	if !hasBend {
 		t.Error("route contains no bend, but routed connections require at least one")
-	}
-}
-
-func TestFindRouteForSideWithDeterministicCosts(t *testing.T) {
-	const (
-		width  = 20.0
-		height = 20.0
-		pitch  = 1.0
-	)
-	baseAngle := degreesToRadians(-60)
-	src := Component{HexComponent: HexComponent{Index: 0}, Q: 0, R: 0}
-	dst := Component{HexComponent: HexComponent{Index: 1}, Q: 2, R: 1}
-	components := []Component{src, dst}
-
-	opts := DefaultOptions()
-	opts.Width, opts.Height, opts.RoutingPitch = width, height, pitch
-	opts.MaxRouteSteps = 24
-	opts.UseDeterministicRouteCost = true
-	rt := newRouter(opts, components, nil, baseAngle, rand.New(rand.NewSource(42)))
-	path := rt.findRouteForSide(src, dst, nil, 0)
-	if path == nil {
-		t.Fatal("findRouteForSide() returned no route with deterministic costs")
-	}
-	if len(path) < minLatticeMoves+1 {
-		t.Fatalf("route has %d coordinates, want at least %d", len(path), minLatticeMoves+1)
-	}
-	if path[0] != src.Coord() || path[len(path)-1] != dst.Coord() {
-		t.Fatalf("route endpoints are %v and %v, want %v and %v", path[0], path[len(path)-1], src.Coord(), dst.Coord())
-	}
-}
-
-func TestRouteCostModels(t *testing.T) {
-	const currentCost = 3.0
-
-	// Both models charge one unit per move and a fixed penalty for a turn.
-	wantBaseCost := currentCost + routeStepCost + routeTurnPenalty
-	if got := nextDeterministicRouteCost(currentCost, true); got != wantBaseCost {
-		t.Fatalf("nextDeterministicRouteCost() = %v, want %v", got, wantBaseCost)
-	}
-
-	// The legacy model adds one random jitter value to that same base cost.
-	opts := DefaultOptions()
-	rt := newRouter(opts, nil, nil, 0, rand.New(rand.NewSource(42)))
-	wantJitter := rand.New(rand.NewSource(42)).Float64() * routeCostJitter
-	if got := rt.nextLegacyRouteCost(currentCost, true); got != wantBaseCost+wantJitter {
-		t.Fatalf("router.nextLegacyRouteCost() = %v, want base cost %v plus jitter %v", got, wantBaseCost, wantJitter)
-	}
-}
-
-func TestDefaultOptionsPreserveLegacyRouteCosts(t *testing.T) {
-	if DefaultOptions().UseDeterministicRouteCost {
-		t.Fatal("DefaultOptions().UseDeterministicRouteCost = true, want false for backward compatibility")
 	}
 }
 
@@ -458,32 +405,6 @@ func TestChooseComponentsIsRepeatableForFixedSeed(t *testing.T) {
 	}
 	if !reflect.DeepEqual(firstEdges, secondEdges) {
 		t.Error("preferred connections changed between calls with the same seed")
-	}
-}
-
-func TestGenerateIsRepeatableWithDeterministicRouteCosts(t *testing.T) {
-	opts := DefaultOptions()
-	opts.Seed = 20261025
-	opts.SeedSet = true
-	opts.UseDeterministicRouteCost = true
-
-	firstSVG, firstAccepted, firstAttempts, err := Generate(opts)
-	if err != nil {
-		t.Fatalf("first Generate() call returned an error: %v", err)
-	}
-	secondSVG, secondAccepted, secondAttempts, err := Generate(opts)
-	if err != nil {
-		t.Fatalf("second Generate() call returned an error: %v", err)
-	}
-
-	if firstSVG != secondSVG {
-		t.Error("deterministic-cost SVG output changed between calls with the same seed and options")
-	}
-	if firstAccepted != secondAccepted {
-		t.Errorf("accepted connection count changed: first %d, second %d", firstAccepted, secondAccepted)
-	}
-	if firstAttempts != secondAttempts {
-		t.Errorf("route-attempt count changed: first %d, second %d", firstAttempts, secondAttempts)
 	}
 }
 

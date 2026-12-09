@@ -31,23 +31,6 @@ func TestDefaultGolden(t *testing.T) {
 	goldentest.Assert(t, filename, []byte(got))
 }
 
-func TestDefaultGoldenDeterministicRouteCost(t *testing.T) {
-	opts := DefaultOptions()
-	opts.UseDeterministicRouteCost = true
-	opts.Seed = 42
-	opts.SeedSet = true
-
-	filename := "testdata/golden_deterministic.svg"
-
-	got, _, _, err := Generate(opts)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	svgtest.CheckWellFormed(t, got)
-	goldentest.Assert(t, filename, []byte(got))
-}
-
 func TestDefaultGoldenWithLabels(t *testing.T) {
 	opts := DefaultOptions()
 	opts.ShowLabels = true
