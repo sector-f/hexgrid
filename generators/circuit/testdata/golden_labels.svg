@@ -306,47 +306,41 @@
 <polygon points="9960,-628 10248,-462 10248,-129 9960,37 9672,-129 9672,-462" />
 </g>
 <g id="traces" fill="none" stroke="#C7834A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" >
-<polyline points="2982,3656 3170,3983 3490,4537 3177,5079" />
 <polyline points="2951,3673 3140,4000 3450,4537 3147,5062" />
-<polyline points="2921,3691 3110,4018 3410,4537 3117,5044" />
-<polyline points="4545,6685 4070,6685 3450,6685 2830,6685 2527,6160" />
-<polyline points="6754,6967 6900,7222 6570,7794 5910,7794 5597,7251" />
-<polyline points="6723,6985 6860,7222 6550,7759 5930,7759 5627,7234" />
-<polyline points="6693,7002 6820,7222 6530,7724 5950,7724 5657,7216" />
-<polyline points="1402,3172 1265,2935 955,2398 645,1861 330,1315 638,782" />
-<polyline points="1432,3154 1295,2917 985,2380 675,1844 370,1315 668,799" />
-<polyline points="6204,6720 5930,6720 5290,6720 4970,6165 4670,5646 4084,5646" />
-<polyline points="6204,6685 5930,6685 5310,6685 5000,6148 4690,5611 4084,5611" />
-<polyline points="6204,6650 5930,6650 5330,6650 5030,6130 4710,5576 4084,5576" />
+<polyline points="5494,7074 5270,6685 5600,6113 6260,6113 6573,6655" />
+<polyline points="5525,7057 5310,6685 5620,6148 6240,6148 6543,6673" />
+<polyline points="5555,7039 5350,6685 5640,6183 6220,6183 6513,6690" />
+<polyline points="6407,7002 6270,7239 5950,7794 5310,7794 4670,7794 4350,7239 4040,6702 3720,6148 4033,5605" />
+<polyline points="6377,6985 6240,7222 5930,7759 5310,7759 4690,7759 4380,7222 4070,6685 3760,6148 4063,5623" />
+<polyline points="6346,6967 6210,7204 5910,7724 5310,7724 4710,7724 4410,7204 4100,6667 3800,6148 4093,5640" />
+<polyline points="3004,4873 2815,4546 2505,4009 2200,3481 1604,3481" />
+<polyline points="3034,4855 2845,4528 2535,3991 2220,3446 1604,3446" />
+<polyline points="1432,5266 1620,5593 1920,6113 2506,6113" />
+<polyline points="1401,5284 1590,5611 1900,6148 2506,6148" />
+<polyline points="1371,5301 1560,5628 1880,6183 2506,6183" />
+<polyline points="2462,6282 2225,6693 1910,7239 1280,7239 674,7239" />
+<polyline points="2432,6265 2195,6676 1890,7204 1280,7204 674,7204" />
+<polyline points="5401,5383 5590,5056 5890,4537 5590,4018 5287,3493" />
+<polyline points="5431,5401 5620,5074 5930,4537 5620,4000 5317,3475" />
+<polyline points="5462,5418 5650,5091 5970,4537 5650,3983 5347,3458" />
 <polyline points="8546,4738 8735,5065 9045,5602 9355,6139 9670,6685 9362,7218" />
 <polyline points="8516,4756 8705,5083 9015,5620 9325,6156 9630,6685 9332,7201" />
-<polyline points="4800,1472 5015,1844 5325,2380 5640,2926 5332,3460" />
-<polyline points="4770,1489 4985,1861 5295,2398 5600,2926 5302,3442" />
-<polyline points="2432,6030 2195,5620 1890,5091 1294,5091" />
-<polyline points="2462,6013 2225,5602 1910,5056 1294,5056" />
-<polyline points="2375,6183 1900,6183 1300,6183 1000,6702 697,7227" />
-<polyline points="2375,6148 1900,6148 1280,6148 970,6685 667,7209" />
-<polyline points="2375,6113 1900,6113 1260,6113 940,6667 637,7192" />
-<polyline points="5624,3463 5930,3463 6550,3463 6860,2926 7163,2401" />
-<polyline points="9142,6948 9010,6720 8410,6720 7790,6720 7170,6720 6564,6720" />
-<polyline points="9172,6931 9030,6685 8410,6685 7790,6685 7170,6685 6564,6685" />
-<polyline points="9202,6913 9050,6650 8410,6650 7790,6650 7170,6650 6564,6650" />
-<polyline points="5153,3735 5000,4000 4690,4537 5000,5074 5303,5599" />
-<polyline points="7306,2590 7495,2917 7810,3463 7502,3997" />
-<polyline points="7276,2608 7465,2935 7770,3463 7472,3979" />
-<polyline points="2988,4881 2800,4554 2490,4018 2190,3498 1604,3498" />
-<polyline points="3019,4864 2830,4537 2520,4000 2210,3463 1604,3463" />
-<polyline points="3049,4846 2860,4519 2550,3983 2230,3428 1604,3428" />
-<polyline points="5540,7395 5320,7776 4680,7776 4360,7222 4668,6688" />
-<polyline points="5510,7378 5300,7741 4700,7741 4400,7222 4698,6706" />
-<polyline points="6693,6367 6830,6130 7140,5593 7450,5056 7770,4502 8396,4502" />
-<polyline points="6723,6385 6860,6148 7170,5611 7480,5074 7790,4537 8396,4537" />
-<polyline points="6754,6402 6890,6165 7200,5628 7510,5091 7810,4572 8396,4572" />
-<polyline points="2921,3236 3110,2909 3420,2372 3730,1835 4050,1280 4676,1280" />
-<polyline points="2951,3253 3140,2926 3450,2389 3760,1852 4070,1315 4676,1315" />
-<polyline points="2982,3271 3170,2944 3480,2407 3790,1870 4090,1350 4676,1350" />
-<polyline points="1004,761 1290,761 1605,1307 1915,1844 2225,2380 2535,2917 2838,3442" />
-<polyline points="1004,796 1270,796 1575,1324 1885,1861 2195,2398 2505,2935 2808,3460" />
+<polyline points="5138,3200 4985,2935 4675,2398 4360,1852 4668,1319" />
+<polyline points="5168,3183 5015,2917 4705,2380 4400,1852 4698,1336" />
+<polyline points="7377,3891 7140,3481 6820,2926 7133,2384" />
+<polyline points="7407,3874 7170,3463 6860,2926 7163,2401" />
+<polyline points="7438,3856 7200,3446 6900,2926 7193,2419" />
+<polyline points="1417,3163 1280,2926 970,2389 660,1852 350,1315 653,791" />
+<polyline points="2578,6013 2820,5593 3440,5593 3750,5056 4380,5056 5010,5056 5318,5590" />
+<polyline points="2608,6030 2840,5628 3460,5628 3770,5091 4380,5091 4990,5091 5288,5607" />
+<polyline points="1432,3772 1295,4009 990,4537 1288,5053" />
+<polyline points="1402,3754 1265,3991 950,4537 1258,5070" />
+<polyline points="5552,5593 5930,5593 6550,5593 7170,5593 7780,5593 8085,5065 8388,4540" />
+<polyline points="5552,5628 5930,5628 6550,5628 7170,5628 7800,5628 8115,5083 8418,4558" />
+<polyline points="4499,1350 4090,1350 3790,1870 3480,2407 3170,2944 2867,3468" />
+<polyline points="4499,1315 4070,1315 3760,1852 3450,2389 3140,2926 2837,3451" />
+<polyline points="4499,1280 4050,1280 3730,1835 3420,2372 3110,2909 2807,3433" />
+<polyline points="8531,4327 8720,4000 8410,3463 7790,3463 7487,3988" />
 </g>
 <g id="components" fill="none" stroke="#C7834A" stroke-width="12" stroke-linejoin="round" >
 <polygon points="5310,3101 5624,3282 5624,3644 5310,3825 4996,3644 4996,3282" />
@@ -381,66 +375,60 @@
 <polygon points="5620,7002 5811,7112 5811,7332 5620,7442 5429,7332 5429,7112" />
 </g>
 <g id="component-labels" fill="#C7834A" stroke="none" >
-<text x="4239" y="3504" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 1</text>
-<text x="1019" y="7262" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 2</text>
+<text x="5646" y="3504" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 1</text>
+<text x="838" y="6902" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 2</text>
 <text x="8647" y="7262" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 1</text>
 <text x="840" y="452" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 1</text>
-<text x="5441" y="5930" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CLOCK 1</text>
-<text x="1703" y="6383" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 3</text>
+<text x="4577" y="5651" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CLOCK 1</text>
+<text x="2603" y="6383" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 3</text>
 <text x="8679" y="4577" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCA 1</text>
 <text x="1778" y="3872" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCO 1</text>
 <text x="6573" y="2430" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 2</text>
-<text x="816" y="4836" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 2</text>
-<text x="6032" y="7094" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 1</text>
-<text x="3270" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 3</text>
+<text x="1542" y="5114" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 2</text>
+<text x="5847" y="6725" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 1</text>
+<text x="2675" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 3</text>
 <text x="4248" y="1122" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 4</text>
 <text x="4773" y="6920" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 2</text>
-<text x="3578" y="5978" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 3</text>
+<text x="4229" y="5978" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 3</text>
 <text x="3092" y="3504" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 1</text>
 <text x="6979" y="4040" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 5</text>
-<text x="5833" y="7262" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 4</text>
+<text x="5070" y="7262" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 4</text>
 </g>
 <g id="terminal-pads" fill="none" stroke="#C7834A" stroke-width="8" >
-<circle cx="3170" cy="5091" r="14" />
 <circle cx="3140" cy="5074" r="14" />
-<circle cx="3110" cy="5056" r="14" />
-<circle cx="2520" cy="6148" r="14" />
-<circle cx="5590" cy="7239" r="14" />
-<circle cx="5620" cy="7222" r="14" />
-<circle cx="5650" cy="7204" r="14" />
-<circle cx="645" cy="770" r="14" />
-<circle cx="675" cy="787" r="14" />
-<circle cx="4070" cy="5646" r="14" />
+<circle cx="6580" cy="6667" r="14" />
+<circle cx="6550" cy="6685" r="14" />
+<circle cx="6520" cy="6702" r="14" />
+<circle cx="4040" cy="5593" r="14" />
 <circle cx="4070" cy="5611" r="14" />
-<circle cx="4070" cy="5576" r="14" />
+<circle cx="4100" cy="5628" r="14" />
+<circle cx="1590" cy="3481" r="14" />
+<circle cx="1590" cy="3446" r="14" />
+<circle cx="2520" cy="6113" r="14" />
+<circle cx="2520" cy="6148" r="14" />
+<circle cx="2520" cy="6183" r="14" />
+<circle cx="660" cy="7239" r="14" />
+<circle cx="660" cy="7204" r="14" />
+<circle cx="5280" cy="3481" r="14" />
+<circle cx="5310" cy="3463" r="14" />
+<circle cx="5340" cy="3446" r="14" />
 <circle cx="9355" cy="7230" r="14" />
 <circle cx="9325" cy="7213" r="14" />
-<circle cx="5325" cy="3472" r="14" />
-<circle cx="5295" cy="3454" r="14" />
-<circle cx="1280" cy="5091" r="14" />
-<circle cx="1280" cy="5056" r="14" />
-<circle cx="690" cy="7239" r="14" />
-<circle cx="660" cy="7222" r="14" />
-<circle cx="630" cy="7204" r="14" />
+<circle cx="4675" cy="1307" r="14" />
+<circle cx="4705" cy="1324" r="14" />
+<circle cx="7140" cy="2372" r="14" />
 <circle cx="7170" cy="2389" r="14" />
-<circle cx="6550" cy="6720" r="14" />
-<circle cx="6550" cy="6685" r="14" />
-<circle cx="6550" cy="6650" r="14" />
-<circle cx="5310" cy="5611" r="14" />
-<circle cx="7495" cy="4009" r="14" />
-<circle cx="7465" cy="3991" r="14" />
-<circle cx="1590" cy="3498" r="14" />
-<circle cx="1590" cy="3463" r="14" />
-<circle cx="1590" cy="3428" r="14" />
-<circle cx="4675" cy="6676" r="14" />
-<circle cx="4705" cy="6693" r="14" />
-<circle cx="8410" cy="4502" r="14" />
-<circle cx="8410" cy="4537" r="14" />
-<circle cx="8410" cy="4572" r="14" />
-<circle cx="4690" cy="1280" r="14" />
-<circle cx="4690" cy="1315" r="14" />
-<circle cx="4690" cy="1350" r="14" />
-<circle cx="2845" cy="3454" r="14" />
-<circle cx="2815" cy="3472" r="14" />
+<circle cx="7200" cy="2407" r="14" />
+<circle cx="660" cy="778" r="14" />
+<circle cx="5325" cy="5602" r="14" />
+<circle cx="5295" cy="5620" r="14" />
+<circle cx="1295" cy="5065" r="14" />
+<circle cx="1265" cy="5083" r="14" />
+<circle cx="8395" cy="4528" r="14" />
+<circle cx="8425" cy="4546" r="14" />
+<circle cx="2860" cy="3481" r="14" />
+<circle cx="2830" cy="3463" r="14" />
+<circle cx="2800" cy="3446" r="14" />
+<circle cx="7480" cy="4000" r="14" />
 </g>
 </svg>
