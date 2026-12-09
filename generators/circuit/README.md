@@ -123,7 +123,7 @@ The component radius must also leave enough room for terminal pads and trace wid
 
 ### Labels
 
-Labels are optional. Set `ShowLabels` to enable them. The generator chooses labels probabilistically according to `LabelProbability`, and attempts to place them beside components without colliding with the artwork. `LabelFont` selects the font family; label font sizes are measured during generation, while the SVG refers to the font family rather than embedding a font file. The package also supports custom label word lists, label color, label distance, and allowing labels inside components.
+Labels are optional. Set `ShowLabels` to enable them. The generator chooses labels probabilistically according to `LabelProbability`, and attempts to place them beside components without colliding with the artwork. `LabelFont` selects the font family, and `LabelFontSize` sets the font size in physical points (1/72 inch), which is 8 by default. The generator measures label text during generation, while the SVG refers to the font family rather than embedding a font file. The package also supports custom label word lists, label color, label distance, and allowing labels inside components.
 
 ## Options
 

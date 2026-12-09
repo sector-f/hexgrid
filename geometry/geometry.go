@@ -15,6 +15,7 @@ import (
 const (
 	unitsPerInch     = 1000.0
 	cssPixelsPerInch = 96.0
+	pointsPerInch    = 72.0
 	sqrt3            = 1.7320508075688772935
 	epsilon          = 1e-9
 	vectorEpsilon    = 1e-12
@@ -156,7 +157,8 @@ type Scene struct {
 
 	LabelColor      string
 	LabelFontFamily string
-	LabelFontSize   float64
+	// LabelFontSize is the label font size in physical points (1/72 inch).
+	LabelFontSize float64
 }
 
 // LabelRequest describes one attempt to place text beside a component or inside it.
@@ -293,11 +295,20 @@ func labelFits(scene Scene, owner Component, candidate Label, request LabelReque
 
 	// Treat the entire component polygon as occupied, not just its thin outline.
 	componentCheck := expandRect(bounds, request.ObjectGap)
+	// An external label sits Gap away from its owner, so Gap alone controls that
+	// distance. Checking the owner without the ObjectGap expansion prevents a Gap
+	// that is not larger than ObjectGap from rejecting every external label.
+	ownerCheck := expandRect(bounds, -epsilon)
 	for _, component := range scene.Components {
-		if candidate.Inside && component.Index == owner.Index {
+		isOwner := component.Index == owner.Index
+		if candidate.Inside && isOwner {
 			continue
 		}
-		if rectIntersectsPolygon(componentCheck, HexVertices(component.X, component.Y, component.Radius, scene.Orientation)) {
+		check := componentCheck
+		if isOwner {
+			check = ownerCheck
+		}
+		if rectIntersectsPolygon(check, HexVertices(component.X, component.Y, component.Radius, scene.Orientation)) {
 			return fmt.Errorf("label intersects component %d", component.Index)
 		}
 	}
@@ -428,8 +439,8 @@ func Render(scene Scene) string {
 	)
 	for _, label := range scene.Labels {
 		style := fmt.Sprintf(
-			"font-family:%s;font-size:%spt;font-kerning:normal;font-variant-ligatures:none;text-anchor:%s",
-			cssFontFamily(scene.LabelFontFamily), formatFloat(scene.LabelFontSize), label.Anchor,
+			"font-family:%s;font-size:%s;font-kerning:normal;font-variant-ligatures:none;text-anchor:%s",
+			cssFontFamily(scene.LabelFontFamily), formatFloat(scene.LabelFontSize*unitsPerInch/pointsPerInch), label.Anchor,
 		)
 		canvas.Text(userUnits(label.X), userUnits(label.Y), label.Text, html.EscapeString(style))
 	}
