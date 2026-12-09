@@ -32,30 +32,27 @@ func sub(a, b geometry.Point) geometry.Point { return geometry.Point{X: a.X - b.
 func isFinite(value float64) bool            { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
 // GridLabelCandidate is one alternative text value for a label. Candidates are
-// tried in order until one can be placed without colliding with the scene. Hand-authored
-// scenes can provide SideOrder directly; SideOrderProvider is an optional lazy form
-// for callers whose side preference is randomized or otherwise computed on demand.
+// tried in order until one can be placed without colliding with the scene. SideOrder
+// lists the component's sides, numbered 0 to 5, in the order in which to try them.
+// If SideOrder is empty, the sides are tried in numeric order.
 type GridLabelCandidate struct {
-	Text              string
-	SideOrder         []int
-	SideOrderProvider func() []int
+	Text      string
+	SideOrder []int
 }
 
 // GridLabelRequest asks the renderer to place a label relative to a component.
-// Candidates are tried in order; CandidateProvider is an optional lazy alternative
-// used instead of Candidates. Side order is specified by each candidate. Numbered
-// appends a per-text 1-based count, incremented only after successful placement.
-// InsideFallback permits a centered label after all external candidates fail.
-// Distances are measured in inches.
+// Candidates are tried in order, and each candidate specifies its own side order.
+// Numbered appends a per-text 1-based count, incremented only after successful
+// placement. InsideFallback permits a centered label after all external candidates
+// fail. Distances are measured in inches.
 type GridLabelRequest struct {
-	Component         GridPosition
-	Candidates        []GridLabelCandidate
-	CandidateProvider func() []GridLabelCandidate
-	Numbered          bool
-	InsideFallback    bool
-	Gap               float64
-	Padding           float64
-	ObjectGap         float64
+	Component      GridPosition
+	Candidates     []GridLabelCandidate
+	Numbered       bool
+	InsideFallback bool
+	Gap            float64
+	Padding        float64
+	ObjectGap      float64
 }
 
 // GridComponent places a component on one lattice cell. RadiusScale multiplies
@@ -308,8 +305,7 @@ func Render(scene Scene) (string, error) {
 // BuildGeometry validates a scene, converts it to physical geometry, and places
 // its labels. It returns the geometry.Scene that Render draws, so that callers
 // and tests can inspect the components, traces, terminal pads, and placed labels
-// without parsing SVG. BuildGeometry calls the lazy candidate and side-order
-// providers of the label requests, just as Render does.
+// without parsing SVG.
 func BuildGeometry(scene Scene) (geometry.Scene, error) {
 	visual, err := buildGeometryScene(scene)
 	if err != nil {
@@ -322,41 +318,29 @@ func BuildGeometry(scene Scene) (geometry.Scene, error) {
 	}
 	groups := make([]geometry.LabelGroupRequest, 0, len(scene.Labels))
 	for labelIndex, request := range scene.Labels {
-		if len(request.Candidates) == 0 && request.CandidateProvider == nil {
+		if len(request.Candidates) == 0 {
 			continue
 		}
 		componentIndex, exists := componentIndices[request.Component]
 		if !exists {
 			return geometry.Scene{}, fmt.Errorf("label %d refers to grid position (%d, %d), which has no component", labelIndex, request.Component.Q, request.Component.R)
 		}
-		convertCandidates := func(gridCandidates []GridLabelCandidate) []geometry.LabelCandidate {
-			candidates := make([]geometry.LabelCandidate, len(gridCandidates))
-			for i, candidate := range gridCandidates {
-				candidates[i] = geometry.LabelCandidate{
-					Text:              candidate.Text,
-					SideOrder:         append([]int(nil), candidate.SideOrder...),
-					SideOrderProvider: candidate.SideOrderProvider,
-				}
+		candidates := make([]geometry.LabelCandidate, len(request.Candidates))
+		for i, candidate := range request.Candidates {
+			candidates[i] = geometry.LabelCandidate{
+				Text:      candidate.Text,
+				SideOrder: append([]int(nil), candidate.SideOrder...),
 			}
-			return candidates
 		}
-		group := geometry.LabelGroupRequest{
+		groups = append(groups, geometry.LabelGroupRequest{
 			ComponentIndex: componentIndex,
+			Candidates:     candidates,
 			Numbered:       request.Numbered,
 			InsideFallback: request.InsideFallback,
 			Gap:            request.Gap,
 			Padding:        request.Padding,
 			ObjectGap:      request.ObjectGap,
-		}
-		if request.CandidateProvider != nil {
-			provider := request.CandidateProvider
-			group.CandidateProvider = func() []geometry.LabelCandidate {
-				return convertCandidates(provider())
-			}
-		} else {
-			group.Candidates = convertCandidates(request.Candidates)
-		}
-		groups = append(groups, group)
+		})
 	}
 
 	placedLabels, err := geometry.PlaceLabelGroups(&visual, groups)

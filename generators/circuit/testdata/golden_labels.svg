@@ -377,23 +377,23 @@
 </g>
 <g id="component-labels" fill="#C7834A" stroke="none" >
 <text x="5646" y="3504" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 1</text>
-<text x="1019" y="7262" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 2</text>
-<text x="8647" y="7262" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 1</text>
-<text x="840" y="452" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 1</text>
-<text x="5441" y="5373" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CLOCK 1</text>
-<text x="1703" y="6383" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 3</text>
-<text x="8679" y="4577" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCA 1</text>
-<text x="1778" y="3872" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCO 1</text>
-<text x="7300" y="2151" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 2</text>
-<text x="816" y="4836" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 2</text>
-<text x="6919" y="6725" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 1</text>
-<text x="2675" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 3</text>
-<text x="4248" y="1122" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 4</text>
-<text x="4773" y="6920" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 2</text>
-<text x="4229" y="5978" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 3</text>
-<text x="3092" y="3504" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 1</text>
-<text x="6979" y="4040" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 5</text>
-<text x="5833" y="7262" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CPU 4</text>
+<text x="837" y="7622" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 1</text>
+<text x="8895" y="7622" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 1</text>
+<text x="1032" y="819" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >ADSR 1</text>
+<text x="5440" y="5373" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 2</text>
+<text x="2599" y="6383" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >LGA 1</text>
+<text x="8672" y="4577" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 1</text>
+<text x="1772" y="3136" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BPF 1</text>
+<text x="7298" y="2151" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 2</text>
+<text x="814" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCA 1</text>
+<text x="6923" y="6725" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCO 1</text>
+<text x="2273" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >RECTIFIER 1</text>
+<text x="4794" y="1589" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 3</text>
+<text x="4256" y="6725" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 2</text>
+<text x="4233" y="5978" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCA 2</text>
+<text x="3095" y="3504" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CLOCK 1</text>
+<text x="7559" y="4234" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >LPF 1</text>
+<text x="5181" y="7496" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 3</text>
 </g>
 <g id="terminal-pads" fill="none" stroke="#C7834A" stroke-width="8" >
 <circle cx="3140" cy="5074" r="14" />

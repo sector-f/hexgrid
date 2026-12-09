@@ -14,28 +14,25 @@ import (
 )
 
 // LabelCandidate is one text alternative in a label-placement request. SideOrder
-// controls the order in which the component's six sides are tried. SideOrderProvider
-// is an optional lazy equivalent, useful when side order is selected randomly.
+// controls the order in which the component's six sides are tried. If SideOrder is
+// empty, the sides are tried in order from 0 to 5.
 type LabelCandidate struct {
-	Text              string
-	SideOrder         []int
-	SideOrderProvider func() []int
+	Text      string
+	SideOrder []int
 }
 
 // LabelGroupRequest asks geometry to place at most one label for a component.
-// Candidates and their sides are tried in order. CandidateProvider is an optional
-// lazy alternative to Candidates. Numbered appends a per-text 1-based counter,
-// incremented only after a successful placement. InsideFallback tries a centered
-// placement after all external candidates fail.
+// Candidates and their sides are tried in order. Numbered appends a per-text
+// 1-based counter, incremented only after a successful placement. InsideFallback
+// tries a centered placement after all external candidates fail.
 type LabelGroupRequest struct {
-	ComponentIndex    int
-	Candidates        []LabelCandidate
-	CandidateProvider func() []LabelCandidate
-	Numbered          bool
-	InsideFallback    bool
-	Gap               float64
-	Padding           float64
-	ObjectGap         float64
+	ComponentIndex int
+	Candidates     []LabelCandidate
+	Numbered       bool
+	InsideFallback bool
+	Gap            float64
+	Padding        float64
+	ObjectGap      float64
 }
 
 type labelFont struct {
@@ -44,10 +41,8 @@ type labelFont struct {
 }
 
 // PlaceLabelGroups measures candidate text with the configured font, then attempts
-// collision-aware placement in request order. Candidate and side-order providers are
-// invoked only when their candidates are reached, allowing deterministic random
-// choices to preserve their intended consumption order. Previously placed labels
-// are included when positioning later requests. It returns only labels placed here.
+// collision-aware placement in request order. Previously placed labels are included
+// when positioning later requests. It returns only labels placed here.
 func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, error) {
 	if scene == nil {
 		return nil, fmt.Errorf("label scene cannot be nil")
@@ -86,9 +81,6 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 	placed := make([]Label, 0, len(requests))
 	for _, request := range requests {
 		candidates := request.Candidates
-		if request.CandidateProvider != nil {
-			candidates = request.CandidateProvider()
-		}
 		if len(candidates) == 0 {
 			continue
 		}
@@ -120,9 +112,6 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 			}
 
 			sides := candidate.SideOrder
-			if candidate.SideOrderProvider != nil {
-				sides = candidate.SideOrderProvider()
-			}
 			if len(sides) == 0 {
 				sides = []int{0, 1, 2, 3, 4, 5}
 			}
