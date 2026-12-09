@@ -86,7 +86,7 @@ type Options struct {
 	LabelWordListSet bool
 	// LabelFont is a system font family name resolved by the SVG viewer; it is not embedded.
 	LabelFont string
-	// LabelFontSize is the label font size in points.
+	// LabelFontSize is the label font size in physical points (1/72 inch).
 	LabelFontSize float64
 	// LabelProbability is the probability that each component receives a label.
 	// FontColor is the explicit component-label text color.
@@ -155,7 +155,7 @@ func DefaultOptions() Options {
 		LabelFont:             "monospace",
 		FontColor:             "",
 		FontColorSpecified:    false,
-		LabelFontSize:         80.0,
+		LabelFontSize:         8.0,
 		LabelProbability:      0.35,
 		LabelDistance:         0.025,
 		LabelInsideComponents: false,

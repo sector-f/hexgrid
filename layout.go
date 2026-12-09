@@ -106,7 +106,9 @@ type Options struct {
 
 	LabelColor      string
 	LabelFontFamily string
-	LabelFontSize   float64
+	// LabelFontSize is the label font size in physical points (1/72 inch).
+	// DefaultOptions sets it to 8.
+	LabelFontSize float64
 }
 
 // DefaultOptions returns a useful starting configuration for a manually-authored

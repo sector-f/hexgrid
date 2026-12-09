@@ -221,7 +221,7 @@ func loadLabelFont(family string, sizePoints float64) (*labelFont, error) {
 		return nil, fmt.Errorf("load face %d from label font file %q: %w", fontIndex, fontPath, err)
 	}
 	face, err := opentype.NewFace(fontData, &opentype.FaceOptions{
-		Size: sizePoints, DPI: 96, Hinting: font.HintingNone,
+		Size: sizePoints, DPI: 72, Hinting: font.HintingNone,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create label font face for %q: %w", family, err)
@@ -243,9 +243,11 @@ func (f *labelFont) measure(text string) (TextMetrics, error) {
 		return TextMetrics{}, err
 	}
 	bounds, _ := font.BoundString(f.Face, text)
+	// The face uses 72 DPI, so one face pixel equals one point (1/72 inch). The
+	// fixed-point values hold 1/64 pixel units.
 	const fixedPointScale = 64.0
 	toInches := func(value fixed.Int26_6) float64 {
-		return float64(value) / (fixedPointScale * 1000.0)
+		return float64(value) / fixedPointScale / pointsPerInch
 	}
 	return TextMetrics{
 		MinX: toInches(bounds.Min.X), MinY: toInches(bounds.Min.Y),
