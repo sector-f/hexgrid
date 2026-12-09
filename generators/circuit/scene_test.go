@@ -9,8 +9,8 @@ import (
 )
 
 // finalSceneForTest returns the layout for one seed together with the physical
-// scene that hexgrid.Render would draw for it. It follows the steps of
-// generateAttempt and renderSVG.
+// scene that hexgrid.Render would draw for it. It builds the scene with
+// completeSceneForRender, which renderSVG also calls.
 func finalSceneForTest(t *testing.T, opts Options, seed int64) ([]AcceptedConnection, geometry.Scene) {
 	t.Helper()
 
@@ -19,15 +19,10 @@ func finalSceneForTest(t *testing.T, opts Options, seed int64) ([]AcceptedConnec
 	if err != nil {
 		t.Fatalf("normalizeOptions: %v", err)
 	}
-	scene, err := gridSceneForRender(opts, components, accepted)
+	scene, err := completeSceneForRender(opts, components, accepted, seed)
 	if err != nil {
-		t.Fatalf("gridSceneForRender: %v", err)
+		t.Fatalf("completeSceneForRender: %v", err)
 	}
-	scene.Labels = componentLabelRequests(opts, scene, seed, defaultLabels)
-	scene.Options.LabelFontFamily = opts.LabelFont
-	scene.Options.LabelColor = componentLabelFontColor(opts)
-	scene.Options.LabelFontSize = opts.LabelFontSize
-	assignComponentDetails(opts, components, &scene, seed)
 
 	visual, err := hexgrid.BuildGeometry(scene)
 	if err != nil {

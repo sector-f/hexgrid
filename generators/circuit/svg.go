@@ -1441,9 +1441,25 @@ func renderSVG(
 	connections []AcceptedConnection,
 	seed int64,
 ) (string, error) {
+	scene, err := completeSceneForRender(o, components, connections, seed)
+	if err != nil {
+		return "", err
+	}
+	return hexgrid.Render(scene)
+}
+
+// completeSceneForRender returns the scene that renderSVG draws. It converts the
+// generated layout with gridSceneForRender, and then adds the label requests, the
+// label options, and the component details.
+func completeSceneForRender(
+	o Options,
+	components []Component,
+	connections []AcceptedConnection,
+	seed int64,
+) (hexgrid.Scene, error) {
 	scene, err := gridSceneForRender(o, components, connections)
 	if err != nil {
-		return "", fmt.Errorf("convert circuit layout to hexgrid: %w", err)
+		return hexgrid.Scene{}, fmt.Errorf("convert circuit layout to hexgrid: %w", err)
 	}
 
 	var wordList []string = defaultLabels
@@ -1457,7 +1473,7 @@ func renderSVG(
 	scene.Options.LabelColor = componentLabelFontColor(o)
 	scene.Options.LabelFontSize = o.LabelFontSize
 	assignComponentDetails(o, components, &scene, seed)
-	return hexgrid.Render(scene)
+	return scene, nil
 }
 
 // assignComponentDetails makes randomized visual decisions in the generator. The
