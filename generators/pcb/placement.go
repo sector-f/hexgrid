@@ -882,7 +882,7 @@ func clusterComponentRadiusScale(o Options, rng *rand.Rand, first bool) float64 
 		if first {
 			return 1
 		}
-		return 0.72 + rng.Float64()*0.22
+		return unrangedMinimumRadiusScale + rng.Float64()*unrangedRadiusScaleRange
 	}
 	minimum, maximum := clusterComponentRadiusBounds(o)
 	radius := minimum

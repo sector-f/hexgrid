@@ -234,10 +234,14 @@ func buildBoard(
 			if component.Parent == nil {
 				continue
 			}
+			maxLines := maxLinesBetween(o,
+				componentPhysicalRadius(o, componentRadiusScales[*component.Parent]),
+				componentPhysicalRadius(o, component.RadiusScale),
+			)
 			plan.SignalTraces = append(plan.SignalTraces, hexgrid.GridTrace{
 				Start:        *component.Parent,
 				Path:         []hexgrid.GridPosition{component.Position},
-				Lines:        randomLines(rng, o.MaxParallel),
+				Lines:        randomLines(rng, maxLines),
 				HideTerminal: true,
 			})
 		}

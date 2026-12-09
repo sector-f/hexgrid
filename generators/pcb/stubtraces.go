@@ -72,6 +72,7 @@ func addDecorativeTraces(
 		clusterOrder[i], clusterOrder[j] = clusterOrder[j], clusterOrder[i]
 	})
 
+	radiusScales := clusterRadiusScales(clusters)
 	usedStarts := make(map[hexgrid.GridPosition]bool)
 	traces := make([]hexgrid.GridTrace, 0, o.DecorativeTraceCount)
 	for len(traces) < o.DecorativeTraceCount {
@@ -80,6 +81,12 @@ func addDecorativeTraces(
 			addedThisCluster := false
 			for _, start := range byCluster[clusterIndex] {
 				if usedStarts[start] {
+					continue
+				}
+				// A decorative trace ends at a free terminal, so only its source
+				// component limits the number of lines.
+				maxLines := maxLinesBetween(o, componentPhysicalRadius(o, radiusScales[start]), 0)
+				if maxLines == 0 {
 					continue
 				}
 				candidates := decorativeParallelCandidates(start, sources, o)
@@ -91,7 +98,7 @@ func addDecorativeTraces(
 					traces = append(traces, hexgrid.GridTrace{
 						Start:        start,
 						Path:         compressPath(candidate.path),
-						Lines:        randomLines(rng, o.MaxParallel),
+						Lines:        randomLines(rng, maxLines),
 						HideTerminal: false,
 					})
 					usedStarts[start] = true
