@@ -60,9 +60,6 @@ const (
 	hubRadiusMinimumScale = 0.88
 	hubRadiusScaleRange   = 0.12
 	hubRadiusThreshold    = 0.86
-	singleTrackWeight     = 1.0
-	doubleTrackWeight     = 4.0
-	tripleTrackWeight     = 4.0
 
 	smallComponentRadiusWeight       = 18.0
 	mediumSmallComponentRadiusWeight = 28.0
@@ -1066,7 +1063,7 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 	}
 
 	// Reject bundle sizes whose outer tracks and terminal pads cannot fit inside both
-	// endpoint hexagons. Among feasible sizes, 2- and 3-track bundles are favored.
+	// endpoint hexagons.
 	feasibleCounts := make([]int, 0)
 	for count := 1; count <= o.MaxParallel; count++ {
 		maxOffset := float64(count-1) * o.ParallelSpacing / 2.0
@@ -1079,16 +1076,7 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 	if len(feasibleCounts) == 0 {
 		feasibleCounts = []int{1}
 	}
-	weights := []float64{singleTrackWeight, doubleTrackWeight, tripleTrackWeight}
-	feasibleWeights := make([]float64, len(feasibleCounts))
-	for i, count := range feasibleCounts {
-		if count <= len(weights) {
-			feasibleWeights[i] = weights[count-1]
-		} else {
-			feasibleWeights[i] = 1
-		}
-	}
-	trackCount := feasibleCounts[weightedChoice(rng, feasibleWeights)]
+	trackCount := chooseTrackCount(rng, feasibleCounts, o.TrackCountWeights)
 
 	// Start at the source face midpoint, then follow cell centers. Parallel tracks are
 	// offsets of this shared centerline.
@@ -1152,6 +1140,23 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 		Path: append([]Coord(nil), path...), Lines: trackCount,
 		Tracks: candidateTracks, Endpoints: endpoints,
 	}
+}
+
+// chooseTrackCount picks one of the feasible bundle sizes. weights[n-1] is the
+// weight of a bundle with n tracks. If every feasible size has a weight of zero,
+// chooseTrackCount returns the smallest feasible size. feasibleCounts must be
+// non-empty and in ascending order.
+func chooseTrackCount(rng *rand.Rand, feasibleCounts []int, weights []float64) int {
+	feasibleWeights := make([]float64, len(feasibleCounts))
+	total := 0.0
+	for i, count := range feasibleCounts {
+		feasibleWeights[i] = weights[count-1]
+		total += feasibleWeights[i]
+	}
+	if total == 0 {
+		return feasibleCounts[0]
+	}
+	return feasibleCounts[weightedChoice(rng, feasibleWeights)]
 }
 
 // tryEdge tries both source/target directions and starting sides in proximity order.

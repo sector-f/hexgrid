@@ -84,7 +84,7 @@ Other components, cells reserved by earlier routes, and positions too close to t
 
 ### 5. Turn each route into a trace bundle
 
-A successful lattice route becomes a bundle of parallel tracks. The number of tracks is selected from 1 through `MaxParallel`, using `TrackCountWeights` as percentage weights. The generator only considers bundle sizes that fit the available source and destination component sides.
+A successful lattice route becomes a bundle of parallel tracks. The number of tracks is selected from 1 through `MaxParallel`, using `TrackCountWeights` as percentage weights. The generator only considers bundle sizes that fit the available source and destination component sides. If every size that fits has a weight of zero, the generator uses the smallest size that fits.
 
 Tracks are offset perpendicular to the route centerline by `ParallelSpacing`. The resulting geometry is checked against other components, terminal pads, and previously accepted tracks. Component sides are reserved when used, preventing later connections from reusing the same connection face. A candidate is rejected when it violates the configured clearance or collision constraints.
 
