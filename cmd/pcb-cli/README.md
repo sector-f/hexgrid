@@ -1,4 +1,4 @@
-![PCB example image](example.svg)
+![PCB example image](../../generators/pcb/example.svg)
 
 # pcb-cli
 
