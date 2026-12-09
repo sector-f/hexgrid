@@ -15,7 +15,7 @@ type Cell struct {
 }
 
 func PositionToPoint(qPosition, rPosition int, width, height, pitch float64, orientation string) geometry.Point {
-	baseAngle := orientationBaseAngle(orientation)
+	baseAngle := geometry.OrientationBaseAngle(orientation)
 	q, r := float64(qPosition), float64(rPosition)
 	if orientation != "flat" {
 		q, r = float64(-rPosition), float64(qPosition+rPosition)
@@ -48,11 +48,4 @@ func Cells(width, height, pitch float64, orientation string, margin float64) []C
 		}
 	}
 	return result
-}
-
-func orientationBaseAngle(orientation string) float64 {
-	if orientation == "flat" {
-		return 30 * math.Pi / 180
-	}
-	return -60 * math.Pi / 180
 }

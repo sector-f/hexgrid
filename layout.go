@@ -10,24 +10,11 @@ import (
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
-const (
-	sqrt3         = 1.7320508075688772935
-	epsilon       = 1e-9
-	vectorEpsilon = 1e-12
-)
+const sqrt3 = 1.7320508075688772935
 
 // colorPattern matches the color strings that isValidColor accepts.
 var colorPattern = regexp.MustCompile(`^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$`)
 
-func orientationBaseAngle(orientation string) float64 {
-	if orientation == "flat" {
-		return 30 * math.Pi / 180
-	}
-	return -60 * math.Pi / 180
-}
-
-func cross(a, b geometry.Point) float64      { return a.X*b.Y - a.Y*b.X }
-func dot(a, b geometry.Point) float64        { return a.X*b.X + a.Y*b.Y }
 func sub(a, b geometry.Point) geometry.Point { return geometry.Point{X: a.X - b.X, Y: a.Y - b.Y} }
 func isFinite(value float64) bool            { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
@@ -154,7 +141,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		return geometry.Scene{}, err
 	}
 
-	baseAngle := orientationBaseAngle(o.Orientation)
+	baseAngle := geometry.OrientationBaseAngle(o.Orientation)
 	visual := geometry.Scene{
 		Width:                       o.Width,
 		Height:                      o.Height,
@@ -258,7 +245,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 
 		for line := 0; line < trace.Lines; line++ {
 			offset := (float64(line) - float64(trace.Lines-1)/2) * o.TraceSpacing
-			track := offsetPolyline(points, offset)
+			track := geometry.OffsetPolyline(points, offset)
 			// Clip the source end at the source boundary. The SVG stroke extends
 			// across that boundary by half its width, keeping the line connected.
 			track, err := clipTrackStartToComponent(track, source, baseAngle, 0)
@@ -531,45 +518,6 @@ func clipTrackEndToComponent(track []geometry.Point, component geometry.Componen
 		return result, nil
 	}
 	return nil, fmt.Errorf("trace path never enters its destination component from outside")
-}
-
-func offsetPolyline(points []geometry.Point, offset float64) []geometry.Point {
-	if len(points) < 2 || math.Abs(offset) < vectorEpsilon {
-		return append([]geometry.Point(nil), points...)
-	}
-	directions := make([]geometry.Point, len(points)-1)
-	normals := make([]geometry.Point, len(points)-1)
-	for i := 0; i < len(points)-1; i++ {
-		delta := sub(points[i+1], points[i])
-		length := math.Hypot(delta.X, delta.Y)
-		if length < vectorEpsilon {
-			return append([]geometry.Point(nil), points...)
-		}
-		directions[i] = geometry.Point{X: delta.X / length, Y: delta.Y / length}
-		normals[i] = geometry.Point{X: -directions[i].Y, Y: directions[i].X}
-	}
-	result := make([]geometry.Point, 0, len(points))
-	result = append(result, addPoint(points[0], scalePoint(normals[0], offset)))
-	for i := 1; i < len(points)-1; i++ {
-		p := points[i]
-		line1 := addPoint(p, scalePoint(normals[i-1], offset))
-		line2 := addPoint(p, scalePoint(normals[i], offset))
-		denominator := cross(directions[i-1], directions[i])
-		if math.Abs(denominator) < epsilon {
-			result = append(result, line1)
-			continue
-		}
-		t := cross(sub(line2, line1), directions[i]) / denominator
-		result = append(result, addPoint(line1, scalePoint(directions[i-1], t)))
-	}
-	last := len(points) - 1
-	result = append(result, addPoint(points[last], scalePoint(normals[last-1], offset)))
-	return result
-}
-
-func addPoint(a, b geometry.Point) geometry.Point { return geometry.Point{X: a.X + b.X, Y: a.Y + b.Y} }
-func scalePoint(point geometry.Point, scale float64) geometry.Point {
-	return geometry.Point{X: point.X * scale, Y: point.Y * scale}
 }
 
 func absInt(value int) int {
