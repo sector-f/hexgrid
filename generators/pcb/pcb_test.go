@@ -251,7 +251,7 @@ func TestBuildBoardAllowsUnpoweredClusters(t *testing.T) {
 	o.TopPowerSourceCount = 0
 	o.BottomPowerSourceCount = 0
 	o.Connections = 0
-	o.Seed, o.SeedSet = 17, true
+	o.Seed = new(int64(17))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
@@ -288,7 +288,7 @@ func TestBuildBoardSupportsMultipleFeedsPerCluster(t *testing.T) {
 	o.MaxPowerSourcesPerCluster = 2
 	o.MaxParallel = 1
 	o.Connections = 0
-	o.Seed, o.SeedSet = 52, true
+	o.Seed = new(int64(52))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
@@ -540,9 +540,8 @@ func TestAdjustBaseComponentStylesForPowerAndInterclusterCores(t *testing.T) {
 
 func TestPowerFeedsUseTopAndBottomRowsWithoutCrossing(t *testing.T) {
 	o := DefaultOptions()
-	o.Seed = 73
-	o.SeedSet = true
-	rng := rand.New(rand.NewSource(o.Seed))
+	o.Seed = new(int64(73))
+	rng := rand.New(rand.NewSource(*o.Seed))
 	topSources, bottomSources, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
@@ -651,8 +650,7 @@ func TestPowerFeedsUseTopAndBottomRowsWithoutCrossing(t *testing.T) {
 
 func TestGenerateIsDeterministicForExplicitSeed(t *testing.T) {
 	o := DefaultOptions()
-	o.Seed = 912
-	o.SeedSet = true
+	o.Seed = new(int64(912))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
@@ -672,7 +670,7 @@ func TestGenerateIsDeterministicForExplicitSeed(t *testing.T) {
 	if firstComponents != secondComponents || firstTraces != secondTraces {
 		t.Fatalf("generation counts changed for an explicit seed: (%d, %d) vs (%d, %d)", firstComponents, firstTraces, secondComponents, secondTraces)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -738,13 +736,12 @@ func TestClusterComponentsUseConfiguredRandomRadiusRange(t *testing.T) {
 	o := DefaultOptions()
 	o.ComponentMinRadius = 0.18
 	o.ComponentMaxRadius = 0.24
-	o.Seed = 912
-	o.SeedSet = true
+	o.Seed = new(int64(912))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -885,8 +882,7 @@ func TestGeneratedComponentsDoNotOverlap(t *testing.T) {
 	for _, configuration := range configurations {
 		t.Run(configuration.name, func(t *testing.T) {
 			o := DefaultOptions()
-			o.Seed = 912
-			o.SeedSet = true
+			o.Seed = new(int64(912))
 			if configuration.edit != nil {
 				configuration.edit(&o)
 			}
@@ -894,7 +890,7 @@ func TestGeneratedComponentsDoNotOverlap(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+			plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1006,12 +1002,12 @@ func TestPowerSourceRowsApplyPhysicalSpacing(t *testing.T) {
 func TestEveryConfiguredPowerSourceContactIsRendered(t *testing.T) {
 	o := DefaultOptions()
 	o.TopPowerSourceCount, o.BottomPowerSourceCount = 10, 9
-	o.Seed, o.SeedSet = 818, true
+	o.Seed = new(int64(818))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1086,12 +1082,12 @@ func TestConstrainComponentsToPowerSourceSpanCanBeDisabled(t *testing.T) {
 
 func TestPowerSourceRowsAreReservedForPowerSources(t *testing.T) {
 	o := DefaultOptions()
-	o.Seed, o.SeedSet = 726, true
+	o.Seed = new(int64(726))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1170,7 +1166,7 @@ func TestPowerSourceTrapezoidConstrainsLayoutAndRoutes(t *testing.T) {
 	o := DefaultOptions()
 	o.TopPowerSourceCount, o.BottomPowerSourceCount = 5, 9
 	o.ConstrainLayoutToPowerSourceTrapezoid = true
-	o.Seed, o.SeedSet = 473, true
+	o.Seed = new(int64(473))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
@@ -1179,7 +1175,7 @@ func TestPowerSourceTrapezoidConstrainsLayoutAndRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1320,15 +1316,14 @@ func TestRenderBoardKeepsInterClusterTracesInAccentLayer(t *testing.T) {
 
 func TestInterClusterTraceSeedRendersEndpointComponents(t *testing.T) {
 	o := DefaultOptions()
-	o.Seed = 1365413531639368899
-	o.SeedSet = true
+	o.Seed = new(int64(1365413531639368899))
 	o.InterClusterTraces = true
 
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1408,8 +1403,7 @@ func TestInterClusterTraceSeedRendersEndpointComponents(t *testing.T) {
 
 func TestDecorativeTracesDoNotChangePrimaryRoutes(t *testing.T) {
 	o := DefaultOptions()
-	o.Seed = 1365413531639368899
-	o.SeedSet = true
+	o.Seed = new(int64(1365413531639368899))
 	o.InterClusterTraces = true
 	o.DecorativeTraceCount = 0
 
@@ -1417,13 +1411,13 @@ func TestDecorativeTracesDoNotChangePrimaryRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	withoutDecorative, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	withoutDecorative, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatalf("build board without decorative traces: %v", err)
 	}
 
 	o.DecorativeTraceCount = 6
-	withDecorative, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	withDecorative, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatalf("build board with decorative traces: %v", err)
 	}
@@ -1480,13 +1474,12 @@ func TestPowerFeedLineCountsRespectEndpointCoreCapacity(t *testing.T) {
 	o.ComponentMinRadius = 0.18
 	o.ComponentMaxRadius = 0.24
 	o.TraceSpacing = 0.08
-	o.Seed = 912
-	o.SeedSet = true
+	o.Seed = new(int64(912))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatalf("build board with adaptive power-feed widths: %v", err)
 	}
@@ -1563,13 +1556,12 @@ func TestNormalizeOptionsAllowsPowerBundlesToShrinkToFit(t *testing.T) {
 
 func TestClusterPlacementProducesConnectedTrees(t *testing.T) {
 	o := DefaultOptions()
-	o.Seed = 27
-	o.SeedSet = true
+	o.Seed = new(int64(27))
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1772,8 +1764,7 @@ func TestGenerateUsesSeparateGridColor(t *testing.T) {
 	o := DefaultOptions()
 	o.ShowBackgroundGrid = true
 	o.GridColor = "#abcdef"
-	o.Seed = 13579
-	o.SeedSet = true
+	o.Seed = new(int64(13579))
 
 	svg, _, _, err := Generate(o)
 	if err != nil {
@@ -2093,13 +2084,13 @@ func TestBuildBoardDoesNotAddDecorativeTracesWithoutExistingRoutes(t *testing.T)
 	o.Connections = 0
 	o.InterClusterTraces = false
 	o.DecorativeTraceCount = 3
-	o.Seed, o.SeedSet = 381, true
+	o.Seed = new(int64(381))
 
 	top, bottom, err := powerSourcePositions(o)
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan, err := buildBoard(o, rand.New(rand.NewSource(o.Seed)), top, bottom)
+	plan, err := buildBoard(o, rand.New(rand.NewSource(*o.Seed)), top, bottom)
 	if err != nil {
 		t.Fatal(err)
 	}

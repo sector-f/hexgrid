@@ -129,8 +129,7 @@ func parseOptions(arguments []string, stderr io.Writer) (CLIOptions, error) {
 		if err != nil {
 			return opts, fmt.Errorf("--seed must be an integer or 'random': %w", err)
 		}
-		opts.Generator.Seed = seed
-		opts.Generator.SeedSet = true
+		opts.Generator.Seed = &seed
 	}
 
 	return opts, nil

@@ -341,8 +341,7 @@ func TestChooseComponentsIsRepeatableForFixedSeed(t *testing.T) {
 
 func TestGenerateIsRepeatableForFixedSeed(t *testing.T) {
 	opts := DefaultOptions()
-	opts.Seed = 20261025
-	opts.SeedSet = true
+	opts.Seed = new(int64(20261025))
 
 	firstSVG, firstAccepted, firstAttempts, err := Generate(opts)
 	if err != nil {

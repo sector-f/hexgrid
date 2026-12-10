@@ -195,9 +195,9 @@ func Generate(options Options) (string, int, int, error) {
 
 	// A fixed seed makes the same options reproducible. Otherwise choose a fresh master
 	// seed once, then derive every fallback seed from it.
-	masterSeed := opts.Seed
-	if !opts.SeedSet {
-		masterSeed = time.Now().UnixNano()
+	masterSeed := time.Now().UnixNano()
+	if opts.Seed != nil {
+		masterSeed = *opts.Seed
 	}
 
 	// All routing directions use the same six 60-degree increments as the hexagonal
@@ -1113,8 +1113,8 @@ func completeSceneForRender(
 		return hexgrid.Scene{}, fmt.Errorf("convert circuit layout to hexgrid: %w", err)
 	}
 
-	var wordList []string = defaultLabels
-	if o.LabelWordListSet {
+	wordList := defaultLabels
+	if len(o.LabelWordList) > 0 {
 		wordList = o.LabelWordList
 	}
 	if o.ShowLabels && o.LabelProbability > 0 {

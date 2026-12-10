@@ -132,7 +132,7 @@ func parseOptions(arguments []string, stderr *os.File) (CLIOptions, error) {
 		if err != nil {
 			return opts, fmt.Errorf("--seed must be an integer or 'random': %w", err)
 		}
-		opts.Generator.Seed, opts.Generator.SeedSet = seed, true
+		opts.Generator.Seed = &seed
 	}
 	if flags.NArg() > 0 {
 		return opts, fmt.Errorf("unexpected positional arguments: %s", strings.Join(flags.Args(), " "))

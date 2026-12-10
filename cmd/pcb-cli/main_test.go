@@ -91,8 +91,8 @@ func TestParseOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
 		t.Errorf("decorative-trace options = (%d, %d, %d, %d), want (7, 3, 5, 2)",
 			opts.Generator.DecorativeTraceCount, opts.Generator.DecorativeTraceMinLength, opts.Generator.DecorativeTraceMaxLength, opts.Generator.DecorativeTraceMaxBends)
 	}
-	if !opts.Generator.SeedSet || opts.Generator.Seed != 42 {
-		t.Errorf("seed state = (%d, %v), want (42, true)", opts.Generator.Seed, opts.Generator.SeedSet)
+	if seed := opts.Generator.Seed; seed == nil || *seed != 42 {
+		t.Errorf("seed = %v, want a pointer to 42", seed)
 	}
 }
 

@@ -36,8 +36,7 @@ func FuzzGenerate(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, seed int64, componentCount uint8, componentRadius, parallelSpacing float64, flat bool) {
 		o := DefaultOptions()
-		o.Seed = seed
-		o.SeedSet = true
+		o.Seed = &seed
 		o.ComponentCount = int(componentCount%40) + 1
 
 		var ok bool

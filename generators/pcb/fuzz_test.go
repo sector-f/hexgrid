@@ -37,8 +37,7 @@ func FuzzGenerate(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, seed int64, minRadius, maxRadius, traceSpacing float64, maxParallel uint8, interCluster, decorative, connections bool) {
 		o := DefaultOptions()
-		o.Seed = seed
-		o.SeedSet = true
+		o.Seed = &seed
 
 		var ok bool
 		if o.ComponentMinRadius, ok = fuzzRange(minRadius, 0.3); !ok {
