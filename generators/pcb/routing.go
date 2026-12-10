@@ -2,10 +2,12 @@ package pcb
 
 import (
 	"container/heap"
+	"context"
 	"math"
 	"math/rand"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
@@ -261,6 +263,7 @@ func compressPath(path []hexgrid.GridPosition) []hexgrid.GridPosition {
 }
 
 func addExtraSignalConnections(
+	ctx context.Context,
 	o Options,
 	rng *rand.Rand,
 	clusters []clusterPlan,
@@ -296,6 +299,9 @@ func addExtraSignalConnections(
 		if maxLines == 0 {
 			continue
 		}
+		if err := genutil.CheckContext(ctx); err != nil {
+			return nil, err
+		}
 		path, ok := findRoute(candidate.a, candidate.b, allowed, blocked, reserved, powerSideAny, rng)
 		if !ok || len(path) < 2 {
 			continue
@@ -316,15 +322,17 @@ func addExtraSignalConnections(
 // addInterClusterConnections opportunistically adds accent-colored routes
 // between distinct clusters. It chooses a random number of cluster pairs from
 // zero through clusterCount-1, shuffles pair and endpoint order, and skips pairs
-// for which no non-crossing route can be found.
+// for which no non-crossing route can be found. It returns an error only if ctx
+// is done before it finishes.
 func addInterClusterConnections(
+	ctx context.Context,
 	o Options,
 	rng *rand.Rand,
 	clusters []clusterPlan,
 	allowed, blocked, reserved map[hexgrid.GridPosition]bool,
-) []hexgrid.GridTrace {
+) ([]hexgrid.GridTrace, error) {
 	if len(clusters) < 2 {
-		return nil
+		return nil, nil
 	}
 
 	type clusterPair struct {
@@ -365,6 +373,9 @@ func addInterClusterConnections(
 			if maxLines == 0 {
 				continue
 			}
+			if err := genutil.CheckContext(ctx); err != nil {
+				return nil, err
+			}
 			path, ok := findRoute(endpoint[0], endpoint[1], allowed, blocked, reserved, powerSideAny, rng)
 			if !ok || len(path) < 2 {
 				continue
@@ -381,7 +392,7 @@ func addInterClusterConnections(
 			break
 		}
 	}
-	return traces
+	return traces, nil
 }
 
 // clusterRadiusScales maps the position of every cluster component to its radius
