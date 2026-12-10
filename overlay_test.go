@@ -121,3 +121,52 @@ func TestRenderRejectsInvalidOverlays(t *testing.T) {
 		})
 	}
 }
+
+// TestHiddenComponentsAnchorTracesWithoutDrawing checks that a hidden component
+// lets a base trace start and end at a component that only an overlay draws.
+func TestHiddenComponentsAnchorTracesWithoutDrawing(t *testing.T) {
+	left, right := GridPosition{Q: -2}, GridPosition{Q: 2}
+	visible := []GridComponent{
+		{Position: left, Style: ComponentStyleTriple},
+		{Position: right, Style: ComponentStyleTriple},
+	}
+	hidden := []GridComponent{
+		{Position: left, Style: ComponentStyleTriple, Hidden: true},
+		{Position: right, Style: ComponentStyleTriple, Hidden: true},
+	}
+	trace := []GridTrace{{Start: left, Path: []GridPosition{right}, Lines: 1, HideTerminal: true}}
+	scene := Scene{
+		Options:    DefaultOptions(),
+		Components: hidden,
+		Traces:     trace,
+		Overlays:   []GridOverlay{{Name: "accent", Color: "#ff0000", Components: visible}},
+	}
+
+	built, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(built.Components) != 0 {
+		t.Errorf("the base layer draws %d components, want none", len(built.Components))
+	}
+	if len(built.Overlays[0].Components) != 2 {
+		t.Errorf("the overlay draws %d components, want 2", len(built.Overlays[0].Components))
+	}
+
+	// The hidden anchors clip the base trace at the same outline as the
+	// visible components would.
+	scene.Components = visible
+	reference, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(built.Traces[0].Points, reference.Traces[0].Points) {
+		t.Errorf("trace points = %v, want %v", built.Traces[0].Points, reference.Traces[0].Points)
+	}
+
+	scene.Components = hidden
+	scene.Labels = []GridLabelRequest{{Component: left, Candidates: []GridLabelCandidate{{Text: "X"}}}}
+	if _, err := BuildGeometry(scene); err == nil || !strings.Contains(err.Error(), "hidden component") {
+		t.Errorf("error for a label on a hidden component = %v, want a hidden-component error", err)
+	}
+}

@@ -68,10 +68,17 @@ type GridLabelRequest struct {
 
 // GridComponent places a component on one lattice cell. RadiusScale multiplies
 // Options.ComponentRadius; a zero value means 1 (the configured base radius).
+//
+// If Hidden is true, Render does not draw the component, but the traces of the
+// same layer can still start and end at it, and Render clips them at its
+// outline. A hidden component lets a layer connect traces to a component that
+// another layer draws, so that only one layer draws each component and its
+// glow. A label request cannot name a hidden component.
 type GridComponent struct {
 	Position    GridPosition
 	Style       ComponentStyle
 	RadiusScale float64
+	Hidden      bool
 }
 
 // GridTrace describes a bundle that starts at a component and follows a sequence
@@ -294,7 +301,9 @@ func buildLayer(o Options, gridComponents []GridComponent, gridTraces []GridTrac
 			Style:  geometryStyle,
 		}
 		componentsByPosition[component.Position] = rendered
-		components = append(components, rendered)
+		if !component.Hidden {
+			components = append(components, rendered)
+		}
 	}
 
 	for traceIndex, trace := range gridTraces {
@@ -417,6 +426,9 @@ func BuildGeometry(scene Scene) (geometry.Scene, error) {
 		if !exists {
 			return geometry.Scene{}, fmt.Errorf("label %d refers to grid position (%d, %d), which has no component", labelIndex, request.Component.Q, request.Component.R)
 		}
+		if scene.Components[componentIndex].Hidden {
+			return geometry.Scene{}, fmt.Errorf("label %d refers to grid position (%d, %d), which has a hidden component", labelIndex, request.Component.Q, request.Component.R)
+		}
 		candidates := make([]geometry.LabelCandidate, len(request.Candidates))
 		for i, candidate := range request.Candidates {
 			candidates[i] = geometry.LabelCandidate{
@@ -441,9 +453,16 @@ func BuildGeometry(scene Scene) (geometry.Scene, error) {
 	}
 	// An internal label occupies the component's center. Suppress nested outlines
 	// beneath that label without requiring callers to know its eventual placement.
+	// The rendered components omit the hidden ones, so the label's component is
+	// found by its Index rather than by its position in the list.
 	for _, label := range placedLabels {
-		if label.Inside && label.ComponentIndex >= 0 && label.ComponentIndex < len(visual.Components) {
-			visual.Components[label.ComponentIndex].Style = geometry.ComponentStyleSingle
+		if !label.Inside {
+			continue
+		}
+		for i := range visual.Components {
+			if visual.Components[i].Index == label.ComponentIndex {
+				visual.Components[i].Style = geometry.ComponentStyleSingle
+			}
 		}
 	}
 	return visual, nil

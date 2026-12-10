@@ -77,6 +77,8 @@ A `hexgrid.GridComponent` places a component at one grid position. Components ar
 
 A component is identified in a grid layout by its `GridPosition`. A `GridTrace` must start at a position occupied by a component.
 
+If a component's `Hidden` field is true, `Render` does not draw it, but the traces of the same layer can still start and end at it, and `Render` clips them at its outline. Use a hidden component when one layer connects traces to a component that another layer draws, such as a base-layer trace that ends at a component in an overlay. Only one layer then draws the component and its glow. A label request cannot name a hidden component.
+
 ## Traces
 
 A `hexgrid.GridTrace` describes a connection that starts at a component and follows a series of grid-axis segments. Its `Path` contains one or more waypoints after `Start`.
