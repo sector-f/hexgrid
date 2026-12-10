@@ -6,7 +6,8 @@
 | --- | --- |
 | `circuit` | Write a circuit-board SVG. |
 | `pcb` | Write a PCB-inspired SVG. |
-| `serve` | Serve the web interfaces of both generators. |
+| `district` | Write an SVG that resembles a city map. |
+| `serve` | Serve the web interfaces of the `circuit` and `pcb` generators. |
 
 ## Build and run
 
@@ -390,6 +391,65 @@ The two row counts may individually be zero. Their sum must be at least `cluster
 **The background grid is not visible.** The grid is off by default. Enable it with `--show-background-grid`; `--grid-stroke-width` must also be greater than zero for visible outlines.
 
 **Repeated runs produce different boards.** Supply the same integer `--seed` and the same options to reproduce a layout.
+
+## `hexgrid district`
+
+`hexgrid district` generates artwork that resembles a city map with [`generators/district`](../../generators/district/README.md) and writes it as an SVG file. The generator divides the canvas into districts, draws the borders between districts as accent-colored bundles of traces, and fills each district with buildings and streets in a grid, hub, industrial, or park style. The `serve` subcommand does not offer a web interface for this generator yet.
+
+The default output filename is `district.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+
+### Examples
+
+Generate a neon map on a dark background:
+
+```sh
+./hexgrid district \
+  --background '#0b0b16' \
+  --base-color '#2bd9e6' \
+  --accent-color '#ff3fb4' \
+  --accent-glow \
+  --seed 42 \
+  -o neon-district.svg
+```
+
+Generate a dense downtown with many small grid districts and triple-line borders:
+
+```sh
+./hexgrid district \
+  --district-count 16 \
+  --border-lines 3 \
+  --grid-weight 6 --hub-weight 2 --industrial-weight 0 --park-weight 0 \
+  --seed 7 \
+  -o downtown.svg
+```
+
+### Command-line options
+
+Run `./hexgrid district --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/district/README.md#options) explains each option in more detail.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `district.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#396CF8`, `#E0399A` | Colors of the districts' contents and of the borders. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false` | Neon glow on the districts' contents and on the borders. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.6` | Settings of the accent glow. |
+| `--district-count` | `9` | Number of districts. |
+| `--border-lines` | `2` | Number of parallel traces in each border, from 1 to 3. |
+| `--border-step` | `3` | Shortest distance in lattice steps between two turns of a border, from 1 to 4. |
+| `--grid-weight`, `--hub-weight`, `--industrial-weight`, `--park-weight` | `4`, `2`, `2`, `1` | Relative probabilities of the district styles. |
+| `--building-density` | `0.55` | Probability that a free position in a grid district holds a building. |
+| `--min-street-spacing`, `--max-street-spacing` | `2`, `4` | Range of the street spacing in grid districts, from 2 to 8 steps. |
+| `--pitch` | `0.22` | Distance between neighboring lattice positions. The component sizes scale with it. |
+| `--component-stroke-width` | `0.008` | Component outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.007`, `0.026` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.012` | Radius of the terminal pads at dead ends. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new map on each run. |
 
 ## `hexgrid serve`
 
