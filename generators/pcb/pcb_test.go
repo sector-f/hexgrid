@@ -1255,9 +1255,12 @@ func TestAddInterClusterConnectionsIsRandomAndUsesDifferentClusters(t *testing.T
 	sawEmpty, sawTrace := false, false
 	for seed := int64(0); seed < 64; seed++ {
 		reserved := make(map[hexgrid.GridPosition]bool)
-		traces := addInterClusterConnections(
-			o, rand.New(rand.NewSource(seed)), clusters, allowed, blocked, reserved,
+		traces, err := addInterClusterConnections(
+			t.Context(), o, rand.New(rand.NewSource(seed)), clusters, allowed, blocked, reserved,
 		)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if len(traces) == 0 {
 			sawEmpty = true
 			continue

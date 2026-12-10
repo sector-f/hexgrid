@@ -27,6 +27,7 @@ func TestNormalizeOptionsRejectsInvalidGenerationAttempts(t *testing.T) {
 
 func TestGrowClustersMarksRandomPlacementFailureRetryable(t *testing.T) {
 	_, err := growClusters(
+		t.Context(),
 		[]hexgrid.GridPosition{{Q: 0, R: 0}},
 		[]hexgrid.GridPosition{{Q: 0, R: 0}},
 		2,

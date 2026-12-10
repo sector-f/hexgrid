@@ -25,12 +25,19 @@ func TestGenerateContextReturnsTheContextError(t *testing.T) {
 func TestRouteStopsWhenTheContextIsCancelled(t *testing.T) {
 	opts := DefaultOptions()
 	rng := rand.New(rand.NewSource(42))
-	components, edges, err := chooseComponents(opts, rng)
+	components, edges, err := chooseComponents(t.Context(), opts, rng)
 	if err != nil {
 		t.Fatal(err)
 	}
 	rt := newRouter(opts, components, edges, geometry.OrientationBaseAngle(opts.Orientation), rng)
 	if _, _, err := rt.route(cancelledContext(t)); !errors.Is(err, context.Canceled) {
+		t.Errorf("error = %v, want one that wraps context.Canceled", err)
+	}
+}
+
+func TestChooseComponentsStopsWhenTheContextIsCancelled(t *testing.T) {
+	_, _, err := chooseComponents(cancelledContext(t), DefaultOptions(), rand.New(rand.NewSource(42)))
+	if !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want one that wraps context.Canceled", err)
 	}
 }

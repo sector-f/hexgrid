@@ -27,13 +27,26 @@ func PositionToPoint(qPosition, rPosition int, width, height, pitch float64, ori
 	}
 }
 
+// SearchSize returns the size of the search that Cells makes. Cells examines the
+// candidate positions whose two lattice indices each run from -limit to limit, so
+// candidates is (2*limit+1) squared. The background grid that geometry.Render
+// draws uses the same limit. SearchSize returns floating-point numbers so that a
+// very small pitch cannot overflow them. All three arguments are in inches, and
+// pitch must be positive.
+func SearchSize(width, height, pitch float64) (limit, candidates float64) {
+	limit = math.Ceil((width+height)/pitch) + 3
+	side := 2*limit + 1
+	return limit, side * side
+}
+
 func Cells(width, height, pitch float64, orientation string, margin float64) []Cell {
 	if pitch <= 0 || math.IsNaN(pitch) || math.IsInf(pitch, 0) ||
 		width < 0 || height < 0 || math.IsNaN(width) || math.IsNaN(height) ||
 		math.IsInf(width, 0) || math.IsInf(height, 0) {
 		return nil
 	}
-	limit := int(math.Ceil((width+height)/pitch)) + 3
+	searchLimit, _ := SearchSize(width, height, pitch)
+	limit := int(searchLimit)
 	result := make([]Cell, 0)
 	for q := -limit; q <= limit; q++ {
 		for r := -limit; r <= limit; r++ {

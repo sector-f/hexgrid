@@ -226,7 +226,7 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 // generateAttempt builds and renders one complete layout from a single RNG seed.
 func generateAttempt(ctx context.Context, opts Options, seed int64, baseAngle float64) (string, int, int, error) {
 	rng := rand.New(rand.NewSource(seed))
-	components, baseEdges, err := chooseComponents(opts, rng)
+	components, baseEdges, err := chooseComponents(ctx, opts, rng)
 	if err != nil {
 		return "", 0, 0, err
 	}
@@ -349,7 +349,8 @@ func faceMidpoint(component placedComponent, side int, baseAngle float64) geomet
 // chooseComponents places the circuit's hexagonal components and returns preferred
 // connections between them. Placement is split into anchor selection, cluster growth,
 // and component/edge construction so each stage can be understood independently.
-func chooseComponents(o Options, rng *rand.Rand) ([]placedComponent, [][2]int, error) {
+// It returns an error if ctx is done before every component is placed.
+func chooseComponents(ctx context.Context, o Options, rng *rand.Rand) ([]placedComponent, [][2]int, error) {
 	margin := o.ComponentRadius + o.TraceWidth + o.NodeRadius
 	candidates := gridgeom.Cells(o.Width, o.Height, o.RoutingPitch, o.Orientation, margin)
 	if len(candidates) < o.ComponentCount {
@@ -369,7 +370,7 @@ func chooseComponents(o Options, rng *rand.Rand) ([]placedComponent, [][2]int, e
 
 	clusterCount := min(maximumClusterCount, max(1, int(math.Ceil(float64(o.ComponentCount)/float64(componentsPerClusterAnchor)))))
 	anchors := chooseClusterAnchors(coords, candidateMap, clusterCount)
-	selected, err := growClusters(coords, anchors, o.ComponentCount, rng)
+	selected, err := growClusters(ctx, coords, anchors, o.ComponentCount, rng)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -417,7 +418,7 @@ func chooseClusterAnchors(coords []hexgrid.GridPosition, candidateMap map[hexgri
 // growClusters places non-anchor components near members of the least-populated
 // clusters. It records each component's parent coordinate so construction can turn
 // those relationships into preferred routing edges later.
-func growClusters(coords, anchors []hexgrid.GridPosition, componentCount int, rng *rand.Rand) ([]selectedComponent, error) {
+func growClusters(ctx context.Context, coords, anchors []hexgrid.GridPosition, componentCount int, rng *rand.Rand) ([]selectedComponent, error) {
 	clusterCount := len(anchors)
 	selected := make([]selectedComponent, 0, componentCount)
 	for clusterID, coord := range anchors {
@@ -429,6 +430,9 @@ func growClusters(coords, anchors []hexgrid.GridPosition, componentCount int, rn
 	}
 
 	for len(selected) < componentCount {
+		if err := genutil.CheckContext(ctx); err != nil {
+			return nil, err
+		}
 		selectedCoords := make([]hexgrid.GridPosition, len(selected))
 		for i, item := range selected {
 			selectedCoords[i] = item.coord

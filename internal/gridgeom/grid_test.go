@@ -93,3 +93,10 @@ func TestCellsRejectsInvalidInput(t *testing.T) {
 		}
 	}
 }
+
+func TestSearchSize(t *testing.T) {
+	limit, candidates := SearchSize(10, 8, 0.5)
+	if limit != 39 || candidates != 79*79 {
+		t.Errorf("SearchSize(10, 8, 0.5) = (%g, %g), want (39, %d)", limit, candidates, 79*79)
+	}
+}

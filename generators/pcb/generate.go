@@ -201,14 +201,17 @@ func buildBoard(
 			return boardPlan{}, err
 		}
 		if o.Connections > 0 {
-			extra, err := addExtraSignalConnections(o, rng, clusters, signalRoutes, blocked, reserved)
+			extra, err := addExtraSignalConnections(ctx, o, rng, clusters, signalRoutes, blocked, reserved)
 			if err != nil {
 				return boardPlan{}, err
 			}
 			plan.SignalTraces = append(plan.SignalTraces, extra...)
 		}
 		if o.InterClusterTraces {
-			plan.InterClusterTraces = addInterClusterConnections(o, rng, clusters, signalRoutes, blocked, reserved)
+			plan.InterClusterTraces, err = addInterClusterConnections(ctx, o, rng, clusters, signalRoutes, blocked, reserved)
+			if err != nil {
+				return boardPlan{}, err
+			}
 			seenEndpoints := make(map[hexgrid.GridPosition]bool)
 			for _, trace := range plan.InterClusterTraces {
 				if len(trace.Path) == 0 {
@@ -234,10 +237,13 @@ func buildBoard(
 
 	if o.DecorativeTraceCount > 0 {
 		decorativeReserved := decorativeRouteReservations(plan.PowerRoutes, plan.InterClusterTraces, plan.SignalTraces)
-		plan.DecorativeTraces = addDecorativeTraces(
-			o, rng, clusters, plan.PowerRoutes, plan.InterClusterTraces,
+		plan.DecorativeTraces, err = addDecorativeTraces(
+			ctx, o, rng, clusters, plan.PowerRoutes, plan.InterClusterTraces,
 			signalRoutes, blocked, decorativeReserved,
 		)
+		if err != nil {
+			return boardPlan{}, err
+		}
 	}
 
 	adjustBaseComponentStylesForAccentCores(o, plan.Components, plan.Clusters, plan.PowerCores, plan.InterclusterComponents)
