@@ -59,7 +59,7 @@ A small component marks each junction where three or more corridors meet. A corr
 
 ### Intrusion route
 
-If `IntrusionRoute` is true, the generator picks a random vault and one of the gates in its outer wall. A router finds the cheapest path from that gate to the canvas edge, where a large component marks the access port. If no path leaves that gate, the generator tries the vault's other outer gates. Inside the vault, the route follows the shortest path through the corridors from the gate to the core. The generator draws the route, its gates and junctions, and the core in `AccentColor`, in an overlay with its own glow settings.
+If `IntrusionRoute` is true, the generator picks a random vault and one of the gates in its outer wall. A router finds the cheapest path from that gate to the canvas edge, where a large component marks the access port. If no path leaves that gate, the generator tries the vault's other outer gates. Inside the vault, the route follows the shortest path through the corridors from the gate to the core. The generator draws the route, its gates and junctions, and the core in `AccentColor`, in an overlay with its own glow settings. The overlay alone draws those components, so the base glow does not mix with the accent glow on them. The base layer keeps them only as hidden anchors for the walls and corridors that reach them.
 
 ### Trunk lines
 

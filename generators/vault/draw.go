@@ -141,7 +141,20 @@ func draw(l *lattice, vaults []vault, m maze, out outside) drawing {
 	for _, stub := range out.stubs {
 		d.Base.addTrace(expandCells(stub, step), 1)
 	}
+	d.hideCoveredComponents()
 	return d
+}
+
+// hideCoveredComponents turns every base component that the accent layer also
+// holds into a hidden anchor. The accent layer then draws the component alone,
+// so that the base glow does not mix with the accent glow on it, and the base
+// traces still start and end at it.
+func (d *drawing) hideCoveredComponents() {
+	for i, c := range d.Base.components {
+		if d.Accent.placed[c.Position] {
+			d.Base.components[i].Hidden = true
+		}
+	}
 }
 
 // drawWall adds the traces of a wall to l. The positions of ringPositions run
