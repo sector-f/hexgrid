@@ -1,0 +1,102 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid/internal/svgtest"
+)
+
+// execute runs a new hexgrid command tree with args.
+func execute(args ...string) (stdout, stderr string, err error) {
+	var out, errOut bytes.Buffer
+	root := newRootCommand()
+	// Cobra reads os.Args when the argument slice is nil, so this copy is never nil.
+	root.SetArgs(append([]string{}, args...))
+	root.SetOut(&out)
+	root.SetErr(&errOut)
+	err = root.Execute()
+	return out.String(), errOut.String(), err
+}
+
+func TestGeneratorSubcommandsWriteSVG(t *testing.T) {
+	for _, subcommand := range []string{"circuit", "pcb"} {
+		t.Run(subcommand, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "out.svg")
+			_, stderr, err := execute(subcommand, "--seed=42", "--output", path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if stderr != "" {
+				t.Errorf("stderr = %q, want nothing", stderr)
+			}
+			svg, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			svgtest.CheckWellFormed(t, string(svg))
+		})
+	}
+}
+
+func TestCircuitWarnsWhenNoBundlesFit(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "out.svg")
+	_, stderr, err := execute("circuit", "--component-count=1", "--seed=42", "--output", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(stderr, "no bundles fit") {
+		t.Errorf("stderr = %q, want the warning about bundles", stderr)
+	}
+}
+
+func TestRootCommandPrintsUsage(t *testing.T) {
+	for _, args := range [][]string{{}, {"-h"}, {"--help"}} {
+		stdout, _, err := execute(args...)
+		if err != nil {
+			t.Fatalf("%q: %v", args, err)
+		}
+		for _, want := range []string{"Usage:", "circuit", "pcb", "serve"} {
+			if !strings.Contains(stdout, want) {
+				t.Errorf("%q: usage text is missing %q:\n%s", args, want, stdout)
+			}
+		}
+		if strings.Contains(stdout, "completion") {
+			t.Errorf("%q: usage text lists a completion subcommand:\n%s", args, stdout)
+		}
+	}
+}
+
+func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
+	for _, args := range [][]string{
+		{"unknown"},
+		{"circuit", "extra"},
+		{"pcb", "extra"},
+		{"serve", "extra"},
+		{"circuit", "--unknown-flag"},
+		{"circuit", "--width=-1"},
+		{"pcb", "--width=-1"},
+	} {
+		stdout, stderr, err := execute(args...)
+		if err == nil {
+			t.Errorf("%q: expected an error", args)
+			continue
+		}
+		if !strings.Contains(stderr, err.Error()) {
+			t.Errorf("%q: stderr %q does not contain the error %q", args, stderr, err)
+		}
+		if strings.Contains(stdout+stderr, "Flags:") {
+			t.Errorf("%q: the command printed its flag list:\n%s%s", args, stdout, stderr)
+		}
+	}
+}
+
+func TestSubcommandReportsFileErrors(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "missing", "out.svg")
+	if _, _, err := execute("pcb", "--seed=42", "--output", path); err == nil {
+		t.Fatal("expected an error")
+	}
+}

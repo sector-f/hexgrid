@@ -1,44 +1,46 @@
-// Command pcb-cli generates a randomized PCB-inspired hexagonal illustration as SVG.
-// All dimensional options are expressed in inches.
 package main
 
 import (
 	"errors"
 	"fmt"
-	"io"
 	"os"
-	"strconv"
-	"strings"
 
 	"github.com/sector-f/hexgrid/generators/pcb"
+	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
-// CLIOptions contains settings used only by the command-line wrapper. Output belongs
-// here rather than in pcb.Options because the generator returns SVG text and performs
-// no file I/O.
-type CLIOptions struct {
-	// Output is the path where the command-line wrapper writes the generated SVG.
+// pcbCLIOptions contains the settings of the pcb subcommand. Output belongs here
+// rather than in pcb.Options because the generator returns SVG text and performs no
+// file I/O.
+type pcbCLIOptions struct {
+	// Output is the path where the subcommand writes the generated SVG.
 	Output string
 	// Generator contains the settings used to generate the SVG contents.
 	Generator pcb.Options
 }
 
-// DefaultCLIOptions returns the command-line defaults, including the output filename.
-func DefaultCLIOptions() CLIOptions {
-	return CLIOptions{
-		Output:    "pcb.svg",
-		Generator: pcb.DefaultOptions(),
-	}
+// defaultPCBCLIOptions returns the command-line defaults, including the output filename.
+func defaultPCBCLIOptions() pcbCLIOptions {
+	return pcbCLIOptions{Output: "pcb.svg", Generator: pcb.DefaultOptions()}
 }
 
-// parseOptions maps command-line flags into separate CLI and generator options.
-func parseOptions(arguments []string, stderr io.Writer) (CLIOptions, error) {
-	opts := DefaultCLIOptions()
+// pcbFlags holds the values of the pcb subcommand's flags.
+type pcbFlags struct {
+	// cli receives the flags that need no further parsing.
+	cli pcbCLIOptions
 
-	// Use an explicit FlagSet instead of package-global flags so parsing is testable.
-	flags := pflag.NewFlagSet("pcb-cli", pflag.ContinueOnError)
-	flags.SetOutput(stderr)
+	// The options method converts the following raw flag values.
+	seed               string
+	powerSourceSpacing string
+	powerSourceStyle   string
+}
+
+// bindPCBFlags defines the pcb flags on flags and returns the struct that the flags
+// write into.
+func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
+	f := &pcbFlags{cli: defaultPCBCLIOptions()}
+	opts := &f.cli
 
 	flags.StringVarP(&opts.Output, "output", "o", opts.Output, "Output SVG filename.")
 	flags.Float64VarP(&opts.Generator.Width, "width", "W", opts.Generator.Width, "Canvas width in inches.")
@@ -89,72 +91,59 @@ func parseOptions(arguments []string, stderr io.Writer) (CLIOptions, error) {
 
 	flags.IntVar(&opts.Generator.TopPowerSourceCount, "top-power-source-count", opts.Generator.TopPowerSourceCount, "Number of potential power-source positions along the top edge.")
 	flags.IntVar(&opts.Generator.BottomPowerSourceCount, "bottom-power-source-count", opts.Generator.BottomPowerSourceCount, "Number of potential power-source positions along the bottom edge.")
-	spacing := string(opts.Generator.PowerSourceSpacing)
-	flags.StringVar(&spacing, "power-source-spacing", spacing, "Spacing between active contacts: 'separated' leaves an empty position between them; 'adjacent' permits neighbors.")
-	style := string(opts.Generator.PowerSourceStyle)
-	flags.StringVar(&style, "power-source-style", style, "Base-layer style for rendered power contacts: 'single' or 'double'.")
+	f.powerSourceSpacing = string(opts.Generator.PowerSourceSpacing)
+	flags.StringVar(&f.powerSourceSpacing, "power-source-spacing", f.powerSourceSpacing, "Spacing between active contacts: 'separated' leaves an empty position between them; 'adjacent' permits neighbors.")
+	f.powerSourceStyle = string(opts.Generator.PowerSourceStyle)
+	flags.StringVar(&f.powerSourceStyle, "power-source-style", f.powerSourceStyle, "Base-layer style for rendered power contacts: 'single' or 'double'.")
 	flags.BoolVar(&opts.Generator.ConstrainComponentsToPowerSourceSpan, "constrain-components-to-power-source-span", opts.Generator.ConstrainComponentsToPowerSourceSpan, "Keep ordinary components and their traces horizontally between the leftmost and rightmost active power sources.")
 	flags.BoolVar(&opts.Generator.ConstrainLayoutToPowerSourceTrapezoid, "constrain-layout-to-power-source-trapezoid", opts.Generator.ConstrainLayoutToPowerSourceTrapezoid, "Keep components and all routes inside the trapezoid bounded by the top and bottom power-source rows.")
 	flags.Float64Var(&opts.Generator.ConnectorInset, "connector-inset", opts.Generator.ConnectorInset, "Requested gap between each enabled power-source row and its nearest canvas edge, in inches.")
 
-	seedText := "random"
-	flags.StringVar(&seedText, "seed", seedText, "Integer seed for reproducible output, or 'random' for a different pattern each run.")
-	help := false
-	flags.BoolVarP(&help, "help", "h", false, "Print this help.")
+	flags.StringVar(&f.seed, "seed", randomSeedText, "Integer seed for reproducible output, or 'random' for a different pattern each run.")
+	return f
+}
 
-	flags.Usage = func() {
-		fmt.Fprintf(flags.Output(), "Usage: %s [flags]\n\nGenerate a randomized PCB-inspired illustration with clustered hexagonal components, local signal traces, and top/bottom power-source rows. All dimensional flags use inches.\n\nFlags:\n", flags.Name())
-		flags.PrintDefaults()
-	}
-
-	if err := flags.Parse(arguments); err != nil {
-		return opts, err
-	}
-	if help {
-		flags.Usage()
-		return opts, pflag.ErrHelp
-	}
+// options returns the settings that the parsed flags describe. The caller must
+// parse flags, which is the set that bindPCBFlags received, before it calls
+// options.
+func (f *pcbFlags) options(_ *pflag.FlagSet) (pcbCLIOptions, error) {
+	opts := f.cli
 	if opts.Output == "" {
 		return opts, errors.New("--output cannot be empty")
 	}
-	if flags.NArg() > 0 {
-		return opts, fmt.Errorf("unexpected positional arguments: %s", strings.Join(flags.Args(), " "))
+	opts.Generator.PowerSourceSpacing = pcb.PowerSourceSpacing(f.powerSourceSpacing)
+	opts.Generator.PowerSourceStyle = pcb.PowerSourceStyle(f.powerSourceStyle)
+	seed, err := parseSeed(f.seed)
+	if err != nil {
+		return opts, err
 	}
-
-	opts.Generator.PowerSourceSpacing = pcb.PowerSourceSpacing(spacing)
-	opts.Generator.PowerSourceStyle = pcb.PowerSourceStyle(style)
-
-	if seedText != "random" {
-		seed, err := strconv.ParseInt(seedText, 10, 64)
-		if err != nil {
-			return opts, fmt.Errorf("--seed must be an integer or 'random': %w", err)
-		}
-		opts.Generator.Seed = &seed
-	}
-
+	opts.Generator.Seed = seed
 	return opts, nil
 }
 
-// main is the CLI adapter: parse flags, call the core generator, and write the returned
-// SVG. Generate performs no file I/O; the command wrapper owns output and error reporting.
-func main() {
-	opts, err := parseOptions(os.Args[1:], os.Stderr)
-	if err != nil {
-		if errors.Is(err, pflag.ErrHelp) {
-			return
+// newPCBCommand builds the pcb subcommand.
+func newPCBCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "pcb",
+		Short: "Generate a PCB-inspired SVG",
+		Long: "Generate a randomized PCB-inspired illustration with clustered hexagonal components, local signal traces, and top/bottom power-source rows.\n\n" +
+			"All dimension flags use inches.",
+		Args: cobra.NoArgs,
+	}
+	f := bindPCBFlags(cmd.Flags())
+	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		opts, err := f.options(cmd.Flags())
+		if err != nil {
+			return err
 		}
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(2)
+		svgText, _, _, err := pcb.Generate(opts.Generator)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
+			return fmt.Errorf("write output file: %w", err)
+		}
+		return nil
 	}
-
-	svgText, _, _, err := pcb.Generate(opts.Generator)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(2)
-	}
-
-	if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
-		fmt.Fprintln(os.Stderr, "error writing file:", err)
-		os.Exit(1)
-	}
+	return cmd
 }

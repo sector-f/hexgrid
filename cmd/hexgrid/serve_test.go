@@ -1,0 +1,77 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/sector-f/hexgrid/internal/weblimit"
+)
+
+// setLimits replaces the generation limits until the test ends.
+func setLimits(t *testing.T, slots weblimit.Slots, timeout time.Duration) {
+	t.Helper()
+	previousSlots, previousTimeout := generationSlots, generationTimeout
+	t.Cleanup(func() { generationSlots, generationTimeout = previousSlots, previousTimeout })
+	generationSlots, generationTimeout = slots, timeout
+}
+
+func TestServeMuxRoutes(t *testing.T) {
+	tests := []struct {
+		method string
+		path   string
+		body   string
+		status int
+		want   []string
+	}{
+		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`}},
+		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"Circuit Motif Generator", "'/api/circuit/generate'"}},
+		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", "'/api/pcb/generate'"}},
+		{http.MethodPost, "/api/circuit/generate", "{}", http.StatusOK, []string{`"svg"`}},
+		{http.MethodPost, "/api/pcb/generate", "{}", http.StatusOK, []string{`"svg"`}},
+		{http.MethodGet, "/unknown", "", http.StatusNotFound, nil},
+		{http.MethodGet, "/api/pcb/generate", "", http.StatusMethodNotAllowed, nil},
+	}
+	handler := securityHeaders(newServeMux())
+	for _, tt := range tests {
+		request := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+		response := httptest.NewRecorder()
+
+		handler.ServeHTTP(response, request)
+
+		if response.Code != tt.status {
+			t.Errorf("%s %s: status = %d, want %d", tt.method, tt.path, response.Code, tt.status)
+			continue
+		}
+		if response.Header().Get("Content-Security-Policy") == "" {
+			t.Errorf("%s %s: the response has no content security policy", tt.method, tt.path)
+		}
+		for _, want := range tt.want {
+			if !strings.Contains(response.Body.String(), want) {
+				t.Errorf("%s %s: response is missing %q", tt.method, tt.path, want)
+			}
+		}
+	}
+}
+
+func TestGenerateHandlersRejectOversizedBodies(t *testing.T) {
+	body := `{"seed":"` + strings.Repeat("1", maxRequestBody) + `"}`
+	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate"} {
+		request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+		response := httptest.NewRecorder()
+
+		newServeMux().ServeHTTP(response, request)
+
+		if response.Code != http.StatusBadRequest {
+			t.Errorf("%s: status = %d, want %d", path, response.Code, http.StatusBadRequest)
+		}
+	}
+}
+
+func TestServeReportsAnInvalidAddress(t *testing.T) {
+	if _, _, err := execute("serve", "--addr=127.0.0.1:-1"); err == nil {
+		t.Fatal("expected an error")
+	}
+}

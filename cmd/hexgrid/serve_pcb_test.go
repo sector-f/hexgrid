@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -9,11 +10,12 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/pcb"
+	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-func validRequest() generateRequest {
+func validPCBRequest() pcbRequest {
 	o := pcb.DefaultOptions()
-	return generateRequest{
+	return pcbRequest{
 		Width: o.Width, Height: o.Height, BaseColor: o.BaseColor, GridColor: o.GridColor, AccentColor: o.AccentColor,
 		BaseGlow: o.BaseGlow, BaseGlowBlurRadius: o.BaseGlowBlurRadius, BaseGlowOpacity: o.BaseGlowOpacity,
 		AccentGlow: o.AccentGlow, AccentGlowBlurRadius: o.AccentGlowBlurRadius, AccentGlowOpacity: o.AccentGlowOpacity,
@@ -43,9 +45,9 @@ func validRequest() generateRequest {
 	}
 }
 
-// decodeWithout encodes req, removes the named JSON fields, and decodes the
-// result in the way that handleGenerate does.
-func decodeWithout(t *testing.T, req generateRequest, names ...string) generateRequest {
+// decodePCBWithout encodes req, removes the named JSON fields, and decodes the
+// result in the way that handlePCBGenerate does.
+func decodePCBWithout(t *testing.T, req pcbRequest, names ...string) pcbRequest {
 	t.Helper()
 	encoded, err := json.Marshal(req)
 	if err != nil {
@@ -64,15 +66,15 @@ func decodeWithout(t *testing.T, req generateRequest, names ...string) generateR
 	if encoded, err = json.Marshal(object); err != nil {
 		t.Fatal(err)
 	}
-	decoded, err := decodeRequest(bytes.NewReader(encoded))
+	decoded, err := decodePCBRequest(bytes.NewReader(encoded))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return decoded
 }
 
-func TestGenerateRequestMapsToPCBOptions(t *testing.T) {
-	req := validRequest()
+func TestPCBRequestMapsToOptions(t *testing.T) {
+	req := validPCBRequest()
 	req.BaseColor = "#123456"
 	req.GridColor = "#fedcba"
 	req.AccentColor = "#abcdef"
@@ -155,8 +157,8 @@ func TestGenerateRequestMapsToPCBOptions(t *testing.T) {
 	}
 }
 
-func TestGenerateRequestAllowsUnpoweredClusters(t *testing.T) {
-	req := validRequest()
+func TestPCBRequestAllowsUnpoweredClusters(t *testing.T) {
+	req := validPCBRequest()
 	req.MinPowerSourcesPerCluster = 0
 	req.MaxPowerSourcesPerCluster = 0
 	req.TopPowerSourceCount = 0
@@ -174,8 +176,8 @@ func TestGenerateRequestAllowsUnpoweredClusters(t *testing.T) {
 	}
 }
 
-func TestGenerateRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
-	req := decodeWithout(t, validRequest(), "generationAttempts")
+func TestPCBRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
+	req := decodePCBWithout(t, validPCBRequest(), "generationAttempts")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -185,8 +187,8 @@ func TestGenerateRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
 	}
 }
 
-func TestGenerateRequestDefaultsRouteAttemptsWhenOmitted(t *testing.T) {
-	req := decodeWithout(t, validRequest(), "routeAttempts")
+func TestPCBRequestDefaultsRouteAttemptsWhenOmitted(t *testing.T) {
+	req := decodePCBWithout(t, validPCBRequest(), "routeAttempts")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -196,8 +198,8 @@ func TestGenerateRequestDefaultsRouteAttemptsWhenOmitted(t *testing.T) {
 	}
 }
 
-func TestGenerateRequestDefaultsGlowParametersWhenOmitted(t *testing.T) {
-	req := decodeWithout(t, validRequest(), "baseGlowBlurRadius", "baseGlowOpacity", "accentGlowBlurRadius", "accentGlowOpacity")
+func TestPCBRequestDefaultsGlowParametersWhenOmitted(t *testing.T) {
+	req := decodePCBWithout(t, validPCBRequest(), "baseGlowBlurRadius", "baseGlowOpacity", "accentGlowBlurRadius", "accentGlowOpacity")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -213,8 +215,8 @@ func TestGenerateRequestDefaultsGlowParametersWhenOmitted(t *testing.T) {
 	}
 }
 
-func TestGenerateRequestAllowsRandomSeed(t *testing.T) {
-	req := validRequest()
+func TestPCBRequestAllowsRandomSeed(t *testing.T) {
+	req := validPCBRequest()
 	req.SeedSet = false
 	req.Seed = ""
 	got, err := req.options()
@@ -226,48 +228,48 @@ func TestGenerateRequestAllowsRandomSeed(t *testing.T) {
 	}
 }
 
-func TestGenerateRequestRejectsInvalidOptions(t *testing.T) {
+func TestPCBRequestRejectsInvalidOptions(t *testing.T) {
 	tests := []struct {
 		name string
-		edit func(*generateRequest)
+		edit func(*pcbRequest)
 	}{
-		{"invalid color", func(r *generateRequest) { r.BaseColor = "not a color!" }},
-		{"invalid grid color", func(r *generateRequest) { r.GridColor = "not a color!" }},
-		{"unknown spacing", func(r *generateRequest) { r.PowerSourceSpacing = "wide" }},
-		{"unknown source style", func(r *generateRequest) { r.PowerSourceStyle = "triple" }},
-		{"too few source contacts", func(r *generateRequest) { r.TopPowerSourceCount = 1; r.BottomPowerSourceCount = 1 }},
-		{"invalid power-source range", func(r *generateRequest) { r.MinPowerSourcesPerCluster = 3; r.MaxPowerSourcesPerCluster = 2 }},
-		{"canvas too wide", func(r *generateRequest) { r.Width = 101 }},
-		{"too many components", func(r *generateRequest) { r.ComponentCount = 501 }},
-		{"too many clusters", func(r *generateRequest) { r.ComponentCount = 60; r.ClusterCount = 51 }},
-		{"too many extra connections", func(r *generateRequest) { r.Connections = 1001 }},
-		{"too many top contacts", func(r *generateRequest) { r.TopPowerSourceCount = 101 }},
-		{"too many power feeds", func(r *generateRequest) { r.MaxPowerSourcesPerCluster = 7 }},
-		{"trapezoid without both rows", func(r *generateRequest) { r.ConstrainLayoutToPowerSourceTrapezoid = true; r.TopPowerSourceCount = 0 }},
-		{"invalid component scales", func(r *generateRequest) { r.ComponentInnerHexagonScale = 0.8 }},
-		{"negative power-source component radius", func(r *generateRequest) { r.PowerSourceComponentRadius = -0.1 }},
-		{"negative minimum component radius", func(r *generateRequest) { r.ComponentMinRadius = -0.1 }},
-		{"negative maximum component radius", func(r *generateRequest) { r.ComponentMaxRadius = -0.1 }},
-		{"minimum component radius exceeds maximum", func(r *generateRequest) { r.ComponentMinRadius = 0.25; r.ComponentMaxRadius = 0.20 }},
-		{"negative route attempts", func(r *generateRequest) { r.RouteAttempts = -1 }},
-		{"too many route attempts", func(r *generateRequest) { r.RouteAttempts = 1001 }},
-		{"negative generation attempts", func(r *generateRequest) { r.GenerationAttempts = -1 }},
-		{"too many generation attempts", func(r *generateRequest) { r.GenerationAttempts = 21 }},
-		{"negative decorative-trace count", func(r *generateRequest) { r.DecorativeTraceCount = -1 }},
-		{"decorative-trace count too large", func(r *generateRequest) { r.DecorativeTraceCount = 1001 }},
-		{"decorative-trace minimum too short", func(r *generateRequest) { r.DecorativeTraceMinLength = 2 }},
-		{"decorative-trace max bends too large", func(r *generateRequest) { r.DecorativeTraceMaxBends = 11 }},
-		{"decorative-trace maximum below minimum", func(r *generateRequest) { r.DecorativeTraceMinLength = 4; r.DecorativeTraceMaxLength = 3 }},
-		{"decorative-trace maximum too large", func(r *generateRequest) { r.DecorativeTraceMaxLength = 101 }},
-		{"invalid seed", func(r *generateRequest) { r.Seed = "seed" }},
-		{"negative base glow blur radius", func(r *generateRequest) { r.BaseGlowBlurRadius = -0.1 }},
-		{"base glow opacity above one", func(r *generateRequest) { r.BaseGlowOpacity = 1.1 }},
-		{"negative accent glow blur radius", func(r *generateRequest) { r.AccentGlowBlurRadius = -0.1 }},
-		{"accent glow opacity above one", func(r *generateRequest) { r.AccentGlowOpacity = 1.1 }},
+		{"invalid color", func(r *pcbRequest) { r.BaseColor = "not a color!" }},
+		{"invalid grid color", func(r *pcbRequest) { r.GridColor = "not a color!" }},
+		{"unknown spacing", func(r *pcbRequest) { r.PowerSourceSpacing = "wide" }},
+		{"unknown source style", func(r *pcbRequest) { r.PowerSourceStyle = "triple" }},
+		{"too few source contacts", func(r *pcbRequest) { r.TopPowerSourceCount = 1; r.BottomPowerSourceCount = 1 }},
+		{"invalid power-source range", func(r *pcbRequest) { r.MinPowerSourcesPerCluster = 3; r.MaxPowerSourcesPerCluster = 2 }},
+		{"canvas too wide", func(r *pcbRequest) { r.Width = 101 }},
+		{"too many components", func(r *pcbRequest) { r.ComponentCount = 501 }},
+		{"too many clusters", func(r *pcbRequest) { r.ComponentCount = 60; r.ClusterCount = 51 }},
+		{"too many extra connections", func(r *pcbRequest) { r.Connections = 1001 }},
+		{"too many top contacts", func(r *pcbRequest) { r.TopPowerSourceCount = 101 }},
+		{"too many power feeds", func(r *pcbRequest) { r.MaxPowerSourcesPerCluster = 7 }},
+		{"trapezoid without both rows", func(r *pcbRequest) { r.ConstrainLayoutToPowerSourceTrapezoid = true; r.TopPowerSourceCount = 0 }},
+		{"invalid component scales", func(r *pcbRequest) { r.ComponentInnerHexagonScale = 0.8 }},
+		{"negative power-source component radius", func(r *pcbRequest) { r.PowerSourceComponentRadius = -0.1 }},
+		{"negative minimum component radius", func(r *pcbRequest) { r.ComponentMinRadius = -0.1 }},
+		{"negative maximum component radius", func(r *pcbRequest) { r.ComponentMaxRadius = -0.1 }},
+		{"minimum component radius exceeds maximum", func(r *pcbRequest) { r.ComponentMinRadius = 0.25; r.ComponentMaxRadius = 0.20 }},
+		{"negative route attempts", func(r *pcbRequest) { r.RouteAttempts = -1 }},
+		{"too many route attempts", func(r *pcbRequest) { r.RouteAttempts = 1001 }},
+		{"negative generation attempts", func(r *pcbRequest) { r.GenerationAttempts = -1 }},
+		{"too many generation attempts", func(r *pcbRequest) { r.GenerationAttempts = 21 }},
+		{"negative decorative-trace count", func(r *pcbRequest) { r.DecorativeTraceCount = -1 }},
+		{"decorative-trace count too large", func(r *pcbRequest) { r.DecorativeTraceCount = 1001 }},
+		{"decorative-trace minimum too short", func(r *pcbRequest) { r.DecorativeTraceMinLength = 2 }},
+		{"decorative-trace max bends too large", func(r *pcbRequest) { r.DecorativeTraceMaxBends = 11 }},
+		{"decorative-trace maximum below minimum", func(r *pcbRequest) { r.DecorativeTraceMinLength = 4; r.DecorativeTraceMaxLength = 3 }},
+		{"decorative-trace maximum too large", func(r *pcbRequest) { r.DecorativeTraceMaxLength = 101 }},
+		{"invalid seed", func(r *pcbRequest) { r.Seed = "seed" }},
+		{"negative base glow blur radius", func(r *pcbRequest) { r.BaseGlowBlurRadius = -0.1 }},
+		{"base glow opacity above one", func(r *pcbRequest) { r.BaseGlowOpacity = 1.1 }},
+		{"negative accent glow blur radius", func(r *pcbRequest) { r.AccentGlowBlurRadius = -0.1 }},
+		{"accent glow opacity above one", func(r *pcbRequest) { r.AccentGlowOpacity = 1.1 }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			req := validRequest()
+			req := validPCBRequest()
 			tt.edit(&req)
 			if _, err := req.options(); err == nil {
 				t.Fatal("expected invalid request to be rejected")
@@ -276,11 +278,11 @@ func TestGenerateRequestRejectsInvalidOptions(t *testing.T) {
 	}
 }
 
-func TestHandleIndexRendersPCBInterface(t *testing.T) {
-	request := httptest.NewRequest(http.MethodGet, "/", nil)
+func TestHandlePCBPageRendersInterface(t *testing.T) {
+	request := httptest.NewRequest(http.MethodGet, "/pcb", nil)
 	response := httptest.NewRecorder()
 
-	handleIndex(response, request)
+	handlePCBPage(response, request)
 
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
@@ -301,30 +303,30 @@ func TestHandleIndexRendersPCBInterface(t *testing.T) {
 	}
 }
 
-func TestHandleGenerateRejectsUnknownJSONFields(t *testing.T) {
-	request := httptest.NewRequest(http.MethodPost, "/api/generate", bytes.NewBufferString(`{"unexpected":true}`))
+func TestHandlePCBGenerateRejectsUnknownJSONFields(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/api/pcb/generate", bytes.NewBufferString(`{"unexpected":true}`))
 	response := httptest.NewRecorder()
 
-	handleGenerate(response, request)
+	handlePCBGenerate(response, request)
 
 	if response.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusBadRequest)
 	}
 }
 
-func TestHandleGenerateRejectsTrailingJSONValues(t *testing.T) {
-	request := httptest.NewRequest(http.MethodPost, "/api/generate", bytes.NewBufferString(`{} {}`))
+func TestHandlePCBGenerateRejectsTrailingJSONValues(t *testing.T) {
+	request := httptest.NewRequest(http.MethodPost, "/api/pcb/generate", bytes.NewBufferString(`{} {}`))
 	response := httptest.NewRecorder()
 
-	handleGenerate(response, request)
+	handlePCBGenerate(response, request)
 
 	if response.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusBadRequest)
 	}
 }
 
-func TestGenerateRequestDefaultsDecorativeTraceSettingsWhenOmitted(t *testing.T) {
-	req := decodeWithout(t, validRequest(), "decorativeTraceMinLength", "decorativeTraceMaxLength", "decorativeTraceMaxBends")
+func TestPCBRequestDefaultsDecorativeTraceSettingsWhenOmitted(t *testing.T) {
+	req := decodePCBWithout(t, validPCBRequest(), "decorativeTraceMinLength", "decorativeTraceMaxLength", "decorativeTraceMaxBends")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -337,8 +339,8 @@ func TestGenerateRequestDefaultsDecorativeTraceSettingsWhenOmitted(t *testing.T)
 	}
 }
 
-func TestEmptyRequestDescribesDefaultOptions(t *testing.T) {
-	req, err := decodeRequest(bytes.NewBufferString(`{}`))
+func TestEmptyPCBRequestDescribesDefaultOptions(t *testing.T) {
+	req, err := decodePCBRequest(bytes.NewBufferString(`{}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -348,5 +350,72 @@ func TestEmptyRequestDescribesDefaultOptions(t *testing.T) {
 	}
 	if want := pcb.DefaultOptions(); !reflect.DeepEqual(got, want) {
 		t.Errorf("options = %+v, want %+v", got, want)
+	}
+}
+
+// servePCB sends req to the generation handler with ctx as the request's context.
+func servePCB(t *testing.T, ctx context.Context, req pcbRequest) *httptest.ResponseRecorder {
+	t.Helper()
+	body, err := json.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := httptest.NewRequest(http.MethodPost, "/api/pcb/generate", bytes.NewReader(body)).WithContext(ctx)
+	response := httptest.NewRecorder()
+	handlePCBGenerate(response, request)
+	return response
+}
+
+func TestHandlePCBGenerateReleasesItsSlot(t *testing.T) {
+	slots := weblimit.NewSlots(1)
+	setLimits(t, slots, weblimit.Timeout)
+
+	response := servePCB(t, t.Context(), validPCBRequest())
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d; body: %s", response.Code, http.StatusOK, response.Body)
+	}
+	if len(slots) != 0 {
+		t.Errorf("%d slots are still taken", len(slots))
+	}
+}
+
+func TestHandlePCBGenerateReportsABusyServer(t *testing.T) {
+	slots := weblimit.NewSlots(1)
+	setLimits(t, slots, weblimit.Timeout)
+	if !slots.Acquire(t.Context()) {
+		t.Fatal("could not take the only slot")
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	response := servePCB(t, ctx, validPCBRequest())
+	if response.Code != http.StatusServiceUnavailable {
+		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusServiceUnavailable, response.Body)
+	}
+}
+
+func TestHandlePCBGenerateReportsATimeout(t *testing.T) {
+	slots := weblimit.NewSlots(1)
+	setLimits(t, slots, 0)
+
+	response := servePCB(t, t.Context(), validPCBRequest())
+	if response.Code != http.StatusGatewayTimeout {
+		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	}
+	if len(slots) != 0 {
+		t.Errorf("%d slots are still taken", len(slots))
+	}
+}
+
+func TestHandlePCBGenerateRejectsTooManyLatticeCells(t *testing.T) {
+	req := validPCBRequest()
+	req.Pitch = 0.001
+
+	response := servePCB(t, t.Context(), req)
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want %d; body: %s", response.Code, http.StatusBadRequest, response.Body)
+	}
+	if !bytes.Contains(response.Body.Bytes(), []byte("lattice cells")) {
+		t.Errorf("response %s does not mention the lattice cells", response.Body)
 	}
 }

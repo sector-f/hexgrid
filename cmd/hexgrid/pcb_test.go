@@ -1,14 +1,24 @@
 package main
 
 import (
-	"io"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/pcb"
+	"github.com/spf13/pflag"
 )
 
-func TestParseOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
-	opts, err := parseOptions([]string{
+// parsePCBArgs parses args in the way that the pcb subcommand does.
+func parsePCBArgs(args []string) (pcbCLIOptions, error) {
+	flags := pflag.NewFlagSet("pcb", pflag.ContinueOnError)
+	f := bindPCBFlags(flags)
+	if err := flags.Parse(args); err != nil {
+		return pcbCLIOptions{}, err
+	}
+	return f.options(flags)
+}
+
+func TestPCBOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
+	opts, err := parsePCBArgs([]string{
 		"--min-components-per-cluster=2",
 		"--min-power-sources-per-cluster=0",
 		"--max-power-sources-per-cluster=3",
@@ -36,7 +46,7 @@ func TestParseOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
 		"--accent-glow-blur-radius=0.08",
 		"--accent-glow-opacity=0.7",
 		"--seed=42",
-	}, io.Discard)
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,13 +106,13 @@ func TestParseOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
 	}
 }
 
-func TestParseOptionsAllowsZeroFeedsPerCluster(t *testing.T) {
-	opts, err := parseOptions([]string{
+func TestPCBOptionsAllowsZeroFeedsPerCluster(t *testing.T) {
+	opts, err := parsePCBArgs([]string{
 		"--top-power-source-count=0",
 		"--bottom-power-source-count=0",
 		"--min-power-sources-per-cluster=0",
 		"--max-power-sources-per-cluster=0",
-	}, io.Discard)
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,8 +121,8 @@ func TestParseOptionsAllowsZeroFeedsPerCluster(t *testing.T) {
 	}
 }
 
-func TestParseOptionsAllowsExplicitZeroPowerSourceRow(t *testing.T) {
-	opts, err := parseOptions([]string{"--top-power-source-count=0", "--bottom-power-source-count=10"}, io.Discard)
+func TestPCBOptionsAllowsExplicitZeroPowerSourceRow(t *testing.T) {
+	opts, err := parsePCBArgs([]string{"--top-power-source-count=0", "--bottom-power-source-count=10"})
 	if err != nil {
 		t.Fatal(err)
 	}
