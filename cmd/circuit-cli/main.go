@@ -151,7 +151,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
 	}
-	opts.Generator.FallbackEdgeOrder = circuit.FallbackEdgeOrderRanked
 
 	// Keep I/O out of GenerateSVG: the core returns an SVG string and stats, while main
 	// decides where to write it and how to present errors to a command-line user.

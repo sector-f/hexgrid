@@ -168,14 +168,6 @@ type gridCandidate struct {
 	Point Point
 }
 
-// edgeCandidate ranks a possible pair of components to connect. Lower priority and
-// shorter distance are considered first, subject to randomized tie ordering.
-type edgeCandidate struct {
-	a, b     int
-	priority int
-	distance int
-}
-
 // routeState includes heading and whether the path has turned, because both affect
 // which continuations are valid and whether the destination is acceptable.
 type routeState struct {
@@ -1325,28 +1317,25 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 	return append([]Coord{src.Coord()}, tail...)
 }
 
-// edgeCandidates builds the order in which component pairs should be connected. The
-// placement algorithm's parent/cluster links are always preferred. Fallback pairs are
-// either randomized or ranked by same-cluster priority and axial distance.
+// edgeCandidates builds the order in which component pairs should be connected. It
+// lists the placement algorithm's parent/cluster links first, followed by the
+// eligible fallback pairs, and it shuffles each of the two groups.
 func (rt *router) edgeCandidates() [][2]int {
 	components := rt.components
-	baseEdges := rt.preferredEdges
 	rng := rt.rng
 
-	// Keep parent/cluster links and deduplicate pairs before generating fallbacks.
 	seen := make(map[[2]int]bool)
-	result := make([][2]int, 0)
-	for _, edge := range baseEdges {
+	preferred := make([][2]int, 0, len(rt.preferredEdges))
+	for _, edge := range rt.preferredEdges {
 		key := orderedPair(edge[0], edge[1])
 		if !seen[key] {
 			seen[key] = true
-			result = append(result, key)
+			preferred = append(preferred, key)
 		}
 	}
 
-	// Build fallback links between nearby, non-axis-aligned cells. Shuffle before
-	// sorting so pairs with equal priority and distance retain a randomized tie order.
-	allPairs := make([]edgeCandidate, 0)
+	// Fallback links join nearby cells that do not lie on a shared axis.
+	fallbacks := make([][2]int, 0)
 	for a := 0; a < len(components); a++ {
 		for b := a + 1; b < len(components); b++ {
 			key := [2]int{a, b}
@@ -1357,55 +1346,15 @@ func (rt *router) edgeCandidates() [][2]int {
 			if d < minimumFallbackEdgeDistance || d > maximumFallbackEdgeDistance || isAxisAligned(components[a].Coord(), components[b].Coord()) {
 				continue
 			}
-			priority := 1
-			if components[a].Cluster == components[b].Cluster {
-				priority = 0
-			}
-			allPairs = append(allPairs, edgeCandidate{a: a, b: b, priority: priority, distance: d})
+			fallbacks = append(fallbacks, key)
 		}
 	}
-	rng.Shuffle(len(allPairs), func(i, j int) { allPairs[i], allPairs[j] = allPairs[j], allPairs[i] })
-	sort.SliceStable(allPairs, func(i, j int) bool {
-		if allPairs[i].priority != allPairs[j].priority {
-			return allPairs[i].priority < allPairs[j].priority
-		}
-		return allPairs[i].distance < allPairs[j].distance
-	})
 
-	// Keep a copy of the ranked fallback sequence for ranked mode. result also gets
-	// these pairs because the existing full-list shuffle below is retained in both
-	// modes, keeping random-number consumption unchanged for a given seed.
-	fallbacks := make([][2]int, 0, len(allPairs))
-	for _, edge := range allPairs {
-		pair := [2]int{edge.a, edge.b}
-		fallbacks = append(fallbacks, pair)
-		result = append(result, pair)
-	}
-
-	// The randomized mode keeps the historical sequence exactly: shuffle the complete
-	// list, then stably move preferred edges ahead of fallback edges. In ranked mode,
-	// the same shuffle randomizes preferred-edge order, but fallback ranking is retained.
-	rng.Shuffle(len(result), func(i, j int) { result[i], result[j] = result[j], result[i] })
-	baseSet := make(map[[2]int]bool, len(baseEdges))
-	for _, edge := range baseEdges {
-		baseSet[orderedPair(edge[0], edge[1])] = true
-	}
-
-	if rt.options.FallbackEdgeOrder == FallbackEdgeOrderRanked {
-		preferred := make([][2]int, 0, len(baseEdges))
-		for _, edge := range result {
-			if baseSet[edge] {
-				preferred = append(preferred, edge)
-			}
-		}
-		return append(preferred, fallbacks...)
-	}
-
-	sort.SliceStable(result, func(i, j int) bool {
-		return baseSet[result[i]] && !baseSet[result[j]]
-	})
-	return result
+	rng.Shuffle(len(preferred), func(i, j int) { preferred[i], preferred[j] = preferred[j], preferred[i] })
+	rng.Shuffle(len(fallbacks), func(i, j int) { fallbacks[i], fallbacks[j] = fallbacks[j], fallbacks[i] })
+	return append(preferred, fallbacks...)
 }
+
 func orderedPair(a, b int) [2]int {
 	if a > b {
 		a, b = b, a
