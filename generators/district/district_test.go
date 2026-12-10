@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/latticepath"
 	"github.com/sector-f/hexgrid/internal/svgtest"
 )
 
@@ -243,7 +244,7 @@ func expandPath(t *testing.T, trace hexgrid.GridTrace) []hexgrid.GridPosition {
 		distance := from.DistanceTo(waypoint)
 		d := waypoint.Sub(from)
 		unit := hexgrid.GridPosition{Q: d.Q / max(distance, 1), R: d.R / max(distance, 1)}
-		if !slices.Contains(directions[:], unit) || unit.Q*distance != d.Q || unit.R*distance != d.R {
+		if !slices.Contains(latticepath.Directions[:], unit) || unit.Q*distance != d.Q || unit.R*distance != d.R {
 			t.Fatalf("segment from %v to %v does not follow a lattice line", from, waypoint)
 		}
 		for range distance {
@@ -290,13 +291,5 @@ func TestHexRing(t *testing.T) {
 				t.Errorf("ring of radius %d steps from %v to %v", radius, p, next)
 			}
 		}
-	}
-}
-
-func TestCompressPath(t *testing.T) {
-	path := []hexgrid.GridPosition{{Q: 0, R: 0}, {Q: 1, R: 0}, {Q: 2, R: 0}, {Q: 2, R: 1}, {Q: 2, R: 2}, {Q: 3, R: 1}}
-	want := []hexgrid.GridPosition{{Q: 2, R: 0}, {Q: 2, R: 2}, {Q: 3, R: 1}}
-	if got := compressPath(path); !slices.Equal(got, want) {
-		t.Errorf("compressPath = %v, want %v", got, want)
 	}
 }

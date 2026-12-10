@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/latticepath"
 )
 
 // The radius scales below are fractions of the pitch, because the generator
@@ -79,7 +80,7 @@ func (b *builder) canPlace(a area, p hexgrid.GridPosition, scale float64) bool {
 		return false
 	}
 	if scale > largeScale {
-		for _, d := range directions {
+		for _, d := range latticepath.Directions {
 			if !b.isFree(a, p.Add(d)) {
 				return false
 			}
@@ -92,7 +93,7 @@ func (b *builder) canPlace(a area, p hexgrid.GridPosition, scale float64) bool {
 func (b *builder) addComponent(p hexgrid.GridPosition, style hexgrid.ComponentStyle, scale float64) {
 	b.occupied[p] = true
 	if scale > largeScale {
-		for _, d := range directions {
+		for _, d := range latticepath.Directions {
 			b.footprint[p.Add(d)] = p
 		}
 	}
@@ -109,7 +110,7 @@ func (b *builder) addTrace(path []hexgrid.GridPosition, lines int, hideTerminal 
 	}
 	b.traces = append(b.traces, hexgrid.GridTrace{
 		Start:        path[0],
-		Path:         compressPath(path),
+		Path:         latticepath.CompressPath(path),
 		Lines:        lines,
 		HideTerminal: hideTerminal,
 	})
@@ -135,13 +136,13 @@ func (b *builder) addBuildings(a area, probability float64) {
 }
 
 // freeRun returns the positions from start+d up to maxSteps steps along
-// direction(d), stopping before the first position that is not free. It also
-// reports whether a used position, rather than the edge of the area, stopped
-// the run.
+// latticepath.Direction(d), stopping before the first position that is not
+// free. It also reports whether a used position, rather than the edge of the
+// area, stopped the run.
 func (b *builder) freeRun(a area, start hexgrid.GridPosition, d, maxSteps int) (run []hexgrid.GridPosition, blocked bool) {
 	p := start
 	for range maxSteps {
-		p = p.Add(direction(d))
+		p = p.Add(latticepath.Direction(d))
 		if !b.isFree(a, p) {
 			return run, a.contains[p]
 		}
@@ -213,7 +214,7 @@ func (b *builder) route(a area, from, to hexgrid.GridPosition) []hexgrid.GridPos
 			return path
 		}
 		for d := range 6 {
-			next := current.p.Add(direction(d))
+			next := current.p.Add(latticepath.Direction(d))
 			if !canStep(current.p, next) {
 				continue
 			}

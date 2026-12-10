@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/latticepath"
 )
 
 // seedCandidates is the number of random positions that placeSeeds compares
@@ -102,7 +103,7 @@ func (p *partition) assignFaces(l lattice, rng *rand.Rand) {
 	var fineKeys []faceKey
 	for _, cell := range l.cells {
 		for i := range 6 {
-			b, c := cell.Add(direction(i)), cell.Add(direction(i+1))
+			b, c := cell.Add(latticepath.Direction(i)), cell.Add(latticepath.Direction(i+1))
 			key := newFaceKey(cell, b, c)
 			if _, done := p.faceDistrict[key]; done || !l.inDomain[b] || !l.inDomain[c] {
 				continue
@@ -175,13 +176,13 @@ func coarseFaceCorners(key faceKey, step int) [3]hexgrid.GridPosition {
 	v := float64(key.R) / float64(3*step)
 	q, r := math.Floor(u), math.Floor(v)
 	a := hexgrid.GridPosition{Q: int(q), R: int(r)}
-	east, southeast := a.Add(directions[0]), a.Add(directions[1])
+	east, southeast := a.Add(latticepath.Directions[0]), a.Add(latticepath.Directions[1])
 	// The parallelogram from a to a+east+southeast holds two faces, and the
 	// line from east to southeast separates them.
 	if (u-q)+(v-r) < 1 {
 		return [3]hexgrid.GridPosition{a, east, southeast}
 	}
-	return [3]hexgrid.GridPosition{east, southeast, east.Add(directions[1])}
+	return [3]hexgrid.GridPosition{east, southeast, east.Add(latticepath.Directions[1])}
 }
 
 // smoothCoarseFaces removes single-face teeth and zigzags from the borders. A
@@ -236,9 +237,9 @@ func (p *partition) strictDistrict(position hexgrid.GridPosition) (int, bool) {
 	return district, true
 }
 
-// isBorderEdge reports whether the line from a to a+direction(i) separates two
-// districts. A line on the edge of the domain has only one face, and it is not
-// a border.
+// isBorderEdge reports whether the line from a to a+latticepath.Direction(i)
+// separates two districts. A line on the edge of the domain has only one face,
+// and it is not a border.
 func (p *partition) isBorderEdge(a hexgrid.GridPosition, i int) bool {
 	left, right := facesBesideEdge(a, i)
 	leftDistrict, leftOK := p.faceDistrict[left]
@@ -266,7 +267,7 @@ func (p *partition) findBorders(l lattice) {
 	used := make(map[edge]bool)
 	useEdge := func(from hexgrid.GridPosition, i int) {
 		used[edge{from, i}] = true
-		used[edge{from.Add(direction(i)), (i + 3) % 6}] = true
+		used[edge{from.Add(latticepath.Direction(i)), (i + 3) % 6}] = true
 	}
 	isJunction := make(map[hexgrid.GridPosition]bool)
 
@@ -277,7 +278,7 @@ func (p *partition) findBorders(l lattice) {
 		position := start
 		for {
 			useEdge(position, i)
-			position = position.Add(direction(i))
+			position = position.Add(latticepath.Direction(i))
 			path = append(path, position)
 			if isJunction[position] {
 				return path

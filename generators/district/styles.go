@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/latticepath"
 )
 
 // style selects how the generator fills a district.
@@ -54,7 +55,8 @@ func (b *builder) fill(a area, s style) {
 }
 
 // lineCoordinate returns the coordinate of p that is constant along the
-// lattice lines that run in direction(family), for a family from 0 to 2.
+// lattice lines that run in latticepath.Direction(family), for a family from 0
+// to 2.
 func lineCoordinate(family int, p hexgrid.GridPosition) int {
 	switch family {
 	case 0:
@@ -113,11 +115,11 @@ func (b *builder) fillGrid(a area) {
 		for _, p := range a.cells {
 			// A run of a street starts at a position whose predecessor along
 			// the street is outside the area.
-			if !onStreet(family, p) || a.contains[p.Sub(direction(family))] {
+			if !onStreet(family, p) || a.contains[p.Sub(latticepath.Direction(family))] {
 				continue
 			}
 			run := []hexgrid.GridPosition{p}
-			for next := p.Add(direction(family)); a.contains[next]; next = next.Add(direction(family)) {
+			for next := p.Add(latticepath.Direction(family)); a.contains[next]; next = next.Add(latticepath.Direction(family)) {
 				run = append(run, next)
 			}
 			lines := 1
@@ -189,7 +191,7 @@ func (b *builder) fillHub(a area) {
 	var branchPoints []branchPoint
 	for _, d := range avenueDirections {
 		// The first step of an avenue crosses the landmark's footprint.
-		first := center.Add(direction(d))
+		first := center.Add(latticepath.Direction(d))
 		if !a.contains[first] || b.occupied[first] {
 			continue
 		}
@@ -341,7 +343,7 @@ func (b *builder) fillPark(a area) {
 			if b.rng.Intn(10) < 3 {
 				d += []int{-1, 1}[b.rng.Intn(2)]
 			}
-			next := path[len(path)-1].Add(direction(d))
+			next := path[len(path)-1].Add(latticepath.Direction(d))
 			if !b.isFree(a, next) || visited[next] {
 				break
 			}
@@ -390,12 +392,12 @@ func hexRing(center hexgrid.GridPosition, radius int) []hexgrid.GridPosition {
 	var ring []hexgrid.GridPosition
 	p := center
 	for range radius {
-		p = p.Add(direction(4))
+		p = p.Add(latticepath.Direction(4))
 	}
 	for side := range 6 {
 		for range radius {
 			ring = append(ring, p)
-			p = p.Add(direction(side))
+			p = p.Add(latticepath.Direction(side))
 		}
 	}
 	return ring

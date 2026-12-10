@@ -7,26 +7,10 @@ import (
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
+	"github.com/sector-f/hexgrid/internal/latticepath"
 )
 
 const sqrt3 = 1.7320508075688772935
-
-// directions lists the six neighbor offsets in axial coordinates. Each
-// direction is 60 degrees from the directions beside it in the list, so
-// directions[(i+3)%6] is the opposite of directions[i].
-var directions = [6]hexgrid.GridPosition{
-	{Q: 1, R: 0},
-	{Q: 0, R: 1},
-	{Q: -1, R: 1},
-	{Q: -1, R: 0},
-	{Q: 0, R: -1},
-	{Q: 1, R: -1},
-}
-
-// direction returns directions[i], and it accepts any integer i.
-func direction(i int) hexgrid.GridPosition {
-	return directions[((i%6)+6)%6]
-}
 
 // lattice holds the lattice positions that the map may use, and their physical
 // locations on the canvas.
@@ -76,32 +60,18 @@ func newFaceKey(a, b, c hexgrid.GridPosition) faceKey {
 }
 
 // facesBesideEdge returns the two faces on either side of the line from a to
-// a+direction(i). The third corner of each face is the common neighbor of a and
-// a+direction(i) in the direction beside i.
+// a+latticepath.Direction(i). The third corner of each face is the common
+// neighbor of a and a+latticepath.Direction(i) in the direction beside i.
 func facesBesideEdge(a hexgrid.GridPosition, i int) (faceKey, faceKey) {
-	b := a.Add(direction(i))
-	return newFaceKey(a, b, a.Add(direction(i-1))), newFaceKey(a, b, a.Add(direction(i+1)))
+	b := a.Add(latticepath.Direction(i))
+	return newFaceKey(a, b, a.Add(latticepath.Direction(i-1))), newFaceKey(a, b, a.Add(latticepath.Direction(i+1)))
 }
 
 // facesAround returns the six faces that have p as a corner.
 func facesAround(p hexgrid.GridPosition) [6]faceKey {
 	var faces [6]faceKey
 	for i := range faces {
-		faces[i] = newFaceKey(p, p.Add(direction(i)), p.Add(direction(i+1)))
+		faces[i] = newFaceKey(p, p.Add(latticepath.Direction(i)), p.Add(latticepath.Direction(i+1)))
 	}
 	return faces
-}
-
-// compressPath returns the waypoints of a path of neighboring positions for a
-// hexgrid.GridTrace. The result omits the first position, which is the trace's
-// start, and keeps only the positions where the path turns and its last position.
-func compressPath(path []hexgrid.GridPosition) []hexgrid.GridPosition {
-	var waypoints []hexgrid.GridPosition
-	for i := 1; i < len(path); i++ {
-		last := i == len(path)-1
-		if last || path[i].Sub(path[i-1]) != path[i+1].Sub(path[i]) {
-			waypoints = append(waypoints, path[i])
-		}
-	}
-	return waypoints
 }

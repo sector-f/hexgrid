@@ -9,6 +9,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/genutil"
+	"github.com/sector-f/hexgrid/internal/latticepath"
 )
 
 // cityMap is a generated map before rendering.
@@ -92,7 +93,7 @@ func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
 	for _, border := range p.borders {
 		m.Borders = append(m.Borders, hexgrid.GridTrace{
 			Start:        border[0],
-			Path:         compressPath(border),
+			Path:         latticepath.CompressPath(border),
 			Lines:        o.BorderLines,
 			HideTerminal: true,
 		})
