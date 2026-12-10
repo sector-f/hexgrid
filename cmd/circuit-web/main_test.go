@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
+	"reflect"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/circuit"
@@ -29,6 +32,34 @@ func validGenerateRequest() generateRequest {
 	}
 }
 
+// decodeWithout encodes req, removes the named JSON fields, and decodes the
+// result in the way that handleGenerate does.
+func decodeWithout(t *testing.T, req generateRequest, names ...string) generateRequest {
+	t.Helper()
+	encoded, err := json.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var object map[string]any
+	if err := json.Unmarshal(encoded, &object); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		if _, ok := object[name]; !ok {
+			t.Fatalf("the request has no %q field", name)
+		}
+		delete(object, name)
+	}
+	if encoded, err = json.Marshal(object); err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := decodeRequest(bytes.NewReader(encoded))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return decoded
+}
+
 func TestGenerateRequestMapsGenerationAttempts(t *testing.T) {
 	req := validGenerateRequest()
 	req.GenerationAttempts = 6
@@ -42,8 +73,7 @@ func TestGenerateRequestMapsGenerationAttempts(t *testing.T) {
 }
 
 func TestGenerateRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
-	req := validGenerateRequest()
-	req.GenerationAttempts = 0
+	req := decodeWithout(t, validGenerateRequest(), "generationAttempts")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -136,5 +166,42 @@ func TestGenerateRequestMapsSeed(t *testing.T) {
 	}
 	if got.Seed != nil {
 		t.Errorf("seed = %d, want nil when the seed is not fixed", *got.Seed)
+	}
+}
+
+func TestEmptyRequestDescribesDefaultOptions(t *testing.T) {
+	req, err := decodeRequest(bytes.NewBufferString(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := req.options()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := circuit.DefaultOptions(); !reflect.DeepEqual(got, want) {
+		t.Errorf("options = %+v, want %+v", got, want)
+	}
+}
+
+func TestGenerateRequestRejectsValuesAboveResourceLimits(t *testing.T) {
+	tests := []struct {
+		name string
+		edit func(*generateRequest)
+	}{
+		{"width", func(r *generateRequest) { r.Width = 101 }},
+		{"height", func(r *generateRequest) { r.Height = 101 }},
+		{"component count", func(r *generateRequest) { r.ComponentCount = 501 }},
+		{"connections", func(r *generateRequest) { r.Connections = 1001 }},
+		{"max parallel", func(r *generateRequest) { r.MaxParallel = 13 }},
+		{"max route steps", func(r *generateRequest) { r.MaxRouteSteps = 1001 }},
+		{"route attempts", func(r *generateRequest) { r.RouteAttempts = 1001 }},
+		{"generation attempts", func(r *generateRequest) { r.GenerationAttempts = 21 }},
+	}
+	for _, tt := range tests {
+		req := validGenerateRequest()
+		tt.edit(&req)
+		if _, err := req.options(); err == nil {
+			t.Errorf("%s: expected the request to be rejected", tt.name)
+		}
 	}
 }

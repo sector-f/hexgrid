@@ -5,12 +5,12 @@ import (
 	_ "embed"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"html/template"
 	"io"
 	"log"
-	"math"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -77,6 +77,50 @@ type pageData struct {
 	Seed string
 }
 
+// defaultRequest returns the request that describes circuit.DefaultOptions.
+func defaultRequest() generateRequest {
+	o := circuit.DefaultOptions()
+	weights := make([]string, len(o.TrackCountWeights))
+	for i, weight := range o.TrackCountWeights {
+		weights[i] = strconv.FormatFloat(weight, 'g', -1, 64)
+	}
+	return generateRequest{
+		Width:                   o.Width,
+		Height:                  o.Height,
+		Color:                   o.Color,
+		GridColor:               o.GridColor,
+		Background:              o.Background,
+		Orientation:             o.Orientation,
+		ComponentCount:          o.ComponentCount,
+		ComponentRadius:         o.ComponentRadius,
+		RoutingPitch:            o.RoutingPitch,
+		AutoRoutingPitch:        o.AutoRoutingPitch,
+		GridRadius:              o.GridRadius,
+		GridGap:                 o.GridGap,
+		GridWidth:               o.GridWidth,
+		OmitPartialGridHexagons: o.OmitPartialGridHexagons,
+		Connections:             o.Connections,
+		MaxParallel:             o.MaxParallel,
+		TrackCountWeights:       strings.Join(weights, ","),
+		ParallelSpacing:         o.ParallelSpacing,
+		StrokeWidth:             o.StrokeWidth,
+		TraceWidth:              o.TraceWidth,
+		NodeRadius:              o.NodeRadius,
+		TraceClearance:          o.TraceClearance,
+		DetailProb:              o.DetailProb,
+		ShowLabels:              o.ShowLabels,
+		LabelFont:               o.LabelFont,
+		LabelFontSize:           o.LabelFontSize,
+		LabelProbability:        o.LabelProbability,
+		FontColor:               o.FontColor,
+		LabelDistance:           o.LabelDistance,
+		LabelInsideComponents:   o.LabelInsideComponents,
+		MaxRouteSteps:           o.MaxRouteSteps,
+		RouteAttempts:           o.RouteAttempts,
+		GenerationAttempts:      o.GenerationAttempts,
+	}
+}
+
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "HTTP listen address")
 	flag.Parse()
@@ -122,18 +166,27 @@ func handleIndex(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func handleGenerate(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
-	decoder := json.NewDecoder(r.Body)
+// decodeRequest reads one JSON request object from body. The fields that the
+// object omits keep the values that defaultRequest gives them.
+func decodeRequest(body io.Reader) (generateRequest, error) {
+	decoder := json.NewDecoder(body)
 	decoder.DisallowUnknownFields()
 
-	var request generateRequest
+	request := defaultRequest()
 	if err := decoder.Decode(&request); err != nil {
-		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
-		return
+		return generateRequest{}, err
 	}
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
-		writeJSONError(w, http.StatusBadRequest, "invalid request: expected a single JSON object")
+		return generateRequest{}, errors.New("expected a single JSON object")
+	}
+	return request, nil
+}
+
+func handleGenerate(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
+	request, err := decodeRequest(r.Body)
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
 		return
 	}
 
@@ -156,12 +209,12 @@ func handleGenerate(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// options converts the request into generator options. It enforces the server's
+// resource limits and the checks that apply only to web requests, and it leaves
+// the other checks to circuit.Options.Validate.
 func (r generateRequest) options() (circuit.Options, error) {
-	if !positiveFinite(r.Width) || r.Width > 100 || !positiveFinite(r.Height) || r.Height > 100 {
-		return circuit.Options{}, fmt.Errorf("canvas width and height must be greater than 0 and no more than 100 inches")
-	}
-	if r.Orientation != "pointy" && r.Orientation != "flat" {
-		return circuit.Options{}, fmt.Errorf("orientation must be pointy or flat")
+	if r.Width > 100 || r.Height > 100 {
+		return circuit.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
 	}
 	if !paintPattern.MatchString(r.Color) {
 		return circuit.Options{}, fmt.Errorf("color must be a hex color or a CSS color name")
@@ -173,59 +226,25 @@ func (r generateRequest) options() (circuit.Options, error) {
 	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
 		return circuit.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
 	}
-	if r.ComponentCount < 0 || r.ComponentCount > 500 {
-		return circuit.Options{}, fmt.Errorf("component count must be between 0 and 500")
-	}
-	if !positiveFinite(r.ComponentRadius) {
-		return circuit.Options{}, fmt.Errorf("component radius must be greater than 0")
-	}
-	if !positiveFinite(r.RoutingPitch) {
-		return circuit.Options{}, fmt.Errorf("routing pitch must be greater than 0")
-	}
-	if !positiveFinite(r.GridRadius) || !nonnegativeFinite(r.GridGap) || !nonnegativeFinite(r.GridWidth) {
-		return circuit.Options{}, fmt.Errorf("grid radius must be greater than 0; grid gap and grid width cannot be negative")
-	}
-	if r.Connections < 0 || r.Connections > 1000 {
-		return circuit.Options{}, fmt.Errorf("connections must be between 0 and 1000")
-	}
-	if r.MaxParallel < 1 || r.MaxParallel > 12 {
-		return circuit.Options{}, fmt.Errorf("max parallel must be between 1 and 12")
-	}
-	if !nonnegativeFinite(r.ParallelSpacing) || !positiveFinite(r.StrokeWidth) || !positiveFinite(r.TraceWidth) || !positiveFinite(r.NodeRadius) || !nonnegativeFinite(r.TraceClearance) {
-		return circuit.Options{}, fmt.Errorf("parallel spacing and trace clearance cannot be negative; stroke width, trace width, and node radius must be greater than 0")
-	}
-	if !nonnegativeFinite(r.DetailProb) || r.DetailProb > 1 {
-		return circuit.Options{}, fmt.Errorf("detail probability must be between 0 and 1")
-	}
-	if !positiveFinite(r.LabelFontSize) {
-		return circuit.Options{}, fmt.Errorf("label font size must be greater than 0")
-	}
-	if !nonnegativeFinite(r.LabelProbability) || r.LabelProbability > 1 {
-		return circuit.Options{}, fmt.Errorf("label probability must be between 0 and 1")
-	}
-	if !nonnegativeFinite(r.LabelDistance) {
-		return circuit.Options{}, fmt.Errorf("label distance cannot be negative")
-	}
-	if r.ShowLabels && strings.TrimSpace(r.LabelFont) == "" {
-		return circuit.Options{}, fmt.Errorf("font family cannot be empty when labels are enabled")
-	}
 	if r.FontColorSpecified && !paintPattern.MatchString(r.FontColor) {
 		return circuit.Options{}, fmt.Errorf("font color must be a hex color or a CSS color name")
 	}
-	if r.MaxRouteSteps < 1 || r.MaxRouteSteps > 1000 {
-		return circuit.Options{}, fmt.Errorf("max route steps must be between 1 and 1000")
+	if r.ComponentCount > 500 {
+		return circuit.Options{}, fmt.Errorf("component count cannot exceed 500")
 	}
-	if r.RouteAttempts < 1 || r.RouteAttempts > 1000 {
-		return circuit.Options{}, fmt.Errorf("route attempts must be between 1 and 1000")
+	if r.Connections > 1000 {
+		return circuit.Options{}, fmt.Errorf("connections cannot exceed 1000")
 	}
-	generationAttempts := r.GenerationAttempts
-	if generationAttempts == 0 {
-		generationAttempts = circuit.DefaultOptions().GenerationAttempts
+	if r.MaxParallel > 12 {
+		return circuit.Options{}, fmt.Errorf("max parallel cannot exceed 12")
 	}
-	if generationAttempts < 1 || generationAttempts > 20 {
-		return circuit.Options{}, fmt.Errorf("generation attempts must be between 1 and 20")
+	if r.MaxRouteSteps > 1000 {
+		return circuit.Options{}, fmt.Errorf("max route steps cannot exceed 1000")
 	}
-	weights, err := parseWeights(r.TrackCountWeights, r.MaxParallel)
+	if r.RouteAttempts > 1000 {
+		return circuit.Options{}, fmt.Errorf("route attempts cannot exceed 1000")
+	}
+	weights, err := parseWeights(r.TrackCountWeights)
 	if err != nil {
 		return circuit.Options{}, err
 	}
@@ -249,7 +268,7 @@ func (r generateRequest) options() (circuit.Options, error) {
 		fontColor = r.FontColor
 	}
 
-	return circuit.Options{
+	options := circuit.Options{
 		Width:                   r.Width,
 		Height:                  r.Height,
 		Color:                   r.Color,
@@ -282,39 +301,27 @@ func (r generateRequest) options() (circuit.Options, error) {
 		LabelInsideComponents:   r.LabelInsideComponents,
 		MaxRouteSteps:           r.MaxRouteSteps,
 		RouteAttempts:           r.RouteAttempts,
-		GenerationAttempts:      generationAttempts,
+		GenerationAttempts:      r.GenerationAttempts,
 		Seed:                    seed,
-	}, nil
+	}
+	if err := options.Validate(); err != nil {
+		return circuit.Options{}, err
+	}
+	return options, nil
 }
 
-func parseWeights(value string, maxParallel int) ([]float64, error) {
+// parseWeights parses a comma-separated list of numbers.
+func parseWeights(value string) ([]float64, error) {
 	parts := strings.Split(value, ",")
-	if len(parts) != maxParallel {
-		return nil, fmt.Errorf("track-count weights must contain exactly %d comma-separated values", maxParallel)
-	}
-
 	weights := make([]float64, len(parts))
-	sum := 0.0
 	for i, part := range parts {
 		weight, err := strconv.ParseFloat(strings.TrimSpace(part), 64)
-		if err != nil || !nonnegativeFinite(weight) {
-			return nil, fmt.Errorf("track-count weights must be non-negative numbers")
+		if err != nil {
+			return nil, fmt.Errorf("track-count weights must be comma-separated numbers")
 		}
 		weights[i] = weight
-		sum += weight
-	}
-	if math.Abs(sum-100) > 0.01 {
-		return nil, fmt.Errorf("track-count weights must add up to 100 (currently %.6g)", sum)
 	}
 	return weights, nil
-}
-
-func positiveFinite(value float64) bool {
-	return value > 0 && !math.IsNaN(value) && !math.IsInf(value, 0)
-}
-
-func nonnegativeFinite(value float64) bool {
-	return value >= 0 && !math.IsNaN(value) && !math.IsInf(value, 0)
 }
 
 func randomSeed() (int64, error) {

@@ -146,6 +146,15 @@ func DefaultOptions() Options {
 	}
 }
 
+// Validate reports whether the options are acceptable. It returns nil, or the
+// error that Generate would return before it starts to lay out the image.
+// Generate can still fail for valid options if it finds no layout that satisfies
+// them.
+func (o Options) Validate() error {
+	_, err := normalizeOptions(o)
+	return err
+}
+
 // normalizeOptions validates all generation options and, when enabled, raises the
 // routing pitch enough to fit the background grid.
 func normalizeOptions(o Options) (Options, error) {

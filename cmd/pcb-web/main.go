@@ -5,12 +5,12 @@ import (
 	_ "embed"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"html/template"
 	"io"
 	"log"
-	"math"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -91,6 +91,61 @@ type pageData struct {
 	Seed string
 }
 
+// defaultRequest returns the request that describes pcb.DefaultOptions.
+func defaultRequest() generateRequest {
+	o := pcb.DefaultOptions()
+	return generateRequest{
+		Width:                                 o.Width,
+		Height:                                o.Height,
+		BaseColor:                             o.BaseColor,
+		GridColor:                             o.GridColor,
+		AccentColor:                           o.AccentColor,
+		BaseGlow:                              o.BaseGlow,
+		BaseGlowBlurRadius:                    o.BaseGlowBlurRadius,
+		BaseGlowOpacity:                       o.BaseGlowOpacity,
+		AccentGlow:                            o.AccentGlow,
+		AccentGlowBlurRadius:                  o.AccentGlowBlurRadius,
+		AccentGlowOpacity:                     o.AccentGlowOpacity,
+		Background:                            o.Background,
+		ComponentCount:                        o.ComponentCount,
+		ClusterCount:                          o.ClusterCount,
+		MinComponentsPerCluster:               o.MinComponentsPerCluster,
+		MinPowerSourcesPerCluster:             o.MinPowerSourcesPerCluster,
+		MaxPowerSourcesPerCluster:             o.MaxPowerSourcesPerCluster,
+		ComponentRadius:                       o.ComponentRadius,
+		PowerSourceComponentRadius:            o.PowerSourceComponentRadius,
+		ComponentMinRadius:                    o.ComponentMinRadius,
+		ComponentMaxRadius:                    o.ComponentMaxRadius,
+		ComponentStrokeWidth:                  o.ComponentStrokeWidth,
+		ComponentMiddleHexagonScale:           o.ComponentMiddleHexagonScale,
+		ComponentInnerHexagonScale:            o.ComponentInnerHexagonScale,
+		Connections:                           o.Connections,
+		DecorativeTraceCount:                  o.DecorativeTraceCount,
+		DecorativeTraceMinLength:              o.DecorativeTraceMinLength,
+		DecorativeTraceMaxLength:              o.DecorativeTraceMaxLength,
+		DecorativeTraceMaxBends:               o.DecorativeTraceMaxBends,
+		InterClusterTraces:                    o.InterClusterTraces,
+		MaxParallel:                           o.MaxParallel,
+		RouteAttempts:                         o.RouteAttempts,
+		GenerationAttempts:                    o.GenerationAttempts,
+		Pitch:                                 o.Pitch,
+		TraceStrokeWidth:                      o.TraceStrokeWidth,
+		TraceSpacing:                          o.TraceSpacing,
+		NodeRadius:                            o.NodeRadius,
+		ShowBackgroundGrid:                    o.ShowBackgroundGrid,
+		OmitPartialGridHexagons:               o.OmitPartialGridHexagons,
+		GridRadius:                            o.GridRadius,
+		GridStrokeWidth:                       o.GridStrokeWidth,
+		TopPowerSourceCount:                   o.TopPowerSourceCount,
+		BottomPowerSourceCount:                o.BottomPowerSourceCount,
+		PowerSourceSpacing:                    string(o.PowerSourceSpacing),
+		PowerSourceStyle:                      string(o.PowerSourceStyle),
+		ConstrainComponentsToPowerSourceSpan:  o.ConstrainComponentsToPowerSourceSpan,
+		ConstrainLayoutToPowerSourceTrapezoid: o.ConstrainLayoutToPowerSourceTrapezoid,
+		ConnectorInset:                        o.ConnectorInset,
+	}
+}
+
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "HTTP listen address")
 	flag.Parse()
@@ -136,18 +191,27 @@ func handleIndex(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func handleGenerate(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
-	decoder := json.NewDecoder(r.Body)
+// decodeRequest reads one JSON request object from body. The fields that the
+// object omits keep the values that defaultRequest gives them.
+func decodeRequest(body io.Reader) (generateRequest, error) {
+	decoder := json.NewDecoder(body)
 	decoder.DisallowUnknownFields()
 
-	var request generateRequest
+	request := defaultRequest()
 	if err := decoder.Decode(&request); err != nil {
-		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
-		return
+		return generateRequest{}, err
 	}
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
-		writeJSONError(w, http.StatusBadRequest, "invalid request: expected a single JSON object")
+		return generateRequest{}, errors.New("expected a single JSON object")
+	}
+	return request, nil
+}
+
+func handleGenerate(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
+	request, err := decodeRequest(r.Body)
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
 		return
 	}
 
@@ -170,9 +234,12 @@ func handleGenerate(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// options converts the request into generator options. It enforces the server's
+// resource limits and the checks that apply only to web requests, and it leaves
+// the other checks to pcb.Options.Validate.
 func (r generateRequest) options() (pcb.Options, error) {
-	if !positiveFinite(r.Width) || r.Width > 100 || !positiveFinite(r.Height) || r.Height > 100 {
-		return pcb.Options{}, fmt.Errorf("canvas width and height must be greater than 0 and no more than 100 inches")
+	if r.Width > 100 || r.Height > 100 {
+		return pcb.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
 	}
 	gridColor := strings.TrimSpace(r.GridColor)
 	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
@@ -184,134 +251,20 @@ func (r generateRequest) options() (pcb.Options, error) {
 	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
 		return pcb.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
 	}
-	if r.ComponentCount < 1 || r.ComponentCount > 500 {
-		return pcb.Options{}, fmt.Errorf("component count must be between 1 and 500")
+	if r.ComponentCount > 500 {
+		return pcb.Options{}, fmt.Errorf("component count cannot exceed 500")
 	}
-	if r.ClusterCount < 1 || r.ClusterCount > 50 {
-		return pcb.Options{}, fmt.Errorf("cluster count must be between 1 and 50")
+	if r.ClusterCount > 50 {
+		return pcb.Options{}, fmt.Errorf("cluster count cannot exceed 50")
 	}
-	if r.MinComponentsPerCluster < 1 || r.MinComponentsPerCluster > 500 ||
-		r.ClusterCount > r.ComponentCount/r.MinComponentsPerCluster {
-		return pcb.Options{}, fmt.Errorf("component count must support the requested cluster count and minimum cluster size")
+	if r.Connections > 1000 {
+		return pcb.Options{}, fmt.Errorf("extra connection count cannot exceed 1000")
 	}
-	if r.Connections < 0 || r.Connections > 1000 {
-		return pcb.Options{}, fmt.Errorf("extra connection count must be between 0 and 1000")
+	if r.RouteAttempts > 1000 {
+		return pcb.Options{}, fmt.Errorf("route attempts cannot exceed 1000")
 	}
-	if r.DecorativeTraceCount < 0 || r.DecorativeTraceCount > 1000 {
-		return pcb.Options{}, fmt.Errorf("decorative-trace count must be between 0 and 1000")
-	}
-	if r.MaxParallel < 1 || r.MaxParallel > 3 {
-		return pcb.Options{}, fmt.Errorf("maximum parallel tracks must be between 1 and 3")
-	}
-	routeAttempts := r.RouteAttempts
-	if routeAttempts == 0 {
-		routeAttempts = pcb.DefaultOptions().RouteAttempts
-	}
-	if routeAttempts < 1 || routeAttempts > 1000 {
-		return pcb.Options{}, fmt.Errorf("route attempts must be between 1 and 1000")
-	}
-	generationAttempts := r.GenerationAttempts
-	if generationAttempts == 0 {
-		generationAttempts = pcb.DefaultOptions().GenerationAttempts
-	}
-	if generationAttempts < 1 || generationAttempts > 20 {
-		return pcb.Options{}, fmt.Errorf("generation attempts must be between 1 and 20")
-	}
-	defaults := pcb.DefaultOptions()
-	decorativeTraceMinLength := r.DecorativeTraceMinLength
-	if decorativeTraceMinLength == 0 {
-		decorativeTraceMinLength = defaults.DecorativeTraceMinLength
-	}
-	decorativeTraceMaxLength := r.DecorativeTraceMaxLength
-	if decorativeTraceMaxLength == 0 {
-		decorativeTraceMaxLength = defaults.DecorativeTraceMaxLength
-	}
-	if decorativeTraceMinLength < 3 || decorativeTraceMaxLength < decorativeTraceMinLength || decorativeTraceMaxLength > 100 {
-		return pcb.Options{}, fmt.Errorf("decorative-trace lengths must satisfy 3 <= minimum <= maximum <= 100 grid steps")
-	}
-	decorativeTraceMaxBends := r.DecorativeTraceMaxBends
-	if decorativeTraceMaxBends == 0 {
-		decorativeTraceMaxBends = defaults.DecorativeTraceMaxBends
-	}
-	if decorativeTraceMaxBends < 1 || decorativeTraceMaxBends > 10 {
-		return pcb.Options{}, fmt.Errorf("decorative-trace maximum bends must be between 1 and 10")
-	}
-	baseGlowBlurRadius := r.BaseGlowBlurRadius
-	if baseGlowBlurRadius == 0 {
-		baseGlowBlurRadius = defaults.BaseGlowBlurRadius
-	}
-	baseGlowOpacity := r.BaseGlowOpacity
-	if baseGlowOpacity == 0 {
-		baseGlowOpacity = defaults.BaseGlowOpacity
-	}
-	accentGlowBlurRadius := r.AccentGlowBlurRadius
-	if accentGlowBlurRadius == 0 {
-		accentGlowBlurRadius = defaults.AccentGlowBlurRadius
-	}
-	accentGlowOpacity := r.AccentGlowOpacity
-	if accentGlowOpacity == 0 {
-		accentGlowOpacity = defaults.AccentGlowOpacity
-	}
-	if !positiveFinite(baseGlowBlurRadius) || !positiveFinite(baseGlowOpacity) || baseGlowOpacity > 1 {
-		return pcb.Options{}, fmt.Errorf("base glow blur radius must be greater than 0 and base glow opacity must be between 0 and 1")
-	}
-	if !positiveFinite(accentGlowBlurRadius) || !positiveFinite(accentGlowOpacity) || accentGlowOpacity > 1 {
-		return pcb.Options{}, fmt.Errorf("accent glow blur radius must be greater than 0 and accent glow opacity must be between 0 and 1")
-	}
-	if r.MinPowerSourcesPerCluster < 0 || r.MaxPowerSourcesPerCluster < r.MinPowerSourcesPerCluster || r.MaxPowerSourcesPerCluster > 6 {
-		return pcb.Options{}, fmt.Errorf("power sources per cluster must satisfy 0 <= minimum <= maximum <= 6")
-	}
-	if r.TopPowerSourceCount < 0 || r.TopPowerSourceCount > 100 ||
-		r.BottomPowerSourceCount < 0 || r.BottomPowerSourceCount > 100 ||
-		r.TopPowerSourceCount+r.BottomPowerSourceCount < r.ClusterCount*r.MinPowerSourcesPerCluster {
-		return pcb.Options{}, fmt.Errorf("top and bottom contact counts must support the requested minimum power sources per cluster")
-	}
-	if r.ConstrainComponentsToPowerSourceSpan && r.TopPowerSourceCount+r.BottomPowerSourceCount == 0 {
-		return pcb.Options{}, fmt.Errorf("the active-source span constraint requires at least one configured power-source contact")
-	}
-	spacing := pcb.PowerSourceSpacing(r.PowerSourceSpacing)
-	if spacing != pcb.PowerSourceSpacingAdjacent && spacing != pcb.PowerSourceSpacingSeparated {
-		return pcb.Options{}, fmt.Errorf("power-source spacing must be %q or %q", pcb.PowerSourceSpacingAdjacent, pcb.PowerSourceSpacingSeparated)
-	}
-	style := pcb.PowerSourceStyle(r.PowerSourceStyle)
-	if style != pcb.PowerSourceStyleSingle && style != pcb.PowerSourceStyleDouble {
-		return pcb.Options{}, fmt.Errorf("power-source style must be %q or %q", pcb.PowerSourceStyleSingle, pcb.PowerSourceStyleDouble)
-	}
-	if r.ConstrainLayoutToPowerSourceTrapezoid && (r.TopPowerSourceCount == 0 || r.BottomPowerSourceCount == 0) {
-		return pcb.Options{}, fmt.Errorf("the trapezoid constraint requires both top and bottom power-source rows")
-	}
-	if !nonnegativeFinite(r.ComponentMinRadius) || !nonnegativeFinite(r.ComponentMaxRadius) {
-		return pcb.Options{}, fmt.Errorf("minimum and maximum component radii cannot be negative")
-	}
-	minimumComponentRadius, maximumComponentRadius := r.ComponentMinRadius, r.ComponentMaxRadius
-	if minimumComponentRadius == 0 {
-		minimumComponentRadius = r.ComponentRadius
-	}
-	if maximumComponentRadius == 0 {
-		maximumComponentRadius = r.ComponentRadius
-	}
-	if minimumComponentRadius > maximumComponentRadius {
-		return pcb.Options{}, fmt.Errorf("minimum component radius cannot exceed maximum component radius")
-	}
-	powerSourceComponentRadius := r.PowerSourceComponentRadius
-	if powerSourceComponentRadius == 0 {
-		powerSourceComponentRadius = r.ComponentRadius
-	}
-	if !positiveFinite(powerSourceComponentRadius) {
-		return pcb.Options{}, fmt.Errorf("power-source component radius must be greater than 0")
-	}
-	if !positiveFinite(r.Pitch) || !positiveFinite(r.ComponentRadius) ||
-		!positiveFinite(r.ComponentStrokeWidth) || !positiveFinite(r.TraceStrokeWidth) ||
-		!positiveFinite(r.TraceSpacing) || !positiveFinite(r.NodeRadius) ||
-		!positiveFinite(r.GridRadius) || !positiveFinite(r.ConnectorInset) {
-		return pcb.Options{}, fmt.Errorf("pitch, component geometry, trace geometry, grid radius, and connector inset must be greater than 0")
-	}
-	if !nonnegativeFinite(r.GridStrokeWidth) {
-		return pcb.Options{}, fmt.Errorf("grid stroke width cannot be negative")
-	}
-	if !validScale(r.ComponentMiddleHexagonScale) || !validScale(r.ComponentInnerHexagonScale) ||
-		r.ComponentInnerHexagonScale >= r.ComponentMiddleHexagonScale {
-		return pcb.Options{}, fmt.Errorf("component inner scales must satisfy 0 < inner < middle < 1")
+	if r.TopPowerSourceCount > 100 || r.BottomPowerSourceCount > 100 {
+		return pcb.Options{}, fmt.Errorf("top and bottom contact counts cannot exceed 100")
 	}
 
 	var seed *int64
@@ -326,18 +279,18 @@ func (r generateRequest) options() (pcb.Options, error) {
 		seed = &parsedSeed
 	}
 
-	return pcb.Options{
+	options := pcb.Options{
 		Width:                                 r.Width,
 		Height:                                r.Height,
 		BaseColor:                             r.BaseColor,
 		GridColor:                             gridColor,
 		AccentColor:                           r.AccentColor,
 		BaseGlow:                              r.BaseGlow,
-		BaseGlowBlurRadius:                    baseGlowBlurRadius,
-		BaseGlowOpacity:                       baseGlowOpacity,
+		BaseGlowBlurRadius:                    r.BaseGlowBlurRadius,
+		BaseGlowOpacity:                       r.BaseGlowOpacity,
 		AccentGlow:                            r.AccentGlow,
-		AccentGlowBlurRadius:                  accentGlowBlurRadius,
-		AccentGlowOpacity:                     accentGlowOpacity,
+		AccentGlowBlurRadius:                  r.AccentGlowBlurRadius,
+		AccentGlowOpacity:                     r.AccentGlowOpacity,
 		Background:                            r.Background,
 		ComponentCount:                        r.ComponentCount,
 		ClusterCount:                          r.ClusterCount,
@@ -346,16 +299,16 @@ func (r generateRequest) options() (pcb.Options, error) {
 		MaxPowerSourcesPerCluster:             r.MaxPowerSourcesPerCluster,
 		Connections:                           r.Connections,
 		DecorativeTraceCount:                  r.DecorativeTraceCount,
-		DecorativeTraceMinLength:              decorativeTraceMinLength,
-		DecorativeTraceMaxLength:              decorativeTraceMaxLength,
-		DecorativeTraceMaxBends:               decorativeTraceMaxBends,
+		DecorativeTraceMinLength:              r.DecorativeTraceMinLength,
+		DecorativeTraceMaxLength:              r.DecorativeTraceMaxLength,
+		DecorativeTraceMaxBends:               r.DecorativeTraceMaxBends,
 		InterClusterTraces:                    r.InterClusterTraces,
 		MaxParallel:                           r.MaxParallel,
-		RouteAttempts:                         routeAttempts,
-		GenerationAttempts:                    generationAttempts,
+		RouteAttempts:                         r.RouteAttempts,
+		GenerationAttempts:                    r.GenerationAttempts,
 		Pitch:                                 r.Pitch,
 		ComponentRadius:                       r.ComponentRadius,
-		PowerSourceComponentRadius:            powerSourceComponentRadius,
+		PowerSourceComponentRadius:            r.PowerSourceComponentRadius,
 		ComponentMinRadius:                    r.ComponentMinRadius,
 		ComponentMaxRadius:                    r.ComponentMaxRadius,
 		ComponentStrokeWidth:                  r.ComponentStrokeWidth,
@@ -370,25 +323,17 @@ func (r generateRequest) options() (pcb.Options, error) {
 		GridStrokeWidth:                       r.GridStrokeWidth,
 		TopPowerSourceCount:                   r.TopPowerSourceCount,
 		BottomPowerSourceCount:                r.BottomPowerSourceCount,
-		PowerSourceSpacing:                    spacing,
-		PowerSourceStyle:                      style,
+		PowerSourceSpacing:                    pcb.PowerSourceSpacing(r.PowerSourceSpacing),
+		PowerSourceStyle:                      pcb.PowerSourceStyle(r.PowerSourceStyle),
 		ConstrainComponentsToPowerSourceSpan:  r.ConstrainComponentsToPowerSourceSpan,
 		ConstrainLayoutToPowerSourceTrapezoid: r.ConstrainLayoutToPowerSourceTrapezoid,
 		ConnectorInset:                        r.ConnectorInset,
 		Seed:                                  seed,
-	}, nil
-}
-
-func validScale(value float64) bool {
-	return positiveFinite(value) && value < 1
-}
-
-func positiveFinite(value float64) bool {
-	return value > 0 && !math.IsNaN(value) && !math.IsInf(value, 0)
-}
-
-func nonnegativeFinite(value float64) bool {
-	return value >= 0 && !math.IsNaN(value) && !math.IsInf(value, 0)
+	}
+	if err := options.Validate(); err != nil {
+		return pcb.Options{}, err
+	}
+	return options, nil
 }
 
 func randomSeed() (int64, error) {
