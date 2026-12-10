@@ -183,7 +183,7 @@ func (b *builder) addConnection(path []hexgrid.GridPosition, ray bool) bool {
 				b.claimed[q] = true
 			}
 		}
-		b.connections = append(b.connections, connection{path: p, lines: lines, accent: accent, ray: ray})
+		b.connections = append(b.connections, connection{path: p, lines: lines, accent: accent, open: ray})
 	}
 	return true
 }

@@ -45,24 +45,37 @@ func GenerateContext(ctx context.Context, options Options) (string, error) {
 	return svg, nil
 }
 
-// buildDrawing places the components, connects them, adds the rays, and
-// converts everything into components and traces.
+// buildDrawing lays out a sigil and converts it into components and traces.
 func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, error) {
+	b, err := buildSigil(ctx, o, rng)
+	if err != nil {
+		return drawing{}, err
+	}
+	return b.draw(), nil
+}
+
+// buildSigil places the components, connects them, adds the rays, damages the
+// sigil, and adds the breaches.
+func buildSigil(ctx context.Context, o Options, rng *rand.Rand) (*builder, error) {
 	b := newBuilder(o, rng)
 	b.placeComponents()
 	if len(b.groups) == 0 {
-		return drawing{}, errors.New("the canvas is too small to hold a component at this pitch")
+		return nil, errors.New("the canvas is too small to hold a component at this pitch")
 	}
 	if err := genutil.CheckContext(ctx); err != nil {
-		return drawing{}, err
+		return nil, err
 	}
 	b.connectGroups()
 	if err := genutil.CheckContext(ctx); err != nil {
-		return drawing{}, err
+		return nil, err
 	}
 	b.addExtraConnections()
 	b.addRays()
-	return b.draw(), nil
+	// Corruption comes before the breaches, so that a breach can follow only
+	// the traces that corruption left intact.
+	b.corrupt()
+	b.addBreaches()
+	return b, nil
 }
 
 // renderDrawing renders d as SVG and stores metadata in it.

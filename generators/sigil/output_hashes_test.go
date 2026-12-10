@@ -47,6 +47,8 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.RayProbability = 0.8
 			o.AccentProbability = 0.5
 			o.AccentCenter = false
+			o.Corruption = 0.1
+			o.Breaches = 2
 		}},
 	}
 

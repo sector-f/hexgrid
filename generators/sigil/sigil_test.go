@@ -129,6 +129,9 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"inverted line counts", func(o *Options) { o.MinLines, o.MaxLines = 3, 2 }},
 		{"ray probability above one", func(o *Options) { o.RayProbability = 1.1 }},
 		{"negative accent probability", func(o *Options) { o.AccentProbability = -0.1 }},
+		{"corruption above one", func(o *Options) { o.Corruption = 1.1 }},
+		{"negative breaches", func(o *Options) { o.Breaches = -1 }},
+		{"too many breaches", func(o *Options) { o.Breaches = 9 }},
 		{"bundles too wide", func(o *Options) { o.TraceSpacing = 0.05 }},
 		{"large terminal pads", func(o *Options) { o.NodeRadius = 0.05 }},
 	}
@@ -273,6 +276,11 @@ func TestDrawingInvariants(t *testing.T) {
 		"single lines":  func(o *Options) { o.MaxLines = 1 },
 		"wide canvas":   func(o *Options) { o.Width, o.Height = 16, 6 },
 		"single groups": func(o *Options) { o.ComponentGroups = 1 },
+		"corruption":    func(o *Options) { o.Corruption = 0.2 },
+		"breaches":      func(o *Options) { o.Breaches, o.AccentProbability = 4, 0 },
+		"both":          func(o *Options) { o.Corruption, o.Breaches, o.ComponentGroups = 0.15, 3, 16 },
+		"mirror chaos":  func(o *Options) { o.Symmetry, o.Corruption, o.Breaches = SymmetryMirror, 0.1, 2 },
+		"total ruin":    func(o *Options) { o.Corruption, o.Breaches = 1, 3 },
 	}
 	for name, configure := range configurations {
 		for seed := range int64(3) {
@@ -287,18 +295,17 @@ func TestDrawingInvariants(t *testing.T) {
 
 func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 	t.Helper()
-	b := newBuilder(o, rand.New(rand.NewSource(seed)))
-	b.placeComponents()
-	b.connectGroups()
-	b.addExtraConnections()
-	b.addRays()
+	b, err := buildSigil(t.Context(), o, rand.New(rand.NewSource(seed)))
+	if err != nil {
+		t.Fatal(err)
+	}
 	d := b.draw()
 
 	// footprint maps each position in a drawn component's footprint to that
 	// component's center.
 	footprint := make(map[hexgrid.GridPosition]hexgrid.GridPosition)
-	for _, c := range b.components {
-		if !b.dropped[c.group] {
+	for i, c := range b.components {
+		if !b.dropped[c.group] && !b.removed[i] {
 			for _, p := range disk(c.position, c.footprint) {
 				footprint[p] = c.position
 			}
@@ -332,9 +339,10 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 		}
 	}
 	// A component with no trace is acceptable only if it is the center of a
-	// sigil that has no other components.
+	// sigil that has no other components, or if corruption removed its
+	// traces.
 	for _, c := range d.Base.components {
-		if !touched[c.Position] && len(d.Base.components) > 1 {
+		if !touched[c.Position] && len(d.Base.components) > 1 && o.Corruption == 0 {
 			t.Errorf("the component at %v has no trace", c.Position)
 		}
 	}
@@ -386,5 +394,78 @@ func TestFootprintRadius(t *testing.T) {
 		if got := footprintRadius(radius); got != want {
 			t.Errorf("footprintRadius(%g) = %d, want %d", radius, got, want)
 		}
+	}
+}
+
+// TestBreachesAreUniquePathsToTheCenter checks that every breach starts at a
+// port on the rim, follows intact traces to the central component, and shares
+// no trace with another breach.
+func TestBreachesAreUniquePathsToTheCenter(t *testing.T) {
+	for seed := range int64(5) {
+		o := DefaultOptions()
+		o.Breaches, o.Corruption = 4, 0.1
+		b, err := buildSigil(t.Context(), o, rand.New(rand.NewSource(seed)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(b.breaches) == 0 {
+			t.Errorf("seed %d: the sigil has no breaches", seed)
+		}
+		owner := make(map[int]int)
+		for k, breach := range b.breaches {
+			// ends counts how often each position ends a trace of the breach.
+			// A path from the port to the center has two positions that end
+			// one trace each, the port and the center, and every other end
+			// joins two traces.
+			ends := make(map[hexgrid.GridPosition]int)
+			for _, i := range breach {
+				if other, taken := owner[i]; taken {
+					t.Errorf("seed %d: breaches %d and %d share trace %d", seed, other, k, i)
+				}
+				owner[i] = k
+				c := b.connections[i]
+				if c.open || !c.accent {
+					t.Errorf("seed %d: breach %d follows trace %d, which is open or not accented", seed, k, i)
+				}
+				ends[c.path[0]]++
+				ends[c.path[len(c.path)-1]]++
+			}
+			port := b.connections[breach[0]].path
+			portEnd := port[len(port)-1]
+			if !b.inDomain[portEnd] || ends[portEnd] != 1 || ends[hexgrid.GridPosition{}] != 1 {
+				t.Errorf("seed %d: breach %d does not run from a port to the center", seed, k)
+			}
+			for p, count := range ends {
+				if p != portEnd && p != (hexgrid.GridPosition{}) && count != 2 {
+					t.Errorf("seed %d: breach %d branches or breaks at %v", seed, k, p)
+				}
+			}
+		}
+	}
+}
+
+// TestTotalCorruptionLeavesOnlyTheCenter checks that a corruption of 1 removes
+// every component except the central one, cuts every trace, and leaves no
+// intact path for a breach.
+func TestTotalCorruptionLeavesOnlyTheCenter(t *testing.T) {
+	o := DefaultOptions()
+	o.Corruption, o.Breaches = 1, 2
+	b, err := buildSigil(t.Context(), o, rand.New(rand.NewSource(1)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := b.draw()
+	for _, c := range d.Base.components {
+		if c.Position != (hexgrid.GridPosition{}) {
+			t.Errorf("the component at %v survived total corruption", c.Position)
+		}
+	}
+	for _, trace := range d.Base.traces {
+		if trace.HideTerminal {
+			t.Errorf("the trace from %v survived total corruption intact", trace.Start)
+		}
+	}
+	if len(b.breaches) != 0 {
+		t.Errorf("the sigil has %d breaches after total corruption", len(b.breaches))
 	}
 }

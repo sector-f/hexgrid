@@ -81,6 +81,16 @@ type Options struct {
 	AccentProbability float64
 	// AccentCenter draws the central component in AccentColor.
 	AccentCenter bool
+	// Corruption is the probability, from 0 to 1, that each component other
+	// than the central one is removed, and that each trace between two
+	// components is cut. Corruption breaks the symmetry of the design.
+	Corruption float64
+	// Breaches is the number of breach routes (0-8). A breach has no
+	// symmetry: it starts at a port on the rim of the sigil, finds its own way
+	// to a component, and follows undamaged traces to the central component,
+	// in AccentColor. No two breaches share a trace. A sigil without a
+	// central component has no breaches.
+	Breaches int
 
 	// Pitch is the center-to-center spacing of neighboring lattice positions.
 	Pitch float64
@@ -228,6 +238,9 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.ComponentGroups < 1 || o.ComponentGroups > 40 {
 		return o, fmt.Errorf("component group count must be from 1 to 40")
 	}
+	if o.Breaches < 0 || o.Breaches > 8 {
+		return o, fmt.Errorf("breach count must be from 0 to 8")
+	}
 	if o.ExtraConnections < 0 || o.ExtraConnections > 20 {
 		return o, fmt.Errorf("extra connection count must be from 0 to 20")
 	}
@@ -247,6 +260,7 @@ func normalizeOptions(o Options) (Options, error) {
 	}{
 		{"ray probability", o.RayProbability},
 		{"accent probability", o.AccentProbability},
+		{"corruption", o.Corruption},
 	} {
 		if !isFinite(item.value) || item.value < 0 || item.value > 1 {
 			return o, fmt.Errorf("%s must be between 0 and 1", item.name)

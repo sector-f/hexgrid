@@ -90,8 +90,14 @@ type builder struct {
 	// dropped records the groups that no trace could connect. The drawing
 	// omits them, and traces may pass through their footprints.
 	dropped map[int]bool
+	// removed records the indexes of the components that corruption
+	// removed. The drawing omits them.
+	removed map[int]bool
 
 	connections []connection
+	// breaches lists, for each breach, the indexes in connections of its
+	// traces, starting with the trace from the port to the first component.
+	breaches [][]int
 }
 
 // connection is one trace of the sigil.
@@ -100,9 +106,9 @@ type connection struct {
 	lines int
 	// accent reports whether the trace uses the accent color.
 	accent bool
-	// ray reports whether the trace ends at a terminal pad instead of a
-	// component.
-	ray bool
+	// open reports whether the trace ends at a terminal pad instead of a
+	// component. Rays are open, and so are the traces that corruption cuts.
+	open bool
 }
 
 // newBuilder finds the positions inside the largest circle around the canvas
@@ -118,6 +124,7 @@ func newBuilder(o Options, rng *rand.Rand) *builder {
 		owner:    make(map[hexgrid.GridPosition]int),
 		claimed:  make(map[hexgrid.GridPosition]bool),
 		dropped:  make(map[int]bool),
+		removed:  make(map[int]bool),
 	}
 	radius := (min(o.Width, o.Height)/2 - o.Pitch) / o.Pitch
 	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch) {

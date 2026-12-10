@@ -50,7 +50,7 @@ func main() {
 
 The mirrors of every group include the vertical axis of the canvas, in either orientation, so every design is symmetric from left to right.
 
-The generator makes every decision for one representative and applies it to all of the representative's images. The set of distinct images of a position is its orbit. A component at a general position has as many images as the group has transforms. A component on a symmetry axis has fewer, and the central component has one.
+Until the corruption and the breaches, which break the symmetry on purpose, the generator makes every decision for one representative and applies it to all of the representative's images. The set of distinct images of a position is its orbit. A component at a general position has as many images as the group has transforms. A component on a symmetry axis has fewer, and the central component has one.
 
 ### Components
 
@@ -73,6 +73,20 @@ Each group of traces has a random number of parallel traces from `MinLines` to `
 With probability `RayProbability`, each group of components sends a group of rays. A ray leaves the representative in a random direction that points away from the center, runs straight for two to five steps beyond the footprint, and ends at a terminal pad. A ray from the central component may point in any direction. The rays always use `BaseColor`, because an accent trace must end at a component.
 
 If `AccentCenter` is true, the central component is drawn in `AccentColor`.
+
+### Corruption
+
+`Corruption` breaks the symmetry of the finished design, as if the sigil were damaged. The generator removes each component except the central one with probability `Corruption`. A trace that ends at a removed component stops before that component's footprint and ends at a terminal pad, like a dangling wire. A trace whose components are both removed disappears, and so does a ray from a removed component. The generator then cuts each other trace between two components with probability `Corruption`: a gap of three steps opens at a random place between the footprints, and both pieces end at terminal pads. A damaged trace always uses `BaseColor`, because an accent trace must end at a component.
+
+Each copy of a component or a trace is damaged independently, so the damage has no symmetry, while the undamaged design keeps it.
+
+### Breaches
+
+`Breaches` adds up to that many breach routes, which have no symmetry. A breach starts at a port on the rim of the sigil's circle, far from the other ports, where a small component marks the port. A router finds a path from the port to a component that intact traces connect to the central component. On the way, the path may cross the symmetry axes, because it has no images, but it never passes under a component. The breach then follows the intact traces to the center, and those traces turn into accent traces.
+
+The generator adds the breaches after the corruption, so a breach never follows a cut trace or passes through a removed component. No two breaches share a trace, and the paths from the ports never share a position, so every breach takes its own way through the sigil, and the breaches meet only at shared components and at the center. If no port leads to an intact path, the generator adds fewer breaches. A sigil without a central component has no breaches.
+
+The breaches stand out best if no other trace uses the accent color, which you get by setting `AccentProbability` to 0.
 
 ## Options
 
@@ -98,6 +112,8 @@ All dimensions are in inches. The component radii are multiples of `Pitch`, so c
 | `RayProbability` | `0.4` | Probability that a group of components sends a group of rays. |
 | `AccentProbability` | `0.25` | Probability that a group of traces between components uses the accent color. |
 | `AccentCenter` | `true` | Draws the central component in the accent color. |
+| `Corruption` | `0` | Probability that each component other than the center is removed, and that each trace between two components is cut. |
+| `Breaches` | `0` | Number of breach routes from the rim to the center, from 0 to 8. |
 | `Pitch` | `0.18` | Distance between neighboring lattice positions. |
 | `ComponentStrokeWidth` | `0.008` | Outline width of the components. |
 | `ComponentMiddleHexagonScale`, `ComponentInnerHexagonScale` | `0.60`, `0.34` | Sizes of the inner outlines of double and triple components, relative to the outer radius. |
