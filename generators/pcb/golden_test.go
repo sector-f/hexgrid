@@ -14,6 +14,35 @@ import (
 	"github.com/sector-f/hexgrid/internal/svgtest"
 )
 
+// configureOptionsGolden applies the settings that TestOptionsGolden and the
+// "options" hash golden share.
+func configureOptionsGolden(o *Options) {
+	o.Background = "#111111"
+	o.ClusterCount = 10
+	o.ComponentCount = 50
+	o.ConstrainLayoutToPowerSourceTrapezoid = true
+	o.BaseGlow = true
+	o.AccentGlow = true
+	o.InterClusterTraces = true
+	o.PowerSourceSpacing = PowerSourceSpacingAdjacent
+	o.TopPowerSourceCount = 15
+	o.MinPowerSourcesPerCluster = 0
+	o.DecorativeTraceCount = 10
+	o.PowerSourceStyle = PowerSourceStyleDouble
+}
+
+// configureAllFeatures applies the settings that TestAllFeaturesAreWellFormed and
+// the "all-features" hash golden share.
+func configureAllFeatures(o *Options) {
+	o.BaseGlow = true
+	o.AccentGlow = true
+	o.InterClusterTraces = true
+	o.DecorativeTraceCount = 10
+	o.Connections = 30
+	o.ShowBackgroundGrid = true
+	o.GridStrokeWidth = 0.004
+}
+
 func TestDefaultGolden(t *testing.T) {
 	opts := DefaultOptions()
 	opts.Seed = new(int64(42))
@@ -31,18 +60,7 @@ func TestDefaultGolden(t *testing.T) {
 
 func TestOptionsGolden(t *testing.T) {
 	opts := DefaultOptions()
-	opts.Background = "#111111"
-	opts.ClusterCount = 10
-	opts.ComponentCount = 50
-	opts.ConstrainLayoutToPowerSourceTrapezoid = true
-	opts.BaseGlow = true
-	opts.AccentGlow = true
-	opts.InterClusterTraces = true
-	opts.PowerSourceSpacing = PowerSourceSpacingAdjacent
-	opts.TopPowerSourceCount = 15
-	opts.MinPowerSourcesPerCluster = 0
-	opts.DecorativeTraceCount = 10
-	opts.PowerSourceStyle = PowerSourceStyleDouble
+	configureOptionsGolden(&opts)
 	opts.Seed = new(int64(42))
 
 	filename := "testdata/golden_options.svg"
@@ -58,13 +76,7 @@ func TestOptionsGolden(t *testing.T) {
 
 func TestAllFeaturesAreWellFormed(t *testing.T) {
 	opts := DefaultOptions()
-	opts.BaseGlow = true
-	opts.AccentGlow = true
-	opts.InterClusterTraces = true
-	opts.DecorativeTraceCount = 10
-	opts.Connections = 30
-	opts.ShowBackgroundGrid = true
-	opts.GridStrokeWidth = 0.004
+	configureAllFeatures(&opts)
 	opts.Seed = new(int64(7))
 
 	got, _, _, err := Generate(opts)

@@ -34,5 +34,10 @@ jobs:
       - name: Build
         run: go build ./...
 
+      # The output-hash golden tests skip themselves under the race detector, so
+      # this step is the one that checks them.
       - name: Test
+        run: go test ./...
+
+      - name: Test with the race detector
         run: go test -race ./...
