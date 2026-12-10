@@ -86,7 +86,11 @@ Each copy of a component or a trace is damaged independently, so the damage has 
 
 The generator adds the breaches after the corruption, so a breach never follows a cut trace or passes through a removed component. No two breaches share a trace, and the paths from the ports never share a position, so every breach takes its own way through the sigil, and the breaches meet only at shared components and at the center. If no port leads to an intact path, the generator adds fewer breaches. A sigil without a central component has no breaches.
 
-The breaches use `BreachColor`, in their own overlay with its own glow settings. The breach overlay lies above the accent overlay, so the components on a breach show the breach color. That includes the central component, even if `AccentCenter` is true.
+The breaches use `BreachColor`, in their own overlay with its own glow settings. The components on a breach show the breach color. That includes the central component, even if `AccentCenter` is true.
+
+### Layers
+
+The sigil has three layers, from the bottom to the top: the base layer in `BaseColor`, the accent layer in `AccentColor`, and the breach layer in `BreachColor`. Each component is drawn only in the highest layer that uses it, so the glows of two layers never mix on one component. A lower layer whose traces reach that component holds it as a hidden anchor, which clips the traces at the component's outline without drawing it.
 
 ## Options
 
