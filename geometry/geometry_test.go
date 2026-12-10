@@ -3,9 +3,46 @@ package geometry
 import (
 	"math"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 )
+
+// TestStyleLengthsHaveUnits checks that every length in a style attribute has a
+// unit. CSS requires a unit on a nonzero length, and Firefox ignores a
+// declaration without one, although Chromium accepts it. The scene contains a
+// double component, whose inner outline sets its own stroke width, and a label,
+// which sets its font size.
+func TestStyleLengthsHaveUnits(t *testing.T) {
+	scene := Scene{
+		Width:                       2,
+		Height:                      2,
+		Orientation:                 "pointy",
+		Color:                       "#ffffff",
+		ComponentStrokeWidth:        0.012,
+		ComponentMiddleHexagonScale: 0.6,
+		Components:                  []Component{{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: ComponentStyleDouble}},
+		Labels:                      []Label{{ComponentIndex: 0, Text: "H", X: 0.2, Y: 0.2, Anchor: "start"}},
+		LabelFontFamily:             "monospace",
+		LabelFontSize:               8,
+	}
+	svg := Render(scene)
+
+	length := regexp.MustCompile(`(font-size|stroke-width):([0-9.]+)([a-z%]*)`)
+	matches := length.FindAllStringSubmatch(svg, -1)
+	found := make(map[string]bool)
+	for _, match := range matches {
+		found[match[1]] = true
+		if match[3] == "" {
+			t.Errorf("style declaration %q has no unit", match[0])
+		}
+	}
+	for _, property := range []string{"font-size", "stroke-width"} {
+		if !found[property] {
+			t.Errorf("rendered SVG contains no %s style declaration: %s", property, svg)
+		}
+	}
+}
 
 func TestHexVertices(t *testing.T) {
 	const radius = 2.0

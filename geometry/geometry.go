@@ -423,7 +423,7 @@ func Render(scene Scene) string {
 	)
 	for _, label := range scene.Labels {
 		style := fmt.Sprintf(
-			"font-family:%s;font-size:%s;font-kerning:normal;font-variant-ligatures:none;text-anchor:%s",
+			"font-family:%s;font-size:%spx;font-kerning:normal;font-variant-ligatures:none;text-anchor:%s",
 			cssFontFamily(scene.LabelFontFamily), formatFloat(scene.LabelFontSize*unitsPerInch/pointsPerInch), label.Anchor,
 		)
 		canvas.Text(userUnits(label.X), userUnits(label.Y), label.Text, html.EscapeString(style))
@@ -488,7 +488,7 @@ func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, c
 		drawPolygon(canvas, HexVertices(component.X, component.Y, component.Radius, scene.Orientation), "")
 		for _, scale := range componentInnerScales(scene, component) {
 			inner := HexVertices(component.X, component.Y, component.Radius*scale, scene.Orientation)
-			drawPolygon(canvas, inner, fmt.Sprintf("stroke-width:%d", userUnits(scene.ComponentStrokeWidth*innerDetailStrokeScale)))
+			drawPolygon(canvas, inner, fmt.Sprintf("stroke-width:%dpx", userUnits(scene.ComponentStrokeWidth*innerDetailStrokeScale)))
 		}
 	}
 	canvas.Gend()

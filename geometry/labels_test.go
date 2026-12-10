@@ -42,8 +42,10 @@ func TestLabelFontSizeIsPhysicalPoints(t *testing.T) {
 	if match == nil {
 		t.Fatalf("rendered SVG contains no font-size declaration: %s", svg)
 	}
-	if match[2] != "" {
-		t.Errorf("font-size has the unit %q, want a unitless value in user units", match[2])
+	// CSS requires a unit on a nonzero length, and a browser ignores a
+	// font-size declaration without one. In SVG, one px is one user unit.
+	if match[2] != "px" {
+		t.Errorf("font-size has the unit %q, want px, which is one user unit", match[2])
 	}
 	gotSize, err := strconv.ParseFloat(match[1], 64)
 	if err != nil {

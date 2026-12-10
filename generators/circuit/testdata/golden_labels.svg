@@ -347,17 +347,17 @@
 </g>
 <g id="components" fill="none" stroke="#C7834A" stroke-width="12" stroke-linejoin="round" >
 <polygon points="5310,3101 5624,3282 5624,3644 5310,3825 4996,3644 4996,3282" />
-<polygon points="5310,3246 5498,3354 5498,3572 5310,3680 5122,3572 5122,3354" style="stroke-width:9" />
-<polygon points="5310,3340 5417,3402 5417,3525 5310,3586 5203,3525 5203,3402" style="stroke-width:9" />
+<polygon points="5310,3246 5498,3354 5498,3572 5310,3680 5122,3572 5122,3354" style="stroke-width:9px" />
+<polygon points="5310,3340 5417,3402 5417,3525 5310,3586 5203,3525 5203,3402" style="stroke-width:9px" />
 <polygon points="660,6833 997,7027 997,7416 660,7610 323,7416 323,7027" />
-<polygon points="660,6988 862,7105 862,7338 660,7455 458,7338 458,7105" style="stroke-width:9" />
-<polygon points="660,7089 774,7156 774,7288 660,7354 546,7288 546,7156" style="stroke-width:9" />
+<polygon points="660,6988 862,7105 862,7338 660,7455 458,7338 458,7105" style="stroke-width:9px" />
+<polygon points="660,7089 774,7156 774,7288 660,7354 546,7288 546,7156" style="stroke-width:9px" />
 <polygon points="9340,6834 9676,7028 9676,7415 9340,7609 9004,7415 9004,7028" />
-<polygon points="9340,6989 9541,7105 9541,7338 9340,7454 9139,7338 9139,7105" style="stroke-width:9" />
-<polygon points="9340,7090 9454,7156 9454,7288 9340,7353 9226,7288 9226,7156" style="stroke-width:9" />
+<polygon points="9340,6989 9541,7105 9541,7338 9340,7454 9139,7338 9139,7105" style="stroke-width:9px" />
+<polygon points="9340,7090 9454,7156 9454,7288 9340,7353 9226,7288 9226,7156" style="stroke-width:9px" />
 <polygon points="660,381 1004,580 1004,977 660,1176 316,977 316,580" />
-<polygon points="660,540 866,659 866,898 660,1017 454,898 454,659" style="stroke-width:9" />
-<polygon points="660,643 777,711 777,846 660,913 543,846 543,711" style="stroke-width:9" />
+<polygon points="660,540 866,659 866,898 660,1017 454,898 454,659" style="stroke-width:9px" />
+<polygon points="660,643 777,711 777,846 660,913 543,846 543,711" style="stroke-width:9px" />
 <polygon points="5310,5331 5552,5471 5552,5751 5310,5891 5068,5751 5068,5471" />
 <polygon points="2520,5980 2665,6064 2665,6232 2520,6316 2375,6232 2375,6064" />
 <polygon points="8410,4257 8652,4397 8652,4677 8410,4817 8168,4677 8168,4397" />
@@ -365,37 +365,37 @@
 <polygon points="7170,2109 7412,2249 7412,2529 7170,2669 6928,2529 6928,2249" />
 <polygon points="1280,4794 1522,4934 1522,5214 1280,5354 1038,5214 1038,4934" />
 <polygon points="6550,6285 6896,6485 6896,6885 6550,7085 6204,6885 6204,6485" />
-<polygon points="6550,6445 6758,6565 6758,6805 6550,6925 6342,6805 6342,6565" style="stroke-width:9" />
-<polygon points="6550,6549 6668,6617 6668,6753 6550,6821 6432,6753 6432,6617" style="stroke-width:9" />
+<polygon points="6550,6445 6758,6565 6758,6805 6550,6925 6342,6805 6342,6565" style="stroke-width:9px" />
+<polygon points="6550,6549 6668,6617 6668,6753 6550,6821 6432,6753 6432,6617" style="stroke-width:9px" />
 <polygon points="3140,4794 3382,4934 3382,5214 3140,5354 2898,5214 2898,4934" />
 <polygon points="4690,1095 4881,1205 4881,1425 4690,1535 4499,1425 4499,1205" />
 <polygon points="4690,6517 4835,6601 4835,6769 4690,6853 4545,6769 4545,6601" />
 <polygon points="4070,5267 4368,5439 4368,5783 4070,5955 3772,5783 3772,5439" />
-<polygon points="4070,5404 4249,5508 4249,5714 4070,5817 3891,5714 3891,5508" style="stroke-width:9" />
-<polygon points="4070,5494 4171,5552 4171,5669 4070,5728 3969,5669 3969,5552" style="stroke-width:9" />
+<polygon points="4070,5404 4249,5508 4249,5714 4070,5817 3891,5714 3891,5508" style="stroke-width:9px" />
+<polygon points="4070,5494 4171,5552 4171,5669 4070,5728 3969,5669 3969,5552" style="stroke-width:9px" />
 <polygon points="2830,3183 3072,3323 3072,3603 2830,3743 2588,3603 2588,3323" />
 <polygon points="7480,3832 7625,3916 7625,4084 7480,4168 7335,4084 7335,3916" />
 <polygon points="5620,7002 5811,7112 5811,7332 5620,7442 5429,7332 5429,7112" />
 </g>
 <g id="component-labels" fill="#C7834A" stroke="none" >
-<text x="5477" y="3163" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 1</text>
-<text x="837" y="6902" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 1</text>
-<text x="8895" y="7622" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 1</text>
-<text x="1032" y="819" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >ADSR 1</text>
-<text x="5440" y="5373" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 2</text>
-<text x="2103" y="5994" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >LGA 1</text>
-<text x="8672" y="4577" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 1</text>
-<text x="1772" y="3136" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BPF 1</text>
-<text x="7298" y="2151" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 2</text>
-<text x="814" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCA 1</text>
-<text x="6923" y="6725" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCO 1</text>
-<text x="2273" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >RECTIFIER 1</text>
-<text x="4794" y="1589" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 3</text>
-<text x="4256" y="6725" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 2</text>
-<text x="3579" y="5325" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCA 2</text>
-<text x="3095" y="3504" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CLOCK 1</text>
-<text x="7559" y="4234" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >LPF 1</text>
-<text x="5181" y="7496" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 3</text>
+<text x="5477" y="3163" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 1</text>
+<text x="837" y="6902" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 1</text>
+<text x="8895" y="7622" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 1</text>
+<text x="1032" y="819" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >ADSR 1</text>
+<text x="5440" y="5373" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 2</text>
+<text x="2103" y="5994" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >LGA 1</text>
+<text x="8672" y="4577" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 1</text>
+<text x="1772" y="3136" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BPF 1</text>
+<text x="7298" y="2151" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 2</text>
+<text x="814" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCA 1</text>
+<text x="6923" y="6725" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCO 1</text>
+<text x="2273" y="5393" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >RECTIFIER 1</text>
+<text x="4794" y="1589" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 3</text>
+<text x="4256" y="6725" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 2</text>
+<text x="3579" y="5325" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >VCA 2</text>
+<text x="3095" y="3504" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CLOCK 1</text>
+<text x="7559" y="4234" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >LPF 1</text>
+<text x="5181" y="7496" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 3</text>
 </g>
 <g id="terminal-pads" fill="none" stroke="#C7834A" stroke-width="8" >
 <circle cx="3140" cy="5074" r="14" />
