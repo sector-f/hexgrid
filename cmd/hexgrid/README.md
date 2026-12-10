@@ -712,12 +712,14 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 | `GET /truchet` | The Truchet tile generator page. |
 | `GET /drainage` | The drainage network generator page. |
 | `GET /vault` | The data vault generator page. |
+| `GET /sigil` | The sigil generator page. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
 | `POST /api/district/generate` | The district map generation API. |
 | `POST /api/truchet/generate` | The Truchet tile generation API. |
 | `POST /api/drainage/generate` | The drainage network generation API. |
 | `POST /api/vault/generate` | The data vault generation API. |
+| `POST /api/sigil/generate` | The sigil generation API. |
 
 Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`.
 
@@ -745,6 +747,10 @@ The controls cover every option of the drainage generator: the canvas size and h
 
 The controls cover every option of the vault generator: the canvas size and hexagon orientation, the wall and corridor, intrusion route, grid, and background colors, the number of vaults, walls, and gates, the number of traces in each wall, the corridor step and straightness, the intrusion route and the trunk lines and their number of traces, the pitch and the stroke and spacing dimensions, an independent glow for the walls and corridors and for the intrusion route, the background grid, and the seed. The page disables the trunk-line trace count while the trunk lines are off. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the map after a short pause when a setting changes.
 
+### Sigil interface
+
+The controls cover every option of the sigil generator: the canvas size and hexagon orientation, the base, accent, grid, and background colors, the symmetry, the number of component groups, the radii of the center and of the other components, the number of extra connections, the range of traces per connection, the probabilities of rays and accent traces, whether the center uses the accent color, the pitch and the stroke and spacing dimensions, an independent glow for the base and accent layers, the background grid, and the seed. The page disables the accent-center checkbox while the center radius is 0. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the sigil after a short pause when a setting changes.
+
 ### Color presets
 
 Every generator page has a "Color preset" menu in its "Canvas and appearance" section. When you choose a preset, the page copies the preset's colors into its color inputs and regenerates the image. You can adjust each color afterward. The menu does not change any other setting.
@@ -761,6 +767,7 @@ Each preset has a base color, an accent color, a grid color, and a background co
 | Truchet | Curve color | Accent loop color | Grid color |
 | Drainage | Channel color | Main stem color | Grid color |
 | Vault | Wall and corridor color | Intrusion route color | Grid color |
+| Sigil | Base color | Accent color | Grid color |
 
 The circuit page uses the font color only if you select "Use a custom font color." Otherwise, the labels use the stroke color.
 

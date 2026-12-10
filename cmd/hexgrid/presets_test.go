@@ -67,6 +67,7 @@ func TestPageColorPresetsStartWithTheGeneratorDefaults(t *testing.T) {
 		{page: "truchet", presets: truchetColorPresets, base: "#20c4b0", accent: "#f2a541", grid: "#20c4b0"},
 		{page: "drainage", presets: drainageColorPresets, base: "#4c9be8", accent: "#e8e04c", grid: "#4c9be8"},
 		{page: "vault", presets: vaultColorPresets, base: "#3ddc97", accent: "#ff2e63", grid: "#3ddc97"},
+		{page: "sigil", presets: sigilColorPresets, base: "#f2c14e", accent: "#b15eff", grid: "#f2c14e"},
 	} {
 		t.Run(test.page, func(t *testing.T) {
 			want := colorPreset{Name: "default", Label: "Default colors", Base: test.base, Accent: test.accent, Grid: test.grid}
@@ -108,6 +109,12 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 		{
 			path:    "/vault",
 			presets: vaultColorPresets,
+			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+		},
+		{
+			path:    "/sigil",
+			presets: sigilColorPresets,
 			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
