@@ -5,7 +5,7 @@
      width="960.000"
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><defs><filter id="hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="8400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.550"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><defs><filter id="hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="8400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.550"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="power-hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="8400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.550"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="inter-cluster-hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="8400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.550"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#111111;stroke:none" />
 </g>
@@ -243,7 +243,6 @@
 </g>
 <g id="terminal-pads" fill="none" stroke="#396CF8" stroke-width="9" filter="url(#hexgrid-neon-glow)" >
 </g>
-<defs><filter id="power-hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="8400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.550"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="power-traces" fill="none" stroke="#FF6A00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#power-hexgrid-neon-glow)" >
 <polyline points="1541,606 1750,969 2750,969 3000,1402 2750,1835 2331,1835" />
 <polyline points="6682,6977 6482,6630 4482,6630 3982,5764 3581,5764" />
@@ -264,11 +263,8 @@
 <polygon points="8500,442 8581,489 8581,583 8500,629 8419,583 8419,489" />
 <polygon points="5750,6071 5831,6118 5831,6212 5750,6259 5669,6212 5669,6118" />
 </g>
-<g id="power-component-labels" fill="#FF6A00" stroke="none" >
-</g>
 <g id="power-terminal-pads" fill="none" stroke="#FF6A00" stroke-width="9" filter="url(#power-hexgrid-neon-glow)" >
 </g>
-<defs><filter id="inter-cluster-hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="8400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.550"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="inter-cluster-traces" fill="none" stroke="#FF6A00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#inter-cluster-hexgrid-neon-glow)" >
 <polyline points="2291,3497 2500,3134 3500,3134 3709,2771" />
 <polyline points="7027,5654 7732,4433 7491,4016 7081,4016" />
@@ -295,8 +291,6 @@
 <polygon points="2250,1741 2331,1788 2331,1882 2250,1929 2169,1882 2169,1788" />
 <polygon points="6250,3473 6331,3520 6331,3614 6250,3661 6169,3614 6169,3520" />
 <polygon points="7750,2607 7831,2654 7831,2748 7750,2795 7669,2748 7669,2654" />
-</g>
-<g id="inter-cluster-component-labels" fill="#FF6A00" stroke="none" >
 </g>
 <g id="inter-cluster-terminal-pads" fill="none" stroke="#FF6A00" stroke-width="9" filter="url(#inter-cluster-hexgrid-neon-glow)" >
 </g>

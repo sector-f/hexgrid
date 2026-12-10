@@ -1,9 +1,7 @@
 package pcb
 
 import (
-	"encoding/xml"
 	"fmt"
-	"io"
 	"math"
 	"math/rand"
 	"reflect"
@@ -1446,30 +1444,6 @@ func TestDecorativeTracesDoNotChangePrimaryRoutes(t *testing.T) {
 	}
 }
 
-func TestAppendSVGLayerNamespacesOverlayIDs(t *testing.T) {
-	base := `<svg viewBox="0 0 1 1"><g id="background-grid"></g><g id="traces"></g></svg>`
-	overlay := `<svg viewBox="0 0 1 1"><g id="background-grid"></g><g id="traces"></g></svg>`
-	combined, err := appendSVGLayer(base, overlay)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Count(combined, `id="background-grid"`) != 1 || strings.Count(combined, `id="traces"`) != 1 {
-		t.Fatalf("base layer IDs were duplicated: %s", combined)
-	}
-	if !strings.Contains(combined, `id="power-background-grid"`) || !strings.Contains(combined, `id="power-traces"`) {
-		t.Fatalf("overlay layer IDs were not namespaced: %s", combined)
-	}
-	decoder := xml.NewDecoder(strings.NewReader(combined))
-	for {
-		if _, err := decoder.Token(); err != nil {
-			if err == io.EOF {
-				break
-			}
-			t.Fatalf("combined SVG is not well-formed XML: %v", err)
-		}
-	}
-}
-
 func TestChoosePowerTargetsPrefersLargestEligibleComponents(t *testing.T) {
 	o := DefaultOptions()
 	o.ComponentMinRadius = 0.04
@@ -2014,9 +1988,9 @@ func TestRenderBoardUsesIndependentBaseAndAccentGlowSettings(t *testing.T) {
 	plan := boardPlan{
 		Components:             []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: 0}, Style: hexgrid.ComponentStyleSingle}},
 		SignalTraces:           []hexgrid.GridTrace{{Start: hexgrid.GridPosition{Q: 0, R: 0}, Path: []hexgrid.GridPosition{{Q: 1, R: 0}}, Lines: 1}},
-		PowerCores:             []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: 2}, Style: hexgrid.ComponentStyleSingle}},
+		PowerCores:             []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: 2}, Style: hexgrid.ComponentStyleSingle}, {Position: hexgrid.GridPosition{Q: 1, R: 2}, Style: hexgrid.ComponentStyleSingle}},
 		PowerTraces:            []hexgrid.GridTrace{{Start: hexgrid.GridPosition{Q: 0, R: 2}, Path: []hexgrid.GridPosition{{Q: 1, R: 2}}, Lines: 1}},
-		InterclusterComponents: []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: -2}, Style: hexgrid.ComponentStyleSingle}},
+		InterclusterComponents: []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: -2}, Style: hexgrid.ComponentStyleSingle}, {Position: hexgrid.GridPosition{Q: 1, R: -2}, Style: hexgrid.ComponentStyleSingle}},
 		InterClusterTraces:     []hexgrid.GridTrace{{Start: hexgrid.GridPosition{Q: 0, R: -2}, Path: []hexgrid.GridPosition{{Q: 1, R: -2}}, Lines: 1}},
 	}
 	svg, err := renderBoard(o, plan)
@@ -2044,7 +2018,7 @@ func TestRenderBoardCanGlowOnlyOneColorLayer(t *testing.T) {
 	plan := boardPlan{
 		Components:   []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: 0}, Style: hexgrid.ComponentStyleSingle}},
 		SignalTraces: []hexgrid.GridTrace{{Start: hexgrid.GridPosition{Q: 0, R: 0}, Path: []hexgrid.GridPosition{{Q: 1, R: 0}}, Lines: 1}},
-		PowerCores:   []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: 2}, Style: hexgrid.ComponentStyleSingle}},
+		PowerCores:   []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: 2}, Style: hexgrid.ComponentStyleSingle}, {Position: hexgrid.GridPosition{Q: 1, R: 2}, Style: hexgrid.ComponentStyleSingle}},
 		PowerTraces:  []hexgrid.GridTrace{{Start: hexgrid.GridPosition{Q: 0, R: 2}, Path: []hexgrid.GridPosition{{Q: 1, R: 2}}, Lines: 1}},
 	}
 	tests := []struct {

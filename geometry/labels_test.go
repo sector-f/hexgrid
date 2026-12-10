@@ -61,3 +61,38 @@ func TestLabelFontSizeIsPhysicalPoints(t *testing.T) {
 		t.Errorf("label height = %.4f inch, want about %.4f inch", gotHeight, wantHeight)
 	}
 }
+
+func TestTryPlaceLabelAvoidsOverlayGeometry(t *testing.T) {
+	scene := Scene{
+		Width: 10, Height: 8, Orientation: "pointy",
+		Components:       []Component{{Index: 0, X: 5, Y: 4, Radius: 0.4, Style: ComponentStyleSingle}},
+		TraceStrokeWidth: 0.01,
+	}
+	request := LabelRequest{
+		ComponentIndex: 0, Text: "CPU", Gap: 0.1,
+		Metrics: TextMetrics{MinY: -0.1, MaxX: 0.4},
+	}
+	label, err := TryPlaceLabel(scene, request)
+	if err != nil {
+		t.Fatalf("label does not fit in the empty scene: %v", err)
+	}
+	center := Point{
+		X: (label.Bounds.MinX + label.Bounds.MaxX) / 2,
+		Y: (label.Bounds.MinY + label.Bounds.MaxY) / 2,
+	}
+
+	tests := map[string]Overlay{
+		"component": {Components: []Component{{X: center.X, Y: center.Y, Radius: 0.1}}},
+		"trace":     {Traces: []Trace{{Points: []Point{{X: center.X - 1, Y: center.Y}, {X: center.X + 1, Y: center.Y}}}}},
+		"terminal":  {Terminals: []Terminal{{X: center.X, Y: center.Y, Radius: 0.05}}},
+	}
+	for name, overlay := range tests {
+		t.Run(name, func(t *testing.T) {
+			withOverlay := scene
+			withOverlay.Overlays = []Overlay{overlay}
+			if _, err := TryPlaceLabel(withOverlay, request); err == nil {
+				t.Error("the label was placed on top of the overlay")
+			}
+		})
+	}
+}
