@@ -172,7 +172,7 @@ func TestAddDecorativeTracesSkipsWhenNoNearbyRouteExists(t *testing.T) {
 		allowed, blocked, decorativeRouteReservations([][]hexgrid.GridPosition{path}, nil),
 	)
 	if len(traces) != 0 {
-		t.Fatalf("got %d traces from a source %d cells away, want none", len(traces), hexDistance(clusters[0].Components[0].Position, path[0]))
+		t.Fatalf("got %d traces from a source %d cells away, want none", len(traces), clusters[0].Components[0].Position.DistanceTo(path[0]))
 	}
 }
 
@@ -222,9 +222,9 @@ func decorativeTraceFollowsSource(
 	for _, source := range sources {
 		for _, path := range [][]hexgrid.GridPosition{source, reversedCopy(source)} {
 			for index := 0; index < len(path)-1; index++ {
-				offset := subtractPosition(decorative[1], path[index])
-				if hexDistance(offset, hexgrid.GridPosition{}) != 1 ||
-					decorative[2] != addPosition(path[index+1], offset) {
+				offset := decorative[1].Sub(path[index])
+				if offset.DistanceTo(hexgrid.GridPosition{}) != 1 ||
+					decorative[2] != path[index+1].Add(offset) {
 					continue
 				}
 				if index+len(decorative)-1 > len(path) {
@@ -232,7 +232,7 @@ func decorativeTraceFollowsSource(
 				}
 				matches := true
 				for i := 3; i < len(decorative); i++ {
-					if decorative[i] != addPosition(path[index+i-1], offset) {
+					if decorative[i] != path[index+i-1].Add(offset) {
 						matches = false
 						break
 					}

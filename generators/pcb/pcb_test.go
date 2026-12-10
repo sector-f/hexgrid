@@ -1622,7 +1622,7 @@ func TestClusterPlacementProducesConnectedTrees(t *testing.T) {
 			if !positions[*component.Parent] {
 				t.Errorf("cluster %d component %v has a parent outside its cluster: %v", cluster.ID, component.Position, *component.Parent)
 			}
-			if hexDistance(component.Position, *component.Parent) != 1 {
+			if component.Position.DistanceTo(*component.Parent) != 1 {
 				t.Errorf("cluster %d component %v is not adjacent to its parent %v", cluster.ID, component.Position, *component.Parent)
 			}
 		}

@@ -169,11 +169,11 @@ func decorativeParallelCandidates(
 		}
 		for _, path := range [][]hexgrid.GridPosition{source, reversedCopy(source)} {
 			for sourceIndex := 0; sourceIndex < len(path)-1; sourceIndex++ {
-				distance := hexDistance(start, path[sourceIndex])
+				distance := start.DistanceTo(path[sourceIndex])
 				if distance > decorativeTraceMaxSourceDistance {
 					continue
 				}
-				tangent := subtractPosition(path[sourceIndex+1], path[sourceIndex])
+				tangent := path[sourceIndex+1].Sub(path[sourceIndex])
 				if !isAxialDirection(tangent) {
 					continue
 				}
@@ -186,8 +186,8 @@ func decorativeParallelCandidates(
 					if offset == tangent || offset == negatePosition(tangent) {
 						continue
 					}
-					firstParallelCell := addPosition(path[sourceIndex], offset)
-					if hexDistance(start, firstParallelCell) != 1 {
+					firstParallelCell := path[sourceIndex].Add(offset)
+					if start.DistanceTo(firstParallelCell) != 1 {
 						continue
 					}
 
@@ -195,7 +195,7 @@ func decorativeParallelCandidates(
 						candidatePath := make([]hexgrid.GridPosition, 0, runLength+1)
 						candidatePath = append(candidatePath, start, firstParallelCell)
 						for i := 1; i < runLength; i++ {
-							candidatePath = append(candidatePath, addPosition(path[sourceIndex+i], offset))
+							candidatePath = append(candidatePath, path[sourceIndex+i].Add(offset))
 						}
 						if decorativeTraceBendCount(candidatePath) > o.DecorativeTraceMaxBends {
 							continue
@@ -238,7 +238,7 @@ func expandCompressedTrace(trace hexgrid.GridTrace) []hexgrid.GridPosition {
 	full := []hexgrid.GridPosition{trace.Start}
 	current := trace.Start
 	for _, waypoint := range trace.Path {
-		distance := hexDistance(current, waypoint)
+		distance := current.DistanceTo(waypoint)
 		if distance < 1 {
 			return nil
 		}
@@ -252,7 +252,7 @@ func expandCompressedTrace(trace hexgrid.GridTrace) []hexgrid.GridPosition {
 			return nil
 		}
 		for step := 0; step < distance; step++ {
-			current = addPosition(current, direction)
+			current = current.Add(direction)
 			full = append(full, current)
 		}
 	}
@@ -263,7 +263,7 @@ func decorativeTraceBendCount(path []hexgrid.GridPosition) int {
 	bends := 0
 	var previous hexgrid.GridPosition
 	for i := 1; i < len(path); i++ {
-		direction := subtractPosition(path[i], path[i-1])
+		direction := path[i].Sub(path[i-1])
 		if i > 1 && direction != previous {
 			bends++
 		}
@@ -284,7 +284,7 @@ func decorativeTracePathIsClear(
 	visited[path[0]] = true
 	for i, position := range path[1:] {
 		previous := path[i]
-		if hexDistance(previous, position) != 1 ||
+		if previous.DistanceTo(position) != 1 ||
 			!allowed[position] || blocked[position] || reserved[position] || visited[position] {
 			return false
 		}
@@ -300,7 +300,7 @@ func decorativeTracePathIsClear(
 	}
 	end := path[len(path)-1]
 	for _, direction := range axialDirections {
-		neighbor := addPosition(end, direction)
+		neighbor := end.Add(direction)
 		if blocked[neighbor] || reserved[neighbor] && !parallelSource[neighbor] {
 			return false
 		}
@@ -327,8 +327,4 @@ func reversedCopy(path []hexgrid.GridPosition) []hexgrid.GridPosition {
 		result[left], result[right] = result[right], result[left]
 	}
 	return result
-}
-
-func subtractPosition(a, b hexgrid.GridPosition) hexgrid.GridPosition {
-	return hexgrid.GridPosition{Q: a.Q - b.Q, R: a.R - b.R}
 }

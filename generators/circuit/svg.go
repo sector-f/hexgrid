@@ -87,10 +87,9 @@ var flatAxialSteps = [...]Coord{
 // Point is a position in the drawing, measured in inches.
 type Point = geometry.Point
 
-// Coord identifies a cell in the hexagonal lattice using axial (Q, R) coordinates.
-// For pointy-top layouts, positive Q points east and positive R points southeast.
-// Each coordinate pair maps to one point in the 2D drawing through gridgeom.PositionToPoint.
-type Coord struct{ Q, R int }
+// Coord identifies a cell in the hexagonal lattice. gridgeom.PositionToPoint maps
+// each cell to one point in the drawing.
+type Coord = hexgrid.GridPosition
 
 func axialStepsForOrientation(orientation string) [hexDirectionCount]Coord {
 	if orientation == "flat" {
@@ -308,23 +307,10 @@ func isFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
 func degreesToRadians(degrees float64) float64 { return degrees * math.Pi / 180.0 }
 
-// axialDistance is the axial hex-grid metric: max(|dq|, |dr|, |dq+dr|).
-func axialDistance(a, b Coord) int {
-	dq, dr := a.Q-b.Q, a.R-b.R
-	return max(absInt(dq), absInt(dr), absInt(dq+dr))
-}
-
 // isAxisAligned reports whether the cells lie on one of the six principal lattice axes.
 func isAxisAligned(a, b Coord) bool {
 	dq, dr := b.Q-a.Q, b.R-a.R
 	return dq == 0 || dr == 0 || dq+dr == 0
-}
-
-func absInt(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
 }
 
 func add(a, b Point) Point { return Point{X: a.X + b.X, Y: a.Y + b.Y} }
@@ -454,7 +440,7 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 			}
 			farEnough := true
 			for _, current := range selectedCoords {
-				if axialDistance(candidate, current) < minimumComponentSeparation {
+				if candidate.DistanceTo(current) < minimumComponentSeparation {
 					farEnough = false
 					break
 				}
@@ -491,7 +477,7 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 				var bestParent Coord
 				bestD := math.MaxInt
 				for _, node := range clusterNodes {
-					d := axialDistance(candidate, node)
+					d := candidate.DistanceTo(node)
 					if d >= minimumLocalParentDistance && d <= maximumLocalParentDistance && !isAxisAligned(candidate, node) && d < bestD {
 						bestD, bestParent = d, node
 					}
@@ -510,9 +496,9 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 		if !found {
 			coord := eligible[rng.Intn(len(eligible))]
 			parentItem := selected[0]
-			bestD := axialDistance(coord, parentItem.coord)
+			bestD := coord.DistanceTo(parentItem.coord)
 			for _, item := range selected[1:] {
-				d := axialDistance(coord, item.coord)
+				d := coord.DistanceTo(item.coord)
 				if d < bestD {
 					parentItem, bestD = item, d
 				}
@@ -610,7 +596,7 @@ func buildComponentsAndEdges(
 				if b.Cluster != clusterID+1 {
 					continue
 				}
-				d := axialDistance(a.Coord(), b.Coord())
+				d := a.Coord().DistanceTo(b.Coord())
 				if d >= minimumInterclusterDistance && d <= maximumInterclusterDistance && !isAxisAligned(a.Coord(), b.Coord()) && d < bestDistance {
 					bestA, bestB, bestDistance = a.Index, b.Index, d
 				}
@@ -989,7 +975,7 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 	queue := &routeQueue{}
 	heap.Init(queue)
 	serial := 0
-	heap.Push(queue, routeItem{state: start, priority: routeStepCost + float64(axialDistance(firstCoord, dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
+	heap.Push(queue, routeItem{state: start, priority: routeStepCost + float64(firstCoord.DistanceTo(dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
 	var found routeState
 	foundOK := false
 	for queue.Len() > 0 {
@@ -1036,7 +1022,7 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 			latticeMoves[nextState] = latticeMoves[state] + 1
 			cameFrom[nextState] = state
 			serial++
-			heap.Push(queue, routeItem{state: nextState, priority: tentative + float64(axialDistance(next, dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
+			heap.Push(queue, routeItem{state: nextState, priority: tentative + float64(next.DistanceTo(dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
 		}
 	}
 	if !foundOK {
@@ -1085,7 +1071,7 @@ func (rt *router) edgeCandidates() [][2]int {
 			if seen[key] {
 				continue
 			}
-			d := axialDistance(components[a].Coord(), components[b].Coord())
+			d := components[a].Coord().DistanceTo(components[b].Coord())
 			if d < minimumFallbackEdgeDistance || d > maximumFallbackEdgeDistance || isAxisAligned(components[a].Coord(), components[b].Coord()) {
 				continue
 			}
@@ -1220,7 +1206,7 @@ func gridSceneForRender(
 			radiusScale = component.Radius / o.ComponentRadius
 		}
 		layout.Components = append(layout.Components, hexgrid.GridComponent{
-			Position:    gridPosition(component.Coord()),
+			Position:    component.Coord(),
 			Style:       hexgrid.ComponentStyleSingle,
 			RadiusScale: radiusScale,
 		})
@@ -1235,18 +1221,12 @@ func gridSceneForRender(
 			return hexgrid.Scene{}, fmt.Errorf("connection %d must contain at least one parallel line", i)
 		}
 		trace := hexgrid.GridTrace{
-			Start: gridPosition(connection.Path[0]),
+			Start: connection.Path[0],
 			Lines: connection.Lines,
 			Path:  make([]hexgrid.GridPosition, 0, len(connection.Path)-1),
 		}
-		for _, position := range connection.Path[1:] {
-			trace.Path = append(trace.Path, gridPosition(position))
-		}
+		trace.Path = append(trace.Path, connection.Path[1:]...)
 		layout.Traces = append(layout.Traces, trace)
 	}
 	return layout, nil
-}
-
-func gridPosition(coord Coord) hexgrid.GridPosition {
-	return hexgrid.GridPosition{Q: coord.Q, R: coord.R}
 }
