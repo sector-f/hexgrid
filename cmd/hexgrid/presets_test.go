@@ -97,6 +97,12 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
+		{
+			path:    "/pcb",
+			presets: pcbColorPresets,
+			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+		},
 	} {
 		t.Run(test.path, func(t *testing.T) {
 			response := httptest.NewRecorder()
