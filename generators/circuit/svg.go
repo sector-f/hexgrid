@@ -208,6 +208,15 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 		masterSeed = *opts.Seed
 	}
 
+	// The metadata records the master seed, because every attempt seed derives
+	// from it.
+	recorded := opts
+	recorded.Seed = &masterSeed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, masterSeed, recorded)
+	if err != nil {
+		return "", 0, 0, err
+	}
+
 	// All routing directions use the same six 60-degree increments as the hexagonal
 	// lattice, starting from the outward normal of side 0.
 	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
@@ -217,14 +226,15 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 		accepted, attempts int
 	}
 	r, err := genutil.WithSeedAttempts(ctx, opts.GenerationAttempts, masterSeed, func(seed int64) (result, error) {
-		svg, accepted, attempts, err := generateAttempt(ctx, opts, seed, baseAngle)
+		svg, accepted, attempts, err := generateAttempt(ctx, opts, seed, baseAngle, metadata)
 		return result{svg, accepted, attempts}, err
 	})
 	return r.svg, r.accepted, r.attempts, err
 }
 
 // generateAttempt builds and renders one complete layout from a single RNG seed.
-func generateAttempt(ctx context.Context, opts Options, seed int64, baseAngle float64) (string, int, int, error) {
+// It stores metadata in the SVG.
+func generateAttempt(ctx context.Context, opts Options, seed int64, baseAngle float64, metadata string) (string, int, int, error) {
 	rng := rand.New(rand.NewSource(seed))
 	components, baseEdges, err := chooseComponents(ctx, opts, rng)
 	if err != nil {
@@ -237,7 +247,7 @@ func generateAttempt(ctx context.Context, opts Options, seed int64, baseAngle fl
 		return "", 0, 0, err
 	}
 
-	svgText, err := renderSVG(opts, components, accepted, seed)
+	svgText, err := renderSVG(opts, components, accepted, seed, metadata)
 	if err != nil {
 		return "", 0, 0, err
 	}
@@ -1131,11 +1141,13 @@ func renderSVG(
 	components []placedComponent,
 	connections []acceptedConnection,
 	seed int64,
+	metadata string,
 ) (string, error) {
 	scene, err := completeSceneForRender(o, components, connections, seed)
 	if err != nil {
 		return "", err
 	}
+	scene.Metadata = metadata
 	return hexgrid.Render(scene)
 }
 

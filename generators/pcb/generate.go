@@ -67,6 +67,14 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 	if err != nil {
 		return "", 0, 0, err
 	}
+	// The metadata records the master seed, because every attempt seed derives
+	// from it.
+	recorded := o
+	recorded.Seed = &seed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
+	if err != nil {
+		return "", 0, 0, err
+	}
 	plan, err := genutil.WithSeedAttempts(ctx, o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
 		rng := rand.New(rand.NewSource(attemptSeed))
 		return buildBoard(ctx, o, rng, topSources, bottomSources)
@@ -74,7 +82,7 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 	if err != nil {
 		return "", 0, 0, err
 	}
-	svg, err := renderBoard(o, plan)
+	svg, err := renderBoard(o, plan, metadata)
 	if err != nil {
 		return "", 0, 0, fmt.Errorf("render PCB: %w", err)
 	}
@@ -316,7 +324,8 @@ func randomLines(rng *rand.Rand, maximum int) int {
 	return 1
 }
 
-func renderBoard(o Options, plan boardPlan) (string, error) {
+// renderBoard renders plan as SVG and stores metadata in it.
+func renderBoard(o Options, plan boardPlan, metadata string) (string, error) {
 	base := hexgrid.DefaultOptions()
 	base.Width = o.Width
 	base.Height = o.Height
@@ -347,6 +356,7 @@ func renderBoard(o Options, plan boardPlan) (string, error) {
 		Options:    base,
 		Components: plan.Components,
 		Traces:     baseTraces,
+		Metadata:   metadata,
 	}
 	if len(plan.PowerTraces) > 0 {
 		scene.Overlays = append(scene.Overlays, accentOverlay(o, "power", plan.PowerCores, plan.PowerTraces))

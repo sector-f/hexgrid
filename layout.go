@@ -157,6 +157,10 @@ type Scene struct {
 	Labels     []GridLabelRequest
 	// Overlays are drawn above the base layers, in order.
 	Overlays []GridOverlay
+	// Metadata is text that Render stores in the SVG's <metadata> element. Render
+	// escapes the text, and omits the element if Metadata is empty. The generators
+	// store a JSON-encoded GenerationMetadata here.
+	Metadata string
 }
 
 // buildGeometryScene converts a grid-oriented scene into its private low-level representation.
@@ -186,6 +190,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		LabelColor:                  o.LabelColor,
 		LabelFontFamily:             o.LabelFontFamily,
 		LabelFontSize:               o.LabelFontSize,
+		Metadata:                    layout.Metadata,
 	}
 
 	var err error

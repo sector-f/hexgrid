@@ -3,6 +3,7 @@
 package geometry
 
 import (
+	"encoding/xml"
 	"fmt"
 	"html"
 	"math"
@@ -166,6 +167,11 @@ type Scene struct {
 	LabelFontFamily string
 	// LabelFontSize is the label font size in physical points (1/72 inch).
 	LabelFontSize float64
+
+	// Metadata is text that Render stores in a <metadata> element whose ID is
+	// MetadataElementID. Render escapes the text. If Metadata is empty, Render
+	// omits the element.
+	Metadata string
 }
 
 // LabelRequest describes one attempt to place text beside a component or inside it.
@@ -442,7 +448,7 @@ func Render(scene Scene) string {
 	}
 
 	canvas.End()
-	return addGlowFilters(out.String(), scene)
+	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene))
 }
 
 // groupAttributes returns the attributes of one stroked foreground group. An empty
@@ -534,11 +540,40 @@ func isNoPaint(paint string) bool {
 // this ID with the overlay's name and a hyphen in front of it.
 const glowFilterID = "hexgrid-neon-glow"
 
-// addGlowFilters inserts one <defs> element, which holds a filter for the base
-// scene and for each overlay that enables glow, after the opening <svg> tag. It
-// returns svg unchanged if no glow is enabled. The filter region uses SVG user
-// coordinates with a generous margin so blurred strokes are not clipped.
-func addGlowFilters(svg string, scene Scene) string {
+// MetadataElementID is the ID of the <metadata> element that holds Scene.Metadata.
+const MetadataElementID = "hexgrid-generation"
+
+// metadataElement returns the <metadata> element that holds metadata, or an empty
+// string if metadata is empty.
+func metadataElement(metadata string) string {
+	if metadata == "" {
+		return ""
+	}
+	var content strings.Builder
+	// EscapeText fails only if the writer fails, and a strings.Builder never does.
+	_ = xml.EscapeText(&content, []byte(metadata))
+	return fmt.Sprintf(`<metadata id="%s">%s</metadata>`, MetadataElementID, content.String())
+}
+
+// insertAfterRootTag inserts content immediately after the opening <svg> tag.
+func insertAfterRootTag(svg, content string) string {
+	rootStart := strings.Index(svg, "<svg")
+	if rootStart < 0 {
+		return svg
+	}
+	rootEnd := strings.Index(svg[rootStart:], ">")
+	if rootEnd < 0 {
+		return svg
+	}
+	insertAt := rootStart + rootEnd + 1
+	return svg[:insertAt] + content + svg[insertAt:]
+}
+
+// glowDefinitions returns one <defs> element, which holds a filter for the base
+// scene and for each overlay that enables glow. It returns an empty string if no
+// glow is enabled. The filter region uses SVG user coordinates with a generous
+// margin so blurred strokes are not clipped.
+func glowDefinitions(scene Scene) string {
 	var filters strings.Builder
 	if scene.GlowEnabled {
 		filters.WriteString(glowFilter(scene, glowFilterID, scene.GlowBlurRadius, scene.GlowOpacity))
@@ -550,18 +585,9 @@ func addGlowFilters(svg string, scene Scene) string {
 		}
 	}
 	if filters.Len() == 0 {
-		return svg
+		return ""
 	}
-	rootStart := strings.Index(svg, "<svg")
-	if rootStart < 0 {
-		return svg
-	}
-	rootEnd := strings.Index(svg[rootStart:], ">")
-	if rootEnd < 0 {
-		return svg
-	}
-	insertAt := rootStart + rootEnd + 1
-	return svg[:insertAt] + "<defs>" + filters.String() + "</defs>" + svg[insertAt:]
+	return "<defs>" + filters.String() + "</defs>"
 }
 
 // glowFilter returns one neon glow filter definition.
