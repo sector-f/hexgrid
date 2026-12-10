@@ -176,11 +176,13 @@
         <div class="fields">
           <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
           <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
+          {{template "colorPresetField" .}}
           <div class="field"><label for="color">Stroke color</label><input id="color" type="color" value="#c7834a"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
           <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#17191b"></div>
           <div class="field"><label for="orientation">Orientation</label><select id="orientation"><option value="pointy">Pointy-top</option><option value="flat">Flat-top</option></select></div>
         </div>
+        <div class="hint">Choosing a preset replaces the stroke, grid, font, and background colors. You can adjust each color afterward. Labels use the font color only if you select "Use a custom font color."</div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">
@@ -254,6 +256,7 @@
     </section>
   </main>
 
+  {{template "colorPresetScript" .}}
   <script>
     (() => {
       const form = document.getElementById('optionsForm');
@@ -412,6 +415,10 @@
       autoPitch.addEventListener('change', syncControls);
       seedSet.addEventListener('change', syncControls);
       backgroundMode.addEventListener('change', syncControls);
+      // The change event reaches the select before it bubbles to the form, so
+      // this listener applies the preset before scheduleGenerate shows or hides
+      // the background color field.
+      document.getElementById('colorPreset').addEventListener('change', event => applyColorPreset(event.target.value, { base: 'color', accent: 'fontColor', grid: 'gridColor' }));
       showLabels.addEventListener('change', syncControls);
       fontColorSpecified.addEventListener('change', syncControls);
 
