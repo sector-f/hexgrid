@@ -19,31 +19,8 @@ func closeEnough(got, want, tolerance float64) bool {
 	return math.Abs(got-want) <= tolerance
 }
 
-func TestAxialDistance(t *testing.T) {
-	tests := []struct {
-		name string
-		a, b Coord
-		want int
-	}{
-		{name: "same cell", a: Coord{0, 0}, b: Coord{0, 0}, want: 0},
-		{name: "one step along q", a: Coord{0, 0}, b: Coord{1, 0}, want: 1},
-		{name: "one step along r", a: Coord{0, 0}, b: Coord{0, 1}, want: 1},
-		{name: "one diagonal step", a: Coord{0, 0}, b: Coord{-1, 1}, want: 1},
-		{name: "multiple steps", a: Coord{0, 0}, b: Coord{3, -2}, want: 3},
-		{name: "distance is translation invariant", a: Coord{-4, 3}, b: Coord{-2, 1}, want: 2},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := axialDistance(tt.a, tt.b); got != tt.want {
-				t.Errorf("axialDistance(%v, %v) = %d, want %d", tt.a, tt.b, got, tt.want)
-			}
-		})
-	}
-}
-
 func TestIsAxisAligned(t *testing.T) {
-	origin := Coord{0, 0}
+	origin := Coord{}
 
 	// Every legal lattice step follows one of the six principal directions.
 	for direction, step := range axialSteps {

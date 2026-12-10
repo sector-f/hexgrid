@@ -7,6 +7,7 @@ import (
 	"sort"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
@@ -396,7 +397,7 @@ func placeClusters(
 		sort.SliceStable(routeOrder, func(i, j int) bool {
 			a := routeOrder[i]
 			b := routeOrder[j]
-			return hexDistance(a.source.Position, a.target) > hexDistance(b.source.Position, b.target)
+			return a.source.Position.DistanceTo(a.target) > b.source.Position.DistanceTo(b.target)
 		})
 		powerAllowedRoutes := copyAllowedRoutes(attemptAllowedRoutes)
 		for _, source := range sources {
@@ -408,12 +409,12 @@ func placeClusters(
 		return placements, clusters, nil
 	}
 	if constrainedCandidatesFailed {
-		return nil, nil, &retryableGenerationError{err: fmt.Errorf("could not place %d components within the horizontal span of the active power sources; increase the source-row width or disable ConstrainComponentsToPowerSourceSpan", o.ComponentCount)}
+		return nil, nil, &genutil.RetryableError{Err: fmt.Errorf("could not place %d components within the horizontal span of the active power sources; increase the source-row width or disable ConstrainComponentsToPowerSourceSpan", o.ComponentCount)}
 	}
 	if powerTargetAssignmentFailed && !powerTargetAssignmentSucceeded {
-		return nil, nil, &retryableGenerationError{err: fmt.Errorf("could not find enough distinct cluster components whose power-entry cores fit a single track; increase the minimum/maximum component radius or reduce trace spacing, node radius, or trace stroke width")}
+		return nil, nil, &genutil.RetryableError{Err: fmt.Errorf("could not find enough distinct cluster components whose power-entry cores fit a single track; increase the minimum/maximum component radius or reduce trace spacing, node radius, or trace stroke width")}
 	}
-	return nil, nil, &retryableGenerationError{err: fmt.Errorf("could not place %d components in %d separated clusters with non-crossing power feeds; reduce component density or cluster size, or increase the canvas dimensions", o.ComponentCount, o.ClusterCount)}
+	return nil, nil, &genutil.RetryableError{Err: fmt.Errorf("could not place %d components in %d separated clusters with non-crossing power feeds; reduce component density or cluster size, or increase the canvas dimensions", o.ComponentCount, o.ClusterCount)}
 }
 
 // minimumAccentHexGap is the required edge-to-edge clearance between an
@@ -766,7 +767,7 @@ func selectClusterCenters(candidates []hexgrid.GridPosition, count int, rng *ran
 			}
 			minimumDistance := int(^uint(0) >> 1)
 			for _, center := range centers {
-				distance := hexDistance(candidate, center)
+				distance := candidate.DistanceTo(center)
 				if distance < minimumDistance {
 					minimumDistance = distance
 				}
@@ -817,10 +818,10 @@ func growCluster(
 		frontierSet := make(map[hexgrid.GridPosition]bool)
 		for _, component := range cluster.Components {
 			for _, direction := range axialDirections {
-				candidate := addPosition(component.Position, direction)
+				candidate := component.Position.Add(direction)
 				_, alreadyOccupied := occupied[candidate]
 				if !eligible[candidate] || local[candidate] || alreadyOccupied || reservedCells[candidate] ||
-					hexDistance(candidate, hub) > maxRadius {
+					candidate.DistanceTo(hub) > maxRadius {
 					continue
 				}
 				if adjacentToOtherCluster(candidate, occupied, clusterID) {
@@ -847,7 +848,7 @@ func growCluster(
 
 		parents := make([]hexgrid.GridPosition, 0, 3)
 		for _, component := range cluster.Components {
-			if hexDistance(component.Position, candidate) == 1 {
+			if component.Position.DistanceTo(candidate) == 1 {
 				parents = append(parents, component.Position)
 			}
 		}
@@ -900,7 +901,7 @@ func regularHexagonsOverlap(ax, ay, ar, bx, by, br, strokeWidth float64) bool {
 
 func adjacentToOtherCluster(candidate hexgrid.GridPosition, occupied map[hexgrid.GridPosition]int, clusterID int) bool {
 	for _, direction := range axialDirections {
-		neighbor := addPosition(candidate, direction)
+		neighbor := candidate.Add(direction)
 		if owner, exists := occupied[neighbor]; exists && owner != clusterID {
 			return true
 		}
@@ -970,21 +971,4 @@ func choosePowerSourceIndices(contactCount, sourceCount int, spacing PowerSource
 	}
 	sort.Ints(chosen)
 	return chosen
-}
-
-func addPosition(a, b hexgrid.GridPosition) hexgrid.GridPosition {
-	return hexgrid.GridPosition{Q: a.Q + b.Q, R: a.R + b.R}
-}
-
-func hexDistance(a, b hexgrid.GridPosition) int {
-	dq := a.Q - b.Q
-	dr := a.R - b.R
-	return max(absInt(dq), absInt(dr), absInt(dq+dr))
-}
-
-func absInt(value int) int {
-	if value < 0 {
-		return -value
-	}
-	return value
 }

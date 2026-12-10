@@ -161,7 +161,7 @@ func findRoute(
 	closed := make(map[hexgrid.GridPosition]bool)
 	frontier := &routePriorityQueue{}
 	heap.Init(frontier)
-	heap.Push(frontier, &routeQueueItem{position: start, priority: float64(hexDistance(start, goal))})
+	heap.Push(frontier, &routeQueueItem{position: start, priority: float64(start.DistanceTo(goal))})
 
 	for frontier.Len() > 0 {
 		current := heap.Pop(frontier).(*routeQueueItem).position
@@ -179,7 +179,7 @@ func findRoute(
 			if current == start && !allowedPowerDeparture(direction, sourceSide) {
 				continue
 			}
-			neighbor := addPosition(current, direction)
+			neighbor := current.Add(direction)
 			if !allowed[neighbor] || closed[neighbor] {
 				continue
 			}
@@ -198,7 +198,7 @@ func findRoute(
 			}
 			cameFrom[neighbor] = current
 			gScore[neighbor] = candidateScore
-			priority := candidateScore + float64(hexDistance(neighbor, goal))
+			priority := candidateScore + float64(neighbor.DistanceTo(goal))
 			heap.Push(frontier, &routeQueueItem{position: neighbor, priority: priority})
 		}
 	}

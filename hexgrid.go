@@ -10,6 +10,30 @@ type GridPosition struct {
 	Q, R int
 }
 
+// Add returns the position that is offset from p by o.
+func (p GridPosition) Add(o GridPosition) GridPosition {
+	return GridPosition{Q: p.Q + o.Q, R: p.R + o.R}
+}
+
+// Sub returns the offset from o to p, so that o.Add(p.Sub(o)) equals p.
+func (p GridPosition) Sub(o GridPosition) GridPosition {
+	return GridPosition{Q: p.Q - o.Q, R: p.R - o.R}
+}
+
+// DistanceTo returns the axial hex distance between p and o, which is the smallest
+// number of moves between neighboring cells that leads from one to the other.
+func (p GridPosition) DistanceTo(o GridPosition) int {
+	d := p.Sub(o)
+	return max(abs(d.Q), abs(d.R), abs(d.Q+d.R))
+}
+
+func abs(value int) int {
+	if value < 0 {
+		return -value
+	}
+	return value
+}
+
 // hexSideCount is the number of sides on each cell in the grid.
 const hexSideCount = 6
 

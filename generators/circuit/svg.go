@@ -2,7 +2,6 @@ package circuit
 
 import (
 	"container/heap"
-	"errors"
 	"fmt"
 	"math"
 	"math/rand"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
@@ -87,10 +87,9 @@ var flatAxialSteps = [...]Coord{
 // Point is a position in the drawing, measured in inches.
 type Point = geometry.Point
 
-// Coord identifies a cell in the hexagonal lattice using axial (Q, R) coordinates.
-// For pointy-top layouts, positive Q points east and positive R points southeast.
-// Each coordinate pair maps to one point in the 2D drawing through gridgeom.PositionToPoint.
-type Coord struct{ Q, R int }
+// Coord identifies a cell in the hexagonal lattice. gridgeom.PositionToPoint maps
+// each cell to one point in the drawing.
+type Coord = hexgrid.GridPosition
 
 func axialStepsForOrientation(orientation string) [hexDirectionCount]Coord {
 	if orientation == "flat" {
@@ -212,63 +211,16 @@ func Generate(options Options) (string, int, int, error) {
 	// lattice, starting from the outward normal of side 0.
 	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
 
-	return generateWithSeedAttempts(opts.GenerationAttempts, masterSeed, func(seed int64) (string, int, int, error) {
-		return generateAttempt(opts, seed, baseAngle)
+	type result struct {
+		svg                string
+		accepted, attempts int
+	}
+	r, err := genutil.WithSeedAttempts(opts.GenerationAttempts, masterSeed, func(seed int64) (result, error) {
+		svg, accepted, attempts, err := generateAttempt(opts, seed, baseAngle)
+		return result{svg, accepted, attempts}, err
 	})
+	return r.svg, r.accepted, r.attempts, err
 }
-
-// generateWithSeedAttempts retries only failures explicitly marked as dependent
-// on randomized placement. Attempt zero uses the master seed unchanged.
-func generateWithSeedAttempts(
-	attempts int,
-	masterSeed int64,
-	generate func(seed int64) (string, int, int, error),
-) (string, int, int, error) {
-	if attempts < 1 {
-		return "", 0, 0, fmt.Errorf("generation attempts must be at least 1")
-	}
-
-	var lastErr error
-	var lastSeed int64
-	for attempt := 0; attempt < attempts; attempt++ {
-		seed := generationAttemptSeed(masterSeed, attempt)
-		svg, accepted, candidateAttempts, err := generate(seed)
-		if err == nil {
-			return svg, accepted, candidateAttempts, nil
-		}
-		var retryable *retryableGenerationError
-		if !errors.As(err, &retryable) {
-			return "", 0, 0, err
-		}
-		lastErr = err
-		lastSeed = seed
-	}
-
-	return "", 0, 0, fmt.Errorf(
-		"generation failed after %d seed attempts (last seed %d): %w",
-		attempts, lastSeed, lastErr,
-	)
-}
-
-// generationAttemptSeed preserves the master seed for attempt zero and uses a
-// SplitMix64 step to derive well-distributed, reproducible fallback seeds.
-func generationAttemptSeed(masterSeed int64, attempt int) int64 {
-	if attempt <= 0 {
-		return masterSeed
-	}
-	value := uint64(masterSeed) + uint64(attempt)*0x9e3779b97f4a7c15
-	value = (value ^ (value >> 30)) * 0xbf58476d1ce4e5b9
-	value = (value ^ (value >> 27)) * 0x94d049bb133111eb
-	value ^= value >> 31
-	return int64(value)
-}
-
-type retryableGenerationError struct {
-	err error
-}
-
-func (e *retryableGenerationError) Error() string { return e.err.Error() }
-func (e *retryableGenerationError) Unwrap() error { return e.err }
 
 // generateAttempt builds and renders one complete layout from a single RNG seed.
 func generateAttempt(opts Options, seed int64, baseAngle float64) (string, int, int, error) {
@@ -355,23 +307,10 @@ func isFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
 func degreesToRadians(degrees float64) float64 { return degrees * math.Pi / 180.0 }
 
-// axialDistance is the axial hex-grid metric: max(|dq|, |dr|, |dq+dr|).
-func axialDistance(a, b Coord) int {
-	dq, dr := a.Q-b.Q, a.R-b.R
-	return max(absInt(dq), absInt(dr), absInt(dq+dr))
-}
-
 // isAxisAligned reports whether the cells lie on one of the six principal lattice axes.
 func isAxisAligned(a, b Coord) bool {
 	dq, dr := b.Q-a.Q, b.R-a.R
 	return dq == 0 || dr == 0 || dq+dr == 0
-}
-
-func absInt(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
 }
 
 func add(a, b Point) Point { return Point{X: a.X + b.X, Y: a.Y + b.Y} }
@@ -501,7 +440,7 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 			}
 			farEnough := true
 			for _, current := range selectedCoords {
-				if axialDistance(candidate, current) < minimumComponentSeparation {
+				if candidate.DistanceTo(current) < minimumComponentSeparation {
 					farEnough = false
 					break
 				}
@@ -511,7 +450,7 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 			}
 		}
 		if len(eligible) == 0 {
-			return nil, &retryableGenerationError{err: fmt.Errorf("could not place %d components within the canvas while maintaining the minimum separation; increase the canvas dimensions or reduce the component count", componentCount)}
+			return nil, &genutil.RetryableError{Err: fmt.Errorf("could not place %d components within the canvas while maintaining the minimum separation; increase the canvas dimensions or reduce the component count", componentCount)}
 		}
 
 		clusterOrder := make([]int, clusterCount)
@@ -538,7 +477,7 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 				var bestParent Coord
 				bestD := math.MaxInt
 				for _, node := range clusterNodes {
-					d := axialDistance(candidate, node)
+					d := candidate.DistanceTo(node)
 					if d >= minimumLocalParentDistance && d <= maximumLocalParentDistance && !isAxisAligned(candidate, node) && d < bestD {
 						bestD, bestParent = d, node
 					}
@@ -557,9 +496,9 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 		if !found {
 			coord := eligible[rng.Intn(len(eligible))]
 			parentItem := selected[0]
-			bestD := axialDistance(coord, parentItem.coord)
+			bestD := coord.DistanceTo(parentItem.coord)
 			for _, item := range selected[1:] {
-				d := axialDistance(coord, item.coord)
+				d := coord.DistanceTo(item.coord)
 				if d < bestD {
 					parentItem, bestD = item, d
 				}
@@ -657,7 +596,7 @@ func buildComponentsAndEdges(
 				if b.Cluster != clusterID+1 {
 					continue
 				}
-				d := axialDistance(a.Coord(), b.Coord())
+				d := a.Coord().DistanceTo(b.Coord())
 				if d >= minimumInterclusterDistance && d <= maximumInterclusterDistance && !isAxisAligned(a.Coord(), b.Coord()) && d < bestDistance {
 					bestA, bestB, bestDistance = a.Index, b.Index, d
 				}
@@ -1036,7 +975,7 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 	queue := &routeQueue{}
 	heap.Init(queue)
 	serial := 0
-	heap.Push(queue, routeItem{state: start, priority: routeStepCost + float64(axialDistance(firstCoord, dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
+	heap.Push(queue, routeItem{state: start, priority: routeStepCost + float64(firstCoord.DistanceTo(dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
 	var found routeState
 	foundOK := false
 	for queue.Len() > 0 {
@@ -1083,7 +1022,7 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 			latticeMoves[nextState] = latticeMoves[state] + 1
 			cameFrom[nextState] = state
 			serial++
-			heap.Push(queue, routeItem{state: nextState, priority: tentative + float64(axialDistance(next, dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
+			heap.Push(queue, routeItem{state: nextState, priority: tentative + float64(next.DistanceTo(dst.Coord())), tie: rng.Float64() * routeQueueTieBreakRange, serial: serial})
 		}
 	}
 	if !foundOK {
@@ -1132,7 +1071,7 @@ func (rt *router) edgeCandidates() [][2]int {
 			if seen[key] {
 				continue
 			}
-			d := axialDistance(components[a].Coord(), components[b].Coord())
+			d := components[a].Coord().DistanceTo(components[b].Coord())
 			if d < minimumFallbackEdgeDistance || d > maximumFallbackEdgeDistance || isAxisAligned(components[a].Coord(), components[b].Coord()) {
 				continue
 			}
@@ -1267,7 +1206,7 @@ func gridSceneForRender(
 			radiusScale = component.Radius / o.ComponentRadius
 		}
 		layout.Components = append(layout.Components, hexgrid.GridComponent{
-			Position:    gridPosition(component.Coord()),
+			Position:    component.Coord(),
 			Style:       hexgrid.ComponentStyleSingle,
 			RadiusScale: radiusScale,
 		})
@@ -1282,18 +1221,12 @@ func gridSceneForRender(
 			return hexgrid.Scene{}, fmt.Errorf("connection %d must contain at least one parallel line", i)
 		}
 		trace := hexgrid.GridTrace{
-			Start: gridPosition(connection.Path[0]),
+			Start: connection.Path[0],
 			Lines: connection.Lines,
 			Path:  make([]hexgrid.GridPosition, 0, len(connection.Path)-1),
 		}
-		for _, position := range connection.Path[1:] {
-			trace.Path = append(trace.Path, gridPosition(position))
-		}
+		trace.Path = append(trace.Path, connection.Path[1:]...)
 		layout.Traces = append(layout.Traces, trace)
 	}
 	return layout, nil
-}
-
-func gridPosition(coord Coord) hexgrid.GridPosition {
-	return hexgrid.GridPosition{Q: coord.Q, R: coord.R}
 }
