@@ -7,6 +7,7 @@ import (
 	"sort"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
@@ -408,12 +409,12 @@ func placeClusters(
 		return placements, clusters, nil
 	}
 	if constrainedCandidatesFailed {
-		return nil, nil, &retryableGenerationError{err: fmt.Errorf("could not place %d components within the horizontal span of the active power sources; increase the source-row width or disable ConstrainComponentsToPowerSourceSpan", o.ComponentCount)}
+		return nil, nil, &genutil.RetryableError{Err: fmt.Errorf("could not place %d components within the horizontal span of the active power sources; increase the source-row width or disable ConstrainComponentsToPowerSourceSpan", o.ComponentCount)}
 	}
 	if powerTargetAssignmentFailed && !powerTargetAssignmentSucceeded {
-		return nil, nil, &retryableGenerationError{err: fmt.Errorf("could not find enough distinct cluster components whose power-entry cores fit a single track; increase the minimum/maximum component radius or reduce trace spacing, node radius, or trace stroke width")}
+		return nil, nil, &genutil.RetryableError{Err: fmt.Errorf("could not find enough distinct cluster components whose power-entry cores fit a single track; increase the minimum/maximum component radius or reduce trace spacing, node radius, or trace stroke width")}
 	}
-	return nil, nil, &retryableGenerationError{err: fmt.Errorf("could not place %d components in %d separated clusters with non-crossing power feeds; reduce component density or cluster size, or increase the canvas dimensions", o.ComponentCount, o.ClusterCount)}
+	return nil, nil, &genutil.RetryableError{Err: fmt.Errorf("could not place %d components in %d separated clusters with non-crossing power feeds; reduce component density or cluster size, or increase the canvas dimensions", o.ComponentCount, o.ClusterCount)}
 }
 
 // minimumAccentHexGap is the required edge-to-edge clearance between an

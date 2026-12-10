@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
 )
 
 // TestRoutesDoNotShareEmptyCells checks that no cell without a component belongs
@@ -29,7 +30,7 @@ func TestRoutesDoNotShareEmptyCells(t *testing.T) {
 
 	routeCounts := make(map[string]int)
 	for seed := int64(0); seed < 40; seed++ {
-		plan, err := buildBoardWithSeedAttempts(o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
+		plan, err := genutil.WithSeedAttempts(o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
 			return buildBoard(o, rand.New(rand.NewSource(attemptSeed)), topSources, bottomSources)
 		})
 		if err != nil {

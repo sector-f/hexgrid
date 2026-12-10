@@ -4,6 +4,8 @@ import (
 	"errors"
 	"math"
 	"testing"
+
+	"github.com/sector-f/hexgrid/internal/genutil"
 )
 
 // fuzzRange maps an arbitrary fuzzed value into [0, limit). It reports false for
@@ -61,7 +63,7 @@ func FuzzGenerate(f *testing.F) {
 		}
 
 		_, _, _, err := Generate(o)
-		if err != nil && !errors.As(err, new(*retryableGenerationError)) {
+		if err != nil && !errors.As(err, new(*genutil.RetryableError)) {
 			t.Fatalf("Generate() returned a permanent error for options that passed validation: %v\noptions: %+v", err, o)
 		}
 	})

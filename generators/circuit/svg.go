@@ -2,7 +2,6 @@ package circuit
 
 import (
 	"container/heap"
-	"errors"
 	"fmt"
 	"math"
 	"math/rand"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
@@ -212,63 +212,16 @@ func Generate(options Options) (string, int, int, error) {
 	// lattice, starting from the outward normal of side 0.
 	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
 
-	return generateWithSeedAttempts(opts.GenerationAttempts, masterSeed, func(seed int64) (string, int, int, error) {
-		return generateAttempt(opts, seed, baseAngle)
+	type result struct {
+		svg                string
+		accepted, attempts int
+	}
+	r, err := genutil.WithSeedAttempts(opts.GenerationAttempts, masterSeed, func(seed int64) (result, error) {
+		svg, accepted, attempts, err := generateAttempt(opts, seed, baseAngle)
+		return result{svg, accepted, attempts}, err
 	})
+	return r.svg, r.accepted, r.attempts, err
 }
-
-// generateWithSeedAttempts retries only failures explicitly marked as dependent
-// on randomized placement. Attempt zero uses the master seed unchanged.
-func generateWithSeedAttempts(
-	attempts int,
-	masterSeed int64,
-	generate func(seed int64) (string, int, int, error),
-) (string, int, int, error) {
-	if attempts < 1 {
-		return "", 0, 0, fmt.Errorf("generation attempts must be at least 1")
-	}
-
-	var lastErr error
-	var lastSeed int64
-	for attempt := 0; attempt < attempts; attempt++ {
-		seed := generationAttemptSeed(masterSeed, attempt)
-		svg, accepted, candidateAttempts, err := generate(seed)
-		if err == nil {
-			return svg, accepted, candidateAttempts, nil
-		}
-		var retryable *retryableGenerationError
-		if !errors.As(err, &retryable) {
-			return "", 0, 0, err
-		}
-		lastErr = err
-		lastSeed = seed
-	}
-
-	return "", 0, 0, fmt.Errorf(
-		"generation failed after %d seed attempts (last seed %d): %w",
-		attempts, lastSeed, lastErr,
-	)
-}
-
-// generationAttemptSeed preserves the master seed for attempt zero and uses a
-// SplitMix64 step to derive well-distributed, reproducible fallback seeds.
-func generationAttemptSeed(masterSeed int64, attempt int) int64 {
-	if attempt <= 0 {
-		return masterSeed
-	}
-	value := uint64(masterSeed) + uint64(attempt)*0x9e3779b97f4a7c15
-	value = (value ^ (value >> 30)) * 0xbf58476d1ce4e5b9
-	value = (value ^ (value >> 27)) * 0x94d049bb133111eb
-	value ^= value >> 31
-	return int64(value)
-}
-
-type retryableGenerationError struct {
-	err error
-}
-
-func (e *retryableGenerationError) Error() string { return e.err.Error() }
-func (e *retryableGenerationError) Unwrap() error { return e.err }
 
 // generateAttempt builds and renders one complete layout from a single RNG seed.
 func generateAttempt(opts Options, seed int64, baseAngle float64) (string, int, int, error) {
@@ -511,7 +464,7 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 			}
 		}
 		if len(eligible) == 0 {
-			return nil, &retryableGenerationError{err: fmt.Errorf("could not place %d components within the canvas while maintaining the minimum separation; increase the canvas dimensions or reduce the component count", componentCount)}
+			return nil, &genutil.RetryableError{Err: fmt.Errorf("could not place %d components within the canvas while maintaining the minimum separation; increase the canvas dimensions or reduce the component count", componentCount)}
 		}
 
 		clusterOrder := make([]int, clusterCount)
