@@ -7,6 +7,7 @@
 | `circuit` | Write a circuit-board SVG. |
 | `pcb` | Write a PCB-inspired SVG. |
 | `district` | Write an SVG that resembles a city map. |
+| `truchet` | Write a hexagonal Truchet-tile SVG. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -450,6 +451,63 @@ Run `./hexgrid district --help` for the complete flag list and the defaults that
 | `--node-radius` | `0.012` | Radius of the terminal pads at dead ends. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new map on each run. |
+
+## `hexgrid truchet`
+
+`hexgrid truchet` generates hexagonal Truchet-tile artwork with [`generators/truchet`](../../generators/truchet/README.md) and writes it as an SVG file. The generator covers the canvas with hexagonal tiles, and each tile joins the midpoints of its sides in pairs, so that the traces of neighboring tiles combine into long, non-crossing curves and closed loops. The [examples](../../generators/truchet/examples/README.md) show the range of patterns that the options produce.
+
+The default output filename is `truchet.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+
+### Examples
+
+Generate a glowing pattern on a dark background:
+
+```sh
+./hexgrid truchet \
+  --background '#0b0b16' \
+  --accent-glow \
+  --seed 42 \
+  -o glowing-truchet.svg
+```
+
+Generate long ribbons of parallel traces:
+
+```sh
+./hexgrid truchet \
+  --straight-probability 0.8 \
+  --min-lines 2 --max-lines 3 \
+  --seed 7 \
+  -o ribbons.svg
+```
+
+### Command-line options
+
+Run `./hexgrid truchet --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/truchet/README.md#options) explains each option in more detail. All probabilities range from 0 to 1.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `truchet.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#20C4B0`, `#F2A541` | Colors of most curves and of the highlighted loops. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the accent loops. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.6` | Settings of the accent glow. |
+| `--straight-probability` | `0.3` | Probability that a tile has a straight line through its center. |
+| `--outer-arc-probability` | `0.35` | Probability that an arc follows the tile's edge instead of curving around its center. |
+| `--empty-tile-probability` | `0.04` | Probability that a tile has no arcs. |
+| `--min-lines`, `--max-lines` | `1`, `3` | Range of the number of parallel traces in a curve, from 1 to 3. |
+| `--accent-loop-probability` | `0.25` | Probability that a closed loop uses the accent color. |
+| `--via-probability` | `0.04` | Probability that a position on a curve holds a small component. |
+| `--center-probability` | `0.6` | Probability that a free tile center holds a component. |
+| `--pitch` | `0.16` | Distance between neighboring lattice positions. Tile centers are four pitches apart, and the component sizes scale with the pitch. |
+| `--component-stroke-width` | `0.007` | Component outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.02` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.009` | Radius of the terminal pads where curves end. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new pattern on each run. |
 
 ## `hexgrid serve`
 

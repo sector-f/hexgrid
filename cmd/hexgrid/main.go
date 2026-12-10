@@ -22,13 +22,13 @@ func newRootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "hexgrid",
 		Short: "Generate hexagonal artwork as SVG",
-		Long:  "hexgrid generates hexagonal circuit-board, PCB, and district-map artwork as SVG files.",
+		Long:  "hexgrid generates hexagonal circuit-board, PCB, district-map, and Truchet-tile artwork as SVG files.",
 		// Cobra would otherwise print the flag list when generation or file
 		// output fails.
 		SilenceUsage:      true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
-	root.AddCommand(newCircuitCommand(), newPCBCommand(), newDistrictCommand(), newServeCommand())
+	root.AddCommand(newCircuitCommand(), newPCBCommand(), newDistrictCommand(), newTruchetCommand(), newServeCommand())
 	return root
 }
 
