@@ -1,5 +1,5 @@
 // Command hexgrid generates hexagonal artwork as SVG. Its subcommands run the
-// circuit and pcb generators.
+// circuit and pcb generators, or serve a web interface for each of them.
 package main
 
 import (
@@ -16,6 +16,7 @@ const usage = `Usage: hexgrid <subcommand> [flags]
 Subcommands:
   circuit   Write a circuit-board motif as an SVG file.
   pcb       Write a PCB-inspired layout as an SVG file.
+  serve     Serve the web interfaces of both generators.
 
 Run "hexgrid <subcommand> --help" to list the flags of a subcommand.
 `
@@ -50,6 +51,8 @@ func run(arguments []string, stdout, stderr io.Writer) error {
 		err = runCircuit(rest, stderr)
 	case "pcb":
 		err = runPCB(rest, stderr)
+	case "serve":
+		err = runServe(rest, stderr)
 	default:
 		err = fmt.Errorf("unknown subcommand %q; run \"hexgrid --help\" to list the subcommands", name)
 	}

@@ -1,0 +1,235 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"strings"
+
+	"github.com/sector-f/hexgrid/generators/pcb"
+	"github.com/sector-f/hexgrid/internal/weblimit"
+)
+
+type pcbRequest struct {
+	Width                                 float64 `json:"width"`
+	Height                                float64 `json:"height"`
+	BaseColor                             string  `json:"baseColor"`
+	GridColor                             string  `json:"gridColor"`
+	AccentColor                           string  `json:"accentColor"`
+	BaseGlow                              bool    `json:"baseGlow"`
+	BaseGlowBlurRadius                    float64 `json:"baseGlowBlurRadius"`
+	BaseGlowOpacity                       float64 `json:"baseGlowOpacity"`
+	AccentGlow                            bool    `json:"accentGlow"`
+	AccentGlowBlurRadius                  float64 `json:"accentGlowBlurRadius"`
+	AccentGlowOpacity                     float64 `json:"accentGlowOpacity"`
+	Background                            string  `json:"background"`
+	ComponentCount                        int     `json:"componentCount"`
+	ClusterCount                          int     `json:"clusterCount"`
+	MinComponentsPerCluster               int     `json:"minComponentsPerCluster"`
+	MinPowerSourcesPerCluster             int     `json:"minPowerSourcesPerCluster"`
+	MaxPowerSourcesPerCluster             int     `json:"maxPowerSourcesPerCluster"`
+	ComponentRadius                       float64 `json:"componentRadius"`
+	PowerSourceComponentRadius            float64 `json:"powerSourceComponentRadius"`
+	ComponentMinRadius                    float64 `json:"componentMinRadius"`
+	ComponentMaxRadius                    float64 `json:"componentMaxRadius"`
+	ComponentStrokeWidth                  float64 `json:"componentStrokeWidth"`
+	ComponentMiddleHexagonScale           float64 `json:"componentMiddleHexagonScale"`
+	ComponentInnerHexagonScale            float64 `json:"componentInnerHexagonScale"`
+	Connections                           int     `json:"connections"`
+	DecorativeTraceCount                  int     `json:"decorativeTraceCount"`
+	DecorativeTraceMinLength              int     `json:"decorativeTraceMinLength"`
+	DecorativeTraceMaxLength              int     `json:"decorativeTraceMaxLength"`
+	DecorativeTraceMaxBends               int     `json:"decorativeTraceMaxBends"`
+	InterClusterTraces                    bool    `json:"interClusterTraces"`
+	MaxParallel                           int     `json:"maxParallel"`
+	RouteAttempts                         int     `json:"routeAttempts"`
+	GenerationAttempts                    int     `json:"generationAttempts"`
+	Pitch                                 float64 `json:"pitch"`
+	TraceStrokeWidth                      float64 `json:"traceStrokeWidth"`
+	TraceSpacing                          float64 `json:"traceSpacing"`
+	NodeRadius                            float64 `json:"nodeRadius"`
+	ShowBackgroundGrid                    bool    `json:"showBackgroundGrid"`
+	OmitPartialGridHexagons               bool    `json:"omitPartialGridHexagons"`
+	GridRadius                            float64 `json:"gridRadius"`
+	GridStrokeWidth                       float64 `json:"gridStrokeWidth"`
+	TopPowerSourceCount                   int     `json:"topPowerSourceCount"`
+	BottomPowerSourceCount                int     `json:"bottomPowerSourceCount"`
+	PowerSourceSpacing                    string  `json:"powerSourceSpacing"`
+	PowerSourceStyle                      string  `json:"powerSourceStyle"`
+	ConstrainComponentsToPowerSourceSpan  bool    `json:"constrainComponentsToPowerSourceSpan"`
+	ConstrainLayoutToPowerSourceTrapezoid bool    `json:"constrainLayoutToPowerSourceTrapezoid"`
+	ConnectorInset                        float64 `json:"connectorInset"`
+	Seed                                  string  `json:"seed"`
+	SeedSet                               bool    `json:"seedSet"`
+}
+
+// defaultPCBRequest returns the request that describes pcb.DefaultOptions.
+func defaultPCBRequest() pcbRequest {
+	o := pcb.DefaultOptions()
+	return pcbRequest{
+		Width:                                 o.Width,
+		Height:                                o.Height,
+		BaseColor:                             o.BaseColor,
+		GridColor:                             o.GridColor,
+		AccentColor:                           o.AccentColor,
+		BaseGlow:                              o.BaseGlow,
+		BaseGlowBlurRadius:                    o.BaseGlowBlurRadius,
+		BaseGlowOpacity:                       o.BaseGlowOpacity,
+		AccentGlow:                            o.AccentGlow,
+		AccentGlowBlurRadius:                  o.AccentGlowBlurRadius,
+		AccentGlowOpacity:                     o.AccentGlowOpacity,
+		Background:                            o.Background,
+		ComponentCount:                        o.ComponentCount,
+		ClusterCount:                          o.ClusterCount,
+		MinComponentsPerCluster:               o.MinComponentsPerCluster,
+		MinPowerSourcesPerCluster:             o.MinPowerSourcesPerCluster,
+		MaxPowerSourcesPerCluster:             o.MaxPowerSourcesPerCluster,
+		ComponentRadius:                       o.ComponentRadius,
+		PowerSourceComponentRadius:            o.PowerSourceComponentRadius,
+		ComponentMinRadius:                    o.ComponentMinRadius,
+		ComponentMaxRadius:                    o.ComponentMaxRadius,
+		ComponentStrokeWidth:                  o.ComponentStrokeWidth,
+		ComponentMiddleHexagonScale:           o.ComponentMiddleHexagonScale,
+		ComponentInnerHexagonScale:            o.ComponentInnerHexagonScale,
+		Connections:                           o.Connections,
+		DecorativeTraceCount:                  o.DecorativeTraceCount,
+		DecorativeTraceMinLength:              o.DecorativeTraceMinLength,
+		DecorativeTraceMaxLength:              o.DecorativeTraceMaxLength,
+		DecorativeTraceMaxBends:               o.DecorativeTraceMaxBends,
+		InterClusterTraces:                    o.InterClusterTraces,
+		MaxParallel:                           o.MaxParallel,
+		RouteAttempts:                         o.RouteAttempts,
+		GenerationAttempts:                    o.GenerationAttempts,
+		Pitch:                                 o.Pitch,
+		TraceStrokeWidth:                      o.TraceStrokeWidth,
+		TraceSpacing:                          o.TraceSpacing,
+		NodeRadius:                            o.NodeRadius,
+		ShowBackgroundGrid:                    o.ShowBackgroundGrid,
+		OmitPartialGridHexagons:               o.OmitPartialGridHexagons,
+		GridRadius:                            o.GridRadius,
+		GridStrokeWidth:                       o.GridStrokeWidth,
+		TopPowerSourceCount:                   o.TopPowerSourceCount,
+		BottomPowerSourceCount:                o.BottomPowerSourceCount,
+		PowerSourceSpacing:                    string(o.PowerSourceSpacing),
+		PowerSourceStyle:                      string(o.PowerSourceStyle),
+		ConstrainComponentsToPowerSourceSpan:  o.ConstrainComponentsToPowerSourceSpan,
+		ConstrainLayoutToPowerSourceTrapezoid: o.ConstrainLayoutToPowerSourceTrapezoid,
+		ConnectorInset:                        o.ConnectorInset,
+	}
+}
+
+func handlePCBGenerate(w http.ResponseWriter, r *http.Request) {
+	request := defaultPCBRequest()
+	if !readRequest(w, r, &request) {
+		return
+	}
+	options, err := request.options()
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	respondWithSVG(w, r, func(ctx context.Context) (string, error) {
+		svgText, _, _, err := pcb.GenerateContext(ctx, options)
+		return svgText, err
+	})
+}
+
+// options converts the request into generator options. It enforces the server's
+// resource limits and the checks that apply only to web requests, and it leaves
+// the other checks to pcb.Options.Validate.
+func (r pcbRequest) options() (pcb.Options, error) {
+	if r.Width > 100 || r.Height > 100 {
+		return pcb.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	// This check comes before Validate, because the cost of validation and of
+	// generation grows with the number of cells.
+	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.Pitch); err != nil {
+		return pcb.Options{}, err
+	}
+	gridColor := strings.TrimSpace(r.GridColor)
+	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
+		return pcb.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
+	}
+	if gridColor != "" && !paintPattern.MatchString(gridColor) {
+		return pcb.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
+	}
+	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
+		return pcb.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	}
+	if r.ComponentCount > 500 {
+		return pcb.Options{}, fmt.Errorf("component count cannot exceed 500")
+	}
+	if r.ClusterCount > 50 {
+		return pcb.Options{}, fmt.Errorf("cluster count cannot exceed 50")
+	}
+	if r.Connections > 1000 {
+		return pcb.Options{}, fmt.Errorf("extra connection count cannot exceed 1000")
+	}
+	if r.RouteAttempts > 1000 {
+		return pcb.Options{}, fmt.Errorf("route attempts cannot exceed 1000")
+	}
+	if r.TopPowerSourceCount > 100 || r.BottomPowerSourceCount > 100 {
+		return pcb.Options{}, fmt.Errorf("top and bottom contact counts cannot exceed 100")
+	}
+
+	seed, err := parseSeed(r.Seed, r.SeedSet)
+	if err != nil {
+		return pcb.Options{}, err
+	}
+
+	options := pcb.Options{
+		Width:                                 r.Width,
+		Height:                                r.Height,
+		BaseColor:                             r.BaseColor,
+		GridColor:                             gridColor,
+		AccentColor:                           r.AccentColor,
+		BaseGlow:                              r.BaseGlow,
+		BaseGlowBlurRadius:                    r.BaseGlowBlurRadius,
+		BaseGlowOpacity:                       r.BaseGlowOpacity,
+		AccentGlow:                            r.AccentGlow,
+		AccentGlowBlurRadius:                  r.AccentGlowBlurRadius,
+		AccentGlowOpacity:                     r.AccentGlowOpacity,
+		Background:                            r.Background,
+		ComponentCount:                        r.ComponentCount,
+		ClusterCount:                          r.ClusterCount,
+		MinComponentsPerCluster:               r.MinComponentsPerCluster,
+		MinPowerSourcesPerCluster:             r.MinPowerSourcesPerCluster,
+		MaxPowerSourcesPerCluster:             r.MaxPowerSourcesPerCluster,
+		Connections:                           r.Connections,
+		DecorativeTraceCount:                  r.DecorativeTraceCount,
+		DecorativeTraceMinLength:              r.DecorativeTraceMinLength,
+		DecorativeTraceMaxLength:              r.DecorativeTraceMaxLength,
+		DecorativeTraceMaxBends:               r.DecorativeTraceMaxBends,
+		InterClusterTraces:                    r.InterClusterTraces,
+		MaxParallel:                           r.MaxParallel,
+		RouteAttempts:                         r.RouteAttempts,
+		GenerationAttempts:                    r.GenerationAttempts,
+		Pitch:                                 r.Pitch,
+		ComponentRadius:                       r.ComponentRadius,
+		PowerSourceComponentRadius:            r.PowerSourceComponentRadius,
+		ComponentMinRadius:                    r.ComponentMinRadius,
+		ComponentMaxRadius:                    r.ComponentMaxRadius,
+		ComponentStrokeWidth:                  r.ComponentStrokeWidth,
+		ComponentMiddleHexagonScale:           r.ComponentMiddleHexagonScale,
+		ComponentInnerHexagonScale:            r.ComponentInnerHexagonScale,
+		TraceStrokeWidth:                      r.TraceStrokeWidth,
+		TraceSpacing:                          r.TraceSpacing,
+		NodeRadius:                            r.NodeRadius,
+		ShowBackgroundGrid:                    r.ShowBackgroundGrid,
+		OmitPartialGridHexagons:               r.OmitPartialGridHexagons,
+		GridRadius:                            r.GridRadius,
+		GridStrokeWidth:                       r.GridStrokeWidth,
+		TopPowerSourceCount:                   r.TopPowerSourceCount,
+		BottomPowerSourceCount:                r.BottomPowerSourceCount,
+		PowerSourceSpacing:                    pcb.PowerSourceSpacing(r.PowerSourceSpacing),
+		PowerSourceStyle:                      pcb.PowerSourceStyle(r.PowerSourceStyle),
+		ConstrainComponentsToPowerSourceSpan:  r.ConstrainComponentsToPowerSourceSpan,
+		ConstrainLayoutToPowerSourceTrapezoid: r.ConstrainLayoutToPowerSourceTrapezoid,
+		ConnectorInset:                        r.ConnectorInset,
+		Seed:                                  seed,
+	}
+	if err := options.Validate(); err != nil {
+		return pcb.Options{}, err
+	}
+	return options, nil
+}

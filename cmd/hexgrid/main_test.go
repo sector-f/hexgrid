@@ -55,7 +55,7 @@ func TestRunPrintsUsage(t *testing.T) {
 		if err := run(arguments, &stdout, io.Discard); err != nil {
 			t.Errorf("run(%q): %v", arguments, err)
 		}
-		for _, subcommand := range []string{"circuit", "pcb"} {
+		for _, subcommand := range []string{"circuit", "pcb", "serve"} {
 			if !strings.Contains(stdout.String(), subcommand) {
 				t.Errorf("run(%q) did not list the %s subcommand", arguments, subcommand)
 			}
@@ -64,7 +64,7 @@ func TestRunPrintsUsage(t *testing.T) {
 }
 
 func TestRunPrintsSubcommandHelp(t *testing.T) {
-	for _, subcommand := range []string{"circuit", "pcb"} {
+	for _, subcommand := range []string{"circuit", "pcb", "serve"} {
 		var stderr bytes.Buffer
 		if err := run([]string{subcommand, "--help"}, io.Discard, &stderr); err != nil {
 			t.Errorf("%s --help: %v", subcommand, err)
@@ -78,6 +78,8 @@ func TestRunPrintsSubcommandHelp(t *testing.T) {
 func TestRunRejectsInvalidArguments(t *testing.T) {
 	for _, arguments := range [][]string{
 		{"triangle"},
+		{"serve", "extra-argument"},
+		{"serve", "--addr=not an address"},
 		{"circuit", "--no-such-flag"},
 		{"pcb", "extra-argument"},
 		{"pcb", "--width=0"},
