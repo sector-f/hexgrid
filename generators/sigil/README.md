@@ -1,0 +1,116 @@
+# `generators/sigil`
+
+The `sigil` package generates symmetric, emblem-like artwork on the shared hexagonal grid. The generator places hexagonal components of several sizes around a central component and connects them with trace bundles. Every component and every trace is repeated by the rotations and mirror images of a symmetry group, so the design reads as a seal, a snowflake, or a mask. The circular outline and the bold symmetry suit a patch or another print that people see from a distance. The [examples](examples/README.md) show the range of designs that the options produce.
+
+The package uses `github.com/sector-f/hexgrid` to render the sigil, so the output uses the same components, trace bundles, terminal pads, glow, and background grid as the other generators.
+
+## Usage
+
+```go
+package main
+
+import (
+	"log"
+	"os"
+
+	"github.com/sector-f/hexgrid/generators/sigil"
+)
+
+func main() {
+	options := sigil.DefaultOptions()
+	options.Background = "#0b0b16"
+	options.AccentGlow = true
+	options.Symmetry = sigil.SymmetryMirror
+	options.Seed = new(int64(42))
+
+	svg, err := sigil.Generate(options)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile("sigil.svg", []byte(svg), 0o644); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+`GenerateContext` works like `Generate`, but it stops and returns an error that wraps `ctx.Err()` if the context ends during generation. `Options.Validate` reports the error that `Generate` would return for invalid options. The SVG records its options and seed in a metadata element, and `OptionsFromMetadata` recovers them. The [top-level README](../../README.md#generation-metadata) describes the metadata.
+
+## Generation model
+
+### Symmetry
+
+`Symmetry` selects one of five symmetry groups. Each group is a set of transforms that map the lattice onto itself: rotations by multiples of 60 degrees around the canvas center, and mirror images across lines through the center.
+
+| Symmetry | Transforms | Appearance |
+| --- | --- | --- |
+| `"d6"` | 6 rotations and 6 mirror images | A snowflake. |
+| `"c6"` | 6 rotations | A pinwheel. |
+| `"d3"` | 3 rotations and 3 mirror images | A triangular emblem. |
+| `"c3"` | 3 rotations | A triangular pinwheel. |
+| `"mirror"` | A mirror image across the vertical axis | A bilateral design, like a mask or an insect. |
+
+The mirrors of `"d6"`, `"d3"`, and `"mirror"` always include the vertical axis of the canvas, in either orientation, so those designs are symmetric from left to right.
+
+The generator makes every decision for one representative and applies it to all of the representative's images. The set of distinct images of a position is its orbit. A component at a general position has as many images as the group has transforms. A component on a symmetry axis has fewer, and the central component has one.
+
+### Components
+
+The sigil fits inside the largest circle around the canvas center that keeps one pitch from every canvas edge. The circle is symmetric under every transform, unlike the rectangular canvas.
+
+If `CenterRadius` is positive, a component of that radius sits at the center. The generator then draws `ComponentGroups` radii between `MinComponentRadius` and `MaxComponentRadius` and places one group of components for each radius, largest first. For each group, it draws a random distance from the center, which is uniform so that the inner rings receive as many components as the outer rings, and a random position at that distance. With probability 0.35, the position lies on a symmetry axis, which gives a smaller group that straight spokes can connect to the center. The group places a component at every image of the position. If a component would leave the circle or crowd another component, the generator tries another position, up to 80 times, and otherwise omits the group.
+
+Each component reserves a footprint, which is every position close enough that a passing trace would come within 0.3 pitch of the component's outline. The footprints of two components are always separated by at least one free ring of positions. A component with a radius of at least 1.2 pitches has three outlines, a component with a radius of at least 0.7 pitch has two, and a smaller component has one.
+
+### Connections
+
+The generator connects the groups like a spanning tree that grows from the center. In each round, it takes the unconnected groups in order of their distance from the connected components, and it routes a trace from a group's representative to one of the four nearest connected components. The symmetry copies the trace to every image, which connects every component of the group. A group that cannot connect in one round tries again after another group connects. The generator omits the groups that never connect. After the tree, the generator adds up to `ExtraConnections` groups of traces between random components and nearby components, which form loops.
+
+A router finds each trace. It takes a straight trace if both components lie on one lattice line. Otherwise, it finds the cheapest path that prefers straight runs and avoids sharp turns. Apart from its two ends, a path that turns never touches a symmetry axis, because a path that touches a mirror axis without running along it would overlap its own mirror image there. The generator rejects a trace if any two of its images share a position, and it tries the next target instead. Straight traces along an axis connect the components on that axis, which gives the spokes of a snowflake.
+
+Each group of traces has a random number of parallel traces from `MinLines` to `MaxLines`, and it uses `AccentColor` with probability `AccentProbability`. No trace passes through another component's footprint or shares a position with another trace.
+
+### Rays
+
+With probability `RayProbability`, each group of components sends a group of rays. A ray leaves the representative in a random direction that points away from the center, runs straight for two to five steps beyond the footprint, and ends at a terminal pad. A ray from the central component may point in any direction. The rays always use `BaseColor`, because an accent trace must end at a component.
+
+If `AccentCenter` is true, the central component is drawn in `AccentColor`.
+
+## Options
+
+All dimensions are in inches. The component radii are multiples of `Pitch`, so changing the pitch scales the whole sigil.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `Width`, `Height` | `10`, `10` | Canvas size. The sigil fits inside a circle whose diameter is the smaller of the two, less two pitches. |
+| `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
+| `BaseColor` | `"#F2C14E"` | Color of most traces and components. |
+| `AccentColor` | `"#B15EFF"` | Color of the accented traces and of the center. |
+| `GridColor` | `""` | Color of the background grid. If it is empty, the grid uses `BaseColor`. |
+| `Background` | `"none"` | Canvas fill. |
+| `BaseGlow`, `AccentGlow` | `false` | Neon glow on the base layer and on the accent layer. |
+| `BaseGlowBlurRadius`, `BaseGlowOpacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.05`, `0.7` | Settings of the accent glow. |
+| `Symmetry` | `"d6"` | Symmetry group: `"d6"`, `"c6"`, `"d3"`, `"c3"`, or `"mirror"`. |
+| `ComponentGroups` | `8` | Number of groups of symmetric components, from 1 to 40. |
+| `CenterRadius` | `2.2` | Radius of the central component in pitches, from 0 to 6. Zero omits it. |
+| `MinComponentRadius`, `MaxComponentRadius` | `0.4`, `1.6` | Range of the other components' radii in pitches, from 0.3 to 4. |
+| `ExtraConnections` | `2` | Number of additional groups of traces that form loops, from 0 to 20. |
+| `MinLines`, `MaxLines` | `1`, `3` | Range of the number of parallel traces in a connection, from 1 to 3. |
+| `RayProbability` | `0.4` | Probability that a group of components sends a group of rays. |
+| `AccentProbability` | `0.25` | Probability that a group of traces between components uses the accent color. |
+| `AccentCenter` | `true` | Draws the central component in the accent color. |
+| `Pitch` | `0.18` | Distance between neighboring lattice positions. |
+| `ComponentStrokeWidth` | `0.008` | Outline width of the components. |
+| `ComponentMiddleHexagonScale`, `ComponentInnerHexagonScale` | `0.60`, `0.34` | Sizes of the inner outlines of double and triple components, relative to the outer radius. |
+| `TraceStrokeWidth` | `0.007` | Width of each trace. |
+| `TraceSpacing` | `0.022` | Distance between the centerlines of parallel traces. |
+| `NodeRadius` | `0.011` | Radius of the terminal pads at the ends of the rays. |
+| `ShowBackgroundGrid` | `false` | Draws the background hexagon grid. |
+| `GridStrokeWidth` | `0.003` | Outline width of the background hexagons. |
+| `Seed` | `nil` | Seed for reproducible output. If it is nil, `Generate` chooses a new seed. |
+
+`Validate` rejects a combination of `Pitch`, `TraceSpacing`, `TraceStrokeWidth`, `MaxLines`, and `MinComponentRadius` in which the widest bundle is more than half as wide as the gap between neighboring parallel lattice lines, or in which it does not fit inside the smallest component. If you reduce the pitch, reduce the trace spacing and stroke widths as well.
+
+## Printing a patch
+
+The default line widths suit a screen or a small print. For a printed or DTF patch that people see from a few feet away, increase `Pitch` and scale the stroke widths, `TraceSpacing`, and `NodeRadius` by the same factor, because many printers ask for lines and gaps of at least about 0.5 mm (0.02 inch). Check the limits with your printer. A soft Gaussian glow prints well by sublimation, but a DTF printer may print it as a halftone or clip it, so consider turning the glow off for DTF.
