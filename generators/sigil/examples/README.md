@@ -58,7 +58,7 @@ This image shows the background grid and limits each connection to two traces.
 
 ## Breaches
 
-With `--breaches 3`, three breach routes start at ports on the rim, find their own ways in, and follow the traces to the center in the accent color. No two breaches share a trace. With `--accent-probability 0`, no other trace uses the accent color, so the breaches stand out.
+With `--breaches 3`, three breach routes start at ports on the rim, find their own ways in, and follow the traces to the center. No two breaches share a trace. The breaches use their own color and glow, which `--breach-color` and `--breach-glow` set, so they stand out from the violet accent traces.
 
 ![Breaches](10-breaches.svg)
 
@@ -70,13 +70,13 @@ With `--corruption 0.15`, the generator removes some components and cuts some tr
 
 ## Breached and corrupted
 
-This image combines `--corruption 0.12` with `--breaches 2`. The breaches come after the corruption, so they follow only the traces that the corruption left intact.
+This image combines `--corruption 0.12` with `--breaches 2`, which use a yellow breach color. The breaches come after the corruption, so they follow only the traces that the corruption left intact.
 
 ![Breached and corrupted](12-breached-and-corrupted.svg)
 
 ## Patch
 
-This design is meant for a DTF patch about 11 inches across. Every line and gap is at least 0.02 inch (0.5 mm), which comes from a pitch of 0.3 inch and stroke widths of 0.02 inch. The background is transparent, so the fabric shows through, and the design has no glow, because a DTF printer may halftone or clip a soft glow. Two breaches give the design its accent. Check the limits of your printer before you order.
+This design is meant for a DTF patch about 11 inches across. Every line and gap is at least 0.02 inch (0.5 mm), which comes from a pitch of 0.3 inch and stroke widths of 0.02 inch. The background is transparent, so the fabric shows through, and the design has no glow, because a DTF printer may halftone or clip a soft glow. Two pink breaches, which `--breach-color` sets, are the design's only accent, because `--accent-probability 0` leaves every other trace gold. Check the limits of your printer before you order.
 
 ![Patch](13-patch.svg)
 
