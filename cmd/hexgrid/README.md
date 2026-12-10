@@ -10,6 +10,7 @@
 | `truchet` | Write a hexagonal Truchet-tile SVG. |
 | `drainage` | Write an SVG that resembles a drainage network. |
 | `vault` | Write an SVG that resembles a map of data vaults. |
+| `sigil` | Write a symmetric, emblem-like SVG. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -626,6 +627,65 @@ Run `./hexgrid vault --help` for the complete flag list and the defaults that th
 | `--node-radius` | `0.009` | Radius of the terminal pads at the dead ends of the corridors. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new map on each run. |
+
+## `hexgrid sigil`
+
+`hexgrid sigil` generates a symmetric, emblem-like design with [`generators/sigil`](../../generators/sigil/README.md) and writes it as an SVG file. The generator places hexagonal components of several sizes around a central component and connects them with trace bundles. Every component and trace is repeated by the rotations and mirror images of a symmetry group, so the design reads as a seal, a snowflake, or a mask that suits a patch. The [examples](../../generators/sigil/examples/README.md) show the range of designs that the options produce. The `serve` subcommand also offers a [web interface](#sigil-interface) for this generator.
+
+The default output filename is `sigil.svg`. The default canvas is 10 inches square, and all dimension flags are expressed in inches. The component radii are multiples of the pitch.
+
+### Examples
+
+Generate a glowing snowflake on a dark background:
+
+```sh
+./hexgrid sigil \
+  --background '#0b0b16' \
+  --accent-glow \
+  --seed 42 \
+  -o sigil.svg
+```
+
+Generate a dense design that is symmetric only from left to right:
+
+```sh
+./hexgrid sigil \
+  --symmetry mirror \
+  --component-groups 16 --extra-connections 4 \
+  --seed 7 \
+  -o mask.svg
+```
+
+### Command-line options
+
+Run `./hexgrid sigil --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/sigil/README.md#options) explains each option in more detail. To turn off a Boolean flag whose default is `true`, pass it with `=false`, for example `--accent-center=false`.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `sigil.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `10` | Canvas size. The sigil fits inside a circle whose diameter is the smaller of the two, less two pitches. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#F2C14E`, `#B15EFF` | Colors of most traces and components, and of the accented traces and the center. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the accent layer. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.7` | Settings of the accent glow. |
+| `--symmetry` | `d6` | Symmetry of the design: `d6`, `c6`, `d3`, `c3`, or `mirror`. |
+| `--component-groups` | `8` | Number of groups of symmetric components, from 1 to 40. |
+| `--center-radius` | `2.2` | Radius of the central component in pitches, from 0 to 6. Zero omits it. |
+| `--min-component-radius`, `--max-component-radius` | `0.4`, `1.6` | Range of the other components' radii in pitches, from 0.3 to 4. |
+| `--extra-connections` | `2` | Number of additional groups of traces that form loops, from 0 to 20. |
+| `--min-lines`, `--max-lines` | `1`, `3` | Range of the number of parallel traces in a connection, from 1 to 3. |
+| `--ray-probability` | `0.4` | Probability that a group of components sends rays outward. |
+| `--accent-probability` | `0.25` | Probability that a group of traces between components uses the accent color. |
+| `--accent-center` | `true` | Draw the central component in the accent color. |
+| `--pitch` | `0.18` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
+| `--component-stroke-width` | `0.008` | Component outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.007`, `0.022` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.011` | Radius of the terminal pads at the ends of the rays. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new sigil on each run. |
 
 ## `hexgrid serve`
 

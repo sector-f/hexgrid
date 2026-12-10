@@ -1,0 +1,87 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/sector-f/hexgrid/generators/sigil"
+	"github.com/spf13/pflag"
+)
+
+// parseSigilArgs parses args in the way that the sigil subcommand does.
+func parseSigilArgs(args []string) (sigilCLIOptions, error) {
+	flags := pflag.NewFlagSet("sigil", pflag.ContinueOnError)
+	f := bindSigilFlags(flags)
+	if err := flags.Parse(args); err != nil {
+		return sigilCLIOptions{}, err
+	}
+	return f.options()
+}
+
+func TestSigilOptionsDefaults(t *testing.T) {
+	opts, err := parseSigilArgs(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opts.Output != "sigil.svg" {
+		t.Errorf("output = %q, want sigil.svg", opts.Output)
+	}
+	if opts.Generator.Seed != nil {
+		t.Errorf("seed = %d, want nil for a random seed", *opts.Generator.Seed)
+	}
+	if want := sigil.DefaultOptions(); opts.Generator != want {
+		t.Errorf("generator options = %+v, want the defaults %+v", opts.Generator, want)
+	}
+}
+
+func TestSigilOptionsSupportsEveryOption(t *testing.T) {
+	opts, err := parseSigilArgs([]string{
+		"--orientation=flat",
+		"--accent-color=#ff00ff",
+		"--accent-glow",
+		"--symmetry=mirror",
+		"--component-groups=12",
+		"--center-radius=3",
+		"--min-component-radius=0.5",
+		"--max-component-radius=2",
+		"--extra-connections=4",
+		"--min-lines=2",
+		"--max-lines=3",
+		"--ray-probability=0.7",
+		"--accent-probability=0.5",
+		"--accent-center=false",
+		"--pitch=0.2",
+		"--show-background-grid",
+		"--seed=42",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := opts.Generator
+	if g.Orientation != "flat" || g.AccentColor != "#ff00ff" || !g.AccentGlow {
+		t.Errorf("style options = (%q, %q, %v), want (flat, #ff00ff, true)", g.Orientation, g.AccentColor, g.AccentGlow)
+	}
+	if g.Symmetry != "mirror" || g.ComponentGroups != 12 || g.ExtraConnections != 4 {
+		t.Errorf("layout options = (%q, %d, %d), want (mirror, 12, 4)", g.Symmetry, g.ComponentGroups, g.ExtraConnections)
+	}
+	if g.CenterRadius != 3 || g.MinComponentRadius != 0.5 || g.MaxComponentRadius != 2 {
+		t.Errorf("radii = (%g, %g, %g), want (3, 0.5, 2)", g.CenterRadius, g.MinComponentRadius, g.MaxComponentRadius)
+	}
+	if g.MinLines != 2 || g.MaxLines != 3 {
+		t.Errorf("line counts = (%d, %d), want (2, 3)", g.MinLines, g.MaxLines)
+	}
+	if g.RayProbability != 0.7 || g.AccentProbability != 0.5 || g.AccentCenter {
+		t.Errorf("decoration options = (%g, %g, %v), want (0.7, 0.5, false)", g.RayProbability, g.AccentProbability, g.AccentCenter)
+	}
+	if g.Pitch != 0.2 || !g.ShowBackgroundGrid {
+		t.Errorf("grid options = (%g, %v), want (0.2, true)", g.Pitch, g.ShowBackgroundGrid)
+	}
+	if g.Seed == nil || *g.Seed != 42 {
+		t.Errorf("seed = %v, want a pointer to 42", g.Seed)
+	}
+}
+
+func TestSigilOptionsRejectsEmptyOutput(t *testing.T) {
+	if _, err := parseSigilArgs([]string{"--output="}); err == nil {
+		t.Error("expected an error for an empty output path")
+	}
+}
