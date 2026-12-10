@@ -1,4 +1,5 @@
-// Command hexgrid generates hexagonal artwork as SVG files.
+// Command hexgrid generates hexagonal artwork as SVG files, and it serves web
+// interfaces for the generators.
 //
 // All dimensional options are expressed in inches, except the label font size,
 // which is expressed in points.
@@ -27,7 +28,7 @@ func newRootCommand() *cobra.Command {
 		SilenceUsage:      true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
-	root.AddCommand(newCircuitCommand(), newPCBCommand())
+	root.AddCommand(newCircuitCommand(), newPCBCommand(), newServeCommand())
 	return root
 }
 

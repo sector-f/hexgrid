@@ -59,7 +59,7 @@ func TestRootCommandPrintsUsage(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", args, err)
 		}
-		for _, want := range []string{"Usage:", "circuit", "pcb"} {
+		for _, want := range []string{"Usage:", "circuit", "pcb", "serve"} {
 			if !strings.Contains(stdout, want) {
 				t.Errorf("%q: usage text is missing %q:\n%s", args, want, stdout)
 			}
@@ -75,6 +75,7 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"unknown"},
 		{"circuit", "extra"},
 		{"pcb", "extra"},
+		{"serve", "extra"},
 		{"circuit", "--unknown-flag"},
 		{"circuit", "--width=-1"},
 		{"pcb", "--width=-1"},
