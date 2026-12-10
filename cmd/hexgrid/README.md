@@ -8,6 +8,7 @@
 | `pcb` | Write a PCB-inspired SVG. |
 | `district` | Write an SVG that resembles a city map. |
 | `truchet` | Write a hexagonal Truchet-tile SVG. |
+| `drainage` | Write an SVG that resembles a drainage network. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -508,6 +509,63 @@ Run `./hexgrid truchet --help` for the complete flag list and the defaults that 
 | `--node-radius` | `0.009` | Radius of the terminal pads where curves end. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new pattern on each run. |
+
+## `hexgrid drainage`
+
+`hexgrid drainage` generates a drainage network with [`generators/drainage`](../../generators/drainage/README.md) and writes it as an SVG file. The generator builds a random terrain, lets every part of the canvas drain to a few outlets on the canvas edge, and draws the channels that collect the most flow. Each channel's number of parallel traces follows its Strahler stream order, so small tributaries merge into thicker trunks, and the main stem of each large basin uses the accent color. The [examples](../../generators/drainage/examples/README.md) show the range of networks that the options produce. The `serve` subcommand also offers a [web interface](#drainage-interface) for this generator.
+
+The default output filename is `drainage.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+
+### Examples
+
+Generate a glowing network on a dark background:
+
+```sh
+./hexgrid drainage \
+  --background '#0b0b16' \
+  --accent-glow \
+  --seed 42 \
+  -o glowing-drainage.svg
+```
+
+Drain the whole canvas to four outlets on the bottom edge, and draw denser, more winding channels:
+
+```sh
+./hexgrid drainage \
+  --outlet-edge bottom --outlet-count 4 \
+  --channel-threshold 2 --roughness 0.8 \
+  --seed 7 \
+  -o coast.svg
+```
+
+### Command-line options
+
+Run `./hexgrid drainage --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/drainage/README.md#options) explains each option in more detail.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `drainage.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#4C9BE8`, `#E8E04C` | Colors of most channels and of the main stems. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the main stems. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.6` | Settings of the accent glow. |
+| `--outlet-count` | `3` | Number of outlets on the canvas edge, from 1 to 12. |
+| `--outlet-edge` | `any` | Canvas edge that holds the outlets: `any`, `top`, `bottom`, `left`, or `right`. |
+| `--channel-step` | `2` | Number of lattice steps between two places where a channel can turn or branch, from 1 to 4. |
+| `--channel-threshold` | `4` | Number of drainage cells that must drain through a cell before it holds a channel, from 1 to 1000. |
+| `--roughness` | `0.5` | Weight of the random noise in the terrain, from 0 to 1. Rough terrain makes the channels wind more. |
+| `--max-lines` | `3` | Number of parallel traces in the channels of the highest stream order, from 1 to 3. |
+| `--accent-rivers` | `3` | Number of basins, largest first, whose main stem uses the accent color, from 0 to 12. |
+| `--pitch` | `0.16` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
+| `--component-stroke-width` | `0.007` | Component outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.02` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.009` | Radius of the terminal pads at the channel sources. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new network on each run. |
 
 ## `hexgrid serve`
 
