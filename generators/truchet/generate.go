@@ -1,0 +1,173 @@
+package truchet
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math/rand"
+	"time"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
+	"github.com/sector-f/hexgrid/internal/latticepath"
+)
+
+// pattern is a generated Truchet pattern before rendering.
+type pattern struct {
+	// Base holds the curves and components in the base color, and Accent
+	// holds the loops in the accent color.
+	Base   layer
+	Accent layer
+	// Curves holds every curve that the pattern draws.
+	Curves []curve
+}
+
+// Generate constructs and renders a Truchet pattern, and it returns the SVG.
+func Generate(options Options) (string, error) {
+	return GenerateContext(context.Background(), options)
+}
+
+// GenerateContext is like Generate, but it stops if ctx is done, in which case it
+// returns an error that wraps ctx.Err().
+func GenerateContext(ctx context.Context, options Options) (string, error) {
+	o, err := normalizeOptions(options)
+	if err != nil {
+		return "", err
+	}
+	seed := time.Now().UnixNano()
+	if o.Seed != nil {
+		seed = *o.Seed
+	}
+	recorded := o
+	recorded.Seed = &seed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
+	if err != nil {
+		return "", err
+	}
+
+	p, err := buildPattern(ctx, o, rand.New(rand.NewSource(seed)))
+	if err != nil {
+		return "", err
+	}
+	svg, err := renderPattern(o, p, metadata)
+	if err != nil {
+		return "", fmt.Errorf("render Truchet pattern: %w", err)
+	}
+	return svg, nil
+}
+
+// buildPattern lays out the tiles, joins their routes into curves, and
+// decorates the curves and the free tile centers.
+func buildPattern(ctx context.Context, o Options, rng *rand.Rand) (pattern, error) {
+	t := newTiling(o, rng)
+	if len(t.cells) == 0 {
+		return pattern{}, errors.New("the canvas is too small to hold a lattice position at this pitch")
+	}
+	if err := genutil.CheckContext(ctx); err != nil {
+		return pattern{}, err
+	}
+
+	var p pattern
+	for _, c := range t.findCurves() {
+		if !c.closed && len(c.points) < minOpenCurveLength {
+			continue
+		}
+		lines := o.MinLines + rng.Intn(o.MaxLines-o.MinLines+1)
+		target := &p.Base
+		// An overlay trace must end at a component, so only closed curves,
+		// whose traces all run between vias, can use the accent color.
+		if c.closed && rng.Float64() < o.AccentLoopProbability {
+			target = &p.Accent
+		}
+		drawCurve(o, rng, c, lines, target)
+		p.Curves = append(p.Curves, c)
+	}
+	if err := genutil.CheckContext(ctx); err != nil {
+		return pattern{}, err
+	}
+
+	for _, center := range t.freeCenters {
+		roll := rng.Float64()
+		if !t.inDomain[center] || roll >= o.CenterProbability {
+			continue
+		}
+		if t.ringIsEmpty(center) {
+			p.Base.components = append(p.Base.components, hexgrid.GridComponent{
+				Position:    center,
+				Style:       hexgrid.ComponentStyleTriple,
+				RadiusScale: minChipScale + rng.Float64()*(maxChipScale-minChipScale),
+			})
+			continue
+		}
+		style := hexgrid.ComponentStyleSingle
+		if rng.Intn(2) == 0 {
+			style = hexgrid.ComponentStyleDouble
+		}
+		p.Base.components = append(p.Base.components, hexgrid.GridComponent{
+			Position:    center,
+			Style:       style,
+			RadiusScale: minCenterScale + rng.Float64()*(maxCenterScale-minCenterScale),
+		})
+	}
+	return p, nil
+}
+
+// ringIsEmpty reports whether no route passes through ring 1 of the tile at
+// center. A component there can then be as large as the whole ring.
+func (t *tiling) ringIsEmpty(center hexgrid.GridPosition) bool {
+	for _, d := range latticepath.Directions {
+		if len(t.links[center.Add(d)]) > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// renderPattern renders p as SVG and stores metadata in it.
+func renderPattern(o Options, p pattern, metadata string) (string, error) {
+	base := hexgrid.DefaultOptions()
+	base.Width = o.Width
+	base.Height = o.Height
+	base.Orientation = o.Orientation
+	base.Color = o.BaseColor
+	base.GridColor = o.GridColor
+	base.Background = o.Background
+	base.GlowEnabled = o.BaseGlow
+	base.GlowBlurRadius = o.BaseGlowBlurRadius
+	base.GlowOpacity = o.BaseGlowOpacity
+	base.Grid.Pitch = o.Pitch
+	// A background hexagon with this radius leaves a small gap to each of its
+	// neighbors, whose centers are one pitch away.
+	base.Grid.Radius = 0.92 * o.Pitch / sqrt3
+	base.Grid.StrokeWidth = 0
+	if o.ShowBackgroundGrid {
+		base.Grid.StrokeWidth = o.GridStrokeWidth
+	}
+	// Every radius scale in this package is a fraction of the pitch.
+	base.ComponentRadius = o.Pitch
+	base.ComponentStrokeWidth = o.ComponentStrokeWidth
+	base.ComponentMiddleHexagonScale = o.ComponentMiddleHexagonScale
+	base.ComponentInnerHexagonScale = o.ComponentInnerHexagonScale
+	base.TraceStrokeWidth = o.TraceStrokeWidth
+	base.TraceSpacing = o.TraceSpacing
+	base.NodeRadius = o.NodeRadius
+
+	scene := hexgrid.Scene{
+		Options:    base,
+		Components: p.Base.components,
+		Traces:     p.Base.traces,
+		Metadata:   metadata,
+	}
+	if len(p.Accent.traces) > 0 {
+		scene.Overlays = []hexgrid.GridOverlay{{
+			Name:           "accent",
+			Color:          o.AccentColor,
+			GlowEnabled:    o.AccentGlow,
+			GlowBlurRadius: o.AccentGlowBlurRadius,
+			GlowOpacity:    o.AccentGlowOpacity,
+			Components:     p.Accent.components,
+			Traces:         p.Accent.traces,
+		}}
+	}
+	return hexgrid.Render(scene)
+}
