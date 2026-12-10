@@ -159,7 +159,7 @@ func TestRotateAndReflectFollowTheDirections(t *testing.T) {
 // under composition, and that the mirrors include the vertical axis of the
 // canvas, so that the design is symmetric from left to right.
 func TestSymmetryGroups(t *testing.T) {
-	sizes := map[string]int{SymmetryD6: 12, SymmetryD3: 6, SymmetryMirror: 2}
+	sizes := map[string]int{SymmetryD6: 12, SymmetryD3: 6, SymmetryD2: 4, SymmetryMirror: 2}
 	probe := hexgrid.GridPosition{Q: 3, R: -1}
 	for _, orientation := range []string{"pointy", "flat"} {
 		for symmetry, size := range sizes {
@@ -198,7 +198,7 @@ func TestSymmetryGroups(t *testing.T) {
 // the drawing's components and traces onto components and traces of the same
 // layer.
 func TestDrawingIsSymmetric(t *testing.T) {
-	for _, symmetry := range []string{SymmetryD6, SymmetryD3, SymmetryMirror} {
+	for _, symmetry := range []string{SymmetryD6, SymmetryD3, SymmetryD2, SymmetryMirror} {
 		o := DefaultOptions()
 		o.Symmetry = symmetry
 		d, err := buildDrawing(t.Context(), o, rand.New(rand.NewSource(3)))
@@ -262,6 +262,7 @@ func TestDrawingInvariants(t *testing.T) {
 		"default":       func(*Options) {},
 		"flat":          func(o *Options) { o.Orientation = "flat" },
 		"d3":            func(o *Options) { o.Symmetry = SymmetryD3 },
+		"d2":            func(o *Options) { o.Symmetry, o.ComponentGroups = SymmetryD2, 12 },
 		"mirror":        func(o *Options) { o.Symmetry, o.ComponentGroups = SymmetryMirror, 16 },
 		"dense":         func(o *Options) { o.ComponentGroups, o.ExtraConnections = 30, 10 },
 		"no center":     func(o *Options) { o.CenterRadius = 0 },

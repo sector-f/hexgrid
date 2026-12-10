@@ -39,12 +39,13 @@ func main() {
 
 ### Symmetry
 
-`Symmetry` selects one of three symmetry groups. Each group is a set of transforms that map the lattice onto itself: rotations by multiples of 60 degrees around the canvas center, and mirror images across lines through the center.
+`Symmetry` selects one of four symmetry groups. Each group is a set of transforms that map the lattice onto itself: rotations by multiples of 60 degrees around the canvas center, and mirror images across lines through the center.
 
 | Symmetry | Transforms | Appearance |
 | --- | --- | --- |
 | `"d6"` | 6 rotations and 6 mirror images | A snowflake. |
 | `"d3"` | 3 rotations and 3 mirror images | A triangular emblem. |
+| `"d2"` | 2 rotations and mirror images across the vertical and horizontal axes | A wide emblem, like an insignia or a playing card. |
 | `"mirror"` | A mirror image across the vertical axis | A bilateral design, like a mask or an insect. |
 
 The mirrors of every group include the vertical axis of the canvas, in either orientation, so every design is symmetric from left to right.
@@ -88,7 +89,7 @@ All dimensions are in inches. The component radii are multiples of `Pitch`, so c
 | `BaseGlow`, `AccentGlow` | `false` | Neon glow on the base layer and on the accent layer. |
 | `BaseGlowBlurRadius`, `BaseGlowOpacity` | `0.03`, `0.55` | Settings of the base glow. |
 | `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.05`, `0.7` | Settings of the accent glow. |
-| `Symmetry` | `"d6"` | Symmetry group: `"d6"`, `"d3"`, or `"mirror"`. |
+| `Symmetry` | `"d6"` | Symmetry group: `"d6"`, `"d3"`, `"d2"`, or `"mirror"`. |
 | `ComponentGroups` | `8` | Number of groups of symmetric components, from 1 to 40. |
 | `CenterRadius` | `2.2` | Radius of the central component in pitches, from 0 to 6. Zero omits it. |
 | `MinComponentRadius`, `MaxComponentRadius` | `0.4`, `1.6` | Range of the other components' radii in pitches, from 0.3 to 4. |

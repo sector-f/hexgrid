@@ -16,6 +16,9 @@ const (
 	// SymmetryD3 repeats the design three times around the center and
 	// mirrors it.
 	SymmetryD3 = "d3"
+	// SymmetryD2 mirrors the design across the vertical and the horizontal
+	// axes, which also repeats it twice around the center.
+	SymmetryD2 = "d2"
 	// SymmetryMirror mirrors the design across the vertical axis.
 	SymmetryMirror = "mirror"
 )
@@ -67,6 +70,8 @@ func symmetryGroup(symmetry, orientation string) []transform {
 	switch symmetry {
 	case SymmetryD3:
 		turnStep = 2
+	case SymmetryD2:
+		turnStep = 3
 	case SymmetryMirror:
 		turnStep = 6
 	}

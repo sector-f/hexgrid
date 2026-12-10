@@ -49,8 +49,8 @@ type Options struct {
 	// AccentGlowOpacity is the opacity of the accent glow, from 0 to 1.
 	AccentGlowOpacity float64
 
-	// Symmetry selects the symmetry of the design: SymmetryD6, SymmetryD3, or
-	// SymmetryMirror.
+	// Symmetry selects the symmetry of the design: SymmetryD6, SymmetryD3,
+	// SymmetryD2, or SymmetryMirror.
 	Symmetry string
 	// ComponentGroups is the number of groups of symmetric components around
 	// the center (1-40). The symmetry repeats each group up to 12 times. The
@@ -177,9 +177,9 @@ func normalizeOptions(o Options) (Options, error) {
 		o.Symmetry = SymmetryD6
 	}
 	switch o.Symmetry {
-	case SymmetryD6, SymmetryD3, SymmetryMirror:
+	case SymmetryD6, SymmetryD3, SymmetryD2, SymmetryMirror:
 	default:
-		return o, fmt.Errorf("symmetry must be %q, %q, or %q", SymmetryD6, SymmetryD3, SymmetryMirror)
+		return o, fmt.Errorf("symmetry must be %q, %q, %q, or %q", SymmetryD6, SymmetryD3, SymmetryD2, SymmetryMirror)
 	}
 
 	for _, item := range []struct {
