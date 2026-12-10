@@ -26,15 +26,17 @@ func TestServeMuxRoutes(t *testing.T) {
 		status int
 		want   []string
 	}{
-		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/district"`, `href="/truchet"`}},
+		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/district"`, `href="/truchet"`, `href="/drainage"`}},
 		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"Circuit Motif Generator", "'/api/circuit/generate'"}},
 		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", "'/api/pcb/generate'"}},
 		{http.MethodPost, "/api/circuit/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodGet, "/district", "", http.StatusOK, []string{"District Map Generator", "'/api/district/generate'"}},
 		{http.MethodGet, "/truchet", "", http.StatusOK, []string{"Truchet Tile Generator", "'/api/truchet/generate'"}},
+		{http.MethodGet, "/drainage", "", http.StatusOK, []string{"Drainage Network Generator", "'/api/drainage/generate'"}},
 		{http.MethodPost, "/api/pcb/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/district/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/truchet/generate", "{}", http.StatusOK, []string{`"svg"`}},
+		{http.MethodPost, "/api/drainage/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodGet, "/unknown", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/api/pcb/generate", "", http.StatusMethodNotAllowed, nil},
 	}
@@ -62,7 +64,7 @@ func TestServeMuxRoutes(t *testing.T) {
 
 func TestGenerateHandlersRejectOversizedBodies(t *testing.T) {
 	body := `{"seed":"` + strings.Repeat("1", maxRequestBody) + `"}`
-	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/district/generate", "/api/truchet/generate"} {
+	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/district/generate", "/api/truchet/generate", "/api/drainage/generate"} {
 		request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 		response := httptest.NewRecorder()
 

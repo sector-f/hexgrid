@@ -590,10 +590,12 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 | `GET /pcb` | The PCB generator page. |
 | `GET /district` | The district map generator page. |
 | `GET /truchet` | The Truchet tile generator page. |
+| `GET /drainage` | The drainage network generator page. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
 | `POST /api/district/generate` | The district map generation API. |
 | `POST /api/truchet/generate` | The Truchet tile generation API. |
+| `POST /api/drainage/generate` | The drainage network generation API. |
 
 Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`.
 
@@ -613,6 +615,10 @@ The page shares the behavior of the PCB page. It regenerates the map after a sho
 
 The controls cover every option of the Truchet generator: the canvas size and hexagon orientation, the curve, accent, grid, and background colors, the probabilities of straight lines, outer arcs, and empty tiles, the range of traces per curve, the probabilities of accent loops, vias, and tile-center components, the pitch and the stroke and spacing dimensions, an independent glow for the curves and for the accent loops, the background grid, and the seed. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the pattern after a short pause when a setting changes.
 
+### Drainage interface
+
+The controls cover every option of the drainage generator: the canvas size and hexagon orientation, the channel, main stem, grid, and background colors, the outlet count and edge, the roughness, the channel step and threshold, the number of traces in the largest channels, the number of accented main stems, the pitch and the stroke and spacing dimensions, an independent glow for the channels and for the main stems, the background grid, and the seed. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the network after a short pause when a setting changes.
+
 ### Color presets
 
 Every generator page has a "Color preset" menu in its "Canvas and appearance" section. When you choose a preset, the page copies the preset's colors into its color inputs and regenerates the image. You can adjust each color afterward. The menu does not change any other setting.
@@ -627,6 +633,7 @@ Each preset has a base color, an accent color, a grid color, and a background co
 | PCB | Base color | Power color | Grid color |
 | District | Building color | Border color | Grid color |
 | Truchet | Curve color | Accent loop color | Grid color |
+| Drainage | Channel color | Main stem color | Grid color |
 
 The circuit page uses the font color only if you select "Use a custom font color." Otherwise, the labels use the stroke color.
 

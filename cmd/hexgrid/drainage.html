@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drainage Network Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #111315;
+      --panel: #191c1f;
+      --panel-raised: #202428;
+      --border: #353b40;
+      --text: #e7e9eb;
+      --muted: #a1a9af;
+      --accent: #4c9be8;
+      --accent-hover: #74b3ef;
+      --danger: #ff9c91;
+      --field: #101214;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--page);
+      color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #151719;
+    }
+    h1 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: .01em; }
+    .subtitle { color: var(--muted); margin-top: 3px; font-size: 12px; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(330px, 390px) minmax(0, 1fr);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    aside {
+      padding: 18px;
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+    .preview-column {
+      min-width: 0;
+      min-height: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-title {
+      margin: 17px 0 11px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label, .field-label { display: block; margin-bottom: 5px; font-size: 12px; color: #d4d8db; }
+    input, select {
+      width: 100%;
+      min-width: 0;
+      min-height: 35px;
+      border: 1px solid #42494f;
+      border-radius: 5px;
+      padding: 7px 9px;
+      background: var(--field);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px #4c9be82b; }
+    input:disabled, select:disabled { opacity: .45; cursor: not-allowed; }
+    input[type="checkbox"] { width: 16px; min-height: 16px; height: 16px; accent-color: var(--accent); }
+    input[type="color"] { min-height: 35px; height: 35px; padding: 3px; cursor: pointer; }
+    .check-field { display: flex; align-items: center; gap: 8px; min-height: 35px; }
+    .check-field label { margin: 0; color: var(--text); }
+    .hint { color: var(--muted); font-size: 11px; margin-top: 5px; }
+    .seed-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+    button {
+      border: 1px solid #2c6fb0;
+      border-radius: 5px;
+      padding: 9px 12px;
+      background: var(--accent);
+      color: #0d1724;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    button.secondary { border-color: #464d52; background: var(--panel-raised); color: var(--text); }
+    button.secondary:hover { background: #2a3035; }
+    .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .preview-heading { font-size: 13px; font-weight: 700; }
+    #status { min-height: 18px; color: var(--muted); font-size: 12px; text-align: right; }
+    #status.error { color: var(--danger); }
+    .canvas {
+      flex: 1 1 0;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background-color: #17191b;
+      background-image: linear-gradient(45deg, #202326 25%, transparent 25%), linear-gradient(-45deg, #202326 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #202326 75%), linear-gradient(-45deg, transparent 75%, #202326 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    #preview { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+    .empty { max-width: 340px; color: var(--muted); text-align: center; }
+    .footer-note { font-size: 11px; color: var(--muted); }
+    @media (max-width: 900px) {
+      main { grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); }
+      aside { padding: 14px; }
+      .preview-column { padding: 14px; }
+    }
+    @media (max-width: 700px) {
+      header { padding: 12px 15px; }
+      h1 { font-size: 17px; }
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(180px, 42%) minmax(0, 1fr);
+      }
+      .preview-column { grid-row: 1; padding: 10px; gap: 8px; }
+      aside {
+        grid-row: 2;
+        border-right: 0;
+        border-top: 1px solid var(--border);
+      }
+      .canvas { padding: 8px; }
+      .footer-note { display: none; }
+      #status { max-width: 55%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Drainage Network Generator</h1>
+      <div class="subtitle">Configure a terrain whose runoff collects into branching channels and glowing main stems</div>
+    </div>
+    <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
+  </header>
+  <main>
+    <aside>
+      <form id="optionsForm" autocomplete="off">
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy" selected>Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="baseColor">Channel color</label><input id="baseColor" type="color" value="#4c9be8"></div>
+          <div class="field"><label for="accentColor">Main stem color</label><input id="accentColor" type="color" value="#e8e04c"></div>
+          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+        </div>
+        <div class="hint">Choosing a preset replaces the channel, main stem, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Outlets and terrain</div>
+        <div class="fields">
+          <div class="field"><label for="outletCount">Outlets</label><input id="outletCount" type="number" min="1" max="12" step="1" value="3" required></div>
+          <div class="field"><label for="outletEdge">Outlet edge</label><select id="outletEdge"><option value="any" selected>Any edge</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></div>
+          <div class="field full"><label for="roughness">Roughness</label><input id="roughness" type="number" min="0" max="1" step="0.05" value="0.5" required></div>
+        </div>
+        <div class="hint">Every part of the canvas drains to one of the outlets on the canvas edge. The terrain slopes down to the outlets and has random hills, and the roughness sets the weight of the random noise on top of them. Rough terrain makes the channels wind more and the basins more unequal.</div>
+
+        <div class="section-title">Channels</div>
+        <div class="fields">
+          <div class="field"><label for="channelStep">Channel step</label><input id="channelStep" type="number" min="1" max="4" step="1" value="2" required></div>
+          <div class="field"><label for="channelThreshold">Channel threshold</label><input id="channelThreshold" type="number" min="1" max="1000" step="1" value="4" required></div>
+          <div class="field"><label for="maxLines">Traces in the largest channels</label><input id="maxLines" type="number" min="1" max="3" step="1" value="3" required></div>
+          <div class="field"><label for="accentRivers">Accented main stems</label><input id="accentRivers" type="number" min="0" max="12" step="1" value="3" required></div>
+        </div>
+        <div class="hint">A channel can turn or branch only every few lattice steps, which the channel step sets. A cell holds a channel if at least the threshold number of drainage cells drain through it, so a smaller threshold draws more tributaries. The channels of the highest stream order have the most parallel traces, and each lower order has one trace fewer. The main stem of a basin follows the largest tributary from the outlet up to a source, and the largest basins draw theirs in the main stem color.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.16" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" type="number" min="0.001" step="0.001" value="0.007" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" value="0.006" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.60" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.34" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0.001" step="0.001" value="0.02" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" value="0.009" required></div>
+        </div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must fit inside the components where channels join.</div>
+
+        <div class="section-title">Channel glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="baseGlowEnabled" type="checkbox"><label for="baseGlowEnabled">Enable glow on the channels and components</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.03" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
+        </div>
+
+        <div class="section-title">Accent glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="accentGlowEnabled" type="checkbox"><label for="accentGlowEnabled">Enable glow on the main stems</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.6" required></div>
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="showBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color" value="#4c9be8"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" value="0.003" required></div>
+        </div>
+
+        <div class="section-title">Randomness</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="seedSet" type="checkbox" checked><label for="seedSet">Keep a fixed seed while adjusting settings</label></div>
+          <div class="field full">
+            <div class="seed-row">
+              <div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div>
+              <button id="newImageButton" type="button">Generate new network</button>
+            </div>
+            <div class="hint">A fixed seed keeps the same terrain while you change colors and drawing settings. Disable it to use a new seed for each update.</div>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <section class="preview-column" aria-label="Generated SVG preview">
+      <div class="preview-toolbar">
+        <div class="preview-heading">Live preview</div>
+        <div id="status" role="status" aria-live="polite">Generating initial network…</div>
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="empty" id="emptyState">The generated drainage network will appear here.</div>
+        <img id="preview" alt="Generated drainage network SVG preview" hidden>
+      </div>
+      <div class="footer-note">Save SVG downloads the vector network currently shown in the preview.</div>
+    </section>
+  </main>
+
+  {{template "colorPresetScript" .}}
+  <script>
+    (() => {
+      const form = document.getElementById('optionsForm');
+      const preview = document.getElementById('preview');
+      const emptyState = document.getElementById('emptyState');
+      const status = document.getElementById('status');
+      const saveButton = document.getElementById('saveButton');
+      const newImageButton = document.getElementById('newImageButton');
+      const seedSet = document.getElementById('seedSet');
+      const seedInput = document.getElementById('seed');
+      const backgroundMode = document.getElementById('backgroundMode');
+      const backgroundColorField = document.getElementById('backgroundColorField');
+      let debounceTimer = null;
+      let activeController = null;
+      let requestNumber = 0;
+      let currentSVG = '';
+      let previewURL = '';
+
+      function value(id) { return document.getElementById(id).value; }
+      function number(id) { return Number(value(id)); }
+      function checked(id) { return document.getElementById(id).checked; }
+
+      function syncControls() {
+        seedInput.disabled = !seedSet.checked;
+        backgroundColorField.hidden = backgroundMode.value !== 'custom';
+      }
+
+      function collectOptions() {
+        let background = backgroundMode.value;
+        if (background === 'custom') background = value('backgroundColor');
+        return {
+          width: number('width'),
+          height: number('height'),
+          orientation: value('orientation'),
+          baseColor: value('baseColor'),
+          accentColor: value('accentColor'),
+          gridColor: value('gridColor'),
+          background,
+          baseGlow: checked('baseGlowEnabled'),
+          baseGlowBlurRadius: number('baseGlowBlurRadius'),
+          baseGlowOpacity: number('baseGlowOpacity'),
+          accentGlow: checked('accentGlowEnabled'),
+          accentGlowBlurRadius: number('accentGlowBlurRadius'),
+          accentGlowOpacity: number('accentGlowOpacity'),
+          outletCount: number('outletCount'),
+          outletEdge: value('outletEdge'),
+          channelStep: number('channelStep'),
+          channelThreshold: number('channelThreshold'),
+          roughness: number('roughness'),
+          maxLines: number('maxLines'),
+          accentRivers: number('accentRivers'),
+          pitch: number('pitch'),
+          componentStrokeWidth: number('componentStrokeWidth'),
+          componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
+          componentInnerHexagonScale: number('componentInnerHexagonScale'),
+          traceStrokeWidth: number('traceStrokeWidth'),
+          traceSpacing: number('traceSpacing'),
+          nodeRadius: number('nodeRadius'),
+          showBackgroundGrid: checked('showBackgroundGrid'),
+          gridStrokeWidth: number('gridStrokeWidth'),
+          seed: seedInput.value.trim(),
+          seedSet: checked('seedSet')
+        };
+      }
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle('error', isError);
+      }
+
+      function scheduleGenerate() {
+        syncControls();
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(generate, 300);
+      }
+
+      async function generate() {
+        const thisRequest = ++requestNumber;
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+        setStatus('Generating…');
+        newImageButton.disabled = true;
+        const options = collectOptions();
+
+        try {
+          const response = await fetch('/api/drainage/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(options),
+            signal: activeController.signal
+          });
+          const body = await response.json();
+          if (thisRequest !== requestNumber) return;
+          if (!response.ok) throw new Error(body.error || 'Generation failed.');
+          if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
+
+          const nextURL = URL.createObjectURL(new Blob([body.svg], { type: 'image/svg+xml;charset=utf-8' }));
+          const previousURL = previewURL;
+          previewURL = nextURL;
+          preview.onload = () => {
+            if (previousURL) URL.revokeObjectURL(previousURL);
+            if (thisRequest !== requestNumber) return;
+            currentSVG = body.svg;
+            preview.hidden = false;
+            emptyState.hidden = true;
+            saveButton.disabled = false;
+            setStatus('Up to date');
+          };
+          preview.onerror = () => {
+            if (thisRequest !== requestNumber) return;
+            URL.revokeObjectURL(nextURL);
+            if (previewURL === nextURL) previewURL = '';
+            setStatus('Could not display the generated SVG.', true);
+            newImageButton.disabled = false;
+          };
+          preview.src = nextURL;
+        } catch (error) {
+          if (error.name === 'AbortError' || thisRequest !== requestNumber) return;
+          setStatus(error.message || 'Generation failed.', true);
+        } finally {
+          if (thisRequest === requestNumber) newImageButton.disabled = false;
+        }
+      }
+
+      function randomSeed() {
+        if (window.crypto && window.crypto.getRandomValues && typeof BigInt === 'function') {
+          const words = new Uint32Array(2);
+          window.crypto.getRandomValues(words);
+          return BigInt.asIntN(64, (BigInt(words[0]) << 32n) | BigInt(words[1])).toString();
+        }
+        return String(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+      }
+
+      form.addEventListener('submit', event => event.preventDefault());
+      form.addEventListener('input', scheduleGenerate);
+      form.addEventListener('change', scheduleGenerate);
+      seedSet.addEventListener('change', syncControls);
+      backgroundMode.addEventListener('change', syncControls);
+      // The change event reaches the select before it bubbles to the form, so
+      // this listener applies the preset before scheduleGenerate shows or hides
+      // the background color field.
+      document.getElementById('colorPreset').addEventListener('change', event => applyColorPreset(event.target.value, { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }));
+
+      newImageButton.addEventListener('click', () => {
+        if (checked('seedSet')) seedInput.value = randomSeed();
+        clearTimeout(debounceTimer);
+        generate();
+      });
+
+      saveButton.addEventListener('click', () => {
+        if (!currentSVG) return;
+        const blob = new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'drainage.svg';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      syncControls();
+      generate();
+    })();
+  </script>
+</body>
+</html>

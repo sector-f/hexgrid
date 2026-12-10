@@ -35,6 +35,7 @@ const landingPage = `<!doctype html>
     <li><a href="/pcb">PCB layout generator</a></li>
     <li><a href="/district">District map generator</a></li>
     <li><a href="/truchet">Truchet tile generator</a></li>
+    <li><a href="/drainage">Drainage network generator</a></li>
   </ul>
 </body>
 </html>
@@ -66,7 +67,7 @@ func newServeCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web interfaces of the generators",
-		Long:  "Serve the web interfaces of the circuit, pcb, district, and truchet generators over HTTP.",
+		Long:  "Serve the web interfaces of the circuit, pcb, district, truchet, and drainage generators over HTTP.",
 		Args:  cobra.NoArgs,
 		RunE: func(*cobra.Command, []string) error {
 			server := &http.Server{
@@ -98,10 +99,12 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("GET /pcb", handlePCBPage)
 	mux.HandleFunc("GET /district", handleDistrictPage)
 	mux.HandleFunc("GET /truchet", handleTruchetPage)
+	mux.HandleFunc("GET /drainage", handleDrainagePage)
 	mux.HandleFunc("POST /api/circuit/generate", handleCircuitGenerate)
 	mux.HandleFunc("POST /api/pcb/generate", handlePCBGenerate)
 	mux.HandleFunc("POST /api/district/generate", handleDistrictGenerate)
 	mux.HandleFunc("POST /api/truchet/generate", handleTruchetGenerate)
+	mux.HandleFunc("POST /api/drainage/generate", handleDrainageGenerate)
 	return mux
 }
 
