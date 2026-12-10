@@ -38,6 +38,10 @@ type sigilRequest struct {
 	AccentGlow                  bool    `json:"accentGlow"`
 	AccentGlowBlurRadius        float64 `json:"accentGlowBlurRadius"`
 	AccentGlowOpacity           float64 `json:"accentGlowOpacity"`
+	BreachColor                 string  `json:"breachColor"`
+	BreachGlow                  bool    `json:"breachGlow"`
+	BreachGlowBlurRadius        float64 `json:"breachGlowBlurRadius"`
+	BreachGlowOpacity           float64 `json:"breachGlowOpacity"`
 	Symmetry                    string  `json:"symmetry"`
 	ComponentGroups             int     `json:"componentGroups"`
 	CenterRadius                float64 `json:"centerRadius"`
@@ -82,6 +86,10 @@ func defaultSigilRequest() sigilRequest {
 		AccentGlow:                  o.AccentGlow,
 		AccentGlowBlurRadius:        o.AccentGlowBlurRadius,
 		AccentGlowOpacity:           o.AccentGlowOpacity,
+		BreachColor:                 o.BreachColor,
+		BreachGlow:                  o.BreachGlow,
+		BreachGlowBlurRadius:        o.BreachGlowBlurRadius,
+		BreachGlowOpacity:           o.BreachGlowOpacity,
 		Symmetry:                    o.Symmetry,
 		ComponentGroups:             o.ComponentGroups,
 		CenterRadius:                o.CenterRadius,
@@ -153,8 +161,8 @@ func (r sigilRequest) options() (sigil.Options, error) {
 		return sigil.Options{}, err
 	}
 	gridColor := strings.TrimSpace(r.GridColor)
-	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
-		return sigil.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
+	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) || !paintPattern.MatchString(r.BreachColor) {
+		return sigil.Options{}, fmt.Errorf("base, accent, and breach colors must be hex colors or CSS color names")
 	}
 	if gridColor != "" && !paintPattern.MatchString(gridColor) {
 		return sigil.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
@@ -189,6 +197,10 @@ func (r sigilRequest) options() (sigil.Options, error) {
 		AccentGlow:                  r.AccentGlow,
 		AccentGlowBlurRadius:        r.AccentGlowBlurRadius,
 		AccentGlowOpacity:           r.AccentGlowOpacity,
+		BreachColor:                 r.BreachColor,
+		BreachGlow:                  r.BreachGlow,
+		BreachGlowBlurRadius:        r.BreachGlowBlurRadius,
+		BreachGlowOpacity:           r.BreachGlowOpacity,
 		Symmetry:                    r.Symmetry,
 		ComponentGroups:             r.ComponentGroups,
 		CenterRadius:                r.CenterRadius,

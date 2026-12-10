@@ -107,6 +107,8 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 	}{
 		{"empty base color", func(o *Options) { o.BaseColor = " " }},
 		{"empty accent color", func(o *Options) { o.AccentColor = "" }},
+		{"empty breach color", func(o *Options) { o.BreachColor = " " }},
+		{"breach glow without opacity", func(o *Options) { o.BreachGlow, o.BreachGlowOpacity = true, 0 }},
 		{"unknown orientation", func(o *Options) { o.Orientation = "round" }},
 		{"unknown symmetry", func(o *Options) { o.Symmetry = "d4" }},
 		{"rotation without mirrors", func(o *Options) { o.Symmetry = "c6" }},
@@ -208,7 +210,7 @@ func TestDrawingIsSymmetric(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, l := range []layer{d.Base, d.Accent} {
+		for _, l := range []layer{d.Base, d.Accent, d.Breach} {
 			components := make(map[hexgrid.GridComponent]bool)
 			for _, c := range l.components {
 				components[c] = true
@@ -313,7 +315,7 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 	}
 	used := make(map[hexgrid.GridPosition]bool)
 	touched := make(map[hexgrid.GridPosition]bool)
-	for _, l := range []layer{d.Base, d.Accent} {
+	for _, l := range []layer{d.Base, d.Accent, d.Breach} {
 		for i, trace := range l.traces {
 			if !l.placed[trace.Start] {
 				t.Errorf("trace %d starts at %v, which has no component in its layer", i, trace.Start)
@@ -424,8 +426,8 @@ func TestBreachesAreUniquePathsToTheCenter(t *testing.T) {
 				}
 				owner[i] = k
 				c := b.connections[i]
-				if c.open || !c.accent {
-					t.Errorf("seed %d: breach %d follows trace %d, which is open or not accented", seed, k, i)
+				if c.open || !c.breach {
+					t.Errorf("seed %d: breach %d follows trace %d, which is open or not a breach trace", seed, k, i)
 				}
 				ends[c.path[0]]++
 				ends[c.path[len(c.path)-1]]++

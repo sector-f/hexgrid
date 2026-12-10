@@ -82,11 +82,11 @@ Each copy of a component or a trace is damaged independently, so the damage has 
 
 ### Breaches
 
-`Breaches` adds up to that many breach routes, which have no symmetry. A breach starts at a port on the rim of the sigil's circle, far from the other ports, where a small component marks the port. A router finds a path from the port to a component that intact traces connect to the central component. On the way, the path may cross the symmetry axes, because it has no images, but it never passes under a component. The breach then follows the intact traces to the center, and those traces turn into accent traces.
+`Breaches` adds up to that many breach routes, which have no symmetry. A breach starts at a port on the rim of the sigil's circle, far from the other ports, where a small component marks the port. A router finds a path from the port to a component that intact traces connect to the central component. On the way, the path may cross the symmetry axes, because it has no images, but it never passes under a component. The breach then follows the intact traces to the center, and those traces turn into breach traces.
 
 The generator adds the breaches after the corruption, so a breach never follows a cut trace or passes through a removed component. No two breaches share a trace, and the paths from the ports never share a position, so every breach takes its own way through the sigil, and the breaches meet only at shared components and at the center. If no port leads to an intact path, the generator adds fewer breaches. A sigil without a central component has no breaches.
 
-The breaches stand out best if no other trace uses the accent color, which you get by setting `AccentProbability` to 0.
+The breaches use `BreachColor`, in their own overlay with its own glow settings. The breach overlay lies above the accent overlay, so the components on a breach show the breach color. That includes the central component, even if `AccentCenter` is true.
 
 ## Options
 
@@ -98,11 +98,14 @@ All dimensions are in inches. The component radii are multiples of `Pitch`, so c
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#F2C14E"` | Color of most traces and components. |
 | `AccentColor` | `"#B15EFF"` | Color of the accented traces and of the center. |
+| `BreachColor` | `"#FF2E63"` | Color of the breach routes and of the components on them. |
 | `GridColor` | `""` | Color of the background grid. If it is empty, the grid uses `BaseColor`. |
 | `Background` | `"none"` | Canvas fill. |
 | `BaseGlow`, `AccentGlow` | `false` | Neon glow on the base layer and on the accent layer. |
 | `BaseGlowBlurRadius`, `BaseGlowOpacity` | `0.03`, `0.55` | Settings of the base glow. |
 | `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.05`, `0.7` | Settings of the accent glow. |
+| `BreachGlow` | `false` | Neon glow on the breach routes. |
+| `BreachGlowBlurRadius`, `BreachGlowOpacity` | `0.05`, `0.7` | Settings of the breach glow. |
 | `Symmetry` | `"d6"` | Symmetry group: `"d6"`, `"d3"`, `"d2"`, or `"mirror"`. |
 | `ComponentGroups` | `8` | Number of groups of symmetric components, from 1 to 40. |
 | `CenterRadius` | `2.2` | Radius of the central component in pitches, from 0 to 6. Zero omits it. |

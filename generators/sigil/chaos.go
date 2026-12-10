@@ -133,7 +133,7 @@ func (b *builder) cut(c connection, at map[hexgrid.GridPosition]int) []connectio
 // central component, and the breach then follows those traces to the center.
 // No two breaches use the same trace, and the breach paths outside the traces
 // never share a position, so every breach takes its own path through the
-// sigil. The breaches use AccentColor. The method adds no breaches if the
+// sigil. The breaches use BreachColor. The method adds no breaches if the
 // sigil has no central component.
 func (b *builder) addBreaches() {
 	center := -1
@@ -179,11 +179,11 @@ func (b *builder) addBreaches() {
 		}
 
 		// The breach follows the traces from the entry component back to the
-		// center, and those traces turn into accent traces.
+		// center, and those traces turn into breach traces.
 		breach := []int{len(b.connections)}
 		for i := at[entry[0]]; i != center; i = b.connectionEnd(b.connections[parent[i]], i, at) {
 			used[parent[i]] = true
-			b.connections[parent[i]].accent = true
+			b.connections[parent[i]].breach = true
 			breach = append(breach, parent[i])
 		}
 		b.breaches = append(b.breaches, breach)
@@ -193,7 +193,7 @@ func (b *builder) addBreaches() {
 		port := entry[len(entry)-1]
 		at[port] = len(b.components)
 		b.components = append(b.components, component{position: port, radius: max(minPortRadius, b.o.MinComponentRadius), group: -1})
-		b.connections = append(b.connections, connection{path: entry, lines: b.o.MaxLines, accent: true})
+		b.connections = append(b.connections, connection{path: entry, lines: b.o.MaxLines, breach: true})
 		// A later breach must not follow this breach's path to its port.
 		used[len(b.connections)-1] = true
 	}

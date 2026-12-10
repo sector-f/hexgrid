@@ -27,6 +27,9 @@ type Options struct {
 	BaseColor string
 	// AccentColor is the color of the accented traces and of the center.
 	AccentColor string
+	// BreachColor is the color of the breach routes and of the components on
+	// them, including the central component if a breach reaches it.
+	BreachColor string
 	// GridColor is the color of the background grid. If it is empty, the
 	// background grid uses BaseColor.
 	GridColor string
@@ -48,6 +51,13 @@ type Options struct {
 	AccentGlowBlurRadius float64
 	// AccentGlowOpacity is the opacity of the accent glow, from 0 to 1.
 	AccentGlowOpacity float64
+	// BreachGlow adds a neon bloom to the breach routes.
+	BreachGlow bool
+	// BreachGlowBlurRadius is the Gaussian blur standard deviation of the
+	// breach glow, in inches.
+	BreachGlowBlurRadius float64
+	// BreachGlowOpacity is the opacity of the breach glow, from 0 to 1.
+	BreachGlowOpacity float64
 
 	// Symmetry selects the symmetry of the design: SymmetryD6, SymmetryD3,
 	// SymmetryD2, or SymmetryMirror.
@@ -88,7 +98,7 @@ type Options struct {
 	// Breaches is the number of breach routes (0-8). A breach has no
 	// symmetry: it starts at a port on the rim of the sigil, finds its own way
 	// to a component, and follows undamaged traces to the central component,
-	// in AccentColor. No two breaches share a trace. A sigil without a
+	// in BreachColor. No two breaches share a trace. A sigil without a
 	// central component has no breaches.
 	Breaches int
 
@@ -127,11 +137,14 @@ func DefaultOptions() Options {
 		Orientation:                 "pointy",
 		BaseColor:                   "#F2C14E",
 		AccentColor:                 "#B15EFF",
+		BreachColor:                 "#FF2E63",
 		Background:                  "none",
 		BaseGlowBlurRadius:          0.03,
 		BaseGlowOpacity:             0.55,
 		AccentGlowBlurRadius:        0.05,
 		AccentGlowOpacity:           0.7,
+		BreachGlowBlurRadius:        0.05,
+		BreachGlowOpacity:           0.7,
 		Symmetry:                    SymmetryD6,
 		ComponentGroups:             8,
 		CenterRadius:                2.2,
@@ -166,6 +179,7 @@ func (o Options) Validate() error {
 func normalizeOptions(o Options) (Options, error) {
 	o.BaseColor = strings.TrimSpace(o.BaseColor)
 	o.AccentColor = strings.TrimSpace(o.AccentColor)
+	o.BreachColor = strings.TrimSpace(o.BreachColor)
 	o.GridColor = strings.TrimSpace(o.GridColor)
 	o.Background = strings.TrimSpace(o.Background)
 	if o.BaseColor == "" {
@@ -173,6 +187,9 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if o.AccentColor == "" {
 		return o, fmt.Errorf("accent color cannot be empty")
+	}
+	if o.BreachColor == "" {
+		return o, fmt.Errorf("breach color cannot be empty")
 	}
 	if o.Background == "" {
 		o.Background = "none"
@@ -219,6 +236,7 @@ func normalizeOptions(o Options) (Options, error) {
 	}{
 		{"base", o.BaseGlow, o.BaseGlowBlurRadius, o.BaseGlowOpacity},
 		{"accent", o.AccentGlow, o.AccentGlowBlurRadius, o.AccentGlowOpacity},
+		{"breach", o.BreachGlow, o.BreachGlowBlurRadius, o.BreachGlowOpacity},
 	} {
 		if !isFinite(glow.radius) || glow.radius < 0 {
 			return o, fmt.Errorf("%s glow blur radius must be finite and greater than or equal to zero", glow.name)

@@ -106,6 +106,9 @@ type connection struct {
 	lines int
 	// accent reports whether the trace uses the accent color.
 	accent bool
+	// breach reports whether the trace belongs to a breach route, which uses
+	// the breach color.
+	breach bool
 	// open reports whether the trace ends at a terminal pad instead of a
 	// component. Rays are open, and so are the traces that corruption cuts.
 	open bool

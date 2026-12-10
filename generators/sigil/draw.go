@@ -26,8 +26,10 @@ func (l *layer) addComponent(c component) {
 type drawing struct {
 	// Base holds the traces and components in the base color, and Accent
 	// holds the accented traces, their components, and the accented center.
+	// Breach holds the breach routes and the components on them.
 	Base   layer
 	Accent layer
+	Breach layer
 }
 
 // draw converts the components and connections of b into components and
@@ -38,6 +40,7 @@ func (b *builder) draw() drawing {
 	d := drawing{
 		Base:   layer{placed: make(map[hexgrid.GridPosition]bool)},
 		Accent: layer{placed: make(map[hexgrid.GridPosition]bool)},
+		Breach: layer{placed: make(map[hexgrid.GridPosition]bool)},
 	}
 	at := make(map[hexgrid.GridPosition]component)
 	for i, c := range b.components {
@@ -54,7 +57,10 @@ func (b *builder) draw() drawing {
 
 	for _, c := range b.connections {
 		l := &d.Base
-		if c.accent {
+		switch {
+		case c.breach:
+			l = &d.Breach
+		case c.accent:
 			l = &d.Accent
 		}
 		l.addComponent(at[c.path[0]])

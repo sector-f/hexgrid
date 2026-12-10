@@ -48,6 +48,10 @@ func bindSigilFlags(flags *pflag.FlagSet) *sigilFlags {
 	flags.BoolVar(&opts.AccentGlow, "accent-glow", opts.AccentGlow, "Enable neon glow on the accent traces and components.")
 	flags.Float64Var(&opts.AccentGlowBlurRadius, "accent-glow-blur-radius", opts.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
 	flags.Float64Var(&opts.AccentGlowOpacity, "accent-glow-opacity", opts.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
+	flags.StringVar(&opts.BreachColor, "breach-color", opts.BreachColor, "Color of the breach routes and of the components on them.")
+	flags.BoolVar(&opts.BreachGlow, "breach-glow", opts.BreachGlow, "Enable neon glow on the breach routes.")
+	flags.Float64Var(&opts.BreachGlowBlurRadius, "breach-glow-blur-radius", opts.BreachGlowBlurRadius, "Breach neon glow Gaussian blur radius, in inches.")
+	flags.Float64Var(&opts.BreachGlowOpacity, "breach-glow-opacity", opts.BreachGlowOpacity, "Breach neon glow opacity from 0 to 1.")
 
 	flags.StringVar(&opts.Symmetry, "symmetry", opts.Symmetry, "Symmetry of the design: 'd6', 'd3', 'd2', or 'mirror'.")
 	flags.IntVar(&opts.ComponentGroups, "component-groups", opts.ComponentGroups, "Number of groups of symmetric components (1-40).")
@@ -61,7 +65,7 @@ func bindSigilFlags(flags *pflag.FlagSet) *sigilFlags {
 	flags.Float64Var(&opts.AccentProbability, "accent-probability", opts.AccentProbability, "Probability from 0 to 1 that a group of traces uses the accent color.")
 	flags.BoolVar(&opts.AccentCenter, "accent-center", opts.AccentCenter, "Draw the central component in the accent color; use --accent-center=false to draw it in the base color.")
 	flags.Float64Var(&opts.Corruption, "corruption", opts.Corruption, "Probability from 0 to 1 that each component is removed and that each trace is cut, which breaks the symmetry.")
-	flags.IntVar(&opts.Breaches, "breaches", opts.Breaches, "Number of asymmetric breach routes from the rim to the center (0-8).")
+	flags.IntVar(&opts.Breaches, "breaches", opts.Breaches, "Number of asymmetric breach routes from the rim to the center, in the breach color (0-8).")
 
 	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
 	flags.Float64Var(&opts.ComponentStrokeWidth, "component-stroke-width", opts.ComponentStrokeWidth, "Component outline width, in inches.")

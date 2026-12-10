@@ -113,8 +113,10 @@ func renderDrawing(o Options, d drawing, metadata string) (string, error) {
 		Traces:     d.Base.traces,
 		Metadata:   metadata,
 	}
+	// The breach overlay comes last, so that a component on a breach, such as
+	// the central component, shows the breach color.
 	if len(d.Accent.traces) > 0 || len(d.Accent.components) > 0 {
-		scene.Overlays = []hexgrid.GridOverlay{{
+		scene.Overlays = append(scene.Overlays, hexgrid.GridOverlay{
 			Name:           "accent",
 			Color:          o.AccentColor,
 			GlowEnabled:    o.AccentGlow,
@@ -122,7 +124,18 @@ func renderDrawing(o Options, d drawing, metadata string) (string, error) {
 			GlowOpacity:    o.AccentGlowOpacity,
 			Components:     d.Accent.components,
 			Traces:         d.Accent.traces,
-		}}
+		})
+	}
+	if len(d.Breach.traces) > 0 {
+		scene.Overlays = append(scene.Overlays, hexgrid.GridOverlay{
+			Name:           "breach",
+			Color:          o.BreachColor,
+			GlowEnabled:    o.BreachGlow,
+			GlowBlurRadius: o.BreachGlowBlurRadius,
+			GlowOpacity:    o.BreachGlowOpacity,
+			Components:     d.Breach.components,
+			Traces:         d.Breach.traces,
+		})
 	}
 	return hexgrid.Render(scene)
 }

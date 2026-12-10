@@ -646,12 +646,12 @@ Generate a glowing snowflake on a dark background:
   -o sigil.svg
 ```
 
-Generate a damaged snowflake with three breach routes in the accent color:
+Generate a damaged snowflake with three glowing breach routes:
 
 ```sh
 ./hexgrid sigil \
-  --corruption 0.12 --breaches 3 --accent-probability 0 \
-  --background '#0b0b16' --accent-glow \
+  --corruption 0.12 --breaches 3 \
+  --background '#0b0b16' --breach-glow \
   --seed 4 \
   -o breached.svg
 ```
@@ -691,6 +691,9 @@ Run `./hexgrid sigil --help` for the complete flag list and the defaults that th
 | `--accent-center` | `true` | Draw the central component in the accent color. |
 | `--corruption` | `0` | Probability that each component other than the center is removed and that each trace between two components is cut, which breaks the symmetry. |
 | `--breaches` | `0` | Number of asymmetric breach routes from the rim of the sigil to the center, from 0 to 8. |
+| `--breach-color` | `#FF2E63` | Color of the breach routes and of the components on them. |
+| `--breach-glow` | `false` | Neon glow on the breach routes. |
+| `--breach-glow-blur-radius`, `--breach-glow-opacity` | `0.05`, `0.7` | Settings of the breach glow. |
 | `--pitch` | `0.18` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
 | `--component-stroke-width` | `0.008` | Component outline width. |
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
@@ -761,7 +764,7 @@ The controls cover every option of the vault generator: the canvas size and hexa
 
 ### Sigil interface
 
-The controls cover every option of the sigil generator: the canvas size and hexagon orientation, the base, accent, grid, and background colors, the symmetry, the number of component groups, the radii of the center and of the other components, the number of extra connections, the range of traces per connection, the probabilities of rays and accent traces, whether the center uses the accent color, the corruption and the number of breaches, the pitch and the stroke and spacing dimensions, an independent glow for the base and accent layers, the background grid, and the seed. The page disables the accent-center checkbox while the center radius is 0. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the sigil after a short pause when a setting changes.
+The controls cover every option of the sigil generator: the canvas size and hexagon orientation, the base, accent, grid, and background colors, the symmetry, the number of component groups, the radii of the center and of the other components, the number of extra connections, the range of traces per connection, the probabilities of rays and accent traces, whether the center uses the accent color, the corruption, the number and color of the breaches, the pitch and the stroke and spacing dimensions, an independent glow for the base layer, the accent layer, and the breaches, the background grid, and the seed. The page disables the accent-center checkbox while the center radius is 0. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the sigil after a short pause when a setting changes.
 
 ### Color presets
 
