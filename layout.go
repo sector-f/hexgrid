@@ -18,6 +18,30 @@ var colorPattern = regexp.MustCompile(`^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-
 func sub(a, b geometry.Point) geometry.Point { return geometry.Point{X: a.X - b.X, Y: a.Y - b.Y} }
 func isFinite(value float64) bool            { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
+// overlayNamePattern matches the names that a GridOverlay may have. The renderer
+// uses the name as a prefix of SVG IDs.
+var overlayNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
+// GridOverlay is an additional set of components and traces that is drawn above a
+// Scene's base layers with its own color and glow settings. It is validated like the
+// base scene, except that each of its traces must start and end at components of the
+// same overlay. The other styling comes from the Scene's Options.
+type GridOverlay struct {
+	// Name identifies the overlay and prefixes its SVG IDs. It must start with a
+	// lowercase letter, contain only lowercase letters, digits, and hyphens, and be
+	// unique within the Scene.
+	Name  string
+	Color string
+	// GlowEnabled adds a soft neon bloom to this overlay.
+	GlowEnabled bool
+	// GlowBlurRadius is the Gaussian blur standard deviation, in inches.
+	GlowBlurRadius float64
+	// GlowOpacity controls the opacity of the blurred glow (0-1).
+	GlowOpacity float64
+	Components  []GridComponent
+	Traces      []GridTrace
+}
+
 // GridLabelCandidate is one alternative text value for a label. Candidates are
 // tried in order until one can be placed without colliding with the scene. SideOrder
 // lists the component's sides, numbered 0 to 5, in the order in which to try them.
@@ -131,6 +155,8 @@ type Scene struct {
 	Components []GridComponent
 	Traces     []GridTrace
 	Labels     []GridLabelRequest
+	// Overlays are drawn above the base layers, in order.
+	Overlays []GridOverlay
 }
 
 // buildGeometryScene converts a grid-oriented scene into its private low-level representation.
@@ -141,7 +167,6 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		return geometry.Scene{}, err
 	}
 
-	baseAngle := geometry.OrientationBaseAngle(o.Orientation)
 	visual := geometry.Scene{
 		Width:                       o.Width,
 		Height:                      o.Height,
@@ -163,21 +188,96 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		LabelFontSize:               o.LabelFontSize,
 	}
 
-	componentsByPosition := make(map[GridPosition]geometry.Component, len(layout.Components))
-	for i, component := range layout.Components {
+	var err error
+	visual.Components, visual.Traces, visual.Terminals, err = buildLayer(o, layout.Components, layout.Traces)
+	if err != nil {
+		return geometry.Scene{}, err
+	}
+
+	names := make(map[string]bool, len(layout.Overlays))
+	for i, overlay := range layout.Overlays {
+		if !overlayNamePattern.MatchString(overlay.Name) {
+			return geometry.Scene{}, fmt.Errorf("overlay %d name %q must start with a lowercase letter and contain only lowercase letters, digits, and hyphens", i, overlay.Name)
+		}
+		if names[overlay.Name] {
+			return geometry.Scene{}, fmt.Errorf("multiple overlays are named %q", overlay.Name)
+		}
+		names[overlay.Name] = true
+
+		rendered, err := buildOverlay(o, overlay)
+		if err != nil {
+			return geometry.Scene{}, fmt.Errorf("overlay %q: %w", overlay.Name, err)
+		}
+		visual.Overlays = append(visual.Overlays, rendered)
+	}
+
+	return visual, nil
+}
+
+// buildOverlay validates one overlay and converts it to physical geometry.
+func buildOverlay(o Options, overlay GridOverlay) (geometry.Overlay, error) {
+	if !isValidColor(overlay.Color) {
+		return geometry.Overlay{}, fmt.Errorf("color %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", overlay.Color)
+	}
+	if err := validateGlow(overlay.GlowEnabled, overlay.GlowBlurRadius, overlay.GlowOpacity); err != nil {
+		return geometry.Overlay{}, err
+	}
+	components, traces, terminals, err := buildLayer(o, overlay.Components, overlay.Traces)
+	if err != nil {
+		return geometry.Overlay{}, err
+	}
+	// Unlike a base trace, an overlay trace cannot end at an empty cell.
+	occupied := make(map[GridPosition]bool, len(overlay.Components))
+	for _, component := range overlay.Components {
+		occupied[component.Position] = true
+	}
+	for i, trace := range overlay.Traces {
+		end := trace.Path[len(trace.Path)-1]
+		if !occupied[end] {
+			return geometry.Overlay{}, fmt.Errorf("trace %d ends at grid position (%d, %d), which has no component in this overlay", i, end.Q, end.R)
+		}
+	}
+	return geometry.Overlay{
+		Name:           overlay.Name,
+		Color:          overlay.Color,
+		GlowEnabled:    overlay.GlowEnabled,
+		GlowBlurRadius: overlay.GlowBlurRadius,
+		GlowOpacity:    overlay.GlowOpacity,
+		Components:     components,
+		Traces:         traces,
+		Terminals:      terminals,
+	}, nil
+}
+
+// buildLayer validates one set of components and traces and converts it to physical
+// geometry. A trace must start at a component of the same set, and a trace that
+// hides its terminal must also end at one.
+func buildLayer(o Options, gridComponents []GridComponent, gridTraces []GridTrace) (
+	[]geometry.Component, []geometry.Trace, []geometry.Terminal, error,
+) {
+	baseAngle := geometry.OrientationBaseAngle(o.Orientation)
+	var components []geometry.Component
+	var traces []geometry.Trace
+	var terminals []geometry.Terminal
+	fail := func(format string, args ...any) ([]geometry.Component, []geometry.Trace, []geometry.Terminal, error) {
+		return nil, nil, nil, fmt.Errorf(format, args...)
+	}
+
+	componentsByPosition := make(map[GridPosition]geometry.Component, len(gridComponents))
+	for i, component := range gridComponents {
 		geometryStyle, validStyle := geometryComponentStyle(component.Style)
 		if !validStyle {
-			return geometry.Scene{}, fmt.Errorf("component %d has invalid style %d", i, component.Style)
+			return fail("component %d has invalid style %d", i, component.Style)
 		}
 		radiusScale := component.RadiusScale
 		if radiusScale == 0 {
 			radiusScale = 1
 		}
 		if !isFinite(radiusScale) || radiusScale <= 0 {
-			return geometry.Scene{}, fmt.Errorf("component %d radius scale must be finite and greater than zero", i)
+			return fail("component %d radius scale must be finite and greater than zero", i)
 		}
 		if _, exists := componentsByPosition[component.Position]; exists {
-			return geometry.Scene{}, fmt.Errorf("multiple components occupy grid position (%d, %d)", component.Position.Q, component.Position.R)
+			return fail("multiple components occupy grid position (%d, %d)", component.Position.Q, component.Position.R)
 		}
 
 		center := gridgeom.PositionToPoint(component.Position.Q, component.Position.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
@@ -189,27 +289,27 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 			Style:  geometryStyle,
 		}
 		componentsByPosition[component.Position] = rendered
-		visual.Components = append(visual.Components, rendered)
+		components = append(components, rendered)
 	}
 
-	for traceIndex, trace := range layout.Traces {
+	for traceIndex, trace := range gridTraces {
 		if trace.Lines < 1 {
-			return geometry.Scene{}, fmt.Errorf("trace %d must contain at least one line", traceIndex)
+			return fail("trace %d must contain at least one line", traceIndex)
 		}
 		if trace.Lines > 1 && o.TraceSpacing == 0 {
-			return geometry.Scene{}, fmt.Errorf("trace %d has multiple lines but trace spacing is zero", traceIndex)
+			return fail("trace %d has multiple lines but trace spacing is zero", traceIndex)
 		}
 		if len(trace.Path) == 0 {
-			return geometry.Scene{}, fmt.Errorf("trace %d must contain at least one path position", traceIndex)
+			return fail("trace %d must contain at least one path position", traceIndex)
 		}
 		source, found := componentsByPosition[trace.Start]
 		if !found {
-			return geometry.Scene{}, fmt.Errorf("trace %d starts at grid position (%d, %d), which has no component", traceIndex, trace.Start.Q, trace.Start.R)
+			return fail("trace %d starts at grid position (%d, %d), which has no component", traceIndex, trace.Start.Q, trace.Start.R)
 		}
 		destinationPosition := trace.Path[len(trace.Path)-1]
 		destination, destinationFound := componentsByPosition[destinationPosition]
 		if trace.HideTerminal && !destinationFound {
-			return geometry.Scene{}, fmt.Errorf("trace %d hides its terminal but ends at grid position (%d, %d), which has no component", traceIndex, destinationPosition.Q, destinationPosition.R)
+			return fail("trace %d hides its terminal but ends at grid position (%d, %d), which has no component", traceIndex, destinationPosition.Q, destinationPosition.R)
 		}
 
 		positions := make([]GridPosition, 1, len(trace.Path)+1)
@@ -218,20 +318,20 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		points := make([]geometry.Point, len(positions))
 		for i, position := range positions {
 			if i > 0 && !areOnSameGridAxis(positions[i-1], position) {
-				return geometry.Scene{}, fmt.Errorf("trace %d path positions %d and %d do not lie on the same straight grid axis", traceIndex, i-1, i)
+				return fail("trace %d path positions %d and %d do not lie on the same straight grid axis", traceIndex, i-1, i)
 			}
 			if i > 1 && reversesDirection(positions[i-2], positions[i-1], position) {
-				return geometry.Scene{}, fmt.Errorf("trace %d reverses direction at path position %d", traceIndex, i-1)
+				return fail("trace %d reverses direction at path position %d", traceIndex, i-1)
 			}
 			points[i] = gridgeom.PositionToPoint(position.Q, position.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
 		}
 		if len(points) < 2 {
-			return geometry.Scene{}, fmt.Errorf("trace %d must connect at least two grid positions", traceIndex)
+			return fail("trace %d must connect at least two grid positions", traceIndex)
 		}
 
 		maxOffset := float64(trace.Lines-1) * o.TraceSpacing / 2
 		if maxOffset+o.TraceStrokeWidth/2 >= source.Radius*sqrt3/2 {
-			return geometry.Scene{}, fmt.Errorf("trace %d bundle does not fit inside its source component", traceIndex)
+			return fail("trace %d bundle does not fit inside its source component", traceIndex)
 		}
 		if destinationFound {
 			destinationMargin := o.NodeRadius
@@ -239,7 +339,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 				destinationMargin = 0
 			}
 			if maxOffset+destinationMargin+o.TraceStrokeWidth/2 >= destination.Radius*sqrt3/2 {
-				return geometry.Scene{}, fmt.Errorf("trace %d bundle does not fit inside its destination component", traceIndex)
+				return fail("trace %d bundle does not fit inside its destination component", traceIndex)
 			}
 		}
 
@@ -250,25 +350,25 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 			// across that boundary by half its width, keeping the line connected.
 			track, err := clipTrackStartToComponent(track, source, baseAngle, 0)
 			if err != nil {
-				return geometry.Scene{}, fmt.Errorf("trace %d line %d: %w", traceIndex, line+1, err)
+				return fail("trace %d line %d: %w", traceIndex, line+1, err)
 			}
 
 			if trace.HideTerminal {
 				track, err = clipTrackEndToComponent(track, destination, baseAngle, 0)
 				if err != nil {
-					return geometry.Scene{}, fmt.Errorf("trace %d line %d: %w", traceIndex, line+1, err)
+					return fail("trace %d line %d: %w", traceIndex, line+1, err)
 				}
 			} else if destinationFound {
 				endpoint := track[len(track)-1]
 				if !geometry.PointInsideHexWithMargin(endpoint, geometry.Point{X: destination.X, Y: destination.Y}, destination.Radius, baseAngle, o.NodeRadius+o.TraceStrokeWidth/2) {
-					return geometry.Scene{}, fmt.Errorf("trace %d line %d terminal does not fit inside its destination component", traceIndex, line+1)
+					return fail("trace %d line %d terminal does not fit inside its destination component", traceIndex, line+1)
 				}
 			}
 
 			endpoint := track[len(track)-1]
-			visual.Traces = append(visual.Traces, geometry.Trace{Points: track, HideTerminal: trace.HideTerminal})
+			traces = append(traces, geometry.Trace{Points: track, HideTerminal: trace.HideTerminal})
 			if !trace.HideTerminal {
-				visual.Terminals = append(visual.Terminals, geometry.Terminal{
+				terminals = append(terminals, geometry.Terminal{
 					X:      endpoint.X,
 					Y:      endpoint.Y,
 					Radius: o.NodeRadius,
@@ -277,7 +377,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		}
 	}
 
-	return visual, nil
+	return components, traces, terminals, nil
 }
 
 // Render validates, converts, places grid-oriented labels, and renders a scene as SVG.
@@ -357,6 +457,19 @@ func geometryComponentStyle(style ComponentStyle) (geometry.ComponentStyle, bool
 	}
 }
 
+func validateGlow(enabled bool, blurRadius, opacity float64) error {
+	if !isFinite(blurRadius) || blurRadius < 0 {
+		return fmt.Errorf("glow blur radius must be finite and greater than or equal to zero")
+	}
+	if !isFinite(opacity) || opacity < 0 || opacity > 1 {
+		return fmt.Errorf("glow opacity must be between 0 and 1")
+	}
+	if enabled && (blurRadius == 0 || opacity == 0) {
+		return fmt.Errorf("enabled glow requires a positive blur radius and opacity")
+	}
+	return nil
+}
+
 func validateOptions(o Options) error {
 	positive := []struct {
 		name  string
@@ -379,14 +492,8 @@ func validateOptions(o Options) error {
 	if !isFinite(o.Grid.StrokeWidth) || o.Grid.StrokeWidth < 0 {
 		return fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
 	}
-	if !isFinite(o.GlowBlurRadius) || o.GlowBlurRadius < 0 {
-		return fmt.Errorf("glow blur radius must be finite and greater than or equal to zero")
-	}
-	if !isFinite(o.GlowOpacity) || o.GlowOpacity < 0 || o.GlowOpacity > 1 {
-		return fmt.Errorf("glow opacity must be between 0 and 1")
-	}
-	if o.GlowEnabled && (o.GlowBlurRadius == 0 || o.GlowOpacity == 0) {
-		return fmt.Errorf("enabled glow requires a positive blur radius and opacity")
+	if err := validateGlow(o.GlowEnabled, o.GlowBlurRadius, o.GlowOpacity); err != nil {
+		return err
 	}
 	if o.Orientation != "pointy" && o.Orientation != "flat" {
 		return fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")

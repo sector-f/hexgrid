@@ -115,6 +115,21 @@ type Label struct {
 	Inside         bool
 }
 
+// Overlay is an additional set of traces, components, and terminal pads that is
+// drawn above the base scene with its own color and glow settings. It uses the
+// scene's stroke widths, node radius, and inner hexagon scales, and it has no
+// background fill, grid, or labels.
+type Overlay struct {
+	Name           string // ID prefix; must match ^[a-z][a-z0-9-]*$ and be unique.
+	Color          string
+	GlowEnabled    bool
+	GlowBlurRadius float64
+	GlowOpacity    float64
+	Components     []Component
+	Traces         []Trace
+	Terminals      []Terminal
+}
+
 // Scene describes both the geometry to draw and its visual styling. Coordinates and
 // dimensions use inches. Empty GridColor and LabelColor values fall back to Color. The
 // renderer preserves the established layer order: grid, traces, components, labels,
@@ -138,6 +153,8 @@ type Scene struct {
 	Traces     []Trace
 	Terminals  []Terminal
 	Labels     []Label
+	// Overlays are drawn above the base layers, in order.
+	Overlays []Overlay
 
 	ComponentStrokeWidth        float64
 	ComponentMiddleHexagonScale float64
@@ -309,14 +326,40 @@ func labelFits(scene Scene, owner Component, candidate Label, request LabelReque
 		}
 	}
 
-	traceClearance := scene.TraceStrokeWidth/2 + request.ObjectGap
-	for _, trace := range scene.Traces {
+	if err := checkLabelAgainstPaths(scene, bounds, request.ObjectGap, scene.Traces, scene.Terminals); err != nil {
+		return err
+	}
+
+	// Overlays are drawn above the base layers, so a label must avoid them too.
+	for _, overlay := range scene.Overlays {
+		for _, component := range overlay.Components {
+			// A component at the owner's position is part of the same visual object.
+			check := componentCheck
+			if !candidate.Inside && component.X == owner.X && component.Y == owner.Y {
+				check = ownerCheck
+			}
+			if rectIntersectsPolygon(check, HexVertices(component.X, component.Y, component.Radius, scene.Orientation)) {
+				return fmt.Errorf("label intersects a component of overlay %q", overlay.Name)
+			}
+		}
+		if err := checkLabelAgainstPaths(scene, bounds, request.ObjectGap, overlay.Traces, overlay.Terminals); err != nil {
+			return fmt.Errorf("overlay %q: %w", overlay.Name, err)
+		}
+	}
+	return nil
+}
+
+// checkLabelAgainstPaths reports an error if bounds comes too close to a trace or
+// a terminal pad.
+func checkLabelAgainstPaths(scene Scene, bounds Rect, objectGap float64, traces []Trace, terminals []Terminal) error {
+	traceClearance := scene.TraceStrokeWidth/2 + objectGap
+	for _, trace := range traces {
 		if trackIntersectsRect(trace.Points, bounds, traceClearance) {
 			return fmt.Errorf("label intersects a trace")
 		}
 	}
-	for _, terminal := range scene.Terminals {
-		padClearance := terminal.Radius + scene.TraceStrokeWidth/2 + request.ObjectGap
+	for _, terminal := range terminals {
+		padClearance := terminal.Radius + scene.TraceStrokeWidth/2 + objectGap
 		if pointRectDistance(Point{X: terminal.X, Y: terminal.Y}, bounds) <= padClearance {
 			return fmt.Errorf("label intersects a terminal")
 		}
@@ -354,49 +397,14 @@ func Render(scene Scene) string {
 	// Layer 1: continue grid hexagons beyond the canvas edge unless configured otherwise.
 	drawBackgroundGrid(canvas, scene)
 
-	// Layer 2: shorten trace ends so each trace stops at the edge of its terminal pad.
-	traceGroup := []string{
-		`id="traces"`,
-		`fill="none"`,
-		fmt.Sprintf(`stroke="%s"`, html.EscapeString(scene.Color)),
-		fmt.Sprintf(`stroke-width="%d"`, userUnits(scene.TraceStrokeWidth)),
-		`stroke-linecap="round"`,
-		`stroke-linejoin="round"`,
-	}
+	baseFilter := ""
 	if scene.GlowEnabled {
-		traceGroup = append(traceGroup, `filter="url(#hexgrid-neon-glow)"`)
+		baseFilter = glowFilterID
 	}
-	canvas.Group(traceGroup...)
-	for _, trace := range scene.Traces {
-		points := trace.Points
-		if !trace.HideTerminal {
-			points = TrimEndpoint(points, scene.NodeRadius)
-		}
-		drawPolyline(canvas, points, "")
-	}
-	canvas.Gend()
 
-	// Layer 3: component outlines and explicitly selected internal details.
-	componentGroup := []string{
-		`id="components"`,
-		`fill="none"`,
-		fmt.Sprintf(`stroke="%s"`, html.EscapeString(scene.Color)),
-		fmt.Sprintf(`stroke-width="%d"`, userUnits(scene.ComponentStrokeWidth)),
-		`stroke-linejoin="round"`,
-	}
-	if scene.GlowEnabled {
-		componentGroup = append(componentGroup, `filter="url(#hexgrid-neon-glow)"`)
-	}
-	canvas.Group(componentGroup...)
-	for _, component := range scene.Components {
-		drawPolygon(canvas, HexVertices(component.X, component.Y, component.Radius, scene.Orientation), "")
-		innerScales := componentInnerScales(scene, component)
-		for _, scale := range innerScales {
-			inner := HexVertices(component.X, component.Y, component.Radius*scale, scene.Orientation)
-			drawPolygon(canvas, inner, fmt.Sprintf("stroke-width:%d", userUnits(scene.ComponentStrokeWidth*innerDetailStrokeScale)))
-		}
-	}
-	canvas.Gend()
+	// Layers 2 and 3: traces, then component outlines.
+	drawTraces(canvas, scene, "traces", scene.Color, baseFilter, scene.Traces)
+	drawComponents(canvas, scene, "components", scene.Color, baseFilter, scene.Components)
 
 	labelColor := scene.LabelColor
 	if labelColor == "" {
@@ -416,33 +424,79 @@ func Render(scene Scene) string {
 	}
 	canvas.Gend()
 
-	// Layer 4: hollow terminal pads are drawn last to keep their outlines visible.
-	terminalGroup := []string{
-		`id="terminal-pads"`,
+	// Layer 4: hollow terminal pads are drawn after the labels to keep their
+	// outlines visible.
+	drawTerminals(canvas, scene, "terminal-pads", scene.Color, baseFilter, scene.Terminals)
+
+	// Each overlay follows, with its own color and glow filter. Callers must supply
+	// valid names; escaping them keeps the document well formed if they do not.
+	for _, overlay := range scene.Overlays {
+		prefix := html.EscapeString(overlay.Name) + "-"
+		filter := ""
+		if overlay.GlowEnabled {
+			filter = prefix + glowFilterID
+		}
+		drawTraces(canvas, scene, prefix+"traces", overlay.Color, filter, overlay.Traces)
+		drawComponents(canvas, scene, prefix+"components", overlay.Color, filter, overlay.Components)
+		drawTerminals(canvas, scene, prefix+"terminal-pads", overlay.Color, filter, overlay.Terminals)
+	}
+
+	canvas.End()
+	return addGlowFilters(out.String(), scene)
+}
+
+// groupAttributes returns the attributes of one stroked foreground group. An empty
+// filterID leaves the group unfiltered.
+func groupAttributes(id, color string, strokeWidth float64, filterID string, extra ...string) []string {
+	attributes := []string{
+		fmt.Sprintf(`id="%s"`, id),
 		`fill="none"`,
-		fmt.Sprintf(`stroke="%s"`, html.EscapeString(scene.Color)),
-		fmt.Sprintf(`stroke-width="%d"`, userUnits(scene.TraceStrokeWidth)),
+		fmt.Sprintf(`stroke="%s"`, html.EscapeString(color)),
+		fmt.Sprintf(`stroke-width="%d"`, userUnits(strokeWidth)),
 	}
-	if scene.GlowEnabled {
-		terminalGroup = append(terminalGroup, `filter="url(#hexgrid-neon-glow)"`)
+	attributes = append(attributes, extra...)
+	if filterID != "" {
+		attributes = append(attributes, fmt.Sprintf(`filter="url(#%s)"`, filterID))
 	}
-	canvas.Group(terminalGroup...)
-	for _, terminal := range scene.Terminals {
+	return attributes
+}
+
+// drawTraces draws one trace group. It shortens trace ends so that each trace
+// stops at the edge of its terminal pad.
+func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, traces []Trace) {
+	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID, `stroke-linecap="round"`, `stroke-linejoin="round"`)...)
+	for _, trace := range traces {
+		points := trace.Points
+		if !trace.HideTerminal {
+			points = TrimEndpoint(points, scene.NodeRadius)
+		}
+		drawPolyline(canvas, points, "")
+	}
+	canvas.Gend()
+}
+
+// drawComponents draws one group of component outlines and their internal details.
+func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, components []Component) {
+	canvas.Group(groupAttributes(id, color, scene.ComponentStrokeWidth, filterID, `stroke-linejoin="round"`)...)
+	for _, component := range components {
+		drawPolygon(canvas, HexVertices(component.X, component.Y, component.Radius, scene.Orientation), "")
+		for _, scale := range componentInnerScales(scene, component) {
+			inner := HexVertices(component.X, component.Y, component.Radius*scale, scene.Orientation)
+			drawPolygon(canvas, inner, fmt.Sprintf("stroke-width:%d", userUnits(scene.ComponentStrokeWidth*innerDetailStrokeScale)))
+		}
+	}
+	canvas.Gend()
+}
+
+// drawTerminals draws one group of hollow terminal pads.
+func drawTerminals(canvas *svgo.SVG, scene Scene, id, color, filterID string, terminals []Terminal) {
+	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID)...)
+	for _, terminal := range terminals {
 		canvas.Circle(userUnits(terminal.X), userUnits(terminal.Y), userUnits(terminal.Radius))
 	}
 	canvas.Gend()
-
-	canvas.End()
-	svg := out.String()
-	if scene.GlowEnabled {
-		svg = addNeonGlowFilter(svg, scene)
-	}
-	return svg
 }
 
-// drawBackgroundGrid draws the background hexagons. It draws nothing if the grid
-// would be invisible, which is the case if the stroke width is zero or the grid
-// color, after the fallback to Color, is "none" or "transparent".
 func drawBackgroundGrid(canvas *svgo.SVG, scene Scene) {
 	gridColor := strings.TrimSpace(scene.GridColor)
 	if gridColor == "" {
@@ -476,9 +530,28 @@ func isNoPaint(paint string) bool {
 	return strings.EqualFold(paint, "none") || strings.EqualFold(paint, "transparent")
 }
 
-// addNeonGlowFilter inserts one SVG filter definition before the rendered scene's
-// layers. The filter region extends beyond the canvas so blur is not clipped early.
-func addNeonGlowFilter(svg string, scene Scene) string {
+// glowFilterID is the ID of the base scene's glow filter. An overlay's filter ID is
+// this ID with the overlay's name and a hyphen in front of it.
+const glowFilterID = "hexgrid-neon-glow"
+
+// addGlowFilters inserts one <defs> element, which holds a filter for the base
+// scene and for each overlay that enables glow, after the opening <svg> tag. It
+// returns svg unchanged if no glow is enabled. The filter region uses SVG user
+// coordinates with a generous margin so blurred strokes are not clipped.
+func addGlowFilters(svg string, scene Scene) string {
+	var filters strings.Builder
+	if scene.GlowEnabled {
+		filters.WriteString(glowFilter(scene, glowFilterID, scene.GlowBlurRadius, scene.GlowOpacity))
+	}
+	for _, overlay := range scene.Overlays {
+		if overlay.GlowEnabled {
+			id := html.EscapeString(overlay.Name) + "-" + glowFilterID
+			filters.WriteString(glowFilter(scene, id, overlay.GlowBlurRadius, overlay.GlowOpacity))
+		}
+	}
+	if filters.Len() == 0 {
+		return svg
+	}
 	rootStart := strings.Index(svg, "<svg")
 	if rootStart < 0 {
 		return svg
@@ -487,19 +560,22 @@ func addNeonGlowFilter(svg string, scene Scene) string {
 	if rootEnd < 0 {
 		return svg
 	}
-	margin := scene.GlowBlurRadius * unitsPerInch * 4
-	stdDeviation := scene.GlowBlurRadius * unitsPerInch
+	insertAt := rootStart + rootEnd + 1
+	return svg[:insertAt] + "<defs>" + filters.String() + "</defs>" + svg[insertAt:]
+}
+
+// glowFilter returns one neon glow filter definition.
+func glowFilter(scene Scene, id string, blurRadius, opacity float64) string {
+	margin := blurRadius * unitsPerInch * 4
 	format := func(value float64) string {
 		return strconv.FormatFloat(value, 'f', 3, 64)
 	}
-	defs := fmt.Sprintf(
-		`<defs><filter id="hexgrid-neon-glow" x="%s" y="%s" width="%s" height="%s" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="%s" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="%s"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`,
-		format(-margin), format(-margin),
+	return fmt.Sprintf(
+		`<filter id="%s" x="%s" y="%s" width="%s" height="%s" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="%s" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="%s"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+		id, format(-margin), format(-margin),
 		format(scene.Width*unitsPerInch+2*margin), format(scene.Height*unitsPerInch+2*margin),
-		format(stdDeviation), format(scene.GlowOpacity),
+		format(blurRadius*unitsPerInch), format(opacity),
 	)
-	insertAt := rootStart + rootEnd + 1
-	return svg[:insertAt] + defs + svg[insertAt:]
 }
 
 func componentInnerScales(scene Scene, component Component) []float64 {
