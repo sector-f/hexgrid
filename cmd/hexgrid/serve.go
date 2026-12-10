@@ -33,6 +33,7 @@ const landingPage = `<!doctype html>
   <ul>
     <li><a href="/circuit">Circuit motif generator</a></li>
     <li><a href="/pcb">PCB layout generator</a></li>
+    <li><a href="/district">District map generator</a></li>
   </ul>
 </body>
 </html>
@@ -42,7 +43,7 @@ var (
 	paintPattern = regexp.MustCompile(`^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$`)
 
 	// generationSlots limits the number of generations that run at the same time.
-	// Both generators share these slots.
+	// All generators share these slots.
 	generationSlots = weblimit.NewSlots(runtime.NumCPU())
 	// generationTimeout is the time limit of one generation request, including
 	// the wait for a slot. Tests shorten it.
@@ -62,8 +63,8 @@ func newServeCommand() *cobra.Command {
 	var addr string
 	cmd := &cobra.Command{
 		Use:   "serve",
-		Short: "Serve the web interfaces of both generators",
-		Long:  "Serve the web interfaces of the circuit and pcb generators over HTTP.",
+		Short: "Serve the web interfaces of the generators",
+		Long:  "Serve the web interfaces of the circuit, pcb, and district generators over HTTP.",
 		Args:  cobra.NoArgs,
 		RunE: func(*cobra.Command, []string) error {
 			server := &http.Server{
@@ -93,8 +94,10 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("GET /{$}", handleLandingPage)
 	mux.HandleFunc("GET /circuit", handleCircuitPage)
 	mux.HandleFunc("GET /pcb", handlePCBPage)
+	mux.HandleFunc("GET /district", handleDistrictPage)
 	mux.HandleFunc("POST /api/circuit/generate", handleCircuitGenerate)
 	mux.HandleFunc("POST /api/pcb/generate", handlePCBGenerate)
+	mux.HandleFunc("POST /api/district/generate", handleDistrictGenerate)
 	return mux
 }
 

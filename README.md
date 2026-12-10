@@ -7,7 +7,7 @@ The repository separates three concerns:
 - **`hexgrid`** provides the axial grid, grid-oriented scene model, validation, and rendering entry points. It does not decide what an illustration should contain.
 - **`hexgrid/geometry`** provides the lower-level inch-based geometry types, collision checks, and SVG renderer for applications that need to work directly with physical coordinates.
 - **`generators/`** contains procedural composition algorithms that use `hexgrid` to create particular kinds of artwork. See [`generators/circuit`](generators/circuit/README.md), [`generators/pcb`](generators/pcb/README.md), and [`generators/district`](generators/district/README.md).
-- **`cmd/hexgrid`** is the [`hexgrid` program](cmd/hexgrid/README.md), which exposes those generators through the `circuit`, `pcb`, and `district` command-line subcommands. The `serve` subcommand provides web interfaces for the `circuit` and `pcb` generators.
+- **`cmd/hexgrid`** is the [`hexgrid` program](cmd/hexgrid/README.md), which exposes those generators through the `circuit`, `pcb`, and `district` command-line subcommands. The `serve` subcommand provides a web interface for each generator.
 
 The package produces vector graphics. Its output is SVG, which can be displayed in a browser or edited in a vector-graphics application such as Inkscape. Rendering supports optional neon glow on foreground traces, components, and terminal pads; the background grid and labels remain unfiltered.
 

@@ -7,7 +7,7 @@
 | `circuit` | Write a circuit-board SVG. |
 | `pcb` | Write a PCB-inspired SVG. |
 | `district` | Write an SVG that resembles a city map. |
-| `serve` | Serve the web interfaces of the `circuit` and `pcb` generators. |
+| `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
 
@@ -394,7 +394,7 @@ The two row counts may individually be zero. Their sum must be at least `cluster
 
 ## `hexgrid district`
 
-`hexgrid district` generates artwork that resembles a city map with [`generators/district`](../../generators/district/README.md) and writes it as an SVG file. The generator divides the canvas into districts, draws the borders between districts as accent-colored bundles of traces, and fills each district with buildings and streets in a grid, hub, industrial, or park style. The `serve` subcommand does not offer a web interface for this generator yet.
+`hexgrid district` generates artwork that resembles a city map with [`generators/district`](../../generators/district/README.md) and writes it as an SVG file. The generator divides the canvas into districts, draws the borders between districts as accent-colored bundles of traces, and fills each district with buildings and streets in a grid, hub, industrial, or park style. The `serve` subcommand also offers a [web interface](#district-interface) for this generator.
 
 The default output filename is `district.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
 
@@ -469,11 +469,13 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 
 | Route | Purpose |
 | --- | --- |
-| `GET /` | A page that links to both generators. |
+| `GET /` | A page that links to every generator. |
 | `GET /circuit` | The circuit generator page. |
 | `GET /pcb` | The PCB generator page. |
+| `GET /district` | The district map generator page. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
+| `POST /api/district/generate` | The district map generation API. |
 
 Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`.
 
@@ -483,8 +485,14 @@ The controls cover the PCB generator options: canvas dimensions, base/accent col
 
 Generation is debounced while settings change. When newer settings trigger generation, the browser aborts the previous fetch and ignores any stale response. The page saves the SVG currently displayed in the preview. A fixed seed keeps the randomized composition reproducible; the Generate new layout button changes that seed when fixed-seed mode is enabled.
 
+### District interface
+
+The controls cover every option of the district generator: the canvas size and hexagon orientation, the building, border, grid, and background colors, the district count, the number of border traces and the border step, the four style weights, the building density and street spacing, the pitch and the stroke and spacing dimensions, an independent glow for the buildings and for the borders, the background grid, and the seed. A color preset menu sets the four colors to one of the palettes from the examples, and you can adjust each color afterward.
+
+The page shares the behavior of the PCB page. It regenerates the map after a short pause when a setting changes, and it ignores the response to any request that newer settings replace. A fixed seed keeps the same districts while you change other settings, and the Generate new map button chooses a new seed.
+
 ### Limits
 
-The server rejects a request with status `400` if the canvas is wider or taller than 100 inches, if a component, cluster, connection, parallel-track, route-step, route-attempt, or power-source count exceeds the server's limit, or if the canvas would hold more than about 250,000 lattice cells at the requested pitch. It also rejects a request if building the lattice would require examining more than 4,000,000 positions, which can happen on a long, narrow canvas.
+The server rejects a request with status `400` if the canvas is wider or taller than 100 inches, if a component, cluster, connection, parallel-track, route-step, route-attempt, power-source, or district count exceeds the server's limit, or if the canvas would hold more than about 250,000 lattice cells at the requested pitch. It also rejects a request if building the lattice would require examining more than 4,000,000 positions, which can happen on a long, narrow canvas.
 
-The server runs at most one generation per CPU at a time across both generators, and each request has 30 seconds to wait for its turn and generate. The server returns status `503` if the request ends while it waits, and status `504` if generation takes too long.
+The server runs at most one generation per CPU at a time across all generators, and each request has 30 seconds to wait for its turn and generate. The server returns status `503` if the request ends while it waits, and status `504` if generation takes too long.
