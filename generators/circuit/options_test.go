@@ -42,3 +42,11 @@ func TestEmptyLabelWordListUsesDefaultWords(t *testing.T) {
 		t.Error("an empty word list produced no labels")
 	}
 }
+
+func TestNegativeComponentCountIsRejected(t *testing.T) {
+	opts := DefaultOptions()
+	opts.ComponentCount = -1
+	if _, _, _, err := Generate(opts); err == nil {
+		t.Error("expected a negative component count to be rejected")
+	}
+}

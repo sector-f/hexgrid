@@ -196,6 +196,9 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	o.LabelFont = strings.TrimSpace(o.LabelFont)
 
+	if o.ComponentCount < 0 {
+		return o, errors.New("component count cannot be negative")
+	}
 	if o.Connections < 1 {
 		return o, errors.New("connection count must be at least 1")
 	}
