@@ -74,42 +74,35 @@ const (
 // starts at -60 degrees and proceeds clockwise in 60-degree increments. Flat-top
 // layouts use flatAxialSteps to keep those same direction indices aligned with the
 // corresponding physical hexagon sides.
-var axialSteps = [...]Coord{
+var axialSteps = [...]hexgrid.GridPosition{
 	{Q: 1, R: -1}, {Q: 1, R: 0}, {Q: 0, R: 1},
 	{Q: -1, R: 1}, {Q: -1, R: 0}, {Q: 0, R: -1},
 }
 
-var flatAxialSteps = [...]Coord{
+var flatAxialSteps = [...]hexgrid.GridPosition{
 	{Q: 1, R: 0}, {Q: 0, R: 1}, {Q: -1, R: 1},
 	{Q: -1, R: 0}, {Q: 0, R: -1}, {Q: 1, R: -1},
 }
 
-// Point is a position in the drawing, measured in inches.
-type Point = geometry.Point
-
-// Coord identifies a cell in the hexagonal lattice. gridgeom.PositionToPoint maps
-// each cell to one point in the drawing.
-type Coord = hexgrid.GridPosition
-
-func axialStepsForOrientation(orientation string) [hexDirectionCount]Coord {
+func axialStepsForOrientation(orientation string) [hexDirectionCount]hexgrid.GridPosition {
 	if orientation == "flat" {
 		return flatAxialSteps
 	}
 	return axialSteps
 }
 
-// HexComponent is the circuit router's local physical geometry for a component.
-type HexComponent struct {
+// hexComponent is the circuit router's local physical geometry for a component.
+type hexComponent struct {
 	Index  int
 	X, Y   float64
 	Radius float64
 }
 
-// Component is a hexagonal circuit component placed at one lattice coordinate.
+// placedComponent is a hexagonal circuit component placed at one lattice coordinate.
 // The embedded geometry is used by the router for collision checks; final rendering
 // uses Q/R and RadiusScale to construct a hexgrid.GridComponent.
-type Component struct {
-	HexComponent
+type placedComponent struct {
+	hexComponent
 	Q, R        int
 	Cluster     int
 	Hub         bool
@@ -117,29 +110,29 @@ type Component struct {
 }
 
 // Coord returns the component's lattice coordinate, independent of its pixel position.
-func (c Component) Coord() Coord { return Coord{Q: c.Q, R: c.R} }
+func (c placedComponent) Coord() hexgrid.GridPosition { return hexgrid.GridPosition{Q: c.Q, R: c.R} }
 
-// AcceptedConnection stores one successful component-to-component route. Path and
+// acceptedConnection stores one successful component-to-component route. Path and
 // Lines are the high-level grid representation; Tracks and Endpoints are retained as
 // router geometry for collision checks while later connections are being accepted.
-type AcceptedConnection struct {
+type acceptedConnection struct {
 	Source, Target         int
 	SourceSide, TargetSide int
 	// Path contains the axial route from source component through destination.
 	// Rendering converts it into a hexgrid.GridTrace; Tracks and Endpoints are
 	// retained for collision checks while the router is accepting connections.
-	Path      []Coord
+	Path      []hexgrid.GridPosition
 	Lines     int
-	Tracks    [][]Point
-	Endpoints []Point
+	Tracks    [][]geometry.Point
+	Endpoints []geometry.Point
 }
 
 // selectedComponent is the placement-time form of a component. Parent records the
 // earlier component this one was added near, which becomes a preferred network edge.
 type selectedComponent struct {
-	coord     Coord
+	coord     hexgrid.GridPosition
 	cluster   int
-	parent    Coord
+	parent    hexgrid.GridPosition
 	hasParent bool
 }
 
@@ -247,18 +240,18 @@ type faceKey struct{ Component, Side int }
 // connections accepted earlier in the same generation run.
 type router struct {
 	options        Options
-	components     []Component
+	components     []placedComponent
 	preferredEdges [][2]int
 	baseAngle      float64
-	axialSteps     [hexDirectionCount]Coord
+	axialSteps     [hexDirectionCount]hexgrid.GridPosition
 	rng            *rand.Rand
 
-	acceptedTracks [][]Point
+	acceptedTracks [][]geometry.Point
 	occupiedFaces  map[faceKey]bool
-	endpointPoints []Point
+	endpointPoints []geometry.Point
 }
 
-func newRouter(options Options, components []Component, preferredEdges [][2]int, baseAngle float64, rng *rand.Rand) *router {
+func newRouter(options Options, components []placedComponent, preferredEdges [][2]int, baseAngle float64, rng *rand.Rand) *router {
 	return &router{
 		options:        options,
 		components:     components,
@@ -266,20 +259,20 @@ func newRouter(options Options, components []Component, preferredEdges [][2]int,
 		baseAngle:      baseAngle,
 		axialSteps:     axialStepsForOrientation(options.Orientation),
 		rng:            rng,
-		acceptedTracks: make([][]Point, 0),
+		acceptedTracks: make([][]geometry.Point, 0),
 		occupiedFaces:  make(map[faceKey]bool),
-		endpointPoints: make([]Point, 0),
+		endpointPoints: make([]geometry.Point, 0),
 	}
 }
 
 // route generates candidate pairs and tries them in order. Attempts counts failed and
 // successful pairs, stopping when the requested number of connections is accepted or candidates run out.
-func (rt *router) route() ([]AcceptedConnection, int) {
+func (rt *router) route() ([]acceptedConnection, int) {
 	// Candidate generation uses the same RNG as placement and route search. Keep it
 	// first so seeded output consumes random values in the same order as before.
 	candidateEdges := rt.edgeCandidates()
 	limit := rt.options.Connections
-	accepted := make([]AcceptedConnection, 0, limit)
+	accepted := make([]acceptedConnection, 0, limit)
 	attempts := 0
 	for _, edge := range candidateEdges {
 		if len(accepted) >= limit {
@@ -296,7 +289,7 @@ func (rt *router) route() ([]AcceptedConnection, int) {
 	return accepted, attempts
 }
 
-func (rt *router) accept(connection *AcceptedConnection) {
+func (rt *router) accept(connection *acceptedConnection) {
 	rt.acceptedTracks = append(rt.acceptedTracks, connection.Tracks...)
 	rt.endpointPoints = append(rt.endpointPoints, connection.Endpoints...)
 	rt.occupiedFaces[faceKey{Component: connection.Source, Side: connection.SourceSide}] = true
@@ -308,20 +301,22 @@ func isFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 func degreesToRadians(degrees float64) float64 { return degrees * math.Pi / 180.0 }
 
 // isAxisAligned reports whether the cells lie on one of the six principal lattice axes.
-func isAxisAligned(a, b Coord) bool {
+func isAxisAligned(a, b hexgrid.GridPosition) bool {
 	dq, dr := b.Q-a.Q, b.R-a.R
 	return dq == 0 || dr == 0 || dq+dr == 0
 }
 
-func add(a, b Point) Point { return Point{X: a.X + b.X, Y: a.Y + b.Y} }
+func add(a, b geometry.Point) geometry.Point { return geometry.Point{X: a.X + b.X, Y: a.Y + b.Y} }
 
-func sub(a, b Point) Point { return Point{X: a.X - b.X, Y: a.Y - b.Y} }
+func sub(a, b geometry.Point) geometry.Point { return geometry.Point{X: a.X - b.X, Y: a.Y - b.Y} }
 
-func mul(a Point, scalar float64) Point { return Point{X: a.X * scalar, Y: a.Y * scalar} }
+func mul(a geometry.Point, scalar float64) geometry.Point {
+	return geometry.Point{X: a.X * scalar, Y: a.Y * scalar}
+}
 
-func dot(a, b Point) float64 { return a.X*b.X + a.Y*b.Y }
+func dot(a, b geometry.Point) float64 { return a.X*b.X + a.Y*b.Y }
 
-func distance(a, b Point) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
+func distance(a, b geometry.Point) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
 
 // directionAngle maps a lattice direction index to its angle in drawing coordinates.
 func directionAngle(baseAngle float64, index int) float64 {
@@ -330,26 +325,26 @@ func directionAngle(baseAngle float64, index int) float64 {
 
 // faceMidpoint offsets the center along a side's outward normal by the apothem,
 // radius*sqrt(3)/2 for a regular hexagon.
-func faceMidpoint(component Component, side int, baseAngle float64) Point {
+func faceMidpoint(component placedComponent, side int, baseAngle float64) geometry.Point {
 	apothem := component.Radius * sqrt3 / 2.0
 	theta := directionAngle(baseAngle, side)
-	return Point{X: component.X + apothem*math.Cos(theta), Y: component.Y + apothem*math.Sin(theta)}
+	return geometry.Point{X: component.X + apothem*math.Cos(theta), Y: component.Y + apothem*math.Sin(theta)}
 }
 
 // chooseComponents places the circuit's hexagonal components and returns preferred
 // connections between them. Placement is split into anchor selection, cluster growth,
 // and component/edge construction so each stage can be understood independently.
-func chooseComponents(o Options, rng *rand.Rand) ([]Component, [][2]int, error) {
+func chooseComponents(o Options, rng *rand.Rand) ([]placedComponent, [][2]int, error) {
 	margin := o.ComponentRadius + o.TraceWidth + o.NodeRadius
 	candidates := gridgeom.Cells(o.Width, o.Height, o.RoutingPitch, o.Orientation, margin)
 	if len(candidates) < o.ComponentCount {
 		return nil, nil, fmt.Errorf("only %d candidate positions fit within the canvas for %d requested components; increase the canvas dimensions, reduce the component count, or reduce the routing pitch", len(candidates), o.ComponentCount)
 	}
 
-	candidateMap := make(map[Coord]Point, len(candidates))
-	coords := make([]Coord, 0, len(candidates))
+	candidateMap := make(map[hexgrid.GridPosition]geometry.Point, len(candidates))
+	coords := make([]hexgrid.GridPosition, 0, len(candidates))
 	for _, cell := range candidates {
-		coord := Coord{Q: cell.Q, R: cell.R}
+		coord := hexgrid.GridPosition{Q: cell.Q, R: cell.R}
 		candidateMap[coord] = cell.Center
 		coords = append(coords, coord)
 	}
@@ -370,10 +365,10 @@ func chooseComponents(o Options, rng *rand.Rand) ([]Component, [][2]int, error) 
 // chooseClusterAnchors selects cluster centers using farthest-point sampling. Starting
 // with the first shuffled candidate makes the result seeded while spreading later
 // anchors as far apart as possible from the anchors already chosen.
-func chooseClusterAnchors(coords []Coord, candidateMap map[Coord]Point, clusterCount int) []Coord {
-	anchors := []Coord{coords[0]}
+func chooseClusterAnchors(coords []hexgrid.GridPosition, candidateMap map[hexgrid.GridPosition]geometry.Point, clusterCount int) []hexgrid.GridPosition {
+	anchors := []hexgrid.GridPosition{coords[0]}
 	for len(anchors) < clusterCount {
-		best := Coord{}
+		best := hexgrid.GridPosition{}
 		bestScore := -1.0
 		for _, candidate := range coords {
 			isAnchor := false
@@ -407,7 +402,7 @@ func chooseClusterAnchors(coords []Coord, candidateMap map[Coord]Point, clusterC
 // growClusters places non-anchor components near members of the least-populated
 // clusters. It records each component's parent coordinate so construction can turn
 // those relationships into preferred routing edges later.
-func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) ([]selectedComponent, error) {
+func growClusters(coords, anchors []hexgrid.GridPosition, componentCount int, rng *rand.Rand) ([]selectedComponent, error) {
 	clusterCount := len(anchors)
 	selected := make([]selectedComponent, 0, componentCount)
 	for clusterID, coord := range anchors {
@@ -419,14 +414,14 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 	}
 
 	for len(selected) < componentCount {
-		selectedCoords := make([]Coord, len(selected))
+		selectedCoords := make([]hexgrid.GridPosition, len(selected))
 		for i, item := range selected {
 			selectedCoords[i] = item.coord
 		}
 
 		// Only consider unused cells at least minimumComponentSeparation lattice
 		// moves away from every component already placed.
-		eligible := make([]Coord, 0)
+		eligible := make([]hexgrid.GridPosition, 0)
 		for _, candidate := range coords {
 			used := false
 			for _, current := range selectedCoords {
@@ -462,19 +457,19 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 		var chosen selectedComponent
 		found := false
 		for _, clusterID := range clusterOrder {
-			clusterNodes := make([]Coord, 0)
+			clusterNodes := make([]hexgrid.GridPosition, 0)
 			for _, item := range selected {
 				if item.cluster == clusterID {
 					clusterNodes = append(clusterNodes, item.coord)
 				}
 			}
 			type localCandidate struct {
-				coord, parent Coord
+				coord, parent hexgrid.GridPosition
 				d             int
 			}
 			local := make([]localCandidate, 0)
 			for _, candidate := range eligible {
-				var bestParent Coord
+				var bestParent hexgrid.GridPosition
 				bestD := math.MaxInt
 				for _, node := range clusterNodes {
 					d := candidate.DistanceTo(node)
@@ -517,11 +512,11 @@ func growClusters(coords, anchors []Coord, componentCount int, rng *rand.Rand) (
 // chain of inter-cluster edges to help the generated network read as one composition.
 func buildComponentsAndEdges(
 	selected []selectedComponent,
-	candidateMap map[Coord]Point,
+	candidateMap map[hexgrid.GridPosition]geometry.Point,
 	o Options,
 	clusterCount int,
 	rng *rand.Rand,
-) ([]Component, [][2]int) {
+) ([]placedComponent, [][2]int) {
 	radiusWeights := [...]float64{
 		smallComponentRadiusWeight,
 		mediumSmallComponentRadiusWeight,
@@ -536,7 +531,7 @@ func buildComponentsAndEdges(
 		mediumLargeComponentRadiusScale,
 		fullComponentRadiusScale,
 	}
-	components := make([]Component, 0, len(selected))
+	components := make([]placedComponent, 0, len(selected))
 	preferredEdges := make([][2]int, 0, len(selected))
 	for index, item := range selected {
 		// Cluster anchors become larger hubs. Other components use a weighted size
@@ -558,8 +553,8 @@ func buildComponentsAndEdges(
 		p := candidateMap[item.coord]
 		components = append(
 			components,
-			Component{
-				HexComponent: HexComponent{
+			placedComponent{
+				hexComponent: hexComponent{
 					Index:  index,
 					X:      p.X,
 					Y:      p.Y,
@@ -628,7 +623,7 @@ func weightedChoice(rng *rand.Rand, weights []float64) int {
 
 // pointSegmentDistance returns the shortest distance from point p to the finite segment
 // from a to b, clamping the projection so it cannot land beyond either endpoint.
-func pointSegmentDistance(p, a, b Point) float64 {
+func pointSegmentDistance(p, a, b geometry.Point) float64 {
 	ab := sub(b, a)
 	denominator := dot(ab, ab)
 	if denominator < vectorEpsilon {
@@ -640,7 +635,7 @@ func pointSegmentDistance(p, a, b Point) float64 {
 
 // segmentSegmentDistance returns zero for intersecting segments; otherwise it returns
 // the minimum distance between an endpoint of either segment and the other segment.
-func segmentSegmentDistance(a, b, c, d Point) float64 {
+func segmentSegmentDistance(a, b, c, d geometry.Point) float64 {
 	if geometry.SegmentsIntersect(a, b, c, d) {
 		return 0
 	}
@@ -649,7 +644,7 @@ func segmentSegmentDistance(a, b, c, d Point) float64 {
 
 // routeHitsComponent rejects a track that enters a component polygon or comes within
 // clearance of any of its edges.
-func routeHitsComponent(track []Point, component Component, orientation string, clearance float64) bool {
+func routeHitsComponent(track []geometry.Point, component placedComponent, orientation string, clearance float64) bool {
 	polygon := geometry.HexVertices(component.X, component.Y, component.Radius, orientation)
 	for _, pair := range segmentPairs(track) {
 		a, b := pair[0], pair[1]
@@ -666,10 +661,10 @@ func routeHitsComponent(track []Point, component Component, orientation string, 
 	return false
 }
 
-func segmentPairs(points []Point) [][2]Point {
-	pairs := make([][2]Point, 0, max(0, len(points)-1))
+func segmentPairs(points []geometry.Point) [][2]geometry.Point {
+	pairs := make([][2]geometry.Point, 0, max(0, len(points)-1))
 	for i := 0; i+1 < len(points); i++ {
-		pairs = append(pairs, [2]Point{points[i], points[i+1]})
+		pairs = append(pairs, [2]geometry.Point{points[i], points[i+1]})
 	}
 	return pairs
 }
@@ -677,7 +672,7 @@ func segmentPairs(points []Point) [][2]Point {
 // tracksCollide rejects intersections and close passes. New tracks use the full
 // clearance against accepted tracks; tracks within one bundle use a reduced threshold
 // because they are deliberately parallel and closely spaced.
-func tracksCollide(candidateTracks, existingTracks [][]Point, clearance float64) bool {
+func tracksCollide(candidateTracks, existingTracks [][]geometry.Point, clearance float64) bool {
 	// First compare every new route against all routes accepted on earlier iterations.
 	for _, candidate := range candidateTracks {
 		for _, existing := range existingTracks {
@@ -707,7 +702,7 @@ func tracksCollide(candidateTracks, existingTracks [][]Point, clearance float64)
 }
 
 // trackInsideCanvas requires every polyline vertex to remain within the inset canvas.
-func trackInsideCanvas(track []Point, width, height, margin float64) bool {
+func trackInsideCanvas(track []geometry.Point, width, height, margin float64) bool {
 	for _, point := range track {
 		if point.X < margin || point.X > width-margin || point.Y < margin || point.Y > height-margin {
 			return false
@@ -720,7 +715,7 @@ func trackInsideCanvas(track []Point, width, height, margin float64) bool {
 // It validates route direction and bends, chooses a feasible bundle size, offsets the
 // tracks, places endpoints inside the destination hexagon, and rejects routes that
 // collide with other components, terminal pads, or previously accepted tracks.
-func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *AcceptedConnection {
+func (rt *router) buildConnection(src, dst placedComponent, path []hexgrid.GridPosition, side int) *acceptedConnection {
 	components := rt.components
 	o := rt.options
 	baseAngle := rt.baseAngle
@@ -738,7 +733,7 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 	}
 	// A route that returns to a cell would cross itself. tracksCollide only compares
 	// the tracks of a bundle with each other, so it does not catch a single track.
-	visited := make(map[Coord]bool, len(path))
+	visited := make(map[hexgrid.GridPosition]bool, len(path))
 	for _, coord := range path {
 		if visited[coord] {
 			return nil
@@ -749,7 +744,7 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 	// each turn is exactly 60 degrees (a 120-degree interior angle).
 	directions := make([]int, 0, len(path)-1)
 	for i := 0; i+1 < len(path); i++ {
-		delta := Coord{Q: path[i+1].Q - path[i].Q, R: path[i+1].R - path[i].R}
+		delta := hexgrid.GridPosition{Q: path[i+1].Q - path[i].Q, R: path[i+1].R - path[i].R}
 		direction := -1
 		for j, step := range rt.axialSteps {
 			if step == delta {
@@ -804,12 +799,12 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 
 	// Start at the source face midpoint, then follow cell centers. Parallel tracks are
 	// offsets of this shared centerline.
-	routePoints := []Point{faceMidpoint(src, side, baseAngle)}
+	routePoints := []geometry.Point{faceMidpoint(src, side, baseAngle)}
 	for _, coord := range path[1:] {
 		routePoints = append(routePoints, gridgeom.PositionToPoint(coord.Q, coord.R, o.Width, o.Height, o.RoutingPitch, o.Orientation))
 	}
 	offsets := make([]float64, trackCount)
-	candidateTracks := make([][]Point, trackCount)
+	candidateTracks := make([][]geometry.Point, trackCount)
 	for i := 0; i < trackCount; i++ {
 		offsets[i] = (float64(i) - float64(trackCount-1)/2.0) * o.ParallelSpacing
 		candidateTracks[i] = geometry.OffsetPolyline(routePoints, offsets[i])
@@ -823,12 +818,12 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 
 	// Every offset track has a different endpoint. Each pad must fit inside the target
 	// hexagon with room for the circle radius and trace stroke.
-	endpoints := make([]Point, 0, len(candidateTracks))
+	endpoints := make([]geometry.Point, 0, len(candidateTracks))
 	for _, track := range candidateTracks {
 		endpoint := track[len(track)-1]
 		if !geometry.PointInsideHexWithMargin(
 			endpoint,
-			Point{X: dst.X, Y: dst.Y},
+			geometry.Point{X: dst.X, Y: dst.Y},
 			dst.Radius,
 			baseAngle,
 			o.NodeRadius+o.TraceWidth/2.0,
@@ -858,10 +853,10 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 	if tracksCollide(candidateTracks, existingTracks, o.TraceClearance+o.TraceWidth) {
 		return nil
 	}
-	return &AcceptedConnection{
+	return &acceptedConnection{
 		Source: src.Index, Target: dst.Index,
 		SourceSide: side, TargetSide: targetSide,
-		Path: append([]Coord(nil), path...), Lines: trackCount,
+		Path: append([]hexgrid.GridPosition(nil), path...), Lines: trackCount,
 		Tracks: candidateTracks, Endpoints: endpoints,
 	}
 }
@@ -885,7 +880,7 @@ func chooseTrackCount(rng *rand.Rand, feasibleCounts []int, weights []float64) i
 
 // tryEdge tries both source/target directions and starting sides in proximity order.
 // It returns the first route that passes path validation and all collision checks.
-func (rt *router) tryEdge(aIndex, bIndex int) *AcceptedConnection {
+func (rt *router) tryEdge(aIndex, bIndex int) *acceptedConnection {
 	directions := [][2]int{{aIndex, bIndex}, {bIndex, aIndex}}
 	rt.rng.Shuffle(len(directions), func(i, j int) { directions[i], directions[j] = directions[j], directions[i] })
 	for _, pair := range directions {
@@ -940,22 +935,22 @@ func (rt *router) nextRouteCost(currentCost float64, turned bool) float64 {
 // the exploration order and the queue tie-breaking. Other components and points
 // too near the canvas edge are blocked, and a valid route must turn at least once
 // and contain minLatticeMoves moves. It returns nil on failure.
-func (rt *router) findRouteForSide(src, dst Component, firstDirection int) []Coord {
+func (rt *router) findRouteForSide(src, dst placedComponent, firstDirection int) []hexgrid.GridPosition {
 	components := rt.components
 	width, height := rt.options.Width, rt.options.Height
 	pitch := rt.options.RoutingPitch
 	maxSteps, rng := rt.options.MaxRouteSteps, rt.rng
 
 	// Components other than this route's endpoints are impassable lattice cells.
-	blocked := make(map[Coord]bool)
+	blocked := make(map[hexgrid.GridPosition]bool)
 	for _, component := range components {
 		if component.Index != src.Index && component.Index != dst.Index {
 			blocked[component.Coord()] = true
 		}
 	}
 	step := rt.axialSteps[firstDirection]
-	firstCoord := Coord{Q: src.Q + step.Q, R: src.R + step.R}
-	withinCanvas := func(coord Coord) bool {
+	firstCoord := hexgrid.GridPosition{Q: src.Q + step.Q, R: src.R + step.R}
+	withinCanvas := func(coord hexgrid.GridPosition) bool {
 		p := gridgeom.PositionToPoint(coord.Q, coord.R, width, height, pitch, rt.options.Orientation)
 		return routeCanvasInset <= p.X && p.X <= width-routeCanvasInset &&
 			routeCanvasInset <= p.Y && p.Y <= height-routeCanvasInset
@@ -979,7 +974,7 @@ func (rt *router) findRouteForSide(src, dst Component, firstDirection int) []Coo
 		item := heap.Pop(queue).(routeItem)
 		state := item.state
 		currentCost := bestCost[state]
-		coord := Coord{Q: state.Q, R: state.R}
+		coord := hexgrid.GridPosition{Q: state.Q, R: state.R}
 		if coord == dst.Coord() {
 			if state.Turned && latticeMoves[state] >= minLatticeMoves {
 				found, foundOK = state, true
@@ -1000,7 +995,7 @@ func (rt *router) findRouteForSide(src, dst Component, firstDirection int) []Coo
 		rng.Shuffle(len(choices), func(i, j int) { choices[i], choices[j] = choices[j], choices[i] })
 		for _, nextDirection := range choices {
 			delta := rt.axialSteps[nextDirection]
-			next := Coord{Q: coord.Q + delta.Q, R: coord.R + delta.R}
+			next := hexgrid.GridPosition{Q: coord.Q + delta.Q, R: coord.R + delta.R}
 			if next != dst.Coord() && blocked[next] {
 				continue
 			}
@@ -1027,10 +1022,10 @@ func (rt *router) findRouteForSide(src, dst Component, firstDirection int) []Coo
 	}
 
 	// Follow parent links backward from the goal, then reverse to return source-to-goal order.
-	tail := make([]Coord, 0)
+	tail := make([]hexgrid.GridPosition, 0)
 	state := found
 	for {
-		tail = append(tail, Coord{Q: state.Q, R: state.R})
+		tail = append(tail, hexgrid.GridPosition{Q: state.Q, R: state.R})
 		parent, ok := cameFrom[state]
 		if !ok {
 			break
@@ -1040,7 +1035,7 @@ func (rt *router) findRouteForSide(src, dst Component, firstDirection int) []Coo
 	for i, j := 0, len(tail)-1; i < j; i, j = i+1, j-1 {
 		tail[i], tail[j] = tail[j], tail[i]
 	}
-	return append([]Coord{src.Coord()}, tail...)
+	return append([]hexgrid.GridPosition{src.Coord()}, tail...)
 }
 
 // edgeCandidates builds the order in which component pairs should be connected. It
@@ -1093,8 +1088,8 @@ func orderedPair(a, b int) [2]int {
 // from axial components/traces to drawable geometry and SVG rendering.
 func renderSVG(
 	o Options,
-	components []Component,
-	connections []AcceptedConnection,
+	components []placedComponent,
+	connections []acceptedConnection,
 	seed int64,
 ) (string, error) {
 	scene, err := completeSceneForRender(o, components, connections, seed)
@@ -1109,8 +1104,8 @@ func renderSVG(
 // label options, and the component details.
 func completeSceneForRender(
 	o Options,
-	components []Component,
-	connections []AcceptedConnection,
+	components []placedComponent,
+	connections []acceptedConnection,
 	seed int64,
 ) (hexgrid.Scene, error) {
 	scene, err := gridSceneForRender(o, components, connections)
@@ -1137,8 +1132,8 @@ func completeSceneForRender(
 // A separate RNG stream keeps detail selection from perturbing placement/routing.
 // The XOR with a constant keeps that stream from repeating the values that the
 // placement RNG draws from the same seed.
-func assignComponentDetails(o Options, components []Component, scene *hexgrid.Scene, seed int64) {
-	componentByIndex := make(map[int]Component, len(components))
+func assignComponentDetails(o Options, components []placedComponent, scene *hexgrid.Scene, seed int64) {
+	componentByIndex := make(map[int]placedComponent, len(components))
 	for _, component := range components {
 		componentByIndex[component.Index] = component
 	}
@@ -1174,8 +1169,8 @@ func assignComponentDetails(o Options, components []Component, scene *hexgrid.Sc
 // accepted route retains its axial path and selected parallel-line count.
 func gridSceneForRender(
 	o Options,
-	components []Component,
-	connections []AcceptedConnection,
+	components []placedComponent,
+	connections []acceptedConnection,
 ) (hexgrid.Scene, error) {
 	gridOptions := hexgrid.DefaultOptions()
 	gridOptions.Width = o.Width
@@ -1197,15 +1192,10 @@ func gridSceneForRender(
 	layout := hexgrid.Scene{Options: gridOptions}
 	layout.Components = make([]hexgrid.GridComponent, 0, len(components))
 	for _, component := range components {
-		radiusScale := component.RadiusScale
-		if radiusScale == 0 {
-			// Retain compatibility for callers constructing Component values directly.
-			radiusScale = component.Radius / o.ComponentRadius
-		}
 		layout.Components = append(layout.Components, hexgrid.GridComponent{
 			Position:    component.Coord(),
 			Style:       hexgrid.ComponentStyleSingle,
-			RadiusScale: radiusScale,
+			RadiusScale: component.RadiusScale,
 		})
 	}
 

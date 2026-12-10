@@ -10,7 +10,7 @@ import (
 
 // routeForTest places components and routes connections for one seed, in the
 // same way that generateAttempt does.
-func routeForTest(t *testing.T, opts Options, seed int64) ([]Component, []AcceptedConnection) {
+func routeForTest(t *testing.T, opts Options, seed int64) ([]placedComponent, []acceptedConnection) {
 	t.Helper()
 
 	opts, err := normalizeOptions(opts)

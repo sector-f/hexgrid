@@ -7,12 +7,12 @@ import (
 )
 
 func TestEdgeCandidatesListsPreferredEdgesBeforeFallbacks(t *testing.T) {
-	components := []Component{
-		{HexComponent: HexComponent{Index: 0}, Q: 0, R: 0},
-		{HexComponent: HexComponent{Index: 1}, Q: 2, R: 1},
-		{HexComponent: HexComponent{Index: 2}, Q: 0, R: 3}, // shares an axis with 0 and 1
-		{HexComponent: HexComponent{Index: 3}, Q: 3, R: 2},
-		{HexComponent: HexComponent{Index: 4}, Q: 12, R: 0}, // too far from every component
+	components := []placedComponent{
+		{hexComponent: hexComponent{Index: 0}, Q: 0, R: 0},
+		{hexComponent: hexComponent{Index: 1}, Q: 2, R: 1},
+		{hexComponent: hexComponent{Index: 2}, Q: 0, R: 3}, // shares an axis with 0 and 1
+		{hexComponent: hexComponent{Index: 3}, Q: 3, R: 2},
+		{hexComponent: hexComponent{Index: 4}, Q: 12, R: 0}, // too far from every component
 	}
 	// {1, 0} repeats {0, 1}. The pair {0, 2} is not an eligible fallback, but the
 	// router must keep it because it is a preferred edge.

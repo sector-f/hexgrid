@@ -19,21 +19,21 @@ func TestGridSceneForRenderUsesAxialComponentsAndGridTraces(t *testing.T) {
 	options.RoutingPitch = 0.62
 	options.ParallelSpacing = 0.035
 
-	components := []Component{
+	components := []placedComponent{
 		{
-			HexComponent: HexComponent{Index: 0, Radius: 0.3},
+			hexComponent: hexComponent{Index: 0, Radius: 0.3},
 			Q:            0, R: 0, RadiusScale: 0.75,
 		},
 		{
-			HexComponent: HexComponent{Index: 1, Radius: 0.4},
+			hexComponent: hexComponent{Index: 1, Radius: 0.4},
 			Q:            2, R: 2, RadiusScale: 1,
 		},
 	}
-	connections := []AcceptedConnection{
+	connections := []acceptedConnection{
 		{
 			Source: 0,
 			Target: 1,
-			Path: []Coord{
+			Path: []hexgrid.GridPosition{
 				{Q: 0, R: 0},
 				{Q: 1, R: 0},
 				{Q: 2, R: 0},
@@ -100,8 +100,8 @@ func TestAssignComponentDetailsUsesTripleGridStyle(t *testing.T) {
 	options.ComponentRadius = 0.4
 	options.DetailProb = 1
 
-	components := []Component{{
-		HexComponent: HexComponent{Index: 0, Radius: 0.4},
+	components := []placedComponent{{
+		hexComponent: hexComponent{Index: 0, Radius: 0.4},
 		Hub:          true,
 	}}
 	scene := hexgrid.Scene{
@@ -124,7 +124,7 @@ func TestGridTraceGeometryMatchesRouterGeometry(t *testing.T) {
 	options.Width = 8
 	options.Height = 6
 
-	path := []Coord{
+	path := []hexgrid.GridPosition{
 		{Q: 0, R: 0},
 		{Q: 1, R: 0},
 		{Q: 2, R: 0},
@@ -132,13 +132,13 @@ func TestGridTraceGeometryMatchesRouterGeometry(t *testing.T) {
 		{Q: 2, R: 2},
 	}
 	baseAngle := geometry.OrientationBaseAngle("pointy")
-	components := []Component{
+	components := []placedComponent{
 		{
-			HexComponent: HexComponent{Index: 0, X: options.Width / 2, Y: options.Height / 2, Radius: options.ComponentRadius},
+			hexComponent: hexComponent{Index: 0, X: options.Width / 2, Y: options.Height / 2, Radius: options.ComponentRadius},
 			Q:            0, R: 0, RadiusScale: 1,
 		},
 		{
-			HexComponent: HexComponent{
+			hexComponent: hexComponent{
 				Index:  1,
 				X:      gridgeom.PositionToPoint(path[len(path)-1].Q, path[len(path)-1].R, options.Width, options.Height, options.RoutingPitch, options.Orientation).X,
 				Y:      gridgeom.PositionToPoint(path[len(path)-1].Q, path[len(path)-1].R, options.Width, options.Height, options.RoutingPitch, options.Orientation).Y,
@@ -149,21 +149,21 @@ func TestGridTraceGeometryMatchesRouterGeometry(t *testing.T) {
 	}
 
 	// Reconstruct the router's established centerline and parallel tracks.
-	routePoints := []Point{faceMidpoint(components[0], 1, baseAngle)}
+	routePoints := []geometry.Point{faceMidpoint(components[0], 1, baseAngle)}
 	for _, coord := range path[1:] {
 		routePoints = append(routePoints, gridgeom.PositionToPoint(coord.Q, coord.R, options.Width, options.Height, options.RoutingPitch, options.Orientation))
 	}
-	legacyTracks := make([][]Point, 2)
+	legacyTracks := make([][]geometry.Point, 2)
 	for line := range legacyTracks {
 		offset := (float64(line) - 0.5) * options.ParallelSpacing
 		legacyTracks[line] = geometry.OffsetPolyline(routePoints, offset)
 	}
 
-	connection := AcceptedConnection{
+	connection := acceptedConnection{
 		Source: 0, Target: 1,
 		Path: path, Lines: len(legacyTracks),
 	}
-	layout, err := gridSceneForRender(options, components, []AcceptedConnection{connection})
+	layout, err := gridSceneForRender(options, components, []acceptedConnection{connection})
 	if err != nil {
 		t.Fatalf("gridSceneForRender() error = %v", err)
 	}
@@ -195,8 +195,8 @@ func svgLayerContents(t *testing.T, svg, id string) string {
 	return svg[start : start+end]
 }
 
-func trimTestTraceEndpoint(points []Point, radius float64) []Point {
-	trimmed := append([]Point(nil), points...)
+func trimTestTraceEndpoint(points []geometry.Point, radius float64) []geometry.Point {
+	trimmed := append([]geometry.Point(nil), points...)
 	if len(trimmed) < 2 {
 		return trimmed
 	}
@@ -206,14 +206,14 @@ func trimTestTraceEndpoint(points []Point, radius float64) []Point {
 	if length <= radius {
 		return trimmed[:len(trimmed)-1]
 	}
-	trimmed[len(trimmed)-1] = Point{
+	trimmed[len(trimmed)-1] = geometry.Point{
 		X: end.X - dx/length*radius,
 		Y: end.Y - dy/length*radius,
 	}
 	return trimmed
 }
 
-func expectedSVGPolyline(points []Point) string {
+func expectedSVGPolyline(points []geometry.Point) string {
 	coordinates := make([]string, len(points))
 	for i, point := range points {
 		coordinates[i] = fmt.Sprintf("%d,%d", int(math.Round(point.X*1000)), int(math.Round(point.Y*1000)))

@@ -5,6 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/genutil"
 )
 
@@ -26,8 +27,8 @@ func TestNormalizeOptionsRejectsInvalidGenerationAttempts(t *testing.T) {
 
 func TestGrowClustersMarksRandomPlacementFailureRetryable(t *testing.T) {
 	_, err := growClusters(
-		[]Coord{{Q: 0, R: 0}},
-		[]Coord{{Q: 0, R: 0}},
+		[]hexgrid.GridPosition{{Q: 0, R: 0}},
+		[]hexgrid.GridPosition{{Q: 0, R: 0}},
 		2,
 		rand.New(rand.NewSource(1)),
 	)
