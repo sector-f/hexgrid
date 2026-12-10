@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/rand"
 	_ "embed"
 	"encoding/binary"
@@ -13,11 +14,13 @@ import (
 	"log"
 	"net/http"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/sector-f/hexgrid/generators/circuit"
+	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
 //go:embed index.html
@@ -28,6 +31,12 @@ const maxRequestBody = 1 << 20 // 1 MiB
 var (
 	indexTemplate = template.Must(template.New("index").Parse(indexHTML))
 	paintPattern  = regexp.MustCompile(`^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$`)
+
+	// generationSlots limits the number of generations that run at the same time.
+	generationSlots = weblimit.NewSlots(runtime.NumCPU())
+	// generationTimeout is the time limit of one generation request, including
+	// the wait for a slot. Tests shorten it.
+	generationTimeout = weblimit.Timeout
 )
 
 type generateRequest struct {
@@ -196,7 +205,17 @@ func handleGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	svgText, _, _, err := circuit.Generate(options)
+	ctx, cancel := context.WithTimeout(r.Context(), generationTimeout)
+	defer cancel()
+	if !generationSlots.Acquire(ctx) {
+		writeJSONError(w, http.StatusServiceUnavailable, "the server is busy; try again later")
+		return
+	}
+	svgText, err := generate(ctx, options)
+	if errors.Is(err, context.DeadlineExceeded) {
+		writeJSONError(w, http.StatusGatewayTimeout, "generation took longer than the server allows; reduce the size of the layout")
+		return
+	}
 	if err != nil {
 		writeJSONError(w, http.StatusUnprocessableEntity, err.Error())
 		return
@@ -209,6 +228,14 @@ func handleGenerate(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// generate runs one generation and then releases the slot that the caller
+// acquired. The deferred call also releases the slot if the generator panics.
+func generate(ctx context.Context, options circuit.Options) (string, error) {
+	defer generationSlots.Release()
+	svgText, _, _, err := circuit.GenerateContext(ctx, options)
+	return svgText, err
+}
+
 // options converts the request into generator options. It enforces the server's
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to circuit.Options.Validate.
@@ -218,6 +245,11 @@ func (r generateRequest) options() (circuit.Options, error) {
 	}
 	if !paintPattern.MatchString(r.Color) {
 		return circuit.Options{}, fmt.Errorf("color must be a hex color or a CSS color name")
+	}
+	// This check comes before Validate, because the cost of validation and of
+	// generation grows with the number of cells.
+	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.RoutingPitch); err != nil {
+		return circuit.Options{}, err
 	}
 	gridColor := strings.TrimSpace(r.GridColor)
 	if gridColor != "" && !paintPattern.MatchString(gridColor) {
