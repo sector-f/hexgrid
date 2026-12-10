@@ -109,6 +109,7 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"empty accent color", func(o *Options) { o.AccentColor = "" }},
 		{"unknown orientation", func(o *Options) { o.Orientation = "round" }},
 		{"unknown symmetry", func(o *Options) { o.Symmetry = "d4" }},
+		{"rotation without mirrors", func(o *Options) { o.Symmetry = "c6" }},
 		{"zero width", func(o *Options) { o.Width = 0 }},
 		{"negative pitch", func(o *Options) { o.Pitch = -1 }},
 		{"negative grid stroke", func(o *Options) { o.GridStrokeWidth = -0.1 }},
@@ -158,7 +159,7 @@ func TestRotateAndReflectFollowTheDirections(t *testing.T) {
 // under composition, and that the mirrors include the vertical axis of the
 // canvas, so that the design is symmetric from left to right.
 func TestSymmetryGroups(t *testing.T) {
-	sizes := map[string]int{SymmetryD6: 12, SymmetryC6: 6, SymmetryD3: 6, SymmetryC3: 3, SymmetryMirror: 2}
+	sizes := map[string]int{SymmetryD6: 12, SymmetryD3: 6, SymmetryMirror: 2}
 	probe := hexgrid.GridPosition{Q: 3, R: -1}
 	for _, orientation := range []string{"pointy", "flat"} {
 		for symmetry, size := range sizes {
@@ -177,9 +178,6 @@ func TestSymmetryGroups(t *testing.T) {
 						t.Errorf("%s/%s: the group is not closed under composition", orientation, symmetry)
 					}
 				}
-			}
-			if symmetry == SymmetryC6 || symmetry == SymmetryC3 {
-				continue
 			}
 			p := gridgeom.PositionToPoint(probe.Q, probe.R, 0, 0, 1, orientation)
 			mirrored := false
@@ -200,7 +198,7 @@ func TestSymmetryGroups(t *testing.T) {
 // the drawing's components and traces onto components and traces of the same
 // layer.
 func TestDrawingIsSymmetric(t *testing.T) {
-	for _, symmetry := range []string{SymmetryD6, SymmetryC6, SymmetryD3, SymmetryC3, SymmetryMirror} {
+	for _, symmetry := range []string{SymmetryD6, SymmetryD3, SymmetryMirror} {
 		o := DefaultOptions()
 		o.Symmetry = symmetry
 		d, err := buildDrawing(t.Context(), o, rand.New(rand.NewSource(3)))
@@ -263,9 +261,7 @@ func TestDrawingInvariants(t *testing.T) {
 	configurations := map[string]func(*Options){
 		"default":       func(*Options) {},
 		"flat":          func(o *Options) { o.Orientation = "flat" },
-		"c6":            func(o *Options) { o.Symmetry = SymmetryC6 },
 		"d3":            func(o *Options) { o.Symmetry = SymmetryD3 },
-		"c3":            func(o *Options) { o.Symmetry = SymmetryC3 },
 		"mirror":        func(o *Options) { o.Symmetry, o.ComponentGroups = SymmetryMirror, 16 },
 		"dense":         func(o *Options) { o.ComponentGroups, o.ExtraConnections = 30, 10 },
 		"no center":     func(o *Options) { o.CenterRadius = 0 },

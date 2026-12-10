@@ -670,7 +670,7 @@ Run `./hexgrid sigil --help` for the complete flag list and the defaults that th
 | `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the accent layer. |
 | `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
 | `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.7` | Settings of the accent glow. |
-| `--symmetry` | `d6` | Symmetry of the design: `d6`, `c6`, `d3`, `c3`, or `mirror`. |
+| `--symmetry` | `d6` | Symmetry of the design: `d6`, `d3`, or `mirror`. |
 | `--component-groups` | `8` | Number of groups of symmetric components, from 1 to 40. |
 | `--center-radius` | `2.2` | Radius of the central component in pitches, from 0 to 6. Zero omits it. |
 | `--min-component-radius`, `--max-component-radius` | `0.4`, `1.6` | Range of the other components' radii in pitches, from 0.3 to 4. |

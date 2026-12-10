@@ -7,20 +7,15 @@ import (
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
-// The values that Options.Symmetry accepts.
+// The values that Options.Symmetry accepts. Every symmetry includes the mirror
+// image across the vertical axis.
 const (
 	// SymmetryD6 repeats the design six times around the center and mirrors
 	// it, like a snowflake.
 	SymmetryD6 = "d6"
-	// SymmetryC6 repeats the design six times around the center without
-	// mirroring it, like a pinwheel.
-	SymmetryC6 = "c6"
 	// SymmetryD3 repeats the design three times around the center and
 	// mirrors it.
 	SymmetryD3 = "d3"
-	// SymmetryC3 repeats the design three times around the center without
-	// mirroring it.
-	SymmetryC3 = "c3"
 	// SymmetryMirror mirrors the design across the vertical axis.
 	SymmetryMirror = "mirror"
 )
@@ -64,19 +59,14 @@ func (t transform) apply(p hexgrid.GridPosition) hexgrid.GridPosition {
 }
 
 // symmetryGroup returns the transforms of the named symmetry, starting with the
-// identity. The mirrors of the dihedral groups include the vertical axis of the
-// canvas in the given orientation, so every symmetry except SymmetryC6 and
-// SymmetryC3 makes the design symmetric from left to right.
+// identity: the rotations of the symmetry, followed by the mirror image across
+// the vertical axis of the canvas combined with each of those rotations. Every
+// design is therefore symmetric from left to right.
 func symmetryGroup(symmetry, orientation string) []transform {
 	turnStep := 1
-	mirrored := true
 	switch symmetry {
-	case SymmetryC6:
-		mirrored = false
 	case SymmetryD3:
 		turnStep = 2
-	case SymmetryC3:
-		turnStep, mirrored = 2, false
 	case SymmetryMirror:
 		turnStep = 6
 	}
@@ -84,11 +74,9 @@ func symmetryGroup(symmetry, orientation string) []transform {
 	for turns := 0; turns < 6; turns += turnStep {
 		group = append(group, transform{mirrorTurns: -1, turns: turns})
 	}
-	if mirrored {
-		vertical := verticalMirrorTurns(orientation)
-		for turns := 0; turns < 6; turns += turnStep {
-			group = append(group, transform{mirrorTurns: vertical, turns: turns})
-		}
+	vertical := verticalMirrorTurns(orientation)
+	for turns := 0; turns < 6; turns += turnStep {
+		group = append(group, transform{mirrorTurns: vertical, turns: turns})
 	}
 	return group
 }

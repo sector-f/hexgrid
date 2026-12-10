@@ -49,7 +49,7 @@ func bindSigilFlags(flags *pflag.FlagSet) *sigilFlags {
 	flags.Float64Var(&opts.AccentGlowBlurRadius, "accent-glow-blur-radius", opts.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
 	flags.Float64Var(&opts.AccentGlowOpacity, "accent-glow-opacity", opts.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
 
-	flags.StringVar(&opts.Symmetry, "symmetry", opts.Symmetry, "Symmetry of the design: 'd6', 'c6', 'd3', 'c3', or 'mirror'.")
+	flags.StringVar(&opts.Symmetry, "symmetry", opts.Symmetry, "Symmetry of the design: 'd6', 'd3', or 'mirror'.")
 	flags.IntVar(&opts.ComponentGroups, "component-groups", opts.ComponentGroups, "Number of groups of symmetric components (1-40).")
 	flags.Float64Var(&opts.CenterRadius, "center-radius", opts.CenterRadius, "Radius of the central component in pitches (0-6); 0 omits it.")
 	flags.Float64Var(&opts.MinComponentRadius, "min-component-radius", opts.MinComponentRadius, "Minimum radius of the other components in pitches (0.3-4).")
