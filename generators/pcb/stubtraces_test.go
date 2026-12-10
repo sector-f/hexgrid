@@ -46,11 +46,14 @@ func TestAddDecorativeTracesParallelToNearestPowerAndInterclusterRoutes(t *testi
 	}
 	reserved := decorativeRouteReservations([][]hexgrid.GridPosition{powerPath}, []hexgrid.GridTrace{interclusterTrace})
 
-	traces := addDecorativeTraces(
-		o, rand.New(rand.NewSource(23)), clusters,
+	traces, err := addDecorativeTraces(
+		t.Context(), o, rand.New(rand.NewSource(23)), clusters,
 		[][]hexgrid.GridPosition{powerPath}, []hexgrid.GridTrace{interclusterTrace},
 		allowed, blocked, reserved,
 	)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(traces) != 2 {
 		t.Fatalf("got %d decorative traces, want one from each nearby component", len(traces))
 	}
@@ -167,10 +170,13 @@ func TestAddDecorativeTracesSkipsWhenNoNearbyRouteExists(t *testing.T) {
 	blocked := map[hexgrid.GridPosition]bool{
 		{Q: 0, R: 8}: true, path[0]: true, path[len(path)-1]: true,
 	}
-	traces := addDecorativeTraces(
-		o, rand.New(rand.NewSource(1)), clusters, [][]hexgrid.GridPosition{path}, nil,
+	traces, err := addDecorativeTraces(
+		t.Context(), o, rand.New(rand.NewSource(1)), clusters, [][]hexgrid.GridPosition{path}, nil,
 		allowed, blocked, decorativeRouteReservations([][]hexgrid.GridPosition{path}, nil),
 	)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(traces) != 0 {
 		t.Fatalf("got %d traces from a source %d cells away, want none", len(traces), clusters[0].Components[0].Position.DistanceTo(path[0]))
 	}
@@ -179,10 +185,14 @@ func TestAddDecorativeTracesSkipsWhenNoNearbyRouteExists(t *testing.T) {
 func TestAddDecorativeTracesDisabled(t *testing.T) {
 	o := DefaultOptions()
 	clusters := []clusterPlan{{ID: 0, Components: []placedComponent{{Position: hexgrid.GridPosition{}}}}}
-	if got := addDecorativeTraces(
-		o, rand.New(rand.NewSource(1)), clusters, nil, nil,
+	got, err := addDecorativeTraces(
+		t.Context(), o, rand.New(rand.NewSource(1)), clusters, nil, nil,
 		map[hexgrid.GridPosition]bool{}, map[hexgrid.GridPosition]bool{}, nil,
-	); len(got) != 0 {
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 0 {
 		t.Fatalf("disabled decorative traces produced %d routes, want none", len(got))
 	}
 }

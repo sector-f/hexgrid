@@ -18,7 +18,7 @@ func routeForTest(t *testing.T, opts Options, seed int64) ([]placedComponent, []
 		t.Fatalf("normalizeOptions: %v", err)
 	}
 	rng := rand.New(rand.NewSource(seed))
-	components, edges, err := chooseComponents(opts, rng)
+	components, edges, err := chooseComponents(t.Context(), opts, rng)
 	if err != nil {
 		t.Fatalf("chooseComponents: %v", err)
 	}

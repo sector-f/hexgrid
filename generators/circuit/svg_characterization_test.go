@@ -284,7 +284,7 @@ func TestWeightedChoiceReturnsSelectedIndex(t *testing.T) {
 func TestChooseComponentsPlacesUniqueComponents(t *testing.T) {
 	opts := DefaultOptions()
 
-	components, edges, err := chooseComponents(opts, rand.New(rand.NewSource(1234)))
+	components, edges, err := chooseComponents(t.Context(), opts, rand.New(rand.NewSource(1234)))
 	if err != nil {
 		t.Fatalf("chooseComponents() returned an error: %v", err)
 	}
@@ -322,11 +322,11 @@ func TestChooseComponentsPlacesUniqueComponents(t *testing.T) {
 func TestChooseComponentsIsRepeatableForFixedSeed(t *testing.T) {
 	opts := DefaultOptions()
 
-	firstComponents, firstEdges, err := chooseComponents(opts, rand.New(rand.NewSource(9876)))
+	firstComponents, firstEdges, err := chooseComponents(t.Context(), opts, rand.New(rand.NewSource(9876)))
 	if err != nil {
 		t.Fatalf("first chooseComponents() call returned an error: %v", err)
 	}
-	secondComponents, secondEdges, err := chooseComponents(opts, rand.New(rand.NewSource(9876)))
+	secondComponents, secondEdges, err := chooseComponents(t.Context(), opts, rand.New(rand.NewSource(9876)))
 	if err != nil {
 		t.Fatalf("second chooseComponents() call returned an error: %v", err)
 	}

@@ -41,3 +41,13 @@ func TestRoutePowerFeedsStopsWhenTheContextIsCancelled(t *testing.T) {
 		t.Error("routePowerFeeds succeeded with a cancelled context")
 	}
 }
+
+func TestAddDecorativeTracesStopsWhenTheContextIsCancelled(t *testing.T) {
+	o := DefaultOptions()
+	o.DecorativeTraceCount = 1
+	clusters := []clusterPlan{{Components: []placedComponent{{}}}}
+	_, err := addDecorativeTraces(cancelledContext(t), o, rand.New(rand.NewSource(1)), clusters, nil, nil, nil, nil, nil)
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("error = %v, want one that wraps context.Canceled", err)
+	}
+}

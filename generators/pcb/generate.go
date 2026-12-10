@@ -234,10 +234,13 @@ func buildBoard(
 
 	if o.DecorativeTraceCount > 0 {
 		decorativeReserved := decorativeRouteReservations(plan.PowerRoutes, plan.InterClusterTraces, plan.SignalTraces)
-		plan.DecorativeTraces = addDecorativeTraces(
-			o, rng, clusters, plan.PowerRoutes, plan.InterClusterTraces,
+		plan.DecorativeTraces, err = addDecorativeTraces(
+			ctx, o, rng, clusters, plan.PowerRoutes, plan.InterClusterTraces,
 			signalRoutes, blocked, decorativeReserved,
 		)
+		if err != nil {
+			return boardPlan{}, err
+		}
 	}
 
 	adjustBaseComponentStylesForAccentCores(o, plan.Components, plan.Clusters, plan.PowerCores, plan.InterclusterComponents)

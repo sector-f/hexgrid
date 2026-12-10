@@ -1,10 +1,12 @@
 package pcb
 
 import (
+	"context"
 	"math/rand"
 	"sort"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
 )
 
 const decorativeTraceMaxSourceDistance = 2
@@ -18,17 +20,19 @@ type decorativeTraceCandidate struct {
 // addDecorativeTraces creates free-ended base-color traces from cluster leaf
 // components. Each leaf looks for a nearby segment of an existing power,
 // inter-cluster, or decorative trace, steps onto a one-cell-offset copy, and
-// follows that route's bends. Placement is best-effort.
+// follows that route's bends. Placement is best-effort. addDecorativeTraces
+// returns an error only if ctx is done before it finishes.
 func addDecorativeTraces(
+	ctx context.Context,
 	o Options,
 	rng *rand.Rand,
 	clusters []clusterPlan,
 	powerRoutes [][]hexgrid.GridPosition,
 	interClusterTraces []hexgrid.GridTrace,
 	allowed, blocked, reserved map[hexgrid.GridPosition]bool,
-) []hexgrid.GridTrace {
+) ([]hexgrid.GridTrace, error) {
 	if o.DecorativeTraceCount <= 0 || len(clusters) == 0 {
-		return nil
+		return nil, nil
 	}
 	if reserved == nil {
 		reserved = make(map[hexgrid.GridPosition]bool)
@@ -80,6 +84,9 @@ func addDecorativeTraces(
 		for _, clusterIndex := range clusterOrder {
 			addedThisCluster := false
 			for _, start := range byCluster[clusterIndex] {
+				if err := genutil.CheckContext(ctx); err != nil {
+					return nil, err
+				}
 				if usedStarts[start] {
 					continue
 				}
@@ -123,7 +130,7 @@ func addDecorativeTraces(
 			break
 		}
 	}
-	return traces
+	return traces, nil
 }
 
 // decorativeRouteReservations marks every cell used by power or inter-cluster
