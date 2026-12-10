@@ -651,11 +651,13 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 | `GET /district` | The district map generator page. |
 | `GET /truchet` | The Truchet tile generator page. |
 | `GET /drainage` | The drainage network generator page. |
+| `GET /vault` | The data vault generator page. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
 | `POST /api/district/generate` | The district map generation API. |
 | `POST /api/truchet/generate` | The Truchet tile generation API. |
 | `POST /api/drainage/generate` | The drainage network generation API. |
+| `POST /api/vault/generate` | The data vault generation API. |
 
 Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`.
 
@@ -679,6 +681,10 @@ The controls cover every option of the Truchet generator: the canvas size and he
 
 The controls cover every option of the drainage generator: the canvas size and hexagon orientation, the channel, main stem, grid, and background colors, the outlet count and edge, the roughness, the channel step and threshold, the number of traces in the largest channels, the number of accented main stems, the pitch and the stroke and spacing dimensions, an independent glow for the channels and for the main stems, the background grid, and the seed. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the network after a short pause when a setting changes.
 
+### Vault interface
+
+The controls cover every option of the vault generator: the canvas size and hexagon orientation, the wall and corridor, intrusion route, grid, and background colors, the number of vaults, walls, and gates, the number of traces in each wall, the corridor step and straightness, the intrusion route and the trunk lines and their number of traces, the pitch and the stroke and spacing dimensions, an independent glow for the walls and corridors and for the intrusion route, the background grid, and the seed. The page disables the trunk-line trace count while the trunk lines are off. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the map after a short pause when a setting changes.
+
 ### Color presets
 
 Every generator page has a "Color preset" menu in its "Canvas and appearance" section. When you choose a preset, the page copies the preset's colors into its color inputs and regenerates the image. You can adjust each color afterward. The menu does not change any other setting.
@@ -694,6 +700,7 @@ Each preset has a base color, an accent color, a grid color, and a background co
 | District | Building color | Border color | Grid color |
 | Truchet | Curve color | Accent loop color | Grid color |
 | Drainage | Channel color | Main stem color | Grid color |
+| Vault | Wall and corridor color | Intrusion route color | Grid color |
 
 The circuit page uses the font color only if you select "Use a custom font color." Otherwise, the labels use the stroke color.
 
