@@ -1,0 +1,150 @@
+package district
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math/rand"
+	"time"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
+)
+
+// cityMap is a generated map before rendering.
+type cityMap struct {
+	// Components and Traces are the buildings and streets of every district.
+	Components []hexgrid.GridComponent
+	Traces     []hexgrid.GridTrace
+	// Junctions and Borders are drawn in the accent color.
+	Junctions []hexgrid.GridComponent
+	Borders   []hexgrid.GridTrace
+	// Styles holds the style of each district.
+	Styles []style
+}
+
+// Generate constructs and renders a district map, and it returns the SVG.
+func Generate(options Options) (string, error) {
+	return GenerateContext(context.Background(), options)
+}
+
+// GenerateContext is like Generate, but it stops if ctx is done, in which case it
+// returns an error that wraps ctx.Err().
+func GenerateContext(ctx context.Context, options Options) (string, error) {
+	o, err := normalizeOptions(options)
+	if err != nil {
+		return "", err
+	}
+	seed := time.Now().UnixNano()
+	if o.Seed != nil {
+		seed = *o.Seed
+	}
+	recorded := o
+	recorded.Seed = &seed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
+	if err != nil {
+		return "", err
+	}
+
+	m, err := buildMap(ctx, o, rand.New(rand.NewSource(seed)))
+	if err != nil {
+		return "", err
+	}
+	svg, err := renderMap(o, m, metadata)
+	if err != nil {
+		return "", fmt.Errorf("render district map: %w", err)
+	}
+	return svg, nil
+}
+
+// buildMap divides the canvas into districts and fills each district.
+func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
+	l := newLattice(o)
+	if len(l.cells) == 0 {
+		return cityMap{}, errors.New("the canvas is too small to hold a lattice position at this pitch")
+	}
+	p := newPartition(l, rng)
+
+	var m cityMap
+	b := newBuilder(o, rng)
+	// The styles are chosen before any district is filled. A change to the
+	// options that alters how many random numbers a fill uses then leaves the
+	// styles unchanged.
+	for range p.seeds {
+		m.Styles = append(m.Styles, b.chooseStyle())
+	}
+	for district, seed := range p.seeds {
+		if err := genutil.CheckContext(ctx); err != nil {
+			return cityMap{}, err
+		}
+		b.fill(newArea(seed, p.interior[district]), m.Styles[district])
+	}
+	m.Components = b.components
+	m.Traces = b.traces
+
+	for _, junction := range p.junctions {
+		m.Junctions = append(m.Junctions, hexgrid.GridComponent{
+			Position:    junction,
+			Style:       hexgrid.ComponentStyleSingle,
+			RadiusScale: junctionRadiusScale,
+		})
+	}
+	for _, border := range p.borders {
+		m.Borders = append(m.Borders, hexgrid.GridTrace{
+			Start:        border[0],
+			Path:         compressPath(border),
+			Lines:        o.BorderLines,
+			HideTerminal: true,
+		})
+	}
+	return m, nil
+}
+
+// renderMap renders m as SVG and stores metadata in it.
+func renderMap(o Options, m cityMap, metadata string) (string, error) {
+	base := hexgrid.DefaultOptions()
+	base.Width = o.Width
+	base.Height = o.Height
+	base.Orientation = o.Orientation
+	base.Color = o.BaseColor
+	base.GridColor = o.GridColor
+	base.Background = o.Background
+	base.GlowEnabled = o.BaseGlow
+	base.GlowBlurRadius = o.BaseGlowBlurRadius
+	base.GlowOpacity = o.BaseGlowOpacity
+	base.Grid.Pitch = o.Pitch
+	// A background hexagon with this radius leaves a small gap to each of its
+	// neighbors, whose centers are one pitch away.
+	base.Grid.Radius = 0.92 * o.Pitch / sqrt3
+	base.Grid.StrokeWidth = 0
+	if o.ShowBackgroundGrid {
+		base.Grid.StrokeWidth = o.GridStrokeWidth
+	}
+	// Every radius scale in this package is a fraction of the pitch.
+	base.ComponentRadius = o.Pitch
+	base.ComponentStrokeWidth = o.ComponentStrokeWidth
+	base.ComponentMiddleHexagonScale = o.ComponentMiddleHexagonScale
+	base.ComponentInnerHexagonScale = o.ComponentInnerHexagonScale
+	base.TraceStrokeWidth = o.TraceStrokeWidth
+	base.TraceSpacing = o.TraceSpacing
+	base.NodeRadius = o.NodeRadius
+
+	scene := hexgrid.Scene{
+		Options:    base,
+		Components: m.Components,
+		Traces:     m.Traces,
+		Metadata:   metadata,
+	}
+	if len(m.Borders) > 0 {
+		scene.Overlays = []hexgrid.GridOverlay{{
+			Name:           "borders",
+			Color:          o.AccentColor,
+			GlowEnabled:    o.AccentGlow,
+			GlowBlurRadius: o.AccentGlowBlurRadius,
+			GlowOpacity:    o.AccentGlowOpacity,
+			Components:     m.Junctions,
+			Traces:         m.Borders,
+		}}
+	}
+	return hexgrid.Render(scene)
+}
