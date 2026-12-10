@@ -2,9 +2,10 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
+	"reflect"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/pcb"
@@ -28,7 +29,8 @@ func validRequest() generateRequest {
 		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
 		Connections:                 o.Connections, DecorativeTraceCount: o.DecorativeTraceCount,
 		DecorativeTraceMinLength: o.DecorativeTraceMinLength, DecorativeTraceMaxLength: o.DecorativeTraceMaxLength,
-		InterClusterTraces: o.InterClusterTraces, MaxParallel: o.MaxParallel,
+		DecorativeTraceMaxBends: o.DecorativeTraceMaxBends,
+		InterClusterTraces:      o.InterClusterTraces, MaxParallel: o.MaxParallel,
 		RouteAttempts: o.RouteAttempts, GenerationAttempts: o.GenerationAttempts, Pitch: o.Pitch,
 		TraceStrokeWidth: o.TraceStrokeWidth, TraceSpacing: o.TraceSpacing, NodeRadius: o.NodeRadius,
 		ShowBackgroundGrid: o.ShowBackgroundGrid, OmitPartialGridHexagons: o.OmitPartialGridHexagons,
@@ -39,6 +41,34 @@ func validRequest() generateRequest {
 		ConstrainLayoutToPowerSourceTrapezoid: o.ConstrainLayoutToPowerSourceTrapezoid,
 		ConnectorInset:                        o.ConnectorInset, Seed: "42", SeedSet: true,
 	}
+}
+
+// decodeWithout encodes req, removes the named JSON fields, and decodes the
+// result in the way that handleGenerate does.
+func decodeWithout(t *testing.T, req generateRequest, names ...string) generateRequest {
+	t.Helper()
+	encoded, err := json.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var object map[string]any
+	if err := json.Unmarshal(encoded, &object); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		if _, ok := object[name]; !ok {
+			t.Fatalf("the request has no %q field", name)
+		}
+		delete(object, name)
+	}
+	if encoded, err = json.Marshal(object); err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := decodeRequest(bytes.NewReader(encoded))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return decoded
 }
 
 func TestGenerateRequestMapsToPCBOptions(t *testing.T) {
@@ -145,8 +175,7 @@ func TestGenerateRequestAllowsUnpoweredClusters(t *testing.T) {
 }
 
 func TestGenerateRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
-	req := validRequest()
-	req.GenerationAttempts = 0
+	req := decodeWithout(t, validRequest(), "generationAttempts")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -157,8 +186,7 @@ func TestGenerateRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
 }
 
 func TestGenerateRequestDefaultsRouteAttemptsWhenOmitted(t *testing.T) {
-	req := validRequest()
-	req.RouteAttempts = 0
+	req := decodeWithout(t, validRequest(), "routeAttempts")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -169,12 +197,7 @@ func TestGenerateRequestDefaultsRouteAttemptsWhenOmitted(t *testing.T) {
 }
 
 func TestGenerateRequestDefaultsGlowParametersWhenOmitted(t *testing.T) {
-	req := validRequest()
-	req.BaseGlowBlurRadius = 0
-	req.BaseGlowOpacity = 0
-	req.AccentGlowBlurRadius = 0
-	req.AccentGlowOpacity = 0
-
+	req := decodeWithout(t, validRequest(), "baseGlowBlurRadius", "baseGlowOpacity", "accentGlowBlurRadius", "accentGlowOpacity")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -214,6 +237,11 @@ func TestGenerateRequestRejectsInvalidOptions(t *testing.T) {
 		{"unknown source style", func(r *generateRequest) { r.PowerSourceStyle = "triple" }},
 		{"too few source contacts", func(r *generateRequest) { r.TopPowerSourceCount = 1; r.BottomPowerSourceCount = 1 }},
 		{"invalid power-source range", func(r *generateRequest) { r.MinPowerSourcesPerCluster = 3; r.MaxPowerSourcesPerCluster = 2 }},
+		{"canvas too wide", func(r *generateRequest) { r.Width = 101 }},
+		{"too many components", func(r *generateRequest) { r.ComponentCount = 501 }},
+		{"too many clusters", func(r *generateRequest) { r.ComponentCount = 60; r.ClusterCount = 51 }},
+		{"too many extra connections", func(r *generateRequest) { r.Connections = 1001 }},
+		{"too many top contacts", func(r *generateRequest) { r.TopPowerSourceCount = 101 }},
 		{"too many power feeds", func(r *generateRequest) { r.MaxPowerSourcesPerCluster = 7 }},
 		{"trapezoid without both rows", func(r *generateRequest) { r.ConstrainLayoutToPowerSourceTrapezoid = true; r.TopPowerSourceCount = 0 }},
 		{"invalid component scales", func(r *generateRequest) { r.ComponentInnerHexagonScale = 0.8 }},
@@ -295,19 +323,8 @@ func TestHandleGenerateRejectsTrailingJSONValues(t *testing.T) {
 	}
 }
 
-func TestPositiveFinite(t *testing.T) {
-	for _, value := range []float64{0, -1} {
-		if positiveFinite(value) {
-			t.Errorf("positiveFinite(%s) = true", strconv.FormatFloat(value, 'g', -1, 64))
-		}
-	}
-}
-
 func TestGenerateRequestDefaultsDecorativeTraceSettingsWhenOmitted(t *testing.T) {
-	req := validRequest()
-	req.DecorativeTraceMinLength = 0
-	req.DecorativeTraceMaxLength = 0
-	req.DecorativeTraceMaxBends = 0
+	req := decodeWithout(t, validRequest(), "decorativeTraceMinLength", "decorativeTraceMaxLength", "decorativeTraceMaxBends")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -317,5 +334,19 @@ func TestGenerateRequestDefaultsDecorativeTraceSettingsWhenOmitted(t *testing.T)
 		t.Fatalf("decorative-trace defaults = (%d, %d, %d), want (%d, %d, %d)",
 			got.DecorativeTraceMinLength, got.DecorativeTraceMaxLength, got.DecorativeTraceMaxBends,
 			defaults.DecorativeTraceMinLength, defaults.DecorativeTraceMaxLength, defaults.DecorativeTraceMaxBends)
+	}
+}
+
+func TestEmptyRequestDescribesDefaultOptions(t *testing.T) {
+	req, err := decodeRequest(bytes.NewBufferString(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := req.options()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := pcb.DefaultOptions(); !reflect.DeepEqual(got, want) {
+		t.Errorf("options = %+v, want %+v", got, want)
 	}
 }

@@ -2,6 +2,7 @@
 package genutil
 
 import (
+	"context"
 	"errors"
 	"fmt"
 )
@@ -28,10 +29,20 @@ func AttemptSeed(master int64, attempt int) int64 {
 	return int64(value)
 }
 
+// CheckContext returns nil if ctx is not done. Otherwise it returns an error that
+// wraps ctx.Err().
+func CheckContext(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("generation cancelled: %w", err)
+	}
+	return nil
+}
+
 // WithSeedAttempts calls build with successive attempt seeds until it succeeds or
 // returns an error that is not a *RetryableError. It makes at most attempts calls,
-// and it returns the zero value of T if it fails.
-func WithSeedAttempts[T any](attempts int, master int64, build func(seed int64) (T, error)) (T, error) {
+// and it returns the zero value of T if it fails. It calls CheckContext before
+// each attempt and returns that error if ctx is done.
+func WithSeedAttempts[T any](ctx context.Context, attempts int, master int64, build func(seed int64) (T, error)) (T, error) {
 	var zero T
 	if attempts < 1 {
 		return zero, fmt.Errorf("generation attempts must be at least 1")
@@ -40,6 +51,9 @@ func WithSeedAttempts[T any](attempts int, master int64, build func(seed int64) 
 	var lastErr error
 	var lastSeed int64
 	for attempt := 0; attempt < attempts; attempt++ {
+		if err := CheckContext(ctx); err != nil {
+			return zero, err
+		}
 		seed := AttemptSeed(master, attempt)
 		result, err := build(seed)
 		if err == nil {

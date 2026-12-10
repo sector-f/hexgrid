@@ -31,4 +31,10 @@ The controls cover the PCB generator options: canvas dimensions, base/accent col
 
 Generation is debounced while settings change. When newer settings trigger generation, the browser aborts the previous fetch and ignores any stale response. The page saves the SVG currently displayed in the preview. A fixed seed keeps the randomized composition reproducible; the Generate new layout button changes that seed when fixed-seed mode is enabled.
 
-The server accepts JSON at POST /api/generate and returns an SVG string. Request bodies are limited to 1 MiB, unknown JSON fields are rejected, and the server applies restrictive browser security headers.
+The server accepts JSON at POST /api/generate and returns an SVG string. Request bodies are limited to 1 MiB, unknown JSON fields are rejected, and the server applies restrictive browser security headers. A field that a request omits keeps its value from `pcb.DefaultOptions`.
+
+## Limits
+
+The server rejects a request with status `400` if the canvas is wider or taller than 100 inches, if a component, cluster, connection, route-attempt, or power-source count exceeds the server's limit, or if the canvas would hold more than about 250,000 lattice cells at the requested pitch.
+
+The server runs at most one generation per CPU at a time, and each request has 30 seconds to wait for its turn and generate. The server returns status `503` if the request ends while it waits, and status `504` if generation takes too long.

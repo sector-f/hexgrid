@@ -1,6 +1,7 @@
 package genutil
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"math"
@@ -30,7 +31,7 @@ func TestAttemptSeed(t *testing.T) {
 
 func TestWithSeedAttemptsRetriesRetryableErrors(t *testing.T) {
 	var seen []int64
-	got, err := WithSeedAttempts(3, 42, func(seed int64) (string, error) {
+	got, err := WithSeedAttempts(t.Context(), 3, 42, func(seed int64) (string, error) {
 		seen = append(seen, seed)
 		if len(seen) < 3 {
 			// A wrapped RetryableError is also retried.
@@ -53,7 +54,7 @@ func TestWithSeedAttemptsRetriesRetryableErrors(t *testing.T) {
 func TestWithSeedAttemptsDoesNotRetryPermanentErrors(t *testing.T) {
 	calls := 0
 	permanent := errors.New("invalid geometry")
-	got, err := WithSeedAttempts(4, 17, func(int64) (string, error) {
+	got, err := WithSeedAttempts(t.Context(), 4, 17, func(int64) (string, error) {
 		calls++
 		return "partial", permanent
 	})
@@ -71,7 +72,7 @@ func TestWithSeedAttemptsDoesNotRetryPermanentErrors(t *testing.T) {
 func TestWithSeedAttemptsReportsExhaustion(t *testing.T) {
 	calls := 0
 	cause := &RetryableError{Err: errors.New("placement exhausted")}
-	_, err := WithSeedAttempts(2, 17, func(int64) (string, error) {
+	_, err := WithSeedAttempts(t.Context(), 2, 17, func(int64) (string, error) {
 		calls++
 		return "", cause
 	})
@@ -88,11 +89,39 @@ func TestWithSeedAttemptsReportsExhaustion(t *testing.T) {
 }
 
 func TestWithSeedAttemptsRejectsNoAttempts(t *testing.T) {
-	_, err := WithSeedAttempts(0, 1, func(int64) (string, error) {
+	_, err := WithSeedAttempts(t.Context(), 0, 1, func(int64) (string, error) {
 		t.Error("build was called")
 		return "", nil
 	})
 	if err == nil {
 		t.Error("expected an error for zero attempts")
+	}
+}
+
+func TestWithSeedAttemptsStopsWhenTheContextIsCancelled(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, err := WithSeedAttempts(ctx, 3, 1, func(int64) (string, error) {
+		t.Error("build was called")
+		return "", nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("error = %v, want one that wraps context.Canceled", err)
+	}
+}
+
+func TestWithSeedAttemptsStopsBetweenAttempts(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	calls := 0
+	_, err := WithSeedAttempts(ctx, 3, 1, func(int64) (string, error) {
+		calls++
+		cancel()
+		return "", &RetryableError{Err: errors.New("placement exhausted")}
+	})
+	if calls != 1 {
+		t.Errorf("build was called %d times, want once", calls)
+	}
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("error = %v, want one that wraps context.Canceled", err)
 	}
 }
