@@ -1,51 +1,202 @@
-![PCB example image](../../generators/pcb/example.svg)
+# hexgrid command
 
-# pcb-cli
+`hexgrid` is the program that exposes the generators in this repository. It has the following subcommands:
 
-`pcb-cli` is the command-line wrapper for [`generators/pcb`](../../generators/pcb). It generates randomized PCB-inspired artwork as an SVG file. The composition uses compact component clusters, connected local signal traces, and power feeds originating from contacts along the top and/or bottom edge.
+| Subcommand | Purpose |
+| --- | --- |
+| `circuit` | Write a circuit-board SVG. |
+| `pcb` | Write a PCB-inspired SVG. |
+| `serve` | Serve the web interfaces of both generators. |
 
-All dimensional options are expressed in inches.
-
-## Build
+## Build and run
 
 From the repository root:
 
 ```sh
-go build -o pcb-cli ./cmd/pcb-cli
+go build -o hexgrid ./cmd/hexgrid
+./hexgrid circuit -o circuit.svg
 ```
 
-Or from this directory:
+You can also run the program without building a separate binary:
 
 ```sh
-go build
+go run ./cmd/hexgrid circuit -o circuit.svg
 ```
 
-## Basic usage
+To see the flags of a subcommand and their current defaults, run `hexgrid help <subcommand>` or `hexgrid <subcommand> --help`.
+
+`hexgrid` exits with status 1 for every error, including invalid flags, failed generation, and failed file output.
+
+## `hexgrid circuit`
+
+`hexgrid circuit` creates a randomized circuit-board-inspired illustration with [`generators/circuit`](../../generators/circuit/README.md) and writes the result as an SVG file. The subcommand handles command-line parsing and file output. The generator package owns the composition and routing algorithm, and you can also call it directly from Go.
+
+The default output filename is `circuit_motif.svg`. The default canvas is 10 inches wide by 8 inches high. All dimension and spacing flags are expressed in inches, except `--label-font-size`, which is expressed in points.
+
+### Examples
+
+Generate a larger, denser composition:
+
+```sh
+./hexgrid circuit \
+  --width 14 \
+  --height 10 \
+  --component-count 28 \
+  --connections 30 \
+  --seed 42 \
+  -o dense-circuit.svg
+```
+
+Use a dark background and a blue stroke:
+
+```sh
+./hexgrid circuit \
+  --background '#141314' \
+  --color '#396cf8' \
+  --grid-color '#263b70' \
+  --seed 42 \
+  -o blue-circuit.svg
+```
+
+Use flat-top hexagons and omit partially clipped background cells:
+
+```sh
+./hexgrid circuit \
+  --orientation flat \
+  --omit-partial-grid-hexagons \
+  -o flat-circuit.svg
+```
+
+Enable component labels:
+
+```sh
+./hexgrid circuit \
+  --show-labels \
+  --label-font 'DejaVu Sans Mono' \
+  --label-probability 0.6 \
+  -o labeled-circuit.svg
+```
+
+Use a fixed seed to reproduce an output:
+
+```sh
+./hexgrid circuit --seed 2026 -o repeatable.svg
+```
+
+Omit `--seed` or pass `--seed random` to generate a fresh composition.
+
+### Options
+
+Run `./hexgrid circuit --help` for the exact defaults printed by the executable. The following tables summarize the available flags.
+
+#### Output and canvas
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-o`, `--output` | `circuit_motif.svg` | Destination SVG filename. |
+| `-W`, `--width` | `10` | Canvas width in inches. |
+| `-H`, `--height` | `8` | Canvas height in inches. |
+| `--background` | `none` | Canvas fill. `none` or `transparent` leaves the background transparent. |
+| `--color` | `#C7834A` | Stroke color for components, traces, and terminal pads. |
+| `--grid-color` | (same as `--color`) | Background hexagon grid color. |
+| `--orientation` | `pointy` | Hexagon orientation: `pointy` or `flat`. |
+
+#### Grid and component layout
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--component-count` | `18` | Target number of components to place. |
+| `--component-radius` | `0.4` | Maximum component radius in inches. Individual components may be smaller. |
+| `--routing-pitch` | `0.62` | Center-to-center spacing of neighboring lattice positions, in inches. See the automatic adjustment note below. |
+| `--grid-radius` | `0.33255` | Circumradius of background hexagons, in inches. |
+| `--grid-gap` | `0.04` | Intended visible gap between neighboring background hexagon outlines, in inches. |
+| `--grid-width` | `0.004` | Background hexagon outline width, in inches. |
+| `--omit-partial-grid-hexagons` | `false` | Omit background hexagons whose outlines would be clipped by the canvas edge. |
+
+By default, the CLI allows the generator to increase the routing pitch when necessary to accommodate the selected grid radius, gap, and outline width. Supplying `--routing-pitch` explicitly disables that automatic increase: the supplied value is validated as-is.
+
+#### Connections and drawing style
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--connections` | `18` | Target number of accepted component-to-component trace bundles. |
+| `--max-parallel` | `3` | Maximum number of parallel tracks in one bundle. |
+| `--track-count-weights` | `11.1111,44.44445,44.44445` | Percentage weights for bundles containing 1 through `--max-parallel` tracks. |
+| `--parallel-spacing` | `0.035` | Perpendicular centerline spacing between tracks in a bundle, in inches. |
+| `--stroke-width` | `0.012` | Component outline width, in inches. |
+| `--trace-width` | `0.008` | Trace and terminal outline width, in inches. |
+| `--node-radius` | `0.014` | Radius of hollow terminal pads, in inches. |
+| `--trace-clearance` | `0.025` | Minimum extra separation requested between traces and other routes or unrelated components, in inches. |
+| `--detail-prob` | `0.48` | Base probability that an eligible component receives inner hexagonal details. |
+
+`--track-count-weights` must contain exactly one percentage for every possible bundle size from 1 through `--max-parallel`, and the percentages must total 100. For example, `--max-parallel 4` requires four values.
+
+#### Routing and labels
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--max-route-steps` | `24` | Maximum number of lattice steps explored in a candidate route. |
+| `--route-attempts` | `12` | Alternative route attempts for a candidate component pair and direction. |
+| `--generation-attempts` | `4` | Complete layout-generation attempts using deterministic fallback seeds; includes the initial seed. Allowed values are 1 through 20. |
+| `--show-labels` | `false` | Enable generated component labels. |
+| `--label-font` | `monospace` | Font family used for labels. The font is not embedded in the SVG. |
+| `--label-probability` | `0.35` | Probability that an eligible component receives a label. |
+| `--label-font-size` | `8` | Label font size in points (1/72 inch). |
+| `--label-distance` | `0.025` | Minimum gap between a component and a label outside it, or minimum inset of a label inside it, in inches. |
+| `--font-color` | (same as `--color`) | Label text color. |
+| `--label-inside-components` | `false` | Allow a label inside its component when no position outside it fits. |
+| `--label-words` | (built-in list) | Comma-separated words for labels. |
+| `--seed` | `random` | Integer seed for repeatable generation, or `random` for a fresh pattern. |
+| `-h`, `--help` | `false` | Print usage and flag descriptions. |
+
+### How to interpret the output
+
+The image combines a regular hexagonal background grid with larger hexagonal components and routed connections. Components are placed in loose clusters rather than filling every grid cell. Connections are drawn as one or more parallel tracks, and each track normally ends in a hollow circular terminal pad.
+
+The requested connection count is a target, not a guarantee. The generator rejects routes that cannot satisfy its geometry and collision constraints. As a result, an output can contain fewer bundles than requested without being an error.
+
+### Troubleshooting
+
+**Fewer connections were generated than requested.** Increase the canvas or routing pitch, reduce `--connections`, increase `--route-attempts` or `--max-route-steps`, or give components and traces more room. Some component pairs may not admit a valid route under the current constraints.
+
+**The routing pitch is rejected.** The pitch must leave room for the background hexagons and their gap and stroke. Usually the simplest approach is to omit `--routing-pitch` and let the CLI adjust it automatically. An explicitly supplied pitch must satisfy the geometric constraints.
+
+**The track-count weights are rejected.** Supply exactly `--max-parallel` comma-separated percentages whose sum is 100. For example, `--max-parallel 4 --track-count-weights 10,20,30,40`.
+
+**Component placement fails despite enough space being available.** Increase `--generation-attempts` to let the generator retry the full layout with different, deterministic seeds. The default is four total attempts, including the initial seed; use `1` to disable fallback. Insufficient candidate capacity and invalid geometry are not retried.
+
+**The result changes between runs.** Supply an integer `--seed`. Repeating the same seed with the same options and program version reproduces the composition, including its fallback-seed sequence.
+
+**The grid is clipped at the canvas edges.** That is the default. Use `--omit-partial-grid-hexagons` to draw only complete background hexagons. This flag changes only the background grid; it does not change component or trace placement.
+
+## `hexgrid pcb`
+
+![PCB example image](../../generators/pcb/example.svg)
+
+`hexgrid pcb` generates randomized PCB-inspired artwork as an SVG file with [`generators/pcb`](../../generators/pcb). The composition uses compact component clusters, connected local signal traces, and power feeds originating from contacts along the top and/or bottom edge.
+
+All dimensional options are expressed in inches.
+
+### Basic usage
 
 Generate an SVG using the default options:
 
 ```sh
-./pcb-cli
+./hexgrid pcb
 ```
 
 The default output filename is `pcb.svg`. Choose another filename with `-o` or `--output`:
 
 ```sh
-./pcb-cli --output board.svg
+./hexgrid pcb --output board.svg
 ```
 
-Run the command without building a binary:
-
-```sh
-go run . --output board.svg
-```
-
-## Examples
+### Examples
 
 Enable the background hexagonal field and use a fixed seed to make the result reproducible:
 
 ```sh
-./pcb-cli \
+./hexgrid pcb \
   --show-background-grid \
   --seed 42 \
   --output board.svg
@@ -54,7 +205,7 @@ Enable the background hexagonal field and use a fixed seed to make the result re
 Generate a larger board with more clusters and larger minimum cluster sizes:
 
 ```sh
-./pcb-cli \
+./hexgrid pcb \
   --width 12 \
   --height 9 \
   --component-count 52 \
@@ -71,7 +222,7 @@ Generate a larger board with more clusters and larger minimum cluster sizes:
 Configure both power-source rows, leave visible gaps between active sources, and constrain the components to the horizontal span between the active sources:
 
 ```sh
-./pcb-cli \
+./hexgrid pcb \
   --top-power-source-count 10 \
   --bottom-power-source-count 10 \
   --power-source-spacing separated \
@@ -84,7 +235,7 @@ Configure both power-source rows, leave visible gaps between active sources, and
 Use adjacent double-hexagon power contacts instead:
 
 ```sh
-./pcb-cli \
+./hexgrid pcb \
   --power-source-spacing adjacent \
   --power-source-style double \
   --output dense-power.svg
@@ -93,7 +244,7 @@ Use adjacent double-hexagon power contacts instead:
 Only one edge needs to provide power. Set the count for the other edge to zero:
 
 ```sh
-./pcb-cli \
+./hexgrid pcb \
   --top-power-source-count 0 \
   --bottom-power-source-count 10 \
   --output bottom-powered.svg
@@ -102,7 +253,7 @@ Only one edge needs to provide power. Set the count for the other edge to zero:
 Change the signal and power colors:
 
 ```sh
-./pcb-cli \
+./hexgrid pcb \
   --base-color '#396CF8' \
   --grid-color '#243c75' \
   --accent-color '#FF6A00' \
@@ -110,7 +261,7 @@ Change the signal and power colors:
   --output blue-and-orange.svg
 ```
 
-## Composition
+### Composition
 
 The generator first assigns each cluster a random number of active contacts within the configured per-cluster minimum and maximum, then places compact component clusters and routes each selected feed to a randomly selected component in its assigned cluster. Source contacts are matched to clusters from left to right. A cluster may have no active feed. When a cluster has multiple feeds, distinct components are chosen as destinations before any component is reused.
 
@@ -131,16 +282,16 @@ The base color is used for ordinary components, all source-contact outlines (inc
 The generator uses randomized placement and routing. It first makes up to `--route-attempts` complete mandatory power-feed routing passes for each placement, and it tries up to `--generation-attempts` complete board generations if randomized placement/routing is exhausted. The latter defaults to 4 total attempts, including the original seed. Fallback seeds are derived deterministically from the first seed, so supplying an integer `--seed` keeps the entire retry sequence reproducible for the same generator version and options. Static validation and geometry errors are not retried. Without `--seed`, each run selects a fresh master seed.
 
 ```sh
-./pcb-cli --seed 1234 --output repeatable.svg
+./hexgrid pcb --seed 1234 --output repeatable.svg
 ```
 
 Use `--seed random` to explicitly request a new random result.
 
-## Command-line options
+### Command-line options
 
-Run `./pcb-cli --help` for the complete flag list and defaults reported by the program. Unless noted otherwise, dimensions and distances are in inches.
+Run `./hexgrid pcb --help` for the complete flag list and defaults reported by the program. Unless noted otherwise, dimensions and distances are in inches.
 
-### Output and canvas
+#### Output and canvas
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -157,7 +308,7 @@ Run `./pcb-cli --help` for the complete flag list and defaults reported by the p
 | `--accent-glow-blur-radius` | `0.05` | Accent-color glow Gaussian blur standard deviation, in inches. |
 | `--accent-glow-opacity` | `0.55` | Accent-color glow opacity, from `0` to `1`. |
 
-### Components and clusters
+#### Components and clusters
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -177,9 +328,9 @@ Run `./pcb-cli --help` for the complete flag list and defaults reported by the p
 | `--component-middle-hexagon-scale` | `0.60` | Middle component hexagon size relative to the outer radius. |
 | `--component-inner-hexagon-scale` | `0.34` | Inner component hexagon size relative to the outer radius. |
 
-The inner and middle scales must satisfy `0 < inner < middle < 1`. Setting either radius bound randomizes every cluster component; an unset bound falls back to `--component-radius`. When both bounds are zero, the existing full-size center and randomized outer-component sizes are preserved. Power-source contacts use `--power-source-component-radius`, which defaults to the same value as `--component-radius`. Pitch validation and source-contact checks use the actual pointy-top hexagon outlines to prevent overlap. The minimum cluster size must be at least one, and `component-count` must be large enough to satisfy the requested minimum across all clusters.
+The inner and middle scales must satisfy `0 < inner < middle < 1`. Setting either radius bound randomizes every cluster component; an unset bound falls back to `--component-radius`. When both bounds are zero, the existing full-size center and randomized outer-component sizes are preserved. Power-source contacts use `--power-source-component-radius`, which defaults to 0.26 inches. If you set it to 0, the generator uses `--component-radius`. Pitch validation and source-contact checks use the actual pointy-top hexagon outlines to prevent overlap. The minimum cluster size must be at least one, and `component-count` must be large enough to satisfy the requested minimum across all clusters.
 
-### Traces and terminal pads
+#### Traces and terminal pads
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -198,7 +349,7 @@ The inner and middle scales must satisfy `0 < inner < middle < 1`. Setting eithe
 
 Power-feed line counts are randomized up to the capacity of both the fixed source core and selected destination core, capped by `--max-parallel`. Smaller components that cannot fit one track are skipped as destinations; larger viable components are preferred. A three-track request can therefore fall back to two or one without requiring a separate option change. The requested decorative-trace count is best-effort. Traces start at cluster leaf components near a power-feed, inter-cluster, or earlier decorative route, then run parallel to it at a one-cell offset and end at hollow pads in empty cells. Earlier decorative traces can become sources for later ones. Their line count is randomized up to `--max-parallel`; the default length range is 4–10 grid steps and the default maximum is 3 bends. The requested connection count is a target; the generator's routing constraints may prevent every candidate connection from being placed. The connection count must be nonnegative. `--route-attempts` controls complete randomized passes over mandatory power feeds for one placement. `--generation-attempts` controls how many different deterministic seeds may be tried for the entire board when placement/routing exhausts its internal search; `1` disables seed fallback.
 
-### Background grid
+#### Background grid
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -209,7 +360,7 @@ Power-feed line counts are randomized up to the capacity of both the fixed sourc
 
 `--omit-partial-grid-hexagons` affects only the background grid. Component placement and routing already avoid edge cells.
 
-### Power-source rows
+#### Power-source rows
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -221,14 +372,14 @@ Power-feed line counts are randomized up to the capacity of both the fixed sourc
 
 The two row counts may individually be zero. Their sum must be at least `cluster-count × min-power-sources-per-cluster`; contacts beyond the selected number remain visible but unused. When the minimum is zero, no physical power contacts are required even when the maximum is nonzero. Each enabled row must fit on its corresponding canvas edge. In separated mode, each physical contact occupies every other lattice position.
 
-### Randomness and help
+#### Randomness and help
 
 | Flag | Default | Description |
 | --- | ---: | --- |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a fresh pattern. |
 | `-h, --help` | `false` | Print this help. |
 
-## Troubleshooting
+### Troubleshooting
 
 **The command rejects the options.** The generator validates dimensions, source-row capacity for the minimum feed count, cluster minimums, and geometric relationships before rendering. Check that the configured contact count is at least `cluster-count × min-power-sources-per-cluster`, and run `--help` to verify flag names and defaults.
 
@@ -239,3 +390,41 @@ The two row counts may individually be zero. Their sum must be at least `cluster
 **The background grid is not visible.** The grid is off by default. Enable it with `--show-background-grid`; `--grid-stroke-width` must also be greater than zero for visible outlines.
 
 **Repeated runs produce different boards.** Supply the same integer `--seed` and the same options to reproduce a layout.
+
+## `hexgrid serve`
+
+`hexgrid serve` serves a web interface for each generator. Each interface generates SVG artwork on the server, previews the result in the browser, and downloads the currently displayed SVG.
+
+```sh
+./hexgrid serve
+```
+
+Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different address:
+
+```sh
+./hexgrid serve --addr 0.0.0.0:8080
+```
+
+### Routes
+
+| Route | Purpose |
+| --- | --- |
+| `GET /` | A page that links to both generators. |
+| `GET /circuit` | The circuit generator page. |
+| `GET /pcb` | The PCB generator page. |
+| `POST /api/circuit/generate` | The circuit generation API. |
+| `POST /api/pcb/generate` | The PCB generation API. |
+
+Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`.
+
+### PCB interface
+
+The controls cover the PCB generator options: canvas dimensions, base/accent colors, an independent background-grid color (defaulting to the base color when unspecified), independent base-color and accent-color neon glow controls (enablement, blur radius, and opacity for each), component and cluster counts, component geometry (including independent minimum/maximum cluster-component radii and a separately configurable power-source component radius), minimum and maximum active power feeds per cluster (including zero), optional randomized inter-cluster traces, bent decorative traces (target count, inclusive minimum/maximum length, and maximum bends; parallel-line count uses the max-parallel setting), top/bottom power-source rows, contact spacing and style, the active-source span and power-source trapezoid constraints, routing dimensions, per-placement power-route attempts, complete-generation seed attempts, background grid settings, and reproducible seeds. Complete-generation retries use deterministic fallback seeds derived from the current seed and occur only after randomized placement/routing exhaustion.
+
+Generation is debounced while settings change. When newer settings trigger generation, the browser aborts the previous fetch and ignores any stale response. The page saves the SVG currently displayed in the preview. A fixed seed keeps the randomized composition reproducible; the Generate new layout button changes that seed when fixed-seed mode is enabled.
+
+### Limits
+
+The server rejects a request with status `400` if the canvas is wider or taller than 100 inches, if a component, cluster, connection, parallel-track, route-step, route-attempt, or power-source count exceeds the server's limit, or if the canvas would hold more than about 250,000 lattice cells at the requested pitch. It also rejects a request if building the lattice would require examining more than 4,000,000 positions, which can happen on a long, narrow canvas.
+
+The server runs at most one generation per CPU at a time across both generators, and each request has 30 seconds to wait for its turn and generate. The server returns status `503` if the request ends while it waits, and status `504` if generation takes too long.

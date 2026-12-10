@@ -136,4 +136,4 @@ See [`options.go`](options.go) for field-level documentation and defaults.
 ## Related documentation
 
 - [Repository and `hexgrid` library](../../README.md)
-- [`circuit-cli` command](../../cmd/circuit-cli/README.md)
+- [`hexgrid circuit` command](../../cmd/hexgrid/README.md#hexgrid-circuit)
