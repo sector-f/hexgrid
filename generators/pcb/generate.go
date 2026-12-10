@@ -185,25 +185,13 @@ func buildBoard(
 		}
 	}
 
+	// signalRoutes holds the cells that signal, inter-cluster, and decorative traces
+	// may use. It stays nil when none of those traces are requested.
 	var signalRoutes map[hexgrid.GridPosition]bool
 	if o.Connections > 0 || o.InterClusterTraces || o.DecorativeTraceCount > 0 {
-		signalRoutes = routingCellsWithinPowerSourceCorridor(
-			routingCellsWithoutPowerSourceRows(o, topSources, bottomSources), topSources, bottomSources, o,
-		)
-		activeSources := make([]powerSource, 0)
-		for _, cluster := range clusters {
-			activeSources = append(activeSources, cluster.PowerSources...)
-		}
-		if o.ConstrainComponentsToPowerSourceSpan {
-			spanSources := powerSourceSpanAssignments(activeSources, toPowerSources(topSources, powerSideTop), toPowerSources(bottomSources, powerSideBottom))
-			signalRoutes = routingCellsWithinPowerSourceSpan(signalRoutes, spanSources, o)
-		}
-		if o.ConstrainLayoutToPowerSourceTrapezoid {
-			bounds, err := newPowerSourceTrapezoid(topSources, bottomSources, o)
-			if err != nil {
-				return boardPlan{}, err
-			}
-			signalRoutes = routingCellsWithinPowerSourceTrapezoid(signalRoutes, bounds, o)
+		signalRoutes, err = signalRoutingCells(o, clusters, topSources, bottomSources)
+		if err != nil {
+			return boardPlan{}, err
 		}
 		if o.Connections > 0 {
 			extra, err := addExtraSignalConnections(o, rng, clusters, signalRoutes, blocked, reserved)
@@ -238,37 +226,44 @@ func buildBoard(
 	}
 
 	if o.DecorativeTraceCount > 0 {
-		decorativeAllowed := signalRoutes
-		if decorativeAllowed == nil {
-			decorativeAllowed = routingCellsWithinPowerSourceCorridor(
-				routingCellsWithoutPowerSourceRows(o, topSources, bottomSources), topSources, bottomSources, o,
-			)
-			activeSources := make([]powerSource, 0)
-			for _, cluster := range clusters {
-				activeSources = append(activeSources, cluster.PowerSources...)
-			}
-			if o.ConstrainComponentsToPowerSourceSpan {
-				spanSources := powerSourceSpanAssignments(activeSources, toPowerSources(topSources, powerSideTop), toPowerSources(bottomSources, powerSideBottom))
-				decorativeAllowed = routingCellsWithinPowerSourceSpan(decorativeAllowed, spanSources, o)
-			}
-			if o.ConstrainLayoutToPowerSourceTrapezoid {
-				bounds, err := newPowerSourceTrapezoid(topSources, bottomSources, o)
-				if err != nil {
-					return boardPlan{}, err
-				}
-				decorativeAllowed = routingCellsWithinPowerSourceTrapezoid(decorativeAllowed, bounds, o)
-			}
-		}
 		decorativeReserved := decorativeRouteReservations(plan.PowerRoutes, plan.InterClusterTraces, plan.SignalTraces)
 		plan.DecorativeTraces = addDecorativeTraces(
 			o, rng, clusters, plan.PowerRoutes, plan.InterClusterTraces,
-			decorativeAllowed, blocked, decorativeReserved,
+			signalRoutes, blocked, decorativeReserved,
 		)
 	}
 
 	adjustBaseComponentStylesForAccentCores(o, plan.Components, plan.Clusters, plan.PowerCores, plan.InterclusterComponents)
 
 	return plan, nil
+}
+
+// signalRoutingCells returns the cells that lie between the power-source rows and
+// that satisfy the layout constraints that o enables.
+func signalRoutingCells(
+	o Options,
+	clusters []clusterPlan,
+	topSources, bottomSources []hexgrid.GridPosition,
+) (map[hexgrid.GridPosition]bool, error) {
+	cells := routingCellsWithinPowerSourceCorridor(
+		routingCellsWithoutPowerSourceRows(o, topSources, bottomSources), topSources, bottomSources, o,
+	)
+	if o.ConstrainComponentsToPowerSourceSpan {
+		activeSources := make([]powerSource, 0)
+		for _, cluster := range clusters {
+			activeSources = append(activeSources, cluster.PowerSources...)
+		}
+		spanSources := powerSourceSpanAssignments(activeSources, toPowerSources(topSources, powerSideTop), toPowerSources(bottomSources, powerSideBottom))
+		cells = routingCellsWithinPowerSourceSpan(cells, spanSources, o)
+	}
+	if o.ConstrainLayoutToPowerSourceTrapezoid {
+		bounds, err := newPowerSourceTrapezoid(topSources, bottomSources, o)
+		if err != nil {
+			return nil, err
+		}
+		cells = routingCellsWithinPowerSourceTrapezoid(cells, bounds, o)
+	}
+	return cells, nil
 }
 
 func sortClustersByX(clusters []clusterPlan, o Options) {
