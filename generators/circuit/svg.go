@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"slices"
 	"sort"
 	"time"
 
@@ -712,153 +713,174 @@ func trackInsideCanvas(track []geometry.Point, width, height, margin float64) bo
 }
 
 // buildConnection turns a lattice route into a visible bundle of parallel SVG tracks.
-// It validates route direction and bends, chooses a feasible bundle size, offsets the
-// tracks, places endpoints inside the destination hexagon, and rejects routes that
-// collide with other components, terminal pads, or previously accepted tracks.
+// It returns nil if the route is invalid, if the tracks or their terminal pads do
+// not fit, or if the bundle collides with the artwork that is already placed.
 func (rt *router) buildConnection(src, dst placedComponent, path []hexgrid.GridPosition, side int) *acceptedConnection {
-	components := rt.components
-	o := rt.options
-	baseAngle := rt.baseAngle
-	rng := rt.rng
-	occupiedFaces := rt.occupiedFaces
-	endpointPoints := rt.endpointPoints
-	existingTracks := rt.acceptedTracks
-
-	if occupiedFaces[faceKey{Component: src.Index, Side: side}] {
+	if rt.occupiedFaces[faceKey{Component: src.Index, Side: side}] {
 		return nil
 	}
-	// Require at least three lattice moves and an exact destination match.
-	if len(path) < minLatticeMoves+1 || path[len(path)-1] != dst.Coord() {
-		return nil
-	}
-	// A route that returns to a cell would cross itself. tracksCollide only compares
-	// the tracks of a bundle with each other, so it does not catch a single track.
-	visited := make(map[hexgrid.GridPosition]bool, len(path))
-	for _, coord := range path {
-		if visited[coord] {
-			return nil
-		}
-		visited[coord] = true
-	}
-	// Directions let validation ensure the path starts through the requested face and
-	// each turn is exactly 60 degrees (a 120-degree interior angle).
-	directions := make([]int, 0, len(path)-1)
-	for i := 0; i+1 < len(path); i++ {
-		delta := hexgrid.GridPosition{Q: path[i+1].Q - path[i].Q, R: path[i+1].R - path[i].R}
-		direction := -1
-		for j, step := range rt.axialSteps {
-			if step == delta {
-				direction = j
-				break
-			}
-		}
-		if direction < 0 {
-			return nil
-		}
-		directions = append(directions, direction)
-	}
-	if directions[0] != side {
-		return nil
-	}
-	hasBend := false
-	for i := 0; i+1 < len(directions); i++ {
-		if directions[i] != directions[i+1] {
-			hasBend = true
-			break
-		}
-	}
-	if !hasBend {
-		return nil
-	}
-	for i := 0; i+1 < len(directions); i++ {
-		delta := (directions[i+1] - directions[i] + hexDirectionCount) % hexDirectionCount
-		if delta != 0 && delta != 1 && delta != hexDirectionCount-1 {
-			return nil
-		}
-	}
-	targetSide := (directions[len(directions)-1] + hexDirectionCount/2) % hexDirectionCount
-	if occupiedFaces[faceKey{Component: dst.Index, Side: targetSide}] {
+	targetSide, ok := rt.validateRoute(path, dst.Coord(), side)
+	if !ok || rt.occupiedFaces[faceKey{Component: dst.Index, Side: targetSide}] {
 		return nil
 	}
 
-	// Reject bundle sizes whose outer tracks and terminal pads cannot fit inside both
-	// endpoint hexagons.
-	feasibleCounts := make([]int, 0)
-	for count := 1; count <= o.MaxParallel; count++ {
-		maxOffset := float64(count-1) * o.ParallelSpacing / 2.0
-		sourceRoom := maxOffset+o.TraceWidth/2.0 <= src.Radius/2.0
-		targetRoom := maxOffset+o.NodeRadius+o.TraceWidth/2.0 <= dst.Radius*sqrt3/2.0
-		if sourceRoom && targetRoom {
-			feasibleCounts = append(feasibleCounts, count)
-		}
+	trackCount := chooseTrackCount(rt.rng, rt.feasibleTrackCounts(src, dst), rt.options.TrackCountWeights)
+	tracks := rt.buildTracks(src, path, side, trackCount)
+	if !rt.tracksInsideCanvas(tracks) {
+		return nil
 	}
-	if len(feasibleCounts) == 0 {
-		feasibleCounts = []int{1}
-	}
-	trackCount := chooseTrackCount(rng, feasibleCounts, o.TrackCountWeights)
-
-	// Start at the source face midpoint, then follow cell centers. Parallel tracks are
-	// offsets of this shared centerline.
-	routePoints := []geometry.Point{faceMidpoint(src, side, baseAngle)}
-	for _, coord := range path[1:] {
-		routePoints = append(routePoints, gridgeom.PositionToPoint(coord.Q, coord.R, o.Width, o.Height, o.RoutingPitch, o.Orientation))
-	}
-	offsets := make([]float64, trackCount)
-	candidateTracks := make([][]geometry.Point, trackCount)
-	for i := 0; i < trackCount; i++ {
-		offsets[i] = (float64(i) - float64(trackCount-1)/2.0) * o.ParallelSpacing
-		candidateTracks[i] = geometry.OffsetPolyline(routePoints, offsets[i])
-	}
-	canvasMargin := o.TraceWidth/2.0 + routeCanvasSafetyMargin
-	for _, track := range candidateTracks {
-		if !trackInsideCanvas(track, o.Width, o.Height, canvasMargin) {
-			return nil
-		}
-	}
-
-	// Every offset track has a different endpoint. Each pad must fit inside the target
-	// hexagon with room for the circle radius and trace stroke.
-	endpoints := make([]geometry.Point, 0, len(candidateTracks))
-	for _, track := range candidateTracks {
-		endpoint := track[len(track)-1]
-		if !geometry.PointInsideHexWithMargin(
-			endpoint,
-			geometry.Point{X: dst.X, Y: dst.Y},
-			dst.Radius,
-			baseAngle,
-			o.NodeRadius+o.TraceWidth/2.0,
-		) {
-			return nil
-		}
-		endpoints = append(endpoints, endpoint)
-	}
-
-	// The endpoint components are intentional contacts; all other components, existing
-	// terminal pads, and accepted tracks remain obstacles.
-	ignored := map[int]bool{src.Index: true, dst.Index: true}
-	for _, track := range candidateTracks {
-		for _, component := range components {
-			if !ignored[component.Index] && routeHitsComponent(track, component, o.Orientation, o.TraceClearance+o.TraceWidth/2.0) {
-				return nil
-			}
-		}
-		for _, endpoint := range endpointPoints {
-			for _, segment := range segmentPairs(track) {
-				if pointSegmentDistance(endpoint, segment[0], segment[1]) < o.NodeRadius+o.TraceClearance {
-					return nil
-				}
-			}
-		}
-	}
-	if tracksCollide(candidateTracks, existingTracks, o.TraceClearance+o.TraceWidth) {
+	endpoints, ok := rt.trackEndpoints(dst, tracks)
+	if !ok || rt.connectionCollides(src, dst, tracks) {
 		return nil
 	}
 	return &acceptedConnection{
 		Source: src.Index, Target: dst.Index,
 		SourceSide: side, TargetSide: targetSide,
 		Path: append([]hexgrid.GridPosition(nil), path...), Lines: trackCount,
-		Tracks: candidateTracks, Endpoints: endpoints,
+		Tracks: tracks, Endpoints: endpoints,
 	}
+}
+
+// validateRoute reports whether path is a legal route to destination that leaves
+// its source through side. A legal route contains at least minLatticeMoves moves,
+// visits each cell only once, turns at least once, and turns by at most 60 degrees
+// at a time. For a legal route, validateRoute also returns the side of the
+// destination component through which the route enters.
+func (rt *router) validateRoute(path []hexgrid.GridPosition, destination hexgrid.GridPosition, side int) (targetSide int, ok bool) {
+	if len(path) < minLatticeMoves+1 || path[len(path)-1] != destination {
+		return 0, false
+	}
+	// A route that returns to a cell would cross itself. tracksCollide only compares
+	// the tracks of a bundle with each other, so it does not catch a single track.
+	visited := make(map[hexgrid.GridPosition]bool, len(path))
+	for _, coord := range path {
+		if visited[coord] {
+			return 0, false
+		}
+		visited[coord] = true
+	}
+	directions := make([]int, 0, len(path)-1)
+	for i := 0; i+1 < len(path); i++ {
+		direction := slices.Index(rt.axialSteps[:], path[i+1].Sub(path[i]))
+		if direction < 0 {
+			return 0, false
+		}
+		directions = append(directions, direction)
+	}
+	if directions[0] != side {
+		return 0, false
+	}
+	hasBend := false
+	for i := 0; i+1 < len(directions); i++ {
+		// A change of one direction index is a 60-degree turn, which gives a
+		// 120-degree interior angle at the corner.
+		turn := (directions[i+1] - directions[i] + hexDirectionCount) % hexDirectionCount
+		if turn != 0 && turn != 1 && turn != hexDirectionCount-1 {
+			return 0, false
+		}
+		hasBend = hasBend || turn != 0
+	}
+	if !hasBend {
+		return 0, false
+	}
+	return (directions[len(directions)-1] + hexDirectionCount/2) % hexDirectionCount, true
+}
+
+// feasibleTrackCounts returns, in ascending order, the bundle sizes whose outer
+// tracks and terminal pads fit inside both endpoint hexagons. If no size fits, it
+// returns a size of one, and the later checks decide whether that track fits.
+func (rt *router) feasibleTrackCounts(src, dst placedComponent) []int {
+	o := rt.options
+	counts := make([]int, 0)
+	for count := 1; count <= o.MaxParallel; count++ {
+		maxOffset := float64(count-1) * o.ParallelSpacing / 2.0
+		sourceRoom := maxOffset+o.TraceWidth/2.0 <= src.Radius/2.0
+		targetRoom := maxOffset+o.NodeRadius+o.TraceWidth/2.0 <= dst.Radius*sqrt3/2.0
+		if sourceRoom && targetRoom {
+			counts = append(counts, count)
+		}
+	}
+	if len(counts) == 0 {
+		return []int{1}
+	}
+	return counts
+}
+
+// buildTracks returns the polylines of a bundle with count tracks. The shared
+// centerline starts at the midpoint of the source side and then follows the cell
+// centers of path. Each track is an offset of that centerline.
+func (rt *router) buildTracks(src placedComponent, path []hexgrid.GridPosition, side, count int) [][]geometry.Point {
+	o := rt.options
+	centerline := []geometry.Point{faceMidpoint(src, side, rt.baseAngle)}
+	for _, coord := range path[1:] {
+		centerline = append(centerline, gridgeom.PositionToPoint(coord.Q, coord.R, o.Width, o.Height, o.RoutingPitch, o.Orientation))
+	}
+	tracks := make([][]geometry.Point, count)
+	for i := range tracks {
+		offset := (float64(i) - float64(count-1)/2.0) * o.ParallelSpacing
+		tracks[i] = geometry.OffsetPolyline(centerline, offset)
+	}
+	return tracks
+}
+
+// tracksInsideCanvas reports whether every track stays far enough from the canvas
+// edge for its whole stroke to be visible.
+func (rt *router) tracksInsideCanvas(tracks [][]geometry.Point) bool {
+	o := rt.options
+	margin := o.TraceWidth/2.0 + routeCanvasSafetyMargin
+	for _, track := range tracks {
+		if !trackInsideCanvas(track, o.Width, o.Height, margin) {
+			return false
+		}
+	}
+	return true
+}
+
+// trackEndpoints returns the last point of each track, where its terminal pad is
+// drawn. It reports false if any pad, including its stroke, does not fit inside
+// the destination hexagon.
+func (rt *router) trackEndpoints(dst placedComponent, tracks [][]geometry.Point) ([]geometry.Point, bool) {
+	o := rt.options
+	endpoints := make([]geometry.Point, 0, len(tracks))
+	for _, track := range tracks {
+		endpoint := track[len(track)-1]
+		if !geometry.PointInsideHexWithMargin(
+			endpoint,
+			geometry.Point{X: dst.X, Y: dst.Y},
+			dst.Radius,
+			rt.baseAngle,
+			o.NodeRadius+o.TraceWidth/2.0,
+		) {
+			return nil, false
+		}
+		endpoints = append(endpoints, endpoint)
+	}
+	return endpoints, true
+}
+
+// connectionCollides reports whether a new bundle from src to dst runs too close
+// to another component, an existing terminal pad, an accepted track, or itself.
+// The bundle may touch src and dst.
+func (rt *router) connectionCollides(src, dst placedComponent, tracks [][]geometry.Point) bool {
+	o := rt.options
+	for _, track := range tracks {
+		for _, component := range rt.components {
+			if component.Index == src.Index || component.Index == dst.Index {
+				continue
+			}
+			if routeHitsComponent(track, component, o.Orientation, o.TraceClearance+o.TraceWidth/2.0) {
+				return true
+			}
+		}
+		for _, endpoint := range rt.endpointPoints {
+			for _, segment := range segmentPairs(track) {
+				if pointSegmentDistance(endpoint, segment[0], segment[1]) < o.NodeRadius+o.TraceClearance {
+					return true
+				}
+			}
+		}
+	}
+	return tracksCollide(tracks, rt.acceptedTracks, o.TraceClearance+o.TraceWidth)
 }
 
 // chooseTrackCount picks one of the feasible bundle sizes. weights[n-1] is the
