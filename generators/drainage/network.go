@@ -208,7 +208,20 @@ func (n network) draw(t terrain) drawing {
 			HideTerminal: hideTerminal,
 		})
 	}
+	d.hideCoveredComponents()
 	return d
+}
+
+// hideCoveredComponents turns every base component that the accent layer also
+// holds into a hidden anchor. The accent layer then draws the component alone,
+// so that the base glow does not mix with the accent glow on it, and the base
+// traces still start and end at it.
+func (d *drawing) hideCoveredComponents() {
+	for i, c := range d.Base.components {
+		if d.Accent.placed[c.Position] {
+			d.Base.components[i].Hidden = true
+		}
+	}
 }
 
 // ordersIncreaseAt reports whether the stream order of the channel at cell is

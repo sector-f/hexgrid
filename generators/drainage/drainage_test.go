@@ -347,6 +347,24 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 		}
 	}
 
+	// Every component is drawn by exactly one layer, so that the glows of the
+	// two layers never mix on it.
+	drawn := make(map[hexgrid.GridPosition]int)
+	for _, l := range []layer{d.Base, d.Accent} {
+		for _, c := range l.components {
+			if !c.Hidden {
+				drawn[c.Position]++
+			}
+		}
+	}
+	for _, l := range []layer{d.Base, d.Accent} {
+		for _, c := range l.components {
+			if drawn[c.Position] != 1 {
+				t.Errorf("the component at %v is drawn by %d layers, want 1", c.Position, drawn[c.Position])
+			}
+		}
+	}
+
 	if _, err := renderDrawing(o, d, ""); err != nil {
 		t.Errorf("render: %v", err)
 	}

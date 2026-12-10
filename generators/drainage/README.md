@@ -77,7 +77,7 @@ The generator divides the channels into reaches, which run between two nodes. A 
 | Confluence | A small component. It has a double outline if the stream order increases there and a single outline otherwise. |
 | Source | A terminal pad, or a small component at the source of a main stem. |
 
-The main stem of a basin starts at the outlet and follows the tributary that carries the most flow at each confluence, until it reaches a source. The generator draws the main stems of the `AccentRivers` largest basins in `AccentColor`, in an overlay with its own glow settings. A main stem therefore becomes thicker as it flows downstream.
+The main stem of a basin starts at the outlet and follows the tributary that carries the most flow at each confluence, until it reaches a source. The generator draws the main stems of the `AccentRivers` largest basins in `AccentColor`, in an overlay with its own glow settings. A main stem therefore becomes thicker as it flows downstream. The overlay alone draws the components on a main stem, so the base glow does not mix with the accent glow on them. The base layer keeps them only as hidden anchors for the tributaries that join the main stem.
 
 The reaches share only their nodes, and no reach passes through a node, so the traces never cross or touch.
 
