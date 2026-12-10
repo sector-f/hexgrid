@@ -1,4 +1,4 @@
-// Package weblimit bounds the cost of the generations that the web servers run.
+// Package weblimit bounds the cost of the generations that the web server runs.
 package weblimit
 
 import (
