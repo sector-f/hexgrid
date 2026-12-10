@@ -30,12 +30,6 @@ const (
 	routeQueueTieBreakRange = 0.001
 	minLatticeMoves         = 3 // Three lattice moves are required for a valid connection.
 
-	// legacyEarlyGoalMoves preserves the old search's stopping behavior for
-	// compatibility: it stopped at a turned, two-move path, which router.buildConnection
-	// then rejected. The search now returns no route in that case, with the same
-	// effect on subsequent attempts and random-number consumption.
-	legacyEarlyGoalMoves = 2
-
 	// These margins keep route geometry away from the canvas boundary and other
 	// traces by enough room for the rendered stroke width.
 	routeCanvasInset             = 0.02
@@ -1013,6 +1007,15 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 	if len(path) < minLatticeMoves+1 || path[len(path)-1] != dst.Coord() {
 		return nil
 	}
+	// A route that returns to a cell would cross itself. tracksCollide only compares
+	// the tracks of a bundle with each other, so it does not catch a single track.
+	visited := make(map[Coord]bool, len(path))
+	for _, coord := range path {
+		if visited[coord] {
+			return nil
+		}
+		visited[coord] = true
+	}
 	// Directions let validation ensure the path starts through the requested face and
 	// each turn is exactly 60 degrees (a 120-degree interior angle).
 	directions := make([]int, 0, len(path)-1)
@@ -1252,12 +1255,6 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 			if state.Turned && latticeMoves[state] >= minLatticeMoves {
 				found, foundOK = state, true
 				break
-			}
-			if state.Turned && latticeMoves[state] >= legacyEarlyGoalMoves {
-				// Historically, the search stopped at the first turned destination,
-				// even when it was too short for buildConnection. Returning nil here
-				// preserves that attempt's behavior without exposing an invalid path.
-				return nil
 			}
 			continue
 		}

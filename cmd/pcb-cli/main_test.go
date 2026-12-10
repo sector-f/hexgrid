@@ -96,16 +96,6 @@ func TestParseOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
 	}
 }
 
-func TestParseOptionsPreservesBottomConnectorCompatibilityAlias(t *testing.T) {
-	opts, err := parseOptions([]string{"--connector-count=8"}, io.Discard)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if opts.Generator.ConnectorCount != 8 {
-		t.Fatalf("legacy connector-count flag produced alias value %d, want 8", opts.Generator.ConnectorCount)
-	}
-}
-
 func TestParseOptionsAllowsZeroFeedsPerCluster(t *testing.T) {
 	opts, err := parseOptions([]string{
 		"--top-power-source-count=0",

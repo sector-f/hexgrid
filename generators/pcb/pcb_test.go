@@ -114,27 +114,6 @@ func TestDefaultOptionsUseSingleSeparatedPowerContacts(t *testing.T) {
 	}
 }
 
-func TestLegacyConnectorCountMapsToBottomRow(t *testing.T) {
-	o := DefaultOptions()
-	o.ConnectorCount = 9
-	normalized, err := normalizeOptions(o)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if normalized.BottomPowerSourceCount != 9 {
-		t.Fatalf("legacy connector count mapped to bottom count %d, want 9", normalized.BottomPowerSourceCount)
-	}
-	o = DefaultOptions()
-	o.BottomPowerSourceCount = 7
-	normalized, err = normalizeOptions(o)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if normalized.BottomPowerSourceCount != 7 {
-		t.Fatalf("explicit bottom source count was overridden: got %d, want 7", normalized.BottomPowerSourceCount)
-	}
-}
-
 func TestNormalizeOptionsRejectsTracesWiderThanTheSmallestComponent(t *testing.T) {
 	tests := []struct {
 		name string
@@ -599,25 +578,25 @@ func TestPowerFeedsUseTopAndBottomRowsWithoutCrossing(t *testing.T) {
 
 	previousSourceX := -1.0
 	for i, cluster := range plan.Clusters {
-		sourcePoint := gridgeom.PositionToPoint(cluster.PowerSource.Q, cluster.PowerSource.R, o.Width, o.Height, o.Pitch, "pointy")
+		sourcePoint := gridgeom.PositionToPoint(cluster.PowerSources[0].Position.Q, cluster.PowerSources[0].Position.R, o.Width, o.Height, o.Pitch, "pointy")
 		if i > 0 && sourcePoint.X < previousSourceX {
 			t.Errorf("power sources are not assigned left-to-right with cluster hubs")
 		}
 		previousSourceX = sourcePoint.X
-		source := cluster.PowerSource
+		source := cluster.PowerSources[0].Position
 		if usedSources[source] {
 			t.Errorf("multiple clusters use the same source %v", source)
 		}
 		usedSources[source] = true
 		if topSet[source] {
 			usedTop++
-			if cluster.PowerSide != powerSideTop {
-				t.Errorf("cluster %d records top source %v with side %v", i, source, cluster.PowerSide)
+			if cluster.PowerSources[0].Side != powerSideTop {
+				t.Errorf("cluster %d records top source %v with side %v", i, source, cluster.PowerSources[0].Side)
 			}
 		} else if bottomSet[source] {
 			usedBottom++
-			if cluster.PowerSide != powerSideBottom {
-				t.Errorf("cluster %d records bottom source %v with side %v", i, source, cluster.PowerSide)
+			if cluster.PowerSources[0].Side != powerSideBottom {
+				t.Errorf("cluster %d records bottom source %v with side %v", i, source, cluster.PowerSources[0].Side)
 			}
 		} else {
 			t.Errorf("cluster %d uses source %v outside the top/bottom rows", i, source)
@@ -648,8 +627,8 @@ func TestPowerFeedsUseTopAndBottomRowsWithoutCrossing(t *testing.T) {
 		}
 		first := path[1]
 		direction := hexgrid.GridPosition{Q: first.Q - source.Q, R: first.R - source.R}
-		if !allowedPowerDeparture(direction, cluster.PowerSide) {
-			t.Errorf("power feed %d leaves source %v in invalid direction %v for side %v", i, source, direction, cluster.PowerSide)
+		if !allowedPowerDeparture(direction, cluster.PowerSources[0].Side) {
+			t.Errorf("power feed %d leaves source %v in invalid direction %v for side %v", i, source, direction, cluster.PowerSources[0].Side)
 		}
 		local := make(map[hexgrid.GridPosition]bool)
 		for _, position := range path {
@@ -1085,7 +1064,7 @@ func TestConstrainComponentsToActivePowerSourceSpan(t *testing.T) {
 		}
 		minimumX, maximumX := math.Inf(1), math.Inf(-1)
 		for _, cluster := range plan.Clusters {
-			x := gridgeom.PositionToPoint(cluster.PowerSource.Q, cluster.PowerSource.R, o.Width, o.Height, o.Pitch, "pointy").X
+			x := gridgeom.PositionToPoint(cluster.PowerSources[0].Position.Q, cluster.PowerSources[0].Position.R, o.Width, o.Height, o.Pitch, "pointy").X
 			minimumX = math.Min(minimumX, x)
 			maximumX = math.Max(maximumX, x)
 		}
@@ -1162,7 +1141,7 @@ func TestPowerSourceSpanConstrainsAllRoutes(t *testing.T) {
 	}
 	active := make([]powerSource, 0, len(plan.Clusters))
 	for _, cluster := range plan.Clusters {
-		active = append(active, powerSource{Position: cluster.PowerSource})
+		active = append(active, powerSource{Position: cluster.PowerSources[0].Position})
 	}
 	minimumX, maximumX := math.Inf(1), math.Inf(-1)
 	for _, source := range active {
@@ -1791,10 +1770,10 @@ func TestTopAndBottomSourcesCanFeedClustersAcrossTheBoard(t *testing.T) {
 		}
 		for _, cluster := range plan.Clusters {
 			hub := gridgeom.PositionToPoint(cluster.Hub.Q, cluster.Hub.R, o.Width, o.Height, o.Pitch, "pointy")
-			if cluster.PowerSide == powerSideTop && hub.Y > o.Height*0.62 {
+			if cluster.PowerSources[0].Side == powerSideTop && hub.Y > o.Height*0.62 {
 				topFeedsDownward = true
 			}
-			if cluster.PowerSide == powerSideBottom && hub.Y < o.Height*0.38 {
+			if cluster.PowerSources[0].Side == powerSideBottom && hub.Y < o.Height*0.38 {
 				bottomFeedsUpward = true
 			}
 		}
