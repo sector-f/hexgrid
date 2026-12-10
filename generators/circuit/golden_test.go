@@ -17,8 +17,7 @@ import (
 
 func TestDefaultGolden(t *testing.T) {
 	opts := DefaultOptions()
-	opts.Seed = 42
-	opts.SeedSet = true
+	opts.Seed = new(int64(42))
 
 	filename := "testdata/golden.svg"
 
@@ -36,8 +35,7 @@ func TestDefaultGoldenWithLabels(t *testing.T) {
 	opts.ShowLabels = true
 	opts.LabelProbability = 1.0
 	opts.LabelFont = "DejaVu Sans Mono"
-	opts.Seed = 42
-	opts.SeedSet = true
+	opts.Seed = new(int64(42))
 
 	filename := "testdata/golden_labels.svg"
 
@@ -56,9 +54,7 @@ func TestLabelsWithMarkupCharactersAreWellFormed(t *testing.T) {
 	opts.LabelProbability = 1.0
 	opts.LabelFont = "DejaVu Sans Mono"
 	opts.LabelWordList = []string{"R&D", "<IN>", "A&B<C"}
-	opts.LabelWordListSet = true
-	opts.Seed = 42
-	opts.SeedSet = true
+	opts.Seed = new(int64(42))
 
 	got, _, _, err := Generate(opts)
 	if err != nil {

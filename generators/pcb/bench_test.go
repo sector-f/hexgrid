@@ -25,7 +25,7 @@ func BenchmarkGenerate(b *testing.B) {
 		b.Run(size.name, func(b *testing.B) {
 			opts := DefaultOptions()
 			size.edit(&opts)
-			opts.Seed, opts.SeedSet = 42, true
+			opts.Seed = new(int64(42))
 
 			for b.Loop() {
 				if _, _, _, err := Generate(opts); err != nil {

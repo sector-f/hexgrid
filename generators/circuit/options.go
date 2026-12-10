@@ -72,18 +72,17 @@ type Options struct {
 	DetailProb float64
 
 	// ShowLabels enables automatically placed component labels.
-	ShowLabels       bool
-	LabelWordList    []string
-	LabelWordListSet bool
+	ShowLabels bool
+	// LabelWordList holds the words that labels use. If it is nil or empty, the
+	// generator uses its default word list.
+	LabelWordList []string
 	// LabelFont is a system font family name resolved by the SVG viewer; it is not embedded.
 	LabelFont string
 	// LabelFontSize is the label font size in physical points (1/72 inch).
 	LabelFontSize float64
-	// FontColor is the explicit component-label text color.
+	// FontColor is the component-label text color. If it is empty, component
+	// labels use Color.
 	FontColor string
-	// FontColorSpecified indicates whether FontColor was explicitly provided.
-	// When false, component labels use the existing Options.Color.
-	FontColorSpecified bool
 	// LabelProbability is the probability that each component receives a label.
 	LabelProbability float64
 	// LabelDistance is the minimum gap outside a component, or minimum inset when a label is inside.
@@ -101,11 +100,9 @@ type Options struct {
 	// uses Seed; later attempts use reproducible seeds derived from it.
 	GenerationAttempts int
 
-	// Seed is the integer seed used to make layout and routing choices
-	// reproducible when SeedSet is true.
-	Seed int64
-	// SeedSet indicates whether Seed was explicitly supplied; false makes the generator choose a seed for this run.
-	SeedSet bool
+	// Seed makes layout and routing choices reproducible. If it is nil, the
+	// generator chooses a seed for each run.
+	Seed *int64
 }
 
 // DefaultOptions returns the default settings for SVG generation.
@@ -138,7 +135,6 @@ func DefaultOptions() Options {
 		ShowLabels:            false,
 		LabelFont:             "monospace",
 		FontColor:             "",
-		FontColorSpecified:    false,
 		LabelFontSize:         8.0,
 		LabelProbability:      0.35,
 		LabelDistance:         0.025,
@@ -185,17 +181,11 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, errors.New("detail probability must be between 0 and 1")
 	}
 
-	if o.LabelWordListSet && len(o.LabelWordList) < 1 {
-		return o, errors.New("label word list must contain items")
-	}
 	if !isFinite(o.LabelFontSize) || o.LabelFontSize <= 0 {
 		return o, errors.New("label font size must be finite and greater than zero")
 	}
 	if !isFinite(o.LabelProbability) || o.LabelProbability < 0 || o.LabelProbability > 1 {
 		return o, errors.New("label probability must be between 0 and 1")
-	}
-	if o.FontColorSpecified && strings.TrimSpace(o.FontColor) == "" {
-		return o, errors.New("font color cannot be empty when explicitly specified")
 	}
 	o.FontColor = strings.TrimSpace(o.FontColor)
 	if !isFinite(o.LabelDistance) || o.LabelDistance < 0 {

@@ -34,9 +34,6 @@ func abs(value int) int {
 	return value
 }
 
-// hexSideCount is the number of sides on each cell in the grid.
-const hexSideCount = 6
-
 // ComponentStyle selects how many concentric hexagon outlines make up a component.
 type ComponentStyle uint8
 

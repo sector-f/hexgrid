@@ -16,8 +16,7 @@ import (
 
 func TestDefaultGolden(t *testing.T) {
 	opts := DefaultOptions()
-	opts.Seed = 42
-	opts.SeedSet = true
+	opts.Seed = new(int64(42))
 
 	filename := "testdata/golden_default.svg"
 
@@ -44,8 +43,7 @@ func TestOptionsGolden(t *testing.T) {
 	opts.MinPowerSourcesPerCluster = 0
 	opts.DecorativeTraceCount = 10
 	opts.PowerSourceStyle = PowerSourceStyleDouble
-	opts.Seed = 42
-	opts.SeedSet = true
+	opts.Seed = new(int64(42))
 
 	filename := "testdata/golden_options.svg"
 
@@ -67,8 +65,7 @@ func TestAllFeaturesAreWellFormed(t *testing.T) {
 	opts.Connections = 30
 	opts.ShowBackgroundGrid = true
 	opts.GridStrokeWidth = 0.004
-	opts.Seed = 7
-	opts.SeedSet = true
+	opts.Seed = new(int64(7))
 
 	got, _, _, err := Generate(opts)
 	if err != nil {

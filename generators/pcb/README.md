@@ -30,8 +30,7 @@ func main() {
 	options.PowerSourceStyle = pcb.PowerSourceStyleSingle
 	options.ConstrainComponentsToPowerSourceSpan = true
 	options.ConstrainLayoutToPowerSourceTrapezoid = true
-	options.Seed = 1234
-	options.SeedSet = true
+	options.Seed = new(int64(1234))
 
 	svg, componentCount, traceCount, err := pcb.Generate(options)
 	if err != nil {
@@ -44,7 +43,7 @@ func main() {
 }
 ```
 
-`Generate` returns the SVG document, the number of rendered base-layer components (ordinary cluster components plus all configured top- and bottom-row power-source contacts), the number of routed bundles (signal, power, optional inter-cluster traces, and decorative traces), and an error. Every configured physical contact is rendered. The number of active contacts assigned to each cluster is selected between `MinPowerSourcesPerCluster` and `MaxPowerSourcesPerCluster`, inclusive. Defaults of `1..1` preserve the original one-feed-per-cluster behavior; a minimum of zero permits unpowered clusters. Each feed terminates at a randomly selected component in its cluster rather than always terminating at the cluster hub. The total active contact count never exceeds the configured physical contacts, and validation rejects a minimum that cannot be satisfied. Selected contacts receive an accent-colored power core and a power route; unselected contacts remain base-color-only. In separated mode, neighboring physical contacts are placed two lattice cells apart, leaving one empty lattice cell between them. The function does not perform file I/O. Set `SeedSet` to true to make output reproducible; otherwise each call uses a fresh seed. If randomized placement and mandatory power routing exhaust the attempts for one seed, `GenerationAttempts` retries complete board construction with fallback seeds derived deterministically from the original seed. The default is four total seed attempts, including the original. Validation and other non-random errors are returned without retrying.
+`Generate` returns the SVG document, the number of rendered base-layer components (ordinary cluster components plus all configured top- and bottom-row power-source contacts), the number of routed bundles (signal, power, optional inter-cluster traces, and decorative traces), and an error. Every configured physical contact is rendered. The number of active contacts assigned to each cluster is selected between `MinPowerSourcesPerCluster` and `MaxPowerSourcesPerCluster`, inclusive. Defaults of `1..1` preserve the original one-feed-per-cluster behavior; a minimum of zero permits unpowered clusters. Each feed terminates at a randomly selected component in its cluster rather than always terminating at the cluster hub. The total active contact count never exceeds the configured physical contacts, and validation rejects a minimum that cannot be satisfied. Selected contacts receive an accent-colored power core and a power route; unselected contacts remain base-color-only. In separated mode, neighboring physical contacts are placed two lattice cells apart, leaving one empty lattice cell between them. The function does not perform file I/O. Set `Seed` to make output reproducible. If `Seed` is `nil`, each call uses a fresh seed. If randomized placement and mandatory power routing exhaust the attempts for one seed, `GenerationAttempts` retries complete board construction with fallback seeds derived deterministically from the original seed. The default is four total seed attempts, including the original. Validation and other non-random errors are returned without retrying.
 
 ## Generation model
 
@@ -95,7 +94,7 @@ All physical dimensions are in inches.
 | `AccentGlowBlurRadius` | Accent-color glow Gaussian blur standard deviation, in inches; defaults to `0.05` |
 | `AccentGlowOpacity` | Accent-color glow opacity, from `0` to `1`; defaults to `0.55` |
 | `ShowBackgroundGrid` | Enables the optional low-contrast hexagonal background grid |
-| `Seed`, `SeedSet` | Reproducible generation settings; fallback seeds are derived from the first seed if generation retries |
+| `Seed` | A pointer to the seed that makes generation reproducible, or `nil` to use a fresh seed; the generator derives fallback seeds from it if generation retries |
 
 Decorative traces are generated last, after power feeds, intra-cluster connections, and inter-cluster traces are complete. Each cluster leaf component searches for the nearest cell on an existing power, inter-cluster, or decorative route within two grid steps. A candidate steps from that component onto a one-cell-offset copy of the nearby route and follows the source route's bends. Previously accepted decorative traces are eligible as source routes, allowing the decoration to build up in parallel layers. The route length remains within the configured inclusive grid-step range, and the maximum-bend setting applies to the resulting path. Paths that hit components, leave the allowed routing region, overlap power, inter-cluster, intra-cluster signal, or decorative routes, or leave a terminal pad too close to an occupied cell are skipped. Their hollow endpoint pads use the existing `NodeRadius` setting and inherit base-color glow. Placement is best-effort; unavailable offsets do not cause board generation to fail. If no power or inter-cluster routes exist, there is no source for decorative traces.
 

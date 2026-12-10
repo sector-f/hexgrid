@@ -22,7 +22,7 @@ func validGenerateRequest() generateRequest {
 		TraceClearance: o.TraceClearance, DetailProb: o.DetailProb,
 		ShowLabels: o.ShowLabels, LabelFont: o.LabelFont,
 		LabelFontSize: o.LabelFontSize, LabelProbability: o.LabelProbability,
-		FontColor: o.FontColor, FontColorSpecified: o.FontColorSpecified,
+		FontColor:     o.FontColor,
 		LabelDistance: o.LabelDistance, LabelInsideComponents: o.LabelInsideComponents,
 		MaxRouteSteps: o.MaxRouteSteps,
 		RouteAttempts: o.RouteAttempts, GenerationAttempts: o.GenerationAttempts, Seed: "42", SeedSet: true,
@@ -96,5 +96,45 @@ func TestGenerateRequestRejectsInvalidGridColor(t *testing.T) {
 
 	if _, err := req.options(); err == nil {
 		t.Fatal("expected invalid grid color to be rejected")
+	}
+}
+
+func TestGenerateRequestMapsFontColorOnlyWhenSpecified(t *testing.T) {
+	for _, specified := range []bool{false, true} {
+		req := validGenerateRequest()
+		req.FontColor = "#123456"
+		req.FontColorSpecified = specified
+
+		got, err := req.options()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := ""
+		if specified {
+			want = "#123456"
+		}
+		if got.FontColor != want {
+			t.Errorf("specified = %t: font color = %q, want %q", specified, got.FontColor, want)
+		}
+	}
+}
+
+func TestGenerateRequestMapsSeed(t *testing.T) {
+	req := validGenerateRequest()
+	got, err := req.options()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Seed == nil || *got.Seed != 42 {
+		t.Errorf("seed = %v, want a pointer to 42", got.Seed)
+	}
+
+	req.SeedSet = false
+	got, err = req.options()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Seed != nil {
+		t.Errorf("seed = %d, want nil when the seed is not fixed", *got.Seed)
 	}
 }

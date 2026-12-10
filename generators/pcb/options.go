@@ -170,11 +170,9 @@ type Options struct {
 	// nearest canvas edge. Lattice snapping and component clearance may leave a larger gap.
 	ConnectorInset float64
 
-	// Seed makes generation reproducible when SeedSet is true.
-	Seed int64
-	// SeedSet distinguishes an explicitly selected seed (including zero) from the
-	// default behavior, which selects a fresh seed for each generation.
-	SeedSet bool
+	// Seed makes generation reproducible. If it is nil, the generator chooses a
+	// fresh seed for each generation.
+	Seed *int64
 }
 
 // DefaultOptions returns the default settings for SVG generation.

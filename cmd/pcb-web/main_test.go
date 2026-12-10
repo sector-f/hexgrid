@@ -120,8 +120,8 @@ func TestGenerateRequestMapsToPCBOptions(t *testing.T) {
 	if got.GenerationAttempts != 6 {
 		t.Fatalf("generation attempts = %d, want 6", got.GenerationAttempts)
 	}
-	if !got.SeedSet || got.Seed != 42 {
-		t.Fatalf("seed = (%d, %v), want (42, true)", got.Seed, got.SeedSet)
+	if got.Seed == nil || *got.Seed != 42 {
+		t.Fatalf("seed = %v, want a pointer to 42", got.Seed)
 	}
 }
 
@@ -198,8 +198,8 @@ func TestGenerateRequestAllowsRandomSeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.SeedSet || got.Seed != 0 {
-		t.Fatalf("random seed state = (%d, %v), want (0, false)", got.Seed, got.SeedSet)
+	if got.Seed != nil {
+		t.Fatalf("seed = %d, want nil when the seed is not fixed", *got.Seed)
 	}
 }
 

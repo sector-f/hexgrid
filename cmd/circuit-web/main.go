@@ -230,15 +230,23 @@ func (r generateRequest) options() (circuit.Options, error) {
 		return circuit.Options{}, err
 	}
 
-	var seed int64
+	var seed *int64
 	if r.SeedSet {
 		if strings.TrimSpace(r.Seed) == "" {
 			return circuit.Options{}, fmt.Errorf("enter an integer seed or turn off the fixed-seed option")
 		}
-		seed, err = strconv.ParseInt(strings.TrimSpace(r.Seed), 10, 64)
+		parsedSeed, err := strconv.ParseInt(strings.TrimSpace(r.Seed), 10, 64)
 		if err != nil {
 			return circuit.Options{}, fmt.Errorf("seed must be a signed 64-bit integer")
 		}
+		seed = &parsedSeed
+	}
+
+	// The color input on the page always holds a value, so the checkbox decides
+	// whether the generator receives that value.
+	var fontColor string
+	if r.FontColorSpecified {
+		fontColor = r.FontColor
 	}
 
 	return circuit.Options{
@@ -269,15 +277,13 @@ func (r generateRequest) options() (circuit.Options, error) {
 		LabelFont:               r.LabelFont,
 		LabelFontSize:           r.LabelFontSize,
 		LabelProbability:        r.LabelProbability,
-		FontColor:               r.FontColor,
-		FontColorSpecified:      r.FontColorSpecified,
+		FontColor:               fontColor,
 		LabelDistance:           r.LabelDistance,
 		LabelInsideComponents:   r.LabelInsideComponents,
 		MaxRouteSteps:           r.MaxRouteSteps,
 		RouteAttempts:           r.RouteAttempts,
 		GenerationAttempts:      generationAttempts,
 		Seed:                    seed,
-		SeedSet:                 r.SeedSet,
 	}, nil
 }
 

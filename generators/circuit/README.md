@@ -24,8 +24,7 @@ func main() {
     options.Height = 9
     options.Color = "#396cf8"
     options.Background = "#141314"
-    options.Seed = 42
-    options.SeedSet = true
+    options.Seed = new(int64(42))
 
     svg, accepted, attempts, err := circuit.Generate(options)
     if err != nil {
@@ -53,7 +52,7 @@ The generator works in the hexagonal lattice first and converts the accepted lay
 
 ### 1. Normalize the options and initialize randomness
 
-`DefaultOptions` provides a complete starting configuration. `Generate` validates the supplied options and adjusts the routing pitch when automatic pitch adjustment is enabled. If `SeedSet` is true, the supplied `Seed` controls random placement, route choices, component details, and labels. Otherwise, the generator selects a fresh master seed for the run. When randomized component placement gets trapped after enough candidate cells were found, `GenerationAttempts` retries the complete layout using deterministic seeds derived from that master seed. The default is four total attempts, including the first seed; validation, insufficient candidate capacity, and rendering errors are not retried.
+`DefaultOptions` provides a complete starting configuration. `Generate` validates the supplied options and adjusts the routing pitch when automatic pitch adjustment is enabled. If `Seed` is not `nil`, its value controls random placement, route choices, component details, and labels. Otherwise, the generator selects a fresh master seed for the run. When randomized component placement gets trapped after enough candidate cells were found, `GenerationAttempts` retries the complete layout using deterministic seeds derived from that master seed. The default is four total attempts, including the first seed; validation, insufficient candidate capacity, and rendering errors are not retried.
 
 All dimensional options are expressed in inches. The background grid's radius, gap, and outline width are separate from the routing pitch, which is the center-to-center distance between lattice positions.
 
@@ -73,7 +72,7 @@ Each candidate connection is routed through the six directions of the axial hexa
 
 The route search uses a cost and distance heuristic to explore promising paths. The cost of a route depends on its number of moves and turns, and the search adds a small random jitter to the cost of each move. Search is bounded by `MaxRouteSteps` and makes alternative attempts according to `RouteAttempts`.
 
-Other components, cells reserved by earlier routes, and positions too close to the canvas boundary are excluded from candidate paths. This keeps routes from passing through unrelated components or running too close to the edge.
+Other components and positions too close to the canvas boundary are excluded from candidate paths. This keeps routes from passing through unrelated components or running too close to the edge.
 
 ### 5. Turn each route into a trace bundle
 
@@ -99,14 +98,13 @@ When the result is too sparse, try increasing the canvas size, increasing the ro
 
 ### Reproducibility
 
-Set both `Seed` and `SeedSet` to reproduce a composition:
+Set `Seed` to reproduce a composition:
 
 ```go
-options.Seed = 42
-options.SeedSet = true
+options.Seed = new(int64(42))
 ```
 
-The same seed, options, and program version produce the same generated composition, including the fallback-seed sequence. Leaving `SeedSet` false asks the generator to choose a new master seed for each run. Set `SeedSet` to true even when the intended seed is zero. Set `GenerationAttempts` to `1` to disable seed fallback.
+The same seed, options, and program version produce the same generated composition, including the fallback-seed sequence. If you leave `Seed` as `nil`, the generator chooses a new master seed for each run. A pointer to zero selects the seed zero. Set `GenerationAttempts` to `1` to disable seed fallback.
 
 ### Automatic routing pitch
 
@@ -116,7 +114,7 @@ The component radius must also leave enough room for terminal pads and trace wid
 
 ### Labels
 
-Labels are optional. Set `ShowLabels` to enable them. The generator chooses labels probabilistically according to `LabelProbability`, and attempts to place them beside components without colliding with the artwork. `LabelFont` selects the font family, and `LabelFontSize` sets the font size in physical points (1/72 inch), which is 8 by default. The generator measures label text during generation, while the SVG refers to the font family rather than embedding a font file. The package also supports custom label word lists, label color, label distance, and allowing labels inside components.
+Labels are optional. Set `ShowLabels` to enable them. The generator chooses labels probabilistically according to `LabelProbability`, and attempts to place them beside components without colliding with the artwork. `LabelFont` selects the font family, and `LabelFontSize` sets the font size in physical points (1/72 inch), which is 8 by default. The generator measures label text during generation, while the SVG refers to the font family rather than embedding a font file. The package also supports custom label word lists, label color, label distance, and allowing labels inside components. If `LabelWordList` is empty, the generator uses its default word list, and if `FontColor` is empty, labels use `Color`.
 
 ## Options
 
@@ -130,8 +128,8 @@ Use `DefaultOptions` and modify only the values that need to change. The primary
 | Connections | `Connections`, `MaxParallel`, `TrackCountWeights`, `ParallelSpacing` | Target bundle count and distribution of bundle sizes. |
 | Trace geometry | `TraceWidth`, `NodeRadius`, `TraceClearance` | Track thickness, terminal pads, and route separation. |
 | Search | `MaxRouteSteps`, `RouteAttempts` | Route search bounds. |
-| Reproducibility | `Seed`, `SeedSet`, `GenerationAttempts` | Control the random sequence and the number of complete-layout seed attempts (default 4, maximum 20). |
-| Labels | `ShowLabels`, `LabelWordList`, `LabelWordListSet`, `LabelFont`, `LabelFontSize`, `LabelProbability`, `FontColor`, `FontColorSpecified`, `LabelDistance`, `LabelInsideComponents` | Enable and customize component labels. |
+| Reproducibility | `Seed`, `GenerationAttempts` | Control the random sequence and the number of complete-layout seed attempts (default 4, maximum 20). |
+| Labels | `ShowLabels`, `LabelWordList`, `LabelFont`, `LabelFontSize`, `LabelProbability`, `FontColor`, `LabelDistance`, `LabelInsideComponents` | Enable and customize component labels. |
 
 See [`options.go`](options.go) for field-level documentation and defaults.
 

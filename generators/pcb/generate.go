@@ -52,9 +52,9 @@ func Generate(options Options) (string, int, int, error) {
 		return "", 0, 0, err
 	}
 
-	seed := o.Seed
-	if !o.SeedSet {
-		seed = time.Now().UnixNano()
+	seed := time.Now().UnixNano()
+	if o.Seed != nil {
+		seed = *o.Seed
 	}
 	topSources, bottomSources, err := powerSourcePositions(o)
 	if err != nil {

@@ -16,10 +16,9 @@ const (
 	componentLabelObjectGap = 0.006
 )
 
-// componentLabelFontColor returns the explicitly configured label color when
-// supplied; otherwise it preserves the generator's existing foreground color.
+// componentLabelFontColor returns FontColor if it is set, and Color otherwise.
 func componentLabelFontColor(o Options) string {
-	if o.FontColorSpecified {
+	if o.FontColor != "" {
 		return o.FontColor
 	}
 	return o.Color

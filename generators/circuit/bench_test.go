@@ -22,7 +22,7 @@ func BenchmarkGenerate(b *testing.B) {
 			// The default options request one connection per component.
 			opts.Connections = size.components
 			opts.Width, opts.Height = size.width, size.height
-			opts.Seed, opts.SeedSet = 42, true
+			opts.Seed = new(int64(42))
 
 			for b.Loop() {
 				if _, _, _, err := Generate(opts); err != nil {

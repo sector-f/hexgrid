@@ -13,7 +13,7 @@ The package produces vector graphics. Its output is SVG, which can be displayed 
 
 ## Requirements
 
-- Go 1.25 or later.
+- Go 1.26 or later.
 
 Import the library with:
 

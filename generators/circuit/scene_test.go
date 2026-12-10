@@ -11,7 +11,7 @@ import (
 // finalSceneForTest returns the layout for one seed together with the physical
 // scene that hexgrid.Render would draw for it. It builds the scene with
 // completeSceneForRender, which renderSVG also calls.
-func finalSceneForTest(t *testing.T, opts Options, seed int64) ([]AcceptedConnection, geometry.Scene) {
+func finalSceneForTest(t *testing.T, opts Options, seed int64) ([]acceptedConnection, geometry.Scene) {
 	t.Helper()
 
 	components, accepted := routeForTest(t, opts, seed)

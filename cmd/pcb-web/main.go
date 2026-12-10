@@ -314,7 +314,7 @@ func (r generateRequest) options() (pcb.Options, error) {
 		return pcb.Options{}, fmt.Errorf("component inner scales must satisfy 0 < inner < middle < 1")
 	}
 
-	var seed int64
+	var seed *int64
 	if r.SeedSet {
 		if strings.TrimSpace(r.Seed) == "" {
 			return pcb.Options{}, fmt.Errorf("enter an integer seed or turn off the fixed-seed option")
@@ -323,7 +323,7 @@ func (r generateRequest) options() (pcb.Options, error) {
 		if err != nil {
 			return pcb.Options{}, fmt.Errorf("seed must be a signed 64-bit integer")
 		}
-		seed = parsedSeed
+		seed = &parsedSeed
 	}
 
 	return pcb.Options{
@@ -376,7 +376,6 @@ func (r generateRequest) options() (pcb.Options, error) {
 		ConstrainLayoutToPowerSourceTrapezoid: r.ConstrainLayoutToPowerSourceTrapezoid,
 		ConnectorInset:                        r.ConnectorInset,
 		Seed:                                  seed,
-		SeedSet:                               r.SeedSet,
 	}, nil
 }
 

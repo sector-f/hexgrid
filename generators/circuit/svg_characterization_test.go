@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -20,7 +21,7 @@ func closeEnough(got, want, tolerance float64) bool {
 }
 
 func TestIsAxisAligned(t *testing.T) {
-	origin := Coord{}
+	origin := hexgrid.GridPosition{}
 
 	// Every legal lattice step follows one of the six principal directions.
 	for direction, step := range axialSteps {
@@ -29,7 +30,7 @@ func TestIsAxisAligned(t *testing.T) {
 		}
 	}
 
-	if isAxisAligned(origin, Coord{Q: 2, R: 1}) {
+	if isAxisAligned(origin, hexgrid.GridPosition{Q: 2, R: 1}) {
 		t.Error("coordinate (2, 1) should not be axis-aligned with the origin")
 	}
 }
@@ -48,19 +49,19 @@ func TestAxialStepsAreOnePitchLong(t *testing.T) {
 }
 
 func TestPointSegmentDistance(t *testing.T) {
-	a := Point{X: 0, Y: 0}
-	b := Point{X: 2, Y: 0}
+	a := geometry.Point{X: 0, Y: 0}
+	b := geometry.Point{X: 2, Y: 0}
 
 	tests := []struct {
 		name string
-		p    Point
-		a, b Point
+		p    geometry.Point
+		a, b geometry.Point
 		want float64
 	}{
-		{name: "projection lands inside segment", p: Point{X: 1, Y: 1}, a: a, b: b, want: 1},
-		{name: "projection before start clamps to start", p: Point{X: -1, Y: 0}, a: a, b: b, want: 1},
-		{name: "projection after end clamps to end", p: Point{X: 3, Y: 0}, a: a, b: b, want: 1},
-		{name: "zero-length segment", p: Point{X: 3, Y: 4}, a: Point{X: 0, Y: 0}, b: Point{X: 0, Y: 0}, want: 5},
+		{name: "projection lands inside segment", p: geometry.Point{X: 1, Y: 1}, a: a, b: b, want: 1},
+		{name: "projection before start clamps to start", p: geometry.Point{X: -1, Y: 0}, a: a, b: b, want: 1},
+		{name: "projection after end clamps to end", p: geometry.Point{X: 3, Y: 0}, a: a, b: b, want: 1},
+		{name: "zero-length segment", p: geometry.Point{X: 3, Y: 4}, a: geometry.Point{X: 0, Y: 0}, b: geometry.Point{X: 0, Y: 0}, want: 5},
 	}
 
 	for _, tt := range tests {
@@ -75,24 +76,24 @@ func TestPointSegmentDistance(t *testing.T) {
 func TestSegmentSegmentDistance(t *testing.T) {
 	tests := []struct {
 		name string
-		a, b Point
-		c, d Point
+		a, b geometry.Point
+		c, d geometry.Point
 		want float64
 	}{
 		{
 			name: "intersecting segments have zero distance",
-			a:    Point{X: 0, Y: 0}, b: Point{X: 2, Y: 0},
-			c: Point{X: 1, Y: -1}, d: Point{X: 1, Y: 1}, want: 0,
+			a:    geometry.Point{X: 0, Y: 0}, b: geometry.Point{X: 2, Y: 0},
+			c: geometry.Point{X: 1, Y: -1}, d: geometry.Point{X: 1, Y: 1}, want: 0,
 		},
 		{
 			name: "parallel segments have perpendicular separation",
-			a:    Point{X: 0, Y: 0}, b: Point{X: 2, Y: 0},
-			c: Point{X: 0, Y: 3}, d: Point{X: 2, Y: 3}, want: 3,
+			a:    geometry.Point{X: 0, Y: 0}, b: geometry.Point{X: 2, Y: 0},
+			c: geometry.Point{X: 0, Y: 3}, d: geometry.Point{X: 2, Y: 3}, want: 3,
 		},
 		{
 			name: "separated endpoints determine shortest distance",
-			a:    Point{X: 0, Y: 0}, b: Point{X: 1, Y: 0},
-			c: Point{X: 2, Y: 2}, d: Point{X: 2, Y: 3}, want: math.Sqrt(5),
+			a:    geometry.Point{X: 0, Y: 0}, b: geometry.Point{X: 1, Y: 0},
+			c: geometry.Point{X: 2, Y: 2}, d: geometry.Point{X: 2, Y: 3}, want: math.Sqrt(5),
 		},
 	}
 
@@ -106,21 +107,21 @@ func TestSegmentSegmentDistance(t *testing.T) {
 }
 
 func TestRouteHitsComponent(t *testing.T) {
-	component := Component{HexComponent: HexComponent{Index: 0, X: 0, Y: 0, Radius: 1}}
+	component := placedComponent{hexComponent: hexComponent{Index: 0, X: 0, Y: 0, Radius: 1}}
 
 	tests := []struct {
 		name  string
-		track []Point
+		track []geometry.Point
 		want  bool
 	}{
 		{
 			name:  "line through component is rejected",
-			track: []Point{{X: -2, Y: 0}, {X: 2, Y: 0}},
+			track: []geometry.Point{{X: -2, Y: 0}, {X: 2, Y: 0}},
 			want:  true,
 		},
 		{
 			name:  "line with sufficient clearance is allowed",
-			track: []Point{{X: -2, Y: 1.5}, {X: 2, Y: 1.5}},
+			track: []geometry.Point{{X: -2, Y: 1.5}, {X: 2, Y: 1.5}},
 			want:  false,
 		},
 	}
@@ -135,35 +136,35 @@ func TestRouteHitsComponent(t *testing.T) {
 }
 
 func TestTracksCollide(t *testing.T) {
-	horizontal := []Point{{X: 0, Y: 0}, {X: 2, Y: 0}}
-	crossing := []Point{{X: 1, Y: -1}, {X: 1, Y: 1}}
-	separated := []Point{{X: 0, Y: 1}, {X: 2, Y: 1}}
-	nearbyParallel := []Point{{X: 0, Y: 0.05}, {X: 2, Y: 0.05}}
+	horizontal := []geometry.Point{{X: 0, Y: 0}, {X: 2, Y: 0}}
+	crossing := []geometry.Point{{X: 1, Y: -1}, {X: 1, Y: 1}}
+	separated := []geometry.Point{{X: 0, Y: 1}, {X: 2, Y: 1}}
+	nearbyParallel := []geometry.Point{{X: 0, Y: 0.05}, {X: 2, Y: 0.05}}
 
 	tests := []struct {
 		name            string
-		candidateTracks [][]Point
-		existingTracks  [][]Point
+		candidateTracks [][]geometry.Point
+		existingTracks  [][]geometry.Point
 		clearance       float64
 		want            bool
 	}{
 		{
 			name:            "candidate crossing an accepted track collides",
-			candidateTracks: [][]Point{crossing},
-			existingTracks:  [][]Point{horizontal},
+			candidateTracks: [][]geometry.Point{crossing},
+			existingTracks:  [][]geometry.Point{horizontal},
 			clearance:       0.1,
 			want:            true,
 		},
 		{
 			name:            "well-separated tracks do not collide",
-			candidateTracks: [][]Point{separated},
-			existingTracks:  [][]Point{horizontal},
+			candidateTracks: [][]geometry.Point{separated},
+			existingTracks:  [][]geometry.Point{horizontal},
 			clearance:       0.1,
 			want:            false,
 		},
 		{
 			name:            "tracks in the same bundle must have spacing",
-			candidateTracks: [][]Point{horizontal, nearbyParallel},
+			candidateTracks: [][]geometry.Point{horizontal, nearbyParallel},
 			clearance:       0.1,
 			want:            true,
 		},
@@ -191,15 +192,15 @@ func TestFindRouteForSide(t *testing.T) {
 	baseAngle := geometry.OrientationBaseAngle("pointy")
 
 	// This destination requires at least one turn after leaving the source in direction 0.
-	src := Component{HexComponent: HexComponent{Index: 0}, Q: 0, R: 0}
-	dst := Component{HexComponent: HexComponent{Index: 1}, Q: 2, R: 1}
-	components := []Component{src, dst}
+	src := placedComponent{hexComponent: hexComponent{Index: 0}, Q: 0, R: 0}
+	dst := placedComponent{hexComponent: hexComponent{Index: 1}, Q: 2, R: 1}
+	components := []placedComponent{src, dst}
 
 	opts := DefaultOptions()
 	opts.Width, opts.Height, opts.RoutingPitch = width, height, pitch
 	opts.MaxRouteSteps = 24
 	rt := newRouter(opts, components, nil, baseAngle, rand.New(rand.NewSource(42)))
-	path := rt.findRouteForSide(src, dst, nil, 0)
+	path := rt.findRouteForSide(src, dst, 0)
 	if path == nil {
 		t.Fatal("findRouteForSide() returned no route for a reachable destination")
 	}
@@ -219,7 +220,7 @@ func TestFindRouteForSide(t *testing.T) {
 	hasBend := false
 	lastDirection := -1
 	for i := 0; i+1 < len(path); i++ {
-		delta := Coord{Q: path[i+1].Q - path[i].Q, R: path[i+1].R - path[i].R}
+		delta := hexgrid.GridPosition{Q: path[i+1].Q - path[i].Q, R: path[i+1].R - path[i].R}
 		direction := -1
 		for j, step := range rt.axialSteps {
 			if delta == step {
@@ -255,16 +256,16 @@ func TestBuildConnectionRejectsRouteThatRevisitsACell(t *testing.T) {
 	// The route runs two cells in direction 0, circles back to the first of them
 	// through the other five directions, and then continues in direction 0.
 	directions := []int{0, 0, 1, 2, 3, 4, 5, 0, 0}
-	path := []Coord{{Q: 0, R: 0}}
+	path := []hexgrid.GridPosition{{Q: 0, R: 0}}
 	for _, direction := range directions {
 		last, step := path[len(path)-1], axialSteps[direction]
-		path = append(path, Coord{Q: last.Q + step.Q, R: last.R + step.R})
+		path = append(path, hexgrid.GridPosition{Q: last.Q + step.Q, R: last.R + step.R})
 	}
 
-	components := make([]Component, 2)
-	for i, coord := range []Coord{path[0], path[len(path)-1]} {
+	components := make([]placedComponent, 2)
+	for i, coord := range []hexgrid.GridPosition{path[0], path[len(path)-1]} {
 		p := gridgeom.PositionToPoint(coord.Q, coord.R, opts.Width, opts.Height, opts.RoutingPitch, opts.Orientation)
-		components[i] = Component{HexComponent: HexComponent{Index: i, X: p.X, Y: p.Y, Radius: opts.ComponentRadius}, Q: coord.Q, R: coord.R}
+		components[i] = placedComponent{hexComponent: hexComponent{Index: i, X: p.X, Y: p.Y, Radius: opts.ComponentRadius}, Q: coord.Q, R: coord.R}
 	}
 	rt := newRouter(opts, components, nil, geometry.OrientationBaseAngle("pointy"), rand.New(rand.NewSource(42)))
 	if got := rt.buildConnection(components[0], components[1], path, directions[0]); got != nil {
@@ -291,7 +292,7 @@ func TestChooseComponentsPlacesUniqueComponents(t *testing.T) {
 		t.Fatalf("placed %d components, want %d", len(components), opts.ComponentCount)
 	}
 
-	seenCoords := make(map[Coord]bool, len(components))
+	seenCoords := make(map[hexgrid.GridPosition]bool, len(components))
 	margin := opts.ComponentRadius + opts.TraceWidth + opts.NodeRadius
 	for i, component := range components {
 		if component.Index != i {
@@ -340,8 +341,7 @@ func TestChooseComponentsIsRepeatableForFixedSeed(t *testing.T) {
 
 func TestGenerateIsRepeatableForFixedSeed(t *testing.T) {
 	opts := DefaultOptions()
-	opts.Seed = 20261025
-	opts.SeedSet = true
+	opts.Seed = new(int64(20261025))
 
 	firstSVG, firstAccepted, firstAttempts, err := Generate(opts)
 	if err != nil {
