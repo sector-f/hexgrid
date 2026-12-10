@@ -1,0 +1,108 @@
+package drainage
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math/rand"
+	"time"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
+)
+
+// Generate constructs and renders a drainage network, and it returns the SVG.
+func Generate(options Options) (string, error) {
+	return GenerateContext(context.Background(), options)
+}
+
+// GenerateContext is like Generate, but it stops if ctx is done, in which case it
+// returns an error that wraps ctx.Err().
+func GenerateContext(ctx context.Context, options Options) (string, error) {
+	o, err := normalizeOptions(options)
+	if err != nil {
+		return "", err
+	}
+	seed := time.Now().UnixNano()
+	if o.Seed != nil {
+		seed = *o.Seed
+	}
+	recorded := o
+	recorded.Seed = &seed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
+	if err != nil {
+		return "", err
+	}
+
+	d, err := buildDrawing(ctx, o, rand.New(rand.NewSource(seed)))
+	if err != nil {
+		return "", err
+	}
+	svg, err := renderDrawing(o, d, metadata)
+	if err != nil {
+		return "", fmt.Errorf("render drainage network: %w", err)
+	}
+	return svg, nil
+}
+
+// buildDrawing builds the terrain, finds its channels, and converts them into
+// components and traces.
+func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, error) {
+	t := newTerrain(o, rng)
+	if len(t.cells) < 2 {
+		return drawing{}, errors.New("the canvas is too small to hold two drainage cells at this pitch and channel step")
+	}
+	if err := genutil.CheckContext(ctx); err != nil {
+		return drawing{}, err
+	}
+	return newNetwork(t).draw(t), nil
+}
+
+// renderDrawing renders d as SVG and stores metadata in it.
+func renderDrawing(o Options, d drawing, metadata string) (string, error) {
+	base := hexgrid.DefaultOptions()
+	base.Width = o.Width
+	base.Height = o.Height
+	base.Orientation = o.Orientation
+	base.Color = o.BaseColor
+	base.GridColor = o.GridColor
+	base.Background = o.Background
+	base.GlowEnabled = o.BaseGlow
+	base.GlowBlurRadius = o.BaseGlowBlurRadius
+	base.GlowOpacity = o.BaseGlowOpacity
+	base.Grid.Pitch = o.Pitch
+	// A background hexagon with this radius leaves a small gap to each of its
+	// neighbors, whose centers are one pitch away.
+	base.Grid.Radius = 0.92 * o.Pitch / sqrt3
+	base.Grid.StrokeWidth = 0
+	if o.ShowBackgroundGrid {
+		base.Grid.StrokeWidth = o.GridStrokeWidth
+	}
+	// Every radius scale in this package is a fraction of the pitch.
+	base.ComponentRadius = o.Pitch
+	base.ComponentStrokeWidth = o.ComponentStrokeWidth
+	base.ComponentMiddleHexagonScale = o.ComponentMiddleHexagonScale
+	base.ComponentInnerHexagonScale = o.ComponentInnerHexagonScale
+	base.TraceStrokeWidth = o.TraceStrokeWidth
+	base.TraceSpacing = o.TraceSpacing
+	base.NodeRadius = o.NodeRadius
+
+	scene := hexgrid.Scene{
+		Options:    base,
+		Components: d.Base.components,
+		Traces:     d.Base.traces,
+		Metadata:   metadata,
+	}
+	if len(d.Accent.traces) > 0 {
+		scene.Overlays = []hexgrid.GridOverlay{{
+			Name:           "accent",
+			Color:          o.AccentColor,
+			GlowEnabled:    o.AccentGlow,
+			GlowBlurRadius: o.AccentGlowBlurRadius,
+			GlowOpacity:    o.AccentGlowOpacity,
+			Components:     d.Accent.components,
+			Traces:         d.Accent.traces,
+		}}
+	}
+	return hexgrid.Render(scene)
+}
