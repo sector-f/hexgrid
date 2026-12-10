@@ -4,7 +4,6 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"html/template"
 	"io"
 	"net/http"
 	"strconv"
@@ -17,7 +16,13 @@ import (
 //go:embed pcb.html
 var pcbHTML string
 
-var pcbTemplate = template.Must(template.New("pcb").Parse(pcbHTML))
+var pcbTemplate = newPageTemplate("pcb", pcbHTML)
+
+// pcbColorPresets is the color preset menu of the PCB page.
+var pcbColorPresets = func() []colorPreset {
+	o := pcb.DefaultOptions()
+	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
+}()
 
 type pcbRequest struct {
 	Width                                 float64 `json:"width"`
@@ -138,7 +143,7 @@ func decodePCBRequest(body io.Reader) (pcbRequest, error) {
 }
 
 func handlePCBPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, pcbTemplate)
+	servePage(w, pcbTemplate, pcbColorPresets)
 }
 
 func handlePCBGenerate(w http.ResponseWriter, r *http.Request) {

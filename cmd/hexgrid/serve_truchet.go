@@ -4,7 +4,6 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"html/template"
 	"io"
 	"net/http"
 	"strconv"
@@ -17,7 +16,13 @@ import (
 //go:embed truchet.html
 var truchetHTML string
 
-var truchetTemplate = template.Must(template.New("truchet").Parse(truchetHTML))
+var truchetTemplate = newPageTemplate("truchet", truchetHTML)
+
+// truchetColorPresets is the color preset menu of the Truchet page.
+var truchetColorPresets = func() []colorPreset {
+	o := truchet.DefaultOptions()
+	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
+}()
 
 type truchetRequest struct {
 	Width                       float64 `json:"width"`
@@ -103,7 +108,7 @@ func decodeTruchetRequest(body io.Reader) (truchetRequest, error) {
 }
 
 func handleTruchetPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, truchetTemplate)
+	servePage(w, truchetTemplate, truchetColorPresets)
 }
 
 func handleTruchetGenerate(w http.ResponseWriter, r *http.Request) {

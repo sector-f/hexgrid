@@ -177,16 +177,7 @@
           <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
           <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
           <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy" selected>Pointy top</option><option value="flat">Flat top</option></select></div>
-          <div class="field full"><label for="colorPreset">Color preset</label><select id="colorPreset">
-            <option value="">Choose a preset…</option>
-            <option value="default">Default (teal and amber, transparent)</option>
-            <option value="neon">Neon (cyan and pink)</option>
-            <option value="synthwave">Synthwave (violet and pink)</option>
-            <option value="ember">Ember (amber and sky blue)</option>
-            <option value="forest">Forest (green and lime)</option>
-            <option value="mono">Monochrome (gray and white)</option>
-            <option value="blueprint">Blueprint (white on blue)</option>
-          </select></div>
+          {{template "colorPresetField" .}}
           <div class="field"><label for="baseColor">Curve color</label><input id="baseColor" type="color" value="#20c4b0"></div>
           <div class="field"><label for="accentColor">Accent loop color</label><input id="accentColor" type="color" value="#f2a541"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
@@ -272,6 +263,7 @@
     </section>
   </main>
 
+  {{template "colorPresetScript" .}}
   <script>
     (() => {
       const form = document.getElementById('optionsForm');
@@ -297,32 +289,6 @@
       function syncControls() {
         seedInput.disabled = !seedSet.checked;
         backgroundColorField.hidden = backgroundMode.value !== 'custom';
-      }
-
-      // The presets match the palettes of the examples in the Truchet
-      // generator's documentation.
-      const presets = {
-        default: { base: '#20c4b0', accent: '#f2a541', grid: '#20c4b0', background: null },
-        neon: { base: '#2bd9e6', accent: '#ff3fb4', grid: '#1b4f55', background: '#0b0b16' },
-        synthwave: { base: '#b967ff', accent: '#ff6ad5', grid: '#3a1f5c', background: '#120824' },
-        ember: { base: '#ffb347', accent: '#39d0ff', grid: '#5a4120', background: '#0b0b16' },
-        forest: { base: '#76e39a', accent: '#e8f06b', grid: '#234a31', background: '#07140d' },
-        mono: { base: '#9aa3ad', accent: '#ffffff', grid: '#2e3338', background: '#111315' },
-        blueprint: { base: '#dfe9ff', accent: '#ffffff', grid: '#2a4f8f', background: '#0e2a5c' }
-      };
-
-      function applyPreset(name) {
-        const preset = presets[name];
-        if (!preset) return;
-        document.getElementById('baseColor').value = preset.base;
-        document.getElementById('accentColor').value = preset.accent;
-        document.getElementById('gridColor').value = preset.grid;
-        if (preset.background) {
-          backgroundMode.value = 'custom';
-          document.getElementById('backgroundColor').value = preset.background;
-        } else {
-          backgroundMode.value = 'none';
-        }
       }
 
       function collectOptions() {
@@ -440,7 +406,7 @@
       // The change event reaches the select before it bubbles to the form, so
       // this listener applies the preset before scheduleGenerate shows or hides
       // the background color field.
-      document.getElementById('colorPreset').addEventListener('change', event => applyPreset(event.target.value));
+      document.getElementById('colorPreset').addEventListener('change', event => applyColorPreset(event.target.value, { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }));
 
       newImageButton.addEventListener('click', () => {
         if (checked('seedSet')) seedInput.value = randomSeed();

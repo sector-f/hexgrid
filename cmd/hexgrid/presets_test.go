@@ -1,0 +1,131 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestSharedColorPresetsAreValid(t *testing.T) {
+	color := regexp.MustCompile(`^#[0-9a-f]{6}$`)
+	names := make(map[string]bool)
+	for _, preset := range sharedColorPresets {
+		if preset.Name == "" || preset.Label == "" {
+			t.Errorf("preset %+v has an empty name or label", preset)
+		}
+		if preset.Name == "default" {
+			t.Errorf("preset %+v uses the name that pageColorPresets adds", preset)
+		}
+		if names[preset.Name] {
+			t.Errorf("more than one preset has the name %q", preset.Name)
+		}
+		names[preset.Name] = true
+		for _, value := range []string{preset.Base, preset.Accent, preset.Grid} {
+			if !color.MatchString(value) {
+				t.Errorf("preset %q has the invalid color %q", preset.Name, value)
+			}
+		}
+		if preset.Background != "" && !color.MatchString(preset.Background) {
+			t.Errorf("preset %q has the invalid background %q", preset.Name, preset.Background)
+		}
+	}
+}
+
+func TestPageColorPresetsNormalizeDefaults(t *testing.T) {
+	got := pageColorPresets(colorPreset{Name: "x", Label: "y", Base: " #ABCDEF ", Accent: "#123456", Grid: "", Background: "transparent"})
+	want := colorPreset{Name: "default", Label: "Default colors", Base: "#abcdef", Accent: "#123456", Grid: "#abcdef", Background: ""}
+	if got[0] != want {
+		t.Errorf("first preset = %+v, want %+v", got[0], want)
+	}
+	if !slices.Equal(got[1:], sharedColorPresets) {
+		t.Errorf("other presets = %+v, want the shared presets", got[1:])
+	}
+
+	if got := pageColorPresets(colorPreset{Background: "#0B0B16"})[0].Background; got != "#0b0b16" {
+		t.Errorf("background = %q, want %q", got, "#0b0b16")
+	}
+	if got := pageColorPresets(colorPreset{Background: "none"})[0].Background; got != "" {
+		t.Errorf("background = %q, want an empty string", got)
+	}
+}
+
+func TestPageColorPresetsStartWithTheGeneratorDefaults(t *testing.T) {
+	for _, test := range []struct {
+		page    string
+		presets []colorPreset
+		base    string
+		accent  string
+		grid    string
+	}{
+		{page: "circuit", presets: circuitColorPresets, base: "#c7834a", accent: "#c7834a", grid: "#c7834a"},
+		{page: "pcb", presets: pcbColorPresets, base: "#396cf8", accent: "#ff6a00", grid: "#396cf8"},
+		{page: "district", presets: districtColorPresets, base: "#396cf8", accent: "#e0399a", grid: "#396cf8"},
+		{page: "truchet", presets: truchetColorPresets, base: "#20c4b0", accent: "#f2a541", grid: "#20c4b0"},
+	} {
+		t.Run(test.page, func(t *testing.T) {
+			want := colorPreset{Name: "default", Label: "Default colors", Base: test.base, Accent: test.accent, Grid: test.grid}
+			if test.presets[0] != want {
+				t.Errorf("first preset = %+v, want %+v", test.presets[0], want)
+			}
+			if !slices.Equal(test.presets[1:], sharedColorPresets) {
+				t.Errorf("other presets = %+v, want the shared presets", test.presets[1:])
+			}
+		})
+	}
+}
+
+func TestPagesOfferEveryColorPreset(t *testing.T) {
+	for _, test := range []struct {
+		path    string
+		presets []colorPreset
+		inputs  map[string]string
+		literal string
+	}{
+		{
+			path:    "/district",
+			presets: districtColorPresets,
+			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+		},
+		{
+			path:    "/truchet",
+			presets: truchetColorPresets,
+			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+		},
+	} {
+		t.Run(test.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodGet, test.path, nil))
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+			}
+			body := response.Body.String()
+
+			want := []string{
+				`const colorPresets = [{"name":"default","label":"Default colors",`,
+				"applyColorPreset(event.target.value, " + test.literal,
+			}
+			for _, preset := range test.presets {
+				want = append(want, fmt.Sprintf(`<option value="%s">%s</option>`, preset.Name, preset.Label))
+			}
+			defaults := test.presets[0]
+			colors := map[string]string{"base": defaults.Base, "accent": defaults.Accent, "grid": defaults.Grid}
+			for color, id := range test.inputs {
+				want = append(want, fmt.Sprintf(`id="%s" type="color" value="%s"`, id, colors[color]))
+			}
+			for _, s := range want {
+				if !strings.Contains(body, s) {
+					t.Errorf("page does not contain %q", s)
+				}
+			}
+			if strings.Contains(body, "{{") {
+				t.Error("page contains an unexecuted template action")
+			}
+		})
+	}
+}

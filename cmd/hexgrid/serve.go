@@ -56,7 +56,8 @@ type generateResponse struct {
 }
 
 type pageData struct {
-	Seed string
+	Seed    string
+	Presets []colorPreset
 }
 
 // newServeCommand builds the serve subcommand.
@@ -120,8 +121,9 @@ func handleLandingPage(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// servePage renders a generator page with a new random seed.
-func servePage(w http.ResponseWriter, page *template.Template) {
+// servePage renders a generator page with a new random seed and the page's
+// color presets.
+func servePage(w http.ResponseWriter, page *template.Template, presets []colorPreset) {
 	seed, err := randomSeed()
 	if err != nil {
 		http.Error(w, "could not initialize random seed", http.StatusInternalServerError)
@@ -129,7 +131,7 @@ func servePage(w http.ResponseWriter, page *template.Template) {
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := page.Execute(w, pageData{Seed: strconv.FormatInt(seed, 10)}); err != nil {
+	if err := page.Execute(w, pageData{Seed: strconv.FormatInt(seed, 10), Presets: presets}); err != nil {
 		log.Printf("render %s template: %v", page.Name(), err)
 	}
 }

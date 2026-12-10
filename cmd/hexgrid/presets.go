@@ -1,0 +1,76 @@
+package main
+
+import (
+	"cmp"
+	_ "embed"
+	"html/template"
+	"strings"
+)
+
+//go:embed presets.html
+var colorPresetsHTML string
+
+// colorPreset is a named palette in the color preset menu of the generator
+// pages. The page script reads each preset in its JSON form.
+type colorPreset struct {
+	// Name is the value of the preset's menu option.
+	Name string `json:"name"`
+	// Label is the text of the preset's menu option.
+	Label string `json:"label"`
+	// Base, Accent, and Grid are colors in the form #rrggbb. Each page decides
+	// which of its color inputs receives each of these colors.
+	Base   string `json:"base"`
+	Accent string `json:"accent"`
+	Grid   string `json:"grid"`
+	// Background is a color in the form #rrggbb. If it is empty, the preset
+	// selects a transparent background.
+	Background string `json:"background"`
+}
+
+// sharedColorPresets lists the palettes that every generator page offers after
+// its default palette. Add or change a palette here to change the menu of
+// every page.
+var sharedColorPresets = []colorPreset{
+	{Name: "neon", Label: "Neon (cyan and pink)", Base: "#2bd9e6", Accent: "#ff3fb4", Grid: "#1b4f55", Background: "#0b0b16"},
+	{Name: "synthwave", Label: "Synthwave (violet and pink)", Base: "#b967ff", Accent: "#ff6ad5", Grid: "#3a1f5c", Background: "#120824"},
+	{Name: "downtown", Label: "Downtown (mint and yellow)", Base: "#7cf7c4", Accent: "#f7e65c", Grid: "#2a5546", Background: "#0b0b16"},
+	{Name: "sprawl", Label: "Sprawl (periwinkle and orange)", Base: "#8fa8ff", Accent: "#ff6a3d", Grid: "#33406b", Background: "#0b0b16"},
+	{Name: "ember", Label: "Ember (amber and sky blue)", Base: "#ffb347", Accent: "#39d0ff", Grid: "#5a4120", Background: "#0b0b16"},
+	{Name: "forest", Label: "Forest (green and lime)", Base: "#76e39a", Accent: "#e8f06b", Grid: "#234a31", Background: "#07140d"},
+	{Name: "industrial", Label: "Industrial (orange and violet)", Base: "#ff8a3d", Accent: "#c64bff", Grid: "#5a3218", Background: "#0b0b16"},
+	{Name: "mono", Label: "Monochrome (gray and white)", Base: "#9aa3ad", Accent: "#ffffff", Grid: "#2e3338", Background: "#111315"},
+	{Name: "blueprint", Label: "Blueprint (white on blue)", Base: "#dfe9ff", Accent: "#ffffff", Grid: "#2a4f8f", Background: "#0e2a5c"},
+}
+
+// pageColorPresets returns the preset menu of one generator page. The menu
+// starts with a preset named "default" that holds the colors of defaults,
+// which the caller takes from the generator's DefaultOptions, and it continues
+// with sharedColorPresets. pageColorPresets ignores the name and label of
+// defaults, uses the base color if the grid color is empty, and treats the
+// backgrounds "none" and "transparent" as a transparent background.
+func pageColorPresets(defaults colorPreset) []colorPreset {
+	normalize := func(color string) string {
+		return strings.ToLower(strings.TrimSpace(color))
+	}
+	background := normalize(defaults.Background)
+	if background == "none" || background == "transparent" {
+		background = ""
+	}
+	first := colorPreset{
+		Name:       "default",
+		Label:      "Default colors",
+		Base:       normalize(defaults.Base),
+		Accent:     normalize(defaults.Accent),
+		Grid:       normalize(cmp.Or(strings.TrimSpace(defaults.Grid), defaults.Base)),
+		Background: background,
+	}
+	return append([]colorPreset{first}, sharedColorPresets...)
+}
+
+// newPageTemplate parses a generator page together with the shared templates
+// in presets.html, which the page includes to render its color preset menu.
+func newPageTemplate(name, page string) *template.Template {
+	t := template.Must(template.New(name).Parse(page))
+	template.Must(t.New("colorPresets").Parse(colorPresetsHTML))
+	return t
+}

@@ -1,10 +1,10 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"fmt"
-	"html/template"
 	"io"
 	"net/http"
 	"strconv"
@@ -17,7 +17,16 @@ import (
 //go:embed circuit.html
 var circuitHTML string
 
-var circuitTemplate = template.Must(template.New("circuit").Parse(circuitHTML))
+var circuitTemplate = newPageTemplate("circuit", circuitHTML)
+
+// circuitColorPresets is the color preset menu of the circuit page.
+var circuitColorPresets = func() []colorPreset {
+	o := circuit.DefaultOptions()
+	// The circuit generator has no accent color. The preset's accent color goes
+	// to the font color input, and the generator uses the stroke color for
+	// labels when FontColor is empty.
+	return pageColorPresets(colorPreset{Base: o.Color, Accent: cmp.Or(o.FontColor, o.Color), Grid: o.GridColor, Background: o.Background})
+}()
 
 type circuitRequest struct {
 	Width                   float64 `json:"width"`
@@ -113,7 +122,7 @@ func decodeCircuitRequest(body io.Reader) (circuitRequest, error) {
 }
 
 func handleCircuitPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, circuitTemplate)
+	servePage(w, circuitTemplate, circuitColorPresets)
 }
 
 func handleCircuitGenerate(w http.ResponseWriter, r *http.Request) {

@@ -177,17 +177,7 @@
           <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
           <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
           <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy" selected>Pointy top</option><option value="flat">Flat top</option></select></div>
-          <div class="field full"><label for="colorPreset">Color preset</label><select id="colorPreset">
-            <option value="">Choose a preset…</option>
-            <option value="default">Default (blue and magenta, transparent)</option>
-            <option value="neon">Neon (cyan and pink)</option>
-            <option value="downtown">Downtown (mint and yellow)</option>
-            <option value="sprawl">Sprawl (periwinkle and orange)</option>
-            <option value="ember">Ember (amber and sky blue)</option>
-            <option value="forest">Forest (green and lime)</option>
-            <option value="industrial">Industrial (orange and violet)</option>
-            <option value="blueprint">Blueprint (white on blue)</option>
-          </select></div>
+          {{template "colorPresetField" .}}
           <div class="field"><label for="baseColor">Building color</label><input id="baseColor" type="color" value="#396cf8"></div>
           <div class="field"><label for="accentColor">Border color</label><input id="accentColor" type="color" value="#e0399a"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
@@ -275,6 +265,7 @@
     </section>
   </main>
 
+  {{template "colorPresetScript" .}}
   <script>
     (() => {
       const form = document.getElementById('optionsForm');
@@ -300,33 +291,6 @@
       function syncControls() {
         seedInput.disabled = !seedSet.checked;
         backgroundColorField.hidden = backgroundMode.value !== 'custom';
-      }
-
-      // The presets match the palettes of the examples in the district
-      // generator's documentation.
-      const presets = {
-        default: { base: '#396cf8', accent: '#e0399a', grid: '#396cf8', background: null },
-        neon: { base: '#2bd9e6', accent: '#ff3fb4', grid: '#1b4f55', background: '#0b0b16' },
-        downtown: { base: '#7cf7c4', accent: '#f7e65c', grid: '#2a5546', background: '#0b0b16' },
-        sprawl: { base: '#8fa8ff', accent: '#ff6a3d', grid: '#33406b', background: '#0b0b16' },
-        ember: { base: '#ffb347', accent: '#39d0ff', grid: '#5a4120', background: '#0b0b16' },
-        forest: { base: '#76e39a', accent: '#e8f06b', grid: '#234a31', background: '#07140d' },
-        industrial: { base: '#ff8a3d', accent: '#c64bff', grid: '#5a3218', background: '#0b0b16' },
-        blueprint: { base: '#dfe9ff', accent: '#ffffff', grid: '#2a4f8f', background: '#0e2a5c' }
-      };
-
-      function applyPreset(name) {
-        const preset = presets[name];
-        if (!preset) return;
-        document.getElementById('baseColor').value = preset.base;
-        document.getElementById('accentColor').value = preset.accent;
-        document.getElementById('gridColor').value = preset.grid;
-        if (preset.background) {
-          backgroundMode.value = 'custom';
-          document.getElementById('backgroundColor').value = preset.background;
-        } else {
-          backgroundMode.value = 'none';
-        }
       }
 
       function collectOptions() {
@@ -446,7 +410,7 @@
       // The change event reaches the select before it bubbles to the form, so
       // this listener applies the preset before scheduleGenerate shows or hides
       // the background color field.
-      document.getElementById('colorPreset').addEventListener('change', event => applyPreset(event.target.value));
+      document.getElementById('colorPreset').addEventListener('change', event => applyColorPreset(event.target.value, { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }));
 
       newImageButton.addEventListener('click', () => {
         if (checked('seedSet')) seedInput.value = randomSeed();

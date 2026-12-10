@@ -4,7 +4,6 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"html/template"
 	"io"
 	"net/http"
 	"strconv"
@@ -17,7 +16,13 @@ import (
 //go:embed district.html
 var districtHTML string
 
-var districtTemplate = template.Must(template.New("district").Parse(districtHTML))
+var districtTemplate = newPageTemplate("district", districtHTML)
+
+// districtColorPresets is the color preset menu of the district page.
+var districtColorPresets = func() []colorPreset {
+	o := district.DefaultOptions()
+	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
+}()
 
 // maxWebDistrictCount is the largest district count that a web request may ask
 // for. The cost of generation grows with the product of the district count and
@@ -112,7 +117,7 @@ func decodeDistrictRequest(body io.Reader) (districtRequest, error) {
 }
 
 func handleDistrictPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, districtTemplate)
+	servePage(w, districtTemplate, districtColorPresets)
 }
 
 func handleDistrictGenerate(w http.ResponseWriter, r *http.Request) {
