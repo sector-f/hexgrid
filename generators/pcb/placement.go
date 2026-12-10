@@ -1,6 +1,7 @@
 package pcb
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"math/rand"
@@ -183,6 +184,7 @@ func powerSourceRowIsSymmetric(rowLength, requiredSpan int) bool {
 }
 
 func placeClusters(
+	ctx context.Context,
 	o Options,
 	rng *rand.Rand,
 	topSources, bottomSources []hexgrid.GridPosition,
@@ -260,6 +262,9 @@ func placeClusters(
 	// Retry different source, center, and placement combinations when a set of
 	// non-crossing feeds or compact clusters cannot be constructed.
 	for attempt := 0; attempt < 192; attempt++ {
+		if err := genutil.CheckContext(ctx); err != nil {
+			return nil, nil, err
+		}
 		sourceCounts := allocatePowerSourceCounts(
 			o.ClusterCount, o.MinPowerSourcesPerCluster, o.MaxPowerSourcesPerCluster,
 			len(topSources)+len(bottomSources), rng,
@@ -403,10 +408,15 @@ func placeClusters(
 		for _, source := range sources {
 			powerAllowedRoutes[source.Position] = true
 		}
-		if !routePowerFeeds(o.RouteAttempts, rng, routeOrder, clusters, powerAllowedRoutes, blockedForPower) {
+		if !routePowerFeeds(ctx, o.RouteAttempts, rng, routeOrder, clusters, powerAllowedRoutes, blockedForPower) {
 			continue
 		}
 		return placements, clusters, nil
+	}
+	// A context that ends during the last attempt must not be reported as a
+	// retryable placement failure.
+	if err := genutil.CheckContext(ctx); err != nil {
+		return nil, nil, err
 	}
 	if constrainedCandidatesFailed {
 		return nil, nil, &genutil.RetryableError{Err: fmt.Errorf("could not place %d components within the horizontal span of the active power sources; increase the source-row width or disable ConstrainComponentsToPowerSourceSpan", o.ComponentCount)}
@@ -507,9 +517,10 @@ func adjustBaseComponentStylesForAccentCores(
 }
 
 // routePowerFeeds retries the complete feed set with fresh reservations. Changing
-// an earlier feed's path can leave a valid corridor for a later feed.
-func routePowerFeeds(attempts int, rng *rand.Rand, order []powerRouteAssignment, clusters []clusterPlan, allowed, blocked map[hexgrid.GridPosition]bool) bool {
-	for attempt := 0; attempt < attempts; attempt++ {
+// an earlier feed's path can leave a valid corridor for a later feed. It returns
+// false if no pass succeeds or if ctx is done.
+func routePowerFeeds(ctx context.Context, attempts int, rng *rand.Rand, order []powerRouteAssignment, clusters []clusterPlan, allowed, blocked map[hexgrid.GridPosition]bool) bool {
+	for attempt := 0; attempt < attempts && ctx.Err() == nil; attempt++ {
 		reserved := make(map[hexgrid.GridPosition]bool)
 		paths := make([][]hexgrid.GridPosition, len(order))
 		failed := false

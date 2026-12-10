@@ -2,6 +2,7 @@ package circuit
 
 import (
 	"container/heap"
+	"context"
 	"fmt"
 	"math"
 	"math/rand"
@@ -187,6 +188,12 @@ func (q *routeQueue) Pop() any {
 // and an error. It does not write files or print output, making it suitable for a
 // future library package.
 func Generate(options Options) (string, int, int, error) {
+	return GenerateContext(context.Background(), options)
+}
+
+// GenerateContext is like Generate, but it stops if ctx is done, in which case it
+// returns an error that wraps ctx.Err().
+func GenerateContext(ctx context.Context, options Options) (string, int, int, error) {
 	// Validate the caller's configuration first. The returned copy may contain an
 	// automatically increased RoutingPitch if the caller did not explicitly set it.
 	opts, err := normalizeOptions(options)
@@ -209,15 +216,15 @@ func Generate(options Options) (string, int, int, error) {
 		svg                string
 		accepted, attempts int
 	}
-	r, err := genutil.WithSeedAttempts(opts.GenerationAttempts, masterSeed, func(seed int64) (result, error) {
-		svg, accepted, attempts, err := generateAttempt(opts, seed, baseAngle)
+	r, err := genutil.WithSeedAttempts(ctx, opts.GenerationAttempts, masterSeed, func(seed int64) (result, error) {
+		svg, accepted, attempts, err := generateAttempt(ctx, opts, seed, baseAngle)
 		return result{svg, accepted, attempts}, err
 	})
 	return r.svg, r.accepted, r.attempts, err
 }
 
 // generateAttempt builds and renders one complete layout from a single RNG seed.
-func generateAttempt(opts Options, seed int64, baseAngle float64) (string, int, int, error) {
+func generateAttempt(ctx context.Context, opts Options, seed int64, baseAngle float64) (string, int, int, error) {
 	rng := rand.New(rand.NewSource(seed))
 	components, baseEdges, err := chooseComponents(opts, rng)
 	if err != nil {
@@ -225,7 +232,10 @@ func generateAttempt(opts Options, seed int64, baseAngle float64) (string, int, 
 	}
 
 	rt := newRouter(opts, components, baseEdges, baseAngle, rng)
-	accepted, attempts := rt.route()
+	accepted, attempts, err := rt.route(ctx)
+	if err != nil {
+		return "", 0, 0, err
+	}
 
 	svgText, err := renderSVG(opts, components, accepted, seed)
 	if err != nil {
@@ -268,7 +278,8 @@ func newRouter(options Options, components []placedComponent, preferredEdges [][
 
 // route generates candidate pairs and tries them in order. Attempts counts failed and
 // successful pairs, stopping when the requested number of connections is accepted or candidates run out.
-func (rt *router) route() ([]acceptedConnection, int) {
+// It returns an error if ctx is done before it finishes.
+func (rt *router) route(ctx context.Context) ([]acceptedConnection, int, error) {
 	// Candidate generation uses the same RNG as placement and route search. Keep it
 	// first so seeded output consumes random values in the same order as before.
 	candidateEdges := rt.edgeCandidates()
@@ -279,6 +290,9 @@ func (rt *router) route() ([]acceptedConnection, int) {
 		if len(accepted) >= limit {
 			break
 		}
+		if err := genutil.CheckContext(ctx); err != nil {
+			return nil, 0, err
+		}
 		attempts++
 		connection := rt.tryEdge(edge[0], edge[1])
 		if connection == nil {
@@ -287,7 +301,7 @@ func (rt *router) route() ([]acceptedConnection, int) {
 		accepted = append(accepted, *connection)
 		rt.accept(connection)
 	}
-	return accepted, attempts
+	return accepted, attempts, nil
 }
 
 func (rt *router) accept(connection *acceptedConnection) {

@@ -30,8 +30,8 @@ func TestRoutesDoNotShareEmptyCells(t *testing.T) {
 
 	routeCounts := make(map[string]int)
 	for seed := int64(0); seed < 40; seed++ {
-		plan, err := genutil.WithSeedAttempts(o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
-			return buildBoard(o, rand.New(rand.NewSource(attemptSeed)), topSources, bottomSources)
+		plan, err := genutil.WithSeedAttempts(t.Context(), o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
+			return buildBoard(t.Context(), o, rand.New(rand.NewSource(attemptSeed)), topSources, bottomSources)
 		})
 		if err != nil {
 			t.Fatalf("seed %d: build board: %v", seed, err)

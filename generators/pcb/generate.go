@@ -1,6 +1,7 @@
 package pcb
 
 import (
+	"context"
 	"fmt"
 	"math/rand"
 	"time"
@@ -47,6 +48,12 @@ type boardPlan struct {
 // components plus every configured top- and bottom-row source contact), the
 // number of rendered trace bundles (signal, power, inter-cluster, and decorative), and any generation error.
 func Generate(options Options) (string, int, int, error) {
+	return GenerateContext(context.Background(), options)
+}
+
+// GenerateContext is like Generate, but it stops if ctx is done, in which case it
+// returns an error that wraps ctx.Err().
+func GenerateContext(ctx context.Context, options Options) (string, int, int, error) {
 	o, err := normalizeOptions(options)
 	if err != nil {
 		return "", 0, 0, err
@@ -60,9 +67,9 @@ func Generate(options Options) (string, int, int, error) {
 	if err != nil {
 		return "", 0, 0, err
 	}
-	plan, err := genutil.WithSeedAttempts(o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
+	plan, err := genutil.WithSeedAttempts(ctx, o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
 		rng := rand.New(rand.NewSource(attemptSeed))
-		return buildBoard(o, rng, topSources, bottomSources)
+		return buildBoard(ctx, o, rng, topSources, bottomSources)
 	})
 	if err != nil {
 		return "", 0, 0, err
@@ -75,11 +82,12 @@ func Generate(options Options) (string, int, int, error) {
 }
 
 func buildBoard(
+	ctx context.Context,
 	o Options,
 	rng *rand.Rand,
 	topSources, bottomSources []hexgrid.GridPosition,
 ) (boardPlan, error) {
-	placements, clusters, err := placeClusters(o, rng, topSources, bottomSources)
+	placements, clusters, err := placeClusters(ctx, o, rng, topSources, bottomSources)
 	if err != nil {
 		return boardPlan{}, err
 	}

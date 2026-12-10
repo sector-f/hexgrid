@@ -23,7 +23,10 @@ func routeForTest(t *testing.T, opts Options, seed int64) ([]placedComponent, []
 		t.Fatalf("chooseComponents: %v", err)
 	}
 	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
-	accepted, _ := newRouter(opts, components, edges, baseAngle, rng).route()
+	accepted, _, err := newRouter(opts, components, edges, baseAngle, rng).route(t.Context())
+	if err != nil {
+		t.Fatalf("route: %v", err)
+	}
 	if len(accepted) == 0 {
 		t.Fatal("no connections were accepted, so the test cannot check any line counts")
 	}
