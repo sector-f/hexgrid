@@ -454,7 +454,7 @@ Run `./hexgrid district --help` for the complete flag list and the defaults that
 
 ## `hexgrid truchet`
 
-`hexgrid truchet` generates hexagonal Truchet-tile artwork with [`generators/truchet`](../../generators/truchet/README.md) and writes it as an SVG file. The generator covers the canvas with hexagonal tiles, and each tile joins the midpoints of its sides in pairs, so that the traces of neighboring tiles combine into long, non-crossing curves and closed loops. The [examples](../../generators/truchet/examples/README.md) show the range of patterns that the options produce.
+`hexgrid truchet` generates hexagonal Truchet-tile artwork with [`generators/truchet`](../../generators/truchet/README.md) and writes it as an SVG file. The generator covers the canvas with hexagonal tiles, and each tile joins the midpoints of its sides in pairs, so that the traces of neighboring tiles combine into long, non-crossing curves and closed loops. The [examples](../../generators/truchet/examples/README.md) show the range of patterns that the options produce. The `serve` subcommand also offers a [web interface](#truchet-interface) for this generator.
 
 The default output filename is `truchet.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
 
@@ -531,9 +531,11 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 | `GET /circuit` | The circuit generator page. |
 | `GET /pcb` | The PCB generator page. |
 | `GET /district` | The district map generator page. |
+| `GET /truchet` | The Truchet tile generator page. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
 | `POST /api/district/generate` | The district map generation API. |
+| `POST /api/truchet/generate` | The Truchet tile generation API. |
 
 Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`.
 
@@ -548,6 +550,10 @@ Generation is debounced while settings change. When newer settings trigger gener
 The controls cover every option of the district generator: the canvas size and hexagon orientation, the building, border, grid, and background colors, the district count, the number of border traces and the border step, the four style weights, the building density and street spacing, the pitch and the stroke and spacing dimensions, an independent glow for the buildings and for the borders, the background grid, and the seed. A color preset menu sets the four colors to one of the palettes from the examples, and you can adjust each color afterward.
 
 The page shares the behavior of the PCB page. It regenerates the map after a short pause when a setting changes, and it ignores the response to any request that newer settings replace. A fixed seed keeps the same districts while you change other settings, and the Generate new map button chooses a new seed.
+
+### Truchet interface
+
+The controls cover every option of the Truchet generator: the canvas size and hexagon orientation, the curve, accent, grid, and background colors, the probabilities of straight lines, outer arcs, and empty tiles, the range of traces per curve, the probabilities of accent loops, vias, and tile-center components, the pitch and the stroke and spacing dimensions, an independent glow for the curves and for the accent loops, the background grid, and the seed. Like the district page, the page has a color preset menu and regenerates the pattern after a short pause when a setting changes.
 
 ### Limits
 
