@@ -84,7 +84,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `DistrictCount` | `9` | Number of districts. |
 | `BorderLines` | `2` | Number of parallel traces in each border, from 1 to 3. |
 | `BorderStep` | `3` | Shortest distance in lattice steps between two turns of a border, from 1 to 4. |
-| `GridWeight`, `HubWeight`, `IndustrialWeight`, `ParkWeight` | `4`, `2`, `2`, `1` | Relative probabilities of the district styles. At least one weight must be positive. |
+| `GridWeight`, `HubWeight`, `IndustrialWeight`, `ParkWeight` | `4`, `2`, `2`, `1` | Relative probabilities of the district styles. Each weight must be from 0 to 1000, and at least one weight must be positive. |
 | `BuildingDensity` | `0.55` | Probability that a free position in a grid district holds a building. The other styles use a fraction of this value. |
 | `MinStreetSpacing`, `MaxStreetSpacing` | `2`, `4` | Range of the street spacing in grid districts, from 2 to 8 steps. |
 | `Pitch` | `0.22` | Distance between neighboring lattice positions. |

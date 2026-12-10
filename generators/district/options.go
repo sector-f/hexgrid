@@ -10,6 +10,10 @@ import (
 	"strings"
 )
 
+// maxStyleWeight is the largest weight of a district style. The limit keeps
+// the sum of the weights from overflowing.
+const maxStyleWeight = 1000
+
 // Options contains the settings used to generate a district map. All dimensions
 // are expressed in inches.
 type Options struct {
@@ -57,8 +61,8 @@ type Options struct {
 	BorderStep int
 
 	// GridWeight, HubWeight, IndustrialWeight, and ParkWeight are the relative
-	// probabilities of the four district styles. Each weight must be zero or
-	// greater, and at least one weight must be positive.
+	// probabilities of the four district styles. Each weight must be from 0 to
+	// maxStyleWeight, and at least one weight must be positive.
 	//
 	// A grid district has a regular street grid with buildings in its blocks.
 	// A hub district has a large landmark with avenues that radiate from it.
@@ -225,8 +229,8 @@ func normalizeOptions(o Options) (Options, error) {
 	weights := []int{o.GridWeight, o.HubWeight, o.IndustrialWeight, o.ParkWeight}
 	totalWeight := 0
 	for _, weight := range weights {
-		if weight < 0 {
-			return o, fmt.Errorf("district style weights cannot be negative")
+		if weight < 0 || weight > maxStyleWeight {
+			return o, fmt.Errorf("district style weights must be between 0 and %d", maxStyleWeight)
 		}
 		totalWeight += weight
 	}

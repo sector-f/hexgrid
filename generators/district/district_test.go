@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"math/rand"
 	"slices"
 	"testing"
@@ -106,6 +107,7 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"four border lines", func(o *Options) { o.BorderLines = 4 }},
 		{"zero border step", func(o *Options) { o.BorderStep = 0 }},
 		{"negative weight", func(o *Options) { o.ParkWeight = -1 }},
+		{"huge weight", func(o *Options) { o.GridWeight = math.MaxInt }},
 		{"all weights zero", func(o *Options) { o.GridWeight, o.HubWeight, o.IndustrialWeight, o.ParkWeight = 0, 0, 0, 0 }},
 		{"density above one", func(o *Options) { o.BuildingDensity = 1.5 }},
 		{"street spacing of one", func(o *Options) { o.MinStreetSpacing = 1 }},
