@@ -262,7 +262,8 @@ func TestSceneHideTerminalClipsBundleToDestinationBoundary(t *testing.T) {
 		}
 		endpoint := trace.Points[len(trace.Points)-1]
 		maxProjection := math.Inf(-1)
-		for side := 0; side < hexSideCount; side++ {
+		const hexSideCount = 6
+		for side := range hexSideCount {
 			theta := baseAngle + float64(side)*math.Pi/3
 			normal := geometry.Point{X: math.Cos(theta), Y: math.Sin(theta)}
 			delta := sub(endpoint, center)

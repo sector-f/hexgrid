@@ -73,7 +73,7 @@ Each candidate connection is routed through the six directions of the axial hexa
 
 The route search uses a cost and distance heuristic to explore promising paths. The cost of a route depends on its number of moves and turns, and the search adds a small random jitter to the cost of each move. Search is bounded by `MaxRouteSteps` and makes alternative attempts according to `RouteAttempts`.
 
-Other components, cells reserved by earlier routes, and positions too close to the canvas boundary are excluded from candidate paths. This keeps routes from passing through unrelated components or running too close to the edge.
+Other components and positions too close to the canvas boundary are excluded from candidate paths. This keeps routes from passing through unrelated components or running too close to the edge.
 
 ### 5. Turn each route into a trace bundle
 

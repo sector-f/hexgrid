@@ -911,7 +911,7 @@ func (rt *router) tryEdge(aIndex, bIndex int) *AcceptedConnection {
 			if rt.occupiedFaces[faceKey{Component: src.Index, Side: side}] {
 				continue
 			}
-			path := rt.findRouteForSide(src, dst, nil, side)
+			path := rt.findRouteForSide(src, dst, side)
 			if path == nil {
 				continue
 			}
@@ -940,7 +940,7 @@ func (rt *router) nextRouteCost(currentCost float64, turned bool) float64 {
 // the exploration order and the queue tie-breaking. Other components and points
 // too near the canvas edge are blocked, and a valid route must turn at least once
 // and contain minLatticeMoves moves. It returns nil on failure.
-func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]bool, firstDirection int) []Coord {
+func (rt *router) findRouteForSide(src, dst Component, firstDirection int) []Coord {
 	components := rt.components
 	width, height := rt.options.Width, rt.options.Height
 	pitch := rt.options.RoutingPitch
@@ -952,9 +952,6 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 		if component.Index != src.Index && component.Index != dst.Index {
 			blocked[component.Coord()] = true
 		}
-	}
-	for coord := range reservedCoords {
-		blocked[coord] = true
 	}
 	step := rt.axialSteps[firstDirection]
 	firstCoord := Coord{Q: src.Q + step.Q, R: src.R + step.R}

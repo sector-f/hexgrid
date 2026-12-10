@@ -199,7 +199,7 @@ func TestFindRouteForSide(t *testing.T) {
 	opts.Width, opts.Height, opts.RoutingPitch = width, height, pitch
 	opts.MaxRouteSteps = 24
 	rt := newRouter(opts, components, nil, baseAngle, rand.New(rand.NewSource(42)))
-	path := rt.findRouteForSide(src, dst, nil, 0)
+	path := rt.findRouteForSide(src, dst, 0)
 	if path == nil {
 		t.Fatal("findRouteForSide() returned no route for a reachable destination")
 	}
