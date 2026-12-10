@@ -206,6 +206,13 @@
         </div>
         <div class="hint">Connections grow from the center like a tree, and extra connections form loops. Each connection is a bundle of parallel traces. A group of components can send short rays outward that end at terminal pads.</div>
 
+        <div class="section-title">Chaos</div>
+        <div class="fields">
+          <div class="field"><label for="corruption">Corruption</label><input id="corruption" type="number" min="0" max="1" step="0.01" value="0" required></div>
+          <div class="field"><label for="breaches">Breaches</label><input id="breaches" type="number" min="0" max="8" step="1" value="0" required></div>
+        </div>
+        <div class="hint">Corruption removes components and cuts traces at random, which breaks the symmetry. A breach starts at a port on the rim, finds its own way in, and follows undamaged traces to the center in the accent color. Breaches stand out best with an accent probability of 0, and they need a central component.</div>
+
         <div class="section-title">Grid and traces</div>
         <div class="fields">
           <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.18" required></div>
@@ -323,6 +330,8 @@
           rayProbability: number('rayProbability'),
           accentProbability: number('accentProbability'),
           accentCenter: checked('accentCenter'),
+          corruption: number('corruption'),
+          breaches: number('breaches'),
           pitch: number('pitch'),
           componentStrokeWidth: number('componentStrokeWidth'),
           componentMiddleHexagonScale: number('componentMiddleHexagonScale'),

@@ -49,6 +49,8 @@ func TestSigilOptionsSupportsEveryOption(t *testing.T) {
 		"--ray-probability=0.7",
 		"--accent-probability=0.5",
 		"--accent-center=false",
+		"--corruption=0.2",
+		"--breaches=3",
 		"--pitch=0.2",
 		"--show-background-grid",
 		"--seed=42",
@@ -71,6 +73,9 @@ func TestSigilOptionsSupportsEveryOption(t *testing.T) {
 	}
 	if g.RayProbability != 0.7 || g.AccentProbability != 0.5 || g.AccentCenter {
 		t.Errorf("decoration options = (%g, %g, %v), want (0.7, 0.5, false)", g.RayProbability, g.AccentProbability, g.AccentCenter)
+	}
+	if g.Corruption != 0.2 || g.Breaches != 3 {
+		t.Errorf("chaos options = (%g, %d), want (0.2, 3)", g.Corruption, g.Breaches)
 	}
 	if g.Pitch != 0.2 || !g.ShowBackgroundGrid {
 		t.Errorf("grid options = (%g, %v), want (0.2, true)", g.Pitch, g.ShowBackgroundGrid)

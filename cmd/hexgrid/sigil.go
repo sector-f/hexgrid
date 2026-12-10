@@ -60,6 +60,8 @@ func bindSigilFlags(flags *pflag.FlagSet) *sigilFlags {
 	flags.Float64Var(&opts.RayProbability, "ray-probability", opts.RayProbability, "Probability from 0 to 1 that a group of components sends rays outward.")
 	flags.Float64Var(&opts.AccentProbability, "accent-probability", opts.AccentProbability, "Probability from 0 to 1 that a group of traces uses the accent color.")
 	flags.BoolVar(&opts.AccentCenter, "accent-center", opts.AccentCenter, "Draw the central component in the accent color; use --accent-center=false to draw it in the base color.")
+	flags.Float64Var(&opts.Corruption, "corruption", opts.Corruption, "Probability from 0 to 1 that each component is removed and that each trace is cut, which breaks the symmetry.")
+	flags.IntVar(&opts.Breaches, "breaches", opts.Breaches, "Number of asymmetric breach routes from the rim to the center (0-8).")
 
 	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
 	flags.Float64Var(&opts.ComponentStrokeWidth, "component-stroke-width", opts.ComponentStrokeWidth, "Component outline width, in inches.")

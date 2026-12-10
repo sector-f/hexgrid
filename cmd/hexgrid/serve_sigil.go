@@ -49,6 +49,8 @@ type sigilRequest struct {
 	RayProbability              float64 `json:"rayProbability"`
 	AccentProbability           float64 `json:"accentProbability"`
 	AccentCenter                bool    `json:"accentCenter"`
+	Corruption                  float64 `json:"corruption"`
+	Breaches                    int     `json:"breaches"`
 	Pitch                       float64 `json:"pitch"`
 	ComponentStrokeWidth        float64 `json:"componentStrokeWidth"`
 	ComponentMiddleHexagonScale float64 `json:"componentMiddleHexagonScale"`
@@ -91,6 +93,8 @@ func defaultSigilRequest() sigilRequest {
 		RayProbability:              o.RayProbability,
 		AccentProbability:           o.AccentProbability,
 		AccentCenter:                o.AccentCenter,
+		Corruption:                  o.Corruption,
+		Breaches:                    o.Breaches,
 		Pitch:                       o.Pitch,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
@@ -196,6 +200,8 @@ func (r sigilRequest) options() (sigil.Options, error) {
 		RayProbability:              r.RayProbability,
 		AccentProbability:           r.AccentProbability,
 		AccentCenter:                r.AccentCenter,
+		Corruption:                  r.Corruption,
+		Breaches:                    r.Breaches,
 		Pitch:                       r.Pitch,
 		ComponentStrokeWidth:        r.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: r.ComponentMiddleHexagonScale,
