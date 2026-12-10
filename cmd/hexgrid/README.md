@@ -9,6 +9,7 @@
 | `district` | Write an SVG that resembles a city map. |
 | `truchet` | Write a hexagonal Truchet-tile SVG. |
 | `drainage` | Write an SVG that resembles a drainage network. |
+| `vault` | Write an SVG that resembles a map of data vaults. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -566,6 +567,65 @@ Run `./hexgrid drainage --help` for the complete flag list and the defaults that
 | `--node-radius` | `0.009` | Radius of the terminal pads at the channel sources. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new network on each run. |
+
+## `hexgrid vault`
+
+`hexgrid vault` generates a map of data vaults with [`generators/vault`](../../generators/vault/README.md) and writes it as an SVG file. Each vault is a core inside concentric hexagonal walls, and gates in the walls connect a maze of corridors in the bands between the walls. An intrusion route in the accent color runs from an access port on the canvas edge, through the gates and the maze, to a core, and trunk lines connect several vaults. The [examples](../../generators/vault/examples/README.md) show the range of maps that the options produce. The `serve` subcommand also offers a [web interface](#vault-interface) for this generator.
+
+The default output filename is `vault.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+
+### Examples
+
+Generate one glowing vault on a dark background:
+
+```sh
+./hexgrid vault \
+  --background '#0b0b16' \
+  --accent-glow \
+  --seed 42 \
+  -o vault.svg
+```
+
+Generate four vaults that trunk lines connect, without an intrusion route:
+
+```sh
+./hexgrid vault \
+  --vault-count 4 --walls 3 \
+  --intrusion-route=false \
+  --seed 7 \
+  -o vault-network.svg
+```
+
+### Command-line options
+
+Run `./hexgrid vault --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/vault/README.md#options) explains each option in more detail. To turn off a Boolean flag whose default is `true`, pass it with `=false`, for example `--trunks=false`.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `vault.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#3DDC97`, `#FF2E63` | Colors of the walls, corridors, and trunk lines, and of the intrusion route. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the intrusion route. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.7` | Settings of the accent glow. |
+| `--vault-count` | `1` | Number of vaults, from 1 to 8. The generator places fewer if the canvas has no room for more. |
+| `--walls` | `4` | Number of concentric walls around each core, from 1 to 8. |
+| `--gates-per-wall` | `2` | Number of gates in each wall, from 1 to 4. |
+| `--wall-lines` | `3` | Number of parallel traces in each wall, from 1 to 3. |
+| `--corridor-step` | `2` | Number of lattice steps between two places where a corridor can turn or branch, from 1 to 4. |
+| `--straightness` | `0.6` | Probability that the maze continues a corridor straight ahead, from 0 to 1. |
+| `--intrusion-route` | `true` | Draw the intrusion route from the canvas edge to a core. |
+| `--trunks` | `true` | Connect the vaults with trunk lines. |
+| `--trunk-lines` | `2` | Number of parallel traces in each trunk line, from 1 to 3. |
+| `--pitch` | `0.16` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
+| `--component-stroke-width` | `0.007` | Component outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.02` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.009` | Radius of the terminal pads at the dead ends of the corridors. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new map on each run. |
 
 ## `hexgrid serve`
 

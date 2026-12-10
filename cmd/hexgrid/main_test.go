@@ -23,7 +23,7 @@ func execute(args ...string) (stdout, stderr string, err error) {
 }
 
 func TestGeneratorSubcommandsWriteSVG(t *testing.T) {
-	for _, subcommand := range []string{"circuit", "pcb", "district", "truchet", "drainage"} {
+	for _, subcommand := range []string{"circuit", "pcb", "district", "truchet", "drainage", "vault"} {
 		t.Run(subcommand, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "out.svg")
 			_, stderr, err := execute(subcommand, "--seed=42", "--output", path)
@@ -59,7 +59,7 @@ func TestRootCommandPrintsUsage(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", args, err)
 		}
-		for _, want := range []string{"Usage:", "circuit", "pcb", "district", "truchet", "drainage", "serve"} {
+		for _, want := range []string{"Usage:", "circuit", "pcb", "district", "truchet", "drainage", "vault", "serve"} {
 			if !strings.Contains(stdout, want) {
 				t.Errorf("%q: usage text is missing %q:\n%s", args, want, stdout)
 			}
@@ -78,6 +78,7 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"district", "extra"},
 		{"truchet", "extra"},
 		{"drainage", "extra"},
+		{"vault", "extra"},
 		{"serve", "extra"},
 		{"circuit", "--unknown-flag"},
 		{"circuit", "--width=-1"},
@@ -88,6 +89,8 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"truchet", "--max-lines=4"},
 		{"drainage", "--width=-1"},
 		{"drainage", "--outlet-edge=middle"},
+		{"vault", "--width=-1"},
+		{"vault", "--walls=9"},
 	} {
 		stdout, stderr, err := execute(args...)
 		if err == nil {
