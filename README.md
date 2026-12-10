@@ -122,6 +122,34 @@ A `hexgrid.Scene` can also hold `Overlays`. A `GridOverlay` is an additional set
 
 Applications that need arbitrary inch-based geometry can import `github.com/sector-f/hexgrid/geometry` and use `geometry.Scene`, `geometry.Render`, and the lower-level geometry label-placement APIs. The low-level renderer draws supplied geometry without rearranging objects or preventing overlaps. Its layer order is background fill, background grid, traces, components, labels, and terminal pads, followed by the traces, components, and terminal pads of each overlay in `Scene.Overlays`. `geometry.Scene.GridColor` controls the background grid independently of `geometry.Scene.Color`; an empty grid color falls back to `Color`.
 
+## Generation metadata
+
+Every SVG that the `circuit` and `pcb` generators produce records how it was made, so you can recover the options and seed of an image from the file alone. The record is JSON in a `<metadata id="hexgrid-generation">` element directly after the opening `<svg>` tag. It holds the generator's name, its algorithm version, the seed, and the complete options. The seed is recorded even if you did not choose one. The JSON is XML-escaped, so quotation marks appear as `&#34;` if you open the file in a text editor.
+
+`hexgrid.ReadGenerationMetadata` decodes the record, and the `OptionsFromMetadata` function of the matching generator package turns it back into options. The following code regenerates a circuit image:
+
+```go
+data, err := os.ReadFile("circuit.svg")
+if err != nil {
+    log.Fatal(err)
+}
+metadata, err := hexgrid.ReadGenerationMetadata(data)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(metadata.Generator, metadata.Seed)
+
+options, err := circuit.OptionsFromMetadata(metadata)
+if err != nil {
+    log.Fatal(err)
+}
+svg, _, _, err := circuit.Generate(options)
+```
+
+Each generator package declares an `AlgorithmVersion`, which increases when a code change causes the same options and seed to produce a different SVG. If the record has a different version, `OptionsFromMetadata` returns the recorded options together with an error that wraps `ErrAlgorithmVersionMismatch`. You can still generate an image from those options, but it may differ from the original.
+
+Labelled output also depends on the installed fonts, because Fontconfig chooses the font file that the generator measures. Two labelled images are guaranteed to be byte-identical only if Fontconfig resolves the label font family to the same font file both times.
+
 ## Use `hexgrid` directly for manually-authored artwork
 
 The `hexgrid` package exposes a grid-based API for creating a fixed composition without using the randomized circuit generator. Components and trace waypoints use axial grid coordinates instead of inch-based `X`/`Y` values.

@@ -1302,7 +1302,7 @@ func TestRenderBoardKeepsInterClusterTracesInAccentLayer(t *testing.T) {
 			HideTerminal: true,
 		}},
 	}
-	svg, err := renderBoard(o, plan)
+	svg, err := renderBoard(o, plan, "")
 	if err != nil {
 		t.Fatalf("render inter-cluster trace layer: %v", err)
 	}
@@ -1399,7 +1399,7 @@ func TestInterClusterTraceSeedRendersEndpointComponents(t *testing.T) {
 		}
 	}
 
-	if _, err := renderBoard(o, plan); err != nil {
+	if _, err := renderBoard(o, plan, ""); err != nil {
 		t.Fatalf("render regression seed: %v", err)
 	}
 }
@@ -1987,7 +1987,7 @@ func TestRenderBoardUsesIndependentBaseAndAccentGlowSettings(t *testing.T) {
 		InterclusterComponents: []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: -2}, Style: hexgrid.ComponentStyleSingle}, {Position: hexgrid.GridPosition{Q: 1, R: -2}, Style: hexgrid.ComponentStyleSingle}},
 		InterClusterTraces:     []hexgrid.GridTrace{{Start: hexgrid.GridPosition{Q: 0, R: -2}, Path: []hexgrid.GridPosition{{Q: 1, R: -2}}, Lines: 1}},
 	}
-	svg, err := renderBoard(o, plan)
+	svg, err := renderBoard(o, plan, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2028,7 +2028,7 @@ func TestRenderBoardCanGlowOnlyOneColorLayer(t *testing.T) {
 			o := DefaultOptions()
 			o.BaseGlow = test.base
 			o.AccentGlow = test.accent
-			svg, err := renderBoard(o, plan)
+			svg, err := renderBoard(o, plan, "")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -2044,7 +2044,7 @@ func TestRenderBoardCanGlowOnlyOneColorLayer(t *testing.T) {
 func TestRenderBoardDoesNotEmitGlowByDefault(t *testing.T) {
 	o := DefaultOptions()
 	plan := boardPlan{Components: []hexgrid.GridComponent{{Position: hexgrid.GridPosition{Q: 0, R: 0}, Style: hexgrid.ComponentStyleSingle}}}
-	svg, err := renderBoard(o, plan)
+	svg, err := renderBoard(o, plan, "")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -5,7 +5,7 @@
      width="960.000"
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink">
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;circuit&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:42,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Color&#34;:&#34;#C7834A&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;none&#34;,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;ComponentCount&#34;:18,&#34;ComponentRadius&#34;:0.4,&#34;RoutingPitch&#34;:0.62,&#34;AutoRoutingPitch&#34;:true,&#34;GridRadius&#34;:0.33255,&#34;GridGap&#34;:0.04,&#34;GridWidth&#34;:0.004,&#34;OmitPartialGridHexagons&#34;:false,&#34;Connections&#34;:18,&#34;MaxParallel&#34;:3,&#34;TrackCountWeights&#34;:[11.1111,44.44445,44.44445],&#34;ParallelSpacing&#34;:0.035,&#34;StrokeWidth&#34;:0.012,&#34;TraceWidth&#34;:0.008,&#34;NodeRadius&#34;:0.014,&#34;TraceClearance&#34;:0.025,&#34;DetailProb&#34;:0.48,&#34;ShowLabels&#34;:true,&#34;LabelWordList&#34;:null,&#34;LabelFont&#34;:&#34;DejaVu Sans Mono&#34;,&#34;LabelFontSize&#34;:8,&#34;FontColor&#34;:&#34;&#34;,&#34;LabelProbability&#34;:1,&#34;LabelDistance&#34;:0.025,&#34;LabelInsideComponents&#34;:false,&#34;MaxRouteSteps&#34;:24,&#34;RouteAttempts&#34;:12,&#34;GenerationAttempts&#34;:4,&#34;Seed&#34;:42}}</metadata>
 <g id="background-grid" fill="none" stroke="#C7834A" stroke-width="4" stroke-linejoin="round" >
 <polygon points="40,7963 328,8129 328,8462 40,8628 -248,8462 -248,8129" />
 <polygon points="660,7963 948,8129 948,8462 660,8628 372,8462 372,8129" />

@@ -204,6 +204,11 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, errors.New("label font cannot be empty when labels are enabled")
 	}
 	o.LabelFont = strings.TrimSpace(o.LabelFont)
+	// An empty list and a nil list both select the default words. Using nil for
+	// both gives them the same generation metadata.
+	if len(o.LabelWordList) == 0 {
+		o.LabelWordList = nil
+	}
 
 	if o.ComponentCount < 0 {
 		return o, errors.New("component count cannot be negative")
