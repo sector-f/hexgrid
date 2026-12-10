@@ -189,7 +189,6 @@
 </g>
 <g id="terminal-pads" fill="none" stroke="#396CF8" stroke-width="9" >
 </g>
-
 <g id="power-traces" fill="none" stroke="#FF6A00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="2459,7394 1500,5732 2000,4866 1791,4503" />
 <polyline points="4487,622 4287,969 4537,1402 4287,1835 4737,2615" />
@@ -216,8 +215,6 @@
 <polygon points="7500,3040 7581,3087 7581,3181 7500,3228 7419,3181 7419,3087" />
 <polygon points="9500,7371 9581,7417 9581,7511 9500,7558 9419,7511 9419,7417" />
 <polygon points="9500,1308 9581,1355 9581,1449 9500,1496 9419,1449 9419,1355" />
-</g>
-<g id="power-component-labels" fill="#FF6A00" stroke="none" >
 </g>
 <g id="power-terminal-pads" fill="none" stroke="#FF6A00" stroke-width="9" >
 </g>

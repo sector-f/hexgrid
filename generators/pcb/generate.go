@@ -3,7 +3,6 @@ package pcb
 import (
 	"fmt"
 	"math/rand"
-	"strings"
 	"time"
 
 	"github.com/sector-f/hexgrid"
@@ -330,94 +329,30 @@ func renderBoard(o Options, plan boardPlan) (string, error) {
 	base.NodeRadius = o.NodeRadius
 
 	baseTraces := append(append([]hexgrid.GridTrace(nil), plan.SignalTraces...), plan.DecorativeTraces...)
-	baseSVG, err := hexgrid.Render(hexgrid.Scene{
+	scene := hexgrid.Scene{
 		Options:    base,
 		Components: plan.Components,
 		Traces:     baseTraces,
-	})
-	if err != nil {
-		return "", fmt.Errorf("render base layer: %w", err)
 	}
-	combined := baseSVG
 	if len(plan.PowerTraces) > 0 {
-		accent := base
-		accent.Color = o.AccentColor
-		accent.GlowEnabled = o.AccentGlow
-		accent.GlowBlurRadius = o.AccentGlowBlurRadius
-		accent.GlowOpacity = o.AccentGlowOpacity
-		accent.Background = "none"
-		accent.Grid.StrokeWidth = 0
-		accentSVG, err := hexgrid.Render(hexgrid.Scene{
-			Options:    accent,
-			Components: plan.PowerCores,
-			Traces:     plan.PowerTraces,
-		})
-		if err != nil {
-			return "", fmt.Errorf("render power layer: %w", err)
-		}
-		combined, err = appendSVGLayerNamed(combined, accentSVG, "power")
-		if err != nil {
-			return "", err
-		}
+		scene.Overlays = append(scene.Overlays, accentOverlay(o, "power", plan.PowerCores, plan.PowerTraces))
 	}
 	if len(plan.InterClusterTraces) > 0 {
-		interCluster := base
-		interCluster.Color = o.AccentColor
-		interCluster.GlowEnabled = o.AccentGlow
-		interCluster.GlowBlurRadius = o.AccentGlowBlurRadius
-		interCluster.GlowOpacity = o.AccentGlowOpacity
-		interCluster.Background = "none"
-		interCluster.Grid.StrokeWidth = 0
-		interClusterSVG, err := hexgrid.Render(hexgrid.Scene{
-			Options:    interCluster,
-			Components: plan.InterclusterComponents,
-			Traces:     plan.InterClusterTraces,
-		})
-		if err != nil {
-			return "", fmt.Errorf("render inter-cluster trace layer: %w", err)
-		}
-		combined, err = appendSVGLayerNamed(combined, interClusterSVG, "inter-cluster")
-		if err != nil {
-			return "", err
-		}
+		scene.Overlays = append(scene.Overlays, accentOverlay(o, "inter-cluster", plan.InterclusterComponents, plan.InterClusterTraces))
 	}
-
-	return combined, nil
+	return hexgrid.Render(scene)
 }
 
-func appendSVGLayer(baseSVG, overlaySVG string) (string, error) {
-	return appendSVGLayerNamed(baseSVG, overlaySVG, "power")
-}
-
-func appendSVGLayerNamed(baseSVG, overlaySVG, prefix string) (string, error) {
-	baseOpen := strings.Index(baseSVG, "<svg")
-	baseClose := strings.LastIndex(baseSVG, "</svg>")
-	overlayOpen := strings.Index(overlaySVG, "<svg")
-	overlayClose := strings.LastIndex(overlaySVG, "</svg>")
-	if baseOpen < 0 || baseClose < 0 || overlayOpen < 0 || overlayClose < 0 {
-		return "", fmt.Errorf("could not combine rendered SVG layers: missing SVG root element")
+// accentOverlay returns a layer that is drawn above the base board in the accent
+// color and with the accent glow settings.
+func accentOverlay(o Options, name string, components []hexgrid.GridComponent, traces []hexgrid.GridTrace) hexgrid.GridOverlay {
+	return hexgrid.GridOverlay{
+		Name:           name,
+		Color:          o.AccentColor,
+		GlowEnabled:    o.AccentGlow,
+		GlowBlurRadius: o.AccentGlowBlurRadius,
+		GlowOpacity:    o.AccentGlowOpacity,
+		Components:     components,
+		Traces:         traces,
 	}
-	baseTagEnd := strings.Index(baseSVG[baseOpen:], ">")
-	overlayTagEnd := strings.Index(overlaySVG[overlayOpen:], ">")
-	if baseTagEnd < 0 || overlayTagEnd < 0 {
-		return "", fmt.Errorf("could not combine rendered SVG layers: malformed SVG root element")
-	}
-	baseInsert := baseClose
-	overlayBodyStart := overlayOpen + overlayTagEnd + 1
-	overlayBody := overlaySVG[overlayBodyStart:overlayClose]
-	// Render gives each layer generic group IDs. Namespace the overlay IDs so
-	// combining the two documents does not leave duplicate IDs in the final SVG.
-	for _, id := range []string{
-		"background-fill",
-		"background-grid",
-		"traces",
-		"components",
-		"component-labels",
-		"terminal-pads",
-	} {
-		overlayBody = strings.ReplaceAll(overlayBody, `id="`+id+`"`, `id="`+prefix+`-`+id+`"`)
-	}
-	overlayBody = strings.ReplaceAll(overlayBody, `id="hexgrid-neon-glow"`, `id="`+prefix+`-hexgrid-neon-glow"`)
-	overlayBody = strings.ReplaceAll(overlayBody, "url(#hexgrid-neon-glow)", "url(#"+prefix+"-hexgrid-neon-glow)")
-	return baseSVG[:baseInsert] + overlayBody + baseSVG[baseInsert:], nil
 }
