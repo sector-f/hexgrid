@@ -206,7 +206,7 @@ func TryPlaceLabel(scene Scene, request LabelRequest) (Label, error) {
 			MaxY: owner.Y + height/2,
 		}
 	} else {
-		candidate := externalLabelCandidate(owner, request.Text, request.Metrics, width, height, request.Gap, orientationBaseAngle(scene.Orientation), request.Padding, request.Side)
+		candidate := externalLabelCandidate(owner, request.Text, request.Metrics, width, height, request.Gap, OrientationBaseAngle(scene.Orientation), request.Padding, request.Side)
 		bounds = candidate.Bounds
 	}
 
@@ -275,7 +275,7 @@ func labelFits(scene Scene, owner Component, candidate Label, request LabelReque
 		return fmt.Errorf("label extends beyond the canvas")
 	}
 
-	baseAngle := orientationBaseAngle(scene.Orientation)
+	baseAngle := OrientationBaseAngle(scene.Orientation)
 	if candidate.Inside {
 		inset := math.Max(request.Gap, scene.ComponentStrokeWidth/2+request.ObjectGap)
 		if !rectFitsInsideHex(bounds, owner, baseAngle, inset) {
@@ -513,6 +513,58 @@ func componentInnerScales(scene Scene, component Component) []float64 {
 	}
 }
 
+// OffsetPolyline returns a copy of points shifted sideways by offset inches. At each
+// bend it intersects the two shifted segments to form a miter, so that the result
+// stays parallel to the input. It returns an unshifted copy if offset is zero or if
+// the polyline has fewer than two points or a zero-length segment.
+func OffsetPolyline(points []Point, offset float64) []Point {
+	if len(points) < 2 || math.Abs(offset) < vectorEpsilon {
+		return append([]Point(nil), points...)
+	}
+	directions := make([]Point, len(points)-1)
+	normals := make([]Point, len(points)-1)
+	for i := 0; i < len(points)-1; i++ {
+		delta := sub(points[i+1], points[i])
+		length := math.Hypot(delta.X, delta.Y)
+		if length < vectorEpsilon {
+			return append([]Point(nil), points...)
+		}
+		directions[i] = Point{X: delta.X / length, Y: delta.Y / length}
+		normals[i] = Point{X: -directions[i].Y, Y: directions[i].X}
+	}
+	result := make([]Point, 0, len(points))
+	result = append(result, addPoint(points[0], scalePoint(normals[0], offset)))
+	for i := 1; i < len(points)-1; i++ {
+		p := points[i]
+		line1 := addPoint(p, scalePoint(normals[i-1], offset))
+		line2 := addPoint(p, scalePoint(normals[i], offset))
+		denominator := cross(directions[i-1], directions[i])
+		if math.Abs(denominator) < epsilon {
+			result = append(result, line1)
+			continue
+		}
+		t := cross(sub(line2, line1), directions[i]) / denominator
+		result = append(result, addPoint(line1, scalePoint(directions[i-1], t)))
+	}
+	last := len(points) - 1
+	result = append(result, addPoint(points[last], scalePoint(normals[last-1], offset)))
+	return result
+}
+
+func addPoint(a, b Point) Point { return Point{X: a.X + b.X, Y: a.Y + b.Y} }
+func scalePoint(point Point, scale float64) Point {
+	return Point{X: point.X * scale, Y: point.Y * scale}
+}
+
+// OrientationBaseAngle returns the angle, in radians, of the outward normal of a
+// hexagon's side 0. It is 30 degrees for flat orientation and -60 degrees otherwise.
+func OrientationBaseAngle(orientation string) float64 {
+	if orientation == "flat" {
+		return 30 * math.Pi / 180
+	}
+	return -60 * math.Pi / 180
+}
+
 // HexVertices returns the six corners of a regular hexagon. Pointy orientation starts
 // at the top; flat orientation starts at the right.
 func HexVertices(cx, cy, radius float64, orientation string) []Point {
@@ -606,7 +658,7 @@ func gridCellCenters(width, height, pitch float64, orientation string, margin fl
 	}
 	limit := int(math.Ceil((width+height)/pitch)) + 3
 	result := make([]Point, 0)
-	baseAngle := orientationBaseAngle(orientation)
+	baseAngle := OrientationBaseAngle(orientation)
 	theta1 := baseAngle + math.Pi/3
 	cosBase, sinBase := math.Cos(baseAngle), math.Sin(baseAngle)
 	cosNext, sinNext := math.Cos(theta1), math.Sin(theta1)
@@ -632,13 +684,6 @@ func hexagonFullyInsideCanvas(cx, cy, radius, strokeWidth, width, height float64
 		}
 	}
 	return true
-}
-
-func orientationBaseAngle(orientation string) float64 {
-	if orientation == "flat" {
-		return 30.0 * math.Pi / 180.0
-	}
-	return -60.0 * math.Pi / 180.0
 }
 
 // TrimEndpoint returns a copy of a trace shortened at its final point by radius.

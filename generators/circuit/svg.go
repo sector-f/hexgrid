@@ -10,16 +10,17 @@ import (
 	"time"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
 const (
-	sqrt3               = 1.7320508075688772935
-	epsilon             = 1e-9
-	vectorEpsilon       = 1e-12
-	candidatePitchFloor = 1e-9
-	hexDirectionCount   = 6
-	degreesPerHexStep   = 60.0
-	radiansPerHexStep   = math.Pi / 3.0
+	sqrt3             = 1.7320508075688772935
+	epsilon           = 1e-9
+	vectorEpsilon     = 1e-12
+	hexDirectionCount = 6
+	degreesPerHexStep = 60.0
+	radiansPerHexStep = math.Pi / 3.0
 
 	// The route search charges routeStepCost for each move, adds routeTurnPenalty
 	// when a move changes direction, and adds random jitter below routeCostJitter
@@ -83,13 +84,12 @@ var flatAxialSteps = [...]Coord{
 	{Q: -1, R: 0}, {Q: 0, R: -1}, {Q: 1, R: -1},
 }
 
-// Point is a position in the SVG's internal coordinate system, measured in inches
-// while geometry is generated and converted to SVG user units only when rendered.
-type Point struct{ X, Y float64 }
+// Point is a position in the drawing, measured in inches.
+type Point = geometry.Point
 
 // Coord identifies a cell in the hexagonal lattice using axial (Q, R) coordinates.
 // For pointy-top layouts, positive Q points east and positive R points southeast.
-// Each coordinate pair maps to one point in the 2D drawing through coordToXY.
+// Each coordinate pair maps to one point in the 2D drawing through gridgeom.PositionToPoint.
 type Coord struct{ Q, R int }
 
 func axialStepsForOrientation(orientation string) [hexDirectionCount]Coord {
@@ -99,18 +99,7 @@ func axialStepsForOrientation(orientation string) [hexDirectionCount]Coord {
 	return axialSteps
 }
 
-// conventionalCoord converts the generator's former pointy-top basis to the
-// conventional axial basis. The transform preserves the represented lattice cell.
-// Flat-top coordinates already use the conventional basis and are unchanged.
-func conventionalCoord(coord Coord, orientation string) Coord {
-	if orientation == "flat" {
-		return coord
-	}
-	return Coord{Q: coord.Q + coord.R, R: -coord.Q}
-}
-
 // HexComponent is the circuit router's local physical geometry for a component.
-// It is deliberately independent of the low-level hexgrid/geometry package.
 type HexComponent struct {
 	Index  int
 	X, Y   float64
@@ -153,13 +142,6 @@ type selectedComponent struct {
 	cluster   int
 	parent    Coord
 	hasParent bool
-}
-
-// gridCandidate pairs an axial cell with its drawing position. Keeping both values
-// together avoids repeatedly converting coordinates during placement and rendering.
-type gridCandidate struct {
-	Coord Coord
-	Point Point
 }
 
 // routeState includes heading and whether the path has turned, because both affect
@@ -226,13 +208,9 @@ func Generate(options Options) (string, int, int, error) {
 		masterSeed = time.Now().UnixNano()
 	}
 
-	// Work out the angle conventions for the chosen orientation. All routing directions
-	// then use the same six 60-degree increments as the hexagonal lattice.
-	vertexStart := -90.0
-	if opts.Orientation == "flat" {
-		vertexStart = 0
-	}
-	baseAngle := degreesToRadians(vertexStart + 30.0)
+	// All routing directions use the same six 60-degree increments as the hexagonal
+	// lattice, starting from the outward normal of side 0.
+	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
 
 	return generateWithSeedAttempts(opts.GenerationAttempts, masterSeed, func(seed int64) (string, int, int, error) {
 		return generateAttempt(opts, seed, baseAngle)
@@ -380,7 +358,7 @@ func degreesToRadians(degrees float64) float64 { return degrees * math.Pi / 180.
 // axialDistance is the axial hex-grid metric: max(|dq|, |dr|, |dq+dr|).
 func axialDistance(a, b Coord) int {
 	dq, dr := a.Q-b.Q, a.R-b.R
-	return maxInt(absInt(dq), absInt(dr), absInt(dq+dr))
+	return max(absInt(dq), absInt(dr), absInt(dq+dr))
 }
 
 // isAxisAligned reports whether the cells lie on one of the six principal lattice axes.
@@ -396,23 +374,6 @@ func absInt(v int) int {
 	return v
 }
 
-func maxInt(values ...int) int {
-	m := values[0]
-	for _, v := range values[1:] {
-		if v > m {
-			m = v
-		}
-	}
-	return m
-}
-
-func minInt(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
 func add(a, b Point) Point { return Point{X: a.X + b.X, Y: a.Y + b.Y} }
 
 func sub(a, b Point) Point { return Point{X: a.X - b.X, Y: a.Y - b.Y} }
@@ -421,20 +382,7 @@ func mul(a Point, scalar float64) Point { return Point{X: a.X * scalar, Y: a.Y *
 
 func dot(a, b Point) float64 { return a.X*b.X + a.Y*b.Y }
 
-func cross(a, b Point) float64 { return a.X*b.Y - a.Y*b.X }
-
-func length(v Point) float64 { return math.Hypot(v.X, v.Y) }
-
 func distance(a, b Point) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
-
-// unit returns a unit-length vector, or the zero vector for a degenerate input.
-func unit(v Point) Point {
-	norm := length(v)
-	if norm < vectorEpsilon {
-		return Point{}
-	}
-	return Point{X: v.X / norm, Y: v.Y / norm}
-}
 
 // directionAngle maps a lattice direction index to its angle in drawing coordinates.
 func directionAngle(baseAngle float64, index int) float64 {
@@ -449,64 +397,28 @@ func faceMidpoint(component Component, side int, baseAngle float64) Point {
 	return Point{X: component.X + apothem*math.Cos(theta), Y: component.Y + apothem*math.Sin(theta)}
 }
 
-// coordToXY maps conventional axial coordinates to inches. For pointy-top layouts,
-// positive Q points east and positive R points southeast. The origin is the canvas
-// center. The inverse pointy-top basis conversion preserves the previous floating-point
-// operation order, so the geometry continues to match existing SVG golden files.
-func coordToXY(coord Coord, width, height, pitch float64, orientation string) Point {
-	baseAngle := degreesToRadians(30)
-	q, r := float64(coord.Q), float64(coord.R)
-	if orientation != "flat" {
-		baseAngle = degreesToRadians(-60)
-		q, r = float64(-coord.R), float64(coord.Q+coord.R)
-	}
-	theta0, theta1 := baseAngle, baseAngle+radiansPerHexStep
-	return Point{
-		X: width/2.0 + pitch*(q*math.Cos(theta0)+r*math.Cos(theta1)),
-		Y: height/2.0 + pitch*(q*math.Sin(theta0)+r*math.Sin(theta1)),
-	}
-}
-
-// candidateCoords returns lattice cells whose centers lie within the margin-adjusted
-// canvas. A negative margin intentionally includes off-canvas centers for the grid layer.
-func candidateCoords(width, height, pitch, margin float64, orientation string) []gridCandidate {
-	// The search range must cover the canvas in either axial direction. The pitch
-	// floor prevents division by zero if this helper is called with invalid input.
-	limit := int(math.Ceil((width+height)/math.Max(pitch, candidatePitchFloor))) + 3
-	result := make([]gridCandidate, 0)
-	for q := -limit; q <= limit; q++ {
-		for r := -limit; r <= limit; r++ {
-			coord := conventionalCoord(Coord{Q: q, R: r}, orientation)
-			point := coordToXY(coord, width, height, pitch, orientation)
-			if margin <= point.X && point.X <= width-margin && margin <= point.Y && point.Y <= height-margin {
-				result = append(result, gridCandidate{Coord: coord, Point: point})
-			}
-		}
-	}
-	return result
-}
-
 // chooseComponents places the circuit's hexagonal components and returns preferred
 // connections between them. Placement is split into anchor selection, cluster growth,
 // and component/edge construction so each stage can be understood independently.
 func chooseComponents(o Options, rng *rand.Rand) ([]Component, [][2]int, error) {
 	margin := o.ComponentRadius + o.TraceWidth + o.NodeRadius
-	candidates := candidateCoords(o.Width, o.Height, o.RoutingPitch, margin, o.Orientation)
+	candidates := gridgeom.Cells(o.Width, o.Height, o.RoutingPitch, o.Orientation, margin)
 	if len(candidates) < o.ComponentCount {
 		return nil, nil, fmt.Errorf("only %d candidate positions fit within the canvas for %d requested components; increase the canvas dimensions, reduce the component count, or reduce the routing pitch", len(candidates), o.ComponentCount)
 	}
 
 	candidateMap := make(map[Coord]Point, len(candidates))
 	coords := make([]Coord, 0, len(candidates))
-	for _, candidate := range candidates {
-		candidateMap[candidate.Coord] = candidate.Point
-		coords = append(coords, candidate.Coord)
+	for _, cell := range candidates {
+		coord := Coord{Q: cell.Q, R: cell.R}
+		candidateMap[coord] = cell.Center
+		coords = append(coords, coord)
 	}
 	// Keep candidate ordering deterministic for a fixed seed. Later stages use this
 	// shuffled order when choosing among equally suitable positions.
 	rng.Shuffle(len(coords), func(i, j int) { coords[i], coords[j] = coords[j], coords[i] })
 
-	clusterCount := minInt(maximumClusterCount, maxInt(1, int(math.Ceil(float64(o.ComponentCount)/float64(componentsPerClusterAnchor)))))
+	clusterCount := min(maximumClusterCount, max(1, int(math.Ceil(float64(o.ComponentCount)/float64(componentsPerClusterAnchor)))))
 	anchors := chooseClusterAnchors(coords, candidateMap, clusterCount)
 	selected, err := growClusters(coords, anchors, o.ComponentCount, rng)
 	if err != nil {
@@ -542,7 +454,9 @@ func chooseClusterAnchors(coords []Coord, candidateMap map[Coord]Point, clusterC
 					minDistance = d
 				}
 			}
-			if minDistance > bestScore {
+			// Several candidates can be equally far from the anchors. Keep the first one
+			// in shuffled order, so that rounding noise does not decide between them.
+			if minDistance > bestScore+epsilon {
 				bestScore, best = minDistance, candidate
 			}
 		}
@@ -773,44 +687,6 @@ func weightedChoice(rng *rand.Rand, weights []float64) int {
 	return len(weights) - 1
 }
 
-// offsetPolyline shifts each segment along its perpendicular normal. At a bend, it
-// intersects the neighboring shifted lines to form a miter; translating every point
-// by one vector would not preserve perpendicular spacing along a bent path.
-func offsetPolyline(points []Point, offset float64) []Point {
-	if len(points) < 2 {
-		return append([]Point(nil), points...)
-	}
-	if math.Abs(offset) < vectorEpsilon {
-		return append([]Point(nil), points...)
-	}
-	// Compute the direction and left-hand normal for every segment. Offsetting a line
-	// means moving it along its normal, not along the direction in which it travels.
-	dirs := make([]Point, len(points)-1)
-	normals := make([]Point, len(points)-1)
-	for i := 0; i < len(points)-1; i++ {
-		dirs[i] = unit(sub(points[i+1], points[i]))
-		normals[i] = Point{X: -dirs[i].Y, Y: dirs[i].X}
-	}
-	result := make([]Point, 0, len(points))
-	result = append(result, add(points[0], mul(normals[0], offset)))
-	// At each bend, intersect the two shifted segment lines to make a miter corner.
-	// Parallel neighboring segments have no unique intersection, so use one normal.
-	for i := 1; i < len(points)-1; i++ {
-		p, d1, d2 := points[i], dirs[i-1], dirs[i]
-		n1, n2 := normals[i-1], normals[i]
-		line1, line2 := add(p, mul(n1, offset)), add(p, mul(n2, offset))
-		denominator := cross(d1, d2)
-		if math.Abs(denominator) < epsilon {
-			result = append(result, add(p, mul(n1, offset)))
-		} else {
-			t := cross(sub(line2, line1), d2) / denominator
-			result = append(result, add(line1, mul(d1, t)))
-		}
-	}
-	result = append(result, add(points[len(points)-1], mul(normals[len(normals)-1], offset)))
-	return result
-}
-
 // pointSegmentDistance returns the shortest distance from point p to the finite segment
 // from a to b, clamping the projection so it cannot land beyond either endpoint.
 func pointSegmentDistance(p, a, b Point) float64 {
@@ -826,105 +702,19 @@ func pointSegmentDistance(p, a, b Point) float64 {
 // segmentSegmentDistance returns zero for intersecting segments; otherwise it returns
 // the minimum distance between an endpoint of either segment and the other segment.
 func segmentSegmentDistance(a, b, c, d Point) float64 {
-	if segmentsIntersect(a, b, c, d) {
+	if geometry.SegmentsIntersect(a, b, c, d) {
 		return 0
 	}
 	return math.Min(math.Min(pointSegmentDistance(a, c, d), pointSegmentDistance(b, c, d)), math.Min(pointSegmentDistance(c, a, b), pointSegmentDistance(d, a, b)))
 }
 
-// hexagonVertices returns the six corners of a regular hexagon. Pointy orientation
-// starts at the top; flat orientation starts at the right.
-func hexagonVertices(cx, cy, radius float64, orientation string) []Point {
-	start := -90.0
-	if orientation == "flat" {
-		start = 0
-	}
-	vertices := make([]Point, hexDirectionCount)
-	for i := range vertices {
-		angle := (start + degreesPerHexStep*float64(i)) * math.Pi / 180
-		vertices[i] = Point{
-			X: cx + radius*math.Cos(angle),
-			Y: cy + radius*math.Sin(angle),
-		}
-	}
-	return vertices
-}
-
-// pointInPolygon reports whether point lies inside a simple polygon using ray casting.
-func pointInPolygon(point Point, polygon []Point) bool {
-	x, y := point.X, point.Y
-	inside := false
-	j := len(polygon) - 1
-	for i := 0; i < len(polygon); i++ {
-		xi, yi := polygon[i].X, polygon[i].Y
-		xj, yj := polygon[j].X, polygon[j].Y
-		if (yi > y) != (yj > y) {
-			xIntersect := (xj-xi)*(y-yi)/(yj-yi) + xi
-			if x < xIntersect {
-				inside = !inside
-			}
-		}
-		j = i
-	}
-	return inside
-}
-
-// segmentsIntersect treats touching endpoints and collinear overlap as intersections.
-func segmentsIntersect(a, b, c, d Point) bool {
-	ab, cd, ac := sub(b, a), sub(d, c), sub(c, a)
-	denominator := cross(ab, cd)
-	if math.Abs(denominator) < epsilon {
-		if math.Abs(cross(ac, ab)) > epsilon {
-			return false
-		}
-		axis := 0
-		if math.Abs(ab.Y) > math.Abs(ab.X) {
-			axis = 1
-		}
-		var aa, bb, cc, dd float64
-		if axis == 0 {
-			aa, bb, cc, dd = a.X, b.X, c.X, d.X
-		} else {
-			aa, bb, cc, dd = a.Y, b.Y, c.Y, d.Y
-		}
-		if aa > bb {
-			aa, bb = bb, aa
-		}
-		if cc > dd {
-			cc, dd = dd, cc
-		}
-		return math.Max(aa, cc) <= math.Min(bb, dd)+epsilon
-	}
-	t := cross(ac, cd) / denominator
-	u := cross(ac, ab) / denominator
-	return t >= -epsilon && t <= 1+epsilon && u >= -epsilon && u <= 1+epsilon
-}
-
-// pointInsideHexWithMargin tests a regular hexagon's six half-planes after insetting
-// every side by margin.
-func pointInsideHexWithMargin(point, center Point, radius, baseAngle, margin float64) bool {
-	allowed := radius*sqrt3/2 - margin
-	if allowed <= 0 {
-		return false
-	}
-	delta := sub(point, center)
-	for side := 0; side < hexDirectionCount; side++ {
-		theta := baseAngle + degreesPerHexStep*float64(side)*math.Pi/180
-		normal := Point{X: math.Cos(theta), Y: math.Sin(theta)}
-		if dot(delta, normal) > allowed+epsilon {
-			return false
-		}
-	}
-	return true
-}
-
 // routeHitsComponent rejects a track that enters a component polygon or comes within
 // clearance of any of its edges.
 func routeHitsComponent(track []Point, component Component, orientation string, clearance float64) bool {
-	polygon := hexagonVertices(component.X, component.Y, component.Radius, orientation)
+	polygon := geometry.HexVertices(component.X, component.Y, component.Radius, orientation)
 	for _, pair := range segmentPairs(track) {
 		a, b := pair[0], pair[1]
-		if pointInPolygon(a, polygon) || pointInPolygon(b, polygon) {
+		if geometry.PointInPolygon(a, polygon) || geometry.PointInPolygon(b, polygon) {
 			return true
 		}
 		for i := 0; i < len(polygon); i++ {
@@ -938,7 +728,7 @@ func routeHitsComponent(track []Point, component Component, orientation string, 
 }
 
 func segmentPairs(points []Point) [][2]Point {
-	pairs := make([][2]Point, 0, maxInt(0, len(points)-1))
+	pairs := make([][2]Point, 0, max(0, len(points)-1))
 	for i := 0; i+1 < len(points); i++ {
 		pairs = append(pairs, [2]Point{points[i], points[i+1]})
 	}
@@ -1077,13 +867,13 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 	// offsets of this shared centerline.
 	routePoints := []Point{faceMidpoint(src, side, baseAngle)}
 	for _, coord := range path[1:] {
-		routePoints = append(routePoints, coordToXY(coord, o.Width, o.Height, o.RoutingPitch, o.Orientation))
+		routePoints = append(routePoints, gridgeom.PositionToPoint(coord.Q, coord.R, o.Width, o.Height, o.RoutingPitch, o.Orientation))
 	}
 	offsets := make([]float64, trackCount)
 	candidateTracks := make([][]Point, trackCount)
 	for i := 0; i < trackCount; i++ {
 		offsets[i] = (float64(i) - float64(trackCount-1)/2.0) * o.ParallelSpacing
-		candidateTracks[i] = offsetPolyline(routePoints, offsets[i])
+		candidateTracks[i] = geometry.OffsetPolyline(routePoints, offsets[i])
 	}
 	canvasMargin := o.TraceWidth/2.0 + routeCanvasSafetyMargin
 	for _, track := range candidateTracks {
@@ -1097,7 +887,7 @@ func (rt *router) buildConnection(src, dst Component, path []Coord, side int) *A
 	endpoints := make([]Point, 0, len(candidateTracks))
 	for _, track := range candidateTracks {
 		endpoint := track[len(track)-1]
-		if !pointInsideHexWithMargin(
+		if !geometry.PointInsideHexWithMargin(
 			endpoint,
 			Point{X: dst.X, Y: dst.Y},
 			dst.Radius,
@@ -1162,7 +952,10 @@ func (rt *router) tryEdge(aIndex, bIndex int) *AcceptedConnection {
 	for _, pair := range directions {
 		src, dst := rt.components[pair[0]], rt.components[pair[1]]
 		targetAngle := math.Atan2(dst.Y-src.Y, dst.X-src.X)
-		approxSide := int(math.Round((targetAngle-rt.baseAngle)/radiansPerHexStep)) % hexDirectionCount
+		// A target can lie exactly halfway between two sides. Round such an angle down,
+		// so that the last bit of the floating-point result does not decide the side.
+		// The other tied side is then the second entry in sides.
+		approxSide := int(math.Ceil((targetAngle-rt.baseAngle)/radiansPerHexStep-0.5-epsilon)) % hexDirectionCount
 		if approxSide < 0 {
 			approxSide += hexDirectionCount
 		}
@@ -1227,7 +1020,7 @@ func (rt *router) findRouteForSide(src, dst Component, reservedCoords map[Coord]
 	step := rt.axialSteps[firstDirection]
 	firstCoord := Coord{Q: src.Q + step.Q, R: src.R + step.R}
 	withinCanvas := func(coord Coord) bool {
-		p := coordToXY(coord, width, height, pitch, rt.options.Orientation)
+		p := gridgeom.PositionToPoint(coord.Q, coord.R, width, height, pitch, rt.options.Orientation)
 		return routeCanvasInset <= p.X && p.X <= width-routeCanvasInset &&
 			routeCanvasInset <= p.Y && p.Y <= height-routeCanvasInset
 	}

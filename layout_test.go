@@ -254,7 +254,7 @@ func TestSceneHideTerminalClipsBundleToDestinationBoundary(t *testing.T) {
 	}
 	destination := scene.Components[1]
 	center := geometry.Point{X: destination.X, Y: destination.Y}
-	baseAngle := orientationBaseAngle(opts.Orientation)
+	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
 	apothem := destination.Radius * sqrt3 / 2
 	for i, trace := range scene.Traces {
 		if !trace.HideTerminal {
@@ -266,7 +266,7 @@ func TestSceneHideTerminalClipsBundleToDestinationBoundary(t *testing.T) {
 			theta := baseAngle + float64(side)*math.Pi/3
 			normal := geometry.Point{X: math.Cos(theta), Y: math.Sin(theta)}
 			delta := sub(endpoint, center)
-			projection := dot(delta, normal)
+			projection := delta.X*normal.X + delta.Y*normal.Y
 			if projection > maxProjection {
 				maxProjection = projection
 			}
