@@ -1,0 +1,78 @@
+// The files in testdata/output_hashes/ record a SHA-256 hash of the SVG for
+// several seeds and option sets, so that they catch any change to the output. To
+// regenerate them after an intentional output change, run:
+//
+//	go test ./generators/dendrite -run Golden -update
+//
+// Each file is named after an option set, and each line in it names the seed of
+// one run.
+
+package dendrite
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid/internal/goldentest"
+)
+
+// hashSeeds is the number of seeds that each option set generates.
+const hashSeeds = 10
+
+func TestOutputHashesGolden(t *testing.T) {
+	if goldentest.RaceEnabled {
+		t.Skip("the hash goldens run only without -race")
+	}
+
+	optionSets := []struct {
+		name      string
+		configure func(*Options)
+	}{
+		{"default", func(*Options) {}},
+		{"colonization", func(o *Options) {
+			o.Growth = GrowthColonization
+			o.Density = 0.1
+		}},
+		{"all-features", func(o *Options) {
+			o.Orientation = "flat"
+			o.Background = "#0b0b16"
+			o.BaseGlow = true
+			o.AccentGlow = true
+			o.ShowBackgroundGrid = true
+			o.RootCount = 5
+			o.RootPlacement = RootPlacementBottom
+			o.GrowthStep = 2
+			o.Density = 0.5
+			o.Stickiness = 0.3
+			o.BranchThreshold = 2
+			o.MaxLines = 2
+			o.AccentTrees = 5
+		}},
+	}
+
+	for _, set := range optionSets {
+		t.Run(set.name, func(t *testing.T) {
+			t.Parallel()
+
+			var lines strings.Builder
+			for seed := range int64(hashSeeds) {
+				opts := DefaultOptions()
+				set.configure(&opts)
+				opts.Seed = new(seed)
+
+				// An error is recorded instead of failing the test, so that a
+				// change that adds or removes an error appears in the diff.
+				svg, err := Generate(opts)
+				if err != nil {
+					fmt.Fprintf(&lines, "seed=%d error=%v\n", seed, err)
+					continue
+				}
+				fmt.Fprintf(&lines, "seed=%d sha256=%x\n", seed, sha256.Sum256([]byte(svg)))
+			}
+
+			goldentest.Assert(t, "testdata/output_hashes/"+set.name+".txt", []byte(lines.String()))
+		})
+	}
+}
