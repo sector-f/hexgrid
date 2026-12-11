@@ -26,7 +26,11 @@ func TestServeMuxRoutes(t *testing.T) {
 		status int
 		want   []string
 	}{
-		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/district"`, `href="/truchet"`, `href="/drainage"`, `href="/vault"`, `href="/sigil"`}},
+		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/district"`, `href="/truchet"`, `href="/drainage"`, `href="/vault"`, `href="/sigil"`, "/images/circuit.svg"}},
+		{http.MethodGet, "/images/circuit.svg", "", http.StatusOK, []string{"<svg"}},
+		{http.MethodGet, "/images/missing.svg", "", http.StatusNotFound, nil},
+		{http.MethodGet, "/images/generate.sh", "", http.StatusNotFound, nil},
+		{http.MethodGet, "/images/", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"Circuit Motif Generator", "'/api/circuit/generate'"}},
 		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", "'/api/pcb/generate'"}},
 		{http.MethodPost, "/api/circuit/generate", "{}", http.StatusOK, []string{`"svg"`}},
@@ -62,6 +66,42 @@ func TestServeMuxRoutes(t *testing.T) {
 			if !strings.Contains(response.Body.String(), want) {
 				t.Errorf("%s %s: response is missing %q", tt.method, tt.path, want)
 			}
+		}
+	}
+}
+
+// TestGeneratorPagesMatchRoutesAndImages checks that every entry of
+// generatorPages has a page whose navigation bar marks the entry as the current
+// page, a card image, and a card on the landing page.
+func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
+	handler := newServeMux()
+	get := func(path string) *httptest.ResponseRecorder {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		return response
+	}
+
+	landing := get("/").Body.String()
+	for _, page := range generatorPages {
+		response := get("/" + page.Name)
+		if response.Code != http.StatusOK {
+			t.Errorf("/%s: status = %d, want %d", page.Name, response.Code, http.StatusOK)
+			continue
+		}
+		current := `<a href="/` + page.Name + `" aria-current="page">`
+		if !strings.Contains(response.Body.String(), current) {
+			t.Errorf("/%s: the navigation bar does not contain %q", page.Name, current)
+		}
+		if got := strings.Count(response.Body.String(), `" aria-current="page">`); got != 1 {
+			t.Errorf("/%s: the navigation bar marks %d links as current, want 1", page.Name, got)
+		}
+
+		image := "/images/" + page.Name + ".svg"
+		if response := get(image); response.Code != http.StatusOK {
+			t.Errorf("%s: status = %d, want %d", image, response.Code, http.StatusOK)
+		}
+		if !strings.Contains(landing, image) {
+			t.Errorf("the landing page does not use %s", image)
 		}
 	}
 }

@@ -1,0 +1,67 @@
+{{define "generatorNavStyle"}}<style>
+    /* The navigation bar sits above each page's header and highlights the
+       current generator in the page's --accent color. */
+    .generator-nav {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: stretch;
+      gap: 2px;
+      padding: 0 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, #0b0b16, #101018 60%, #0b0b16);
+      font: 12px/1 "JetBrains Mono", "Fira Code", ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .generator-nav::-webkit-scrollbar { display: none; }
+    .generator-nav a {
+      display: flex;
+      align-items: center;
+      padding: 11px 12px 9px;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .generator-nav a:hover { color: var(--text); border-bottom-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .generator-nav a:focus-visible { outline: 1px solid var(--accent); outline-offset: -3px; color: var(--text); }
+    .generator-nav a[aria-current="page"] {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+    }
+    .generator-nav .home {
+      margin-right: 10px;
+      padding-left: 0;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-shadow: -1px 0 #ff3fb4, 1px 0 #2bd9e6;
+    }
+    .generator-nav .home::before { content: "\2B21"; margin-right: 8px; color: var(--accent); text-shadow: 0 0 8px var(--accent); }
+    @media (max-width: 700px) {
+      .generator-nav { padding: 0 8px; }
+      .generator-nav a { padding: 10px 9px 8px; }
+    }
+  </style>{{end}}
+
+{{define "generatorNav"}}<nav class="generator-nav" aria-label="Generators">
+    <a class="home" href="/">hexgrid</a>
+    {{- range .Generators}}
+    <a href="/{{.Name}}"{{if eq .Name $.Page}} aria-current="page"{{end}}>{{.Title}}</a>
+    {{- end}}
+  </nav>
+  <script>
+    // On narrow screens the navigation bar scrolls sideways. Scroll it so that
+    // the link of the current page is in the middle of the bar.
+    {
+      const nav = document.querySelector('.generator-nav');
+      const current = nav.querySelector('[aria-current="page"]');
+      if (current) {
+        const left = current.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+        nav.scrollLeft = left - (nav.clientWidth - current.offsetWidth) / 2;
+      }
+    }
+  </script>{{end}}

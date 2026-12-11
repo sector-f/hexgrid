@@ -10,6 +10,9 @@ import (
 //go:embed presets.html
 var colorPresetsHTML string
 
+//go:embed nav.html
+var generatorNavHTML string
+
 // colorPreset is a named palette in the color preset menu of the generator
 // pages. The page script reads each preset in its JSON form.
 type colorPreset struct {
@@ -68,9 +71,11 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 }
 
 // newPageTemplate parses a generator page together with the shared templates
-// in presets.html, which the page includes to render its color preset menu.
+// that the page includes. The templates in presets.html render the color
+// preset menu, and the templates in nav.html render the navigation bar.
 func newPageTemplate(name, page string) *template.Template {
 	t := template.Must(template.New(name).Parse(page))
 	template.Must(t.New("colorPresets").Parse(colorPresetsHTML))
+	template.Must(t.New("generatorNav").Parse(generatorNavHTML))
 	return t
 }

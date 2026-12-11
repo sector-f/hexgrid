@@ -716,11 +716,22 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 ./hexgrid serve --addr 0.0.0.0:8080
 ```
 
+The landing page at `/` shows one large card for each generator. The background of each card is an example of that generator's output, and clicking a card opens the generator's page. Every generator page has a navigation bar at the top that links to the landing page and to the other generators and that highlights the current generator.
+
+The card images are SVG files in [`images/`](images), and the program embeds them when you build it. The [`images/generate.sh`](images/generate.sh) script regenerates them with the `hexgrid` program. Run it after a change to a generator's output, and then rebuild `hexgrid`:
+
+```sh
+cmd/hexgrid/images/generate.sh
+```
+
+To add a generator to the landing page and the navigation bar, add an entry to `generatorPages` in `serve_landing.go` and add a command that writes `images/<name>.svg` to `generate.sh`.
+
 ### Routes
 
 | Route | Purpose |
 | --- | --- |
-| `GET /` | A page that links to every generator. |
+| `GET /` | The landing page, which links to every generator. |
+| `GET /images/{name}` | A card image of the landing page, such as `/images/sigil.svg`. |
 | `GET /circuit` | The circuit generator page. |
 | `GET /pcb` | The PCB generator page. |
 | `GET /district` | The district map generator page. |

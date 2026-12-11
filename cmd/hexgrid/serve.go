@@ -21,28 +21,6 @@ import (
 
 const maxRequestBody = 1 << 20 // 1 MiB
 
-const landingPage = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>hexgrid</title>
-</head>
-<body>
-  <h1>hexgrid</h1>
-  <ul>
-    <li><a href="/circuit">Circuit motif generator</a></li>
-    <li><a href="/pcb">PCB layout generator</a></li>
-    <li><a href="/district">District map generator</a></li>
-    <li><a href="/truchet">Truchet tile generator</a></li>
-    <li><a href="/drainage">Drainage network generator</a></li>
-    <li><a href="/vault">Data vault generator</a></li>
-    <li><a href="/sigil">Sigil generator</a></li>
-  </ul>
-</body>
-</html>
-`
-
 var (
 	paintPattern = regexp.MustCompile(`^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$`)
 
@@ -58,9 +36,14 @@ type generateResponse struct {
 	SVG string `json:"svg"`
 }
 
+// pageData is the data of a generator page's template.
 type pageData struct {
 	Seed    string
 	Presets []colorPreset
+	// Page is the name of the current page, and Generators lists every
+	// generator page. The navigation bar uses both.
+	Page       string
+	Generators []generatorPage
 }
 
 // newServeCommand builds the serve subcommand.
@@ -97,6 +80,7 @@ func newServeMux() *http.ServeMux {
 	mux := http.NewServeMux()
 	// The {$} suffix limits this route to "/", so other unknown paths return 404.
 	mux.HandleFunc("GET /{$}", handleLandingPage)
+	mux.HandleFunc("GET /images/{name}", handleCardImage)
 	mux.HandleFunc("GET /circuit", handleCircuitPage)
 	mux.HandleFunc("GET /pcb", handlePCBPage)
 	mux.HandleFunc("GET /district", handleDistrictPage)
@@ -123,15 +107,9 @@ func securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
-func handleLandingPage(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if _, err := io.WriteString(w, landingPage); err != nil {
-		log.Printf("write landing page: %v", err)
-	}
-}
-
-// servePage renders a generator page with a new random seed and the page's
-// color presets.
+// servePage renders a generator page with a new random seed, the page's color
+// presets, and the navigation bar. The name of page must match an entry in
+// generatorPages so that the navigation bar can mark the current page.
 func servePage(w http.ResponseWriter, page *template.Template, presets []colorPreset) {
 	seed, err := randomSeed()
 	if err != nil {
@@ -140,7 +118,12 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := page.Execute(w, pageData{Seed: strconv.FormatInt(seed, 10), Presets: presets}); err != nil {
+	if err := page.Execute(w, pageData{
+		Seed:       strconv.FormatInt(seed, 10),
+		Presets:    presets,
+		Page:       page.Name(),
+		Generators: generatorPages,
+	}); err != nil {
 		log.Printf("render %s template: %v", page.Name(), err)
 	}
 }
