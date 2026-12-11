@@ -5,11 +5,11 @@
      width="960.000"
      height="576.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;circuit&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:42,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:6,&#34;Color&#34;:&#34;#2bd9e6&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;ComponentCount&#34;:18,&#34;ComponentRadius&#34;:0.4,&#34;RoutingPitch&#34;:0.62,&#34;AutoRoutingPitch&#34;:true,&#34;GridRadius&#34;:0.33255,&#34;GridGap&#34;:0.04,&#34;GridWidth&#34;:0.004,&#34;OmitPartialGridHexagons&#34;:false,&#34;Connections&#34;:18,&#34;MaxParallel&#34;:3,&#34;TrackCountWeights&#34;:[11.1111,44.44445,44.44445],&#34;ParallelSpacing&#34;:0.035,&#34;StrokeWidth&#34;:0.012,&#34;TraceWidth&#34;:0.008,&#34;NodeRadius&#34;:0.014,&#34;TraceClearance&#34;:0.025,&#34;DetailProb&#34;:0.48,&#34;ShowLabels&#34;:false,&#34;LabelWordList&#34;:null,&#34;LabelFont&#34;:&#34;monospace&#34;,&#34;LabelFontSize&#34;:8,&#34;FontColor&#34;:&#34;&#34;,&#34;LabelProbability&#34;:0.35,&#34;LabelDistance&#34;:0.025,&#34;LabelInsideComponents&#34;:false,&#34;MaxRouteSteps&#34;:24,&#34;RouteAttempts&#34;:12,&#34;GenerationAttempts&#34;:4,&#34;Seed&#34;:42}}</metadata>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;circuit&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:42,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:6,&#34;Color&#34;:&#34;#d2915c&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;ComponentCount&#34;:18,&#34;ComponentRadius&#34;:0.4,&#34;RoutingPitch&#34;:0.62,&#34;AutoRoutingPitch&#34;:true,&#34;GridRadius&#34;:0.33255,&#34;GridGap&#34;:0.04,&#34;GridWidth&#34;:0.004,&#34;OmitPartialGridHexagons&#34;:false,&#34;Connections&#34;:18,&#34;MaxParallel&#34;:3,&#34;TrackCountWeights&#34;:[11.1111,44.44445,44.44445],&#34;ParallelSpacing&#34;:0.035,&#34;StrokeWidth&#34;:0.012,&#34;TraceWidth&#34;:0.008,&#34;NodeRadius&#34;:0.014,&#34;TraceClearance&#34;:0.025,&#34;DetailProb&#34;:0.48,&#34;ShowLabels&#34;:false,&#34;LabelWordList&#34;:null,&#34;LabelFont&#34;:&#34;monospace&#34;,&#34;LabelFontSize&#34;:8,&#34;FontColor&#34;:&#34;&#34;,&#34;LabelProbability&#34;:0.35,&#34;LabelDistance&#34;:0.025,&#34;LabelInsideComponents&#34;:false,&#34;MaxRouteSteps&#34;:24,&#34;RouteAttempts&#34;:12,&#34;GenerationAttempts&#34;:4,&#34;Seed&#34;:42}}</metadata>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="6000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="background-grid" fill="none" stroke="#2bd9e6" stroke-width="4" stroke-linejoin="round" >
+<g id="background-grid" fill="none" stroke="#d2915c" stroke-width="4" stroke-linejoin="round" >
 <polygon points="40,5889 328,6055 328,6388 40,6554 -248,6388 -248,6055" />
 <polygon points="660,5889 948,6055 948,6388 660,6554 372,6388 372,6055" />
 <polygon points="1280,5889 1568,6055 1568,6388 1280,6554 992,6388 992,6055" />
@@ -238,7 +238,7 @@
 <polygon points="9340,-554 9628,-388 9628,-55 9340,111 9052,-55 9052,-388" />
 <polygon points="9960,-554 10248,-388 10248,-55 9960,111 9672,-55 9672,-388" />
 </g>
-<g id="traces" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" >
+<g id="traces" fill="none" stroke="#d2915c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="7044,3389 6830,3018 6520,2481 6200,1926 6513,1384" />
 <polyline points="7075,3372 6860,3000 6550,2463 6240,1926 6543,1401" />
 <polyline points="7105,3354 6890,2983 6580,2446 6280,1926 6573,1419" />
@@ -274,7 +274,7 @@
 <polyline points="6703,1124 6860,852 7480,852 8100,852 8410,1389 8720,1926 8417,2451" />
 <polyline points="6733,1142 6880,887 7480,887 8080,887 8380,1407 8680,1926 8387,2433" />
 </g>
-<g id="components" fill="none" stroke="#2bd9e6" stroke-width="12" stroke-linejoin="round" >
+<g id="components" fill="none" stroke="#d2915c" stroke-width="12" stroke-linejoin="round" >
 <polygon points="6550,1036 6856,1213 6856,1566 6550,1742 6244,1566 6244,1213" />
 <polygon points="6550,1177 6734,1283 6734,1495 6550,1601 6366,1495 6366,1283" style="stroke-width:9px" />
 <polygon points="6550,1269 6654,1329 6654,1449 6550,1509 6446,1449 6446,1329" style="stroke-width:9px" />
@@ -306,9 +306,9 @@
 <polygon points="5620,4868 5862,5008 5862,5288 5620,5428 5378,5288 5378,5008" />
 <polygon points="4690,4331 4932,4471 4932,4751 4690,4891 4448,4751 4448,4471" />
 </g>
-<g id="component-labels" fill="#2bd9e6" stroke="none" >
+<g id="component-labels" fill="#d2915c" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="8" >
+<g id="terminal-pads" fill="none" stroke="#d2915c" stroke-width="8" >
 <circle cx="6520" cy="1372" r="14" />
 <circle cx="6550" cy="1389" r="14" />
 <circle cx="6580" cy="1407" r="14" />

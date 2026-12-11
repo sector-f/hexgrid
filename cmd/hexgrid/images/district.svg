@@ -5,11 +5,11 @@
      width="960.000"
      height="576.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;district&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:42,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:6,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;BaseColor&#34;:&#34;#8fa8ff&#34;,&#34;AccentColor&#34;:&#34;#ff6a3d&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.55,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.6,&#34;DistrictCount&#34;:9,&#34;BorderLines&#34;:2,&#34;BorderStep&#34;:3,&#34;GridWeight&#34;:4,&#34;HubWeight&#34;:2,&#34;IndustrialWeight&#34;:2,&#34;ParkWeight&#34;:1,&#34;BuildingDensity&#34;:0.55,&#34;MinStreetSpacing&#34;:2,&#34;MaxStreetSpacing&#34;:4,&#34;Pitch&#34;:0.22,&#34;ComponentStrokeWidth&#34;:0.008,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.007,&#34;TraceSpacing&#34;:0.026,&#34;NodeRadius&#34;:0.012,&#34;ShowBackgroundGrid&#34;:false,&#34;GridStrokeWidth&#34;:0.003,&#34;Seed&#34;:42}}</metadata><defs><filter id="borders-hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="6400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;district&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:42,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:6,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;BaseColor&#34;:&#34;#396cf8&#34;,&#34;AccentColor&#34;:&#34;#e0399a&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.55,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.6,&#34;DistrictCount&#34;:9,&#34;BorderLines&#34;:2,&#34;BorderStep&#34;:3,&#34;GridWeight&#34;:4,&#34;HubWeight&#34;:2,&#34;IndustrialWeight&#34;:2,&#34;ParkWeight&#34;:1,&#34;BuildingDensity&#34;:0.55,&#34;MinStreetSpacing&#34;:2,&#34;MaxStreetSpacing&#34;:4,&#34;Pitch&#34;:0.22,&#34;ComponentStrokeWidth&#34;:0.008,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.007,&#34;TraceSpacing&#34;:0.026,&#34;NodeRadius&#34;:0.012,&#34;ShowBackgroundGrid&#34;:false,&#34;GridStrokeWidth&#34;:0.003,&#34;Seed&#34;:42}}</metadata><defs><filter id="borders-hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="6400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="6000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#8fa8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
+<g id="traces" fill="none" stroke="#396cf8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="9133,688 9347,688" />
 <polyline points="9133,714 9347,714" />
 <polyline points="9133,740 9347,740" />
@@ -170,7 +170,7 @@
 <polyline points="2673,1095 1920,1095 1676,672" />
 <polyline points="2673,1069 1935,1069 1698,659" />
 </g>
-<g id="components" fill="none" stroke="#8fa8ff" stroke-width="8" stroke-linejoin="round" >
+<g id="components" fill="none" stroke="#396cf8" stroke-width="8" stroke-linejoin="round" >
 <polygon points="8960,514 9133,614 9133,814 8960,913 8787,814 8787,614" />
 <polygon points="8960,594 9064,654 9064,774 8960,833 8856,774 8856,654" style="stroke-width:6px" />
 <polygon points="8960,646 9019,680 9019,748 8960,782 8901,748 8901,680" style="stroke-width:6px" />
@@ -493,9 +493,9 @@
 <polygon points="2470,1588 2538,1627 2538,1706 2470,1745 2402,1706 2402,1627" />
 <polygon points="2470,1619 2511,1643 2511,1690 2470,1713 2429,1690 2429,1643" style="stroke-width:6px" />
 </g>
-<g id="component-labels" fill="#8fa8ff" stroke="none" >
+<g id="component-labels" fill="#396cf8" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#8fa8ff" stroke-width="7" >
+<g id="terminal-pads" fill="none" stroke="#396cf8" stroke-width="7" >
 <circle cx="9620" cy="333" r="12" />
 <circle cx="9620" cy="1095" r="12" />
 <circle cx="8080" cy="1095" r="12" />
@@ -541,7 +541,7 @@
 <circle cx="7090" cy="3953" r="12" />
 <circle cx="6650" cy="2809" r="12" />
 </g>
-<g id="borders-traces" fill="none" stroke="#ff6a3d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#borders-hexgrid-neon-glow)" >
+<g id="borders-traces" fill="none" stroke="#e0399a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#borders-hexgrid-neon-glow)" >
 <polyline points="756,195 1378,1272 2038,1272 2337,1791" />
 <polyline points="733,208 1362,1298 2022,1298 2314,1804" />
 <polyline points="3987,208 3028,1870 2429,1870" />
@@ -573,7 +573,7 @@
 <polyline points="8346,5339 8607,5792" />
 <polyline points="8323,5352 8584,5805" />
 </g>
-<g id="borders-components" fill="none" stroke="#ff6a3d" stroke-width="8" stroke-linejoin="round" filter="url(#borders-hexgrid-neon-glow)" >
+<g id="borders-components" fill="none" stroke="#e0399a" stroke-width="8" stroke-linejoin="round" filter="url(#borders-hexgrid-neon-glow)" >
 <polygon points="710,63 779,103 779,182 710,221 641,182 641,103" />
 <polygon points="4010,63 4079,103 4079,182 4010,221 3941,182 3941,103" />
 <polygon points="6650,63 6719,103 6719,182 6650,221 6581,182 6581,103" />
@@ -590,6 +590,6 @@
 <polygon points="4010,5779 4079,5818 4079,5897 4010,5937 3941,5897 3941,5818" />
 <polygon points="8630,5779 8699,5818 8699,5897 8630,5937 8561,5897 8561,5818" />
 </g>
-<g id="borders-terminal-pads" fill="none" stroke="#ff6a3d" stroke-width="7" filter="url(#borders-hexgrid-neon-glow)" >
+<g id="borders-terminal-pads" fill="none" stroke="#e0399a" stroke-width="7" filter="url(#borders-hexgrid-neon-glow)" >
 </g>
 </svg>

@@ -3,6 +3,11 @@
 # directory that holds this script. You can run the script from any directory.
 # The hexgrid program embeds these images, so rebuild it after you run the
 # script.
+#
+# Each image uses its generator's default colors on a dark background, so that
+# it matches the accent color of the generator's page. The circuit and PCB
+# pages share a copper accent color, so the PCB image draws its components in
+# that copper color instead of the generator's default blue.
 set -eu
 
 cd "$(dirname "$0")"
@@ -11,28 +16,28 @@ go build -o hexgrid ..
 dark='#0b0b16'
 
 ./hexgrid circuit --seed 42 -W 10 -H 6 --background "$dark" \
-  --color '#2bd9e6' \
+  --color '#d2915c' \
   -o circuit.svg
 
 ./hexgrid pcb --seed 42 -W 10 -H 6 --background "$dark" \
-  --base-color '#b967ff' --accent-color '#ff6ad5' --accent-glow \
+  --base-color '#d2915c' --accent-color '#ff6a00' --accent-glow \
   --inter-cluster-traces \
   -o pcb.svg
 
 ./hexgrid district --seed 42 -W 10 -H 6 --background "$dark" \
-  --base-color '#8fa8ff' --accent-color '#ff6a3d' --accent-glow \
+  --base-color '#396cf8' --accent-color '#e0399a' --accent-glow \
   -o district.svg
 
 ./hexgrid truchet --seed 42 -W 10 -H 6 --background "$dark" \
-  --base-color '#2bd9e6' --accent-color '#ff3fb4' --accent-glow \
+  --base-color '#20c4b0' --accent-color '#f2a541' --accent-glow \
   -o truchet.svg
 
 ./hexgrid drainage --seed 42 -W 10 -H 6 --background "$dark" \
-  --base-color '#7cf7c4' --accent-color '#f7e65c' --accent-glow \
+  --base-color '#4c9be8' --accent-color '#e8e04c' --accent-glow \
   -o drainage.svg
 
 ./hexgrid vault --seed 7 -W 10 -H 6 --background "$dark" \
-  --base-color '#ffb347' --accent-color '#39d0ff' --accent-glow \
+  --base-color '#3ddc97' --accent-color '#ff2e63' --accent-glow \
   --vault-count 3 --walls 3 \
   -o vault.svg
 

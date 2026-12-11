@@ -5,11 +5,11 @@
      width="960.000"
      height="576.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;pcb&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:42,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:6,&#34;BaseColor&#34;:&#34;#b967ff&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;AccentColor&#34;:&#34;#ff6ad5&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.05,&#34;BaseGlowOpacity&#34;:0.55,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.55,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;ComponentCount&#34;:38,&#34;ClusterCount&#34;:6,&#34;MinComponentsPerCluster&#34;:1,&#34;MinPowerSourcesPerCluster&#34;:1,&#34;MaxPowerSourcesPerCluster&#34;:1,&#34;Connections&#34;:18,&#34;DecorativeTraceCount&#34;:0,&#34;DecorativeTraceMinLength&#34;:4,&#34;DecorativeTraceMaxLength&#34;:10,&#34;DecorativeTraceMaxBends&#34;:3,&#34;InterClusterTraces&#34;:true,&#34;MaxParallel&#34;:3,&#34;RouteAttempts&#34;:12,&#34;GenerationAttempts&#34;:4,&#34;Pitch&#34;:0.5,&#34;ComponentRadius&#34;:0.26,&#34;PowerSourceComponentRadius&#34;:0.26,&#34;ComponentMinRadius&#34;:0,&#34;ComponentMaxRadius&#34;:0,&#34;ComponentStrokeWidth&#34;:0.012,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.009,&#34;TraceSpacing&#34;:0.032,&#34;NodeRadius&#34;:0.014,&#34;ShowBackgroundGrid&#34;:false,&#34;OmitPartialGridHexagons&#34;:false,&#34;GridRadius&#34;:0.26,&#34;GridStrokeWidth&#34;:0.0035,&#34;TopPowerSourceCount&#34;:10,&#34;BottomPowerSourceCount&#34;:10,&#34;PowerSourceSpacing&#34;:&#34;separated&#34;,&#34;PowerSourceStyle&#34;:&#34;single&#34;,&#34;ConstrainComponentsToPowerSourceSpan&#34;:false,&#34;ConstrainLayoutToPowerSourceTrapezoid&#34;:false,&#34;ConnectorInset&#34;:0.25,&#34;Seed&#34;:42}}</metadata><defs><filter id="power-hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="6400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.550"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;pcb&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:42,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:6,&#34;BaseColor&#34;:&#34;#d2915c&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;AccentColor&#34;:&#34;#ff6a00&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.05,&#34;BaseGlowOpacity&#34;:0.55,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.55,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;ComponentCount&#34;:38,&#34;ClusterCount&#34;:6,&#34;MinComponentsPerCluster&#34;:1,&#34;MinPowerSourcesPerCluster&#34;:1,&#34;MaxPowerSourcesPerCluster&#34;:1,&#34;Connections&#34;:18,&#34;DecorativeTraceCount&#34;:0,&#34;DecorativeTraceMinLength&#34;:4,&#34;DecorativeTraceMaxLength&#34;:10,&#34;DecorativeTraceMaxBends&#34;:3,&#34;InterClusterTraces&#34;:true,&#34;MaxParallel&#34;:3,&#34;RouteAttempts&#34;:12,&#34;GenerationAttempts&#34;:4,&#34;Pitch&#34;:0.5,&#34;ComponentRadius&#34;:0.26,&#34;PowerSourceComponentRadius&#34;:0.26,&#34;ComponentMinRadius&#34;:0,&#34;ComponentMaxRadius&#34;:0,&#34;ComponentStrokeWidth&#34;:0.012,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.009,&#34;TraceSpacing&#34;:0.032,&#34;NodeRadius&#34;:0.014,&#34;ShowBackgroundGrid&#34;:false,&#34;OmitPartialGridHexagons&#34;:false,&#34;GridRadius&#34;:0.26,&#34;GridStrokeWidth&#34;:0.0035,&#34;TopPowerSourceCount&#34;:10,&#34;BottomPowerSourceCount&#34;:10,&#34;PowerSourceSpacing&#34;:&#34;separated&#34;,&#34;PowerSourceStyle&#34;:&#34;single&#34;,&#34;ConstrainComponentsToPowerSourceSpan&#34;:false,&#34;ConstrainLayoutToPowerSourceTrapezoid&#34;:false,&#34;ConnectorInset&#34;:0.25,&#34;Seed&#34;:42}}</metadata><defs><filter id="power-hexgrid-neon-glow" x="-200.000" y="-200.000" width="10400.000" height="6400.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="50.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.550"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="6000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#b967ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
+<g id="traces" fill="none" stroke="#d2915c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="613,1463 656,1538" />
 <polyline points="830,1530 884,1436" />
 <polyline points="858,1546 912,1452" />
@@ -93,7 +93,7 @@
 <polyline points="9349,4127 9500,3866 9355,3615" />
 <polyline points="909,4574 840,4455" />
 </g>
-<g id="components" fill="none" stroke="#b967ff" stroke-width="12" stroke-linejoin="round" >
+<g id="components" fill="none" stroke="#d2915c" stroke-width="12" stroke-linejoin="round" >
 <polygon points="3500,4472 3725,4602 3725,4862 3500,4992 3275,4862 3275,4602" />
 <polygon points="3500,4576 3635,4654 3635,4810 3500,4888 3365,4810 3365,4654" style="stroke-width:9px" />
 <polygon points="3500,4644 3577,4688 3577,4776 3500,4820 3423,4776 3423,4688" style="stroke-width:9px" />
@@ -189,11 +189,11 @@
 <polygon points="8500,5338 8725,5468 8725,5728 8500,5858 8275,5728 8275,5468" />
 <polygon points="9500,5338 9725,5468 9725,5728 9500,5858 9275,5728 9275,5468" />
 </g>
-<g id="component-labels" fill="#b967ff" stroke="none" >
+<g id="component-labels" fill="#d2915c" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#b967ff" stroke-width="9" >
+<g id="terminal-pads" fill="none" stroke="#d2915c" stroke-width="9" >
 </g>
-<g id="power-traces" fill="none" stroke="#ff6ad5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#power-hexgrid-neon-glow)" >
+<g id="power-traces" fill="none" stroke="#ff6a00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#power-hexgrid-neon-glow)" >
 <polyline points="554,464 973,1190" />
 <polyline points="527,480 946,1206" />
 <polyline points="541,5528 959,4802" />
@@ -203,7 +203,7 @@
 <polyline points="5541,5528 6750,3433 6500,3000 6750,2567 7669,2567" />
 <polyline points="8541,5528 8750,5165 8291,4369" />
 </g>
-<g id="power-components" fill="none" stroke="#ff6ad5" stroke-width="12" stroke-linejoin="round" filter="url(#power-hexgrid-neon-glow)" >
+<g id="power-components" fill="none" stroke="#ff6a00" stroke-width="12" stroke-linejoin="round" filter="url(#power-hexgrid-neon-glow)" >
 <polygon points="500,308 581,355 581,449 500,496 419,449 419,355" />
 <polygon points="1000,1174 1081,1221 1081,1315 1000,1362 919,1315 919,1221" />
 <polygon points="500,5504 581,5551 581,5645 500,5692 419,5645 419,5551" />
@@ -217,6 +217,6 @@
 <polygon points="8500,5504 8581,5551 8581,5645 8500,5692 8419,5645 8419,5551" />
 <polygon points="8250,4205 8331,4252 8331,4346 8250,4393 8169,4346 8169,4252" />
 </g>
-<g id="power-terminal-pads" fill="none" stroke="#ff6ad5" stroke-width="9" filter="url(#power-hexgrid-neon-glow)" >
+<g id="power-terminal-pads" fill="none" stroke="#ff6a00" stroke-width="9" filter="url(#power-hexgrid-neon-glow)" >
 </g>
 </svg>
