@@ -1,6 +1,7 @@
 {{define "generatorNavStyle"}}<style>
     /* The navigation bar sits above each page's header and highlights the
-       current generator in the page's --accent color. */
+       current generator in the page's --accent color. It uses the --mono
+       font and the other properties that page.html defines. */
     .generator-nav {
       display: flex;
       flex: 0 0 auto;
@@ -10,8 +11,8 @@
       overflow-x: auto;
       scrollbar-width: none;
       border-bottom: 1px solid var(--border);
-      background: linear-gradient(90deg, #0b0b16, #101018 60%, #0b0b16);
-      font: 12px/1 "JetBrains Mono", "Fira Code", ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      background: #05050acc;
+      font: 12px/1 var(--mono);
       letter-spacing: .12em;
       text-transform: uppercase;
       white-space: nowrap;

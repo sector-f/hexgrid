@@ -716,7 +716,7 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 ./hexgrid serve --addr 0.0.0.0:8080
 ```
 
-The landing page at `/` shows one large card for each generator. The background of each card is an example of that generator's output, and clicking a card opens the generator's page. Every generator page has a navigation bar at the top that links to the landing page and to the other generators and that highlights the current generator.
+The landing page at `/` shows one large card for each generator. The background of each card is an example of that generator's output, and clicking a card opens the generator's page. Every generator page has a navigation bar at the top that links to the landing page and to the other generators and that highlights the current generator. The generator pages share the style in [`page.html`](page.html), which matches the landing page, and each page defines only its own accent colors.
 
 The card images are SVG files in [`images/`](images), and the program embeds them when you build it. The [`images/generate.sh`](images/generate.sh) script regenerates them with the `hexgrid` program. Run it after a change to a generator's output, and then rebuild `hexgrid`:
 
