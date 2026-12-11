@@ -6,8 +6,8 @@ The repository separates three concerns:
 
 - **`hexgrid`** provides the axial grid, grid-oriented scene model, validation, and rendering entry points. It does not decide what an illustration should contain.
 - **`hexgrid/geometry`** provides the lower-level inch-based geometry types, collision checks, and SVG renderer for applications that need to work directly with physical coordinates.
-- **`generators/`** contains procedural composition algorithms that use `hexgrid` to create particular kinds of artwork. See [`generators/circuit`](generators/circuit/README.md), [`generators/pcb`](generators/pcb/README.md), [`generators/district`](generators/district/README.md), [`generators/truchet`](generators/truchet/README.md), [`generators/drainage`](generators/drainage/README.md), [`generators/vault`](generators/vault/README.md), and [`generators/sigil`](generators/sigil/README.md).
-- **`cmd/hexgrid`** is the [`hexgrid` program](cmd/hexgrid/README.md), which exposes those generators through the `circuit`, `pcb`, `district`, `truchet`, `drainage`, `vault`, and `sigil` command-line subcommands. The `serve` subcommand provides a web interface for each generator.
+- **`generators/`** contains procedural composition algorithms that use `hexgrid` to create particular kinds of artwork. See [`generators/circuit`](generators/circuit/README.md), [`generators/pcb`](generators/pcb/README.md), [`generators/district`](generators/district/README.md), [`generators/truchet`](generators/truchet/README.md), [`generators/drainage`](generators/drainage/README.md), [`generators/dendrite`](generators/dendrite/README.md), [`generators/vault`](generators/vault/README.md), and [`generators/sigil`](generators/sigil/README.md).
+- **`cmd/hexgrid`** is the [`hexgrid` program](cmd/hexgrid/README.md), which exposes those generators through the `circuit`, `pcb`, `district`, `truchet`, `drainage`, `dendrite`, `vault`, and `sigil` command-line subcommands. The `serve` subcommand provides a web interface for each generator.
 
 The package produces vector graphics. Its output is SVG, which can be displayed in a browser or edited in a vector-graphics application such as Inkscape. Rendering supports optional neon glow on foreground traces, components, and terminal pads; the background grid and labels remain unfiltered.
 
@@ -126,7 +126,7 @@ Applications that need arbitrary inch-based geometry can import `github.com/sect
 
 ## Generation metadata
 
-Every SVG that the `circuit`, `pcb`, `district`, `truchet`, `drainage`, `vault`, and `sigil` generators produce records how it was made, so you can recover the options and seed of an image from the file alone. The record is JSON in a `<metadata id="hexgrid-generation">` element directly after the opening `<svg>` tag. It holds the generator's name, its algorithm version, the seed, and the complete options. The seed is recorded even if you did not choose one. The JSON is XML-escaped, so quotation marks appear as `&#34;` if you open the file in a text editor.
+Every SVG that the `circuit`, `pcb`, `district`, `truchet`, `drainage`, `dendrite`, `vault`, and `sigil` generators produce records how it was made, so you can recover the options and seed of an image from the file alone. The record is JSON in a `<metadata id="hexgrid-generation">` element directly after the opening `<svg>` tag. It holds the generator's name, its algorithm version, the seed, and the complete options. The seed is recorded even if you did not choose one. The JSON is XML-escaped, so quotation marks appear as `&#34;` if you open the file in a text editor.
 
 `hexgrid.ReadGenerationMetadata` decodes the record, and the `OptionsFromMetadata` function of the matching generator package turns it back into options. The following code regenerates a circuit image:
 

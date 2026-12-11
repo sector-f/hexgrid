@@ -26,7 +26,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		status int
 		want   []string
 	}{
-		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/district"`, `href="/truchet"`, `href="/drainage"`, `href="/vault"`, `href="/sigil"`, "/images/circuit.svg"}},
+		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/district"`, `href="/truchet"`, `href="/drainage"`, `href="/dendrite"`, `href="/vault"`, `href="/sigil"`, "/images/circuit.svg"}},
 		{http.MethodGet, "/images/circuit.svg", "", http.StatusOK, []string{"<svg"}},
 		{http.MethodGet, "/images/missing.svg", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/generate.sh", "", http.StatusNotFound, nil},
@@ -37,12 +37,14 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodGet, "/district", "", http.StatusOK, []string{"District Map Generator", "'/api/district/generate'"}},
 		{http.MethodGet, "/truchet", "", http.StatusOK, []string{"Truchet Tile Generator", "'/api/truchet/generate'"}},
 		{http.MethodGet, "/drainage", "", http.StatusOK, []string{"Drainage Network Generator", "'/api/drainage/generate'"}},
+		{http.MethodGet, "/dendrite", "", http.StatusOK, []string{"Dendrite Generator", "'/api/dendrite/generate'"}},
 		{http.MethodGet, "/vault", "", http.StatusOK, []string{"Data Vault Generator", "'/api/vault/generate'"}},
 		{http.MethodGet, "/sigil", "", http.StatusOK, []string{"Sigil Generator", "'/api/sigil/generate'"}},
 		{http.MethodPost, "/api/pcb/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/district/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/truchet/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/drainage/generate", "{}", http.StatusOK, []string{`"svg"`}},
+		{http.MethodPost, "/api/dendrite/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/vault/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/sigil/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodGet, "/unknown", "", http.StatusNotFound, nil},
@@ -108,7 +110,7 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 
 func TestGenerateHandlersRejectOversizedBodies(t *testing.T) {
 	body := `{"seed":"` + strings.Repeat("1", maxRequestBody) + `"}`
-	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/district/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/vault/generate", "/api/sigil/generate"} {
+	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/district/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate"} {
 		request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 		response := httptest.NewRecorder()
 

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dendrite Generator</title>
+  <style>
+    /* The shared style in page.html uses these accent colors. */
+    :root {
+      --accent: #a66cff;
+      --accent-hover: #bf95ff;
+      --accent-border: #7a45cc;
+      --accent-ink: #170d26;
+    }
+  </style>
+  {{template "pageStyle"}}
+  {{template "generatorNavStyle"}}
+</head>
+<body>
+  {{template "generatorNav" .}}
+  <header>
+    <div>
+      <h1>Dendrite Generator</h1>
+      <div class="subtitle">Grow branching trees that look like lightning, coral, roots, or nerve cells.</div>
+    </div>
+    <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
+  </header>
+  <main>
+    <aside>
+      <form id="optionsForm" autocomplete="off">
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy" selected>Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="baseColor">Branch color</label><input id="baseColor" type="color" value="#a66cff"></div>
+          <div class="field"><label for="accentColor">Main branch color</label><input id="accentColor" type="color" value="#7df9ff"></div>
+          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+        </div>
+        <div class="hint">Choosing a preset replaces the branch, main branch, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Growth</div>
+        <div class="fields">
+          <div class="field full"><label for="growth">Growth algorithm</label><select id="growth"><option value="aggregation" selected>Aggregation (lightning, coral)</option><option value="colonization">Colonization (roots, arbors)</option></select></div>
+          <div class="field"><label for="rootCount">Roots</label><input id="rootCount" type="number" min="1" max="12" step="1" value="1" required></div>
+          <div class="field"><label for="rootPlacement">Root placement</label><select id="rootPlacement"><option value="center" selected>Center</option><option value="scattered">Scattered</option><option value="edge">Any edge</option><option value="top">Top edge</option><option value="bottom">Bottom edge</option><option value="left">Left edge</option><option value="right">Right edge</option></select></div>
+          <div class="field"><label for="growthStep">Growth step</label><input id="growthStep" type="number" min="1" max="4" step="1" value="1" required></div>
+          <div class="field"><label for="density">Density</label><input id="density" type="number" min="0.01" max="1" step="0.05" value="0.3" required></div>
+          <div class="field"><label for="stickiness">Stickiness</label><input id="stickiness" type="number" min="0.01" max="1" step="0.05" value="1" required></div>
+          <div class="field"><label for="reach">Reach</label><input id="reach" type="number" min="2" max="16" step="1" value="5" required></div>
+        </div>
+        <div class="hint">One tree grows from each root. With aggregation, random walkers wander across the canvas and stick to the trees where they touch them, and the density is the fraction of the canvas that the trees fill. A lower stickiness lets the walkers slip deeper into the gaps, which gives denser, fuzzier trees. With colonization, the trees grow toward scattered attractors, and the density is the share of the canvas that holds attractors. A longer reach lets attractors pull on branches from farther away, which gives longer, straighter branches. A branch can turn or fork only every few lattice steps, which the growth step sets.</div>
+
+        <div class="section-title">Branches</div>
+        <div class="fields">
+          <div class="field full"><label for="branchThreshold">Branch threshold</label><input id="branchThreshold" type="number" min="1" max="1000" step="1" value="4" required></div>
+          <div class="field"><label for="maxLines">Traces in the thickest branches</label><input id="maxLines" type="number" min="1" max="3" step="1" value="3" required></div>
+          <div class="field"><label for="accentTrees">Accented main branches</label><input id="accentTrees" type="number" min="0" max="12" step="1" value="1" required></div>
+        </div>
+        <div class="hint">The generator draws a cell only if at least the threshold number of cells lie on the branches beyond it, so a larger threshold trims the short twigs. The branches of the highest Strahler order have the most parallel traces, and each lower order has one trace fewer. The main branch of a tree runs from the root to its farthest tip, and the largest trees draw theirs in the main branch color.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.16" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" type="number" min="0.001" step="0.001" value="0.007" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" value="0.006" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.60" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.34" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0.001" step="0.001" value="0.02" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" value="0.009" required></div>
+        </div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must fit inside the components where branches fork.</div>
+
+        <div class="section-title">Branch glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="baseGlowEnabled" type="checkbox"><label for="baseGlowEnabled">Enable glow on the branches and components</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.03" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
+        </div>
+
+        <div class="section-title">Accent glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="accentGlowEnabled" type="checkbox"><label for="accentGlowEnabled">Enable glow on the main branches</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.6" required></div>
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="showBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color" value="#a66cff"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" value="0.003" required></div>
+        </div>
+
+        <div class="section-title">Randomness</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="seedSet" type="checkbox" checked><label for="seedSet">Keep a fixed seed while adjusting settings</label></div>
+          <div class="field full">
+            <div class="seed-row">
+              <div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div>
+              <button id="newImageButton" type="button">Grow new trees</button>
+            </div>
+            <div class="hint">A fixed seed keeps the same roots and random choices while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.</div>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <section class="preview-column" aria-label="Generated SVG preview">
+      <div class="preview-toolbar">
+        <div class="preview-heading">Live preview</div>
+        <div id="status" role="status" aria-live="polite">Growing the initial trees…</div>
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="empty" id="emptyState">The generated dendrites will appear here.</div>
+        <img id="preview" alt="Generated dendrite SVG preview" hidden>
+      </div>
+      <div class="footer-note">Save SVG downloads the vector image currently shown in the preview.</div>
+    </section>
+  </main>
+
+  {{template "colorPresetScript" .}}
+  <script>
+    (() => {
+      const form = document.getElementById('optionsForm');
+      const preview = document.getElementById('preview');
+      const emptyState = document.getElementById('emptyState');
+      const status = document.getElementById('status');
+      const saveButton = document.getElementById('saveButton');
+      const newImageButton = document.getElementById('newImageButton');
+      const seedSet = document.getElementById('seedSet');
+      const seedInput = document.getElementById('seed');
+      const backgroundMode = document.getElementById('backgroundMode');
+      const backgroundColorField = document.getElementById('backgroundColorField');
+      let debounceTimer = null;
+      let activeController = null;
+      let requestNumber = 0;
+      let currentSVG = '';
+      let previewURL = '';
+
+      function value(id) { return document.getElementById(id).value; }
+      function number(id) { return Number(value(id)); }
+      function checked(id) { return document.getElementById(id).checked; }
+
+      function syncControls() {
+        seedInput.disabled = !seedSet.checked;
+        backgroundColorField.hidden = backgroundMode.value !== 'custom';
+        // Stickiness applies only to aggregation, and reach applies only to
+        // colonization.
+        document.getElementById('stickiness').disabled = value('growth') !== 'aggregation';
+        document.getElementById('reach').disabled = value('growth') !== 'colonization';
+      }
+
+      function collectOptions() {
+        let background = backgroundMode.value;
+        if (background === 'custom') background = value('backgroundColor');
+        return {
+          width: number('width'),
+          height: number('height'),
+          orientation: value('orientation'),
+          baseColor: value('baseColor'),
+          accentColor: value('accentColor'),
+          gridColor: value('gridColor'),
+          background,
+          baseGlow: checked('baseGlowEnabled'),
+          baseGlowBlurRadius: number('baseGlowBlurRadius'),
+          baseGlowOpacity: number('baseGlowOpacity'),
+          accentGlow: checked('accentGlowEnabled'),
+          accentGlowBlurRadius: number('accentGlowBlurRadius'),
+          accentGlowOpacity: number('accentGlowOpacity'),
+          growth: value('growth'),
+          rootCount: number('rootCount'),
+          rootPlacement: value('rootPlacement'),
+          growthStep: number('growthStep'),
+          density: number('density'),
+          stickiness: number('stickiness'),
+          reach: number('reach'),
+          branchThreshold: number('branchThreshold'),
+          maxLines: number('maxLines'),
+          accentTrees: number('accentTrees'),
+          pitch: number('pitch'),
+          componentStrokeWidth: number('componentStrokeWidth'),
+          componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
+          componentInnerHexagonScale: number('componentInnerHexagonScale'),
+          traceStrokeWidth: number('traceStrokeWidth'),
+          traceSpacing: number('traceSpacing'),
+          nodeRadius: number('nodeRadius'),
+          showBackgroundGrid: checked('showBackgroundGrid'),
+          gridStrokeWidth: number('gridStrokeWidth'),
+          seed: seedInput.value.trim(),
+          seedSet: checked('seedSet')
+        };
+      }
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle('error', isError);
+      }
+
+      function scheduleGenerate() {
+        syncControls();
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(generate, 300);
+      }
+
+      async function generate() {
+        const thisRequest = ++requestNumber;
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+        setStatus('Generating…');
+        newImageButton.disabled = true;
+        const options = collectOptions();
+
+        try {
+          const response = await fetch('/api/dendrite/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(options),
+            signal: activeController.signal
+          });
+          const body = await response.json();
+          if (thisRequest !== requestNumber) return;
+          if (!response.ok) throw new Error(body.error || 'Generation failed.');
+          if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
+
+          const nextURL = URL.createObjectURL(new Blob([body.svg], { type: 'image/svg+xml;charset=utf-8' }));
+          const previousURL = previewURL;
+          previewURL = nextURL;
+          preview.onload = () => {
+            if (previousURL) URL.revokeObjectURL(previousURL);
+            if (thisRequest !== requestNumber) return;
+            currentSVG = body.svg;
+            preview.hidden = false;
+            emptyState.hidden = true;
+            saveButton.disabled = false;
+            setStatus('Up to date');
+          };
+          preview.onerror = () => {
+            if (thisRequest !== requestNumber) return;
+            URL.revokeObjectURL(nextURL);
+            if (previewURL === nextURL) previewURL = '';
+            setStatus('Could not display the generated SVG.', true);
+            newImageButton.disabled = false;
+          };
+          preview.src = nextURL;
+        } catch (error) {
+          if (error.name === 'AbortError' || thisRequest !== requestNumber) return;
+          setStatus(error.message || 'Generation failed.', true);
+        } finally {
+          if (thisRequest === requestNumber) newImageButton.disabled = false;
+        }
+      }
+
+      function randomSeed() {
+        if (window.crypto && window.crypto.getRandomValues && typeof BigInt === 'function') {
+          const words = new Uint32Array(2);
+          window.crypto.getRandomValues(words);
+          return BigInt.asIntN(64, (BigInt(words[0]) << 32n) | BigInt(words[1])).toString();
+        }
+        return String(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+      }
+
+      form.addEventListener('submit', event => event.preventDefault());
+      form.addEventListener('input', scheduleGenerate);
+      form.addEventListener('change', scheduleGenerate);
+      seedSet.addEventListener('change', syncControls);
+      backgroundMode.addEventListener('change', syncControls);
+      // The change event reaches the select before it bubbles to the form, so
+      // this listener applies the preset before scheduleGenerate shows or hides
+      // the background color field.
+      document.getElementById('colorPreset').addEventListener('change', event => applyColorPreset(event.target.value, { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }));
+
+      newImageButton.addEventListener('click', () => {
+        if (checked('seedSet')) seedInput.value = randomSeed();
+        clearTimeout(debounceTimer);
+        generate();
+      });
+
+      saveButton.addEventListener('click', () => {
+        if (!currentSVG) return;
+        const blob = new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'dendrite.svg';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      syncControls();
+      generate();
+    })();
+  </script>
+</body>
+</html>

@@ -36,6 +36,10 @@ dark='#0b0b16'
   --base-color '#4c9be8' --accent-color '#e8e04c' --accent-glow \
   -o drainage.svg
 
+./hexgrid dendrite --seed 3 -W 10 -H 6 --background "$dark" \
+  --base-color '#a66cff' --accent-color '#7df9ff' --accent-glow \
+  -o dendrite.svg
+
 ./hexgrid vault --seed 7 -W 10 -H 6 --background "$dark" \
   --base-color '#3ddc97' --accent-color '#ff2e63' --accent-glow \
   --vault-count 3 --walls 3 \

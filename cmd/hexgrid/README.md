@@ -9,6 +9,7 @@
 | `district` | Write an SVG that resembles a city map. |
 | `truchet` | Write a hexagonal Truchet-tile SVG. |
 | `drainage` | Write an SVG that resembles a drainage network. |
+| `dendrite` | Write an SVG of branching trees, such as lightning, coral, or roots. |
 | `vault` | Write an SVG that resembles a map of data vaults. |
 | `sigil` | Write a symmetric, emblem-like SVG. |
 | `serve` | Serve the web interfaces of the generators. |
@@ -569,6 +570,67 @@ Run `./hexgrid drainage --help` for the complete flag list and the defaults that
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new network on each run. |
 
+## `hexgrid dendrite`
+
+`hexgrid dendrite` grows branching trees with [`generators/dendrite`](../../generators/dendrite/README.md) and writes them as an SVG file. The generator grows one tree from each root, either by diffusion-limited aggregation, which gives lightning and coral shapes, or by space colonization, which gives roots and neural arbors. Each branch's number of parallel traces follows its Strahler order, so twigs merge into thicker limbs on the way to the root, and the main branch of each large tree uses the accent color. The [examples](../../generators/dendrite/examples/README.md) show the range of trees that the options produce. The `serve` subcommand also offers a [web interface](#dendrite-interface) for this generator.
+
+The default output filename is `dendrite.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+
+### Examples
+
+Grow a glowing bolt of lightning down from the top edge:
+
+```sh
+./hexgrid dendrite \
+  --background '#0b0b16' \
+  --root-placement top \
+  --accent-glow \
+  --seed 3 \
+  -o lightning.svg
+```
+
+Grow three root systems up from the bottom edge by space colonization:
+
+```sh
+./hexgrid dendrite \
+  --growth colonization --density 0.1 \
+  --root-count 3 --root-placement bottom --accent-trees 3 \
+  --seed 6 \
+  -o roots.svg
+```
+
+### Command-line options
+
+Run `./hexgrid dendrite --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/dendrite/README.md#options) explains each option in more detail.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `dendrite.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#A66CFF`, `#7DF9FF` | Colors of most branches and of the main branches. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the main branches. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.6` | Settings of the accent glow. |
+| `--growth` | `aggregation` | Growth algorithm, either `aggregation` (diffusion-limited aggregation) or `colonization` (space colonization). |
+| `--root-count` | `1` | Number of roots, from 1 to 12. One tree grows from each root. |
+| `--root-placement` | `center` | Cells that can hold a root: `center`, `scattered`, `edge`, `top`, `bottom`, `left`, or `right`. |
+| `--growth-step` | `1` | Number of lattice steps between two places where a branch can turn or fork, from 1 to 4. |
+| `--density` | `0.3` | Fraction of the growth cells that the trees fill with aggregation, or the probability that a growth cell holds an attractor with colonization. |
+| `--stickiness` | `1` | Probability that a random walker sticks to a tree that it touches, from 0.01 to 1. Only aggregation uses it. |
+| `--reach` | `5` | Distance in growth cells at which an attractor pulls on a branch, from 2 to 16. Only colonization uses it. |
+| `--branch-threshold` | `4` | Number of cells that a cell and the branches beyond it must hold before the generator draws the cell, from 1 to 1000. |
+| `--max-lines` | `3` | Number of parallel traces in the branches of the highest Strahler order, from 1 to 3. |
+| `--accent-trees` | `1` | Number of trees, largest first, whose main branch uses the accent color, from 0 to 12. |
+| `--pitch` | `0.16` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
+| `--component-stroke-width` | `0.007` | Component outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.02` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.009` | Radius of the terminal pads at the branch tips. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for new trees on each run. |
+
 ## `hexgrid vault`
 
 `hexgrid vault` generates a map of data vaults with [`generators/vault`](../../generators/vault/README.md) and writes it as an SVG file. Each vault is a core inside concentric hexagonal walls, and gates in the walls connect a maze of corridors in the bands between the walls. An intrusion route in the accent color runs from an access port on the canvas edge, through the gates and the maze, to a core, and trunk lines connect several vaults. The [examples](../../generators/vault/examples/README.md) show the range of maps that the options produce. The `serve` subcommand also offers a [web interface](#vault-interface) for this generator.
@@ -737,6 +799,7 @@ To add a generator to the landing page and the navigation bar, add an entry to `
 | `GET /district` | The district map generator page. |
 | `GET /truchet` | The Truchet tile generator page. |
 | `GET /drainage` | The drainage network generator page. |
+| `GET /dendrite` | The dendrite generator page. |
 | `GET /vault` | The data vault generator page. |
 | `GET /sigil` | The sigil generator page. |
 | `POST /api/circuit/generate` | The circuit generation API. |
@@ -744,6 +807,7 @@ To add a generator to the landing page and the navigation bar, add an entry to `
 | `POST /api/district/generate` | The district map generation API. |
 | `POST /api/truchet/generate` | The Truchet tile generation API. |
 | `POST /api/drainage/generate` | The drainage network generation API. |
+| `POST /api/dendrite/generate` | The dendrite generation API. |
 | `POST /api/vault/generate` | The data vault generation API. |
 | `POST /api/sigil/generate` | The sigil generation API. |
 
@@ -769,6 +833,10 @@ The controls cover every option of the Truchet generator: the canvas size and he
 
 The controls cover every option of the drainage generator: the canvas size and hexagon orientation, the channel, main stem, grid, and background colors, the outlet count and edge, the roughness, the channel step and threshold, the number of traces in the largest channels, the number of accented main stems, the pitch and the stroke and spacing dimensions, an independent glow for the channels and for the main stems, the background grid, and the seed. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the network after a short pause when a setting changes.
 
+### Dendrite interface
+
+The controls cover every option of the dendrite generator: the canvas size and hexagon orientation, the branch, main branch, grid, and background colors, the growth algorithm, the root count and placement, the growth step, the density, the stickiness and the reach, the branch threshold, the number of traces in the thickest branches, the number of accented main branches, the pitch and the stroke and spacing dimensions, an independent glow for the branches and for the main branches, the background grid, and the seed. The page disables the stickiness while the growth algorithm is colonization and disables the reach while it is aggregation, because each algorithm uses only one of them. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the trees after a short pause when a setting changes.
+
 ### Vault interface
 
 The controls cover every option of the vault generator: the canvas size and hexagon orientation, the wall and corridor, intrusion route, grid, and background colors, the number of vaults, walls, and gates, the number of traces in each wall, the corridor step and straightness, the intrusion route and the trunk lines and their number of traces, the pitch and the stroke and spacing dimensions, an independent glow for the walls and corridors and for the intrusion route, the background grid, and the seed. The page disables the trunk-line trace count while the trunk lines are off. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the map after a short pause when a setting changes.
@@ -792,6 +860,7 @@ Each preset has a base color, an accent color, a grid color, and a background co
 | District | Building color | Border color | Grid color |
 | Truchet | Curve color | Accent loop color | Grid color |
 | Drainage | Channel color | Main stem color | Grid color |
+| Dendrite | Branch color | Main branch color | Grid color |
 | Vault | Wall and corridor color | Intrusion route color | Grid color |
 | Sigil | Base color | Accent color | Grid color |
 
