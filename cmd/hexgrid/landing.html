@@ -40,14 +40,6 @@
     }
     .wrap { max-width: 1320px; margin: 0 auto; padding: 56px 32px 40px; }
     header { margin-bottom: 40px; }
-    .eyebrow {
-      margin: 0 0 10px;
-      color: var(--cyan);
-      font-size: 12px;
-      letter-spacing: .32em;
-      text-transform: uppercase;
-    }
-    .eyebrow::before { content: "> "; color: var(--magenta); }
     h1 {
       position: relative;
       margin: 0;
@@ -127,15 +119,6 @@
       background: linear-gradient(to top, #07070deb 0%, #07070db0 32%, #07070d00 70%);
     }
     .card > :not(.face) { position: relative; }
-    .card .index {
-      position: absolute;
-      top: 18px;
-      left: 22px;
-      font-size: 12px;
-      letter-spacing: .2em;
-      color: var(--card);
-      text-shadow: 0 0 10px var(--card);
-    }
     .card h2 {
       margin: 0 0 6px;
       font-size: 26px;
@@ -188,22 +171,20 @@
 <body>
   <div class="wrap">
     <header>
-      <p class="eyebrow">procedural artwork terminal</p>
       <h1>hexgrid<span class="cursor" aria-hidden="true"></span></h1>
-      <p class="tagline">Generate <strong>cyberpunk hexagonal artwork</strong> as SVG. Choose a generator to configure its layout, preview the result, and save the file.</p>
+      <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, play with the settings, and save the SVG when you like what you see.</p>
     </header>
     <nav class="grid" aria-label="Generators">
-      {{- range $i, $g := .}}
+      {{- range $g := .}}
       <a class="card" href="/{{$g.Name}}" style="--card: {{$g.Color}}">
         <span class="face" aria-hidden="true"><span class="art" style="background-image: url('/images/{{$g.Name}}.svg')"></span></span>
-        <span class="index" aria-hidden="true">{{printf "%02d" (inc $i)}} // {{$g.Name}}</span>
         <h2>{{$g.Title}}</h2>
         <p>{{$g.Description}}</p>
-        <span class="launch">Launch</span>
+        <span class="launch">Open</span>
       </a>
       {{- end}}
     </nav>
-    <footer>Every generator runs on this server. The same generators are available on the command line as <code>hexgrid &lt;generator&gt;</code>.</footer>
+    <footer>You can also run each generator from the command line with <code>hexgrid &lt;generator&gt;</code>.</footer>
   </div>
 </body>
 </html>

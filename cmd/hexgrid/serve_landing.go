@@ -16,9 +16,7 @@ var landingHTML string
 //go:embed images/*.svg
 var cardImages embed.FS
 
-var landingTemplate = template.Must(template.New("landing").Funcs(template.FuncMap{
-	"inc": func(i int) int { return i + 1 },
-}).Parse(landingHTML))
+var landingTemplate = template.Must(template.New("landing").Parse(landingHTML))
 
 // generatorPage describes one generator page for the landing page and for the
 // navigation bar at the top of every generator page.
@@ -29,7 +27,7 @@ type generatorPage struct {
 	// Title is the generator's short name, which the landing page and the
 	// navigation bar display.
 	Title string
-	// Description is the one-sentence summary on the landing page's card.
+	// Description is the short summary on the landing page's card.
 	Description string
 	// Color is the card's highlight color in the form #rrggbb. It matches the
 	// --accent color of the generator's page, which the page's navigation bar
@@ -40,13 +38,13 @@ type generatorPage struct {
 // generatorPages lists the generator pages in the order that the landing page
 // and the navigation bar show them.
 var generatorPages = []generatorPage{
-	{Name: "circuit", Title: "Circuit", Color: "#d2915c", Description: "Hexagonal components joined by traces that end at hollow terminal pads."},
-	{Name: "pcb", Title: "PCB", Color: "#d2915c", Description: "Rows of power sources that feed clusters of components across a board."},
-	{Name: "district", Title: "District", Color: "#e0399a", Description: "A city map of districts, each filled with buildings and streets in its own style."},
-	{Name: "truchet", Title: "Truchet", Color: "#20c4b0", Description: "Hexagonal tiles whose arcs join into long, non-crossing curves and loops."},
-	{Name: "drainage", Title: "Drainage", Color: "#4c9be8", Description: "A terrain whose runoff collects into branching channels and glowing main stems."},
-	{Name: "vault", Title: "Vault", Color: "#3ddc97", Description: "Walled data vaults with mazes inside them and an intrusion route that breaks in."},
-	{Name: "sigil", Title: "Sigil", Color: "#f2c14e", Description: "Symmetric emblems of interconnected hexagons, with optional corruption and breaches."},
+	{Name: "circuit", Title: "Circuit", Color: "#d2915c", Description: "Traces wire hexagonal components together and end in little terminal pads."},
+	{Name: "pcb", Title: "PCB", Color: "#d2915c", Description: "Power contacts line the top and bottom of the board and feed the clusters of components between them."},
+	{Name: "district", Title: "District", Color: "#e0399a", Description: "Every district on this city map gets a street grid, a central hub, an industrial zone, or a park."},
+	{Name: "truchet", Title: "Truchet", Color: "#20c4b0", Description: "Each tile's arcs line up with its neighbors' arcs, so the curves wander across the whole canvas."},
+	{Name: "drainage", Title: "Drainage", Color: "#4c9be8", Description: "Rain falls on random terrain and runs off the edge of the canvas in rivers, and the generator lights up the biggest ones."},
+	{Name: "vault", Title: "Vault", Color: "#3ddc97", Description: "Hexagonal vaults with mazes between their walls and a highlighted route that shows how someone broke in."},
+	{Name: "sigil", Title: "Sigil", Color: "#f2c14e", Description: "Hexagons and traces form a symmetric emblem, like a seal or a patch. You can corrupt it if symmetry gets boring."},
 }
 
 func handleLandingPage(w http.ResponseWriter, r *http.Request) {

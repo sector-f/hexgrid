@@ -21,7 +21,7 @@
   <header>
     <div>
       <h1>Circuit Motif Generator</h1>
-      <div class="subtitle">Configure the hexagon grid, components, and trace network</div>
+      <div class="subtitle">Wire hexagonal components together with traces and terminal pads.</div>
     </div>
     <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
   </header>
@@ -50,7 +50,7 @@
           <div class="field full check-field"><input id="autoRoutingPitch" type="checkbox" checked><label for="autoRoutingPitch">Calculate routing pitch automatically</label></div>
           <div class="field full check-field"><input id="omitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Omit partial grid hexagons at edges</label></div>
         </div>
-        <div class="hint">Automatic pitch derives spacing from the grid radius, gap, and line width.</div>
+        <div class="hint">If automatic pitch is on, the generator calculates the routing pitch from the grid radius, the grid gap, and the grid line width.</div>
 
         <div class="section-title">Components</div>
         <div class="fields">
@@ -61,20 +61,20 @@
         <div class="section-title">Labels</div>
         <div class="fields">
           <div class="field full check-field"><input id="showLabels" type="checkbox"><label for="showLabels">Show component labels</label></div>
-          <div class="field full"><label for="labelFont">Font family</label><input id="labelFont" type="text" value="monospace" spellcheck="false"><div class="hint">A system font family resolved by the SVG viewer; the font is not embedded.</div></div>
+          <div class="field full"><label for="labelFont">Font family</label><input id="labelFont" type="text" value="monospace" spellcheck="false"><div class="hint">The SVG viewer looks up this font family on its own system, because the SVG does not embed the font.</div></div>
           <div class="field"><label for="labelFontSize">Font size (pt)</label><input id="labelFontSize" type="number" min="0.001" step="0.5" value="8" required></div>
           <div class="field"><label for="labelProbability">Label probability</label><input id="labelProbability" type="number" min="0" max="1" step="0.01" value="0.35" required></div>
           <div class="field"><label for="labelDistance">Label distance (in)</label><input id="labelDistance" type="number" min="0" step="0.001" value="0.025" required></div>
           <div class="field check-field"><input id="labelInsideComponents" type="checkbox"><label for="labelInsideComponents">Allow labels inside components</label></div>
           <div class="field full check-field"><input id="fontColorSpecified" type="checkbox"><label for="fontColorSpecified">Use a custom font color</label></div>
-          <div class="field full" id="fontColorField"><label for="fontColor">Font color</label><input id="fontColor" type="color" value="#c7834a"><div class="hint">When unchecked, labels use the stroke color.</div></div>
+          <div class="field full" id="fontColorField"><label for="fontColor">Font color</label><input id="fontColor" type="color" value="#c7834a"><div class="hint">If you clear the custom font color checkbox, the generator draws labels in the stroke color.</div></div>
         </div>
 
         <div class="section-title">Traces and terminals</div>
         <div class="fields">
           <div class="field"><label for="connections">Connection target</label><input id="connections" type="number" min="0" max="1000" step="1" value="18" required></div>
           <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" type="number" min="1" max="12" step="1" value="3" required></div>
-          <div class="field full"><label for="trackCountWeights">Track-count weights (%)</label><input id="trackCountWeights" type="text" value="11.1111,44.44445,44.44445" spellcheck="false" required><div class="hint">One comma-separated weight for each track count from 1 to max parallel; total must be 100.</div></div>
+          <div class="field full"><label for="trackCountWeights">Track-count weights (%)</label><input id="trackCountWeights" type="text" value="11.1111,44.44445,44.44445" spellcheck="false" required><div class="hint">Enter one weight for each track count from 1 to the maximum number of parallel tracks, separated by commas. The weights must add up to 100.</div></div>
           <div class="field"><label for="parallelSpacing">Parallel spacing (in)</label><input id="parallelSpacing" type="number" min="0" step="0.001" value="0.035" required></div>
           <div class="field"><label for="strokeWidth">Component stroke (in)</label><input id="strokeWidth" type="number" min="0.001" step="0.001" value="0.012" required></div>
           <div class="field"><label for="traceWidth">Trace width (in)</label><input id="traceWidth" type="number" min="0.001" step="0.001" value="0.008" required></div>
@@ -88,13 +88,13 @@
           <div class="field"><label for="maxRouteSteps">Max route steps</label><input id="maxRouteSteps" type="number" min="1" max="1000" step="1" value="24" required></div>
           <div class="field"><label for="routeAttempts">Route attempts</label><input id="routeAttempts" type="number" min="1" max="1000" step="1" value="12" required></div>
           <div class="field"><label for="generationAttempts">Generation attempts</label><input id="generationAttempts" type="number" min="1" max="20" step="1" value="4" required></div>
-          <div class="field full"><div class="hint">Complete layout-generation attempts. The first uses the current seed; later attempts use deterministic fallback seeds after randomized placement fails.</div></div>
+          <div class="field full"><div class="hint">The number of times the generator tries to build a complete layout. The first attempt uses the current seed. If random placement fails, each later attempt uses a fallback seed that the generator derives from the current seed.</div></div>
         </div>
 
         <div class="section-title">Randomness</div>
         <div class="fields">
           <div class="field full check-field"><input id="seedSet" type="checkbox" checked><label for="seedSet">Keep a fixed seed while adjusting settings</label></div>
-          <div class="field full"><div class="seed-row"><div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div><button id="newImageButton" type="button">Generate new image with these parameters</button></div><div class="hint">With a fixed seed, changing settings keeps the same random layout where the settings permit it. Turn off the checkbox to use a fresh seed for each update.</div></div>
+          <div class="field full"><div class="seed-row"><div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div><button id="newImageButton" type="button">Generate new image with these parameters</button></div><div class="hint">With a fixed seed, changing settings keeps the same random layout where the settings permit it. Clear the checkbox to use a new seed for each update.</div></div>
         </div>
       </form>
     </aside>

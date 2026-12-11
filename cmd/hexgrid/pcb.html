@@ -21,7 +21,7 @@
   <header>
     <div>
       <h1>PCB Layout Generator</h1>
-      <div class="subtitle">Configure component clusters, power-source rows, and trace routing</div>
+      <div class="subtitle">Lay out clusters of components and run power to them from the contact rows.</div>
     </div>
     <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
   </header>
@@ -55,7 +55,7 @@
           <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.60" required></div>
           <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.34" required></div>
         </div>
-        <div class="hint">Inner scale must be smaller than middle scale. Set either radius bound to randomize every cluster component; an unset bound falls back to the cluster base radius. Leaving both bounds at zero preserves the existing cluster sizing behavior. Power contacts use the separately configured power-source component radius. Component count excludes power-source contacts. Power feeds are randomized between the configured minimum and maximum; 0 allows a cluster to have no power connection.</div>
+        <div class="hint">The inner hex scale must be smaller than the middle hex scale. If you set either cluster radius bound, the generator gives every cluster component a random radius between the bounds and uses the cluster base radius for a bound that is 0. If both bounds are 0, the center of each cluster has the full base radius and the other components get random sizes. The power-source contacts use their own radius and do not count toward the component count. Each cluster gets a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
 
         <div class="section-title">Power-source rows</div>
         <div class="fields">
@@ -65,32 +65,32 @@
           <div class="field"><label for="powerSourceStyle">Contact style</label><select id="powerSourceStyle"><option value="single" selected>Single hexagon</option><option value="double">Double hexagon</option></select></div>
           <div class="field full"><label for="connectorInset">Edge inset (in)</label><input id="connectorInset" type="number" min="0.001" step="0.01" value="0.25" required></div>
         </div>
-        <div class="hint">Every configured contact is rendered. Active contacts are distributed among clusters according to the minimum and maximum feed counts. Unused contacts remain visible. The total configured contacts must satisfy the minimum feed count.</div>
+        <div class="hint">The generator draws every contact, including the contacts that no feed uses. It assigns the active contacts to clusters within the minimum and maximum feed counts, so the two rows together need at least as many contacts as the cluster count multiplied by the minimum feed count.</div>
 
         <div class="section-title">Placement constraints</div>
         <div class="fields">
           <div class="field full check-field"><input id="constrainComponentsToPowerSourceSpan" type="checkbox"><label for="constrainComponentsToPowerSourceSpan">Constrain components and routes to active-source horizontal span</label></div>
           <div class="field full check-field"><input id="constrainLayoutToPowerSourceTrapezoid" type="checkbox"><label for="constrainLayoutToPowerSourceTrapezoid">Constrain layout to power-source trapezoid</label></div>
         </div>
-        <div class="hint">The trapezoid uses the outermost contacts on the top and bottom rows and requires both rows. It constrains components and all routes.</div>
+        <div class="hint">The trapezoid connects the outermost contacts of the top and bottom rows, so it requires contacts in both rows. The generator keeps every component and route inside the trapezoid.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
           <div class="field"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.50" required></div>
           <div class="field"><label for="connections">Extra intra-cluster connections</label><input id="connections" type="number" min="0" max="1000" step="1" value="18" required></div>
           <div class="field"><label for="routeAttempts">Power-route attempts</label><input id="routeAttempts" type="number" min="1" max="1000" step="1" value="12" required></div>
-          <div class="hint">Complete randomized passes over all power feeds for each component placement.</div>
+          <div class="hint">The number of times the generator tries to route every power feed for one component placement. Each attempt routes the feeds in a new random order.</div>
           <div class="field"><label for="generationAttempts">Generation seed attempts</label><input id="generationAttempts" type="number" min="1" max="20" step="1" value="4" required></div>
-          <div class="hint">Complete board-generation attempts. After placement/routing exhaustion, the generator retries with a seed derived from the current seed.</div>
+          <div class="hint">The number of times the generator tries to build a complete board. If placement or routing fails, the generator tries again with a seed that it derives from the current seed.</div>
           <div class="field full check-field"><input id="interClusterTraces" type="checkbox"><label for="interClusterTraces">Generate occasional inter-cluster traces (accent color)</label></div>
-          <div class="hint">The generator attempts a small randomized set of links between clusters. It is normal for no inter-cluster traces to appear when no non-crossing route is available.</div>
+          <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace, so a board can end up with no inter-cluster traces.</div>
           <div class="field"><label for="decorativeTraceCount">Decorative traces</label><input id="decorativeTraceCount" type="number" min="0" max="1000" step="1" value="0" required></div>
           <div class="field"><label for="decorativeTraceMinLength">Minimum length (cells)</label><input id="decorativeTraceMinLength" type="number" min="3" max="100" step="1" value="4" required></div>
           <div class="field"><label for="decorativeTraceMaxLength">Maximum length (cells)</label><input id="decorativeTraceMaxLength" type="number" min="3" max="100" step="1" value="10" required></div>
           <div class="field"><label for="decorativeTraceMaxBends">Maximum bends</label><input id="decorativeTraceMaxBends" type="number" min="1" max="10" step="1" value="3" required></div>
-          <div class="hint">Best-effort count of base-color trace bundles from cluster leaf components. Each finds the nearest power, inter-cluster, or earlier decorative route within two grid steps, then runs parallel to it at a one-cell offset. Decorative traces are added last. Each bundle may use multiple parallel lines. If no suitable nearby route exists, no decoration is added. Set the count to zero to disable.</div>
+          <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. Each bundle starts at a leaf component of a cluster, finds the nearest power, inter-cluster, or earlier decorative route within two grid steps, and runs parallel to that route one cell away. The length range and the maximum bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off decorative traces.</div>
           <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" type="number" min="1" max="3" step="1" value="3" required></div>
-          <div class="hint">This is an upper bound. Power feeds automatically use fewer tracks when the source or destination core is too small; larger viable cluster components are preferred as destinations.</div>
+          <div class="hint">A power feed uses fewer tracks than this maximum if its source or destination core is too small to hold them all. The generator prefers large cluster components as feed destinations.</div>
           <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" value="0.009" required></div>
           <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0.001" step="0.001" value="0.032" required></div>
           <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" value="0.014" required></div>
@@ -109,7 +109,7 @@
           <div class="field"><label for="accentGlowBlurRadius">Accent glow blur radius (in)</label><input id="accentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
           <div class="field"><label for="accentGlowOpacity">Accent glow opacity</label><input id="accentGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
         </div>
-        <div class="hint">Each color layer has independent glow settings. The background grid and labels remain crisp.</div>
+        <div class="hint">The base layer and the accent layer have separate glow settings. The glow does not affect the background grid.</div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">
@@ -128,7 +128,7 @@
               <div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div>
               <button id="newImageButton" type="button">Generate new layout</button>
             </div>
-            <div class="hint">A fixed seed keeps the same random layout while settings change where possible. Disable it to use a fresh seed for each update.</div>
+            <div class="hint">A fixed seed keeps the same random layout while you change settings, as far as the new settings allow. Clear the checkbox to use a new seed for each update.</div>
           </div>
         </div>
       </form>

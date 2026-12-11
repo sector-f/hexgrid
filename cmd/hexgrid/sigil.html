@@ -21,7 +21,7 @@
   <header>
     <div>
       <h1>Sigil Generator</h1>
-      <div class="subtitle">Configure symmetric emblems of interconnected hexagons</div>
+      <div class="subtitle">Design a symmetric emblem, and then wreck the symmetry if you get bored of it.</div>
     </div>
     <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
   </header>
@@ -49,7 +49,7 @@
           <div class="field"><label for="minComponentRadius">Minimum radius</label><input id="minComponentRadius" type="number" min="0.3" max="4" step="0.1" value="0.4" required></div>
           <div class="field"><label for="maxComponentRadius">Maximum radius</label><input id="maxComponentRadius" type="number" min="0.3" max="4" step="0.1" value="1.6" required></div>
         </div>
-        <div class="hint">Every component and trace is repeated by the rotations and mirror images of the symmetry. Each group places one component at every symmetric image of a random position. Radii are multiples of the grid pitch, and a center radius of 0 omits the central component.</div>
+        <div class="hint">The generator repeats every component and trace with the rotations and mirror images of the symmetry. Each group adds one component at a random position and a copy at every symmetric image of that position. Radii are multiples of the grid pitch, and a center radius of 0 omits the central component.</div>
 
         <div class="section-title">Connections</div>
         <div class="fields">
@@ -68,7 +68,7 @@
           <div class="field"><label for="breaches">Breaches</label><input id="breaches" type="number" min="0" max="8" step="1" value="0" required></div>
           <div class="field"><label for="breachColor">Breach color</label><input id="breachColor" type="color" value="#ff2e63"></div>
         </div>
-        <div class="hint">Corruption removes components and cuts traces at random, which breaks the symmetry. A breach starts at a port on the rim, finds its own way in, and follows undamaged traces to the center in the breach color. Breaches need a central component.</div>
+        <div class="hint">Corruption removes components and cuts traces at random, which breaks the symmetry. The generator routes each breach from a port on the rim along a new path to the intact traces, and then along those traces to the center. It draws the breaches in the breach color. Breaches require a central component.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
@@ -118,7 +118,7 @@
               <div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div>
               <button id="newImageButton" type="button">Generate new sigil</button>
             </div>
-            <div class="hint">A fixed seed keeps the same design while you change colors and drawing settings. Disable it to use a new seed for each update.</div>
+            <div class="hint">A fixed seed keeps the same design while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.</div>
           </div>
         </div>
       </form>
