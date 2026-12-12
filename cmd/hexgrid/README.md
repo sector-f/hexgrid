@@ -1,6 +1,6 @@
 # hexgrid command
 
-`hexgrid` is the program that exposes the generators in this repository. It has the following subcommands:
+`hexgrid` is the command-line program for the generators in this repository. Each generator has a subcommand that writes one SVG file. The `serve` subcommand runs a web server that has a page for each generator, where you can change the options and see the result immediately, and an editor, where you can draw a design by hand.
 
 | Subcommand | Purpose |
 | --- | --- |
@@ -33,23 +33,51 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 `hexgrid` exits with status 1 for every error, including invalid flags, failed generation, and failed file output.
 
-## Source layout
+## What the generators have in common
 
-The program keeps each subcommand in its own package under `internal/`:
+Every generator draws with the same three elements, which the [library README](../../README.md) describes in detail:
 
-| Path | Contents |
-| --- | --- |
-| [`main.go`](main.go) | The root command, which adds every subcommand. |
-| `internal/<name>cmd/` | One package for each generator subcommand, such as [`internal/circuitcmd/`](internal/circuitcmd). Each package defines its subcommand's flags, passes the options to the generator, and writes the SVG file. |
-| [`internal/servecmd/`](internal/servecmd) | The `serve` subcommand. It holds the HTTP routes, the handlers and request type of each page, and the editor's render and import APIs. |
-| [`internal/servecmd/web/`](internal/servecmd/web) | The HTML templates of the pages, the pages' scripts in `static/`, and the card images of the landing page. The program embeds these files when you build it. |
-| [`internal/flagvalue/`](internal/flagvalue) | The parsers for seeds and comma-separated lists, which the generator subcommands and the circuit page share. |
+- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines.
+- A **trace** is a line that runs from cell to cell along the three axes of the lattice. Generators often draw a trace as a bundle of two or three parallel lines.
+- A **terminal pad** is the small hollow circle that ends a trace when the trace does not end at a component.
+
+Because the generators share these elements, many of their flags work the same way. This section explains those flags once, and the sections about the individual subcommands cover only what is particular to each generator.
+
+### Canvas and units
+
+Every length is in inches, except the circuit generator's `--label-font-size`, which is in points. The canvas is 10 inches wide and 8 inches high unless you pass `-W` and `-H`, and the sigil generator's default canvas is 10 inches square. Each subcommand writes to the file that its options table lists as the default of `-o`.
+
+`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, and sigil generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
+
+### Colors and glow
+
+Most generators draw in two colors. The base color draws most of the design, and the accent color highlights one feature, such as the power feeds of a PCB or the main stems of a drainage network. Each subcommand's options table says what its accent color highlights. The circuit generator draws in one color, which you set with `--color`.
+
+`--background` fills the canvas, which is transparent by default. `--grid-color` colors the background grid, and it falls back to the base color if you leave it empty.
+
+`--base-glow` and `--accent-glow` add a blurred neon halo around the base-color and accent-color parts of the design. Each glow has its own `-blur-radius` and `-opacity` flags. The generators never apply glow to the background grid.
+
+### Background grid
+
+Every generator except the circuit generator can draw the cells of the lattice faintly behind the design. These generators leave the grid out unless you pass `--show-background-grid`. The circuit generator always draws its grid.
+
+### Seeds and reproducibility
+
+Each run picks a new random seed unless you pass `--seed`. To reproduce an image, pass an integer seed. The same seed, the same options, and the same version of the program always produce the same SVG.
+
+The circuit and PCB generators can fail to lay out a design with a particular seed. When that happens, they start over with a new seed, up to `--generation-attempts` times in total. They derive each new seed from the seed you passed, so a seeded run stays reproducible even when it retries.
+
+### Counts are targets
+
+Flags that request a number of connections, traces, or vaults set a target. A generator skips any connection, trace, or vault that it cannot fit within its geometric rules, so an image can contain fewer of them than you requested. The program does not treat a shortfall as an error.
+
+### Boolean flags
+
+To turn off a Boolean flag whose default is `true`, pass the flag with `=false`, for example `--trunks=false`.
 
 ## `hexgrid circuit`
 
-`hexgrid circuit` creates a randomized circuit-board-inspired illustration with [`generators/circuit`](../../generators/circuit/README.md) and writes the result as an SVG file. The subcommand handles command-line parsing and file output. The generator package owns the composition and routing algorithm, and you can also call it directly from Go.
-
-The default output filename is `circuit_motif.svg`. The default canvas is 10 inches wide by 8 inches high. All dimension and spacing flags are expressed in inches, except `--label-font-size`, which is expressed in points.
+`hexgrid circuit` draws a circuit board with [`generators/circuit`](../../generators/circuit/README.md). It places hexagonal components in loose clusters over a background grid and routes bundles of parallel traces between them, and each trace ends at a hollow terminal pad.
 
 ### Examples
 
@@ -95,17 +123,7 @@ Enable component labels:
   -o labeled-circuit.svg
 ```
 
-Use a fixed seed to reproduce an output:
-
-```sh
-./hexgrid circuit --seed 2026 -o repeatable.svg
-```
-
-Omit `--seed` or pass `--seed random` to generate a fresh composition.
-
 ### Options
-
-Run `./hexgrid circuit --help` for the exact defaults printed by the executable. The following tables summarize the available flags.
 
 #### Output and canvas
 
@@ -131,7 +149,7 @@ Run `./hexgrid circuit --help` for the exact defaults printed by the executable.
 | `--grid-width` | `0.004` | Background hexagon outline width, in inches. |
 | `--omit-partial-grid-hexagons` | `false` | Omit background hexagons whose outlines would be clipped by the canvas edge. |
 
-By default, the CLI allows the generator to increase the routing pitch when necessary to accommodate the selected grid radius, gap, and outline width. Supplying `--routing-pitch` explicitly disables that automatic increase: the supplied value is validated as-is.
+The routing pitch must leave room for the background hexagons, the gap between them, and their outlines. If you do not pass `--routing-pitch`, the program increases the pitch as far as the grid flags require. If you do pass `--routing-pitch`, the program uses the value as given and reports an error if the value is too small, so the simplest fix for that error is to leave the flag out.
 
 #### Connections and drawing style
 
@@ -147,7 +165,7 @@ By default, the CLI allows the generator to increase the routing pitch when nece
 | `--trace-clearance` | `0.025` | Minimum extra separation requested between traces and other routes or unrelated components, in inches. |
 | `--detail-prob` | `0.48` | Base probability that an eligible component receives inner hexagonal details. |
 
-`--track-count-weights` must contain exactly one percentage for every possible bundle size from 1 through `--max-parallel`, and the percentages must total 100. For example, `--max-parallel 4` requires four values.
+`--track-count-weights` must contain one percentage for each bundle size from 1 through `--max-parallel`, and the percentages must add up to 100. For example, `--max-parallel 4` requires four values, such as `10,20,30,40`.
 
 #### Routing and labels
 
@@ -164,50 +182,25 @@ By default, the CLI allows the generator to increase the routing pitch when nece
 | `--font-color` | (same as `--color`) | Label text color. |
 | `--label-inside-components` | `false` | Allow a label inside its component when no position outside it fits. |
 | `--label-words` | (built-in list) | Comma-separated words for labels. |
-| `--seed` | `random` | Integer seed for repeatable generation, or `random` for a fresh pattern. |
+| `--seed` | `random` | Integer seed for reproducible generation, or `random` for a fresh pattern. |
 | `-h`, `--help` | `false` | Print usage and flag descriptions. |
 
-### How to interpret the output
+### Common problems
 
-The image combines a regular hexagonal background grid with larger hexagonal components and routed connections. Components are placed in loose clusters rather than filling every grid cell. Connections are drawn as one or more parallel tracks, and each track normally ends in a hollow circular terminal pad.
+If the image has fewer connections than you requested, give the router more room or more effort. You can enlarge the canvas, increase the routing pitch, lower `--connections`, or raise `--route-attempts` or `--max-route-steps`.
 
-The requested connection count is a target, not a guarantee. The generator rejects routes that cannot satisfy its geometry and collision constraints. As a result, an output can contain fewer bundles than requested without being an error.
-
-### Troubleshooting
-
-**Fewer connections were generated than requested.** Increase the canvas or routing pitch, reduce `--connections`, increase `--route-attempts` or `--max-route-steps`, or give components and traces more room. Some component pairs may not admit a valid route under the current constraints.
-
-**The routing pitch is rejected.** The pitch must leave room for the background hexagons and their gap and stroke. Usually the simplest approach is to omit `--routing-pitch` and let the CLI adjust it automatically. An explicitly supplied pitch must satisfy the geometric constraints.
-
-**The track-count weights are rejected.** Supply exactly `--max-parallel` comma-separated percentages whose sum is 100. For example, `--max-parallel 4 --track-count-weights 10,20,30,40`.
-
-**Component placement fails despite enough space being available.** Increase `--generation-attempts` to let the generator retry the full layout with different, deterministic seeds. The default is four total attempts, including the initial seed; use `1` to disable fallback. Insufficient candidate capacity and invalid geometry are not retried.
-
-**The result changes between runs.** Supply an integer `--seed`. Repeating the same seed with the same options and program version reproduces the composition, including its fallback-seed sequence.
-
-**The grid is clipped at the canvas edges.** That is the default. Use `--omit-partial-grid-hexagons` to draw only complete background hexagons. This flag changes only the background grid; it does not change component or trace placement.
+If the program reports that it cannot place the components even though the canvas has enough space, raise `--generation-attempts` so that the generator can try more seeds. The generator does not retry errors that another seed cannot fix, such as invalid geometry or a canvas that is too small to hold the requested components.
 
 ## `hexgrid pcb`
 
 ![PCB example image](../../generators/pcb/example.svg)
 
-`hexgrid pcb` generates randomized PCB-inspired artwork as an SVG file with [`generators/pcb`](../../generators/pcb). The composition uses compact component clusters, connected local signal traces, and power feeds originating from contacts along the top and/or bottom edge.
+`hexgrid pcb` draws a printed circuit board with [`generators/pcb`](../../generators/pcb/README.md). The board has four kinds of parts, and most of the flags control one of them:
 
-All dimensional options are expressed in inches.
-
-### Basic usage
-
-Generate an SVG using the default options:
-
-```sh
-./hexgrid pcb
-```
-
-The default output filename is `pcb.svg`. Choose another filename with `-o` or `--output`:
-
-```sh
-./hexgrid pcb --output board.svg
-```
+- **Clusters of components.** The generator divides `--component-count` components among `--cluster-count` compact clusters. Base-color signal traces connect every component of a cluster to the rest of that cluster, and `--connections` requests additional signal traces within clusters. Signal traces never run between clusters.
+- **Power contacts.** Rows of contacts line the top and bottom edges of the board. `--top-power-source-count` and `--bottom-power-source-count` set the number of contacts in each row, and you can set either of them to zero.
+- **Power feeds.** Each cluster receives between `--min-power-sources-per-cluster` and `--max-power-sources-per-cluster` power feeds. A feed is an accent-colored trace from one contact to one component of the cluster, and the generator draws an accent-colored core inside the contact and inside the component. The generator still draws the contacts that do not receive a feed, but only in the base color.
+- **Optional traces.** `--inter-cluster-traces` adds a random number of accent-colored traces between clusters, and that number can be zero. `--decorative-trace-count` adds short base-color traces that run parallel to a nearby power feed, inter-cluster trace, or earlier decorative trace and end at terminal pads. Because decorative traces need another trace to follow, the generator places none on a board that has no power feeds and no inter-cluster traces.
 
 ### Examples
 
@@ -259,7 +252,7 @@ Use adjacent double-hexagon power contacts instead:
   --output dense-power.svg
 ```
 
-Only one edge needs to provide power. Set the count for the other edge to zero:
+Power the board from the bottom edge only by setting the top row's count to zero:
 
 ```sh
 ./hexgrid pcb \
@@ -279,35 +272,7 @@ Change the signal and power colors:
   --output blue-and-orange.svg
 ```
 
-### Composition
-
-The generator first assigns each cluster a random number of active contacts within the configured per-cluster minimum and maximum, then places compact component clusters and routes each selected feed to a randomly selected component in its assigned cluster. Source contacts are matched to clusters from left to right. A cluster may have no active feed. When a cluster has multiple feeds, distinct components are chosen as destinations before any component is reused.
-
-Selected power-source contacts receive an accent-colored core and a power feed. Every configured physical contact is rendered. In `separated` mode, one empty lattice cell lies between neighboring contacts; in `adjacent` mode, contacts occupy neighboring cells.
-
-`--inter-cluster-traces` optionally enables a randomized number of accent-colored traces between components in different clusters. The generator may produce no such traces for a given seed or layout.
-
-`--decorative-trace-count` requests best-effort decorative base-color bundles that run alongside nearby power-feed or inter-cluster traces and end at hollow terminal pads. Each starts at a cluster leaf component, finds the nearest trace within two grid steps, steps onto a one-cell-offset copy, then follows that route. Decorative traces are generated after all other routes, and previously placed decorative traces can serve as sources for additional parallel runs. The default length range is 4–10 grid steps, with up to 3 bends; the line count is randomized up to `--max-parallel`. Paths blocked by components, existing power/inter-cluster/decorative routes, or the canvas boundary are skipped. Use `--decorative-trace-min-length` and `--decorative-trace-max-length` to configure the inclusive length range in grid steps, and `--decorative-trace-max-bends` to cap the number of bends. If no power-feed or inter-cluster routes exist, no decorative traces can be placed.
-
-`--component-count` controls the number of ordinary components distributed among clusters. It excludes power-source row contacts. `--cluster-count` determines the number of clusters. `--min-components-per-cluster` sets the minimum number of ordinary components in every cluster; the default of `1` permits singleton clusters. `--min-power-sources-per-cluster` and `--max-power-sources-per-cluster` set the inclusive range of active power feeds per cluster. Both default to `1`; a minimum of `0` permits unpowered clusters, and a maximum of `6` is currently supported.
-
-When `--constrain-components-to-power-source-span` is enabled, every ordinary component and every signal/power route stays horizontally between the leftmost and rightmost active power-source contacts. The option is disabled by default. Narrow source spans may leave insufficient room for the requested component count, in which case generation returns an error rather than placing components outside the requested bounds.
-
-Power-source count flags describe the number of physical contact components on each edge, not the number that will be active. Active contacts are assigned to clusters according to the configured minimum and maximum feeds per cluster; multiple feeds within a cluster are routed to different components before destinations are reused. In `separated` mode, neighboring physical contacts are placed two lattice cells apart. In `adjacent` mode, they occupy neighboring lattice cells.
-
-The base color is used for ordinary components, all source-contact outlines (including unused contacts), and signal traces. When either cluster-radius bound is set, every cluster component is randomized within the effective range; both bounds set to zero preserve the existing sizing behavior. All power-source contacts retain the fixed component radius. The optional background grid uses the grid color, which defaults to the base color unless --grid-color is set. The accent color is used for power feeds and their connected power-entry cores at source contacts and selected destination components, plus optional inter-cluster traces. The background hexagonal field is disabled by default; enable it with `--show-background-grid`. Base and accent neon glow are independently disabled by default. Use `--base-glow` and `--accent-glow` to enable them separately; each has its own blur-radius and opacity settings. Glow does not affect the background grid.
-
-The generator uses randomized placement and routing. It first makes up to `--route-attempts` complete mandatory power-feed routing passes for each placement, and it tries up to `--generation-attempts` complete board generations if randomized placement/routing is exhausted. The latter defaults to 4 total attempts, including the original seed. Fallback seeds are derived deterministically from the first seed, so supplying an integer `--seed` keeps the entire retry sequence reproducible for the same generator version and options. Static validation and geometry errors are not retried. Without `--seed`, each run selects a fresh master seed.
-
-```sh
-./hexgrid pcb --seed 1234 --output repeatable.svg
-```
-
-Use `--seed random` to explicitly request a new random result.
-
-### Command-line options
-
-Run `./hexgrid pcb --help` for the complete flag list and defaults reported by the program. Unless noted otherwise, dimensions and distances are in inches.
+### Options
 
 #### Output and canvas
 
@@ -346,7 +311,11 @@ Run `./hexgrid pcb --help` for the complete flag list and defaults reported by t
 | `--component-middle-hexagon-scale` | `0.60` | Middle component hexagon size relative to the outer radius. |
 | `--component-inner-hexagon-scale` | `0.34` | Inner component hexagon size relative to the outer radius. |
 
-The inner and middle scales must satisfy `0 < inner < middle < 1`. Setting either radius bound randomizes every cluster component; an unset bound falls back to `--component-radius`. When both bounds are zero, the existing full-size center and randomized outer-component sizes are preserved. Power-source contacts use `--power-source-component-radius`, which defaults to 0.26 inches. If you set it to 0, the generator uses `--component-radius`. Pitch validation and source-contact checks use the actual pointy-top hexagon outlines to prevent overlap. The minimum cluster size must be at least one, and `component-count` must be large enough to satisfy the requested minimum across all clusters.
+By default, the first component of each cluster has the full `--component-radius`, and the generator draws the other components of the cluster somewhat smaller. If you set `--component-min-radius` or `--component-max-radius`, the generator instead picks the radius of every cluster component at random between the two bounds, and it uses `--component-radius` for a bound that you leave at zero. Power contacts always use `--power-source-component-radius`, or `--component-radius` if you set that flag to zero.
+
+The inner and middle scales must satisfy `0 < inner < middle < 1`. The component count must be at least `--cluster-count` × `--min-components-per-cluster`.
+
+The two constraint flags keep the components and all of their traces away from the sides of the board. `--constrain-components-to-power-source-span` keeps them between the leftmost and rightmost contacts that receive a feed. `--constrain-layout-to-power-source-trapezoid` keeps them inside the trapezoid whose corners are the ends of the top row and the ends of the bottom row, so it requires both rows. If you enable both flags, the generator uses only the area that both of them allow. If that area is too small to hold the requested components, the generator reports an error instead of placing components outside it.
 
 #### Traces and terminal pads
 
@@ -365,7 +334,9 @@ The inner and middle scales must satisfy `0 < inner < middle < 1`. Setting eithe
 | `--route-attempts` | `12` | Complete randomized power-feed routing passes per component placement. |
 | `--generation-attempts` | `4` | Complete board-generation attempts using deterministic fallback seeds; includes the initial seed and accepts values from 1 to 20. |
 
-Power-feed line counts are randomized up to the capacity of both the fixed source core and selected destination core, capped by `--max-parallel`. Smaller components that cannot fit one track are skipped as destinations; larger viable components are preferred. A three-track request can therefore fall back to two or one without requiring a separate option change. The requested decorative-trace count is best-effort. Traces start at cluster leaf components near a power-feed, inter-cluster, or earlier decorative route, then run parallel to it at a one-cell offset and end at hollow pads in empty cells. Earlier decorative traces can become sources for later ones. Their line count is randomized up to `--max-parallel`; the default length range is 4–10 grid steps and the default maximum is 3 bends. The requested connection count is a target; the generator's routing constraints may prevent every candidate connection from being placed. The connection count must be nonnegative. `--route-attempts` controls complete randomized passes over mandatory power feeds for one placement. `--generation-attempts` controls how many different deterministic seeds may be tried for the entire board when placement/routing exhausts its internal search; `1` disables seed fallback.
+The generator picks a random number of lines for each power feed, up to `--max-parallel`. It uses fewer lines when the core of the contact or of the destination component is too small to hold them, and it does not send a feed to a component whose core cannot hold even one line.
+
+The generator retries at two levels. For each arrangement of the components, it makes up to `--route-attempts` passes at routing every power feed without a crossing. If no pass succeeds, it tries another arrangement. If it cannot find an arrangement that works with the current seed, it starts over with a new seed, up to `--generation-attempts` times in total.
 
 #### Background grid
 
@@ -375,8 +346,6 @@ Power-feed line counts are randomized up to the capacity of both the fixed sourc
 | `--omit-partial-grid-hexagons` | `false` | Omit background hexagons whose stroked outlines would be clipped by the canvas edge. |
 | `--grid-radius` | `0.26` | Circumradius of background grid hexagons. |
 | `--grid-stroke-width` | `0.0035` | Background hexagon outline width; zero disables the outlines. |
-
-`--omit-partial-grid-hexagons` affects only the background grid. Component placement and routing already avoid edge cells.
 
 #### Power-source rows
 
@@ -388,7 +357,7 @@ Power-feed line counts are randomized up to the capacity of both the fixed sourc
 | `--power-source-style` | `single` | Base-layer style for all contacts: `single` or concentric `double` hexagons. |
 | `--connector-inset` | `0.25` | Requested gap between each enabled source row and its nearest canvas edge. |
 
-The two row counts may individually be zero. Their sum must be at least `cluster-count × min-power-sources-per-cluster`; contacts beyond the selected number remain visible but unused. When the minimum is zero, no physical power contacts are required even when the maximum is nonzero. Each enabled row must fit on its corresponding canvas edge. In separated mode, each physical contact occupies every other lattice position.
+The two rows together must have at least `--cluster-count` × `--min-power-sources-per-cluster` contacts, because each feed needs its own contact. Each row must also fit along its edge of the canvas. If the minimum number of feeds per cluster is zero, the board needs no contacts at all.
 
 #### Randomness and help
 
@@ -397,23 +366,9 @@ The two row counts may individually be zero. Their sum must be at least `cluster
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a fresh pattern. |
 | `-h, --help` | `false` | Print this help. |
 
-### Troubleshooting
-
-**The command rejects the options.** The generator validates dimensions, source-row capacity for the minimum feed count, cluster minimums, and geometric relationships before rendering. Check that the configured contact count is at least `cluster-count × min-power-sources-per-cluster`, and run `--help` to verify flag names and defaults.
-
-**Generation cannot fit the components inside the power-source span or trapezoid.** Disable the relevant constraint, increase the canvas width or source-row counts, or reduce the component count/cluster sizes. The trapezoid option also requires both power-source rows.
-
-**Fewer additional signal traces appear than requested.** `--connections` is a target, not a guarantee. Routing candidates can be rejected when they cannot satisfy the geometry and collision constraints. Try increasing the canvas size or reducing the connection target.
-
-**The background grid is not visible.** The grid is off by default. Enable it with `--show-background-grid`; `--grid-stroke-width` must also be greater than zero for visible outlines.
-
-**Repeated runs produce different boards.** Supply the same integer `--seed` and the same options to reproduce a layout.
-
 ## `hexgrid district`
 
-`hexgrid district` generates artwork that resembles a city map with [`generators/district`](../../generators/district/README.md) and writes it as an SVG file. The generator divides the canvas into districts, draws the borders between districts as accent-colored bundles of traces, and fills each district with buildings and streets in a grid, hub, industrial, or park style. The `serve` subcommand also offers a [web interface](#district-interface) for this generator.
-
-The default output filename is `district.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+`hexgrid district` draws an SVG that resembles a city map with [`generators/district`](../../generators/district/README.md). The generator divides the canvas into districts and draws the border between each pair of neighboring districts as an accent-colored bundle of traces. It fills each district with buildings and streets in one of four styles: a street grid, a central hub, an industrial zone, or a park.
 
 ### Examples
 
@@ -440,9 +395,9 @@ Generate a dense downtown with many small grid districts and triple-line borders
   -o downtown.svg
 ```
 
-### Command-line options
+### Options
 
-Run `./hexgrid district --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/district/README.md#options) explains each option in more detail.
+The [package README](../../generators/district/README.md#options) explains each option in more detail.
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -470,9 +425,7 @@ Run `./hexgrid district --help` for the complete flag list and the defaults that
 
 ## `hexgrid truchet`
 
-`hexgrid truchet` generates hexagonal Truchet-tile artwork with [`generators/truchet`](../../generators/truchet/README.md) and writes it as an SVG file. The generator covers the canvas with hexagonal tiles, and each tile joins the midpoints of its sides in pairs, so that the traces of neighboring tiles combine into long, non-crossing curves and closed loops. The [examples](../../generators/truchet/examples/README.md) show the range of patterns that the options produce. The `serve` subcommand also offers a [web interface](#truchet-interface) for this generator.
-
-The default output filename is `truchet.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+`hexgrid truchet` draws hexagonal Truchet tiles with [`generators/truchet`](../../generators/truchet/README.md). The generator covers the canvas with hexagonal tiles, and each tile connects the midpoints of its sides in pairs. The arcs of neighboring tiles meet at the shared sides, so they join into long curves and closed loops that never cross. The [examples](../../generators/truchet/examples/README.md) show the range of patterns that the options produce.
 
 ### Examples
 
@@ -496,9 +449,9 @@ Generate long ribbons of parallel traces:
   -o ribbons.svg
 ```
 
-### Command-line options
+### Options
 
-Run `./hexgrid truchet --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/truchet/README.md#options) explains each option in more detail. All probabilities range from 0 to 1.
+The [package README](../../generators/truchet/README.md#options) explains each option in more detail. All probabilities range from 0 to 1.
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -527,9 +480,7 @@ Run `./hexgrid truchet --help` for the complete flag list and the defaults that 
 
 ## `hexgrid drainage`
 
-`hexgrid drainage` generates a drainage network with [`generators/drainage`](../../generators/drainage/README.md) and writes it as an SVG file. The generator builds a random terrain, lets every part of the canvas drain to a few outlets on the canvas edge, and draws the channels that collect the most flow. Each channel's number of parallel traces follows its Strahler stream order, so small tributaries merge into thicker trunks, and the main stem of each large basin uses the accent color. The [examples](../../generators/drainage/examples/README.md) show the range of networks that the options produce. The `serve` subcommand also offers a [web interface](#drainage-interface) for this generator.
-
-The default output filename is `drainage.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+`hexgrid drainage` draws a drainage network with [`generators/drainage`](../../generators/drainage/README.md). The generator builds a random terrain, lets water from every part of the canvas flow downhill to a few outlets on the edge of the canvas, and draws the channels that carry the most water. Each channel's number of parallel traces grows with its Strahler stream order, so small tributaries merge into thicker trunks. The main stem of each large basin uses the accent color. The [examples](../../generators/drainage/examples/README.md) show the range of networks that the options produce.
 
 ### Examples
 
@@ -553,9 +504,9 @@ Drain the whole canvas to four outlets on the bottom edge, and draw denser, more
   -o coast.svg
 ```
 
-### Command-line options
+### Options
 
-Run `./hexgrid drainage --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/drainage/README.md#options) explains each option in more detail.
+The [package README](../../generators/drainage/README.md#options) explains each option in more detail.
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -584,9 +535,7 @@ Run `./hexgrid drainage --help` for the complete flag list and the defaults that
 
 ## `hexgrid dendrite`
 
-`hexgrid dendrite` grows branching trees with [`generators/dendrite`](../../generators/dendrite/README.md) and writes them as an SVG file. The generator grows one tree from each root, either by diffusion-limited aggregation, which gives lightning and coral shapes, or by space colonization, which gives roots and neural arbors. Each branch's number of parallel traces follows its Strahler order, so twigs merge into thicker limbs on the way to the root, and the main branch of each large tree uses the accent color. The [examples](../../generators/dendrite/examples/README.md) show the range of trees that the options produce. The `serve` subcommand also offers a [web interface](#dendrite-interface) for this generator.
-
-The default output filename is `dendrite.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+`hexgrid dendrite` grows branching trees with [`generators/dendrite`](../../generators/dendrite/README.md). The generator grows one tree from each root with one of two algorithms. Diffusion-limited aggregation produces shapes like lightning and coral, and space colonization produces shapes like roots and nerve cells. Each branch's number of parallel traces grows with its Strahler order, so twigs merge into thicker limbs on the way to the root. The main branch of each large tree uses the accent color. The [examples](../../generators/dendrite/examples/README.md) show the range of trees that the options produce.
 
 ### Examples
 
@@ -611,9 +560,9 @@ Grow three root systems up from the bottom edge by space colonization:
   -o roots.svg
 ```
 
-### Command-line options
+### Options
 
-Run `./hexgrid dendrite --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/dendrite/README.md#options) explains each option in more detail.
+The [package README](../../generators/dendrite/README.md#options) explains each option in more detail.
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -645,9 +594,7 @@ Run `./hexgrid dendrite --help` for the complete flag list and the defaults that
 
 ## `hexgrid vault`
 
-`hexgrid vault` generates a map of data vaults with [`generators/vault`](../../generators/vault/README.md) and writes it as an SVG file. Each vault is a core inside concentric hexagonal walls, and gates in the walls connect a maze of corridors in the bands between the walls. An intrusion route in the accent color runs from an access port on the canvas edge, through the gates and the maze, to a core, and trunk lines connect several vaults. The [examples](../../generators/vault/examples/README.md) show the range of maps that the options produce. The `serve` subcommand also offers a [web interface](#vault-interface) for this generator.
-
-The default output filename is `vault.svg`. The default canvas is 10 inches wide by 8 inches high, and all dimension flags are expressed in inches.
+`hexgrid vault` draws a map of data vaults with [`generators/vault`](../../generators/vault/README.md). Each vault is a core inside concentric hexagonal walls. Gates in the walls lead into a maze of corridors that fills the bands between the walls. An accent-colored intrusion route runs from an access port on the edge of the canvas, through the gates and the maze, to a core, and trunk lines connect the vaults to each other. The [examples](../../generators/vault/examples/README.md) show the range of maps that the options produce.
 
 ### Examples
 
@@ -671,9 +618,9 @@ Generate four vaults that trunk lines connect, without an intrusion route:
   -o vault-network.svg
 ```
 
-### Command-line options
+### Options
 
-Run `./hexgrid vault --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/vault/README.md#options) explains each option in more detail. To turn off a Boolean flag whose default is `true`, pass it with `=false`, for example `--trunks=false`.
+The [package README](../../generators/vault/README.md#options) explains each option in more detail.
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -704,9 +651,7 @@ Run `./hexgrid vault --help` for the complete flag list and the defaults that th
 
 ## `hexgrid sigil`
 
-`hexgrid sigil` generates a symmetric, emblem-like design with [`generators/sigil`](../../generators/sigil/README.md) and writes it as an SVG file. The generator places hexagonal components of several sizes around a central component and connects them with trace bundles. Every component and trace is repeated by the rotations and mirror images of a symmetry group, so the design reads as a seal, a snowflake, or a mask that suits a patch. The [examples](../../generators/sigil/examples/README.md) show the range of designs that the options produce. The `serve` subcommand also offers a [web interface](#sigil-interface) for this generator.
-
-The default output filename is `sigil.svg`. The default canvas is 10 inches square, and all dimension flags are expressed in inches. The component radii are multiples of the pitch.
+`hexgrid sigil` draws a symmetric emblem with [`generators/sigil`](../../generators/sigil/README.md). The generator places hexagonal components of several sizes around a central component and connects them with bundles of traces. It repeats every component and trace under the rotations and reflections of a symmetry group, so the design looks like a seal, a snowflake, or a mask. The [examples](../../generators/sigil/examples/README.md) show the range of designs that the options produce.
 
 ### Examples
 
@@ -740,9 +685,9 @@ Generate a dense design that is symmetric only from left to right:
   -o mask.svg
 ```
 
-### Command-line options
+### Options
 
-Run `./hexgrid sigil --help` for the complete flag list and the defaults that the program reports. The [package README](../../generators/sigil/README.md#options) explains each option in more detail. To turn off a Boolean flag whose default is `true`, pass it with `=false`, for example `--accent-center=false`.
+The [package README](../../generators/sigil/README.md#options) explains each option in more detail.
 
 | Flag | Default | Description |
 | --- | ---: | --- |
@@ -778,33 +723,82 @@ Run `./hexgrid sigil --help` for the complete flag list and the defaults that th
 
 ## `hexgrid serve`
 
-`hexgrid serve` serves a web interface for each generator. Each interface generates SVG artwork on the server, previews the result in the browser, and downloads the currently displayed SVG. Its Open in Editor button opens the displayed design in the [editor](#editor-interface) in a new tab, so that you can change it by hand while the generator page keeps its settings.
-
-You can zoom into the preview of every page. The mouse wheel and a trackpad pinch zoom around the pointer, the + and - keys zoom in and out, and the 0 key fits the whole design in the view again. The controls in the bottom-left corner of the preview do the same and show the zoom level. Dragging with the right mouse button pans a zoomed view on every page, so the preview has no context menu. On a generator page, a drag with the left button also pans the preview, and a double-click fits it again. The pages resize the image instead of scaling it, so the SVG stays sharp at every zoom. The server also serves the [editor](#editor-interface), where you draw your own components and traces and the server renders them with the `hexgrid` library.
+`hexgrid serve` runs a web server that lets you work with the generators interactively. Start it and open http://127.0.0.1:8080 in a browser:
 
 ```sh
 ./hexgrid serve
 ```
 
-Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different address:
+To listen on a different address, pass `--addr`:
 
 ```sh
 ./hexgrid serve --addr 0.0.0.0:8080
 ```
 
-The landing page at `/` shows the editor's card in its header, apart from the grid of the generators' cards below it, because the editor is not a generator. The background of each card is an example of that page's output, and clicking a card opens the page. Every page has a navigation bar at the top that links to the landing page, to the generators, and to the editor, and that highlights the current page. The editor's link sits at the right end of the bar, apart from the generators. The generator pages share the markup in [`layout.html`](internal/servecmd/web/layout.html), the script in [`static/generator.js`](internal/servecmd/web/static/generator.js), and the style in [`page.html`](internal/servecmd/web/page.html), which matches the landing page. Each page's own HTML file defines only its title, its texts, its accent colors, and its settings sections, and the comment at the top of `layout.html` lists the templates that a page defines. Each page's script in [`static/`](internal/servecmd/web/static) passes the page's own settings to `createGeneratorPage`. The scripts are ES modules, and the Go templates contain no JavaScript. The server sends the data that a script needs, such as the color presets and the default request, in JSON blocks in the page.
+The landing page links to a page for each generator and to the editor.
 
-The card images are SVG files in [`internal/servecmd/web/images/`](internal/servecmd/web/images), and the program embeds them when you build it. The [`generate.sh`](internal/servecmd/web/images/generate.sh) script in that directory regenerates them with the `hexgrid` program. Run it after a change to a generator's output, and then rebuild `hexgrid`:
+### Generator pages
 
-```sh
-cmd/hexgrid/internal/servecmd/web/images/generate.sh
-```
+A generator page has a control for every option of the generator, and it redraws the preview shortly after you change a setting. The page keeps the seed fixed by default, so the design stays the same while you adjust the other settings. To get a new design, click the button next to the seed.
 
-The script does not regenerate `editor.svg`, because no generator draws it. That image is a layout that was saved from the editor. To change it, open it in the editor with Open SVG, edit it, and save it back to `editor.svg` in the same directory.
+Save SVG downloads the image in the preview. Open in Editor opens the image in the [editor](#editor) in a new tab, where you can change the design by hand.
 
-To add a generator to the landing page and the navigation bar, add an entry to `generatorPages` in [`internal/servecmd/landing.go`](internal/servecmd/landing.go) and add a command that writes `<name>.svg` to `generate.sh`.
+The Color preset menu fills in the page's color inputs from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Default colors preset restores the generator's own colors. Every page offers the same palettes.
 
-### Routes
+To zoom the preview, use the mouse wheel, a trackpad pinch, or the + and - keys. Drag the preview to pan it, and press 0 or double-click to fit the whole image in the view again.
+
+### Editor
+
+The editor lets you draw a design by hand with the same elements that the generators use. You place components on the cells of a hexagonal grid and connect them with traces. After each change, the page sends the drawing to the server, which renders it with `hexgrid.Render`. The image in the editor is therefore exactly the image that a Go program would get from the library for the same scene.
+
+#### Drawing
+
+Choose a tool in the toolbar, either with the mouse or with the key in parentheses. The toolbar also shows the options of the current tool, such as the style and size of new components.
+
+| Tool | Use |
+| --- | --- |
+| Select (S) | Click a component or trace to select it, or Ctrl+click (Command+click on a Mac) to add it to the selection or remove it from the selection. The toolbar then shows the options that the selected items share, and a change in the toolbar applies to every selected item. Press Delete to erase the selection. |
+| Component (C) | Click a cell, or drag across cells, to place components with the chosen style and size. A new component replaces any component that the current layer already has on the cell. |
+| Trace (T) | Click a component to start a trace, and then click to add each corner. Every segment of a trace follows one of the three grid axes, so the editor moves each corner to the nearest cell along an axis. To finish the trace, click a component, or double-click or press Enter to end the trace at a terminal pad. Press Backspace to remove the last corner, or press Escape to discard the trace. |
+| Eraser (E) | Click a component or trace, or drag across several, to erase them. When you erase the last component on a cell, the eraser also erases the traces that start or end at the cell, because every trace must start at a component. |
+| Pan (H) | Drag to move a zoomed view. With any tool, you can also pan by dragging with the right or middle mouse button, or by dragging while you hold the space bar. |
+| Move to layer (F) | Click a component or trace to move it to the current layer. |
+
+A component's size is a multiple of the Component radius setting, which is independent of the grid's pitch. A large component can therefore cover several cells of a fine grid.
+
+When a trace ends at a component, the trace tool's "End at a component" option decides how the trace ends. Pad ends the trace at a terminal pad inside the component, and Border stops every line of the trace at the component's border.
+
+If the library rejects part of the drawing, for example because the lines of a trace do not fit inside a small component, the editor outlines the trace in red and shows the error. It keeps showing the last image that rendered until you fix the problem.
+
+#### Layers
+
+Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 8 layers, and each layer has a name, a color, and an optional glow. The tools draw on the layer that you select in the Layers list.
+
+The server renders the bottom layer as the scene's base layer and each layer above it as a `hexgrid.GridOverlay`. Each layer can hold its own component on a cell, so you can draw a small component on a higher layer inside a larger one on a lower layer, in the same way that the PCB generator draws its power cores inside its contacts. A trace attaches to a cell rather than to a particular component, so a trace on one layer can end at a component on another layer.
+
+The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components and traces, and it also erases the traces of other layers that end at its components.
+
+#### Saving and opening designs
+
+Save SVG downloads the rendered image. The SVG also records the drawing itself, so Open SVG can load the file back into the editor later.
+
+Open SVG can also open an image from any generator. A generator's SVG records the options and seed that produced it instead of a drawing, so the server runs the generator again with those options and converts the result into layers. The bottom layer holds the generator's base layer, and each layer above it holds one of the generator's accent layers, such as Power or Intrusion. The Open in Editor button of a generator page uses the same conversion. The conversion has three limitations:
+
+- If a different version of the generator made the SVG, the regenerated design can differ from the image. The editor still opens the design, and it shows a warning.
+- The editor does not support labels yet, so it leaves out the circuit generator's labels.
+- Some generators attach traces to cells where no layer draws a component. The editor puts invisible components on those cells in a hidden layer named "Hidden anchors," because every trace must start at a component.
+
+Opening a design replaces the current drawing and its settings. Undo brings back the previous drawing, but it does not bring back the previous settings.
+
+#### Undo, clearing, and resetting
+
+Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing and the layers, but they do not cover changes in the settings panel. Clear erases the drawing and keeps the settings. Reset restores the default settings, such as the canvas size and the grid's pitch, and keeps the drawing. Because you cannot undo a reset, the editor asks you to confirm it.
+
+The editor saves the drawing and the settings in the browser's local storage, so you do not lose your work when you reload the page.
+
+### HTTP API
+
+The pages use the following routes. You can also call the APIs directly.
 
 | Route | Purpose |
 | --- | --- |
@@ -831,108 +825,59 @@ To add a generator to the landing page and the navigation bar, add an entry to `
 | `POST /api/editor/render` | The editor's rendering API. |
 | `POST /api/editor/import` | The API that converts a generator's SVG into an editor layout. |
 
-Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`. Each field of a generator API has the name of a field of the generator's `Options` type, such as `Width` or `BaseColor`, and the server matches the names without regard to case. A generator request also has the fields `Seed`, which holds the seed as a string, and `SeedSet`, which tells the server to use that seed instead of a random one. The circuit API takes `TrackCountWeights` as a comma-separated string, and it uses `FontColor` only if the request sets `FontColorSpecified` to true. The editor APIs take a layout or generation metadata instead of generator options, and the [Editor interface](#editor-interface) section describes them.
+Each API accepts one JSON object and returns an SVG string. A generator API takes the fields of the generator's `Options` type, such as `Width` or `BaseColor`, and the server matches the field names without regard to case. If a request leaves out a field, the server uses the value from the generator's `DefaultOptions`. The server rejects a request that contains an unknown field.
 
-### PCB interface
-
-The controls cover the PCB generator options: canvas dimensions, base/accent colors, an independent background-grid color (defaulting to the base color when unspecified), independent base-color and accent-color neon glow controls (enablement, blur radius, and opacity for each), component and cluster counts, component geometry (including independent minimum/maximum cluster-component radii and a separately configurable power-source component radius), minimum and maximum active power feeds per cluster (including zero), optional randomized inter-cluster traces, bent decorative traces (target count, inclusive minimum/maximum length, and maximum bends; parallel-line count uses the max-parallel setting), top/bottom power-source rows, contact spacing and style, the active-source span and power-source trapezoid constraints, routing dimensions, per-placement power-route attempts, complete-generation seed attempts, background grid settings, and reproducible seeds. Complete-generation retries use deterministic fallback seeds derived from the current seed and occur only after randomized placement/routing exhaustion. The page also has the [color preset menu](#color-presets).
-
-Generation is debounced while settings change. When newer settings trigger generation, the browser aborts the previous fetch and ignores any stale response. The page saves the SVG currently displayed in the preview. A fixed seed keeps the randomized composition reproducible; the Generate new layout button changes that seed when fixed-seed mode is enabled.
-
-### District interface
-
-The controls cover every option of the district generator: the canvas size and hexagon orientation, the building, border, grid, and background colors, the district count, the number of border traces and the border step, the four style weights, the building density and street spacing, the pitch and the stroke and spacing dimensions, an independent glow for the buildings and for the borders, the background grid, and the seed. The page also has the [color preset menu](#color-presets).
-
-The page shares the behavior of the PCB page. It regenerates the map after a short pause when a setting changes, and it ignores the response to any request that newer settings replace. A fixed seed keeps the same districts while you change other settings, and the Generate new map button chooses a new seed.
-
-### Truchet interface
-
-The controls cover every option of the Truchet generator: the canvas size and hexagon orientation, the curve, accent, grid, and background colors, the probabilities of straight lines, outer arcs, and empty tiles, the range of traces per curve, the probabilities of accent loops, vias, and tile-center components, the pitch and the stroke and spacing dimensions, an independent glow for the curves and for the accent loops, the background grid, and the seed. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the pattern after a short pause when a setting changes.
-
-### Drainage interface
-
-The controls cover every option of the drainage generator: the canvas size and hexagon orientation, the channel, main stem, grid, and background colors, the outlet count and edge, the roughness, the channel step and threshold, the number of traces in the largest channels, the number of accented main stems, the pitch and the stroke and spacing dimensions, an independent glow for the channels and for the main stems, the background grid, and the seed. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the network after a short pause when a setting changes.
-
-### Dendrite interface
-
-The controls cover every option of the dendrite generator: the canvas size and hexagon orientation, the branch, main branch, grid, and background colors, the growth algorithm, the root count and placement, the growth step, the density, the stickiness and the reach, the branch threshold, the number of traces in the thickest branches, the number of accented main branches, the pitch and the stroke and spacing dimensions, an independent glow for the branches and for the main branches, the background grid, and the seed. The page disables the stickiness while the growth algorithm is colonization and disables the reach while it is aggregation, because each algorithm uses only one of them. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the trees after a short pause when a setting changes.
-
-### Vault interface
-
-The controls cover every option of the vault generator: the canvas size and hexagon orientation, the wall and corridor, intrusion route, grid, and background colors, the number of vaults, walls, and gates, the number of traces in each wall, the corridor step and straightness, the intrusion route and the trunk lines and their number of traces, the pitch and the stroke and spacing dimensions, an independent glow for the walls and corridors and for the intrusion route, the background grid, and the seed. The page disables the trunk-line trace count while the trunk lines are off. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the map after a short pause when a setting changes.
-
-### Sigil interface
-
-The controls cover every option of the sigil generator: the canvas size and hexagon orientation, the base, accent, grid, and background colors, the symmetry, the number of component groups, the radii of the center and of the other components, the number of extra connections, the range of traces per connection, the probabilities of rays and accent traces, whether the center uses the accent color, the corruption, the number and color of the breaches, the pitch and the stroke and spacing dimensions, an independent glow for the base layer, the accent layer, and the breaches, the background grid, and the seed. The page disables the accent-center checkbox while the center radius is 0. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the sigil after a short pause when a setting changes.
-
-### Editor interface
-
-The editor is a drawing page for the `hexgrid` scene API itself. You place components on the hexagonal grid and draw traces between them, and the server renders the drawing with `hexgrid.Render`. The page shows the rendered SVG on the canvas and draws its own marks above it, such as faint guide outlines of the cells, the item under the pointer, and the trace that you are drawing. Clear the Guides checkbox to hide the guide outlines. The guides do not appear in the saved SVG.
-
-A toolbar below the page's header spans both the settings panel and the canvas, so it stays in view while the settings panel scrolls. Its left end holds six tools, which you can choose with the mouse or with the key in parentheses. The options of the current tool follow the tools in the same row, and the editing actions sit at the right end:
-
-| Tool | Use |
-| --- | --- |
-| Select (S) | Click a component or trace to select it, and Ctrl+click (Command+click on a Mac) to add an item to the selection or remove it. The toolbar shows the options that every selected item has: the layer for any selection, the style and size if every selected item is a component, and the number of lines and the end if every selected item is a trace. An option whose value differs between the selected items is blank, and choosing a value applies it to all of them in one undo step. Only the selected traces that end at a component can stop at its border. The Delete button and the Delete key erase the whole selection. |
-| Component (C) | Click a cell, or drag across cells, to place components of the chosen style (single, double, or triple outline) and size on the current layer. The size multiplies the component radius. If the current layer already has a component on the cell, the new component replaces it. |
-| Trace (T) | Click a component to start a trace, and then click to add each corner. Every segment follows one of the three grid axes, so the editor moves each corner to the axis cell nearest to the pointer. Clicking a component ends the trace there. Double-click, press Enter, or click Finish to end the trace at the last corner with a terminal pad. Press Backspace to remove the last corner, and press Escape or click Cancel to discard the trace. |
-| Eraser (E) | Click a component or trace, or drag across them, to erase them. If erasing a component leaves its cell without a component, the eraser also erases the traces that start or end at the cell, because the library requires every trace to start at a component. |
-| Pan (H) | Drag to move a zoomed view. With any tool, you can also pan by dragging with the right or middle mouse button, or by holding the space bar and dragging. |
-| Move to layer (F) | Click a component or trace to move it to the current layer. A component that moves to a cell where the current layer already has a component replaces that component. |
-
-When the Component tool points at a cell, a solid outline in the size of the background grid's hexagons marks the cell, and a dashed outline shows the size of the component that a click places there. The component radius is a separate setting, so a component can cover several cells of a fine grid.
-
-Each trace has a number of parallel lines. The "End at a component" choice of the trace tool decides how a trace that ends at a component looks. If you choose Pad, the trace ends in a terminal pad inside the component. If you choose Border, every line stops at the component's border. A trace that ends at an empty cell always ends in a terminal pad.
-
-The Layers section lists the layers with the topmost layer first, and a drawing can have up to 8 layers. The tools draw on the layer that is selected in the list. Each layer has a name, a color, and an optional glow. The Add, Raise, Lower, and Delete buttons change the list. Deleting a layer erases its components and traces, together with the traces of other layers that start or end at its components. The eye button hides a layer, and the saved SVG leaves out hidden layers. The server renders the first layer as the scene's base layer and each later layer as a `hexgrid.GridOverlay`, in the order of the list. Each layer can hold its own component on a cell, so a component on a higher layer can sit on top of a component on a lower layer, as the PCB generator's power cores sit inside its power contacts. A trace attaches to a cell, not to one of the components on it, so a trace can connect components on different layers. In each layer that has no component of its own on a cell, the server adds a hidden copy of the cell's component on the highest layer, and the library clips the layer's traces at that copy's border.
-
-The settings panel also sets the canvas size, the hexagon orientation, the background, the grid pitch and hexagon radius, the background grid, and the dimensions of the components and traces. Changing the orientation or the canvas size keeps each component on the same axial grid position.
-
-Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing and to the layers. Clear erases every component and trace and keeps the settings. Reset does the opposite: it restores the default canvas and grid settings, such as the canvas size, the orientation, and the pitch, and it keeps the drawing and its layers. The settings in the settings panel are not part of the undo history, so Reset asks for confirmation first. The page saves the drawing and the settings in the browser's local storage, so the drawing survives a reload.
-
-The page sends the whole layout to `/api/editor/render` after each change. If the library rejects a trace, for example because its lines do not fit inside a small component, the server names the trace's index in the response, and the page shows the error and outlines that trace in red. The page keeps showing the last image that rendered.
-
-Save SVG downloads the rendered SVG. The server stores the layout in the SVG's generation metadata under the generator name `editor`, so Open SVG can load a saved SVG back into the editor.
-
-Open SVG also opens the SVGs of the generators. Their metadata holds the generator's options and seed instead of a layout, so the page sends the metadata to `/api/editor/import`. The server applies the same resource limits as the generator's page, regenerates the scene with the generator's `GenerateScene` function, and converts the scene into a layout:
-
-- The scene's base layer becomes the bottom layer, and each overlay becomes a layer above it, named after the overlay, such as "Power" or "Intrusion." Each layer keeps the color and glow of its source layer.
-- Each layer holds the components that the same layer of the scene draws. Generators also put hidden copies of components in other layers so that those layers can connect traces to them. The import leaves those copies out, because the render endpoint adds them again.
-- If no layer draws a component on a cell but a trace starts or ends there, the import puts that component in an extra layer named "Hidden anchors," which is hidden.
-
-The Open in Editor button of a generator page uses the same import. It passes the SVG's generation metadata to the editor through the browser's local storage, and the editor imports it when it starts. The design replaces the drawing that was open in the editor, but the replaced drawing goes onto the undo history, and the notice says so.
-
-The page shows a notice above the canvas with any warnings until you dismiss it. The import warns about two cases:
-
-- If a different version of the generator made the SVG, the regenerated drawing can differ from the image. The import still opens it.
-- The editor has no labels yet, so the import leaves out the circuit generator's labels.
-
-### Color presets
-
-Every generator page has a "Color preset" menu in its "Canvas and appearance" section, and the editor has one in its "Canvas" section. When you choose a preset, the page copies the preset's colors into its color inputs and regenerates the image. You can adjust each color afterward. The menu does not change any other setting.
-
-The first preset, "Default colors," restores the generator's default colors and a transparent background. The other presets are the same on every page: Neon, Synthwave, Downtown, Sprawl, Ember, Forest, Industrial, Monochrome, and Blueprint. Each of these presets sets a dark background color.
-
-Each preset has a base color, an accent color, a grid color, and a background color. The following table shows which input on each page receives the base, accent, and grid colors:
-
-| Page | Base color | Accent color | Grid color |
-| --- | --- | --- | --- |
-| Circuit | Stroke color | Font color | Grid color |
-| PCB | Base color | Power color | Grid color |
-| District | Building color | Border color | Grid color |
-| Truchet | Curve color | Accent loop color | Grid color |
-| Drainage | Channel color | Main stem color | Grid color |
-| Dendrite | Branch color | Main branch color | Grid color |
-| Vault | Wall and corridor color | Intrusion route color | Grid color |
-| Sigil | Base color | Accent color | Grid color |
-| Editor | Color of the bottom layer | Color of the second layer from the bottom | Grid color |
-
-The circuit page uses the font color only if you select "Use a custom font color." Otherwise, the labels use the stroke color.
-
-The shared presets are defined in `sharedColorPresets` in [`internal/servecmd/presets.go`](internal/servecmd/presets.go). If you add or change an entry there, the menu of every page changes. Each page builds its "Default colors" preset from its generator's `DefaultOptions`.
+A generator request has two more fields that control the seed. `Seed` holds the seed as a string, and `SeedSet` tells the server to use that seed instead of a random one. The circuit API also differs from the other APIs in two ways. It takes `TrackCountWeights` as a comma-separated string, and it uses `FontColor` only if the request sets `FontColorSpecified` to true.
 
 ### Limits
 
-The server rejects a request with status `400` if the canvas is wider or taller than 100 inches, if a component, cluster, connection, parallel-track, route-step, route-attempt, power-source, or district count exceeds the server's limit, if an editor layout has more than 8 layers, 10,000 components, or 10,000 traces, a trace with more than 8 lines, or a component larger than 10 times the component radius, or if the canvas would hold more than about 250,000 lattice cells at the requested pitch. It also rejects a request if building the lattice would require examining more than 4,000,000 positions, which can happen on a long, narrow canvas.
+The server limits how much work one request can cause. It rejects a request with status `400` in the following cases:
 
-The server runs at most one generation per CPU at a time across all generators, and each request has 30 seconds to wait for its turn and generate. The server returns status `503` if the request ends while it waits, and status `504` if generation takes too long.
+- The request body is larger than 1 MiB.
+- The canvas is wider or taller than 100 inches.
+- The canvas would hold more than about 250,000 lattice cells at the requested pitch, or building the lattice would require examining more than 4,000,000 positions. The second limit applies mainly to long, narrow canvases.
+- A count option, such as the number of components, clusters, connections, power sources, or districts, exceeds the server's limit for that option.
+- An editor layout has more than 8 layers, 10,000 components, or 10,000 traces, or it has a trace with more than 8 lines or a component larger than 10 times the component radius.
+
+The server runs at most one generation per CPU at a time, across all generators. Each request has 30 seconds to wait for its turn and to finish generating. The server returns status `503` if the time runs out while the request waits, and status `504` if the time runs out during generation.
+
+## Working on the program
+
+### Source layout
+
+The program keeps each subcommand in its own package under `internal/`:
+
+| Path | Contents |
+| --- | --- |
+| [`main.go`](main.go) | The root command, which adds every subcommand. |
+| `internal/<name>cmd/` | One package for each generator subcommand, such as [`internal/circuitcmd/`](internal/circuitcmd). Each package defines its subcommand's flags, passes the options to the generator, and writes the SVG file. |
+| [`internal/servecmd/`](internal/servecmd) | The `serve` subcommand. It holds the HTTP routes, the handlers and request type of each page, and the editor's render and import APIs. |
+| [`internal/servecmd/web/`](internal/servecmd/web) | The HTML templates of the pages, the pages' scripts in `static/`, and the card images of the landing page. The program embeds these files when you build it. |
+| [`internal/flagvalue/`](internal/flagvalue) | The parsers for seeds and comma-separated lists, which the generator subcommands and the circuit page share. |
+
+### How the web pages are built
+
+The server renders each page from a Go template in [`web/`](internal/servecmd/web) and serves the page's script from [`web/static/`](internal/servecmd/web/static). The server's content security policy forbids inline scripts, so the templates contain no JavaScript. When a script needs data from the server, such as the page's default request or its color presets, the template writes the data into a JSON block in the page, and the script reads the block.
+
+All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the generator's API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ from page to page, such as the title and the settings sections, and the comment at the top of `layout.html` lists those parts. The page's script, such as `static/pcb.js`, passes the page's own settings to `createGeneratorPage` in `generator.js`.
+
+The color presets that every page shares are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
+
+### Adding a generator page
+
+To add a page for a new generator, follow the pattern of an existing page, such as the PCB page:
+
+1. Add `internal/servecmd/<name>.go` with the page's request type and its page and generation handlers, and register both routes in [`serve.go`](internal/servecmd/serve.go).
+2. Add the page's template as `web/<name>.html` and its script as `web/static/<name>.js`.
+3. Add an entry to `generatorPages` in [`landing.go`](internal/servecmd/landing.go), so that the landing page and the navigation bar list the page.
+4. Add a command that writes `<name>.svg` to the card-image script that the next section describes, and run the script.
+
+### Card images
+
+The cards on the landing page show example images, which are SVG files in [`web/images/`](internal/servecmd/web/images). The program embeds these files, so after you change a generator's output, regenerate the images with [`generate.sh`](internal/servecmd/web/images/generate.sh) and rebuild `hexgrid`:
+
+```sh
+cmd/hexgrid/internal/servecmd/web/images/generate.sh
+```
+
+The script does not regenerate `editor.svg`, because no generator draws that image. It is a drawing that was saved from the editor. To change it, open it in the editor with Open SVG, edit it, and save it back to `editor.svg`.
