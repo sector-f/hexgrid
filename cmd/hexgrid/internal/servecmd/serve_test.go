@@ -3,6 +3,7 @@ package servecmd
 import (
 	"encoding/json"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -34,16 +35,19 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodGet, "/images/missing.svg", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/generate.sh", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/", "", http.StatusNotFound, nil},
-		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"Circuit Motif Generator", "'/api/circuit/generate'"}},
-		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", "'/api/pcb/generate'"}},
+		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"Circuit Motif Generator", `src="/static/circuit.js"`}},
+		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", `src="/static/pcb.js"`}},
 		{http.MethodPost, "/api/circuit/generate", "{}", http.StatusOK, []string{`"svg"`}},
-		{http.MethodGet, "/district", "", http.StatusOK, []string{"District Map Generator", "'/api/district/generate'"}},
-		{http.MethodGet, "/truchet", "", http.StatusOK, []string{"Truchet Tile Generator", "'/api/truchet/generate'"}},
-		{http.MethodGet, "/drainage", "", http.StatusOK, []string{"Drainage Network Generator", "'/api/drainage/generate'"}},
-		{http.MethodGet, "/dendrite", "", http.StatusOK, []string{"Dendrite Generator", "'/api/dendrite/generate'"}},
-		{http.MethodGet, "/vault", "", http.StatusOK, []string{"Data Vault Generator", "'/api/vault/generate'"}},
-		{http.MethodGet, "/sigil", "", http.StatusOK, []string{"Sigil Generator", "'/api/sigil/generate'"}},
-		{http.MethodGet, "/editor", "", http.StatusOK, []string{"Editor", "'/api/editor/render'", `"layers":[{"name":"Base"`}},
+		{http.MethodGet, "/district", "", http.StatusOK, []string{"District Map Generator", `src="/static/district.js"`}},
+		{http.MethodGet, "/truchet", "", http.StatusOK, []string{"Truchet Tile Generator", `src="/static/truchet.js"`}},
+		{http.MethodGet, "/drainage", "", http.StatusOK, []string{"Drainage Network Generator", `src="/static/drainage.js"`}},
+		{http.MethodGet, "/dendrite", "", http.StatusOK, []string{"Dendrite Generator", `src="/static/dendrite.js"`}},
+		{http.MethodGet, "/vault", "", http.StatusOK, []string{"Data Vault Generator", `src="/static/vault.js"`}},
+		{http.MethodGet, "/sigil", "", http.StatusOK, []string{"Sigil Generator", `src="/static/sigil.js"`}},
+		{http.MethodGet, "/editor", "", http.StatusOK, []string{"Editor", `src="/static/editor.js"`, `"layers":[{"name":"Base"`}},
+		{http.MethodGet, "/static/truchet.js", "", http.StatusOK, []string{"'/api/truchet/generate'"}},
+		{http.MethodGet, "/static/editor.js", "", http.StatusOK, []string{"'/api/editor/render'"}},
+		{http.MethodGet, "/static/missing.js", "", http.StatusNotFound, nil},
 		{http.MethodPost, "/api/pcb/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/district/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/truchet/generate", "{}", http.StatusOK, []string{`"svg"`}},
@@ -209,5 +213,29 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestStaticScriptsAreJavaScript checks that the server sends each page script
+// with a JavaScript content type, because browsers refuse to run an ES module
+// with any other type.
+func TestStaticScriptsAreJavaScript(t *testing.T) {
+	names, err := fs.Glob(staticFiles, "web/static/*.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(names) == 0 {
+		t.Fatal("no scripts are embedded")
+	}
+	for _, name := range names {
+		path := "/static/" + strings.TrimPrefix(name, "web/static/")
+		response := httptest.NewRecorder()
+		newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		if response.Code != http.StatusOK {
+			t.Errorf("GET %s: status = %d, want %d", path, response.Code, http.StatusOK)
+		}
+		if got := response.Header().Get("Content-Type"); !strings.HasPrefix(got, "text/javascript") {
+			t.Errorf("GET %s: content type = %q, want JavaScript", path, got)
+		}
 	}
 }

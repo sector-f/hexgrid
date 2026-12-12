@@ -5,28 +5,5 @@
             {{- end}}
           </select></div>{{end}}
 
-{{define "colorPresetScript"}}<script>
-    // colorPresets lists the palettes of the color preset menu. The server
-    // fills it in from sharedColorPresets in presets.go.
-    const colorPresets = {{.Presets}};
-
-    // applyColorPreset copies the colors of the preset with the given name into
-    // the page's inputs. The inputs argument maps "base", "accent", and "grid"
-    // to the ids of the color inputs that receive those colors. Every page has
-    // backgroundMode and backgroundColor inputs, so applyColorPreset sets the
-    // background itself. If no preset has the name, it does nothing.
-    function applyColorPreset(name, inputs) {
-      const preset = colorPresets.find(p => p.name === name);
-      if (!preset) return;
-      for (const [color, id] of Object.entries(inputs)) {
-        document.getElementById(id).value = preset[color];
-      }
-      const backgroundMode = document.getElementById('backgroundMode');
-      if (preset.background) {
-        backgroundMode.value = 'custom';
-        document.getElementById('backgroundColor').value = preset.background;
-      } else {
-        backgroundMode.value = 'none';
-      }
-    }
-  </script>{{end}}
+{{/* colorPresetData sends the page's color presets to presets.js. */}}
+{{define "colorPresetData"}}<script type="application/json" id="colorPresets">{{.Presets}}</script>{{end}}

@@ -136,10 +136,16 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 				t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
 			}
 			body := response.Body.String()
+			script, err := staticFiles.ReadFile("web/static" + test.path + ".js")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(script), "presetInputs: "+test.literal) {
+				t.Errorf("the page script does not contain %q", "presetInputs: "+test.literal)
+			}
 
 			want := []string{
-				`const colorPresets = [{"name":"default","label":"Default colors",`,
-				"presetInputs: " + test.literal,
+				`<script type="application/json" id="colorPresets">[{"name":"default","label":"Default colors",`,
 			}
 			for _, preset := range test.presets {
 				want = append(want, fmt.Sprintf(`<option value="%s">%s</option>`, preset.Name, preset.Label))

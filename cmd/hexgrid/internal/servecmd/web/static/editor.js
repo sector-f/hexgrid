@@ -1,0 +1,1416 @@
+import { editorImportKey } from './editorlink.js';
+import { applyColorPreset, colorPresets } from './presets.js';
+import { createZoom } from './zoom.js';
+
+// defaultLayout is the layout that the page starts with if the browser
+// has no saved layout. The server sends it in the editorDefaults block of
+// the page, from defaultEditorRequest in editor.go.
+const defaultLayout = JSON.parse(document.getElementById('editorDefaults').textContent);
+const storageKey = 'hexgrid-editor-layout';
+const maxLayers = 8;
+const maxUndo = 200;
+const SQRT3 = Math.sqrt(3);
+// These are the six axial directions to the neighbors of a cell.
+const directions = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+// These colors are offered, in order, to each new layer.
+const newLayerColors = ['#ff3fb4', '#f7e65c', '#76e39a', '#b967ff', '#ff6a3d', '#8fa8ff', '#ffffff', '#2bd9e6'];
+// paintPattern matches the colors that the server accepts. It is the
+// same pattern as paintPattern in serve.go.
+const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
+
+// The settings form holds these inputs. Each input's id is also its
+// field name in the request that the server renders.
+const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius'];
+const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
+
+const el = id => document.getElementById(id);
+const form = el('settingsForm');
+const editor = el('editor');
+const rendered = el('rendered');
+const marks = el('marks');
+const guides = el('guides');
+const status = el('status');
+
+const toolHints = {
+  select: 'Click a component or trace to select it, and Ctrl+click to add items to the selection or remove them. Press Delete to erase the selection.',
+  component: 'Click a cell, or drag across cells, to place components on the current layer. A component replaces the one that the current layer already has on the cell.',
+  trace: 'Click a component to start a trace.',
+  eraser: 'Click a component or trace, or drag across them, to erase them.',
+  fill: 'Click a component or trace to move it to the current layer.',
+  pan: 'Drag to move the view. With any tool, you can also drag with the right or middle mouse button, or hold Space and drag.'
+};
+const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', eraser: 'Eraser', fill: 'Move to layer', pan: 'Pan' };
+
+// doc is the drawing: its layers, components, and traces. Undo and redo
+// restore earlier copies of it. The drawing settings are not part of it.
+let doc = { layers: [], components: [], traces: [] };
+let undoStack = [];
+let redoStack = [];
+// editSnapshot is the copy of doc from before the current drag or field
+// edit began. The whole drag or edit becomes one undo step.
+let editSnapshot = null;
+
+let tool = 'component';
+let currentLayer = 0;
+let componentStyle = 'single';
+let traceEnd = 'pad';
+// draft is the trace that the trace tool is drawing: { start, path }.
+let draft = null;
+// selection lists the selected components and traces as { kind, item }
+// entries, where item is the component or trace object itself. The
+// entries keep pointing at the right items when erasing or moving other
+// items changes the indexes of the arrays.
+let selection = [];
+let errorTrace = null;
+let hoverPoint = null;
+let dragging = false;
+let lastDragCell = null;
+let geometry = null;
+
+let currentSVG = '';
+let imageURL = '';
+// view is the part of the canvas that is in view, in inches. The zoom
+// sets it.
+let view = null;
+let renderTimer = null;
+let rendering = false;
+let renderPending = false;
+
+function num(id) { return Number(el(id).value); }
+function sameCell(a, b) { return a.q === b.q && a.r === b.r; }
+function plural(count, word) { return count + ' ' + word + (count === 1 ? '' : 's'); }
+
+function setStatus(message, isError = false) {
+  status.textContent = message;
+  status.classList.toggle('error', isError);
+}
+
+// ---- Grid geometry ----
+
+// readGeometry reads the settings that the editor needs to map between
+// grid positions and inches.
+function readGeometry() {
+  const g = {
+    width: num('width'),
+    height: num('height'),
+    pitch: num('pitch'),
+    orientation: el('orientation').value,
+    componentRadius: num('componentRadius'),
+    traceSpacing: num('traceSpacing')
+  };
+  g.valid = [g.width, g.height, g.pitch, g.componentRadius].every(v => Number.isFinite(v) && v > 0) &&
+    g.width <= 100 && g.height <= 100 && Number.isFinite(g.traceSpacing);
+  return g;
+}
+
+// toPoint returns the center of a cell in inches. It matches
+// PositionToPoint in internal/gridgeom: the origin is the center of the
+// canvas, and in the pointy orientation, q increases to the east and r
+// increases to the southeast.
+function toPoint(cell) {
+  const { width, height, pitch } = geometry;
+  if (geometry.orientation === 'flat') {
+    return { x: width / 2 + pitch * cell.q * SQRT3 / 2, y: height / 2 + pitch * (cell.q / 2 + cell.r) };
+  }
+  return { x: width / 2 + pitch * (cell.q + cell.r / 2), y: height / 2 + pitch * cell.r * SQRT3 / 2 };
+}
+
+// cellAt returns the cell whose center is nearest to a point in inches.
+// It inverts toPoint and then rounds the fractional position to the
+// nearest cell.
+function cellAt(point) {
+  const { width, height, pitch } = geometry;
+  const dx = point.x - width / 2;
+  const dy = point.y - height / 2;
+  let q, r;
+  if (geometry.orientation === 'flat') {
+    q = dx / (pitch * SQRT3 / 2);
+    r = dy / pitch - q / 2;
+  } else {
+    r = dy / (pitch * SQRT3 / 2);
+    q = dx / pitch - r / 2;
+  }
+  return roundCell(q, r);
+}
+
+// roundCell rounds a fractional axial position to a cell. It rounds the
+// three cube coordinates (q, r, and s = -q - r), and then it recomputes
+// the coordinate that rounding changed the most, so that q + r + s stays 0.
+function roundCell(fq, fr) {
+  const fs = -fq - fr;
+  let q = Math.round(fq);
+  let r = Math.round(fr);
+  const s = Math.round(fs);
+  const dq = Math.abs(q - fq);
+  const dr = Math.abs(r - fr);
+  const ds = Math.abs(s - fs);
+  if (dq > dr && dq > ds) q = -r - s;
+  else if (dr > ds) r = -q - s;
+  // Adding 0 turns -0 into 0.
+  return { q: q + 0, r: r + 0 };
+}
+
+function insideCanvas(cell) {
+  const p = toPoint(cell);
+  const e = 1e-9;
+  return p.x >= -e && p.x <= geometry.width + e && p.y >= -e && p.y <= geometry.height + e;
+}
+
+// hexPoints returns the corners of a hexagon in the form of an SVG points
+// attribute. Like geometry.HexVertices, it starts at the top corner in
+// the pointy orientation and at the right corner in the flat orientation.
+function hexPoints(center, radius) {
+  const start = geometry.orientation === 'flat' ? 0 : -90;
+  const points = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (start + 60 * i) * Math.PI / 180;
+    points.push((center.x + radius * Math.cos(a)).toFixed(4) + ',' + (center.y + radius * Math.sin(a)).toFixed(4));
+  }
+  return points.join(' ');
+}
+
+function eventPoint(event) {
+  const matrix = editor.getScreenCTM();
+  if (!matrix) return null;
+  const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  return { x: p.x, y: p.y };
+}
+
+function distanceToSegment(p, a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSquared = dx * dx + dy * dy;
+  let t = lengthSquared ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+// ---- The drawing ----
+
+function layerVisible(index) { return doc.layers[index] && !doc.layers[index].hidden; }
+function layerColor(index) { return doc.layers[index] ? doc.layers[index].color : '#ffffff'; }
+function traceCells(trace) { return [trace.start, ...trace.path]; }
+function traceEndCell(trace) { return trace.path[trace.path.length - 1]; }
+
+// Each layer can hold its own component at a cell, so a cell can hold
+// several components. A trace attaches to the cell, not to one of them.
+function hasComponentAt(cell) {
+  return doc.components.some(c => sameCell(c, cell));
+}
+
+function layerComponentIndex(cell, layer) {
+  return doc.components.findIndex(c => sameCell(c, cell) && c.layer === layer);
+}
+
+// componentAtPoint returns the index of the visible component whose
+// outline contains the point. If several outlines contain it, it returns
+// the component whose center is nearest, and of components on the same
+// cell, the one on the highest layer. It returns -1 if there is none.
+function componentAtPoint(point) {
+  let best = -1;
+  let bestDistance = Infinity;
+  doc.components.forEach((c, i) => {
+    if (!layerVisible(c.layer)) return;
+    const center = toPoint(c);
+    const distance = Math.hypot(point.x - center.x, point.y - center.y);
+    const closer = distance < bestDistance || (distance === bestDistance && c.layer > doc.components[best].layer);
+    if (distance <= geometry.componentRadius * c.scale && closer) {
+      best = i;
+      bestDistance = distance;
+    }
+  });
+  return best;
+}
+
+// itemAt returns the visible component or trace under a point, or null.
+// A component takes priority over the traces that leave it.
+function itemAt(point) {
+  const component = componentAtPoint(point);
+  if (component >= 0) return { kind: 'component', index: component };
+
+  const tolerance = geometry.pitch * 0.2;
+  let best = null;
+  let bestDistance = Infinity;
+  doc.traces.forEach((trace, i) => {
+    if (!layerVisible(trace.layer)) return;
+    const points = traceCells(trace).map(toPoint);
+    const halfWidth = (trace.lines - 1) * geometry.traceSpacing / 2;
+    for (let j = 1; j < points.length; j++) {
+      const distance = distanceToSegment(point, points[j - 1], points[j]);
+      if (distance <= halfWidth + tolerance && distance < bestDistance) {
+        best = { kind: 'trace', index: i };
+        bestDistance = distance;
+      }
+    }
+  });
+  return best;
+}
+
+function itemOf(selected) {
+  return selected.kind === 'component' ? doc.components[selected.index] : doc.traces[selected.index];
+}
+
+// eraseItem erases one component or trace. If erasing a component
+// leaves its cell empty, it also erases the traces that start or end at
+// the cell, because the hexgrid package requires a trace to start at a
+// component.
+function eraseItem(item) {
+  if (item.kind === 'component') {
+    const component = doc.components[item.index];
+    doc.components.splice(item.index, 1);
+    if (!hasComponentAt(component)) {
+      doc.traces = doc.traces.filter(t => !sameCell(t.start, component) && !sameCell(traceEndCell(t), component));
+    }
+  } else {
+    doc.traces.splice(item.index, 1);
+  }
+}
+
+// placeComponent places a component of the current style, size, and
+// layer on a cell. If the current layer already has a component on the
+// cell, it gives that component those properties instead. It returns
+// true if the drawing changed.
+function placeComponent(cell) {
+  if (!insideCanvas(cell)) return false;
+  let scale = num('componentScale');
+  if (!(scale > 0 && scale <= 10)) scale = 1;
+  const properties = { style: componentStyle, scale, layer: currentLayer };
+  const i = layerComponentIndex(cell, currentLayer);
+  if (i < 0) {
+    doc.components.push({ q: cell.q, r: cell.r, ...properties });
+    return true;
+  }
+  const c = doc.components[i];
+  if (c.style === properties.style && c.scale === properties.scale && c.layer === properties.layer) return false;
+  Object.assign(c, properties);
+  return true;
+}
+
+// ---- Undo and redo ----
+
+function snapshot() { return JSON.stringify(doc); }
+
+function pushUndo(state) {
+  undoStack.push(state);
+  if (undoStack.length > maxUndo) undoStack.shift();
+  redoStack = [];
+}
+
+// commit applies a change to the drawing as one undo step. If the change
+// leaves the drawing as it was, commit adds no undo step.
+function commit(change) {
+  const before = snapshot();
+  change();
+  if (snapshot() !== before) {
+    pushUndo(before);
+    drawingChanged();
+  }
+}
+
+// beginEdit and endEdit surround a drag or a field edit, which can
+// change the drawing many times. The whole drag or edit becomes one undo
+// step.
+function beginEdit() { editSnapshot = snapshot(); }
+function endEdit() {
+  if (editSnapshot !== null && snapshot() !== editSnapshot) pushUndo(editSnapshot);
+  editSnapshot = snapshot();
+  updateUndoButtons();
+}
+
+function restore(state) {
+  doc = JSON.parse(state);
+  draft = null;
+  selection = [];
+  drawingChanged();
+}
+
+function undo() {
+  if (draft) { cancelDraft(); return; }
+  if (!undoStack.length) return;
+  redoStack.push(snapshot());
+  restore(undoStack.pop());
+}
+
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(snapshot());
+  restore(redoStack.pop());
+}
+
+function updateUndoButtons() {
+  el('undoButton').disabled = !undoStack.length && !draft;
+  el('redoButton').disabled = !redoStack.length;
+}
+
+// drawingChanged updates everything that depends on the drawing and
+// schedules a new render.
+function drawingChanged() {
+  currentLayer = Math.min(currentLayer, doc.layers.length - 1);
+  // Drop the entries whose items an erasure or an undo removed.
+  selection = selection.filter(entry => listOf(entry.kind).includes(entry.item));
+  errorTrace = null;
+  renderLayers();
+  updateSelectionPanel();
+  updateCounts();
+  updateUndoButtons();
+  drawMarks();
+  scheduleRender();
+}
+
+// ---- Layers ----
+
+function addLayer() {
+  if (doc.layers.length >= maxLayers) return;
+  commit(() => {
+    const used = new Set(doc.layers.map(l => l.color));
+    const color = newLayerColors.find(c => !used.has(c)) || newLayerColors[0];
+    let number = doc.layers.length + 1;
+    while (doc.layers.some(l => l.name === 'Layer ' + number)) number++;
+    doc.layers.push({ name: 'Layer ' + number, color, hidden: false, glow: false, glowBlurRadius: 0.05, glowOpacity: 0.55 });
+    currentLayer = doc.layers.length - 1;
+  });
+}
+
+// moveLayer swaps the current layer with its neighbor above (offset 1)
+// or below (offset -1), and it updates the layer of every component and
+// trace on the two layers.
+function moveLayer(offset) {
+  const from = currentLayer;
+  const to = from + offset;
+  if (to < 0 || to >= doc.layers.length) return;
+  commit(() => {
+    [doc.layers[from], doc.layers[to]] = [doc.layers[to], doc.layers[from]];
+    for (const item of [...doc.components, ...doc.traces]) {
+      if (item.layer === from) item.layer = to;
+      else if (item.layer === to) item.layer = from;
+    }
+    currentLayer = to;
+  });
+}
+
+// deleteLayer deletes the current layer together with its components
+// and traces. It also erases the traces of other layers that start or
+// end at a cell that the deletion leaves empty.
+function deleteLayer() {
+  if (doc.layers.length <= 1) return;
+  const index = currentLayer;
+  commit(() => {
+    const removed = doc.components.filter(c => c.layer === index);
+    doc.components = doc.components.filter(c => c.layer !== index);
+    const emptied = cell => removed.some(c => sameCell(c, cell)) && !hasComponentAt(cell);
+    doc.traces = doc.traces.filter(t => t.layer !== index && !emptied(t.start) && !emptied(traceEndCell(t)));
+    for (const item of [...doc.components, ...doc.traces]) {
+      if (item.layer > index) item.layer--;
+    }
+    doc.layers.splice(index, 1);
+    currentLayer = Math.max(0, index - 1);
+  });
+}
+
+function selectLayer(index) {
+  currentLayer = index;
+  renderLayers();
+  drawMarks();
+}
+
+const eyeOpen = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeClosed = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M4 20L20 4"/></svg>';
+
+// renderLayers rebuilds the layer list, the current layer's fields, and
+// the layer menu of the selection options. Layer names come from the user, so this function sets
+// them with textContent.
+function renderLayers() {
+  const list = el('layerList');
+  const menu = el('selectionLayer');
+  list.replaceChildren();
+  // The hidden blank option shows a selection whose items are on
+  // different layers.
+  const blank = document.createElement('option');
+  blank.value = '';
+  blank.hidden = true;
+  menu.replaceChildren(blank);
+
+  for (let i = doc.layers.length - 1; i >= 0; i--) {
+    const layer = doc.layers[i];
+    const count = doc.components.filter(c => c.layer === i).length + doc.traces.filter(t => t.layer === i).length;
+
+    const row = document.createElement('li');
+    row.className = 'layer-row';
+    const eye = document.createElement('button');
+    eye.type = 'button';
+    eye.className = 'eye';
+    eye.innerHTML = layer.hidden ? eyeClosed : eyeOpen;
+    eye.setAttribute('aria-pressed', String(!layer.hidden));
+    eye.setAttribute('aria-label', 'Show ' + layer.name);
+    eye.title = layer.hidden ? 'Show this layer' : 'Hide this layer';
+    eye.addEventListener('click', () => commit(() => { layer.hidden = !layer.hidden; }));
+
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'layer-select';
+    pick.setAttribute('aria-pressed', String(i === currentLayer));
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.style.background = layer.color;
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = layer.name || 'Untitled';
+    const itemCount = document.createElement('span');
+    itemCount.className = 'count';
+    itemCount.textContent = count;
+    itemCount.title = plural(count, 'item');
+    pick.append(chip, name, itemCount);
+    pick.addEventListener('click', () => selectLayer(i));
+    row.append(eye, pick);
+    list.append(row);
+
+    const option = document.createElement('option');
+    option.value = String(i);
+    option.textContent = layer.name || 'Untitled';
+    menu.append(option);
+  }
+
+  const layer = doc.layers[currentLayer];
+  // Updating a field that has focus would move the caret while the user
+  // types in it.
+  if (document.activeElement !== el('layerName')) el('layerName').value = layer.name;
+  el('layerColor').value = layer.color;
+  el('layerGlow').checked = layer.glow;
+  el('layerGlowBlurRadius').value = layer.glowBlurRadius;
+  el('layerGlowOpacity').value = layer.glowOpacity;
+  el('layerGlowBlurRadius').disabled = !layer.glow;
+  el('layerGlowOpacity').disabled = !layer.glow;
+  el('addLayer').disabled = doc.layers.length >= maxLayers;
+  el('raiseLayer').disabled = currentLayer >= doc.layers.length - 1;
+  el('lowerLayer').disabled = currentLayer <= 0;
+  el('deleteLayer').disabled = doc.layers.length <= 1;
+}
+
+// ---- Traces ----
+
+function draftEnd() { return draft.path.length ? draft.path[draft.path.length - 1] : draft.start; }
+
+// direction returns the axial unit step from cell a toward cell b, which
+// must lie on a grid axis through a.
+function direction(a, b) {
+  const dq = b.q - a.q;
+  const dr = b.r - a.r;
+  const steps = Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
+  return steps ? { q: dq / steps + 0, r: dr / steps + 0 } : null;
+}
+
+function draftDirection() {
+  if (!draft.path.length) return null;
+  const previous = draft.path.length > 1 ? draft.path[draft.path.length - 2] : draft.start;
+  return direction(previous, draftEnd());
+}
+
+// snapTarget returns the cell where the next segment of the draft would
+// end if the user clicked at a point. A segment must follow one of the
+// grid axes, so snapTarget tries each of the six directions from the end
+// of the draft and keeps the cell nearest to the point. It skips the
+// direction that would double back on the last segment, which the
+// hexgrid package rejects.
+function snapTarget(point) {
+  const from = draftEnd();
+  const origin = toPoint(from);
+  const previous = draftDirection();
+  let best = null;
+  let bestDistance = Infinity;
+  for (const [dq, dr] of directions) {
+    if (previous && dq === -previous.q && dr === -previous.r) continue;
+    const step = toPoint({ q: from.q + dq, r: from.r + dr });
+    const ux = (step.x - origin.x) / geometry.pitch;
+    const uy = (step.y - origin.y) / geometry.pitch;
+    let k = Math.round(((point.x - origin.x) * ux + (point.y - origin.y) * uy) / geometry.pitch);
+    while (k >= 1 && !insideCanvas({ q: from.q + k * dq, r: from.r + k * dr })) k--;
+    if (k < 1) continue;
+    const cell = { q: from.q + k * dq, r: from.r + k * dr };
+    const center = toPoint(cell);
+    const distance = Math.hypot(center.x - point.x, center.y - point.y);
+    if (distance < bestDistance) {
+      best = cell;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+// addWaypoint adds a cell to the draft. If the cell continues the last
+// segment in the same direction, it moves the end of that segment instead
+// of adding a corner.
+function addWaypoint(cell) {
+  const next = direction(draftEnd(), cell);
+  const previous = draftDirection();
+  if (previous && next.q === previous.q && next.r === previous.r) {
+    draft.path[draft.path.length - 1] = cell;
+  } else {
+    draft.path.push(cell);
+  }
+}
+
+function traceClick(point) {
+  if (!draft) {
+    const component = componentAtPoint(point);
+    if (component < 0) {
+      setStatus('Start a trace on a component.', true);
+      return;
+    }
+    const c = doc.components[component];
+    draft = { start: { q: c.q, r: c.r }, path: [] };
+  } else {
+    const target = snapTarget(point);
+    if (!target) return;
+    addWaypoint(target);
+    if (hasComponentAt(target)) {
+      finishDraft();
+      return;
+    }
+  }
+  draftChanged();
+}
+
+// finishDraft adds the draft to the drawing. If the trace ends at a
+// component, the trace tool's "End at a component" choice decides
+// whether the trace ends in a terminal pad or stops at the component's
+// border. A trace that ends at an empty cell always ends in a pad.
+function finishDraft() {
+  if (!draft) return;
+  if (draft.path.length) {
+    let lines = Math.round(num('traceLines'));
+    if (!(lines >= 1 && lines <= 8)) lines = 1;
+    const endsAtComponent = hasComponentAt(draftEnd());
+    const trace = {
+      start: draft.start,
+      path: draft.path,
+      lines,
+      hideTerminal: endsAtComponent && traceEnd === 'border',
+      layer: currentLayer
+    };
+    commit(() => doc.traces.push(trace));
+  }
+  draft = null;
+  draftChanged();
+}
+
+function cancelDraft() {
+  draft = null;
+  draftChanged();
+}
+
+function draftChanged() {
+  el('draftActions').hidden = !draft;
+  el('toolHint').textContent = draft
+    ? 'Click to add a corner. Click a component to end the trace there, or double-click or press Enter to end it in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.'
+    : toolHints[tool];
+  updateUndoButtons();
+  drawMarks();
+}
+
+// ---- Selection ----
+
+function listOf(kind) { return kind === 'component' ? doc.components : doc.traces; }
+function entryOf(hit) { return { kind: hit.kind, item: itemOf(hit) }; }
+function isSelected(entry) { return selection.some(e => e.item === entry.item); }
+
+// commonValue returns the value that every item gives, or undefined if
+// the items give different values.
+function commonValue(items, value) {
+  const first = value(items[0]);
+  return items.every(item => value(item) === first) ? first : undefined;
+}
+
+// showValue shows a value in a field, or blanks the field if the value
+// is undefined because the selected items differ. A blank select shows
+// its hidden blank option.
+function showValue(id, value) {
+  el(id).value = value === undefined ? '' : String(value);
+}
+
+// endingTraces returns the selected traces that end at a component.
+// Only those traces can stop at a component's border.
+function endingTraces() {
+  return selection.filter(e => e.kind === 'trace' && hasComponentAt(traceEndCell(e.item))).map(e => e.item);
+}
+
+// updateSelectionPanel shows the options that every selected item has.
+// All items have a layer. Components also have a style and a size, and
+// traces also have a number of lines and an end, so those options
+// appear only if every selected item is a component or every selected
+// item is a trace. An option whose value differs between the items is
+// blank.
+function updateSelectionPanel() {
+  el('selectionEmpty').hidden = selection.length > 0;
+  el('selectionFields').hidden = selection.length === 0;
+  if (!selection.length) {
+    el('toolOptionsTitle').textContent = toolTitles[tool];
+    return;
+  }
+  const items = selection.map(e => e.item);
+  const kinds = new Set(selection.map(e => e.kind));
+  const onlyComponents = kinds.size === 1 && kinds.has('component');
+  const onlyTraces = kinds.size === 1 && kinds.has('trace');
+  el('selectionComponent').hidden = !onlyComponents;
+  el('selectionTrace').hidden = !onlyTraces;
+  if (selection.length === 1) {
+    el('toolOptionsTitle').textContent = onlyComponents ? 'Component' : 'Trace';
+  } else {
+    el('toolOptionsTitle').textContent = plural(selection.length, onlyComponents ? 'component' : onlyTraces ? 'trace' : 'item');
+  }
+  showValue('selectionLayer', commonValue(items, item => item.layer));
+  if (onlyComponents) {
+    showValue('selectionStyle', commonValue(items, item => item.style));
+    showValue('selectionScale', commonValue(items, item => item.scale));
+  }
+  if (onlyTraces) {
+    showValue('selectionLines', commonValue(items, item => item.lines));
+    const ending = endingTraces();
+    el('selectionEnd').disabled = ending.length === 0;
+    showValue('selectionEnd', ending.length ? commonValue(ending, t => t.hideTerminal ? 'border' : 'pad') : 'pad');
+  }
+}
+
+// moveToLayer moves a component or trace, given as a selection entry,
+// to a layer. If the layer already has a component on the same cell,
+// the moved component replaces it.
+function moveToLayer(entry, layer) {
+  const target = entry.item;
+  if (entry.kind === 'component') {
+    doc.components = doc.components.filter(c => c === target || !(sameCell(c, target) && c.layer === layer));
+  }
+  target.layer = layer;
+}
+
+// editSelection applies a change to every selected item as one undo
+// step.
+function editSelection(change) {
+  if (selection.length) commit(() => selection.forEach(entry => change(entry.item)));
+}
+
+// eraseSelection erases every selected item as one undo step. Erasing a
+// component can also erase traces, so it finds each item's index again
+// and skips the items that are already gone.
+function eraseSelection() {
+  if (!selection.length) return;
+  commit(() => {
+    for (const entry of selection) {
+      const index = listOf(entry.kind).indexOf(entry.item);
+      if (index >= 0) eraseItem({ kind: entry.kind, index });
+    }
+  });
+}
+
+// selectAt updates the selection after a click with the selection
+// tool. A click selects the item under the pointer alone, or clears
+// the selection if no item is there. A click with Ctrl (or Command)
+// adds the item to the selection, or removes it if it is already
+// selected.
+function selectAt(point, toggle) {
+  const hit = itemAt(point);
+  const entry = hit && entryOf(hit);
+  if (!toggle) {
+    selection = entry ? [entry] : [];
+  } else if (entry) {
+    selection = isSelected(entry) ? selection.filter(e => e.item !== entry.item) : [...selection, entry];
+  }
+  updateSelectionPanel();
+  drawMarks();
+}
+
+// ---- Drawing the editor's marks ----
+
+// cellRadius returns the radius of the background grid's hexagons, or
+// the radius of a whole cell if the hexagon radius is not valid.
+function cellRadius() {
+  const radius = num('hexRadius');
+  return radius > 0 ? radius : geometry.pitch / SQRT3;
+}
+
+// drawGuides outlines the cells of the canvas that are in view, so that
+// the user can see the cells even if the rendered SVG has no background
+// grid. It draws all of the cells as one path, and it skips the guides
+// if more than 20,000 cells are in view.
+function drawGuides() {
+  if (!geometry.valid || !el('showGuides').checked) {
+    guides.setAttribute('d', '');
+    return;
+  }
+  const { width, height, pitch } = geometry;
+  // The part of the canvas that is in view, in inches.
+  const left = Math.max(0, view ? view.x : 0);
+  const top = Math.max(0, view ? view.y : 0);
+  const right = Math.min(width, view ? view.x + view.width : width);
+  const bottom = Math.min(height, view ? view.y + view.height : height);
+  if (right <= left || bottom <= top || (right - left) * (bottom - top) / (pitch * pitch * SQRT3 / 2) > 20000) {
+    guides.setAttribute('d', '');
+    return;
+  }
+  // Find the range of axial coordinates that covers the four corners.
+  const corners = [{ x: left, y: top }, { x: right, y: top }, { x: left, y: bottom }, { x: right, y: bottom }].map(cellAt);
+  const qs = corners.map(c => c.q);
+  const rs = corners.map(c => c.r);
+  const radius = pitch / SQRT3;
+  const inView = cell => {
+    const p = toPoint(cell);
+    return p.x >= left - pitch && p.x <= right + pitch && p.y >= top - pitch && p.y <= bottom + pitch;
+  };
+  let d = '';
+  for (let q = Math.min(...qs) - 1; q <= Math.max(...qs) + 1; q++) {
+    for (let r = Math.min(...rs) - 1; r <= Math.max(...rs) + 1; r++) {
+      const cell = { q, r };
+      if (!insideCanvas(cell) || !inView(cell)) continue;
+      d += 'M' + hexPoints(toPoint(cell), radius).replaceAll(' ', 'L') + 'Z';
+    }
+  }
+  guides.setAttribute('d', d);
+}
+
+// svgElement creates an SVG element and sets its attributes. The marks
+// pass every value through setAttribute, so a value that comes from a
+// loaded layout, such as a layer color, cannot add markup to the page.
+function svgElement(name, attributes) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [attribute, value] of Object.entries(attributes)) element.setAttribute(attribute, value);
+  return element;
+}
+
+function pointList(points) {
+  return points.map(p => p.x.toFixed(4) + ',' + p.y.toFixed(4)).join(' ');
+}
+
+function componentMark(c, className) {
+  return svgElement('polygon', { class: 'mark ' + className, points: hexPoints(toPoint(c), geometry.componentRadius * c.scale) });
+}
+
+function traceMark(trace, className) {
+  return svgElement('polyline', { class: 'mark line ' + className, points: pointList(traceCells(trace).map(toPoint)) });
+}
+
+function entryMark(entry, className) {
+  return entry.kind === 'component' ? componentMark(entry.item, className) : traceMark(entry.item, className);
+}
+
+function itemMark(item, className) {
+  return item.kind === 'component' ? componentMark(doc.components[item.index], className) : traceMark(doc.traces[item.index], className);
+}
+
+// drawMarks draws the editor's own marks above the rendered SVG: the
+// trace that failed to render, the selection, the item or cell under
+// the pointer, and the trace that the user is drawing.
+function drawMarks() {
+  if (!geometry.valid) {
+    marks.replaceChildren();
+    return;
+  }
+  const fragment = new DocumentFragment();
+  for (const entry of selection) fragment.append(entryMark(entry, 'selected'));
+  // The mark of the trace that failed to render comes after the
+  // selection, so that it stays red if the user selects that trace.
+  if (errorTrace !== null && doc.traces[errorTrace]) fragment.append(traceMark(doc.traces[errorTrace], 'danger'));
+
+  const color = layerColor(currentLayer);
+  if (hoverPoint && !draft) {
+    if (tool === 'component') {
+      const cell = cellAt(hoverPoint);
+      if (insideCanvas(cell)) {
+        // The solid outline marks the cell that a click places the
+        // component on. It has the size of the background grid's
+        // hexagons, so it lines up with the grid at every pitch. The
+        // dashed outline shows the size of the component itself.
+        let scale = num('componentScale');
+        if (!(scale > 0 && scale <= 10)) scale = 1;
+        fragment.append(svgElement('polygon', { class: 'mark cell', points: hexPoints(toPoint(cell), cellRadius()) }));
+        fragment.append(svgElement('polygon', { class: 'mark ghost', stroke: color, points: hexPoints(toPoint(cell), geometry.componentRadius * scale) }));
+      }
+    } else if (tool === 'trace') {
+      const component = componentAtPoint(hoverPoint);
+      if (component >= 0) fragment.append(componentMark(doc.components[component], 'hover'));
+    } else if (tool !== 'pan') {
+      const item = itemAt(hoverPoint);
+      if (item) fragment.append(itemMark(item, tool === 'eraser' ? 'danger' : 'hover'));
+    }
+  }
+
+  if (draft) {
+    const cells = [draft.start, ...draft.path];
+    const points = cells.map(toPoint);
+    const target = hoverPoint && snapTarget(hoverPoint);
+    if (points.length > 1) fragment.append(svgElement('polyline', { class: 'mark draft', stroke: color, points: pointList(points) }));
+    if (target) {
+      const end = toPoint(target);
+      fragment.append(svgElement('polyline', { class: 'mark draft next', stroke: color, points: pointList([points[points.length - 1], end]) }));
+      fragment.append(svgElement('circle', { class: 'mark dot', stroke: color, cx: end.x.toFixed(4), cy: end.y.toFixed(4), r: (geometry.pitch * 0.12).toFixed(4) }));
+    }
+    const start = toPoint(draft.start);
+    fragment.append(svgElement('circle', { class: 'mark dot', stroke: color, fill: color, cx: start.x.toFixed(4), cy: start.y.toFixed(4), r: (geometry.pitch * 0.08).toFixed(4) }));
+  }
+  marks.replaceChildren(fragment);
+}
+
+function updateCounts() {
+  el('counts').textContent = plural(doc.components.length, 'component') + ', ' + plural(doc.traces.length, 'trace');
+}
+
+// ---- Settings and rendering ----
+
+function settingsChanged() {
+  el('backgroundColorField').hidden = el('backgroundMode').value !== 'custom';
+  geometry = readGeometry();
+  if (geometry.valid) {
+    el('pageOutline').setAttribute('width', geometry.width);
+    el('pageOutline').setAttribute('height', geometry.height);
+    // setContent calls applyView, which draws the guides.
+    zoom.setContent(geometry.width, geometry.height);
+  } else {
+    drawGuides();
+  }
+  drawMarks();
+  scheduleRender();
+}
+
+function collectRequest() {
+  const request = {};
+  for (const id of numberFields) request[id] = num(id);
+  for (const id of checkFields) request[id] = el(id).checked;
+  request.orientation = el('orientation').value;
+  request.gridColor = el('gridColor').value;
+  request.background = el('backgroundMode').value === 'custom' ? el('backgroundColor').value : 'none';
+  request.layers = doc.layers;
+  request.components = doc.components;
+  request.traces = doc.traces;
+  return request;
+}
+
+// loadLayout copies a layout into the drawing and the settings. It copies
+// only the fields that the server accepts, so a layout from an older or a
+// damaged file cannot add unknown fields to later requests.
+function loadLayout(layout) {
+  loadDrawing(layout);
+  loadSettings(layout);
+}
+
+// loadSettings copies the settings of a layout into the settings panel.
+// It leaves a setting unchanged if the layout lacks it.
+function loadSettings(layout) {
+  for (const id of numberFields) if (typeof layout[id] === 'number') el(id).value = layout[id];
+  for (const id of checkFields) if (typeof layout[id] === 'boolean') el(id).checked = layout[id];
+  if (layout.orientation === 'pointy' || layout.orientation === 'flat') el('orientation').value = layout.orientation;
+  if (typeof layout.background === 'string') {
+    const transparent = layout.background === 'none' || layout.background === 'transparent';
+    el('backgroundMode').value = transparent ? 'none' : 'custom';
+    if (!transparent) el('backgroundColor').value = layout.background;
+  }
+  // An empty grid color means that the grid uses the color of the first
+  // layer. The color input cannot be empty, so it shows that color.
+  el('gridColor').value = layout.gridColor || doc.layers[0].color;
+}
+
+// loadDrawing copies the layers, components, and traces of a layout
+// into the drawing.
+function loadDrawing(layout) {
+  const layers = (Array.isArray(layout.layers) ? layout.layers : []).slice(0, maxLayers).map(l => ({
+    name: String(l.name ?? ''),
+    color: typeof l.color === 'string' && paintPattern.test(l.color) ? l.color : '#ffffff',
+    hidden: !!l.hidden,
+    glow: !!l.glow,
+    glowBlurRadius: Number(l.glowBlurRadius ?? 0.05),
+    glowOpacity: Number(l.glowOpacity ?? 0.55)
+  }));
+  if (!layers.length) layers.push({ name: 'Base', color: '#ffffff', hidden: false, glow: false, glowBlurRadius: 0.05, glowOpacity: 0.55 });
+  const layerIndex = value => Math.min(Math.max(Math.trunc(Number(value)) || 0, 0), layers.length - 1);
+  const position = p => ({ q: Math.trunc(Number(p && p.q)) || 0, r: Math.trunc(Number(p && p.r)) || 0 });
+  doc = {
+    layers,
+    components: (Array.isArray(layout.components) ? layout.components : []).map(c => ({
+      ...position(c),
+      style: ['single', 'double', 'triple'].includes(c.style) ? c.style : 'single',
+      scale: Number(c.scale) || 1,
+      layer: layerIndex(c.layer)
+    })),
+    traces: (Array.isArray(layout.traces) ? layout.traces : []).filter(t => Array.isArray(t.path) && t.path.length).map(t => ({
+      start: position(t.start),
+      path: t.path.map(position),
+      lines: Math.trunc(Number(t.lines)) || 1,
+      hideTerminal: !!t.hideTerminal,
+      layer: layerIndex(t.layer)
+    }))
+  };
+  currentLayer = Math.min(currentLayer, layers.length - 1);
+  draft = null;
+  selection = [];
+}
+
+// scheduleRender asks the server to render the drawing soon. While a
+// render is running, it waits for that render to finish, so that the
+// preview keeps up with a drag without sending a request for every
+// pointer movement.
+function scheduleRender() {
+  renderPending = true;
+  if (!rendering && !renderTimer) renderTimer = setTimeout(render, 60);
+}
+
+async function render() {
+  renderTimer = null;
+  if (!renderPending) return;
+  renderPending = false;
+  rendering = true;
+  const request = collectRequest();
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(request));
+  } catch (error) {
+    // The browser may block storage. The page still works without it.
+  }
+  setStatus('Rendering…');
+  try {
+    const response = await fetch('/api/editor/render', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request)
+    });
+    const body = await response.json();
+    if (renderPending) return;
+    if (!response.ok) {
+      errorTrace = typeof body.trace === 'number' ? body.trace : null;
+      drawMarks();
+      throw new Error(body.error || 'Rendering failed.');
+    }
+    if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
+    await showImage(body.svg, request.width, request.height);
+    if (renderPending) return;
+    currentSVG = body.svg;
+    el('saveButton').disabled = false;
+    setStatus('Up to date');
+  } catch (error) {
+    if (!renderPending) setStatus(error.message || 'Rendering failed.', true);
+  } finally {
+    rendering = false;
+    if (renderPending && !renderTimer) renderTimer = setTimeout(render, 60);
+  }
+}
+
+// showImage loads the SVG in the background and then shows it, so that
+// the canvas does not flicker while the new image loads.
+function showImage(svg, width, height) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    const image = new Image();
+    image.onload = () => {
+      rendered.setAttribute('href', url);
+      rendered.setAttribute('width', width);
+      rendered.setAttribute('height', height);
+      if (imageURL) URL.revokeObjectURL(imageURL);
+      imageURL = url;
+      resolve();
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Could not display the rendered SVG.'));
+    };
+    image.src = url;
+  });
+}
+
+// showNotice lists messages above the canvas until the user dismisses
+// them. The messages come from the server, so it sets them with
+// textContent.
+function showNotice(messages) {
+  const list = el('noticeList');
+  list.replaceChildren(...messages.map(message => {
+    const item = document.createElement('li');
+    item.textContent = message;
+    return item;
+  }));
+  el('notice').hidden = messages.length === 0;
+}
+
+// importLayout asks the server to regenerate the drawing of an SVG that
+// a generator made, from the SVG's metadata, and to convert it into a
+// layout. It returns the layout and the server's warnings about ways in
+// which the layout can differ from the SVG.
+async function importLayout(metadata) {
+  setStatus('Importing the ' + metadata.generator + ' drawing…');
+  const response = await fetch('/api/editor/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(metadata)
+  });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || 'The import failed.');
+  return { layout: body.layout, warnings: body.warnings || [] };
+}
+
+// parseMetadata decodes the generation metadata that an SVG holds. It
+// returns null if the text is not generation metadata.
+function parseMetadata(text) {
+  let metadata = null;
+  try {
+    metadata = JSON.parse(text);
+  } catch (error) {
+    return null;
+  }
+  return metadata && typeof metadata.options === 'object' ? metadata : null;
+}
+
+// openSVG opens the design of an SVG file with openMetadata.
+async function openSVG(file) {
+  const parsed = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
+  const element = parsed.querySelector('metadata[id="hexgrid-generation"]');
+  const metadata = element && parseMetadata(element.textContent);
+  if (!metadata) {
+    throw new Error('This SVG has no hexgrid metadata. Only SVGs from the hexgrid generators and the editor can be opened here.');
+  }
+  await openMetadata(metadata);
+}
+
+// openMetadata replaces the current layout with the layout that
+// generation metadata describes. If the editor made the SVG, the layout
+// is in the metadata. Otherwise, the server regenerates the drawing
+// from the generator name, options, and seed in the metadata. The
+// previous drawing goes onto the undo stack. If announceReplacement is
+// true and the previous drawing was not empty, the notice says that Undo
+// brings it back.
+async function openMetadata(metadata, announceReplacement = false) {
+  let layout = metadata.options;
+  let warnings = [];
+  if (metadata.generator !== 'editor') {
+    ({ layout, warnings } = await importLayout(metadata));
+  }
+  const before = snapshot();
+  const replaced = doc.components.length > 0 || doc.traces.length > 0;
+  loadLayout(layout);
+  pushUndo(before);
+  if (announceReplacement && replaced) {
+    warnings.push('The design replaced the drawing that was open in the editor. Press Undo to bring that drawing back. Undo does not restore its settings.');
+  }
+  showNotice(warnings);
+  settingsChanged();
+  drawingChanged();
+}
+
+// ---- Tools ----
+
+function setTool(name) {
+  if (draft) cancelDraft();
+  tool = name;
+  selection = [];
+  editor.dataset.tool = name;
+  for (const button of document.querySelectorAll('.tool')) button.setAttribute('aria-pressed', String(button.dataset.tool === name));
+  for (const options of document.querySelectorAll('[data-options]')) options.hidden = options.dataset.options !== name;
+  el('toolOptionsTitle').textContent = toolTitles[name];
+  el('toolHint').textContent = toolHints[name];
+  updateSelectionPanel();
+  drawMarks();
+}
+
+function setChoice(attribute, value) {
+  for (const button of document.querySelectorAll('[data-' + attribute + ']')) {
+    button.setAttribute('aria-pressed', String(button.dataset[attribute] === value));
+  }
+}
+
+// drawingAllowed reports whether the drawing tools can add to the
+// current layer, and it explains why not if the layer is hidden.
+function drawingAllowed() {
+  if (layerVisible(currentLayer)) return true;
+  setStatus('The current layer is hidden. Show it before you draw on it.', true);
+  return false;
+}
+
+function paintAt(point) {
+  const cell = cellAt(point);
+  if (lastDragCell && sameCell(cell, lastDragCell)) return;
+  lastDragCell = cell;
+  if (placeComponent(cell)) drawingChanged();
+}
+
+function eraseAt(point) {
+  const item = itemAt(point);
+  if (!item) return;
+  eraseItem(item);
+  drawingChanged();
+}
+
+editor.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !geometry.valid) return;
+  const point = eventPoint(event);
+  if (!point) return;
+  hoverPoint = point;
+  if (tool === 'component' || tool === 'eraser') {
+    if (tool === 'component' && !drawingAllowed()) return;
+    beginEdit();
+    dragging = true;
+    lastDragCell = null;
+    editor.setPointerCapture(event.pointerId);
+    if (tool === 'component') paintAt(point);
+    else eraseAt(point);
+  } else if (tool === 'trace') {
+    if (drawingAllowed()) traceClick(point);
+  } else if (tool === 'select') {
+    selectAt(point, event.ctrlKey || event.metaKey);
+  } else if (tool === 'fill') {
+    const item = itemAt(point);
+    if (item && drawingAllowed()) commit(() => moveToLayer(entryOf(item), currentLayer));
+  }
+});
+
+editor.addEventListener('pointermove', event => {
+  if (!geometry.valid) return;
+  const point = eventPoint(event);
+  if (!point) return;
+  hoverPoint = point;
+  if (dragging) {
+    if (tool === 'component') paintAt(point);
+    else if (tool === 'eraser') eraseAt(point);
+  }
+  const cell = cellAt(point);
+  el('cursorCell').textContent = insideCanvas(cell) ? 'q ' + cell.q + ', r ' + cell.r : '—';
+  drawMarks();
+});
+
+function endDrag() {
+  if (!dragging) return;
+  dragging = false;
+  endEdit();
+  editSnapshot = null;
+}
+editor.addEventListener('pointerup', endDrag);
+editor.addEventListener('pointercancel', endDrag);
+editor.addEventListener('pointerleave', () => {
+  hoverPoint = null;
+  el('cursorCell').textContent = '—';
+  drawMarks();
+});
+editor.addEventListener('dblclick', () => { if (tool === 'trace') finishDraft(); });
+
+document.addEventListener('keydown', event => {
+  const target = event.target;
+  const typing = target.matches('input, select, textarea');
+  if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+    if (typing) return;
+    const key = event.key.toLowerCase();
+    if (key === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) redo();
+      else undo();
+    } else if (key === 'y') {
+      event.preventDefault();
+      redo();
+    }
+    return;
+  }
+  if (typing || event.altKey) return;
+  if (event.key === 'Escape') {
+    if (draft) cancelDraft();
+    else if (selection.length) {
+      selection = [];
+      updateSelectionPanel();
+      drawMarks();
+    }
+  } else if (event.key === 'Enter' && draft && target.tagName !== 'BUTTON') {
+    event.preventDefault();
+    finishDraft();
+  } else if (event.key === 'Delete' || event.key === 'Backspace') {
+    if (draft) {
+      event.preventDefault();
+      if (draft.path.length) draft.path.pop();
+      else draft = null;
+      draftChanged();
+    } else if (selection.length) {
+      event.preventDefault();
+      eraseSelection();
+    }
+  } else {
+    const shortcuts = { s: 'select', c: 'component', t: 'trace', e: 'eraser', f: 'fill', h: 'pan' };
+    const name = shortcuts[event.key.toLowerCase()];
+    if (name && !event.ctrlKey && !event.metaKey) setTool(name);
+  }
+});
+
+// ---- Controls ----
+
+for (const button of document.querySelectorAll('.tool')) button.addEventListener('click', () => setTool(button.dataset.tool));
+for (const button of document.querySelectorAll('[data-style]')) {
+  button.addEventListener('click', () => { componentStyle = button.dataset.style; setChoice('style', componentStyle); });
+}
+for (const button of document.querySelectorAll('[data-end]')) {
+  button.addEventListener('click', () => { traceEnd = button.dataset.end; setChoice('end', traceEnd); });
+}
+el('componentScale').addEventListener('input', drawMarks);
+el('finishTrace').addEventListener('click', finishDraft);
+el('cancelTrace').addEventListener('click', cancelDraft);
+
+el('selectionLayer').addEventListener('change', event => {
+  if (event.target.value === '') return;
+  const layer = Number(event.target.value);
+  if (selection.length) commit(() => selection.forEach(entry => moveToLayer(entry, layer)));
+});
+el('selectionStyle').addEventListener('change', event => {
+  if (event.target.value !== '') editSelection(item => { item.style = event.target.value; });
+});
+el('selectionScale').addEventListener('change', event => {
+  const scale = event.target.value === '' ? NaN : Number(event.target.value);
+  if (scale > 0 && scale <= 10) editSelection(item => { item.scale = scale; });
+  else updateSelectionPanel();
+});
+el('selectionLines').addEventListener('change', event => {
+  const lines = event.target.value === '' ? NaN : Math.round(Number(event.target.value));
+  if (lines >= 1 && lines <= 8) editSelection(item => { item.lines = lines; });
+  else updateSelectionPanel();
+});
+// Only a trace that ends at a component can stop at its border, so
+// the other selected traces keep their terminal pads.
+el('selectionEnd').addEventListener('change', event => {
+  if (event.target.value === '') return;
+  const ending = endingTraces();
+  editSelection(trace => { trace.hideTerminal = event.target.value === 'border' && ending.includes(trace); });
+});
+el('deleteSelection').addEventListener('click', eraseSelection);
+
+el('addLayer').addEventListener('click', addLayer);
+el('raiseLayer').addEventListener('click', () => moveLayer(1));
+el('lowerLayer').addEventListener('click', () => moveLayer(-1));
+el('deleteLayer').addEventListener('click', deleteLayer);
+
+// The layer fields change the current layer while the user edits them,
+// and each edit becomes one undo step when the field's change event
+// fires.
+const layerFields = {
+  layerName: (layer, input) => { layer.name = input.value; },
+  layerColor: (layer, input) => { layer.color = input.value; },
+  layerGlow: (layer, input) => { layer.glow = input.checked; },
+  layerGlowBlurRadius: (layer, input) => { layer.glowBlurRadius = Number(input.value); },
+  layerGlowOpacity: (layer, input) => { layer.glowOpacity = Number(input.value); }
+};
+for (const [id, apply] of Object.entries(layerFields)) {
+  const input = el(id);
+  input.addEventListener('focus', beginEdit);
+  input.addEventListener('input', () => {
+    if (editSnapshot === null) beginEdit();
+    apply(doc.layers[currentLayer], input);
+    drawingChanged();
+  });
+  input.addEventListener('change', () => {
+    apply(doc.layers[currentLayer], input);
+    drawingChanged();
+    endEdit();
+  });
+  input.addEventListener('blur', () => { editSnapshot = null; });
+}
+
+el('undoButton').addEventListener('click', undo);
+el('redoButton').addEventListener('click', redo);
+el('clearButton').addEventListener('click', () => commit(() => {
+  doc.components = [];
+  doc.traces = [];
+  draft = null;
+}));
+// Reset restores the default canvas and grid settings and keeps the
+// drawing. The settings are not part of the undo history, so Reset
+// asks first.
+el('resetButton').addEventListener('click', () => {
+  if (!window.confirm('Restore the default canvas and grid settings? The drawing and its layers stay as they are. You cannot undo this.')) return;
+  loadSettings(defaultLayout);
+  el('colorPreset').value = '';
+  settingsChanged();
+});
+el('showGuides').addEventListener('change', drawGuides);
+
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', settingsChanged);
+form.addEventListener('change', settingsChanged);
+// The change event reaches the select before it bubbles to the form, so
+// this listener applies the preset before settingsChanged reads the
+// background. The preset's base and accent colors go to the bottom two
+// layers.
+el('colorPreset').addEventListener('change', event => {
+  const preset = colorPresets.find(p => p.name === event.target.value);
+  if (!preset) return;
+  applyColorPreset(preset.name, { grid: 'gridColor' });
+  commit(() => {
+    doc.layers[0].color = preset.base;
+    if (doc.layers[1]) doc.layers[1].color = preset.accent;
+  });
+});
+
+el('dismissNotice').addEventListener('click', () => showNotice([]));
+el('openButton').addEventListener('click', () => el('openFile').click());
+el('openFile').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    await openSVG(file);
+  } catch (error) {
+    setStatus(error.message || 'Could not open the SVG.', true);
+  }
+});
+
+el('saveButton').addEventListener('click', () => {
+  if (!currentSVG) return;
+  const url = URL.createObjectURL(new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'editor.svg';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+// ---- Zoom ----
+
+// The editor zooms by changing the SVG's viewBox, so that the rendered
+// image, the guides, and the marks all zoom together. The left mouse
+// button belongs to the tools, so the right and middle buttons, the
+// space bar, and the pan tool pan the view. createZoom handles the
+// right button itself.
+const zoom = createZoom({
+  viewport: editor,
+  controlsParent: el('canvas'),
+  spacePan: true,
+  panWith: event => event.button === 1 || tool === 'pan',
+  apply: visible => {
+    view = visible;
+    editor.setAttribute('viewBox', [visible.x, visible.y, visible.width, visible.height].join(' '));
+    drawGuides();
+  }
+});
+
+// ---- Start ----
+
+// The page starts with the default layout, and then it applies the
+// layout that the browser saved, if there is one. Fields that the saved
+// layout lacks keep their default values.
+loadLayout(defaultLayout);
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved && typeof saved === 'object') loadLayout(saved);
+} catch (error) {
+  // A missing or unreadable saved layout leaves the default layout.
+}
+// settingsChanged reads the grid geometry, which every later step
+// needs, so it comes first.
+settingsChanged();
+setChoice('style', componentStyle);
+setChoice('end', traceEnd);
+setTool('component');
+drawingChanged();
+
+// The Open in Editor button of a generator page passes the metadata of
+// its design through local storage. The editor removes the metadata at
+// once, so that a reload does not open the design again.
+let passedMetadata = null;
+try {
+  passedMetadata = localStorage.getItem(editorImportKey);
+  localStorage.removeItem(editorImportKey);
+} catch (error) {
+  passedMetadata = null;
+}
+if (passedMetadata) {
+  const metadata = parseMetadata(passedMetadata);
+  if (metadata) {
+    openMetadata(metadata, true).catch(error => setStatus(error.message || 'Could not open the design.', true));
+  } else {
+    setStatus('The generator page passed a design that the editor cannot read.', true);
+  }
+}

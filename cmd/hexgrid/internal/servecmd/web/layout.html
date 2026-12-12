@@ -2,8 +2,9 @@
 The generatorLayout template is the markup that every generator page shares:
 the head, the navigation bar, the header with the Open in Editor and Save SVG
 buttons, the settings form with its Randomness section, the preview, and the
-shared scripts. Each page file executes generatorLayout and defines these
-templates, which fill in the parts that differ from page to page:
+data that the page's script reads. Each page file executes generatorLayout
+and defines these templates, which fill in the parts that differ from page to
+page:
 
   - title is the page's title and heading.
   - subtitle is the line below the heading.
@@ -16,7 +17,9 @@ templates, which fill in the parts that differ from page to page:
   - emptyState is the text that the preview shows before the first image.
   - previewAlt is the alternative text of the preview image.
   - footerNote is the note below the preview.
-  - pageScript calls createGeneratorPage with the page's own settings.
+
+The layout loads the page's script from web/static/<page>.js, which calls
+createGeneratorPage in web/static/generator.js with the page's own settings.
 */}}
 {{define "generatorLayout"}}<!doctype html>
 <html lang="en">
@@ -77,11 +80,9 @@ templates, which fill in the parts that differ from page to page:
     </section>
   </main>
 
-  {{template "colorPresetScript" .}}
-  {{template "openInEditorScript"}}
-  {{template "generatorScript" .}}
-  {{template "pageScript"}}
-  {{template "imageZoom"}}
+  {{template "colorPresetData" .}}
+  <script type="application/json" id="generatorDefaults">{{.Defaults}}</script>
+  <script type="module" src="/static/{{.Page}}.js"></script>
 </body>
 </html>
 {{end}}

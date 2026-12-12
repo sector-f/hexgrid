@@ -77,19 +77,3 @@
           <div class="field full"><div class="hint">The number of times the generator tries to build a complete layout. The first attempt uses the current seed. If random placement fails, each later attempt uses a fallback seed that the generator derives from the current seed.</div></div>
         </div>
 {{end}}
-
-{{define "pageScript"}}<script>
-    createGeneratorPage({
-      api: '/api/circuit/generate',
-      filename: 'circuit_motif.svg',
-      presetInputs: { base: 'color', accent: 'fontColor', grid: 'gridColor' },
-      syncControls: ({ checked }) => {
-        document.getElementById('routingPitch').disabled = checked('autoRoutingPitch');
-        const labelsEnabled = checked('showLabels');
-        for (const id of ['labelFont', 'labelFontSize', 'labelProbability', 'labelDistance', 'labelInsideComponents', 'fontColorSpecified']) {
-          document.getElementById(id).disabled = !labelsEnabled;
-        }
-        document.getElementById('fontColor').disabled = !labelsEnabled || !checked('fontColorSpecified');
-      }
-    });
-  </script>{{end}}

@@ -42,7 +42,7 @@ The program keeps each subcommand in its own package under `internal/`:
 | [`main.go`](main.go) | The root command, which adds every subcommand. |
 | `internal/<name>cmd/` | One package for each generator subcommand, such as [`internal/circuitcmd/`](internal/circuitcmd). Each package defines its subcommand's flags, passes the options to the generator, and writes the SVG file. |
 | [`internal/servecmd/`](internal/servecmd) | The `serve` subcommand. It holds the HTTP routes, the handlers and request type of each page, and the editor's render and import APIs. |
-| [`internal/servecmd/web/`](internal/servecmd/web) | The HTML templates of the pages and the card images of the landing page. The program embeds these files when you build it. |
+| [`internal/servecmd/web/`](internal/servecmd/web) | The HTML templates of the pages, the pages' scripts in `static/`, and the card images of the landing page. The program embeds these files when you build it. |
 | [`internal/flagvalue/`](internal/flagvalue) | The parsers for seeds and comma-separated lists, which the generator subcommands and the circuit page share. |
 
 ## `hexgrid circuit`
@@ -792,7 +792,7 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 ./hexgrid serve --addr 0.0.0.0:8080
 ```
 
-The landing page at `/` shows the editor's card in its header, apart from the grid of the generators' cards below it, because the editor is not a generator. The background of each card is an example of that page's output, and clicking a card opens the page. Every page has a navigation bar at the top that links to the landing page, to the generators, and to the editor, and that highlights the current page. The editor's link sits at the right end of the bar, apart from the generators. The generator pages share the markup in [`layout.html`](internal/servecmd/web/layout.html), the script in [`generator.html`](internal/servecmd/web/generator.html), and the style in [`page.html`](internal/servecmd/web/page.html), which matches the landing page. Each page's own file defines only its title, its texts, its accent colors, its settings sections, and the call that sets up its script. The comment at the top of `layout.html` lists the templates that a page defines.
+The landing page at `/` shows the editor's card in its header, apart from the grid of the generators' cards below it, because the editor is not a generator. The background of each card is an example of that page's output, and clicking a card opens the page. Every page has a navigation bar at the top that links to the landing page, to the generators, and to the editor, and that highlights the current page. The editor's link sits at the right end of the bar, apart from the generators. The generator pages share the markup in [`layout.html`](internal/servecmd/web/layout.html), the script in [`static/generator.js`](internal/servecmd/web/static/generator.js), and the style in [`page.html`](internal/servecmd/web/page.html), which matches the landing page. Each page's own HTML file defines only its title, its texts, its accent colors, and its settings sections, and the comment at the top of `layout.html` lists the templates that a page defines. Each page's script in [`static/`](internal/servecmd/web/static) passes the page's own settings to `createGeneratorPage`. The scripts are ES modules, and the Go templates contain no JavaScript. The server sends the data that a script needs, such as the color presets and the default request, in JSON blocks in the page.
 
 The card images are SVG files in [`internal/servecmd/web/images/`](internal/servecmd/web/images), and the program embeds them when you build it. The [`generate.sh`](internal/servecmd/web/images/generate.sh) script in that directory regenerates them with the `hexgrid` program. Run it after a change to a generator's output, and then rebuild `hexgrid`:
 
@@ -810,6 +810,7 @@ To add a generator to the landing page and the navigation bar, add an entry to `
 | --- | --- |
 | `GET /` | The landing page, which links to every generator. |
 | `GET /images/{name}` | A card image of the landing page, such as `/images/sigil.svg`. |
+| `GET /static/{name}` | A page script, such as `/static/sigil.js`. |
 | `GET /circuit` | The circuit generator page. |
 | `GET /pcb` | The PCB generator page. |
 | `GET /district` | The district map generator page. |

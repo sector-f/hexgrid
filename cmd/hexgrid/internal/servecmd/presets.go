@@ -16,15 +16,6 @@ var generatorNavHTML string
 //go:embed web/page.html
 var pageStyleHTML string
 
-//go:embed web/editorlink.html
-var editorLinkHTML string
-
-//go:embed web/zoom.html
-var zoomHTML string
-
-//go:embed web/generator.html
-var generatorScriptHTML string
-
 //go:embed web/layout.html
 var generatorLayoutHTML string
 
@@ -85,22 +76,18 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 	return append([]colorPreset{first}, sharedColorPresets...)
 }
 
-// newPageTemplate parses a generator page together with the shared templates
-// that the page includes. The template in page.html holds the style that every
-// page shares, the templates in presets.html render the color preset menu, the
-// templates in nav.html render the navigation bar, the template in
-// editorlink.html opens a generator's design in the editor, the templates in
-// zoom.html zoom and pan the view of a design, the template in
-// generator.html runs a generator page's settings form and preview, and the
-// template in layout.html holds the markup that the generator pages share.
+// newPageTemplate parses a page together with the shared templates that the
+// page includes. The template in page.html holds the style that every page
+// shares, the templates in presets.html render the color preset menu and send
+// the presets to the page's script, the templates in nav.html render the
+// navigation bar, and the template in layout.html holds the markup that the
+// generator pages share. The pages' scripts are in web/static, and
+// handleStatic serves them.
 func newPageTemplate(name, page string) *template.Template {
 	t := template.Must(template.New(name).Parse(page))
 	template.Must(t.New("pageStyle").Parse(pageStyleHTML))
 	template.Must(t.New("colorPresets").Parse(colorPresetsHTML))
 	template.Must(t.New("generatorNav").Parse(generatorNavHTML))
-	template.Must(t.New("editorLink").Parse(editorLinkHTML))
-	template.Must(t.New("zoom").Parse(zoomHTML))
-	template.Must(t.New("generatorScript").Parse(generatorScriptHTML))
 	template.Must(t.New("generatorLayout").Parse(generatorLayoutHTML))
 	return t
 }

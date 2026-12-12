@@ -92,6 +92,7 @@ func newServeMux() *http.ServeMux {
 	// The {$} suffix limits this route to "/", so other unknown paths return 404.
 	mux.HandleFunc("GET /{$}", handleLandingPage)
 	mux.HandleFunc("GET /images/{name}", handleCardImage)
+	mux.HandleFunc("GET /static/{name}", handleStatic)
 	mux.HandleFunc("GET /circuit", handleCircuitPage)
 	mux.HandleFunc("GET /pcb", handlePCBPage)
 	mux.HandleFunc("GET /district", handleDistrictPage)

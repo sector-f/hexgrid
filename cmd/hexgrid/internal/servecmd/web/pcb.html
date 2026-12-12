@@ -106,11 +106,3 @@
           <div class="field full check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Omit partial grid hexagons at canvas edges</label></div>
         </div>
 {{end}}
-
-{{define "pageScript"}}<script>
-    createGeneratorPage({
-      api: '/api/pcb/generate',
-      filename: 'pcb.svg',
-      presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }
-    });
-  </script>{{end}}
