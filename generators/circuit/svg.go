@@ -194,11 +194,29 @@ func Generate(options Options) (string, int, int, error) {
 // GenerateContext is like Generate, but it stops if ctx is done, in which case it
 // returns an error that wraps ctx.Err().
 func GenerateContext(ctx context.Context, options Options) (string, int, int, error) {
+	scene, accepted, attempts, err := GenerateScene(ctx, options)
+	if err != nil {
+		return "", 0, 0, err
+	}
+	svg, err := hexgrid.Render(scene)
+	if err != nil {
+		return "", 0, 0, err
+	}
+	return svg, accepted, attempts, nil
+}
+
+// GenerateScene builds the scene that GenerateContext renders, without
+// rendering it. It returns the same counts as Generate. The scene's Metadata
+// holds the options and the seed, as the metadata of the SVG does, and the
+// scene's Labels hold the label requests that hexgrid.Render places. Like
+// GenerateContext, GenerateScene stops if ctx is done, in which case it returns
+// an error that wraps ctx.Err().
+func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, int, error) {
 	// Validate the caller's configuration first. The returned copy may contain an
 	// automatically increased RoutingPitch if the caller did not explicitly set it.
 	opts, err := normalizeOptions(options)
 	if err != nil {
-		return "", 0, 0, err
+		return hexgrid.Scene{}, 0, 0, err
 	}
 
 	// A fixed seed makes the same options reproducible. Otherwise choose a fresh master
@@ -214,7 +232,7 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 	recorded.Seed = &masterSeed
 	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, masterSeed, recorded)
 	if err != nil {
-		return "", 0, 0, err
+		return hexgrid.Scene{}, 0, 0, err
 	}
 
 	// All routing directions use the same six 60-degree increments as the hexagonal
@@ -222,36 +240,37 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
 
 	type result struct {
-		svg                string
+		scene              hexgrid.Scene
 		accepted, attempts int
 	}
 	r, err := genutil.WithSeedAttempts(ctx, opts.GenerationAttempts, masterSeed, func(seed int64) (result, error) {
-		svg, accepted, attempts, err := generateAttempt(ctx, opts, seed, baseAngle, metadata)
-		return result{svg, accepted, attempts}, err
+		scene, accepted, attempts, err := generateAttempt(ctx, opts, seed, baseAngle, metadata)
+		return result{scene, accepted, attempts}, err
 	})
-	return r.svg, r.accepted, r.attempts, err
+	return r.scene, r.accepted, r.attempts, err
 }
 
-// generateAttempt builds and renders one complete layout from a single RNG seed.
-// It stores metadata in the SVG.
-func generateAttempt(ctx context.Context, opts Options, seed int64, baseAngle float64, metadata string) (string, int, int, error) {
+// generateAttempt builds the scene of one complete layout from a single RNG
+// seed. It stores metadata in the scene.
+func generateAttempt(ctx context.Context, opts Options, seed int64, baseAngle float64, metadata string) (hexgrid.Scene, int, int, error) {
 	rng := rand.New(rand.NewSource(seed))
 	components, baseEdges, err := chooseComponents(ctx, opts, rng)
 	if err != nil {
-		return "", 0, 0, err
+		return hexgrid.Scene{}, 0, 0, err
 	}
 
 	rt := newRouter(opts, components, baseEdges, baseAngle, rng)
 	accepted, attempts, err := rt.route(ctx)
 	if err != nil {
-		return "", 0, 0, err
+		return hexgrid.Scene{}, 0, 0, err
 	}
 
-	svgText, err := renderSVG(opts, components, accepted, seed, metadata)
+	scene, err := completeSceneForRender(opts, components, accepted, seed)
 	if err != nil {
-		return "", 0, 0, err
+		return hexgrid.Scene{}, 0, 0, err
 	}
-	return svgText, len(accepted), attempts, nil
+	scene.Metadata = metadata
+	return scene, len(accepted), attempts, nil
 }
 
 // faceKey tracks which side of each component is already used by a connection.
@@ -1133,27 +1152,10 @@ func orderedPair(a, b int) [2]int {
 	return [2]int{a, b}
 }
 
-// renderSVG serializes a generated grid layout into SVG. The circuit package owns
-// placement policy, route finding, and collision avoidance; hexgrid owns conversion
-// from axial components/traces to drawable geometry and SVG rendering.
-func renderSVG(
-	o Options,
-	components []placedComponent,
-	connections []acceptedConnection,
-	seed int64,
-	metadata string,
-) (string, error) {
-	scene, err := completeSceneForRender(o, components, connections, seed)
-	if err != nil {
-		return "", err
-	}
-	scene.Metadata = metadata
-	return hexgrid.Render(scene)
-}
-
-// completeSceneForRender returns the scene that renderSVG draws. It converts the
-// generated layout with gridSceneForRender, and then adds the label requests, the
-// label options, and the component details.
+// completeSceneForRender returns the scene of one layout, which GenerateScene
+// returns after it adds the metadata. It converts the generated layout with
+// gridSceneForRender, and then it adds the label requests, the label options,
+// and the component details.
 func completeSceneForRender(
 	o Options,
 	components []placedComponent,
