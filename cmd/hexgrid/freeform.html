@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freeform Editor</title>
+  <style>
+    /* The shared style in page.html uses these accent colors. */
+    :root {
+      --accent: #2bd9e6;
+      --accent-hover: #6be6ef;
+      --accent-border: #1a9ba5;
+      --accent-ink: #04191b;
+    }
+  </style>
+  {{template "pageStyle"}}
+  {{template "generatorNavStyle"}}
+  <style>
+    /* The Freeform page adds a toolbox beside the canvas, like the tool
+       palette of a paint program, and a status bar below the canvas. */
+    /* Some of the elements that the script hides also set display, which
+       would otherwise override the hidden attribute. */
+    [hidden] { display: none !important; }
+    .header-actions { display: flex; gap: 10px; }
+    .preview-toolbar { flex-wrap: wrap; }
+    .edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .edit-actions .check-field { min-height: 0; margin-left: 6px; font-size: 12px; }
+    button.small { padding: 6px 12px 6px 10px; font-size: 11px; }
+    .workspace { flex: 1 1 0; min-height: 0; display: flex; gap: 12px; }
+    .toolbox {
+      flex: 0 0 136px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--field-border) transparent;
+    }
+    .box { border: 1px solid var(--border); background: var(--panel); padding: 8px; }
+    .box-title {
+      margin-bottom: 7px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Tool buttons, choice buttons, and layer buttons drop the cut corner and
+       the filled accent color of the shared button style. */
+    button.tool, button.choice, button.swatch, button.layer-select, button.eye {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid var(--field-border);
+      background-color: var(--field);
+      background-image: none;
+      clip-path: none;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .06em;
+    }
+    button.tool { aspect-ratio: 1; }
+    button.choice { height: 34px; }
+    button.choice.text { height: 30px; }
+    button.tool:hover, button.choice:hover, button.swatch:hover, button.layer-select:hover, button.eye:hover {
+      background-color: var(--panel-raised);
+      color: var(--text);
+    }
+    button.tool[aria-pressed="true"], button.choice[aria-pressed="true"], button.swatch[aria-pressed="true"], button.layer-select[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background-color: color-mix(in srgb, var(--accent) 10%, var(--field));
+      box-shadow: inset 0 0 12px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    .tool svg, .choice svg, .eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+    .choice svg { width: 20px; height: 20px; }
+    .eye svg { width: 16px; height: 16px; }
+    .tool-options label { font-size: 11px; margin: 8px 0 4px; }
+    .tool-options input, .tool-options select { min-height: 30px; padding: 4px 7px; }
+    .tool-options .hint { margin-top: 0; }
+    .tool-options .actions { display: grid; gap: 6px; margin-top: 8px; }
+    .tool-options .actions button { padding: 6px 8px; font-size: 11px; }
+    .palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    button.swatch { aspect-ratio: 1; padding: 4px; }
+    .swatch span { display: block; width: 100%; height: 100%; border: 1px solid #0006; }
+    .current-layer { margin-top: 7px; overflow: hidden; color: var(--text); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* The layer list shows the topmost layer first. */
+    .layer-list { display: grid; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; }
+    .layer-row { display: flex; gap: 4px; }
+    button.eye { flex: 0 0 34px; height: 34px; }
+    button.eye[aria-pressed="false"] { opacity: .5; }
+    button.layer-select {
+      flex: 1 1 auto;
+      display: flex;
+      justify-content: flex-start;
+      gap: 9px;
+      height: 34px;
+      padding: 0 10px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .layer-select .chip { flex: 0 0 auto; width: 14px; height: 14px; border: 1px solid #0006; }
+    .layer-select .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .layer-select .count { margin-left: auto; color: var(--muted); font-size: 11px; }
+    .layer-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+    .layer-buttons button { padding: 6px 4px; font-size: 10.5px; letter-spacing: .06em; }
+
+    #canvas { padding: 12px; }
+    #editor { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
+    #editor[data-tool="select"], #editor[data-tool="fill"] { cursor: pointer; }
+    #pageOutline { fill: none; stroke: #ffffff30; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+    #guides { fill: none; stroke: #ffffff17; stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+    #marks * { vector-effect: non-scaling-stroke; pointer-events: none; }
+    .mark { fill: none; stroke-width: 2px; }
+    .mark.hover { stroke: var(--text); fill: #ffffff14; }
+    .mark.selected { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke-dasharray: 5 3; }
+    .mark.danger { stroke: var(--danger); fill: color-mix(in srgb, var(--danger) 15%, transparent); }
+    .mark.line { fill: none; stroke-width: 10px; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+    .mark.line.hover { stroke: var(--text); }
+    .mark.line.selected { stroke: var(--accent); stroke-dasharray: none; }
+    .mark.line.danger { stroke: var(--danger); }
+    .mark.ghost { stroke-dasharray: 4 3; }
+    .mark.draft { fill: none; stroke-width: 2px; stroke-linejoin: round; }
+    .mark.draft.next { stroke-dasharray: 5 4; opacity: .8; }
+    .mark.dot { stroke-width: 2px; }
+    .statusbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+    .statusbar #cursorCell { min-width: 11ch; color: var(--text); }
+    .statusbar #toolHint { flex: 1 1 260px; }
+
+    /* On narrow screens, the canvas gets most of the height, and the toolbox
+       becomes a short strip above it that scrolls sideways. */
+    @media (max-width: 700px) {
+      main { grid-template-rows: minmax(340px, 68%) minmax(0, 1fr); }
+      header .subtitle { display: none; }
+      .workspace { flex-direction: column; gap: 8px; }
+      .toolbox { flex: 0 0 auto; flex-direction: row; gap: 8px; overflow-x: auto; overflow-y: hidden; }
+      .toolbox .box { flex: 0 0 auto; padding: 6px; }
+      .box-title, .current-layer { display: none; }
+      .tools { grid-template-columns: repeat(5, 36px); gap: 4px; }
+      .tool-options { width: 200px; max-height: 84px; overflow-y: auto; }
+      .palette { grid-template-columns: repeat(4, 28px); }
+      .statusbar #toolHint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  {{template "generatorNav" .}}
+  <header>
+    <div>
+      <h1>Freeform Editor</h1>
+      <div class="subtitle">Place components on the hexagonal grid and wire them together with traces.</div>
+    </div>
+    <div class="header-actions">
+      <button id="openButton" type="button" class="secondary">Open SVG</button>
+      <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
+      <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="section-title">Layers</div>
+      <ul class="layer-list" id="layerList" aria-label="Layers"></ul>
+      <div class="layer-buttons">
+        <button id="addLayer" type="button" class="secondary">Add</button>
+        <button id="raiseLayer" type="button" class="secondary">Raise</button>
+        <button id="lowerLayer" type="button" class="secondary">Lower</button>
+        <button id="deleteLayer" type="button" class="secondary">Delete</button>
+      </div>
+      <div class="fields" id="layerFields">
+        <div class="field"><label for="layerName">Layer name</label><input id="layerName" type="text" maxlength="64" spellcheck="false"></div>
+        <div class="field"><label for="layerColor">Layer color</label><input id="layerColor" type="color"></div>
+        <div class="field full check-field"><input id="layerGlow" type="checkbox"><label for="layerGlow">Enable glow on this layer</label></div>
+        <div class="field"><label for="layerGlowBlurRadius">Glow blur radius (in)</label><input id="layerGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005"></div>
+        <div class="field"><label for="layerGlowOpacity">Glow opacity</label><input id="layerGlowOpacity" type="number" min="0.01" max="1" step="0.05"></div>
+      </div>
+      <div class="hint">The tools draw on the selected layer. Layers higher in the list are drawn on top of the layers below them, and each layer has its own color and glow. A trace can connect components on different layers. The eye button hides a layer, and the saved SVG leaves out hidden layers.</div>
+
+      <form id="settingsForm" autocomplete="off">
+        <div class="section-title">Canvas</div>
+        <div class="fields">
+          <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+        </div>
+        <div class="hint">Choosing a preset replaces the colors of the bottom two layers, the grid color, and the background. Changing the orientation or the canvas size keeps each component on the same grid position.</div>
+
+        <div class="section-title">Grid</div>
+        <div class="fields">
+          <div class="field"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="hexRadius">Hexagon radius (in)</label><input id="hexRadius" type="number" min="0.001" step="0.01" required></div>
+          <div class="field full check-field"><input id="showBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Draw the background grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" required></div>
+          <div class="field full check-field"><input id="omitPartialHexagons" type="checkbox"><label for="omitPartialHexagons">Leave out hexagons that cross the canvas edge</label></div>
+        </div>
+        <div class="hint">The pitch is the distance between the centers of neighboring cells. The hexagon radius sets the size of the background hexagons that the SVG draws around those centers.</div>
+
+        <div class="section-title">Components and traces</div>
+        <div class="fields">
+          <div class="field"><label for="componentRadius">Component radius (in)</label><input id="componentRadius" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" required></div>
+        </div>
+        <div class="hint">Each component's size multiplies the component radius. The trace spacing is the distance between the lines of a trace with more than one line, and every line of a trace must fit inside the components at its ends.</div>
+      </form>
+    </aside>
+
+    <section class="preview-column" aria-label="Drawing canvas">
+      <div class="preview-toolbar">
+        <div class="edit-actions">
+          <div class="preview-heading">Canvas</div>
+          <button id="undoButton" type="button" class="secondary small" title="Undo (Ctrl+Z)" disabled>Undo</button>
+          <button id="redoButton" type="button" class="secondary small" title="Redo (Ctrl+Y)" disabled>Redo</button>
+          <button id="clearButton" type="button" class="secondary small" title="Erase every component and trace">Clear</button>
+          <div class="check-field"><input id="showGuides" type="checkbox" checked><label for="showGuides">Guides</label></div>
+        </div>
+        <div id="status" role="status" aria-live="polite">Rendering…</div>
+      </div>
+      <div class="workspace">
+        <div class="toolbox">
+          <div class="box">
+            <div class="box-title">Tools</div>
+            <div class="tools" role="toolbar" aria-label="Tools">
+              <button type="button" class="tool" data-tool="select" title="Select (S)" aria-label="Select">
+                <svg viewBox="0 0 24 24"><path d="M6 3.5l12 9-5.4 1.2 3 5.6-2.4 1.3-3-5.7L6 18.6z"/></svg>
+              </button>
+              <button type="button" class="tool" data-tool="component" title="Component (C)" aria-label="Component">
+                <svg viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 8.4l3.1 1.8v3.6L12 15.6l-3.1-1.8v-3.6z"/></svg>
+              </button>
+              <button type="button" class="tool" data-tool="trace" title="Trace (T)" aria-label="Trace">
+                <svg viewBox="0 0 24 24"><path d="M3 18.5h6.5L15 9h3.6"/><circle cx="20.4" cy="9" r="1.8"/><circle cx="3" cy="18.5" r=".6"/></svg>
+              </button>
+              <button type="button" class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser">
+                <svg viewBox="0 0 24 24"><path d="M3.8 15.2l9.4-9.4 6.8 6.8-6.6 6.6H8.6z"/><path d="M8.6 10.4l6.8 6.8"/><path d="M13.4 19.2h7"/></svg>
+              </button>
+              <button type="button" class="tool" data-tool="fill" title="Move to layer (F)" aria-label="Move to layer">
+                <svg viewBox="0 0 24 24"><path d="M4.5 11.5l7-7 7 7-7 7z"/><path d="M4.5 11.5h14"/><path d="M20.5 14.5c0 1.6 1.2 2.6 1.2 3.8a1.2 1.2 0 0 1-2.4 0c0-1.2 1.2-2.2 1.2-3.8z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="box tool-options" id="toolOptions">
+            <div class="box-title" id="toolOptionsTitle">Options</div>
+            <div data-options="select">
+              <div class="hint" id="selectionEmpty">Click a component or trace to select it.</div>
+              <div id="selectionFields" hidden>
+                <label for="selectionLayer">Layer</label>
+                <select id="selectionLayer"></select>
+                <div id="selectionComponent">
+                  <label for="selectionStyle">Style</label>
+                  <select id="selectionStyle"><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option></select>
+                  <label for="selectionScale">Size</label>
+                  <input id="selectionScale" type="number" min="0.1" max="10" step="0.05">
+                </div>
+                <div id="selectionTrace">
+                  <label for="selectionLines">Lines</label>
+                  <input id="selectionLines" type="number" min="1" max="8" step="1">
+                  <label for="selectionEnd">End</label>
+                  <select id="selectionEnd"><option value="pad">Terminal pad</option><option value="border">Component border</option></select>
+                </div>
+                <div class="actions"><button id="deleteSelection" type="button" class="secondary">Delete</button></div>
+              </div>
+            </div>
+            <div data-options="component">
+              <div class="field-label">Style</div>
+              <div class="choices" role="group" aria-label="Component style">
+                <button type="button" class="choice" data-style="single" title="Single outline" aria-label="Single outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/></svg></button>
+                <button type="button" class="choice" data-style="double" title="Double outline" aria-label="Double outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.6l3.8 2.2v4.4L12 16.4l-3.8-2.2V9.8z"/></svg></button>
+                <button type="button" class="choice" data-style="triple" title="Triple outline" aria-label="Triple outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 10.3l1.5.85v1.7l-1.5.85-1.5-.85v-1.7z"/></svg></button>
+              </div>
+              <label for="componentScale">Size</label>
+              <input id="componentScale" type="number" min="0.1" max="10" step="0.05" value="1">
+            </div>
+            <div data-options="trace">
+              <label for="traceLines">Lines</label>
+              <input id="traceLines" type="number" min="1" max="8" step="1" value="1">
+              <div class="field-label" style="margin-top: 8px">End at a component</div>
+              <div class="choices two" role="group" aria-label="End at a component">
+                <button type="button" class="choice text" data-end="pad" title="End in a terminal pad inside the component">Pad</button>
+                <button type="button" class="choice text" data-end="border" title="Stop at the component's border">Border</button>
+              </div>
+              <div class="actions" id="draftActions" hidden>
+                <button id="finishTrace" type="button">Finish</button>
+                <button id="cancelTrace" type="button" class="secondary">Cancel</button>
+              </div>
+            </div>
+            <div data-options="eraser"><div class="hint">Erasing a component also erases the traces that start or end at it.</div></div>
+            <div data-options="fill"><div class="hint">Click a component or trace to move it to the current layer.</div></div>
+          </div>
+
+          <div class="box">
+            <div class="box-title">Layer</div>
+            <div class="palette" id="palette" role="group" aria-label="Current layer"></div>
+            <div class="current-layer" id="currentLayerName"></div>
+          </div>
+        </div>
+
+        <div class="canvas" id="canvas">
+          <svg id="editor" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Drawing canvas">
+            <image id="rendered" x="0" y="0" preserveAspectRatio="none"/>
+            <rect id="pageOutline" x="0" y="0"/>
+            <path id="guides"/>
+            <g id="marks"></g>
+          </svg>
+        </div>
+      </div>
+      <div class="statusbar">
+        <span id="cursorCell">—</span>
+        <span id="counts"></span>
+        <span id="toolHint"></span>
+      </div>
+    </section>
+  </main>
+
+  {{template "colorPresetScript" .}}
+  <script>
+    (() => {
+      // defaultLayout is the layout that the page starts with if the browser
+      // has no saved layout. The server fills it in from
+      // defaultFreeformRequest in serve_freeform.go.
+      const defaultLayout = {{.Defaults}};
+      const storageKey = 'hexgrid-freeform-layout';
+      const maxLayers = 8;
+      const maxUndo = 200;
+      const SQRT3 = Math.sqrt(3);
+      // These are the six axial directions to the neighbors of a cell.
+      const directions = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+      // These colors are offered, in order, to each new layer.
+      const newLayerColors = ['#ff3fb4', '#f7e65c', '#76e39a', '#b967ff', '#ff6a3d', '#8fa8ff', '#ffffff', '#2bd9e6'];
+
+      // The settings form holds these inputs. Each input's id is also its
+      // field name in the request that the server renders.
+      const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius'];
+      const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
+
+      const el = id => document.getElementById(id);
+      const form = el('settingsForm');
+      const editor = el('editor');
+      const rendered = el('rendered');
+      const marks = el('marks');
+      const guides = el('guides');
+      const status = el('status');
+
+      const toolHints = {
+        select: 'Click a component or trace to select it. Press Delete to erase the selection.',
+        component: 'Click a cell, or drag across cells, to place components. Placing a component on an existing one replaces it.',
+        trace: 'Click a component to start a trace.',
+        eraser: 'Click a component or trace, or drag across them, to erase them.',
+        fill: 'Click a component or trace to move it to the current layer.'
+      };
+      const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', eraser: 'Eraser', fill: 'Move to layer' };
+
+      // doc is the drawing: its layers, components, and traces. Undo and redo
+      // restore earlier copies of it. The drawing settings are not part of it.
+      let doc = { layers: [], components: [], traces: [] };
+      let undoStack = [];
+      let redoStack = [];
+      // editSnapshot is the copy of doc from before the current drag or field
+      // edit began. The whole drag or edit becomes one undo step.
+      let editSnapshot = null;
+
+      let tool = 'component';
+      let currentLayer = 0;
+      let componentStyle = 'single';
+      let traceEnd = 'pad';
+      // draft is the trace that the trace tool is drawing: { start, path }.
+      let draft = null;
+      let selection = null;
+      let errorTrace = null;
+      let hoverPoint = null;
+      let dragging = false;
+      let lastDragCell = null;
+      let geometry = null;
+
+      let currentSVG = '';
+      let imageURL = '';
+      let renderTimer = null;
+      let rendering = false;
+      let renderPending = false;
+
+      function num(id) { return Number(el(id).value); }
+      function sameCell(a, b) { return a.q === b.q && a.r === b.r; }
+      function plural(count, word) { return count + ' ' + word + (count === 1 ? '' : 's'); }
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle('error', isError);
+      }
+
+      // ---- Grid geometry ----
+
+      // readGeometry reads the settings that the editor needs to map between
+      // grid positions and inches.
+      function readGeometry() {
+        const g = {
+          width: num('width'),
+          height: num('height'),
+          pitch: num('pitch'),
+          orientation: el('orientation').value,
+          componentRadius: num('componentRadius'),
+          traceSpacing: num('traceSpacing')
+        };
+        g.valid = [g.width, g.height, g.pitch, g.componentRadius].every(v => Number.isFinite(v) && v > 0) &&
+          g.width <= 100 && g.height <= 100 && Number.isFinite(g.traceSpacing);
+        return g;
+      }
+
+      // toPoint returns the center of a cell in inches. It matches
+      // PositionToPoint in internal/gridgeom: the origin is the center of the
+      // canvas, and in the pointy orientation, q increases to the east and r
+      // increases to the southeast.
+      function toPoint(cell) {
+        const { width, height, pitch } = geometry;
+        if (geometry.orientation === 'flat') {
+          return { x: width / 2 + pitch * cell.q * SQRT3 / 2, y: height / 2 + pitch * (cell.q / 2 + cell.r) };
+        }
+        return { x: width / 2 + pitch * (cell.q + cell.r / 2), y: height / 2 + pitch * cell.r * SQRT3 / 2 };
+      }
+
+      // cellAt returns the cell whose center is nearest to a point in inches.
+      // It inverts toPoint and then rounds the fractional position to the
+      // nearest cell.
+      function cellAt(point) {
+        const { width, height, pitch } = geometry;
+        const dx = point.x - width / 2;
+        const dy = point.y - height / 2;
+        let q, r;
+        if (geometry.orientation === 'flat') {
+          q = dx / (pitch * SQRT3 / 2);
+          r = dy / pitch - q / 2;
+        } else {
+          r = dy / (pitch * SQRT3 / 2);
+          q = dx / pitch - r / 2;
+        }
+        return roundCell(q, r);
+      }
+
+      // roundCell rounds a fractional axial position to a cell. It rounds the
+      // three cube coordinates (q, r, and s = -q - r), and then it recomputes
+      // the coordinate that rounding changed the most, so that q + r + s stays 0.
+      function roundCell(fq, fr) {
+        const fs = -fq - fr;
+        let q = Math.round(fq);
+        let r = Math.round(fr);
+        const s = Math.round(fs);
+        const dq = Math.abs(q - fq);
+        const dr = Math.abs(r - fr);
+        const ds = Math.abs(s - fs);
+        if (dq > dr && dq > ds) q = -r - s;
+        else if (dr > ds) r = -q - s;
+        // Adding 0 turns -0 into 0.
+        return { q: q + 0, r: r + 0 };
+      }
+
+      function insideCanvas(cell) {
+        const p = toPoint(cell);
+        const e = 1e-9;
+        return p.x >= -e && p.x <= geometry.width + e && p.y >= -e && p.y <= geometry.height + e;
+      }
+
+      // hexPoints returns the corners of a hexagon in the form of an SVG points
+      // attribute. Like geometry.HexVertices, it starts at the top corner in
+      // the pointy orientation and at the right corner in the flat orientation.
+      function hexPoints(center, radius) {
+        const start = geometry.orientation === 'flat' ? 0 : -90;
+        const points = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (start + 60 * i) * Math.PI / 180;
+          points.push((center.x + radius * Math.cos(a)).toFixed(4) + ',' + (center.y + radius * Math.sin(a)).toFixed(4));
+        }
+        return points.join(' ');
+      }
+
+      function eventPoint(event) {
+        const matrix = editor.getScreenCTM();
+        if (!matrix) return null;
+        const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+        return { x: p.x, y: p.y };
+      }
+
+      function distanceToSegment(p, a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const lengthSquared = dx * dx + dy * dy;
+        let t = lengthSquared ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared : 0;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+      }
+
+      // ---- The drawing ----
+
+      function layerVisible(index) { return doc.layers[index] && !doc.layers[index].hidden; }
+      function layerColor(index) { return doc.layers[index] ? doc.layers[index].color : '#ffffff'; }
+      function traceCells(trace) { return [trace.start, ...trace.path]; }
+      function traceEndCell(trace) { return trace.path[trace.path.length - 1]; }
+
+      function componentIndexAt(cell) {
+        return doc.components.findIndex(c => sameCell(c, cell));
+      }
+
+      // componentAtPoint returns the index of the visible component whose
+      // outline contains the point. If several outlines contain it, it returns
+      // the component whose center is nearest. It returns -1 if there is none.
+      function componentAtPoint(point) {
+        let best = -1;
+        let bestDistance = Infinity;
+        doc.components.forEach((c, i) => {
+          if (!layerVisible(c.layer)) return;
+          const center = toPoint(c);
+          const distance = Math.hypot(point.x - center.x, point.y - center.y);
+          if (distance <= geometry.componentRadius * c.scale && distance < bestDistance) {
+            best = i;
+            bestDistance = distance;
+          }
+        });
+        return best;
+      }
+
+      // itemAt returns the visible component or trace under a point, or null.
+      // A component takes priority over the traces that leave it.
+      function itemAt(point) {
+        const component = componentAtPoint(point);
+        if (component >= 0) return { kind: 'component', index: component };
+
+        const tolerance = geometry.pitch * 0.2;
+        let best = null;
+        let bestDistance = Infinity;
+        doc.traces.forEach((trace, i) => {
+          if (!layerVisible(trace.layer)) return;
+          const points = traceCells(trace).map(toPoint);
+          const halfWidth = (trace.lines - 1) * geometry.traceSpacing / 2;
+          for (let j = 1; j < points.length; j++) {
+            const distance = distanceToSegment(point, points[j - 1], points[j]);
+            if (distance <= halfWidth + tolerance && distance < bestDistance) {
+              best = { kind: 'trace', index: i };
+              bestDistance = distance;
+            }
+          }
+        });
+        return best;
+      }
+
+      function itemOf(selected) {
+        return selected.kind === 'component' ? doc.components[selected.index] : doc.traces[selected.index];
+      }
+
+      // eraseItem erases one component or trace. Erasing a component also
+      // erases the traces that start or end at it, because the hexgrid package
+      // requires a trace to start at a component.
+      function eraseItem(item) {
+        if (item.kind === 'component') {
+          const component = doc.components[item.index];
+          doc.components.splice(item.index, 1);
+          doc.traces = doc.traces.filter(t => !sameCell(t.start, component) && !sameCell(traceEndCell(t), component));
+        } else {
+          doc.traces.splice(item.index, 1);
+        }
+        selection = null;
+      }
+
+      // placeComponent places a component of the current style, size, and
+      // layer on a cell, or it gives an existing component on the cell those
+      // properties. It returns true if the drawing changed.
+      function placeComponent(cell) {
+        if (!insideCanvas(cell)) return false;
+        let scale = num('componentScale');
+        if (!(scale > 0 && scale <= 10)) scale = 1;
+        const properties = { style: componentStyle, scale, layer: currentLayer };
+        const i = componentIndexAt(cell);
+        if (i < 0) {
+          doc.components.push({ q: cell.q, r: cell.r, ...properties });
+          return true;
+        }
+        const c = doc.components[i];
+        if (c.style === properties.style && c.scale === properties.scale && c.layer === properties.layer) return false;
+        Object.assign(c, properties);
+        return true;
+      }
+
+      // ---- Undo and redo ----
+
+      function snapshot() { return JSON.stringify(doc); }
+
+      function pushUndo(state) {
+        undoStack.push(state);
+        if (undoStack.length > maxUndo) undoStack.shift();
+        redoStack = [];
+      }
+
+      // commit applies a change to the drawing as one undo step. If the change
+      // leaves the drawing as it was, commit adds no undo step.
+      function commit(change) {
+        const before = snapshot();
+        change();
+        if (snapshot() !== before) {
+          pushUndo(before);
+          drawingChanged();
+        }
+      }
+
+      // beginEdit and endEdit surround a drag or a field edit, which can
+      // change the drawing many times. The whole drag or edit becomes one undo
+      // step.
+      function beginEdit() { editSnapshot = snapshot(); }
+      function endEdit() {
+        if (editSnapshot !== null && snapshot() !== editSnapshot) pushUndo(editSnapshot);
+        editSnapshot = snapshot();
+        updateUndoButtons();
+      }
+
+      function restore(state) {
+        doc = JSON.parse(state);
+        draft = null;
+        selection = null;
+        drawingChanged();
+      }
+
+      function undo() {
+        if (draft) { cancelDraft(); return; }
+        if (!undoStack.length) return;
+        redoStack.push(snapshot());
+        restore(undoStack.pop());
+      }
+
+      function redo() {
+        if (!redoStack.length) return;
+        undoStack.push(snapshot());
+        restore(redoStack.pop());
+      }
+
+      function updateUndoButtons() {
+        el('undoButton').disabled = !undoStack.length && !draft;
+        el('redoButton').disabled = !redoStack.length;
+      }
+
+      // drawingChanged updates everything that depends on the drawing and
+      // schedules a new render.
+      function drawingChanged() {
+        currentLayer = Math.min(currentLayer, doc.layers.length - 1);
+        if (selection && !itemOf(selection)) selection = null;
+        errorTrace = null;
+        renderLayers();
+        updateSelectionPanel();
+        updateCounts();
+        updateUndoButtons();
+        drawMarks();
+        scheduleRender();
+      }
+
+      // ---- Layers ----
+
+      function addLayer() {
+        if (doc.layers.length >= maxLayers) return;
+        commit(() => {
+          const used = new Set(doc.layers.map(l => l.color));
+          const color = newLayerColors.find(c => !used.has(c)) || newLayerColors[0];
+          let number = doc.layers.length + 1;
+          while (doc.layers.some(l => l.name === 'Layer ' + number)) number++;
+          doc.layers.push({ name: 'Layer ' + number, color, hidden: false, glow: false, glowBlurRadius: 0.05, glowOpacity: 0.55 });
+          currentLayer = doc.layers.length - 1;
+        });
+      }
+
+      // moveLayer swaps the current layer with its neighbor above (offset 1)
+      // or below (offset -1), and it updates the layer of every component and
+      // trace on the two layers.
+      function moveLayer(offset) {
+        const from = currentLayer;
+        const to = from + offset;
+        if (to < 0 || to >= doc.layers.length) return;
+        commit(() => {
+          [doc.layers[from], doc.layers[to]] = [doc.layers[to], doc.layers[from]];
+          for (const item of [...doc.components, ...doc.traces]) {
+            if (item.layer === from) item.layer = to;
+            else if (item.layer === to) item.layer = from;
+          }
+          currentLayer = to;
+        });
+      }
+
+      // deleteLayer deletes the current layer together with its components
+      // and traces. It also erases the traces of other layers that start or
+      // end at the deleted components.
+      function deleteLayer() {
+        if (doc.layers.length <= 1) return;
+        const index = currentLayer;
+        commit(() => {
+          const removed = doc.components.filter(c => c.layer === index);
+          const touchesRemoved = t => removed.some(c => sameCell(c, t.start) || sameCell(c, traceEndCell(t)));
+          doc.components = doc.components.filter(c => c.layer !== index);
+          doc.traces = doc.traces.filter(t => t.layer !== index && !touchesRemoved(t));
+          for (const item of [...doc.components, ...doc.traces]) {
+            if (item.layer > index) item.layer--;
+          }
+          doc.layers.splice(index, 1);
+          currentLayer = Math.max(0, index - 1);
+          selection = null;
+        });
+      }
+
+      function selectLayer(index) {
+        currentLayer = index;
+        renderLayers();
+        drawMarks();
+      }
+
+      const eyeOpen = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const eyeClosed = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M4 20L20 4"/></svg>';
+
+      // renderLayers rebuilds the layer list, the layer palette in the
+      // toolbox, the current layer's fields, and the layer menu of the
+      // selection panel. Layer names come from the user, so this function sets
+      // them with textContent.
+      function renderLayers() {
+        const list = el('layerList');
+        const palette = el('palette');
+        const menu = el('selectionLayer');
+        list.replaceChildren();
+        palette.replaceChildren();
+        menu.replaceChildren();
+
+        for (let i = doc.layers.length - 1; i >= 0; i--) {
+          const layer = doc.layers[i];
+          const count = doc.components.filter(c => c.layer === i).length + doc.traces.filter(t => t.layer === i).length;
+
+          const row = document.createElement('li');
+          row.className = 'layer-row';
+          const eye = document.createElement('button');
+          eye.type = 'button';
+          eye.className = 'eye';
+          eye.innerHTML = layer.hidden ? eyeClosed : eyeOpen;
+          eye.setAttribute('aria-pressed', String(!layer.hidden));
+          eye.setAttribute('aria-label', 'Show ' + layer.name);
+          eye.title = layer.hidden ? 'Show this layer' : 'Hide this layer';
+          eye.addEventListener('click', () => commit(() => { layer.hidden = !layer.hidden; }));
+
+          const pick = document.createElement('button');
+          pick.type = 'button';
+          pick.className = 'layer-select';
+          pick.setAttribute('aria-pressed', String(i === currentLayer));
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.style.background = layer.color;
+          const name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = layer.name || 'Untitled';
+          const itemCount = document.createElement('span');
+          itemCount.className = 'count';
+          itemCount.textContent = count;
+          itemCount.title = plural(count, 'item');
+          pick.append(chip, name, itemCount);
+          pick.addEventListener('click', () => selectLayer(i));
+          row.append(eye, pick);
+          list.append(row);
+
+          const swatch = document.createElement('button');
+          swatch.type = 'button';
+          swatch.className = 'swatch';
+          swatch.title = layer.name;
+          swatch.setAttribute('aria-label', layer.name);
+          swatch.setAttribute('aria-pressed', String(i === currentLayer));
+          const color = document.createElement('span');
+          color.style.background = layer.color;
+          if (layer.hidden) color.style.opacity = '.35';
+          swatch.append(color);
+          swatch.addEventListener('click', () => selectLayer(i));
+          palette.append(swatch);
+
+          const option = document.createElement('option');
+          option.value = String(i);
+          option.textContent = layer.name || 'Untitled';
+          menu.append(option);
+        }
+
+        const layer = doc.layers[currentLayer];
+        el('currentLayerName').textContent = layer.name + (layer.hidden ? ' (hidden)' : '');
+        // Updating a field that has focus would move the caret while the user
+        // types in it.
+        if (document.activeElement !== el('layerName')) el('layerName').value = layer.name;
+        el('layerColor').value = layer.color;
+        el('layerGlow').checked = layer.glow;
+        el('layerGlowBlurRadius').value = layer.glowBlurRadius;
+        el('layerGlowOpacity').value = layer.glowOpacity;
+        el('layerGlowBlurRadius').disabled = !layer.glow;
+        el('layerGlowOpacity').disabled = !layer.glow;
+        el('addLayer').disabled = doc.layers.length >= maxLayers;
+        el('raiseLayer').disabled = currentLayer >= doc.layers.length - 1;
+        el('lowerLayer').disabled = currentLayer <= 0;
+        el('deleteLayer').disabled = doc.layers.length <= 1;
+        if (selection) menu.value = String(itemOf(selection).layer);
+      }
+
+      // ---- Traces ----
+
+      function draftEnd() { return draft.path.length ? draft.path[draft.path.length - 1] : draft.start; }
+
+      // direction returns the axial unit step from cell a toward cell b, which
+      // must lie on a grid axis through a.
+      function direction(a, b) {
+        const dq = b.q - a.q;
+        const dr = b.r - a.r;
+        const steps = Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr));
+        return steps ? { q: dq / steps + 0, r: dr / steps + 0 } : null;
+      }
+
+      function draftDirection() {
+        if (!draft.path.length) return null;
+        const previous = draft.path.length > 1 ? draft.path[draft.path.length - 2] : draft.start;
+        return direction(previous, draftEnd());
+      }
+
+      // snapTarget returns the cell where the next segment of the draft would
+      // end if the user clicked at a point. A segment must follow one of the
+      // grid axes, so snapTarget tries each of the six directions from the end
+      // of the draft and keeps the cell nearest to the point. It skips the
+      // direction that would double back on the last segment, which the
+      // hexgrid package rejects.
+      function snapTarget(point) {
+        const from = draftEnd();
+        const origin = toPoint(from);
+        const previous = draftDirection();
+        let best = null;
+        let bestDistance = Infinity;
+        for (const [dq, dr] of directions) {
+          if (previous && dq === -previous.q && dr === -previous.r) continue;
+          const step = toPoint({ q: from.q + dq, r: from.r + dr });
+          const ux = (step.x - origin.x) / geometry.pitch;
+          const uy = (step.y - origin.y) / geometry.pitch;
+          let k = Math.round(((point.x - origin.x) * ux + (point.y - origin.y) * uy) / geometry.pitch);
+          while (k >= 1 && !insideCanvas({ q: from.q + k * dq, r: from.r + k * dr })) k--;
+          if (k < 1) continue;
+          const cell = { q: from.q + k * dq, r: from.r + k * dr };
+          const center = toPoint(cell);
+          const distance = Math.hypot(center.x - point.x, center.y - point.y);
+          if (distance < bestDistance) {
+            best = cell;
+            bestDistance = distance;
+          }
+        }
+        return best;
+      }
+
+      // addWaypoint adds a cell to the draft. If the cell continues the last
+      // segment in the same direction, it moves the end of that segment instead
+      // of adding a corner.
+      function addWaypoint(cell) {
+        const next = direction(draftEnd(), cell);
+        const previous = draftDirection();
+        if (previous && next.q === previous.q && next.r === previous.r) {
+          draft.path[draft.path.length - 1] = cell;
+        } else {
+          draft.path.push(cell);
+        }
+      }
+
+      function traceClick(point) {
+        if (!draft) {
+          const component = componentAtPoint(point);
+          if (component < 0) {
+            setStatus('Start a trace on a component.', true);
+            return;
+          }
+          const c = doc.components[component];
+          draft = { start: { q: c.q, r: c.r }, path: [] };
+        } else {
+          const target = snapTarget(point);
+          if (!target) return;
+          addWaypoint(target);
+          if (componentIndexAt(target) >= 0) {
+            finishDraft();
+            return;
+          }
+        }
+        draftChanged();
+      }
+
+      // finishDraft adds the draft to the drawing. If the trace ends at a
+      // component, the trace tool's "End at a component" choice decides
+      // whether the trace ends in a terminal pad or stops at the component's
+      // border. A trace that ends at an empty cell always ends in a pad.
+      function finishDraft() {
+        if (!draft) return;
+        if (draft.path.length) {
+          let lines = Math.round(num('traceLines'));
+          if (!(lines >= 1 && lines <= 8)) lines = 1;
+          const endsAtComponent = componentIndexAt(draftEnd()) >= 0;
+          const trace = {
+            start: draft.start,
+            path: draft.path,
+            lines,
+            hideTerminal: endsAtComponent && traceEnd === 'border',
+            layer: currentLayer
+          };
+          commit(() => doc.traces.push(trace));
+        }
+        draft = null;
+        draftChanged();
+      }
+
+      function cancelDraft() {
+        draft = null;
+        draftChanged();
+      }
+
+      function draftChanged() {
+        el('draftActions').hidden = !draft;
+        el('toolHint').textContent = draft
+          ? 'Click to add a corner. Click a component to end the trace there, or double-click or press Enter to end it in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.'
+          : toolHints[tool];
+        updateUndoButtons();
+        drawMarks();
+      }
+
+      // ---- Selection ----
+
+      function updateSelectionPanel() {
+        const item = selection && itemOf(selection);
+        el('selectionEmpty').hidden = !!item;
+        el('selectionFields').hidden = !item;
+        if (!item) return;
+        const isComponent = selection.kind === 'component';
+        el('selectionComponent').hidden = !isComponent;
+        el('selectionTrace').hidden = isComponent;
+        el('toolOptionsTitle').textContent = isComponent ? 'Component' : 'Trace';
+        el('selectionLayer').value = String(item.layer);
+        if (isComponent) {
+          el('selectionStyle').value = item.style;
+          el('selectionScale').value = item.scale;
+        } else {
+          el('selectionLines').value = item.lines;
+          const endsAtComponent = componentIndexAt(traceEndCell(item)) >= 0;
+          el('selectionEnd').value = item.hideTerminal ? 'border' : 'pad';
+          el('selectionEnd').disabled = !endsAtComponent;
+        }
+      }
+
+      function editSelection(change) {
+        const item = selection && itemOf(selection);
+        if (item) commit(() => change(item));
+      }
+
+      // ---- Drawing the editor's marks ----
+
+      // drawGuides outlines every cell of the canvas, so that the user can
+      // see the cells even if the rendered SVG has no background grid. It
+      // draws all of the cells as one path, and it skips very fine grids.
+      function drawGuides() {
+        if (!geometry.valid || !el('showGuides').checked) {
+          guides.setAttribute('d', '');
+          return;
+        }
+        const { width, height, pitch } = geometry;
+        if (width * height / (pitch * pitch * SQRT3 / 2) > 20000) {
+          guides.setAttribute('d', '');
+          return;
+        }
+        // Find the range of axial coordinates that covers the four corners.
+        const corners = [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: 0, y: height }, { x: width, y: height }].map(cellAt);
+        const qs = corners.map(c => c.q);
+        const rs = corners.map(c => c.r);
+        const radius = pitch / SQRT3;
+        let d = '';
+        for (let q = Math.min(...qs) - 1; q <= Math.max(...qs) + 1; q++) {
+          for (let r = Math.min(...rs) - 1; r <= Math.max(...rs) + 1; r++) {
+            const cell = { q, r };
+            if (!insideCanvas(cell)) continue;
+            d += 'M' + hexPoints(toPoint(cell), radius).replaceAll(' ', 'L') + 'Z';
+          }
+        }
+        guides.setAttribute('d', d);
+      }
+
+      function componentMark(c, className) {
+        return '<polygon class="mark ' + className + '" points="' + hexPoints(toPoint(c), geometry.componentRadius * c.scale) + '"/>';
+      }
+
+      function traceMark(trace, className) {
+        const points = traceCells(trace).map(toPoint).map(p => p.x.toFixed(4) + ',' + p.y.toFixed(4)).join(' ');
+        return '<polyline class="mark line ' + className + '" points="' + points + '"/>';
+      }
+
+      function itemMark(item, className) {
+        return item.kind === 'component' ? componentMark(doc.components[item.index], className) : traceMark(doc.traces[item.index], className);
+      }
+
+      // drawMarks draws the editor's own marks above the rendered SVG: the
+      // trace that failed to render, the selection, the item or cell under
+      // the pointer, and the trace that the user is drawing. The marks contain
+      // only numbers and color input values, so building them as text is safe.
+      function drawMarks() {
+        if (!geometry.valid) {
+          marks.innerHTML = '';
+          return;
+        }
+        let html = '';
+        if (selection && itemOf(selection)) html += itemMark(selection, 'selected');
+        // The mark of the trace that failed to render comes after the
+        // selection, so that it stays red if the user selects that trace.
+        if (errorTrace !== null && doc.traces[errorTrace]) html += traceMark(doc.traces[errorTrace], 'danger');
+
+        const color = layerColor(currentLayer);
+        if (hoverPoint && !draft) {
+          if (tool === 'component') {
+            const cell = cellAt(hoverPoint);
+            if (insideCanvas(cell)) {
+              let scale = num('componentScale');
+              if (!(scale > 0 && scale <= 10)) scale = 1;
+              html += '<polygon class="mark ghost" stroke="' + color + '" points="' + hexPoints(toPoint(cell), geometry.componentRadius * scale) + '"/>';
+            }
+          } else if (tool === 'trace') {
+            const component = componentAtPoint(hoverPoint);
+            if (component >= 0) html += componentMark(doc.components[component], 'hover');
+          } else {
+            const item = itemAt(hoverPoint);
+            if (item) html += itemMark(item, tool === 'eraser' ? 'danger' : 'hover');
+          }
+        }
+
+        if (draft) {
+          const cells = [draft.start, ...draft.path];
+          const points = cells.map(toPoint);
+          const target = hoverPoint && snapTarget(hoverPoint);
+          const formatted = list => list.map(p => p.x.toFixed(4) + ',' + p.y.toFixed(4)).join(' ');
+          if (points.length > 1) html += '<polyline class="mark draft" stroke="' + color + '" points="' + formatted(points) + '"/>';
+          if (target) {
+            const end = toPoint(target);
+            html += '<polyline class="mark draft next" stroke="' + color + '" points="' + formatted([points[points.length - 1], end]) + '"/>';
+            html += '<circle class="mark dot" stroke="' + color + '" cx="' + end.x.toFixed(4) + '" cy="' + end.y.toFixed(4) + '" r="' + (geometry.pitch * 0.12).toFixed(4) + '"/>';
+          }
+          const start = toPoint(draft.start);
+          html += '<circle class="mark dot" stroke="' + color + '" fill="' + color + '" cx="' + start.x.toFixed(4) + '" cy="' + start.y.toFixed(4) + '" r="' + (geometry.pitch * 0.08).toFixed(4) + '"/>';
+        }
+        marks.innerHTML = html;
+      }
+
+      function updateCounts() {
+        el('counts').textContent = plural(doc.components.length, 'component') + ', ' + plural(doc.traces.length, 'trace');
+      }
+
+      // ---- Settings and rendering ----
+
+      function settingsChanged() {
+        el('backgroundColorField').hidden = el('backgroundMode').value !== 'custom';
+        geometry = readGeometry();
+        if (geometry.valid) {
+          editor.setAttribute('viewBox', '0 0 ' + geometry.width + ' ' + geometry.height);
+          el('pageOutline').setAttribute('width', geometry.width);
+          el('pageOutline').setAttribute('height', geometry.height);
+        }
+        drawGuides();
+        drawMarks();
+        scheduleRender();
+      }
+
+      function collectRequest() {
+        const request = {};
+        for (const id of numberFields) request[id] = num(id);
+        for (const id of checkFields) request[id] = el(id).checked;
+        request.orientation = el('orientation').value;
+        request.gridColor = el('gridColor').value;
+        request.background = el('backgroundMode').value === 'custom' ? el('backgroundColor').value : 'none';
+        request.layers = doc.layers;
+        request.components = doc.components;
+        request.traces = doc.traces;
+        return request;
+      }
+
+      // loadLayout copies a layout into the settings and the drawing. It copies
+      // only the fields that the server accepts, so a layout from an older or a
+      // damaged file cannot add unknown fields to later requests.
+      function loadLayout(layout) {
+        for (const id of numberFields) if (typeof layout[id] === 'number') el(id).value = layout[id];
+        for (const id of checkFields) if (typeof layout[id] === 'boolean') el(id).checked = layout[id];
+        if (layout.orientation === 'pointy' || layout.orientation === 'flat') el('orientation').value = layout.orientation;
+        if (typeof layout.background === 'string') {
+          const transparent = layout.background === 'none' || layout.background === 'transparent';
+          el('backgroundMode').value = transparent ? 'none' : 'custom';
+          if (!transparent) el('backgroundColor').value = layout.background;
+        }
+
+        const layers = (Array.isArray(layout.layers) ? layout.layers : []).slice(0, maxLayers).map(l => ({
+          name: String(l.name ?? ''),
+          color: String(l.color ?? '#ffffff'),
+          hidden: !!l.hidden,
+          glow: !!l.glow,
+          glowBlurRadius: Number(l.glowBlurRadius ?? 0.05),
+          glowOpacity: Number(l.glowOpacity ?? 0.55)
+        }));
+        if (!layers.length) layers.push({ name: 'Base', color: '#ffffff', hidden: false, glow: false, glowBlurRadius: 0.05, glowOpacity: 0.55 });
+        const layerIndex = value => Math.min(Math.max(Math.trunc(Number(value)) || 0, 0), layers.length - 1);
+        const position = p => ({ q: Math.trunc(Number(p && p.q)) || 0, r: Math.trunc(Number(p && p.r)) || 0 });
+        doc = {
+          layers,
+          components: (Array.isArray(layout.components) ? layout.components : []).map(c => ({
+            ...position(c),
+            style: ['single', 'double', 'triple'].includes(c.style) ? c.style : 'single',
+            scale: Number(c.scale) || 1,
+            layer: layerIndex(c.layer)
+          })),
+          traces: (Array.isArray(layout.traces) ? layout.traces : []).filter(t => Array.isArray(t.path) && t.path.length).map(t => ({
+            start: position(t.start),
+            path: t.path.map(position),
+            lines: Math.trunc(Number(t.lines)) || 1,
+            hideTerminal: !!t.hideTerminal,
+            layer: layerIndex(t.layer)
+          }))
+        };
+        // An empty grid color means that the grid uses the color of the first
+        // layer. The color input cannot be empty, so it shows that color.
+        el('gridColor').value = layout.gridColor || layers[0].color;
+        currentLayer = Math.min(currentLayer, layers.length - 1);
+        draft = null;
+        selection = null;
+      }
+
+      // scheduleRender asks the server to render the drawing soon. While a
+      // render is running, it waits for that render to finish, so that the
+      // preview keeps up with a drag without sending a request for every
+      // pointer movement.
+      function scheduleRender() {
+        renderPending = true;
+        if (!rendering && !renderTimer) renderTimer = setTimeout(render, 60);
+      }
+
+      async function render() {
+        renderTimer = null;
+        if (!renderPending) return;
+        renderPending = false;
+        rendering = true;
+        const request = collectRequest();
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(request));
+        } catch (error) {
+          // The browser may block storage. The page still works without it.
+        }
+        setStatus('Rendering…');
+        try {
+          const response = await fetch('/api/freeform/render', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(request)
+          });
+          const body = await response.json();
+          if (renderPending) return;
+          if (!response.ok) {
+            errorTrace = typeof body.trace === 'number' ? body.trace : null;
+            drawMarks();
+            throw new Error(body.error || 'Rendering failed.');
+          }
+          if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
+          await showImage(body.svg, request.width, request.height);
+          if (renderPending) return;
+          currentSVG = body.svg;
+          el('saveButton').disabled = false;
+          setStatus('Up to date');
+        } catch (error) {
+          if (!renderPending) setStatus(error.message || 'Rendering failed.', true);
+        } finally {
+          rendering = false;
+          if (renderPending && !renderTimer) renderTimer = setTimeout(render, 60);
+        }
+      }
+
+      // showImage loads the SVG in the background and then shows it, so that
+      // the canvas does not flicker while the new image loads.
+      function showImage(svg, width, height) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+          const image = new Image();
+          image.onload = () => {
+            rendered.setAttribute('href', url);
+            rendered.setAttribute('width', width);
+            rendered.setAttribute('height', height);
+            if (imageURL) URL.revokeObjectURL(imageURL);
+            imageURL = url;
+            resolve();
+          };
+          image.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Could not display the rendered SVG.'));
+          };
+          image.src = url;
+        });
+      }
+
+      // openSVG reads the layout that the server stored in the metadata of an
+      // SVG that the Freeform page saved, and it replaces the current layout.
+      async function openSVG(file) {
+        const text = await file.text();
+        const parsed = new DOMParser().parseFromString(text, 'image/svg+xml');
+        const element = parsed.querySelector('metadata[id="hexgrid-generation"]');
+        let metadata = null;
+        try {
+          metadata = element && JSON.parse(element.textContent);
+        } catch (error) {
+          metadata = null;
+        }
+        if (!metadata || typeof metadata.options !== 'object') {
+          throw new Error('This SVG has no hexgrid layout. Only SVGs saved from the Freeform page can be opened here.');
+        }
+        if (metadata.generator !== 'freeform') {
+          throw new Error('The ' + metadata.generator + ' generator made this SVG. Only SVGs saved from the Freeform page can be opened here.');
+        }
+        const before = snapshot();
+        loadLayout(metadata.options);
+        pushUndo(before);
+        settingsChanged();
+        drawingChanged();
+      }
+
+      // ---- Tools ----
+
+      function setTool(name) {
+        if (draft) cancelDraft();
+        tool = name;
+        selection = null;
+        editor.dataset.tool = name;
+        for (const button of document.querySelectorAll('.tool')) button.setAttribute('aria-pressed', String(button.dataset.tool === name));
+        for (const options of document.querySelectorAll('[data-options]')) options.hidden = options.dataset.options !== name;
+        el('toolOptionsTitle').textContent = toolTitles[name];
+        el('toolHint').textContent = toolHints[name];
+        updateSelectionPanel();
+        drawMarks();
+      }
+
+      function setChoice(attribute, value) {
+        for (const button of document.querySelectorAll('[data-' + attribute + ']')) {
+          button.setAttribute('aria-pressed', String(button.dataset[attribute] === value));
+        }
+      }
+
+      // drawingAllowed reports whether the drawing tools can add to the
+      // current layer, and it explains why not if the layer is hidden.
+      function drawingAllowed() {
+        if (layerVisible(currentLayer)) return true;
+        setStatus('The current layer is hidden. Show it before you draw on it.', true);
+        return false;
+      }
+
+      function paintAt(point) {
+        const cell = cellAt(point);
+        if (lastDragCell && sameCell(cell, lastDragCell)) return;
+        lastDragCell = cell;
+        if (placeComponent(cell)) drawingChanged();
+      }
+
+      function eraseAt(point) {
+        const item = itemAt(point);
+        if (!item) return;
+        eraseItem(item);
+        drawingChanged();
+      }
+
+      editor.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || !geometry.valid) return;
+        const point = eventPoint(event);
+        if (!point) return;
+        hoverPoint = point;
+        if (tool === 'component' || tool === 'eraser') {
+          if (tool === 'component' && !drawingAllowed()) return;
+          beginEdit();
+          dragging = true;
+          lastDragCell = null;
+          editor.setPointerCapture(event.pointerId);
+          if (tool === 'component') paintAt(point);
+          else eraseAt(point);
+        } else if (tool === 'trace') {
+          if (drawingAllowed()) traceClick(point);
+        } else if (tool === 'select') {
+          selection = itemAt(point);
+          updateSelectionPanel();
+          if (!selection) el('toolOptionsTitle').textContent = toolTitles.select;
+          drawMarks();
+        } else if (tool === 'fill') {
+          const item = itemAt(point);
+          if (item && drawingAllowed()) commit(() => { itemOf(item).layer = currentLayer; });
+        }
+      });
+
+      editor.addEventListener('pointermove', event => {
+        if (!geometry.valid) return;
+        const point = eventPoint(event);
+        if (!point) return;
+        hoverPoint = point;
+        if (dragging) {
+          if (tool === 'component') paintAt(point);
+          else if (tool === 'eraser') eraseAt(point);
+        }
+        const cell = cellAt(point);
+        el('cursorCell').textContent = insideCanvas(cell) ? 'q ' + cell.q + ', r ' + cell.r : '—';
+        drawMarks();
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        endEdit();
+        editSnapshot = null;
+      }
+      editor.addEventListener('pointerup', endDrag);
+      editor.addEventListener('pointercancel', endDrag);
+      editor.addEventListener('pointerleave', () => {
+        hoverPoint = null;
+        el('cursorCell').textContent = '—';
+        drawMarks();
+      });
+      editor.addEventListener('dblclick', () => { if (tool === 'trace') finishDraft(); });
+
+      document.addEventListener('keydown', event => {
+        const target = event.target;
+        const typing = target.matches('input, select, textarea');
+        if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+          if (typing) return;
+          const key = event.key.toLowerCase();
+          if (key === 'z') {
+            event.preventDefault();
+            if (event.shiftKey) redo();
+            else undo();
+          } else if (key === 'y') {
+            event.preventDefault();
+            redo();
+          }
+          return;
+        }
+        if (typing || event.altKey) return;
+        if (event.key === 'Escape') {
+          if (draft) cancelDraft();
+          else if (selection) {
+            selection = null;
+            updateSelectionPanel();
+            el('toolOptionsTitle').textContent = toolTitles[tool];
+            drawMarks();
+          }
+        } else if (event.key === 'Enter' && draft && target.tagName !== 'BUTTON') {
+          event.preventDefault();
+          finishDraft();
+        } else if (event.key === 'Delete' || event.key === 'Backspace') {
+          if (draft) {
+            event.preventDefault();
+            if (draft.path.length) draft.path.pop();
+            else draft = null;
+            draftChanged();
+          } else if (selection) {
+            event.preventDefault();
+            commit(() => eraseItem(selection));
+          }
+        } else {
+          const shortcuts = { s: 'select', c: 'component', t: 'trace', e: 'eraser', f: 'fill' };
+          const name = shortcuts[event.key.toLowerCase()];
+          if (name && !event.ctrlKey && !event.metaKey) setTool(name);
+        }
+      });
+
+      // ---- Controls ----
+
+      for (const button of document.querySelectorAll('.tool')) button.addEventListener('click', () => setTool(button.dataset.tool));
+      for (const button of document.querySelectorAll('[data-style]')) {
+        button.addEventListener('click', () => { componentStyle = button.dataset.style; setChoice('style', componentStyle); });
+      }
+      for (const button of document.querySelectorAll('[data-end]')) {
+        button.addEventListener('click', () => { traceEnd = button.dataset.end; setChoice('end', traceEnd); });
+      }
+      el('componentScale').addEventListener('input', drawMarks);
+      el('finishTrace').addEventListener('click', finishDraft);
+      el('cancelTrace').addEventListener('click', cancelDraft);
+
+      el('selectionLayer').addEventListener('change', event => editSelection(item => { item.layer = Number(event.target.value); }));
+      el('selectionStyle').addEventListener('change', event => editSelection(item => { item.style = event.target.value; }));
+      el('selectionScale').addEventListener('change', event => {
+        const scale = Number(event.target.value);
+        if (scale > 0 && scale <= 10) editSelection(item => { item.scale = scale; });
+        else updateSelectionPanel();
+      });
+      el('selectionLines').addEventListener('change', event => {
+        const lines = Math.round(Number(event.target.value));
+        if (lines >= 1 && lines <= 8) editSelection(item => { item.lines = lines; });
+        else updateSelectionPanel();
+      });
+      el('selectionEnd').addEventListener('change', event => editSelection(item => { item.hideTerminal = event.target.value === 'border'; }));
+      el('deleteSelection').addEventListener('click', () => { if (selection) commit(() => eraseItem(selection)); });
+
+      el('addLayer').addEventListener('click', addLayer);
+      el('raiseLayer').addEventListener('click', () => moveLayer(1));
+      el('lowerLayer').addEventListener('click', () => moveLayer(-1));
+      el('deleteLayer').addEventListener('click', deleteLayer);
+
+      // The layer fields change the current layer while the user edits them,
+      // and each edit becomes one undo step when the field's change event
+      // fires.
+      const layerFields = {
+        layerName: (layer, input) => { layer.name = input.value; },
+        layerColor: (layer, input) => { layer.color = input.value; },
+        layerGlow: (layer, input) => { layer.glow = input.checked; },
+        layerGlowBlurRadius: (layer, input) => { layer.glowBlurRadius = Number(input.value); },
+        layerGlowOpacity: (layer, input) => { layer.glowOpacity = Number(input.value); }
+      };
+      for (const [id, apply] of Object.entries(layerFields)) {
+        const input = el(id);
+        input.addEventListener('focus', beginEdit);
+        input.addEventListener('input', () => {
+          if (editSnapshot === null) beginEdit();
+          apply(doc.layers[currentLayer], input);
+          drawingChanged();
+        });
+        input.addEventListener('change', () => {
+          apply(doc.layers[currentLayer], input);
+          drawingChanged();
+          endEdit();
+        });
+        input.addEventListener('blur', () => { editSnapshot = null; });
+      }
+
+      el('undoButton').addEventListener('click', undo);
+      el('redoButton').addEventListener('click', redo);
+      el('clearButton').addEventListener('click', () => commit(() => {
+        doc.components = [];
+        doc.traces = [];
+        draft = null;
+      }));
+      el('showGuides').addEventListener('change', drawGuides);
+
+      form.addEventListener('submit', event => event.preventDefault());
+      form.addEventListener('input', settingsChanged);
+      form.addEventListener('change', settingsChanged);
+      // The change event reaches the select before it bubbles to the form, so
+      // this listener applies the preset before settingsChanged reads the
+      // background. The preset's base and accent colors go to the bottom two
+      // layers.
+      el('colorPreset').addEventListener('change', event => {
+        const preset = colorPresets.find(p => p.name === event.target.value);
+        if (!preset) return;
+        applyColorPreset(preset.name, { grid: 'gridColor' });
+        commit(() => {
+          doc.layers[0].color = preset.base;
+          if (doc.layers[1]) doc.layers[1].color = preset.accent;
+        });
+      });
+
+      el('openButton').addEventListener('click', () => el('openFile').click());
+      el('openFile').addEventListener('change', async event => {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+        try {
+          await openSVG(file);
+        } catch (error) {
+          setStatus(error.message || 'Could not open the SVG.', true);
+        }
+      });
+
+      el('saveButton').addEventListener('click', () => {
+        if (!currentSVG) return;
+        const url = URL.createObjectURL(new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'freeform.svg';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // ---- Start ----
+
+      // The page starts with the default layout, and then it applies the
+      // layout that the browser saved, if there is one. Fields that the saved
+      // layout lacks keep their default values.
+      loadLayout(defaultLayout);
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && typeof saved === 'object') loadLayout(saved);
+      } catch (error) {
+        // A missing or unreadable saved layout leaves the default layout.
+      }
+      // settingsChanged reads the grid geometry, which every later step
+      // needs, so it comes first.
+      settingsChanged();
+      setChoice('style', componentStyle);
+      setChoice('end', traceEnd);
+      setTool('component');
+      drawingChanged();
+    })();
+  </script>
+</body>
+</html>

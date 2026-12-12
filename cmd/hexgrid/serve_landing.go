@@ -19,7 +19,8 @@ var cardImages embed.FS
 var landingTemplate = template.Must(template.New("landing").Parse(landingHTML))
 
 // generatorPage describes one generator page for the landing page and for the
-// navigation bar at the top of every generator page.
+// navigation bar at the top of every generator page. The Freeform page is not a
+// generator, but it has an entry so that it appears in the same places.
 type generatorPage struct {
 	// Name is the page's path without the leading slash. It is also the name
 	// of the page's template and the base name of its card image in images/.
@@ -46,6 +47,7 @@ var generatorPages = []generatorPage{
 	{Name: "dendrite", Title: "Dendrite", Color: "#a66cff", Description: "Branching trees grow out from their roots and look like lightning, coral, roots, or nerve cells."},
 	{Name: "vault", Title: "Vault", Color: "#3ddc97", Description: "Hexagonal vaults with mazes between their walls and a highlighted route that shows how someone broke in."},
 	{Name: "sigil", Title: "Sigil", Color: "#f2c14e", Description: "Hexagons and traces form a symmetric emblem, like a seal or a patch. You can corrupt it if symmetry gets boring."},
+	{Name: "freeform", Title: "Freeform", Color: "#2bd9e6", Description: "Draw your own artwork. Place components on the grid, wire them together with traces, and render them with the same library that the generators use."},
 }
 
 func handleLandingPage(w http.ResponseWriter, r *http.Request) {

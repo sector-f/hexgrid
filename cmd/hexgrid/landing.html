@@ -64,8 +64,8 @@
     .tagline { max-width: 680px; margin: 18px 0 0; color: var(--muted); }
     .tagline strong { color: var(--text); font-weight: 600; }
     /* The grid has three columns on wide screens and two on medium screens.
-       The first card spans every column in both cases, so the other six cards
-       fill every row below it. Narrow screens stack the cards. */
+       The first card spans every column in both cases, and the other cards
+       fill the rows below it. Narrow screens stack the cards. */
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -172,7 +172,7 @@
   <div class="wrap">
     <header>
       <h1>hexgrid<span class="cursor" aria-hidden="true"></span></h1>
-      <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, play with the settings, and save the SVG when you like what you see.</p>
+      <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, play with the settings, and save the SVG when you like what you see. If you would rather draw your own, the Freeform page renders whatever you place on the grid.</p>
     </header>
     <nav class="grid" aria-label="Generators">
       {{- range $g := .}}

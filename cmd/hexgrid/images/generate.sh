@@ -8,6 +8,10 @@
 # it matches the accent color of the generator's page. The circuit and PCB
 # pages share a copper accent color, so the PCB image draws its components in
 # that copper color instead of the generator's default blue.
+#
+# This script does not write freeform.svg, because no generator draws it. That
+# image is a layout that was saved from the Freeform page of "hexgrid serve".
+# To change it, open it on the Freeform page with Open SVG and save it again.
 set -eu
 
 cd "$(dirname "$0")"
