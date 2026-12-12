@@ -32,7 +32,17 @@ func newRootCommand() *cobra.Command {
 		SilenceUsage:      true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
-	root.AddCommand(circuitcmd.NewCommand(), pcbcmd.NewCommand(), districtcmd.NewCommand(), truchetcmd.NewCommand(), drainagecmd.NewCommand(), dendritecmd.NewCommand(), vaultcmd.NewCommand(), sigilcmd.NewCommand(), servecmd.NewCommand())
+	root.AddCommand(
+		circuitcmd.NewCommand(),
+		pcbcmd.NewCommand(),
+		districtcmd.NewCommand(),
+		truchetcmd.NewCommand(),
+		drainagecmd.NewCommand(),
+		dendritecmd.NewCommand(),
+		vaultcmd.NewCommand(),
+		sigilcmd.NewCommand(),
+		servecmd.NewCommand(),
+	)
 	return root
 }
 
