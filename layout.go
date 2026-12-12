@@ -76,7 +76,9 @@ type GridLabelRequest struct {
 // same layer can still start and end at it, and Render clips them at its
 // outline. A hidden component lets a layer connect traces to a component that
 // another layer draws, so that only one layer draws each component and its
-// glow. A label request cannot name a hidden component.
+// glow. If a lower layer draws the component, the trace would cover that
+// layer's wall, so Render stops the trace flush with the outside of the wall
+// instead. A label request cannot name a hidden component.
 type GridComponent struct {
 	Position    GridPosition
 	Style       ComponentStyle
@@ -232,9 +234,12 @@ func inLayer(name string, err error) error {
 type preparedLayer struct {
 	name string
 	// components holds every component of the layer, including the hidden
-	// ones, and visible holds only the components that the layer draws.
+	// ones. visible holds only the components that the layer draws, in the
+	// order of the layer's components, and drawn holds the same components by
+	// position.
 	components map[GridPosition]geometry.Component
 	visible    []geometry.Component
+	drawn      map[GridPosition]geometry.Component
 	traces     []GridTrace
 	// positions holds the start and path of the trace with the same index.
 	positions [][]GridPosition
@@ -308,14 +313,15 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		return geometry.Scene{}, err
 	}
 
+	walls := lowerWalls(layers)
 	visual.Components = base.visible
-	visual.Traces, visual.Terminals, err = drawLayer(o, base, plans[0])
+	visual.Traces, visual.Terminals, err = drawLayer(o, base, plans[0], walls[0])
 	if err != nil {
 		return geometry.Scene{}, err
 	}
 	for i, overlay := range layout.Overlays {
 		layer := layers[i+1]
-		traces, terminals, err := drawLayer(o, layer, plans[i+1])
+		traces, terminals, err := drawLayer(o, layer, plans[i+1], walls[i+1])
 		if err != nil {
 			return geometry.Scene{}, inLayer(layer.name, err)
 		}
@@ -340,6 +346,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTrace) (preparedLayer, error) {
 	layer := preparedLayer{
 		components: make(map[GridPosition]geometry.Component, len(gridComponents)),
+		drawn:      make(map[GridPosition]geometry.Component, len(gridComponents)),
 		traces:     gridTraces,
 		positions:  make([][]GridPosition, len(gridTraces)),
 	}
@@ -370,6 +377,7 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 		layer.components[component.Position] = rendered
 		if !component.Hidden {
 			layer.visible = append(layer.visible, rendered)
+			layer.drawn[component.Position] = rendered
 		}
 	}
 
@@ -407,15 +415,61 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 	return layer, nil
 }
 
+// lowerWalls returns, for each layer, the components whose walls the layer's
+// traces would cover. Those are the components that a lower layer draws at
+// positions where neither the layer itself nor a higher layer draws one. If
+// several lower layers draw a component at a position, the highest of them
+// draws the wall on top.
+func lowerWalls(layers []preparedLayer) []map[GridPosition]geometry.Component {
+	result := make([]map[GridPosition]geometry.Component, len(layers))
+	below := make(map[GridPosition]geometry.Component)
+	for l, layer := range layers {
+		walls := make(map[GridPosition]geometry.Component)
+		for position, component := range below {
+			covered := false
+			for _, higher := range layers[l:] {
+				if _, drawn := higher.drawn[position]; drawn {
+					covered = true
+					break
+				}
+			}
+			if !covered {
+				walls[position] = component
+			}
+		}
+		result[l] = walls
+		for position, component := range layer.drawn {
+			below[position] = component
+		}
+	}
+	return result
+}
+
 // drawLayer converts the traces of a prepared layer to physical geometry. Each
-// element of plans describes the trace with the same index.
-func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Trace, []geometry.Terminal, error) {
+// element of plans describes the trace with the same index. walls holds the
+// components that lower layers draw beneath the layer's traces, as lowerWalls
+// returns them.
+func drawLayer(o Options, layer preparedLayer, plans []tracePlan, walls map[GridPosition]geometry.Component) ([]geometry.Trace, []geometry.Terminal, error) {
 	baseAngle := geometry.OrientationBaseAngle(o.Orientation)
+	// boundary returns the outline at which a line stops at the component at
+	// position, and the margin to pass to the clipping functions. A layer
+	// draws its traces beneath its own components, so the component's wall
+	// covers the end of the line, and the line stops at the middle of the
+	// wall. The wall then hides the line's round cap, so the line appears to
+	// end flush with the outside of the wall. If a lower layer draws the
+	// component instead, the line would cover the wall. The line then stops at
+	// the outside of the wall, and onLowerWall reports that the line needs
+	// flat ends to stop flush there.
+	boundary := func(position GridPosition) (wall geometry.Component, margin float64, onLowerWall bool) {
+		if wall, found := walls[position]; found {
+			return wall, -o.ComponentStrokeWidth / 2, true
+		}
+		return layer.components[position], 0, false
+	}
 	var traces []geometry.Trace
 	var terminals []geometry.Terminal
 	for traceIndex, trace := range layer.traces {
 		plan := plans[traceIndex]
-		source := layer.components[trace.Start]
 		destination, destinationFound := layer.components[trace.Path[len(trace.Path)-1]]
 
 		for line := 0; line < trace.Lines; line++ {
@@ -423,13 +477,16 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			track := geometry.OffsetPolyline(plan.centerline, offset)
 			// Clip the source end at the source boundary. The SVG stroke extends
 			// across that boundary by half its width, keeping the line connected.
-			track, err := clipTrackStartToComponent(track, source, baseAngle, 0)
+			sourceWall, sourceMargin, flatEnds := boundary(trace.Start)
+			track, err := clipTrackStartToComponent(track, sourceWall, baseAngle, sourceMargin)
 			if err != nil {
 				return nil, nil, traceErrorf(traceIndex, "line %d: %w", line+1, err)
 			}
 
 			if trace.HideTerminal {
-				track, err = clipTrackEndToComponent(track, destination, baseAngle, 0)
+				destinationWall, destinationMargin, flatEnd := boundary(trace.Path[len(trace.Path)-1])
+				flatEnds = flatEnds || flatEnd
+				track, err = clipTrackEndToComponent(track, destinationWall, baseAngle, destinationMargin)
 				if err != nil {
 					return nil, nil, traceErrorf(traceIndex, "line %d: %w", line+1, err)
 				}
@@ -441,7 +498,10 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			}
 
 			endpoint := track[len(track)-1]
-			traces = append(traces, geometry.Trace{Points: track, HideTerminal: trace.HideTerminal})
+			// Flat caps also suit the line's other end. A terminal pad's ring
+			// covers the end of a line that meets the pad, and the layer's
+			// own component covers the end of a line that stops at its wall.
+			traces = append(traces, geometry.Trace{Points: track, HideTerminal: trace.HideTerminal, FlatEnds: flatEnds})
 			if !trace.HideTerminal {
 				terminals = append(terminals, geometry.Terminal{
 					X:      endpoint.X,

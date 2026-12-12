@@ -244,3 +244,27 @@ func TestRenderOmitsInvisibleBackgroundGrid(t *testing.T) {
 		})
 	}
 }
+
+// TestRenderDrawsFlatEndsWithButtCaps checks that a trace with flat ends
+// overrides the round line caps of its group, and that other traces keep them.
+func TestRenderDrawsFlatEndsWithButtCaps(t *testing.T) {
+	line := []Point{{X: 0.5, Y: 1}, {X: 1.5, Y: 1}}
+	scene := Scene{
+		Width: 2, Height: 2, Orientation: "pointy", Color: "#396CF8", TraceStrokeWidth: 0.008,
+		Traces: []Trace{
+			{Points: line, HideTerminal: true},
+			{Points: line, HideTerminal: true, FlatEnds: true},
+		},
+	}
+	svg := Render(scene)
+	polylines := regexp.MustCompile(`<polyline [^>]*>`).FindAllString(svg, -1)
+	if len(polylines) != 2 {
+		t.Fatalf("got %d polylines, want 2: %s", len(polylines), svg)
+	}
+	if strings.Contains(polylines[0], "linecap") {
+		t.Errorf("the trace without flat ends sets its own line cap: %s", polylines[0])
+	}
+	if !strings.Contains(polylines[1], `style="stroke-linecap:butt"`) {
+		t.Errorf("the trace with flat ends does not use butt caps: %s", polylines[1])
+	}
+}

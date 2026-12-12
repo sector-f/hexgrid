@@ -140,6 +140,66 @@ func TestOverlayTraceCanEndAtEmptyCell(t *testing.T) {
 	}
 }
 
+// TestOverlayTraceStopsOutsideLowerWalls checks where the ends of a trace stop
+// at a component. A layer draws its traces beneath its own components, so a
+// trace stops at the middle of its own component's wall. An overlay trace that
+// connects components that only the base layer draws would cover the base
+// walls, so it stops at the outside of each wall and has flat ends, which
+// leaves it flush with the walls.
+func TestOverlayTraceStopsOutsideLowerWalls(t *testing.T) {
+	left, right := GridPosition{Q: -2}, GridPosition{Q: 2}
+	hidden := []GridComponent{
+		{Position: left, Style: ComponentStyleSingle, Hidden: true},
+		{Position: right, Style: ComponentStyleSingle, Hidden: true},
+	}
+	trace := GridTrace{Start: left, Path: []GridPosition{right}, Lines: 1, HideTerminal: true}
+	o := DefaultOptions()
+	middle := o.ComponentRadius * sqrt3 / 2
+	outside := middle + o.ComponentStrokeWidth/2
+
+	tests := []struct {
+		name     string
+		edit     func(*Scene)
+		want     float64
+		wantFlat bool
+	}{
+		{"base components", func(*Scene) {}, outside, true},
+		{"overlay components", func(s *Scene) {
+			s.Overlays[0].Components = s.Components
+			s.Components = hidden
+		}, middle, false},
+		{"higher overlay components", func(s *Scene) {
+			s.Overlays = append(s.Overlays, GridOverlay{Name: "top", Color: "#00ff00", Components: s.Components})
+		}, middle, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			scene := Scene{
+				Options:    o,
+				Components: components(left, right),
+				Overlays:   []GridOverlay{{Name: "power", Color: "#ff0000", Components: hidden, Traces: []GridTrace{trace}}},
+			}
+			tt.edit(&scene)
+			visual, err := BuildGeometry(scene)
+			if err != nil {
+				t.Fatal(err)
+			}
+			drawn := visual.Overlays[0].Traces[0]
+			if drawn.FlatEnds != tt.wantFlat {
+				t.Errorf("FlatEnds = %t, want %t", drawn.FlatEnds, tt.wantFlat)
+			}
+			points := drawn.Points
+			start, end := points[0], points[len(points)-1]
+			if got := start.X - pointAt(o, left).X; math.Abs(got-tt.want) > 1e-6 {
+				t.Errorf("the trace starts %g in from the left center, want %g", got, tt.want)
+			}
+			if got := pointAt(o, right).X - end.X; math.Abs(got-tt.want) > 1e-6 {
+				t.Errorf("the trace ends %g in from the right center, want %g", got, tt.want)
+			}
+		})
+	}
+}
+
 // TestHiddenComponentsAnchorTracesWithoutDrawing checks that a hidden component
 // lets a base trace start and end at a component that only an overlay draws.
 func TestHiddenComponentsAnchorTracesWithoutDrawing(t *testing.T) {

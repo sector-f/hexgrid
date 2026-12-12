@@ -94,9 +94,14 @@ type Component struct {
 // the renderer draws the provided geometry without applying circuit-validity rules.
 // HideTerminal prevents TrimEndpoint from shortening the final point, allowing a
 // high-level grid trace to terminate exactly at a component boundary without a pad.
+// The renderer draws a trace with round line caps, so each end of the line extends
+// half the stroke width past its end point. If FlatEnds is true, the renderer draws
+// the trace with flat (butt) line caps instead, so that both ends stop exactly at
+// their end points.
 type Trace struct {
 	Points       []Point
 	HideTerminal bool
+	FlatEnds     bool
 }
 
 // Terminal is a hollow circular trace endpoint.
@@ -476,7 +481,11 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 		if !trace.HideTerminal {
 			points = TrimEndpoint(points, scene.NodeRadius)
 		}
-		drawPolyline(canvas, points, "")
+		style := ""
+		if trace.FlatEnds {
+			style = "stroke-linecap:butt"
+		}
+		drawPolyline(canvas, points, style)
 	}
 	canvas.Gend()
 }
