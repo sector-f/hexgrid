@@ -71,8 +71,8 @@ func TestServeMuxRoutes(t *testing.T) {
 			t.Errorf("%s %s: status = %d, want %d", tt.method, tt.path, response.Code, tt.status)
 			continue
 		}
-		if response.Header().Get("Content-Security-Policy") == "" {
-			t.Errorf("%s %s: the response has no content security policy", tt.method, tt.path)
+		if policy := response.Header().Get("Content-Security-Policy"); !strings.Contains(policy, "script-src 'self';") {
+			t.Errorf("%s %s: the content security policy %q does not limit scripts to the server's own files", tt.method, tt.path, policy)
 		}
 		for _, want := range tt.want {
 			if !strings.Contains(response.Body.String(), want) {
