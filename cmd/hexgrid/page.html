@@ -209,7 +209,39 @@
     }
     .canvas::before { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
     .canvas::after { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
-    #preview { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+    #preview { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; }
+    /* Once the view is zoomed in, dragging the preview pans it. */
+    .canvas[data-zoomed="true"] { cursor: grab; }
+    .canvas[data-panning="true"] { cursor: grabbing; }
+    /* The zoom controls sit in the bottom-left corner of the view, away from
+       the corner brackets. */
+    .zoom-controls {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 1;
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border);
+      background: var(--panel-raised);
+      cursor: default;
+    }
+    .zoom-controls button {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 8px;
+      border: 0;
+      background-color: transparent;
+      background-image: none;
+      clip-path: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .zoom-controls button:last-child { border-left: 1px solid var(--border); font-size: 11px; letter-spacing: .08em; }
+    .zoom-controls button:hover:not(:disabled) { background-color: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+    .zoom-level { display: grid; place-items: center; min-width: 52px; color: var(--muted); font-size: 11.5px; }
     .empty { max-width: 340px; color: var(--muted); text-align: center; }
     .footer-note { font-size: 11px; color: var(--muted); }
     @media (max-width: 900px) {
