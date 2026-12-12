@@ -35,6 +35,13 @@ type pcbRequest struct {
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
 	SeedSet bool
+	// The Options fields with these names leave themselves out of JSON when
+	// they are zero, so that the generation metadata of a board without
+	// branches stays the same. The page fills its inputs from the JSON form of
+	// the defaults, so the request repeats the fields without that tag.
+	// options copies them into Options.
+	ComponentBranchCount int
+	PadBranchCount       int
 }
 
 // defaultPCBRequest returns the request that describes
@@ -107,6 +114,8 @@ func (r pcbRequest) options() (pcb.Options, error) {
 	options := r.Options
 	options.GridColor = gridColor
 	options.Seed = seed
+	options.ComponentBranchCount = r.ComponentBranchCount
+	options.PadBranchCount = r.PadBranchCount
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
 	if err := checkPCBLimits(options); err != nil {

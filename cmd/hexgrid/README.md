@@ -201,6 +201,7 @@ If the program reports that it cannot place the components even though the canva
 - **Power contacts.** Rows of contacts line the top and bottom edges of the board. `--top-power-source-count` and `--bottom-power-source-count` set the number of contacts in each row, and you can set either of them to zero.
 - **Power feeds.** Each cluster receives between `--min-power-sources-per-cluster` and `--max-power-sources-per-cluster` power feeds. A feed is an accent-colored trace from one contact to one component of the cluster, and the generator draws an accent-colored core inside the contact and inside the component. The generator still draws the contacts that do not receive a feed, but only in the base color.
 - **Optional traces.** `--inter-cluster-traces` adds a random number of accent-colored traces between clusters, and that number can be zero. `--decorative-trace-count` adds short base-color traces that run parallel to a nearby power feed, inter-cluster trace, or earlier decorative trace and end at terminal pads. Because decorative traces need another trace to follow, the generator places none on a board that has no power feeds and no inter-cluster traces.
+- **Branches.** `--component-branch-count` and `--pad-branch-count` add branch traces. A branch leaves a cluster component through the same side as an inter-cluster trace or a signal trace from `--connections`, and it runs beside that trace as part of one bundle. Branches never start at power contacts. At one of the trace's bends, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. A branch has the color of the trace that it splits from.
 
 ### Examples
 
@@ -327,6 +328,8 @@ The two constraint flags keep the components and all of their traces away from t
 | `--decorative-trace-max-length` | `10` | Maximum decorative trace length in grid steps. |
 | `--decorative-trace-max-bends` | `3` | Maximum number of direction changes per decorative trace. |
 | `--inter-cluster-traces` | `false` | Enable optional randomized accent-colored traces between clusters. |
+| `--component-branch-count` | `0` | Best-effort count of branch traces that end at components; zero disables them. |
+| `--pad-branch-count` | `0` | Best-effort count of branch traces that end at terminal pads on empty cells; zero disables them. |
 | `--max-parallel` | `3` | Maximum requested tracks in a bundle; bundles automatically use fewer when an endpoint component or core is too small. |
 | `--trace-stroke-width` | `0.009` | Width of each signal trace. |
 | `--trace-spacing` | `0.032` | Perpendicular centerline spacing between parallel traces. |

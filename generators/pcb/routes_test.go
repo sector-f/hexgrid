@@ -82,3 +82,44 @@ func TestRoutesDoNotShareEmptyCells(t *testing.T) {
 	}
 	t.Logf("route counts: %v", routeCounts)
 }
+
+// TestTracesNeverTurnSharply checks that no trace of any kind turns by more than
+// 60 degrees, including branches and decorative traces.
+func TestTracesNeverTurnSharply(t *testing.T) {
+	o := DefaultOptions()
+	o.Connections = 30
+	o.InterClusterTraces = true
+	o.DecorativeTraceCount = 20
+	o.MaxPowerSourcesPerCluster = 3
+	o.ComponentBranchCount = 8
+	o.PadBranchCount = 8
+	o, err := normalizeOptions(o)
+	if err != nil {
+		t.Fatalf("normalizeOptions: %v", err)
+	}
+	topSources, bottomSources, err := powerSourcePositions(o)
+	if err != nil {
+		t.Fatalf("powerSourcePositions: %v", err)
+	}
+
+	for seed := int64(0); seed < 5; seed++ {
+		plan, err := genutil.WithSeedAttempts(t.Context(), o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
+			return buildBoard(t.Context(), o, rand.New(rand.NewSource(attemptSeed)), topSources, bottomSources)
+		})
+		if err != nil {
+			t.Fatalf("seed %d: build board: %v", seed, err)
+		}
+		for kind, traces := range map[string][]hexgrid.GridTrace{
+			"signal":        plan.SignalTraces,
+			"power":         plan.PowerTraces,
+			"inter-cluster": plan.InterClusterTraces,
+			"decorative":    plan.DecorativeTraces,
+		} {
+			for i, trace := range traces {
+				if cells := expandCompressedTrace(trace); hasSharpTurn(cells) {
+					t.Errorf("seed %d: %s trace %d turns sharply: %v", seed, kind, i, cells)
+				}
+			}
+		}
+	}
+}

@@ -61,6 +61,8 @@ func TestPCBRequestMapsToOptions(t *testing.T) {
 	req.ConstrainLayoutToPowerSourceTrapezoid = true
 	req.InterClusterTraces = true
 	req.DecorativeTraceCount = 5
+	req.ComponentBranchCount = 3
+	req.PadBranchCount = 4
 	req.DecorativeTraceMinLength = 3
 	req.DecorativeTraceMaxLength = 6
 	req.DecorativeTraceMaxBends = 2
@@ -112,6 +114,9 @@ func TestPCBRequestMapsToOptions(t *testing.T) {
 	}
 	if !got.InterClusterTraces {
 		t.Fatal("inter-cluster trace option was not mapped")
+	}
+	if got.ComponentBranchCount != req.ComponentBranchCount || got.PadBranchCount != req.PadBranchCount {
+		t.Errorf("branch counts = (%d, %d), want (%d, %d)", got.ComponentBranchCount, got.PadBranchCount, req.ComponentBranchCount, req.PadBranchCount)
 	}
 	if got.DecorativeTraceCount != req.DecorativeTraceCount || got.DecorativeTraceMinLength != req.DecorativeTraceMinLength || got.DecorativeTraceMaxLength != req.DecorativeTraceMaxLength || got.DecorativeTraceMaxBends != req.DecorativeTraceMaxBends {
 		t.Fatalf("decorative-trace options = (%d, %d, %d), want (%d, %d, %d)",
@@ -229,6 +234,8 @@ func TestPCBRequestRejectsInvalidOptions(t *testing.T) {
 		{"too many generation attempts", func(r *pcbRequest) { r.GenerationAttempts = 21 }},
 		{"negative decorative-trace count", func(r *pcbRequest) { r.DecorativeTraceCount = -1 }},
 		{"decorative-trace count too large", func(r *pcbRequest) { r.DecorativeTraceCount = 1001 }},
+		{"negative component branch count", func(r *pcbRequest) { r.ComponentBranchCount = -1 }},
+		{"pad branch count too large", func(r *pcbRequest) { r.PadBranchCount = 1001 }},
 		{"decorative-trace minimum too short", func(r *pcbRequest) { r.DecorativeTraceMinLength = 2 }},
 		{"decorative-trace max bends too large", func(r *pcbRequest) { r.DecorativeTraceMaxBends = 11 }},
 		{"decorative-trace maximum below minimum", func(r *pcbRequest) { r.DecorativeTraceMinLength = 4; r.DecorativeTraceMaxLength = 3 }},

@@ -104,6 +104,17 @@ type Options struct {
 	// InterClusterTraces enables a randomized number of accent-colored traces
 	// connecting components in different clusters. Generation may produce none.
 	InterClusterTraces bool
+	// ComponentBranchCount and PadBranchCount are the best-effort numbers of
+	// branch traces that end at components and at terminal pads on empty cells.
+	// A branch leaves a cluster component through the same side as an
+	// inter-cluster trace or a routed signal trace, runs beside that trace, and
+	// turns off toward its own destination at one of the trace's bends. Branches
+	// never start at power-source contacts. A branch has the color of the trace
+	// that it splits from. Zero disables each kind.
+	// The fields are omitted from the generation metadata when they are zero, so
+	// that the metadata of boards without branches stays the same.
+	ComponentBranchCount int `json:",omitempty"`
+	PadBranchCount       int `json:",omitempty"`
 	// MaxParallel is the maximum requested number of parallel tracks in a bundle (1-3).
 	// A bundle automatically uses fewer tracks when it does not fit inside its
 	// endpoint components or cores.
@@ -352,6 +363,12 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if o.DecorativeTraceMaxBends < 1 || o.DecorativeTraceMaxBends > 10 {
 		return o, fmt.Errorf("decorative-trace maximum bends must be between 1 and 10")
+	}
+	if o.ComponentBranchCount < 0 || o.ComponentBranchCount > maxBranchCount {
+		return o, fmt.Errorf("component branch count must be between 0 and %d", maxBranchCount)
+	}
+	if o.PadBranchCount < 0 || o.PadBranchCount > maxBranchCount {
+		return o, fmt.Errorf("pad branch count must be between 0 and %d", maxBranchCount)
 	}
 	if o.MaxParallel < 1 || o.MaxParallel > 3 {
 		return o, fmt.Errorf("maximum parallel track count must be between 1 and 3")

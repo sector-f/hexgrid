@@ -1027,12 +1027,18 @@ function showNotice(messages) {
 // a generator made, from the SVG's metadata, and to convert it into a
 // layout. It returns the layout and the server's warnings about ways in
 // which the layout can differ from the SVG.
-async function importLayout(metadata) {
+//
+// metadata is the parsed metadata, and text is the metadata exactly as the
+// SVG holds it. importLayout sends text rather than metadata, because a seed
+// is a 64-bit integer, and JSON.parse rounds an integer larger than 2^53 to
+// the nearest JavaScript number. A rounded seed would regenerate a different
+// drawing.
+async function importLayout(metadata, text) {
   setStatus('Importing the ' + metadata.generator + ' drawing…');
   const response = await fetch('/api/editor/import', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(metadata)
+    body: text
   });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || 'The import failed.');
@@ -1055,25 +1061,27 @@ function parseMetadata(text) {
 async function openSVG(file) {
   const parsed = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
   const element = parsed.querySelector('metadata[id="hexgrid-generation"]');
-  const metadata = element && parseMetadata(element.textContent);
+  const text = element ? element.textContent : '';
+  const metadata = parseMetadata(text);
   if (!metadata) {
     throw new Error('This SVG has no hexgrid metadata. Only SVGs from the hexgrid generators and the editor can be opened here.');
   }
-  await openMetadata(metadata);
+  await openMetadata(metadata, text);
 }
 
 // openMetadata replaces the current layout with the layout that
-// generation metadata describes. If the editor made the SVG, the layout
-// is in the metadata. Otherwise, the server regenerates the drawing
-// from the generator name, options, and seed in the metadata. The
+// generation metadata describes. metadata is the parsed metadata, and
+// text is the metadata exactly as the SVG holds it. If the editor made the
+// SVG, the layout is in the metadata. Otherwise, the server regenerates
+// the drawing from the generator name, options, and seed in text. The
 // previous drawing goes onto the undo stack. If announceReplacement is
 // true and the previous drawing was not empty, the notice says that Undo
 // brings it back.
-async function openMetadata(metadata, announceReplacement = false) {
+async function openMetadata(metadata, text, announceReplacement = false) {
   let layout = metadata.options;
   let warnings = [];
   if (metadata.generator !== 'editor') {
-    ({ layout, warnings } = await importLayout(metadata));
+    ({ layout, warnings } = await importLayout(metadata, text));
   }
   const before = snapshot();
   const replaced = doc.components.length > 0 || doc.traces.length > 0;
@@ -1409,7 +1417,7 @@ try {
 if (passedMetadata) {
   const metadata = parseMetadata(passedMetadata);
   if (metadata) {
-    openMetadata(metadata, true).catch(error => setStatus(error.message || 'Could not open the design.', true));
+    openMetadata(metadata, passedMetadata, true).catch(error => setStatus(error.message || 'Could not open the design.', true));
   } else {
     setStatus('The generator page passed a design that the editor cannot read.', true);
   }

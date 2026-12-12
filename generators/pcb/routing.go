@@ -5,14 +5,22 @@ import (
 	"context"
 	"math"
 	"math/rand"
+	"slices"
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
+// routeState is a cell of a route, together with the direction of the step that
+// reached the cell. The router keeps the direction so that it can refuse sharp
+// turns. At the start of a route, direction is the zero position.
+type routeState struct {
+	position, direction hexgrid.GridPosition
+}
+
 type routeQueueItem struct {
-	position hexgrid.GridPosition
+	state    routeState
 	priority float64
 	index    int
 }
@@ -157,54 +165,153 @@ func findRoute(
 	if !blocked[start] || !blocked[goal] {
 		return nil, false
 	}
+	departs := func(direction hexgrid.GridPosition) bool { return allowedPowerDeparture(direction, sourceSide) }
+	return searchRoute(start, goal, allowed, blocked, reserved, departs, rng)
+}
 
-	gScore := map[hexgrid.GridPosition]float64{start: 0}
-	cameFrom := make(map[hexgrid.GridPosition]hexgrid.GridPosition)
-	closed := make(map[hexgrid.GridPosition]bool)
+// searchRoute performs the A* search of findRoute without findRoute's checks of
+// the endpoints, so start can be any allowed cell. The route's first step must
+// go in a direction for which departs returns true. Like findRoute, the route
+// avoids blocked and reserved cells other than start and goal.
+//
+// A route never turns sharply: each step continues in the direction of the step
+// before it or turns 60 degrees from it. The search therefore tracks the
+// direction in which it reaches each cell as well as the cell itself. A route
+// that cannot turn sharply might have to loop around and cross itself to change
+// its direction, so searchRoute fails if the shortest route crosses itself.
+func searchRoute(
+	start, goal hexgrid.GridPosition,
+	allowed, blocked, reserved map[hexgrid.GridPosition]bool,
+	departs func(direction hexgrid.GridPosition) bool,
+	rng *rand.Rand,
+) ([]hexgrid.GridPosition, bool) {
+	// A search that fails examines every state that it can reach, and there are
+	// six states for each cell. A search over the cells alone is much cheaper,
+	// and if it cannot reach the goal, the search over states cannot either.
+	if !canReach(start, goal, allowed, blocked, reserved, departs) {
+		return nil, false
+	}
+
+	origin := routeState{position: start}
+	gScore := map[routeState]float64{origin: 0}
+	cameFrom := make(map[routeState]routeState)
+	closed := make(map[routeState]bool)
 	frontier := &routePriorityQueue{}
 	heap.Init(frontier)
-	heap.Push(frontier, &routeQueueItem{position: start, priority: float64(start.DistanceTo(goal))})
+	heap.Push(frontier, &routeQueueItem{state: origin, priority: float64(start.DistanceTo(goal))})
 
 	for frontier.Len() > 0 {
-		current := heap.Pop(frontier).(*routeQueueItem).position
+		current := heap.Pop(frontier).(*routeQueueItem).state
 		if closed[current] {
 			continue
 		}
-		if current == goal {
-			return reconstructPath(start, goal, cameFrom), true
+		if current.position == goal {
+			path := reconstructPath(origin, current, cameFrom)
+			if hasRepeatedCell(path) {
+				return nil, false
+			}
+			return path, true
 		}
 		closed[current] = true
 
 		directions := append([]hexgrid.GridPosition(nil), axialDirections[:]...)
 		rng.Shuffle(len(directions), func(i, j int) { directions[i], directions[j] = directions[j], directions[i] })
 		for _, direction := range directions {
-			if current == start && !allowedPowerDeparture(direction, sourceSide) {
+			if current == origin {
+				if !departs(direction) {
+					continue
+				}
+			} else if turnsSharply(current.direction, direction) {
 				continue
 			}
-			neighbor := current.Add(direction)
-			if !allowed[neighbor] || closed[neighbor] {
+			neighbor := current.position.Add(direction)
+			next := routeState{position: neighbor, direction: direction}
+			if neighbor == start || !allowed[neighbor] || closed[next] {
 				continue
 			}
-			if neighbor != goal && blocked[neighbor] {
-				continue
-			}
-			if neighbor != goal && neighbor != start && reserved[neighbor] {
+			if neighbor != goal && (blocked[neighbor] || reserved[neighbor]) {
 				continue
 			}
 
 			stepCost := 1.0 + rng.Float64()*0.035
 			candidateScore := gScore[current] + stepCost
-			previous, exists := gScore[neighbor]
+			previous, exists := gScore[next]
 			if exists && candidateScore >= previous {
 				continue
 			}
-			cameFrom[neighbor] = current
-			gScore[neighbor] = candidateScore
+			cameFrom[next] = current
+			gScore[next] = candidateScore
 			priority := candidateScore + float64(neighbor.DistanceTo(goal))
-			heap.Push(frontier, &routeQueueItem{position: neighbor, priority: priority})
+			heap.Push(frontier, &routeQueueItem{state: next, priority: priority})
 		}
 	}
 	return nil, false
+}
+
+// canReach reports whether any route that may turn sharply leads from start to
+// goal. It applies the rules of searchRoute other than the ban on sharp turns.
+func canReach(
+	start, goal hexgrid.GridPosition,
+	allowed, blocked, reserved map[hexgrid.GridPosition]bool,
+	departs func(direction hexgrid.GridPosition) bool,
+) bool {
+	visited := map[hexgrid.GridPosition]bool{start: true}
+	queue := []hexgrid.GridPosition{start}
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		for _, direction := range axialDirections {
+			if current == start && !departs(direction) {
+				continue
+			}
+			neighbor := current.Add(direction)
+			if neighbor == goal {
+				return true
+			}
+			if visited[neighbor] || !allowed[neighbor] || blocked[neighbor] || reserved[neighbor] {
+				continue
+			}
+			visited[neighbor] = true
+			queue = append(queue, neighbor)
+		}
+	}
+	return false
+}
+
+// turnsSharply reports whether a route that steps in direction from and then in
+// direction to turns by more than 60 degrees.
+func turnsSharply(from, to hexgrid.GridPosition) bool {
+	return to != from && to != rotateDirection(from, 1) && to != rotateDirection(from, -1)
+}
+
+// hasSharpTurn reports whether a path of neighboring cells turns by more than 60
+// degrees anywhere.
+func hasSharpTurn(path []hexgrid.GridPosition) bool {
+	for i := 2; i < len(path); i++ {
+		if turnsSharply(path[i-1].Sub(path[i-2]), path[i].Sub(path[i-1])) {
+			return true
+		}
+	}
+	return false
+}
+
+// hasRepeatedCell reports whether a path visits any cell more than once.
+func hasRepeatedCell(path []hexgrid.GridPosition) bool {
+	seen := make(map[hexgrid.GridPosition]bool, len(path))
+	for _, cell := range path {
+		if seen[cell] {
+			return true
+		}
+		seen[cell] = true
+	}
+	return false
+}
+
+// rotateDirection returns the axial direction that lies turn sixths of a full
+// turn clockwise from direction. A negative turn rotates counterclockwise.
+func rotateDirection(direction hexgrid.GridPosition, turn int) hexgrid.GridPosition {
+	index := slices.Index(axialDirections[:], direction)
+	return axialDirections[((index+turn)%6+6)%6]
 }
 
 func allowedPowerDeparture(direction hexgrid.GridPosition, side powerSide) bool {
@@ -220,8 +327,10 @@ func allowedPowerDeparture(direction hexgrid.GridPosition, side powerSide) bool 
 	}
 }
 
-func reconstructPath(start, goal hexgrid.GridPosition, cameFrom map[hexgrid.GridPosition]hexgrid.GridPosition) []hexgrid.GridPosition {
-	path := []hexgrid.GridPosition{goal}
+// reconstructPath returns the cells of the route that leads from start to goal
+// through the states that cameFrom records.
+func reconstructPath(start, goal routeState, cameFrom map[routeState]routeState) []hexgrid.GridPosition {
+	path := []hexgrid.GridPosition{goal.position}
 	current := goal
 	for current != start {
 		previous, ok := cameFrom[current]
@@ -229,7 +338,7 @@ func reconstructPath(start, goal hexgrid.GridPosition, cameFrom map[hexgrid.Grid
 			return nil
 		}
 		current = previous
-		path = append(path, current)
+		path = append(path, current.position)
 	}
 	for left, right := 0, len(path)-1; left < right; left, right = left+1, right-1 {
 		path[left], path[right] = path[right], path[left]

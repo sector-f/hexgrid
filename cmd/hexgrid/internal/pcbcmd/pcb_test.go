@@ -38,6 +38,8 @@ func TestPCBOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
 		"--decorative-trace-min-length=3",
 		"--decorative-trace-max-length=5",
 		"--decorative-trace-max-bends=2",
+		"--component-branch-count=4",
+		"--pad-branch-count=5",
 		"--grid-color=#abcdef",
 		"--base-glow",
 		"--base-glow-blur-radius=0.03",
@@ -100,6 +102,9 @@ func TestPCBOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
 	if opts.Generator.DecorativeTraceCount != 7 || opts.Generator.DecorativeTraceMinLength != 3 || opts.Generator.DecorativeTraceMaxLength != 5 || opts.Generator.DecorativeTraceMaxBends != 2 {
 		t.Errorf("decorative-trace options = (%d, %d, %d, %d), want (7, 3, 5, 2)",
 			opts.Generator.DecorativeTraceCount, opts.Generator.DecorativeTraceMinLength, opts.Generator.DecorativeTraceMaxLength, opts.Generator.DecorativeTraceMaxBends)
+	}
+	if opts.Generator.ComponentBranchCount != 4 || opts.Generator.PadBranchCount != 5 {
+		t.Errorf("branch counts = (%d, %d), want (4, 5)", opts.Generator.ComponentBranchCount, opts.Generator.PadBranchCount)
 	}
 	if seed := opts.Generator.Seed; seed == nil || *seed != 42 {
 		t.Errorf("seed = %v, want a pointer to 42", seed)

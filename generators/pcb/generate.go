@@ -41,12 +41,15 @@ type boardPlan struct {
 	DecorativeTraces []hexgrid.GridTrace
 	PowerRoutes      [][]hexgrid.GridPosition // Full cell paths, retained for no-crossing tests.
 	Clusters         []clusterPlan
+	// Branches describes the branch traces, which the trace lists above also
+	// hold. It is retained for tests.
+	Branches []branchRecord
 }
 
 // Generate constructs and renders a PCB-inspired illustration.
 // It returns the SVG, the number of rendered base-layer components (cluster
 // components plus every configured top- and bottom-row source contact), the
-// number of rendered trace bundles (signal, power, inter-cluster, and decorative), and any generation error.
+// number of rendered trace bundles (signal, power, inter-cluster, branch, and decorative), and any generation error.
 func Generate(options Options) (string, int, int, error) {
 	return GenerateContext(context.Background(), options)
 }
@@ -217,7 +220,8 @@ func buildBoard(
 	// signalRoutes holds the cells that signal, inter-cluster, and decorative traces
 	// may use. It stays nil when none of those traces are requested.
 	var signalRoutes map[hexgrid.GridPosition]bool
-	if o.Connections > 0 || o.InterClusterTraces || o.DecorativeTraceCount > 0 {
+	branches := o.ComponentBranchCount > 0 || o.PadBranchCount > 0
+	if o.Connections > 0 || o.InterClusterTraces || o.DecorativeTraceCount > 0 || branches {
 		signalRoutes, err = signalRoutingCells(o, clusters, topSources, bottomSources)
 		if err != nil {
 			return boardPlan{}, err
@@ -254,6 +258,12 @@ func buildBoard(
 					seenEndpoints[position] = true
 				}
 			}
+		}
+	}
+
+	if branches {
+		if err := addBranchTraces(ctx, o, rng, &plan, signalRoutes, blocked, reserved); err != nil {
+			return boardPlan{}, err
 		}
 	}
 

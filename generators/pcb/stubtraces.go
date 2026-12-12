@@ -204,7 +204,7 @@ func decorativeParallelCandidates(
 						for i := 1; i < runLength; i++ {
 							candidatePath = append(candidatePath, path[sourceIndex+i].Add(offset))
 						}
-						if decorativeTraceBendCount(candidatePath) > o.DecorativeTraceMaxBends {
+						if decorativeTraceBendCount(candidatePath) > o.DecorativeTraceMaxBends || hasSharpTurn(candidatePath) {
 							continue
 						}
 						candidates = append(candidates, decorativeTraceCandidate{
