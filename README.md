@@ -95,6 +95,18 @@ For example, a trace can move directly from `(0, 0)` to `(0, -2)` without listin
 
 `Lines` controls how many parallel tracks make up the trace bundle. A value of `1` draws a single track. Larger values draw parallel tracks separated by `Options.TraceSpacing`, measured perpendicular to the route centerline. The renderer checks that the bundle and its offsets fit within the source and destination components.
 
+### Traces that share a component side
+
+Several traces can leave or enter the same side of a component. This applies to traces of the same layer and to traces of different layers. The renderer combines the lines of all those traces into one bundle that is centered on that side, and it orders the traces within the bundle by where they go so that they do not cross:
+
+- Where two traces separate, the trace that turns further left takes the lines on the left, as seen in the direction in which the traces leave the side.
+- A trace that ends at a free terminal before it separates from the others counts as continuing straight ahead.
+- Traces that never separate keep the order in which the scene lists them. The base layer's traces come first, followed by the traces of each overlay in order.
+
+A trace's position in the bundle at its start can differ from its position in the bundle at its end. The renderer moves the trace from one position to the other at a turn when the trace has a turn between the point where it leaves its source bundle and the point where it joins its destination bundle. Otherwise, the renderer inserts a short jog that runs 60 degrees away from the trace's direction of travel. A trace that ends at a free terminal has no destination bundle, so it keeps its position from the source bundle for its whole length. A trace that shares no side with another trace stays centered on its grid path.
+
+`Render` returns an error if a combined bundle does not fit inside its component, if `Options.TraceSpacing` is zero, if a trace has to move but shares every cell of its path with other traces of its bundles, or if the stretch where a trace could jog is too short to hold the jog. Every error that concerns one trace is a `*hexgrid.TraceError`, which names the trace's overlay (or the empty string for the base layer) and the trace's index within that layer.
+
 The high-level layout API validates coordinate paths and bundle dimensions, but it does not find routes, enforce a circuit topology, or perform general collision avoidance. Those decisions belong to a generator or to the application constructing the layout.
 
 ## Terminal pads
@@ -118,7 +130,7 @@ For a manually authored composition, use `hexgrid.Scene` and `hexgrid.Render`:
 
 The `Color`, `GridColor`, `Background`, and `LabelColor` options accept a `#RGB` or `#RRGGBB` hex color, or a color name of 1 to 32 ASCII letters, which includes `none` and `transparent`. `Render` does not check that a name is a real CSS color. `GridColor`, `Background`, and `LabelColor` may also be empty. `Render` returns an error for any other value, including `rgb()`, `hsl()`, `url()`, and 8-digit hex values.
 
-A `hexgrid.Scene` can also hold `Overlays`. A `GridOverlay` is an additional set of components and traces that is drawn above the base layers with its own color and glow settings. Each of its traces must start and end at components of the same overlay. Each overlay needs a unique `Name`, which prefixes its SVG IDs. `Render` places labels so that they avoid the overlays.
+A `hexgrid.Scene` can also hold `Overlays`. A `GridOverlay` is an additional set of components and traces that is drawn above the base layers with its own color and glow settings. Each of its traces must start at a component of the same overlay. Like a base trace, an overlay trace can end at a free terminal position, unless it hides its terminal. Each overlay needs a unique `Name`, which prefixes its SVG IDs. `Render` places labels so that they avoid the overlays.
 
 `hexgrid.Scene` is the public grid-oriented scene type. It supports grid-oriented label requests in `Scene.Labels`. Each request identifies a component by axial position and supplies ordered text candidates, preferred sides, spacing, and an optional inside-component fallback. `Render` measures the text, places labels without collisions, and renders them. Label font family, size, and color are configured through `Options`. `Options.LabelFontSize` is measured in physical points (1/72 inch), so an 8 pt label is about 0.11 inch tall regardless of the canvas size, and `DefaultOptions` sets it to 8.
 

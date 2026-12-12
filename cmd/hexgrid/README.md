@@ -768,6 +768,8 @@ A component's size is a multiple of the Component radius setting, which is indep
 
 When a trace ends at a component, the trace tool's "End at a component" option decides how the trace ends. Pad ends the trace at a terminal pad inside the component, and Border stops every line of the trace at the component's border.
 
+Several traces can leave or enter the same side of a component, even if they belong to different layers. Their lines then form one bundle that is centered on that side. The traces in the bundle are ordered by where they go, so that they do not cross, and each trace moves to its place in the bundle at its other end at a turn, or with a short jog if it has no turn to use. The traces of a hidden layer do not take up room in the bundles.
+
 If the library rejects part of the drawing, for example because the lines of a trace do not fit inside a small component, the editor outlines the trace in red and shows the error. It keeps showing the last image that rendered until you fix the problem.
 
 #### Layers

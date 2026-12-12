@@ -1,6 +1,7 @@
 package hexgrid
 
 import (
+	"math"
 	"regexp"
 	"slices"
 	"strings"
@@ -103,9 +104,6 @@ func TestRenderRejectsInvalidOverlays(t *testing.T) {
 		{"invalid color", func(s *Scene) { s.Overlays[0].Color = "url(#a)" }, `overlay "power": color`},
 		{"glow without blur", func(s *Scene) { s.Overlays[0].GlowEnabled = true }, `overlay "power": enabled glow`},
 		{"trace from a base component", func(s *Scene) { s.Overlays[0].Components = nil }, `overlay "power": trace 0 starts`},
-		{"trace to an empty cell", func(s *Scene) {
-			s.Overlays[0].Traces = []GridTrace{{Start: GridPosition{Q: -2}, Path: []GridPosition{{Q: 0}}, Lines: 1}}
-		}, `overlay "power": trace 0 ends`},
 		{"two components on one cell", func(s *Scene) {
 			s.Overlays[0].Components = append(slices.Clone(s.Overlays[0].Components), s.Overlays[0].Components[0])
 		}, `overlay "power": multiple components`},
@@ -119,6 +117,26 @@ func TestRenderRejectsInvalidOverlays(t *testing.T) {
 				t.Errorf("error = %v, want one that contains %q", err, tt.want)
 			}
 		})
+	}
+}
+
+// TestOverlayTraceCanEndAtEmptyCell checks that an overlay trace, like a base
+// trace, can end at a cell without a component, and that the overlay draws a
+// terminal pad at that cell.
+func TestOverlayTraceCanEndAtEmptyCell(t *testing.T) {
+	scene := overlayTestScene()
+	scene.Overlays[0].Traces = []GridTrace{{Start: GridPosition{Q: 2}, Path: []GridPosition{{Q: 4}}, Lines: 1}}
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	power := visual.Overlays[0]
+	if len(power.Traces) != 1 || len(power.Terminals) != 1 {
+		t.Fatalf("the power overlay has %d traces and %d terminal pads, want 1 and 1", len(power.Traces), len(power.Terminals))
+	}
+	end := pointAt(scene.Options, GridPosition{Q: 4})
+	if got := power.Terminals[0]; math.Abs(got.X-end.X) > 1e-9 || math.Abs(got.Y-end.Y) > 1e-9 {
+		t.Errorf("terminal pad at (%g, %g), want (%g, %g)", got.X, got.Y, end.X, end.Y)
 	}
 }
 

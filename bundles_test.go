@@ -1,0 +1,420 @@
+package hexgrid
+
+import (
+	"errors"
+	"math"
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/gridgeom"
+)
+
+func pointAt(o Options, p GridPosition) geometry.Point {
+	return gridgeom.PositionToPoint(p.Q, p.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
+}
+
+// sideOffset returns the signed distance of p from the line through a and b. A
+// positive distance lies to the right of the direction from a to b.
+func sideOffset(p, a, b geometry.Point) float64 {
+	direction := unitVector(sub(b, a))
+	normal := geometry.Point{X: -direction.Y, Y: direction.X}
+	d := sub(p, a)
+	return d.X*normal.X + d.Y*normal.Y
+}
+
+// linesOf splits the traces that BuildGeometry drew for one layer into the
+// lines of each GridTrace of that layer.
+func linesOf(gridTraces []GridTrace, drawn []geometry.Trace) [][]geometry.Trace {
+	result := make([][]geometry.Trace, len(gridTraces))
+	next := 0
+	for i, trace := range gridTraces {
+		result[i] = drawn[next : next+trace.Lines]
+		next += trace.Lines
+	}
+	return result
+}
+
+// startOffsets returns the offset of each line of a trace from the lattice line
+// that leaves the trace's start, in units of the trace spacing.
+func startOffsets(o Options, trace GridTrace, lines []geometry.Trace) []float64 {
+	cells := expandCells(append([]GridPosition{trace.Start}, trace.Path...))
+	a, b := pointAt(o, cells[0]), pointAt(o, cells[1])
+	offsets := make([]float64, len(lines))
+	for i, line := range lines {
+		offsets[i] = sideOffset(line.Points[0], a, b) / o.TraceSpacing
+	}
+	return offsets
+}
+
+// endOffsets returns the offset of each line of a trace from the lattice line
+// that enters the trace's end, in units of the trace spacing.
+func endOffsets(o Options, trace GridTrace, lines []geometry.Trace) []float64 {
+	cells := expandCells(append([]GridPosition{trace.Start}, trace.Path...))
+	a, b := pointAt(o, cells[len(cells)-2]), pointAt(o, cells[len(cells)-1])
+	offsets := make([]float64, len(lines))
+	for i, line := range lines {
+		offsets[i] = sideOffset(line.Points[len(line.Points)-1], a, b) / o.TraceSpacing
+	}
+	return offsets
+}
+
+func checkOffsets(t *testing.T, name string, got, want []float64) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Errorf("%s: got %d offsets, want %d", name, len(got), len(want))
+		return
+	}
+	for i := range got {
+		if math.Abs(got[i]-want[i]) > 1e-6 {
+			t.Errorf("%s: offsets = %v, want %v", name, got, want)
+			return
+		}
+	}
+}
+
+// jogCount returns the number of jogs in a line. A jog is a segment shorter
+// than half the grid pitch that runs 60 degrees away from the two segments
+// around it, which run in the same direction.
+func jogCount(o Options, line geometry.Trace) int {
+	count := 0
+	for i := 2; i+1 < len(line.Points); i++ {
+		before := unitVector(sub(line.Points[i-1], line.Points[i-2]))
+		jog := unitVector(sub(line.Points[i], line.Points[i-1]))
+		after := unitVector(sub(line.Points[i+1], line.Points[i]))
+		parallel := math.Abs(before.X*after.X+before.Y*after.Y-1) < 1e-9
+		d := sub(line.Points[i], line.Points[i-1])
+		short := math.Hypot(d.X, d.Y) < o.Grid.Pitch/2
+		if parallel && short && math.Abs(before.X*jog.X+before.Y*jog.Y-0.5) < 1e-9 {
+			count++
+		}
+	}
+	return count
+}
+
+func path(positions ...GridPosition) []GridPosition { return positions }
+
+func components(positions ...GridPosition) []GridComponent {
+	result := make([]GridComponent, len(positions))
+	for i, p := range positions {
+		result[i] = GridComponent{Position: p, Style: ComponentStyleSingle}
+	}
+	return result
+}
+
+// fanOutScene returns a scene in which five traces leave the east side of the
+// component at (-4, 0). The scene lists the traces out of order.
+func fanOutScene() Scene {
+	source := GridPosition{Q: -4}
+	return Scene{
+		Options:    DefaultOptions(),
+		Components: components(source, GridPosition{Q: -1, R: 3}, GridPosition{Q: 2}, GridPosition{Q: 2, R: -3}, GridPosition{Q: 0, R: -4}),
+		Traces: []GridTrace{
+			// 0 turns right at (-1, 0).
+			{Start: source, Path: path(GridPosition{Q: -1}, GridPosition{Q: -1, R: 3}), Lines: 2},
+			// 1 goes straight.
+			{Start: source, Path: path(GridPosition{Q: 2}), Lines: 3},
+			// 2 turns left at (-1, 0). It runs beside trace 3 until (0, -1)
+			// and has no turn after that, so it must jog.
+			{Start: source, Path: path(GridPosition{Q: -1}, GridPosition{Q: 2, R: -3}), Lines: 2},
+			// 3 turns left at (-1, 0) and again at (0, -1).
+			{Start: source, Path: path(GridPosition{Q: -1}, GridPosition{Q: 0, R: -1}, GridPosition{Q: 0, R: -4}), Lines: 1},
+			// 4 ends at a free terminal while it still runs beside the others.
+			{Start: source, Path: path(GridPosition{Q: -2}), Lines: 1},
+		},
+	}
+}
+
+func TestSharedSourceSideOrdersTracesByWhereTheyGo(t *testing.T) {
+	scene := fanOutScene()
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := linesOf(scene.Traces, visual.Traces)
+	// From left to right, the bundle holds traces 3, 2, 1, 4, and 0. Trace 4
+	// ties with trace 1 because it ends before trace 1 separates from it, and
+	// it comes after trace 1 in the list.
+	want := [][]float64{{3, 4}, {-1, 0, 1}, {-3, -2}, {-4}, {2}}
+	for i, trace := range scene.Traces {
+		checkOffsets(t, "trace "+string(rune('0'+i))+" start", startOffsets(scene.Options, trace, lines[i]), want[i])
+	}
+}
+
+func TestSharedSourceSideArrivesCentered(t *testing.T) {
+	scene := fanOutScene()
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := linesOf(scene.Traces, visual.Traces)
+	want := [][]float64{{-0.5, 0.5}, {-1, 0, 1}, {-0.5, 0.5}, {0}, {2}}
+	for i, trace := range scene.Traces {
+		checkOffsets(t, "trace "+string(rune('0'+i))+" end", endOffsets(scene.Options, trace, lines[i]), want[i])
+	}
+
+	// Trace 2 is the only trace that has no turn where it can move, so it is
+	// the only trace that jogs.
+	for i := range scene.Traces {
+		wantJogs := 0
+		if i == 2 {
+			wantJogs = 1
+		}
+		for j, line := range lines[i] {
+			if got := jogCount(scene.Options, line); got != wantJogs {
+				t.Errorf("trace %d line %d has %d jogs, want %d", i, j, got, wantJogs)
+			}
+		}
+	}
+}
+
+func TestStraightTraceJogsIntoItsDestinationBundle(t *testing.T) {
+	source, joiner, end := GridPosition{Q: -5}, GridPosition{Q: -2, R: 3}, GridPosition{Q: 4}
+	scene := Scene{
+		Options:    DefaultOptions(),
+		Components: components(source, joiner, end, GridPosition{Q: -3, R: -3}, GridPosition{Q: 1, R: -3}),
+		Traces: []GridTrace{
+			{Start: source, Path: path(end), Lines: 4},
+			{Start: source, Path: path(GridPosition{Q: -3}, GridPosition{Q: -3, R: -3}), Lines: 3},
+			{Start: source, Path: path(GridPosition{Q: -2}, GridPosition{Q: 1, R: -3}), Lines: 3},
+			// This trace joins trace 0 at (1, 0) and enters the same side of
+			// the component at (4, 0).
+			{Start: joiner, Path: path(GridPosition{Q: 1}, end), Lines: 3},
+		},
+	}
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := linesOf(scene.Traces, visual.Traces)
+	o := scene.Options
+
+	// Trace 0 leaves on the right of the source bundle, because the other two
+	// traces turn left, and it enters on the left of the destination bundle,
+	// because trace 3 joins it from the right.
+	checkOffsets(t, "trace 0 start", startOffsets(o, scene.Traces[0], lines[0]), []float64{1.5, 2.5, 3.5, 4.5})
+	checkOffsets(t, "trace 0 end", endOffsets(o, scene.Traces[0], lines[0]), []float64{-3, -2, -1, 0})
+	checkOffsets(t, "trace 3 end", endOffsets(o, scene.Traces[3], lines[3]), []float64{1, 2, 3})
+	for j, line := range lines[0] {
+		if len(line.Points) != 4 {
+			t.Errorf("trace 0 line %d has %d points, want 4", j, len(line.Points))
+		}
+		if got := jogCount(scene.Options, line); got != 1 {
+			t.Errorf("trace 0 line %d has %d jogs, want 1", j, got)
+		}
+	}
+	// The jog lies between (-2, 0), where trace 2 leaves, and (1, 0), where
+	// trace 3 joins.
+	from, to := pointAt(o, GridPosition{Q: -2}).X, pointAt(o, GridPosition{Q: 1}).X
+	for j, line := range lines[0] {
+		if line.Points[1].X <= from || line.Points[2].X >= to {
+			t.Errorf("trace 0 line %d jogs from x = %g to x = %g, outside (%g, %g)", j, line.Points[1].X, line.Points[2].X, from, to)
+		}
+	}
+}
+
+func TestTracesThatNeverSeparateKeepTheirOrder(t *testing.T) {
+	source, end := GridPosition{Q: -3}, GridPosition{Q: 1, R: -2}
+	trace := GridTrace{Start: source, Path: path(GridPosition{Q: -1}, end), Lines: 1}
+	scene := Scene{
+		Options:    DefaultOptions(),
+		Components: components(source, end),
+		Traces:     []GridTrace{trace, trace},
+	}
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := linesOf(scene.Traces, visual.Traces)
+	for i, want := range []float64{-0.5, 0.5} {
+		checkOffsets(t, "start", startOffsets(scene.Options, trace, lines[i]), []float64{want})
+		checkOffsets(t, "end", endOffsets(scene.Options, trace, lines[i]), []float64{want})
+		if got := len(lines[i][0].Points); got != 3 {
+			t.Errorf("trace %d has %d points, want 3", i, got)
+		}
+	}
+}
+
+func TestTracesShareSidesAcrossLayers(t *testing.T) {
+	source, baseEnd, overlayEnd := GridPosition{Q: -2}, GridPosition{Q: 2}, GridPosition{Q: 0, R: 2}
+	overlayComponents := components(source, overlayEnd)
+	overlayComponents[0].Hidden = true
+	scene := Scene{
+		Options:    DefaultOptions(),
+		Components: components(source, baseEnd),
+		Traces:     []GridTrace{{Start: source, Path: path(baseEnd), Lines: 1}},
+		Overlays: []GridOverlay{{
+			Name:       "power",
+			Color:      "#ff0000",
+			Components: overlayComponents,
+			// This trace turns right at (0, 0), so it sits on the right.
+			Traces: []GridTrace{{Start: source, Path: path(GridPosition{}, overlayEnd), Lines: 1}},
+		}},
+	}
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := scene.Options
+	base, overlay := scene.Traces[0], scene.Overlays[0].Traces[0]
+	checkOffsets(t, "base start", startOffsets(o, base, visual.Traces), []float64{-0.5})
+	checkOffsets(t, "overlay start", startOffsets(o, overlay, visual.Overlays[0].Traces), []float64{0.5})
+	checkOffsets(t, "base end", endOffsets(o, base, visual.Traces), []float64{0})
+	checkOffsets(t, "overlay end", endOffsets(o, overlay, visual.Overlays[0].Traces), []float64{0})
+}
+
+func TestSharedSideErrors(t *testing.T) {
+	source, end := GridPosition{Q: -3}, GridPosition{Q: 1}
+	tests := []struct {
+		name        string
+		scene       func() Scene
+		wantOverlay string
+		wantTrace   int
+		want        string
+	}{
+		{
+			name: "traces that share every cell cannot move",
+			scene: func() Scene {
+				// Traces 0 and 1 run side by side for their whole length, and
+				// trace 2 joins them at (0, 0), so both would have to move.
+				joiner := GridPosition{Q: -2, R: 2}
+				return Scene{
+					Options:    DefaultOptions(),
+					Components: components(source, end, joiner),
+					Traces: []GridTrace{
+						{Start: source, Path: path(end), Lines: 1},
+						{Start: source, Path: path(end), Lines: 1},
+						{Start: joiner, Path: path(GridPosition{}, end), Lines: 1},
+					},
+				}
+			},
+			wantTrace: 0,
+			want:      "trace 0 cannot move",
+		},
+		{
+			name: "no room for a jog",
+			scene: func() Scene {
+				// Trace 1 leaves trace 0 at (-2, 0), and trace 2 joins it at
+				// (-1, 0), which leaves no room for trace 0's jog.
+				left, joiner := GridPosition{Q: 1, R: -3}, GridPosition{Q: -3, R: 2}
+				return Scene{
+					Options:    DefaultOptions(),
+					Components: components(source, GridPosition{Q: 0}, left, joiner),
+					Traces: []GridTrace{
+						{Start: source, Path: path(GridPosition{Q: 0}), Lines: 1},
+						{Start: source, Path: path(GridPosition{Q: -2}, left), Lines: 8},
+						{Start: joiner, Path: path(GridPosition{Q: -1}, GridPosition{Q: 0}), Lines: 8},
+					},
+				}
+			},
+			wantTrace: 0,
+			want:      "trace 0 does not have room for the jog",
+		},
+		{
+			name: "zero spacing",
+			scene: func() Scene {
+				o := DefaultOptions()
+				o.TraceSpacing = 0
+				return Scene{
+					Options:    o,
+					Components: components(source, end),
+					Traces: []GridTrace{
+						{Start: source, Path: path(end), Lines: 1},
+						{Start: source, Path: path(end), Lines: 1},
+					},
+				}
+			},
+			wantTrace: 0,
+			want:      "trace 0 shares a component side with another trace but trace spacing is zero",
+		},
+		{
+			name: "source bundle too wide",
+			scene: func() Scene {
+				return Scene{
+					Options:    DefaultOptions(),
+					Components: components(source),
+					Traces: []GridTrace{
+						{Start: source, Path: path(GridPosition{Q: 0}), Lines: 11},
+						{Start: source, Path: path(GridPosition{Q: -1}), Lines: 11},
+					},
+				}
+			},
+			wantTrace: 0,
+			want:      "trace 0 and the traces that share its source side do not fit inside their source component",
+		},
+		{
+			name: "destination bundle too wide",
+			scene: func() Scene {
+				joiner := GridPosition{Q: -3, R: 2}
+				parts := components(source, end, joiner)
+				parts[1].RadiusScale = 0.5
+				return Scene{
+					Options:    DefaultOptions(),
+					Components: parts,
+					Traces: []GridTrace{
+						{Start: source, Path: path(end), Lines: 5},
+						{Start: joiner, Path: path(GridPosition{Q: -1}, end), Lines: 5},
+					},
+				}
+			},
+			wantTrace: 0,
+			want:      "trace 0 and the traces that share its destination side do not fit inside their destination component",
+		},
+		{
+			name: "overlay trace",
+			scene: func() Scene {
+				scene := Scene{
+					Options:    DefaultOptions(),
+					Components: components(source, end),
+					Traces:     []GridTrace{{Start: source, Path: path(end), Lines: 1}},
+				}
+				scene.Overlays = []GridOverlay{{
+					Name:       "power",
+					Color:      "#ff0000",
+					Components: components(source, end),
+					Traces:     []GridTrace{{Start: source, Path: path(end), Lines: 1}, {Start: source, Path: path(end), Lines: 0}},
+				}}
+				return scene
+			},
+			wantOverlay: "power",
+			wantTrace:   1,
+			want:        `overlay "power": trace 1 must contain at least one line`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := BuildGeometry(tt.scene())
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("error = %v, want one that contains %q", err, tt.want)
+			}
+			var traceErr *TraceError
+			if !errors.As(err, &traceErr) {
+				t.Fatalf("error %v is not a *TraceError", err)
+			}
+			if traceErr.Overlay != tt.wantOverlay || traceErr.Trace != tt.wantTrace {
+				t.Errorf("TraceError names overlay %q trace %d, want overlay %q trace %d", traceErr.Overlay, traceErr.Trace, tt.wantOverlay, tt.wantTrace)
+			}
+		})
+	}
+}
+
+func TestTurnBetween(t *testing.T) {
+	east, northeast, northwest := GridPosition{Q: 1}, GridPosition{Q: 1, R: -1}, GridPosition{Q: 0, R: -1}
+	southeast, southwest := GridPosition{Q: 0, R: 1}, GridPosition{Q: -1, R: 1}
+	tests := []struct {
+		from, to GridPosition
+		want     int
+	}{
+		{east, east, 0},
+		{east, northeast, -1},
+		{east, northwest, -2},
+		{east, southeast, 1},
+		{east, southwest, 2},
+		{northwest, east, 2},
+	}
+	for _, tt := range tests {
+		if got := turnBetween(tt.from, tt.to); got != tt.want {
+			t.Errorf("turnBetween(%v, %v) = %d, want %d", tt.from, tt.to, got, tt.want)
+		}
+	}
+}

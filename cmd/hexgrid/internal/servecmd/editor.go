@@ -36,14 +36,6 @@ const (
 	maxEditorLines       = 8
 	maxEditorRadiusScale = 10
 	maxEditorLayerName   = 64
-
-	// freeEndAnchorScale is the radius scale of the hidden component that an
-	// overlay places at the free end of each of its traces. The scale is large
-	// so that the library's checks of whether a bundle fits inside its
-	// destination never reject a free end. The base layer has no component at
-	// a free end, so the library does not check the free ends of base traces
-	// either.
-	freeEndAnchorScale = 100
 )
 
 // editorComponentStyles maps the style names that the page sends to the
@@ -240,9 +232,7 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 // A trace can connect components of different layers, so every layer holds a
 // component at every position where any layer has one. If the layer has no
 // component of its own there, it holds a hidden copy of the position's
-// highest component. An overlay trace must end at a component of the overlay,
-// so each overlay also holds a hidden component at the free end of each of its
-// traces.
+// highest component.
 func (r editorRequest) scene() (hexgrid.Scene, error) {
 	if err := r.checkLimits(); err != nil {
 		return hexgrid.Scene{}, err
@@ -296,13 +286,12 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		}
 		traces[i] = hexgrid.GridTrace{Start: t.Start.grid(), Path: path, Lines: t.Lines, HideTerminal: t.HideTerminal}
 	}
-	if err := r.checkTraces(options, cellAt, traces); err != nil {
-		return hexgrid.Scene{}, err
-	}
 
 	scene := hexgrid.Scene{Options: options}
+	// overlayLayers holds the index of the layer that each overlay draws.
+	var overlayLayers []int
 	for layer := range r.Layers {
-		layerComponents, layerTraces, visible := r.layerContents(layer, cells, cellAt, traces)
+		layerComponents, layerTraces, visible := r.layerContents(layer, cells, traces)
 		if layer == 0 {
 			scene.Components, scene.Traces = layerComponents, layerTraces
 			continue
@@ -313,6 +302,7 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 			continue
 		}
 		l := r.Layers[layer]
+		overlayLayers = append(overlayLayers, layer)
 		scene.Overlays = append(scene.Overlays, hexgrid.GridOverlay{
 			// The overlay name becomes part of the SVG's IDs, so it comes from
 			// the layer's index instead of the name that the user chose.
@@ -324,6 +314,10 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 			Components:     layerComponents,
 			Traces:         layerTraces,
 		})
+	}
+
+	if err := r.checkTraces(scene, overlayLayers, options, cellAt, traces); err != nil {
+		return hexgrid.Scene{}, err
 	}
 
 	metadata, err := genutil.EncodeMetadata("editor", editorMetadataVersion, 0, r)
@@ -357,11 +351,10 @@ func (c *editorCell) component(layer int) (component hexgrid.GridComponent, own 
 // layerContents returns the components and traces of one layer of the scene.
 // The layer holds the component that it uses at each cell, which is either
 // its own component or a hidden copy of another layer's component. It also
-// holds the traces that belong to it. An overlay gets a hidden component at
-// the free end of each of its traces. If the layer is hidden, every component
+// holds the traces that belong to it. If the layer is hidden, every component
 // is hidden and the layer has no traces. The result visible reports whether
 // the layer draws anything.
-func (r editorRequest) layerContents(layer int, cells []*editorCell, cellAt map[hexgrid.GridPosition]*editorCell, traces []hexgrid.GridTrace,
+func (r editorRequest) layerContents(layer int, cells []*editorCell, traces []hexgrid.GridTrace,
 ) (layerComponents []hexgrid.GridComponent, layerTraces []hexgrid.GridTrace, visible bool) {
 	shown := !r.Layers[layer].Hidden
 	for _, cell := range cells {
@@ -375,56 +368,82 @@ func (r editorRequest) layerContents(layer int, cells []*editorCell, cellAt map[
 	if !shown {
 		return layerComponents, nil, visible
 	}
-
-	anchored := make(map[hexgrid.GridPosition]bool)
 	for i, t := range traces {
-		if r.Traces[i].Layer != layer {
-			continue
-		}
-		visible = true
-		layerTraces = append(layerTraces, t)
-
-		end := t.Path[len(t.Path)-1]
-		if _, isComponent := cellAt[end]; layer > 0 && !isComponent && !anchored[end] {
-			anchored[end] = true
-			layerComponents = append(layerComponents, hexgrid.GridComponent{
-				Position:    end,
-				Style:       hexgrid.ComponentStyleSingle,
-				RadiusScale: freeEndAnchorScale,
-				Hidden:      true,
-			})
+		if r.Traces[i].Layer == layer {
+			visible = true
+			layerTraces = append(layerTraces, t)
 		}
 	}
 	return layerComponents, layerTraces, visible
 }
 
-// checkTraces checks each trace on its own, in a scene that holds only the
-// trace and the components that the trace's layer uses at its two ends. It
-// returns a *editorTraceError for the first trace that the hexgrid package
-// rejects. Checking each trace separately tells the page which trace to
-// highlight.
-func (r editorRequest) checkTraces(options hexgrid.Options, cellAt map[hexgrid.GridPosition]*editorCell, traces []hexgrid.GridTrace) error {
+// checkTraces returns a *editorTraceError for the first trace that the
+// hexgrid package rejects, so that the page can highlight that trace.
+//
+// The scene holds the traces of the shown layers, and traces that share a side
+// of a component depend on each other, so checkTraces builds the whole scene
+// to check them. overlayLayers holds the index of the layer that each of the
+// scene's overlays draws, which identifies the trace that an error names.
+//
+// The scene leaves out the traces of hidden layers, so checkTraces checks each
+// of those traces on its own, in a scene that holds only the trace and the
+// components that the trace's layer uses at its two ends.
+func (r editorRequest) checkTraces(scene hexgrid.Scene, overlayLayers []int, options hexgrid.Options, cellAt map[hexgrid.GridPosition]*editorCell, traces []hexgrid.GridTrace) error {
 	for i, trace := range traces {
 		layer := r.Traces[i].Layer
-		scene := hexgrid.Scene{Options: options, Traces: []hexgrid.GridTrace{trace}}
+		if !r.Layers[layer].Hidden {
+			continue
+		}
+		single := hexgrid.Scene{Options: options, Traces: []hexgrid.GridTrace{trace}}
 		if cell, ok := cellAt[trace.Start]; ok {
 			start, _ := cell.component(layer)
-			scene.Components = append(scene.Components, start)
+			single.Components = append(single.Components, start)
 		}
 		end := trace.Path[len(trace.Path)-1]
 		if cell, ok := cellAt[end]; ok && end != trace.Start {
 			destination, _ := cell.component(layer)
-			scene.Components = append(scene.Components, destination)
+			single.Components = append(single.Components, destination)
 		}
-
-		if _, err := hexgrid.BuildGeometry(scene); err != nil {
-			// The scene holds only this trace, so the hexgrid package calls it
-			// "trace 0". Replace that index with the trace's index in the layout.
-			message := strings.TrimPrefix(err.Error(), "trace 0 ")
-			return &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d %s", i, message)}
+		if _, err := hexgrid.BuildGeometry(single); err != nil {
+			return traceError(i, err)
 		}
 	}
-	return nil
+
+	_, err := hexgrid.BuildGeometry(scene)
+	traceErr, ok := errors.AsType[*hexgrid.TraceError](err)
+	if !ok {
+		// Render reports any other error.
+		return nil
+	}
+	layer := 0
+	for j, overlay := range scene.Overlays {
+		if overlay.Name == traceErr.Overlay {
+			layer = overlayLayers[j]
+		}
+	}
+	// The layer holds its traces in the order of the request.
+	count := 0
+	for i, t := range r.Traces {
+		if t.Layer != layer {
+			continue
+		}
+		if count == traceErr.Trace {
+			return traceError(i, traceErr)
+		}
+		count++
+	}
+	return err
+}
+
+// traceError returns a *editorTraceError that reports err for the trace with
+// the given index in the request. If err is a *hexgrid.TraceError, the message
+// names the trace by that index instead of its index within its layer.
+func traceError(trace int, err error) error {
+	message := err.Error()
+	if traceErr, ok := errors.AsType[*hexgrid.TraceError](err); ok {
+		message = fmt.Sprintf("trace %d %v", trace, traceErr.Err)
+	}
+	return &editorTraceError{Trace: trace, Message: message}
 }
 
 // checkLimits enforces the server's resource limits and the checks of the

@@ -2,6 +2,7 @@ package servecmd
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -59,8 +60,8 @@ func TestEditorSceneSplitsTheLayers(t *testing.T) {
 	if overlay.Name != "layer-2" || overlay.Color != request.Layers[1].Color || !overlay.GlowEnabled {
 		t.Errorf("overlay = %q, %q, glow %v, want layer-2 with the second layer's color and glow", overlay.Name, overlay.Color, overlay.GlowEnabled)
 	}
-	anchor := hexgrid.GridComponent{Position: hexgrid.GridPosition{Q: 4, R: 2}, Style: hexgrid.ComponentStyleSingle, RadiusScale: freeEndAnchorScale, Hidden: true}
-	if want := []hexgrid.GridComponent{hiddenBase, accent, anchor}; !reflect.DeepEqual(overlay.Components, want) {
+	// The accent trace ends at an empty cell, which needs no component.
+	if want := []hexgrid.GridComponent{hiddenBase, accent}; !reflect.DeepEqual(overlay.Components, want) {
 		t.Errorf("overlay components = %+v, want %+v", overlay.Components, want)
 	}
 	if len(overlay.Traces) != 1 || overlay.Traces[0].Start != accent.Position {
@@ -192,6 +193,53 @@ func TestEditorRenderReportsTheInvalidTrace(t *testing.T) {
 	}
 	if want := "trace 2 bundle does not fit inside its source component"; got.Error != want {
 		t.Errorf("error = %q, want %q", got.Error, want)
+	}
+}
+
+func TestEditorSceneReportsTheTraceOfASharedBundle(t *testing.T) {
+	request := defaultEditorRequest()
+	request.Components = []editorComponent{
+		{Q: -3, R: 0, Style: "single", Scale: 1, Layer: 0},
+		{Q: 1, R: 0, Style: "single", Scale: 1, Layer: 0},
+		{Q: -2, R: 2, Style: "single", Scale: 1, Layer: 0},
+	}
+	request.Traces = []editorTrace{
+		// An accent trace that shares no side with another trace.
+		{Start: editorPosition{Q: 1, R: 0}, Path: []editorPosition{{Q: 3, R: 0}}, Lines: 1, Layer: 1},
+		// A base trace that joins the next two traces at (0, 0).
+		{Start: editorPosition{Q: -2, R: 2}, Path: []editorPosition{{Q: 0, R: 0}, {Q: 1, R: 0}}, Lines: 1, Layer: 0},
+		// Two accent traces that run side by side for their whole length.
+		// Because the base trace joins them, each would have to move, but
+		// neither has a cell where it can.
+		{Start: editorPosition{Q: -3, R: 0}, Path: []editorPosition{{Q: 1, R: 0}}, Lines: 1, Layer: 1},
+		{Start: editorPosition{Q: -3, R: 0}, Path: []editorPosition{{Q: 1, R: 0}}, Lines: 1, Layer: 1},
+	}
+	_, err := request.scene()
+	traceErr, ok := errors.AsType[*editorTraceError](err)
+	if !ok {
+		t.Fatalf("error = %v, want a trace error", err)
+	}
+	if traceErr.Trace != 2 || !strings.HasPrefix(traceErr.Message, "trace 2 cannot move") {
+		t.Errorf("trace error names trace %d with %q, want trace 2 and a message that starts with %q", traceErr.Trace, traceErr.Message, "trace 2 cannot move")
+	}
+
+	// Hiding the base layer removes the trace that joins the others, so the
+	// two accent traces no longer have to move.
+	request.Layers[0].Hidden = true
+	if _, err := request.scene(); err != nil {
+		t.Errorf("with the base layer hidden: %v", err)
+	}
+}
+
+func TestEditorSceneChecksTheTracesOfHiddenLayers(t *testing.T) {
+	request := twoLayerRequest()
+	request.Layers[1].Hidden = true
+	// The accent trace doubles back on itself.
+	request.Traces[1].Path = []editorPosition{{Q: 4, R: 0}, {Q: 3, R: 0}}
+	_, err := request.scene()
+	traceErr, ok := errors.AsType[*editorTraceError](err)
+	if !ok || traceErr.Trace != 1 || traceErr.Message != "trace 1 reverses direction at path position 1" {
+		t.Errorf("error = %v, want trace 1 to reverse direction", err)
 	}
 }
 
