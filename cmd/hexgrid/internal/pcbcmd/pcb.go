@@ -1,4 +1,6 @@
-package main
+// Package pcbcmd implements the pcb subcommand of hexgrid, which generates PCB
+// artwork and writes it to an SVG file.
+package pcbcmd
 
 import (
 	"errors"
@@ -122,8 +124,8 @@ func (f *pcbFlags) options(_ *pflag.FlagSet) (pcbCLIOptions, error) {
 	return opts, nil
 }
 
-// newPCBCommand builds the pcb subcommand.
-func newPCBCommand() *cobra.Command {
+// NewCommand builds the pcb subcommand.
+func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "pcb",
 		Short: "Generate a PCB-inspired SVG",

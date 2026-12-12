@@ -33,6 +33,18 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 `hexgrid` exits with status 1 for every error, including invalid flags, failed generation, and failed file output.
 
+## Source layout
+
+The program keeps each subcommand in its own package under `internal/`:
+
+| Path | Contents |
+| --- | --- |
+| [`main.go`](main.go) | The root command, which adds every subcommand. |
+| `internal/<name>cmd/` | One package for each generator subcommand, such as [`internal/circuitcmd/`](internal/circuitcmd). Each package defines its subcommand's flags, passes the options to the generator, and writes the SVG file. |
+| [`internal/servecmd/`](internal/servecmd) | The `serve` subcommand. It holds the HTTP routes, the handlers and request type of each page, and the editor's render and import APIs. |
+| [`internal/servecmd/web/`](internal/servecmd/web) | The HTML templates of the pages and the card images of the landing page. The program embeds these files when you build it. |
+| [`internal/flagvalue/`](internal/flagvalue) | The parsers for seeds and comma-separated lists, which the generator subcommands and the circuit page share. |
+
 ## `hexgrid circuit`
 
 `hexgrid circuit` creates a randomized circuit-board-inspired illustration with [`generators/circuit`](../../generators/circuit/README.md) and writes the result as an SVG file. The subcommand handles command-line parsing and file output. The generator package owns the composition and routing algorithm, and you can also call it directly from Go.

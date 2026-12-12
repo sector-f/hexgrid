@@ -1,4 +1,6 @@
-package main
+// Package truchetcmd implements the truchet subcommand of hexgrid, which
+// generates a Truchet-tile pattern and writes it to an SVG file.
+package truchetcmd
 
 import (
 	"errors"
@@ -88,8 +90,8 @@ func (f *truchetFlags) options() (truchetCLIOptions, error) {
 	return opts, nil
 }
 
-// newTruchetCommand builds the truchet subcommand.
-func newTruchetCommand() *cobra.Command {
+// NewCommand builds the truchet subcommand.
+func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "truchet",
 		Short: "Generate a hexagonal Truchet-tile SVG",

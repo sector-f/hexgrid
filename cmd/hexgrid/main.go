@@ -8,7 +8,15 @@ package main
 import (
 	"os"
 
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/circuitcmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/dendritecmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/districtcmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/drainagecmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/pcbcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/servecmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/sigilcmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/truchetcmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/vaultcmd"
 	"github.com/spf13/cobra"
 )
 
@@ -24,7 +32,7 @@ func newRootCommand() *cobra.Command {
 		SilenceUsage:      true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
-	root.AddCommand(newCircuitCommand(), newPCBCommand(), newDistrictCommand(), newTruchetCommand(), newDrainageCommand(), newDendriteCommand(), newVaultCommand(), newSigilCommand(), servecmd.NewCommand())
+	root.AddCommand(circuitcmd.NewCommand(), pcbcmd.NewCommand(), districtcmd.NewCommand(), truchetcmd.NewCommand(), drainagecmd.NewCommand(), dendritecmd.NewCommand(), vaultcmd.NewCommand(), sigilcmd.NewCommand(), servecmd.NewCommand())
 	return root
 }
 

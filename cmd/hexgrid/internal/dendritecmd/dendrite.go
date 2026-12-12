@@ -1,4 +1,6 @@
-package main
+// Package dendritecmd implements the dendrite subcommand of hexgrid, which
+// generates dendrite trees and writes it to an SVG file.
+package dendritecmd
 
 import (
 	"errors"
@@ -90,8 +92,8 @@ func (f *dendriteFlags) options() (dendriteCLIOptions, error) {
 	return opts, nil
 }
 
-// newDendriteCommand builds the dendrite subcommand.
-func newDendriteCommand() *cobra.Command {
+// NewCommand builds the dendrite subcommand.
+func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "dendrite",
 		Short: "Generate an SVG of branching dendrites",

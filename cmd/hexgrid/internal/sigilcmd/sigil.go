@@ -1,4 +1,6 @@
-package main
+// Package sigilcmd implements the sigil subcommand of hexgrid, which generates
+// a sigil and writes it to an SVG file.
+package sigilcmd
 
 import (
 	"errors"
@@ -97,8 +99,8 @@ func (f *sigilFlags) options() (sigilCLIOptions, error) {
 	return opts, nil
 }
 
-// newSigilCommand builds the sigil subcommand.
-func newSigilCommand() *cobra.Command {
+// NewCommand builds the sigil subcommand.
+func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "sigil",
 		Short: "Generate a symmetric, emblem-like SVG",

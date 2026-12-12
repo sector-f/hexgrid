@@ -1,4 +1,6 @@
-package main
+// Package circuitcmd implements the circuit subcommand of hexgrid, which
+// generates circuit-board artwork and writes it to an SVG file.
+package circuitcmd
 
 import (
 	"errors"
@@ -111,8 +113,8 @@ func (f *circuitFlags) options(flags *pflag.FlagSet) (circuitCLIOptions, error) 
 	return opts, nil
 }
 
-// newCircuitCommand builds the circuit subcommand.
-func newCircuitCommand() *cobra.Command {
+// NewCommand builds the circuit subcommand.
+func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "circuit",
 		Short: "Generate a circuit-board SVG",

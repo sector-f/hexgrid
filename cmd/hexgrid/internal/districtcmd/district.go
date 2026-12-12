@@ -1,4 +1,6 @@
-package main
+// Package districtcmd implements the district subcommand of hexgrid, which
+// generates a district map and writes it to an SVG file.
+package districtcmd
 
 import (
 	"errors"
@@ -90,8 +92,8 @@ func (f *districtFlags) options() (districtCLIOptions, error) {
 	return opts, nil
 }
 
-// newDistrictCommand builds the district subcommand.
-func newDistrictCommand() *cobra.Command {
+// NewCommand builds the district subcommand.
+func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "district",
 		Short: "Generate a city-map-like SVG of districts",
