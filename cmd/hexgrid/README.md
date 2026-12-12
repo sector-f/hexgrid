@@ -766,7 +766,9 @@ Run `./hexgrid sigil --help` for the complete flag list and the defaults that th
 
 ## `hexgrid serve`
 
-`hexgrid serve` serves a web interface for each generator. Each interface generates SVG artwork on the server, previews the result in the browser, and downloads the currently displayed SVG. Its Open in Editor button opens the displayed design in the [editor](#editor-interface) in a new tab, so that you can change it by hand while the generator page keeps its settings. The server also serves the [editor](#editor-interface), where you draw your own components and traces and the server renders them with the `hexgrid` library.
+`hexgrid serve` serves a web interface for each generator. Each interface generates SVG artwork on the server, previews the result in the browser, and downloads the currently displayed SVG. Its Open in Editor button opens the displayed design in the [editor](#editor-interface) in a new tab, so that you can change it by hand while the generator page keeps its settings.
+
+You can zoom into the preview of every page. The mouse wheel and a trackpad pinch zoom around the pointer, the + and - keys zoom in and out, and the 0 key fits the whole design in the view again. The controls in the bottom-left corner of the preview do the same and show the zoom level. On a generator page, drag the zoomed preview to pan it, and double-click it to fit it again. The pages resize the image instead of scaling it, so the SVG stays sharp at every zoom. The server also serves the [editor](#editor-interface), where you draw your own components and traces and the server renders them with the `hexgrid` library.
 
 ```sh
 ./hexgrid serve
@@ -854,7 +856,7 @@ The controls cover every option of the sigil generator: the canvas size and hexa
 
 The editor is a drawing page for the `hexgrid` scene API itself. You place components on the hexagonal grid and draw traces between them, and the server renders the drawing with `hexgrid.Render`. The page shows the rendered SVG on the canvas and draws its own marks above it, such as faint guide outlines of the cells, the item under the pointer, and the trace that you are drawing. Clear the Guides checkbox to hide the guide outlines. The guides do not appear in the saved SVG.
 
-A toolbar below the page's header spans both the settings panel and the canvas, so it stays in view while the settings panel scrolls. Its left end holds five tools, which you can choose with the mouse or with the key in parentheses. The options of the current tool follow the tools in the same row, and the editing actions sit at the right end:
+A toolbar below the page's header spans both the settings panel and the canvas, so it stays in view while the settings panel scrolls. Its left end holds six tools, which you can choose with the mouse or with the key in parentheses. The options of the current tool follow the tools in the same row, and the editing actions sit at the right end:
 
 | Tool | Use |
 | --- | --- |
@@ -862,7 +864,10 @@ A toolbar below the page's header spans both the settings panel and the canvas, 
 | Component (C) | Click a cell, or drag across cells, to place components of the chosen style (single, double, or triple outline) and size on the current layer. The size multiplies the component radius. If the current layer already has a component on the cell, the new component replaces it. |
 | Trace (T) | Click a component to start a trace, and then click to add each corner. Every segment follows one of the three grid axes, so the editor moves each corner to the axis cell nearest to the pointer. Clicking a component ends the trace there. Double-click, press Enter, or click Finish to end the trace at the last corner with a terminal pad. Press Backspace to remove the last corner, and press Escape or click Cancel to discard the trace. |
 | Eraser (E) | Click a component or trace, or drag across them, to erase them. If erasing a component leaves its cell without a component, the eraser also erases the traces that start or end at the cell, because the library requires every trace to start at a component. |
+| Pan (H) | Drag to move a zoomed view. With any tool, you can also pan by holding the space bar and dragging, or by dragging with the middle mouse button. |
 | Move to layer (F) | Click a component or trace to move it to the current layer. A component that moves to a cell where the current layer already has a component replaces that component. |
+
+When the Component tool points at a cell, a solid outline in the size of the background grid's hexagons marks the cell, and a dashed outline shows the size of the component that a click places there. The component radius is a separate setting, so a component can cover several cells of a fine grid.
 
 Each trace has a number of parallel lines. The "End at a component" choice of the trace tool decides how a trace that ends at a component looks. If you choose Pad, the trace ends in a terminal pad inside the component. If you choose Border, every line stops at the component's border. A trace that ends at an empty cell always ends in a terminal pad.
 

@@ -126,6 +126,8 @@
     #canvas { padding: 12px; }
     #editor { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
     #editor[data-tool="select"], #editor[data-tool="fill"] { cursor: pointer; }
+    #editor[data-tool="pan"], #editor[data-space-pan="true"] { cursor: grab; }
+    #editor[data-panning="true"] { cursor: grabbing; }
     #pageOutline { fill: none; stroke: #ffffff30; stroke-width: 1px; vector-effect: non-scaling-stroke; }
     #guides { fill: none; stroke: #ffffff17; stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
     #marks * { vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -137,7 +139,8 @@
     .mark.line.hover { stroke: var(--text); }
     .mark.line.selected { stroke: var(--accent); stroke-dasharray: none; }
     .mark.line.danger { stroke: var(--danger); }
-    .mark.ghost { stroke-dasharray: 4 3; }
+    .mark.cell { stroke: var(--text); fill: #ffffff12; }
+    .mark.ghost { stroke-dasharray: 4 3; opacity: .6; }
     .mark.draft { fill: none; stroke-width: 2px; stroke-linejoin: round; }
     .mark.draft.next { stroke-dasharray: 5 4; opacity: .8; }
     .mark.dot { stroke-width: 2px; }
@@ -204,6 +207,9 @@
       <button type="button" class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser">
         <svg viewBox="0 0 24 24"><path d="M3.8 15.2l9.4-9.4 6.8 6.8-6.6 6.6H8.6z"/><path d="M8.6 10.4l6.8 6.8"/><path d="M13.4 19.2h7"/></svg>
       </button>
+      <button type="button" class="tool" data-tool="pan" title="Pan (H)" aria-label="Pan">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
+      </button>
       <button type="button" class="tool" data-tool="fill" title="Move to layer (F)" aria-label="Move to layer">
         <svg viewBox="0 0 24 24"><path d="M4.5 11.5l7-7 7 7-7 7z"/><path d="M4.5 11.5h14"/><path d="M20.5 14.5c0 1.6 1.2 2.6 1.2 3.8a1.2 1.2 0 0 1-2.4 0c0-1.2 1.2-2.2 1.2-3.8z"/></svg>
       </button>
@@ -253,6 +259,7 @@
       </div>
       <div data-options="eraser"><span class="hint">Erasing a component also erases the traces of its cell if no other component remains there.</span></div>
       <div data-options="fill"><span class="hint">Click a component or trace to move it to the current layer.</span></div>
+      <div data-options="pan"><span class="hint">Drag to move the view.</span></div>
     </div>
     <div class="toolbar-end">
       <div class="toolbar-group">
@@ -348,6 +355,7 @@
 
   {{template "colorPresetScript" .}}
   {{template "openInEditorScript"}}
+  {{template "zoomScript"}}
   <script>
     (() => {
       // defaultLayout is the layout that the page starts with if the browser
@@ -381,9 +389,10 @@
         component: 'Click a cell, or drag across cells, to place components on the current layer. A component replaces the one that the current layer already has on the cell.',
         trace: 'Click a component to start a trace.',
         eraser: 'Click a component or trace, or drag across them, to erase them.',
-        fill: 'Click a component or trace to move it to the current layer.'
+        fill: 'Click a component or trace to move it to the current layer.',
+        pan: 'Drag to move the view. With any tool, you can also hold Space and drag, or drag with the middle mouse button.'
       };
-      const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', eraser: 'Eraser', fill: 'Move to layer' };
+      const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', eraser: 'Eraser', fill: 'Move to layer', pan: 'Pan' };
 
       // doc is the drawing: its layers, components, and traces. Undo and redo
       // restore earlier copies of it. The drawing settings are not part of it.
@@ -409,6 +418,9 @@
 
       let currentSVG = '';
       let imageURL = '';
+      // view is the part of the canvas that is in view, in inches. The zoom
+      // sets it.
+      let view = null;
       let renderTimer = null;
       let rendering = false;
       let renderPending = false;
@@ -988,29 +1000,46 @@
 
       // ---- Drawing the editor's marks ----
 
-      // drawGuides outlines every cell of the canvas, so that the user can
-      // see the cells even if the rendered SVG has no background grid. It
-      // draws all of the cells as one path, and it skips very fine grids.
+      // cellRadius returns the radius of the background grid's hexagons, or
+      // the radius of a whole cell if the hexagon radius is not valid.
+      function cellRadius() {
+        const radius = num('hexRadius');
+        return radius > 0 ? radius : geometry.pitch / SQRT3;
+      }
+
+      // drawGuides outlines the cells of the canvas that are in view, so that
+      // the user can see the cells even if the rendered SVG has no background
+      // grid. It draws all of the cells as one path, and it skips the guides
+      // if more than 20,000 cells are in view.
       function drawGuides() {
         if (!geometry.valid || !el('showGuides').checked) {
           guides.setAttribute('d', '');
           return;
         }
         const { width, height, pitch } = geometry;
-        if (width * height / (pitch * pitch * SQRT3 / 2) > 20000) {
+        // The part of the canvas that is in view, in inches.
+        const left = Math.max(0, view ? view.x : 0);
+        const top = Math.max(0, view ? view.y : 0);
+        const right = Math.min(width, view ? view.x + view.width : width);
+        const bottom = Math.min(height, view ? view.y + view.height : height);
+        if (right <= left || bottom <= top || (right - left) * (bottom - top) / (pitch * pitch * SQRT3 / 2) > 20000) {
           guides.setAttribute('d', '');
           return;
         }
         // Find the range of axial coordinates that covers the four corners.
-        const corners = [{ x: 0, y: 0 }, { x: width, y: 0 }, { x: 0, y: height }, { x: width, y: height }].map(cellAt);
+        const corners = [{ x: left, y: top }, { x: right, y: top }, { x: left, y: bottom }, { x: right, y: bottom }].map(cellAt);
         const qs = corners.map(c => c.q);
         const rs = corners.map(c => c.r);
         const radius = pitch / SQRT3;
+        const inView = cell => {
+          const p = toPoint(cell);
+          return p.x >= left - pitch && p.x <= right + pitch && p.y >= top - pitch && p.y <= bottom + pitch;
+        };
         let d = '';
         for (let q = Math.min(...qs) - 1; q <= Math.max(...qs) + 1; q++) {
           for (let r = Math.min(...rs) - 1; r <= Math.max(...rs) + 1; r++) {
             const cell = { q, r };
-            if (!insideCanvas(cell)) continue;
+            if (!insideCanvas(cell) || !inView(cell)) continue;
             d += 'M' + hexPoints(toPoint(cell), radius).replaceAll(' ', 'L') + 'Z';
           }
         }
@@ -1050,14 +1079,19 @@
           if (tool === 'component') {
             const cell = cellAt(hoverPoint);
             if (insideCanvas(cell)) {
+              // The solid outline marks the cell that a click places the
+              // component on. It has the size of the background grid's
+              // hexagons, so it lines up with the grid at every pitch. The
+              // dashed outline shows the size of the component itself.
               let scale = num('componentScale');
               if (!(scale > 0 && scale <= 10)) scale = 1;
+              html += '<polygon class="mark cell" points="' + hexPoints(toPoint(cell), cellRadius()) + '"/>';
               html += '<polygon class="mark ghost" stroke="' + color + '" points="' + hexPoints(toPoint(cell), geometry.componentRadius * scale) + '"/>';
             }
           } else if (tool === 'trace') {
             const component = componentAtPoint(hoverPoint);
             if (component >= 0) html += componentMark(doc.components[component], 'hover');
-          } else {
+          } else if (tool !== 'pan') {
             const item = itemAt(hoverPoint);
             if (item) html += itemMark(item, tool === 'eraser' ? 'danger' : 'hover');
           }
@@ -1090,11 +1124,13 @@
         el('backgroundColorField').hidden = el('backgroundMode').value !== 'custom';
         geometry = readGeometry();
         if (geometry.valid) {
-          editor.setAttribute('viewBox', '0 0 ' + geometry.width + ' ' + geometry.height);
           el('pageOutline').setAttribute('width', geometry.width);
           el('pageOutline').setAttribute('height', geometry.height);
+          // setContent calls applyView, which draws the guides.
+          zoom.setContent(geometry.width, geometry.height);
+        } else {
+          drawGuides();
         }
-        drawGuides();
         drawMarks();
         scheduleRender();
       }
@@ -1455,7 +1491,7 @@
             commit(() => eraseItem(selection));
           }
         } else {
-          const shortcuts = { s: 'select', c: 'component', t: 'trace', e: 'eraser', f: 'fill' };
+          const shortcuts = { s: 'select', c: 'component', t: 'trace', e: 'eraser', f: 'fill', h: 'pan' };
           const name = shortcuts[event.key.toLowerCase()];
           if (name && !event.ctrlKey && !event.metaKey) setTool(name);
         }
@@ -1580,6 +1616,24 @@
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // ---- Zoom ----
+
+      // The editor zooms by changing the SVG's viewBox, so that the rendered
+      // image, the guides, and the marks all zoom together. The left mouse
+      // button belongs to the tools, so the middle button, the space bar, and
+      // the pan tool pan the view.
+      const zoom = createZoom({
+        viewport: editor,
+        controlsParent: el('canvas'),
+        spacePan: true,
+        panWith: event => event.button === 1 || tool === 'pan',
+        apply: visible => {
+          view = visible;
+          editor.setAttribute('viewBox', [visible.x, visible.y, visible.width, visible.height].join(' '));
+          drawGuides();
+        }
       });
 
       // ---- Start ----
