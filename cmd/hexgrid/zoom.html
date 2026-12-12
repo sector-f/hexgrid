@@ -8,7 +8,8 @@
     // and a trackpad pinch zoom around the pointer, the + and - keys zoom
     // around the middle of the view, and the 0 key fits the design again. The
     // zoom controls in the corner of controlsParent do the same. Dragging
-    // pans the view while panWith(event) returns true for the pointerdown
+    // with the right mouse button pans the view, and so does dragging with
+    // another button while panWith(event) returns true for the pointerdown
     // event. If spacePan is true, holding the space bar also pans.
     //
     // After each change, createZoom calls apply with the visible area in the
@@ -133,11 +134,17 @@
         zoomAt(Math.exp(-pixels * 0.0015), event.clientX, event.clientY);
       }, { passive: false });
 
+      // The right mouse button pans, so the viewport has no context menu.
+      // Some systems open the menu when the button goes down, before a drag
+      // can begin, so the viewport cancels the menu every time.
+      viewport.addEventListener('contextmenu', event => event.preventDefault());
+
       // The pan listeners run in the capture phase, before the page's own
       // pointer listeners on the viewport, so that a pan does not also reach
       // a drawing tool.
       viewport.addEventListener('pointerdown', event => {
-        if (controls.contains(event.target) || !(spaceHeld || panWith(event))) return;
+        const pans = spaceHeld || event.button === 2 || panWith(event);
+        if (controls.contains(event.target) || !pans) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         pan = { id: event.pointerId, x: event.clientX, y: event.clientY };

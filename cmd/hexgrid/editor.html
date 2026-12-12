@@ -390,7 +390,7 @@
         trace: 'Click a component to start a trace.',
         eraser: 'Click a component or trace, or drag across them, to erase them.',
         fill: 'Click a component or trace to move it to the current layer.',
-        pan: 'Drag to move the view. With any tool, you can also hold Space and drag, or drag with the middle mouse button.'
+        pan: 'Drag to move the view. With any tool, you can also drag with the right or middle mouse button, or hold Space and drag.'
       };
       const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', eraser: 'Eraser', fill: 'Move to layer', pan: 'Pan' };
 
@@ -1622,8 +1622,9 @@
 
       // The editor zooms by changing the SVG's viewBox, so that the rendered
       // image, the guides, and the marks all zoom together. The left mouse
-      // button belongs to the tools, so the middle button, the space bar, and
-      // the pan tool pan the view.
+      // button belongs to the tools, so the right and middle buttons, the
+      // space bar, and the pan tool pan the view. createZoom handles the
+      // right button itself.
       const zoom = createZoom({
         viewport: editor,
         controlsParent: el('canvas'),
