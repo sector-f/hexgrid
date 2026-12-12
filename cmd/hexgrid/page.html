@@ -129,7 +129,10 @@
        cards. The clip path removes the border along the cut, so a gradient
        draws a 1px line there in the border color. The cut is 9px on each
        side, so the line starts 9px / sqrt(2), or about 6.4px, from the
-       corner. */
+       corner. The clip path reaches 1px past the other edges. At fractional
+       display scales, browsers snap the border to device pixels, and a path
+       that ends exactly at the edge can cut off the bottom border. The cut
+       still follows the line x + y = width + height - 9px. */
     button {
       --button-border: var(--accent-border);
       border: 1px solid var(--button-border);
@@ -145,7 +148,7 @@
       white-space: nowrap;
       cursor: pointer;
       background-image: linear-gradient(315deg, transparent 6.4px, var(--button-border) 6.4px, var(--button-border) 7.4px, transparent 7.4px);
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+      clip-path: polygon(-1px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% - 10px), calc(100% - 10px) calc(100% + 1px), -1px calc(100% + 1px));
       transition: background-color .15s ease, color .15s ease;
     }
     button:hover { background-color: var(--accent-hover); }
