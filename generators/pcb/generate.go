@@ -54,9 +54,26 @@ func Generate(options Options) (string, int, int, error) {
 // GenerateContext is like Generate, but it stops if ctx is done, in which case it
 // returns an error that wraps ctx.Err().
 func GenerateContext(ctx context.Context, options Options) (string, int, int, error) {
-	o, err := normalizeOptions(options)
+	scene, components, bundles, err := GenerateScene(ctx, options)
 	if err != nil {
 		return "", 0, 0, err
+	}
+	svg, err := hexgrid.Render(scene)
+	if err != nil {
+		return "", 0, 0, fmt.Errorf("render PCB: %w", err)
+	}
+	return svg, components, bundles, nil
+}
+
+// GenerateScene builds the scene that GenerateContext renders, without
+// rendering it. It returns the same counts as Generate. The scene's Metadata
+// holds the options and the seed, as the metadata of the SVG does. Like
+// GenerateContext, GenerateScene stops if ctx is done, in which case it returns
+// an error that wraps ctx.Err().
+func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, int, error) {
+	o, err := normalizeOptions(options)
+	if err != nil {
+		return hexgrid.Scene{}, 0, 0, err
 	}
 
 	seed := time.Now().UnixNano()
@@ -65,7 +82,7 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 	}
 	topSources, bottomSources, err := powerSourcePositions(o)
 	if err != nil {
-		return "", 0, 0, err
+		return hexgrid.Scene{}, 0, 0, err
 	}
 	// The metadata records the master seed, because every attempt seed derives
 	// from it.
@@ -73,20 +90,17 @@ func GenerateContext(ctx context.Context, options Options) (string, int, int, er
 	recorded.Seed = &seed
 	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
 	if err != nil {
-		return "", 0, 0, err
+		return hexgrid.Scene{}, 0, 0, err
 	}
 	plan, err := genutil.WithSeedAttempts(ctx, o.GenerationAttempts, seed, func(attemptSeed int64) (boardPlan, error) {
 		rng := rand.New(rand.NewSource(attemptSeed))
 		return buildBoard(ctx, o, rng, topSources, bottomSources)
 	})
 	if err != nil {
-		return "", 0, 0, err
+		return hexgrid.Scene{}, 0, 0, err
 	}
-	svg, err := renderBoard(o, plan, metadata)
-	if err != nil {
-		return "", 0, 0, fmt.Errorf("render PCB: %w", err)
-	}
-	return svg, len(plan.Components), len(plan.SignalTraces) + len(plan.PowerTraces) + len(plan.InterClusterTraces) + len(plan.DecorativeTraces), nil
+	bundles := len(plan.SignalTraces) + len(plan.PowerTraces) + len(plan.InterClusterTraces) + len(plan.DecorativeTraces)
+	return boardScene(o, plan, metadata), len(plan.Components), bundles, nil
 }
 
 func buildBoard(
@@ -324,8 +338,8 @@ func randomLines(rng *rand.Rand, maximum int) int {
 	return 1
 }
 
-// renderBoard renders plan as SVG and stores metadata in it.
-func renderBoard(o Options, plan boardPlan, metadata string) (string, error) {
+// boardScene returns the scene that draws plan, with metadata stored in it.
+func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 	base := hexgrid.DefaultOptions()
 	base.Width = o.Width
 	base.Height = o.Height
@@ -364,7 +378,7 @@ func renderBoard(o Options, plan boardPlan, metadata string) (string, error) {
 	if len(plan.InterClusterTraces) > 0 {
 		scene.Overlays = append(scene.Overlays, accentOverlay(o, "inter-cluster", plan.InterclusterComponents, plan.InterClusterTraces))
 	}
-	return hexgrid.Render(scene)
+	return scene
 }
 
 // accentOverlay returns a layer that is drawn above the base board in the accent
