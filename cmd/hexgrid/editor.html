@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Freeform Editor</title>
+  <title>Editor</title>
   <style>
     /* The shared style in page.html uses these accent colors. */
     :root {
@@ -16,7 +16,7 @@
   {{template "pageStyle"}}
   {{template "generatorNavStyle"}}
   <style>
-    /* The Freeform page adds a toolbox beside the canvas, like the tool
+    /* The editor adds a toolbox beside the canvas, like the tool
        palette of a paint program, and a status bar below the canvas. */
     /* Some of the elements that the script hides also set display, which
        would otherwise override the hidden attribute. */
@@ -176,7 +176,7 @@
   {{template "generatorNav" .}}
   <header>
     <div>
-      <h1>Freeform Editor</h1>
+      <h1>Editor</h1>
       <div class="subtitle">Place components on the hexagonal grid and wire them together with traces.</div>
     </div>
     <div class="header-actions">
@@ -357,9 +357,9 @@
     (() => {
       // defaultLayout is the layout that the page starts with if the browser
       // has no saved layout. The server fills it in from
-      // defaultFreeformRequest in serve_freeform.go.
+      // defaultEditorRequest in serve_editor.go.
       const defaultLayout = {{.Defaults}};
-      const storageKey = 'hexgrid-freeform-layout';
+      const storageKey = 'hexgrid-editor-layout';
       const maxLayers = 8;
       const maxUndo = 200;
       const SQRT3 = Math.sqrt(3);
@@ -1204,7 +1204,7 @@
         }
         setStatus('Rendering…');
         try {
-          const response = await fetch('/api/freeform/render', {
+          const response = await fetch('/api/editor/render', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(request)
@@ -1271,7 +1271,7 @@
       // which the layout can differ from the SVG.
       async function importLayout(metadata) {
         setStatus('Importing the ' + metadata.generator + ' drawing…');
-        const response = await fetch('/api/freeform/import', {
+        const response = await fetch('/api/editor/import', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(metadata)
@@ -1282,7 +1282,7 @@
       }
 
       // openSVG replaces the current layout with the layout of an SVG. If the
-      // Freeform page saved the SVG, the layout is in the SVG's metadata.
+      // editor saved the SVG, the layout is in the SVG's metadata.
       // Otherwise, the server regenerates the drawing from the generator name,
       // options, and seed in the metadata.
       async function openSVG(file) {
@@ -1296,11 +1296,11 @@
           metadata = null;
         }
         if (!metadata || typeof metadata.options !== 'object') {
-          throw new Error('This SVG has no hexgrid metadata. Only SVGs from the hexgrid generators and the Freeform page can be opened here.');
+          throw new Error('This SVG has no hexgrid metadata. Only SVGs from the hexgrid generators and the editor can be opened here.');
         }
         let layout = metadata.options;
         let warnings = [];
-        if (metadata.generator !== 'freeform') {
+        if (metadata.generator !== 'editor') {
           ({ layout, warnings } = await importLayout(metadata));
         }
         const before = snapshot();
@@ -1559,7 +1559,7 @@
         const url = URL.createObjectURL(new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' }));
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'freeform.svg';
+        link.download = 'editor.svg';
         document.body.appendChild(link);
         link.click();
         link.remove();

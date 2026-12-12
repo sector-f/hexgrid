@@ -18,24 +18,24 @@ import (
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-//go:embed freeform.html
-var freeformHTML string
+//go:embed editor.html
+var editorHTML string
 
-var freeformTemplate = newPageTemplate("freeform", freeformHTML)
+var editorTemplate = newPageTemplate("editor", editorHTML)
 
 const (
-	// freeformMetadataVersion is the version of the layout that the Freeform
+	// editorMetadataVersion is the version of the layout that the Editor
 	// page stores in the metadata of each SVG. The page reads the layout back
 	// when the user opens a saved SVG.
-	freeformMetadataVersion = 1
+	editorMetadataVersion = 1
 
 	// The following limits bound the cost of one render request.
-	maxFreeformLayers      = 8
-	maxFreeformComponents  = 10_000
-	maxFreeformTraces      = 10_000
-	maxFreeformLines       = 8
-	maxFreeformRadiusScale = 10
-	maxFreeformLayerName   = 64
+	maxEditorLayers      = 8
+	maxEditorComponents  = 10_000
+	maxEditorTraces      = 10_000
+	maxEditorLines       = 8
+	maxEditorRadiusScale = 10
+	maxEditorLayerName   = 64
 
 	// freeEndAnchorScale is the radius scale of the hidden component that an
 	// overlay places at the free end of each of its traces. The scale is large
@@ -46,29 +46,29 @@ const (
 	freeEndAnchorScale = 100
 )
 
-// freeformComponentStyles maps the style names that the page sends to the
+// editorComponentStyles maps the style names that the page sends to the
 // component styles of the hexgrid package.
-var freeformComponentStyles = map[string]hexgrid.ComponentStyle{
+var editorComponentStyles = map[string]hexgrid.ComponentStyle{
 	"single": hexgrid.ComponentStyleSingle,
 	"double": hexgrid.ComponentStyleDouble,
 	"triple": hexgrid.ComponentStyleTriple,
 }
 
-// freeformColorPresets is the color preset menu of the Freeform page. The page
+// editorColorPresets is the color preset menu of the editor. The page
 // copies a preset's base color into the first layer and its accent color into
 // the second layer.
-var freeformColorPresets = func() []colorPreset {
-	d := defaultFreeformRequest()
+var editorColorPresets = func() []colorPreset {
+	d := defaultEditorRequest()
 	return pageColorPresets(colorPreset{Base: d.Layers[0].Color, Accent: d.Layers[1].Color, Grid: d.GridColor, Background: d.Background})
 }()
 
-// freeformLayer is one layer of a Freeform layout. The first layer of a layout
+// editorLayer is one layer of an editor layout. The first layer of a layout
 // is the scene's base layer, and each later layer is an overlay that the
 // renderer draws above the layers before it. Name is the name that the page
 // shows. If Hidden is true, the renderer draws none of the layer's components
 // and traces, but the traces of other layers can still connect to the layer's
 // components.
-type freeformLayer struct {
+type editorLayer struct {
 	Name           string  `json:"name"`
 	Color          string  `json:"color"`
 	Hidden         bool    `json:"hidden"`
@@ -77,20 +77,20 @@ type freeformLayer struct {
 	GlowOpacity    float64 `json:"glowOpacity"`
 }
 
-// freeformPosition is an axial grid position in a Freeform layout.
-type freeformPosition struct {
+// editorPosition is an axial grid position in an editor layout.
+type editorPosition struct {
 	Q int `json:"q"`
 	R int `json:"r"`
 }
 
-func (p freeformPosition) grid() hexgrid.GridPosition {
+func (p editorPosition) grid() hexgrid.GridPosition {
 	return hexgrid.GridPosition{Q: p.Q, R: p.R}
 }
 
-// freeformComponent is one component that the user placed on the grid. Style
+// editorComponent is one component that the user placed on the grid. Style
 // is "single", "double", or "triple", Scale is the component's radius scale,
 // and Layer is the index of the layer that draws the component.
-type freeformComponent struct {
+type editorComponent struct {
 	Q     int     `json:"q"`
 	R     int     `json:"r"`
 	Style string  `json:"style"`
@@ -98,53 +98,53 @@ type freeformComponent struct {
 	Layer int     `json:"layer"`
 }
 
-// freeformTrace is one trace that the user drew. It starts at a component and
+// editorTrace is one trace that the user drew. It starts at a component and
 // follows Path, as a hexgrid.GridTrace does. Layer is the index of the layer
 // that draws the trace. The components at the two ends of the trace can belong
 // to any layer.
-type freeformTrace struct {
-	Start        freeformPosition   `json:"start"`
-	Path         []freeformPosition `json:"path"`
-	Lines        int                `json:"lines"`
-	HideTerminal bool               `json:"hideTerminal"`
-	Layer        int                `json:"layer"`
+type editorTrace struct {
+	Start        editorPosition   `json:"start"`
+	Path         []editorPosition `json:"path"`
+	Lines        int              `json:"lines"`
+	HideTerminal bool             `json:"hideTerminal"`
+	Layer        int              `json:"layer"`
 }
 
-// freeformRequest is the layout that the Freeform page sends to be rendered.
+// editorRequest is the layout that the editor sends to be rendered.
 // It holds the drawing settings, the layers, and every component and trace.
 // The server stores the request in the SVG's metadata, so that the page can
 // open the SVG again later.
-type freeformRequest struct {
-	Width                       float64             `json:"width"`
-	Height                      float64             `json:"height"`
-	Orientation                 string              `json:"orientation"`
-	GridColor                   string              `json:"gridColor"`
-	Background                  string              `json:"background"`
-	Pitch                       float64             `json:"pitch"`
-	HexRadius                   float64             `json:"hexRadius"`
-	ShowBackgroundGrid          bool                `json:"showBackgroundGrid"`
-	GridStrokeWidth             float64             `json:"gridStrokeWidth"`
-	OmitPartialHexagons         bool                `json:"omitPartialHexagons"`
-	ComponentRadius             float64             `json:"componentRadius"`
-	ComponentStrokeWidth        float64             `json:"componentStrokeWidth"`
-	ComponentMiddleHexagonScale float64             `json:"componentMiddleHexagonScale"`
-	ComponentInnerHexagonScale  float64             `json:"componentInnerHexagonScale"`
-	TraceStrokeWidth            float64             `json:"traceStrokeWidth"`
-	TraceSpacing                float64             `json:"traceSpacing"`
-	NodeRadius                  float64             `json:"nodeRadius"`
-	Layers                      []freeformLayer     `json:"layers"`
-	Components                  []freeformComponent `json:"components"`
-	Traces                      []freeformTrace     `json:"traces"`
+type editorRequest struct {
+	Width                       float64           `json:"width"`
+	Height                      float64           `json:"height"`
+	Orientation                 string            `json:"orientation"`
+	GridColor                   string            `json:"gridColor"`
+	Background                  string            `json:"background"`
+	Pitch                       float64           `json:"pitch"`
+	HexRadius                   float64           `json:"hexRadius"`
+	ShowBackgroundGrid          bool              `json:"showBackgroundGrid"`
+	GridStrokeWidth             float64           `json:"gridStrokeWidth"`
+	OmitPartialHexagons         bool              `json:"omitPartialHexagons"`
+	ComponentRadius             float64           `json:"componentRadius"`
+	ComponentStrokeWidth        float64           `json:"componentStrokeWidth"`
+	ComponentMiddleHexagonScale float64           `json:"componentMiddleHexagonScale"`
+	ComponentInnerHexagonScale  float64           `json:"componentInnerHexagonScale"`
+	TraceStrokeWidth            float64           `json:"traceStrokeWidth"`
+	TraceSpacing                float64           `json:"traceSpacing"`
+	NodeRadius                  float64           `json:"nodeRadius"`
+	Layers                      []editorLayer     `json:"layers"`
+	Components                  []editorComponent `json:"components"`
+	Traces                      []editorTrace     `json:"traces"`
 }
 
-// defaultFreeformRequest returns an empty layout with the drawing settings of
+// defaultEditorRequest returns an empty layout with the drawing settings of
 // hexgrid.DefaultOptions. It has two layers. The first layer uses the color
 // of hexgrid.DefaultOptions, and the second layer uses a cyan accent color
 // with glow. The layout also has a dark background, which
 // hexgrid.DefaultOptions does not have.
-func defaultFreeformRequest() freeformRequest {
+func defaultEditorRequest() editorRequest {
 	o := hexgrid.DefaultOptions()
-	return freeformRequest{
+	return editorRequest{
 		Width:                       o.Width,
 		Height:                      o.Height,
 		Orientation:                 o.Orientation,
@@ -162,66 +162,66 @@ func defaultFreeformRequest() freeformRequest {
 		TraceStrokeWidth:            o.TraceStrokeWidth,
 		TraceSpacing:                o.TraceSpacing,
 		NodeRadius:                  o.NodeRadius,
-		Layers: []freeformLayer{
+		Layers: []editorLayer{
 			{Name: "Base", Color: strings.ToLower(o.Color), Glow: o.GlowEnabled, GlowBlurRadius: o.GlowBlurRadius, GlowOpacity: o.GlowOpacity},
 			{Name: "Accent", Color: "#2bd9e6", Glow: true, GlowBlurRadius: o.GlowBlurRadius, GlowOpacity: o.GlowOpacity},
 		},
-		Components: []freeformComponent{},
-		Traces:     []freeformTrace{},
+		Components: []editorComponent{},
+		Traces:     []editorTrace{},
 	}
 }
 
-// decodeFreeformRequest reads one JSON request object from body. The fields
-// that the object omits keep the values that defaultFreeformRequest gives them.
-func decodeFreeformRequest(body io.Reader) (freeformRequest, error) {
-	request := defaultFreeformRequest()
+// decodeEditorRequest reads one JSON request object from body. The fields
+// that the object omits keep the values that defaultEditorRequest gives them.
+func decodeEditorRequest(body io.Reader) (editorRequest, error) {
+	request := defaultEditorRequest()
 	if err := decodeJSON(body, &request); err != nil {
-		return freeformRequest{}, err
+		return editorRequest{}, err
 	}
 	return request, nil
 }
 
-// freeformPageData is the data of the Freeform page's template. Defaults is
+// editorPageData is the data of the editor's template. Defaults is
 // the layout that the page starts with if the browser has no saved layout.
-type freeformPageData struct {
+type editorPageData struct {
 	pageData
-	Defaults freeformRequest
+	Defaults editorRequest
 }
 
-func handleFreeformPage(w http.ResponseWriter, r *http.Request) {
+func handleEditorPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	data := freeformPageData{
+	data := editorPageData{
 		pageData: pageData{
-			Presets:    freeformColorPresets,
-			Page:       freeformTemplate.Name(),
+			Presets:    editorColorPresets,
+			Page:       editorTemplate.Name(),
 			Generators: generatorPages,
 		},
-		Defaults: defaultFreeformRequest(),
+		Defaults: defaultEditorRequest(),
 	}
-	if err := freeformTemplate.Execute(w, data); err != nil {
-		log.Printf("render %s template: %v", freeformTemplate.Name(), err)
+	if err := editorTemplate.Execute(w, data); err != nil {
+		log.Printf("render %s template: %v", editorTemplate.Name(), err)
 	}
 }
 
-// freeformTraceError reports a problem with one trace of a layout. The page
+// editorTraceError reports a problem with one trace of a layout. The page
 // highlights the trace whose index is Trace.
-type freeformTraceError struct {
+type editorTraceError struct {
 	Trace   int
 	Message string
 }
 
-func (e *freeformTraceError) Error() string { return e.Message }
+func (e *editorTraceError) Error() string { return e.Message }
 
-func handleFreeformRender(w http.ResponseWriter, r *http.Request) {
+func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
-	request, err := decodeFreeformRequest(r.Body)
+	request, err := decodeEditorRequest(r.Body)
 	if err != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
 		return
 	}
 
 	scene, err := request.scene()
-	if traceErr, ok := errors.AsType[*freeformTraceError](err); ok {
+	if traceErr, ok := errors.AsType[*editorTraceError](err); ok {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusBadRequest)
@@ -239,7 +239,7 @@ func handleFreeformRender(w http.ResponseWriter, r *http.Request) {
 }
 
 // scene converts the request into a hexgrid scene. It enforces the server's
-// resource limits, and it returns a *freeformTraceError if a single trace is
+// resource limits, and it returns a *editorTraceError if a single trace is
 // invalid.
 //
 // The first layer becomes the scene's base layer, and each later layer becomes
@@ -251,7 +251,7 @@ func handleFreeformRender(w http.ResponseWriter, r *http.Request) {
 // highest component. An overlay trace must end at a component of the overlay,
 // so each overlay also holds a hidden component at the free end of each of its
 // traces.
-func (r freeformRequest) scene() (hexgrid.Scene, error) {
+func (r editorRequest) scene() (hexgrid.Scene, error) {
 	if err := r.checkLimits(); err != nil {
 		return hexgrid.Scene{}, err
 	}
@@ -260,15 +260,15 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 		return hexgrid.Scene{}, err
 	}
 
-	var cells []*freeformCell
-	cellAt := make(map[hexgrid.GridPosition]*freeformCell)
+	var cells []*editorCell
+	cellAt := make(map[hexgrid.GridPosition]*editorCell)
 	for i, c := range r.Components {
-		style, ok := freeformComponentStyles[c.Style]
+		style, ok := editorComponentStyles[c.Style]
 		if !ok {
 			return hexgrid.Scene{}, fmt.Errorf("component %d has the unknown style %q; use single, double, or triple", i, c.Style)
 		}
-		if c.Scale <= 0 || c.Scale > maxFreeformRadiusScale {
-			return hexgrid.Scene{}, fmt.Errorf("component %d size must be greater than 0 and at most %d", i, maxFreeformRadiusScale)
+		if c.Scale <= 0 || c.Scale > maxEditorRadiusScale {
+			return hexgrid.Scene{}, fmt.Errorf("component %d size must be greater than 0 and at most %d", i, maxEditorRadiusScale)
 		}
 		if c.Layer < 0 || c.Layer >= len(r.Layers) {
 			return hexgrid.Scene{}, fmt.Errorf("component %d belongs to layer %d, which does not exist", i, c.Layer)
@@ -276,7 +276,7 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 		position := hexgrid.GridPosition{Q: c.Q, R: c.R}
 		cell := cellAt[position]
 		if cell == nil {
-			cell = &freeformCell{byLayer: make(map[int]hexgrid.GridComponent), top: c.Layer}
+			cell = &editorCell{byLayer: make(map[int]hexgrid.GridComponent), top: c.Layer}
 			cellAt[position] = cell
 			cells = append(cells, cell)
 		}
@@ -290,13 +290,13 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 	traces := make([]hexgrid.GridTrace, len(r.Traces))
 	for i, t := range r.Traces {
 		if t.Layer < 0 || t.Layer >= len(r.Layers) {
-			return hexgrid.Scene{}, &freeformTraceError{Trace: i, Message: fmt.Sprintf("trace %d belongs to layer %d, which does not exist", i, t.Layer)}
+			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d belongs to layer %d, which does not exist", i, t.Layer)}
 		}
-		if t.Lines > maxFreeformLines {
-			return hexgrid.Scene{}, &freeformTraceError{Trace: i, Message: fmt.Sprintf("trace %d can have at most %d lines", i, maxFreeformLines)}
+		if t.Lines > maxEditorLines {
+			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d can have at most %d lines", i, maxEditorLines)}
 		}
 		if len(t.Path) == 0 {
-			return hexgrid.Scene{}, &freeformTraceError{Trace: i, Message: fmt.Sprintf("trace %d must contain at least one path position", i)}
+			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d must contain at least one path position", i)}
 		}
 		path := make([]hexgrid.GridPosition, len(t.Path))
 		for j, p := range t.Path {
@@ -334,7 +334,7 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 		})
 	}
 
-	metadata, err := genutil.EncodeMetadata("freeform", freeformMetadataVersion, 0, r)
+	metadata, err := genutil.EncodeMetadata("editor", editorMetadataVersion, 0, r)
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
@@ -342,10 +342,10 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 	return scene, nil
 }
 
-// freeformCell holds the components at one grid position, with at most one
+// editorCell holds the components at one grid position, with at most one
 // component in each layer. The field top is the highest layer that has a
 // component at the position.
-type freeformCell struct {
+type editorCell struct {
 	byLayer map[int]hexgrid.GridComponent
 	top     int
 }
@@ -353,7 +353,7 @@ type freeformCell struct {
 // component returns the component that a layer uses at the cell. That is the
 // layer's own component if the layer has one at the cell. Otherwise, it is a
 // hidden copy of the cell's highest component, and own is false.
-func (c *freeformCell) component(layer int) (component hexgrid.GridComponent, own bool) {
+func (c *editorCell) component(layer int) (component hexgrid.GridComponent, own bool) {
 	if component, ok := c.byLayer[layer]; ok {
 		return component, true
 	}
@@ -369,7 +369,7 @@ func (c *freeformCell) component(layer int) (component hexgrid.GridComponent, ow
 // the free end of each of its traces. If the layer is hidden, every component
 // is hidden and the layer has no traces. The result visible reports whether
 // the layer draws anything.
-func (r freeformRequest) layerContents(layer int, cells []*freeformCell, cellAt map[hexgrid.GridPosition]*freeformCell, traces []hexgrid.GridTrace,
+func (r editorRequest) layerContents(layer int, cells []*editorCell, cellAt map[hexgrid.GridPosition]*editorCell, traces []hexgrid.GridTrace,
 ) (layerComponents []hexgrid.GridComponent, layerTraces []hexgrid.GridTrace, visible bool) {
 	shown := !r.Layers[layer].Hidden
 	for _, cell := range cells {
@@ -408,10 +408,10 @@ func (r freeformRequest) layerContents(layer int, cells []*freeformCell, cellAt 
 
 // checkTraces checks each trace on its own, in a scene that holds only the
 // trace and the components that the trace's layer uses at its two ends. It
-// returns a *freeformTraceError for the first trace that the hexgrid package
+// returns a *editorTraceError for the first trace that the hexgrid package
 // rejects. Checking each trace separately tells the page which trace to
 // highlight.
-func (r freeformRequest) checkTraces(options hexgrid.Options, cellAt map[hexgrid.GridPosition]*freeformCell, traces []hexgrid.GridTrace) error {
+func (r editorRequest) checkTraces(options hexgrid.Options, cellAt map[hexgrid.GridPosition]*editorCell, traces []hexgrid.GridTrace) error {
 	for i, trace := range traces {
 		layer := r.Traces[i].Layer
 		scene := hexgrid.Scene{Options: options, Traces: []hexgrid.GridTrace{trace}}
@@ -429,7 +429,7 @@ func (r freeformRequest) checkTraces(options hexgrid.Options, cellAt map[hexgrid
 			// The scene holds only this trace, so the hexgrid package calls it
 			// "trace 0". Replace that index with the trace's index in the layout.
 			message := strings.TrimPrefix(err.Error(), "trace 0 ")
-			return &freeformTraceError{Trace: i, Message: fmt.Sprintf("trace %d %s", i, message)}
+			return &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d %s", i, message)}
 		}
 	}
 	return nil
@@ -438,7 +438,7 @@ func (r freeformRequest) checkTraces(options hexgrid.Options, cellAt map[hexgrid
 // checkLimits enforces the server's resource limits and the checks of the
 // colors and layer names that apply only to web requests. It leaves the other
 // checks to the hexgrid package.
-func (r freeformRequest) checkLimits() error {
+func (r editorRequest) checkLimits() error {
 	if r.Width > 100 || r.Height > 100 {
 		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
 	}
@@ -447,18 +447,18 @@ func (r freeformRequest) checkLimits() error {
 	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.Pitch); err != nil {
 		return err
 	}
-	if len(r.Layers) == 0 || len(r.Layers) > maxFreeformLayers {
-		return fmt.Errorf("a layout must have between 1 and %d layers", maxFreeformLayers)
+	if len(r.Layers) == 0 || len(r.Layers) > maxEditorLayers {
+		return fmt.Errorf("a layout must have between 1 and %d layers", maxEditorLayers)
 	}
-	if len(r.Components) > maxFreeformComponents {
-		return fmt.Errorf("a layout can have at most %d components", maxFreeformComponents)
+	if len(r.Components) > maxEditorComponents {
+		return fmt.Errorf("a layout can have at most %d components", maxEditorComponents)
 	}
-	if len(r.Traces) > maxFreeformTraces {
-		return fmt.Errorf("a layout can have at most %d traces", maxFreeformTraces)
+	if len(r.Traces) > maxEditorTraces {
+		return fmt.Errorf("a layout can have at most %d traces", maxEditorTraces)
 	}
 	for i, layer := range r.Layers {
-		if utf8.RuneCountInString(layer.Name) > maxFreeformLayerName {
-			return fmt.Errorf("the name of layer %d is longer than %d characters", i+1, maxFreeformLayerName)
+		if utf8.RuneCountInString(layer.Name) > maxEditorLayerName {
+			return fmt.Errorf("the name of layer %d is longer than %d characters", i+1, maxEditorLayerName)
 		}
 		if !paintPattern.MatchString(layer.Color) {
 			return fmt.Errorf("the color of layer %q must be a hex color or a CSS color name", layer.Name)
@@ -477,8 +477,8 @@ func (r freeformRequest) checkLimits() error {
 // each layer. It gives the base options each layer's color and glow in turn,
 // so that the hexgrid package checks every layer the same way, and it names
 // the layer in the error. Checking the options before the traces also keeps
-// checkFreeformTraces from blaming a trace for an invalid option.
-func (r freeformRequest) checkLayers(options hexgrid.Options) error {
+// checkEditorTraces from blaming a trace for an invalid option.
+func (r editorRequest) checkLayers(options hexgrid.Options) error {
 	for _, layer := range r.Layers {
 		o := options
 		o.Color = layer.Color
@@ -496,7 +496,7 @@ func (r freeformRequest) checkLayers(options hexgrid.Options) error {
 // The color and glow of the first layer become the options' color and glow.
 // If the background grid is hidden, the grid's stroke width is zero, which
 // tells the renderer to omit the grid.
-func (r freeformRequest) options() hexgrid.Options {
+func (r editorRequest) options() hexgrid.Options {
 	gridStrokeWidth := 0.0
 	if r.ShowBackgroundGrid {
 		gridStrokeWidth = r.GridStrokeWidth

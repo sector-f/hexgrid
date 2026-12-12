@@ -108,10 +108,10 @@ func drawnByLayer(scene hexgrid.Scene) ([]map[hexgrid.GridPosition]hexgrid.GridC
 	return components, traces
 }
 
-// TestFreeformImportMatchesEveryGenerator checks that the import of each
+// TestEditorImportMatchesEveryGenerator checks that the import of each
 // generator's output regenerates the same scene, and that the layout draws the
 // same components and traces in the same layers.
-func TestFreeformImportMatchesEveryGenerator(t *testing.T) {
+func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 	scenes := defaultScenes()
 	if len(scenes) != len(sceneImporters) {
 		t.Fatalf("the test covers %d generators, and the import covers %d", len(scenes), len(sceneImporters))
@@ -139,7 +139,7 @@ func TestFreeformImportMatchesEveryGenerator(t *testing.T) {
 			for _, c := range layout.Components {
 				if c.Layer == layer {
 					position := hexgrid.GridPosition{Q: c.Q, R: c.R}
-					gotComponents[position] = hexgrid.GridComponent{Position: position, Style: freeformComponentStyles[c.Style], RadiusScale: c.Scale}
+					gotComponents[position] = hexgrid.GridComponent{Position: position, Style: editorComponentStyles[c.Style], RadiusScale: c.Scale}
 				}
 			}
 			want := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
@@ -226,7 +226,7 @@ func TestLayoutFromSceneKeepsTheDrawnComponents(t *testing.T) {
 	if layout.Background != "none" {
 		t.Errorf("background = %q, want none for an empty background", layout.Background)
 	}
-	wantComponents := []freeformComponent{
+	wantComponents := []editorComponent{
 		{Q: 0, R: 0, Style: "double", Scale: 1, Layer: 0},
 		{Q: -3, R: 0, Style: "double", Scale: 1, Layer: 0},
 		{Q: 3, R: 0, Style: "double", Scale: 1, Layer: 1},
@@ -255,11 +255,11 @@ func TestLayoutFromSceneKeepsTheDrawnComponents(t *testing.T) {
 func postImport(t *testing.T, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	response := httptest.NewRecorder()
-	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/freeform/import", strings.NewReader(body)))
+	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/editor/import", strings.NewReader(body)))
 	return response
 }
 
-func TestFreeformImportWarnsAboutAVersionMismatch(t *testing.T) {
+func TestEditorImportWarnsAboutAVersionMismatch(t *testing.T) {
 	original, err := defaultScenes()["vault"]()
 	if err != nil {
 		t.Fatal(err)
@@ -276,7 +276,7 @@ func TestFreeformImportWarnsAboutAVersionMismatch(t *testing.T) {
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d: %s", response.Code, http.StatusOK, response.Body)
 	}
-	var got freeformImportResponse
+	var got editorImportResponse
 	if err := json.NewDecoder(response.Body).Decode(&got); err != nil {
 		t.Fatal(err)
 	}
@@ -288,7 +288,7 @@ func TestFreeformImportWarnsAboutAVersionMismatch(t *testing.T) {
 	}
 }
 
-func TestFreeformImportRejectsInvalidMetadata(t *testing.T) {
+func TestEditorImportRejectsInvalidMetadata(t *testing.T) {
 	original, err := defaultScenes()["vault"]()
 	if err != nil {
 		t.Fatal(err)
@@ -314,7 +314,7 @@ func TestFreeformImportRejectsInvalidMetadata(t *testing.T) {
 		status int
 		want   string
 	}{
-		{"freeform", `{"generator":"freeform","algorithmVersion":1,"seed":0,"options":{}}`, http.StatusBadRequest, `cannot import an SVG from the "freeform" generator`},
+		{"editor", `{"generator":"editor","algorithmVersion":1,"seed":0,"options":{}}`, http.StatusBadRequest, `cannot import an SVG from the "editor" generator`},
 		{"unknown generator", `{"generator":"mosaic","algorithmVersion":1,"seed":0,"options":{}}`, http.StatusBadRequest, `"mosaic" generator`},
 		{"unknown field", `{"generator":"vault","extra":1}`, http.StatusBadRequest, "invalid request"},
 		{"web limit", string(tooWide), http.StatusUnprocessableEntity, "cannot exceed 100 inches"},

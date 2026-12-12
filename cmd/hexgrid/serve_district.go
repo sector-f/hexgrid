@@ -214,7 +214,7 @@ func (r districtRequest) options() (district.Options, error) {
 
 // checkDistrictLimits enforces the server's resource limits on district options.
 // The district page applies it to the options that it builds from a request, and
-// the Freeform page applies it to the options of an imported SVG. Callers
+// the editor applies it to the options of an imported SVG. Callers
 // apply it before Options.Validate, because the cost of validation and of
 // generation grows with the number of lattice cells.
 func checkDistrictLimits(o district.Options) error {

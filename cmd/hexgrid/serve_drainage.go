@@ -200,7 +200,7 @@ func (r drainageRequest) options() (drainage.Options, error) {
 
 // checkDrainageLimits enforces the server's resource limits on drainage options.
 // The drainage page applies it to the options that it builds from a request, and
-// the Freeform page applies it to the options of an imported SVG. Callers
+// the editor applies it to the options of an imported SVG. Callers
 // apply it before Options.Validate, because the cost of validation and of
 // generation grows with the number of lattice cells.
 func checkDrainageLimits(o drainage.Options) error {

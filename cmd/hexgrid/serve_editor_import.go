@@ -79,18 +79,18 @@ func importerFor[O any](
 	}
 }
 
-// freeformImportResponse is the response of the import API: the layout of the
+// editorImportResponse is the response of the import API: the layout of the
 // imported drawing, and warnings about ways in which it can differ from the
 // SVG.
-type freeformImportResponse struct {
-	Layout   freeformRequest `json:"layout"`
-	Warnings []string        `json:"warnings"`
+type editorImportResponse struct {
+	Layout   editorRequest `json:"layout"`
+	Warnings []string      `json:"warnings"`
 }
 
-// handleFreeformImport converts an SVG that a generator made into a Freeform
+// handleEditorImport converts an SVG that a generator made into a Editor
 // layout. The request body is the generation metadata that the page reads
 // from the SVG.
-func handleFreeformImport(w http.ResponseWriter, r *http.Request) {
+func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
 	var metadata hexgrid.GenerationMetadata
 	if err := decodeJSON(r.Body, &metadata); err != nil {
@@ -99,26 +99,26 @@ func handleFreeformImport(w http.ResponseWriter, r *http.Request) {
 	}
 	importer, ok := sceneImporters[metadata.Generator]
 	if !ok {
-		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("the Freeform page cannot import an SVG from the %q generator", metadata.Generator))
+		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("the editor cannot import an SVG from the %q generator", metadata.Generator))
 		return
 	}
 
-	serveInSlot(w, r, func(ctx context.Context) (freeformImportResponse, error) {
+	serveInSlot(w, r, func(ctx context.Context) (editorImportResponse, error) {
 		scene, warnings, err := importer(ctx, metadata)
 		if err != nil {
-			return freeformImportResponse{}, err
+			return editorImportResponse{}, err
 		}
 		layout, conversionWarnings := layoutFromScene(scene)
 		// The page renders the layout next, so check now that the render
 		// endpoint accepts it.
 		if _, err := layout.scene(); err != nil {
-			return freeformImportResponse{}, fmt.Errorf("the Freeform page cannot edit this drawing: %w", err)
+			return editorImportResponse{}, fmt.Errorf("the editor cannot edit this drawing: %w", err)
 		}
-		return freeformImportResponse{Layout: layout, Warnings: append(warnings, conversionWarnings...)}, nil
+		return editorImportResponse{Layout: layout, Warnings: append(warnings, conversionWarnings...)}, nil
 	})
 }
 
-// layoutFromScene converts a scene into a Freeform layout, and it returns
+// layoutFromScene converts a scene into an editor layout, and it returns
 // warnings about the parts of the scene that the layout cannot hold.
 //
 // The scene's base layer becomes the first layer of the layout, and each
@@ -129,9 +129,9 @@ func handleFreeformImport(w http.ResponseWriter, r *http.Request) {
 // endpoint adds them again. If no layer draws a component at a position but a
 // trace starts or ends there, the layout keeps one of the position's hidden
 // components in an extra hidden layer.
-func layoutFromScene(scene hexgrid.Scene) (freeformRequest, []string) {
+func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string) {
 	o := scene.Options
-	layout := defaultFreeformRequest()
+	layout := defaultEditorRequest()
 	layout.Width = o.Width
 	layout.Height = o.Height
 	layout.Orientation = o.Orientation
@@ -161,7 +161,7 @@ func layoutFromScene(scene hexgrid.Scene) (freeformRequest, []string) {
 		components []hexgrid.GridComponent
 		traces     []hexgrid.GridTrace
 	}
-	layout.Layers = []freeformLayer{{
+	layout.Layers = []editorLayer{{
 		Name:           "Base",
 		Color:          o.Color,
 		Glow:           o.GlowEnabled,
@@ -170,7 +170,7 @@ func layoutFromScene(scene hexgrid.Scene) (freeformRequest, []string) {
 	}}
 	layers := []sceneLayer{{scene.Components, scene.Traces}}
 	for _, overlay := range scene.Overlays {
-		layout.Layers = append(layout.Layers, freeformLayer{
+		layout.Layers = append(layout.Layers, editorLayer{
 			Name:           layerTitle(overlay.Name),
 			Color:          overlay.Color,
 			Glow:           overlay.GlowEnabled,
@@ -195,19 +195,19 @@ func layoutFromScene(scene hexgrid.Scene) (freeformRequest, []string) {
 				continue
 			}
 			drawnAt[c.Position] = true
-			layout.Components = append(layout.Components, freeformComponentFrom(c, i))
+			layout.Components = append(layout.Components, editorComponentFrom(c, i))
 		}
 	}
 
 	usedByTraces := make(map[hexgrid.GridPosition]bool)
 	for i, l := range layers {
 		for _, t := range l.traces {
-			path := make([]freeformPosition, len(t.Path))
+			path := make([]editorPosition, len(t.Path))
 			for j, p := range t.Path {
-				path[j] = freeformPosition{Q: p.Q, R: p.R}
+				path[j] = editorPosition{Q: p.Q, R: p.R}
 			}
-			layout.Traces = append(layout.Traces, freeformTrace{
-				Start:        freeformPosition{Q: t.Start.Q, R: t.Start.R},
+			layout.Traces = append(layout.Traces, editorTrace{
+				Start:        editorPosition{Q: t.Start.Q, R: t.Start.R},
 				Path:         path,
 				Lines:        t.Lines,
 				HideTerminal: t.HideTerminal,
@@ -229,7 +229,7 @@ func layoutFromScene(scene hexgrid.Scene) (freeformRequest, []string) {
 		}
 		if anchorLayer < 0 {
 			anchorLayer = len(layout.Layers)
-			layout.Layers = append(layout.Layers, freeformLayer{
+			layout.Layers = append(layout.Layers, editorLayer{
 				Name:           importedAnchorLayerName,
 				Color:          o.Color,
 				Hidden:         true,
@@ -237,25 +237,25 @@ func layoutFromScene(scene hexgrid.Scene) (freeformRequest, []string) {
 				GlowOpacity:    o.GlowOpacity,
 			})
 		}
-		layout.Components = append(layout.Components, freeformComponentFrom(c, anchorLayer))
+		layout.Components = append(layout.Components, editorComponentFrom(c, anchorLayer))
 	}
 
 	var warnings []string
 	if len(scene.Labels) > 0 {
-		warnings = append(warnings, fmt.Sprintf("The Freeform page cannot show labels yet, so it left out %d labels.", len(scene.Labels)))
+		warnings = append(warnings, fmt.Sprintf("The editor cannot show labels yet, so it left out %d labels.", len(scene.Labels)))
 	}
 	return layout, warnings
 }
 
-// freeformComponentFrom converts a scene component into a component of a
+// editorComponentFrom converts a scene component into a component of a
 // layout layer. A radius scale of zero means 1 in a scene, but a layout
 // requires a positive size.
-func freeformComponentFrom(c hexgrid.GridComponent, layer int) freeformComponent {
+func editorComponentFrom(c hexgrid.GridComponent, layer int) editorComponent {
 	scale := c.RadiusScale
 	if scale == 0 {
 		scale = 1
 	}
-	return freeformComponent{Q: c.Position.Q, R: c.Position.R, Style: freeformStyleName(c.Style), Scale: scale, Layer: layer}
+	return editorComponent{Q: c.Position.Q, R: c.Position.R, Style: editorStyleName(c.Style), Scale: scale, Layer: layer}
 }
 
 // layerTitle turns an overlay name, such as "inter-cluster", into a layer
@@ -267,10 +267,10 @@ func layerTitle(name string) string {
 	return strings.ToUpper(name[:1]) + name[1:]
 }
 
-// freeformStyleName returns the name that a Freeform layout uses for a
+// editorStyleName returns the name that an editor layout uses for a
 // component style. The renderer rejects other styles, so a valid scene has
 // only these three.
-func freeformStyleName(style hexgrid.ComponentStyle) string {
+func editorStyleName(style hexgrid.ComponentStyle) string {
 	switch style {
 	case hexgrid.ComponentStyleDouble:
 		return "double"

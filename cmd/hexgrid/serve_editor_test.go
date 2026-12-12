@@ -15,20 +15,20 @@ import (
 // component. A base trace connects the two components and stops at the
 // accent component's border, and an accent trace runs from the accent
 // component to an empty cell.
-func twoLayerRequest() freeformRequest {
-	request := defaultFreeformRequest()
-	request.Components = []freeformComponent{
+func twoLayerRequest() editorRequest {
+	request := defaultEditorRequest()
+	request.Components = []editorComponent{
 		{Q: -2, R: 0, Style: "double", Scale: 1, Layer: 0},
 		{Q: 2, R: 0, Style: "triple", Scale: 1.5, Layer: 1},
 	}
-	request.Traces = []freeformTrace{
-		{Start: freeformPosition{Q: -2, R: 0}, Path: []freeformPosition{{Q: 2, R: 0}}, Lines: 2, HideTerminal: true, Layer: 0},
-		{Start: freeformPosition{Q: 2, R: 0}, Path: []freeformPosition{{Q: 2, R: 2}, {Q: 4, R: 2}}, Lines: 1, Layer: 1},
+	request.Traces = []editorTrace{
+		{Start: editorPosition{Q: -2, R: 0}, Path: []editorPosition{{Q: 2, R: 0}}, Lines: 2, HideTerminal: true, Layer: 0},
+		{Start: editorPosition{Q: 2, R: 0}, Path: []editorPosition{{Q: 2, R: 2}, {Q: 4, R: 2}}, Lines: 1, Layer: 1},
 	}
 	return request
 }
 
-func TestFreeformSceneSplitsTheLayers(t *testing.T) {
+func TestEditorSceneSplitsTheLayers(t *testing.T) {
 	request := twoLayerRequest()
 	scene, err := request.scene()
 	if err != nil {
@@ -75,10 +75,10 @@ func TestFreeformSceneSplitsTheLayers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if metadata.Generator != "freeform" || metadata.AlgorithmVersion != freeformMetadataVersion {
-		t.Errorf("metadata = %q version %d, want freeform version %d", metadata.Generator, metadata.AlgorithmVersion, freeformMetadataVersion)
+	if metadata.Generator != "editor" || metadata.AlgorithmVersion != editorMetadataVersion {
+		t.Errorf("metadata = %q version %d, want editor version %d", metadata.Generator, metadata.AlgorithmVersion, editorMetadataVersion)
 	}
-	var stored freeformRequest
+	var stored editorRequest
 	if err := json.Unmarshal(metadata.Options, &stored); err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ func TestFreeformSceneSplitsTheLayers(t *testing.T) {
 	}
 }
 
-func TestFreeformSceneLeavesOutHiddenLayers(t *testing.T) {
+func TestEditorSceneLeavesOutHiddenLayers(t *testing.T) {
 	request := twoLayerRequest()
 	request.Layers[1].Hidden = true
 	scene, err := request.scene()
@@ -125,12 +125,12 @@ func TestFreeformSceneLeavesOutHiddenLayers(t *testing.T) {
 	}
 }
 
-func TestFreeformSceneStacksComponentsOfDifferentLayers(t *testing.T) {
+func TestEditorSceneStacksComponentsOfDifferentLayers(t *testing.T) {
 	request := twoLayerRequest()
 	// The accent layer adds a small component on top of the base component at
 	// (-2, 0), and an accent trace leaves it.
-	request.Components = append(request.Components, freeformComponent{Q: -2, R: 0, Style: "single", Scale: 0.5, Layer: 1})
-	request.Traces = append(request.Traces, freeformTrace{Start: freeformPosition{Q: -2, R: 0}, Path: []freeformPosition{{Q: -2, R: -2}}, Lines: 1, Layer: 1})
+	request.Components = append(request.Components, editorComponent{Q: -2, R: 0, Style: "single", Scale: 0.5, Layer: 1})
+	request.Traces = append(request.Traces, editorTrace{Start: editorPosition{Q: -2, R: 0}, Path: []editorPosition{{Q: -2, R: -2}}, Lines: 1, Layer: 1})
 	scene, err := request.scene()
 	if err != nil {
 		t.Fatal(err)
@@ -160,13 +160,13 @@ func TestFreeformSceneStacksComponentsOfDifferentLayers(t *testing.T) {
 	}
 }
 
-func TestFreeformRenderReportsTheInvalidTrace(t *testing.T) {
+func TestEditorRenderReportsTheInvalidTrace(t *testing.T) {
 	request := twoLayerRequest()
 	// Five lines do not fit inside a component of a fifth of the usual size.
-	request.Components = append(request.Components, freeformComponent{Q: 0, R: -2, Style: "single", Scale: 0.2})
-	request.Traces = append(request.Traces, freeformTrace{
-		Start: freeformPosition{Q: 0, R: -2},
-		Path:  []freeformPosition{{Q: 0, R: -4}},
+	request.Components = append(request.Components, editorComponent{Q: 0, R: -2, Style: "single", Scale: 0.2})
+	request.Traces = append(request.Traces, editorTrace{
+		Start: editorPosition{Q: 0, R: -2},
+		Path:  []editorPosition{{Q: 0, R: -4}},
 		Lines: 5,
 	})
 	body, err := json.Marshal(request)
@@ -175,7 +175,7 @@ func TestFreeformRenderReportsTheInvalidTrace(t *testing.T) {
 	}
 
 	response := httptest.NewRecorder()
-	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/freeform/render", strings.NewReader(string(body))))
+	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/editor/render", strings.NewReader(string(body))))
 
 	if response.Code != http.StatusBadRequest {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusBadRequest)
@@ -195,13 +195,13 @@ func TestFreeformRenderReportsTheInvalidTrace(t *testing.T) {
 	}
 }
 
-func TestFreeformRenderReturnsSVG(t *testing.T) {
+func TestEditorRenderReturnsSVG(t *testing.T) {
 	body, err := json.Marshal(twoLayerRequest())
 	if err != nil {
 		t.Fatal(err)
 	}
 	response := httptest.NewRecorder()
-	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/freeform/render", strings.NewReader(string(body))))
+	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/editor/render", strings.NewReader(string(body))))
 
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d: %s", response.Code, http.StatusOK, response.Body)
@@ -215,31 +215,31 @@ func TestFreeformRenderReturnsSVG(t *testing.T) {
 	}
 }
 
-func TestFreeformRequestRejectsInvalidLayouts(t *testing.T) {
+func TestEditorRequestRejectsInvalidLayouts(t *testing.T) {
 	tests := []struct {
 		name   string
-		change func(*freeformRequest)
+		change func(*editorRequest)
 		want   string
 	}{
-		{"no layers", func(r *freeformRequest) { r.Layers = nil; r.Components = nil; r.Traces = nil }, "between 1 and 8 layers"},
-		{"too many layers", func(r *freeformRequest) {
-			for len(r.Layers) <= maxFreeformLayers {
+		{"no layers", func(r *editorRequest) { r.Layers = nil; r.Components = nil; r.Traces = nil }, "between 1 and 8 layers"},
+		{"too many layers", func(r *editorRequest) {
+			for len(r.Layers) <= maxEditorLayers {
 				r.Layers = append(r.Layers, r.Layers[0])
 			}
 		}, "between 1 and 8 layers"},
-		{"wide canvas", func(r *freeformRequest) { r.Width = 101 }, "cannot exceed 100 inches"},
-		{"layer color", func(r *freeformRequest) { r.Layers[1].Color = "url(#x)" }, `the color of layer "Accent"`},
-		{"layer name", func(r *freeformRequest) { r.Layers[0].Name = strings.Repeat("x", maxFreeformLayerName+1) }, "longer than 64 characters"},
-		{"layer glow", func(r *freeformRequest) { r.Layers[1].GlowOpacity = 0 }, `layer "Accent": enabled glow requires`},
-		{"component style", func(r *freeformRequest) { r.Components[0].Style = "quadruple" }, `unknown style "quadruple"`},
-		{"component size", func(r *freeformRequest) { r.Components[0].Scale = 11 }, "component 0 size"},
-		{"component layer", func(r *freeformRequest) { r.Components[1].Layer = 2 }, "component 1 belongs to layer 2"},
-		{"shared position", func(r *freeformRequest) { r.Components[1].Q, r.Components[1].Layer = -2, 0 }, `multiple components of layer "Base" occupy grid position (-2, 0)`},
-		{"trace layer", func(r *freeformRequest) { r.Traces[1].Layer = -1 }, "trace 1 belongs to layer -1"},
-		{"trace lines", func(r *freeformRequest) { r.Traces[0].Lines = 9 }, "trace 0 can have at most 8 lines"},
-		{"empty path", func(r *freeformRequest) { r.Traces[1].Path = nil }, "trace 1 must contain at least one path position"},
-		{"reversed path", func(r *freeformRequest) {
-			r.Traces[1].Path = []freeformPosition{{Q: 2, R: 2}, {Q: 2, R: 1}}
+		{"wide canvas", func(r *editorRequest) { r.Width = 101 }, "cannot exceed 100 inches"},
+		{"layer color", func(r *editorRequest) { r.Layers[1].Color = "url(#x)" }, `the color of layer "Accent"`},
+		{"layer name", func(r *editorRequest) { r.Layers[0].Name = strings.Repeat("x", maxEditorLayerName+1) }, "longer than 64 characters"},
+		{"layer glow", func(r *editorRequest) { r.Layers[1].GlowOpacity = 0 }, `layer "Accent": enabled glow requires`},
+		{"component style", func(r *editorRequest) { r.Components[0].Style = "quadruple" }, `unknown style "quadruple"`},
+		{"component size", func(r *editorRequest) { r.Components[0].Scale = 11 }, "component 0 size"},
+		{"component layer", func(r *editorRequest) { r.Components[1].Layer = 2 }, "component 1 belongs to layer 2"},
+		{"shared position", func(r *editorRequest) { r.Components[1].Q, r.Components[1].Layer = -2, 0 }, `multiple components of layer "Base" occupy grid position (-2, 0)`},
+		{"trace layer", func(r *editorRequest) { r.Traces[1].Layer = -1 }, "trace 1 belongs to layer -1"},
+		{"trace lines", func(r *editorRequest) { r.Traces[0].Lines = 9 }, "trace 0 can have at most 8 lines"},
+		{"empty path", func(r *editorRequest) { r.Traces[1].Path = nil }, "trace 1 must contain at least one path position"},
+		{"reversed path", func(r *editorRequest) {
+			r.Traces[1].Path = []editorPosition{{Q: 2, R: 2}, {Q: 2, R: 1}}
 		}, "trace 1 reverses direction at path position 1"},
 	}
 	for _, tt := range tests {

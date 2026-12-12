@@ -203,7 +203,7 @@ func (r truchetRequest) options() (truchet.Options, error) {
 
 // checkTruchetLimits enforces the server's resource limits on truchet options.
 // The truchet page applies it to the options that it builds from a request, and
-// the Freeform page applies it to the options of an imported SVG. Callers
+// the editor applies it to the options of an imported SVG. Callers
 // apply it before Options.Validate, because the cost of validation and of
 // generation grows with the number of lattice cells.
 func checkTruchetLimits(o truchet.Options) error {

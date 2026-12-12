@@ -7,7 +7,7 @@ The repository separates three concerns:
 - **`hexgrid`** provides the axial grid, grid-oriented scene model, validation, and rendering entry points. It does not decide what an illustration should contain.
 - **`hexgrid/geometry`** provides the lower-level inch-based geometry types, collision checks, and SVG renderer for applications that need to work directly with physical coordinates.
 - **`generators/`** contains procedural composition algorithms that use `hexgrid` to create particular kinds of artwork. See [`generators/circuit`](generators/circuit/README.md), [`generators/pcb`](generators/pcb/README.md), [`generators/district`](generators/district/README.md), [`generators/truchet`](generators/truchet/README.md), [`generators/drainage`](generators/drainage/README.md), [`generators/dendrite`](generators/dendrite/README.md), [`generators/vault`](generators/vault/README.md), and [`generators/sigil`](generators/sigil/README.md).
-- **`cmd/hexgrid`** is the [`hexgrid` program](cmd/hexgrid/README.md), which exposes those generators through the `circuit`, `pcb`, `district`, `truchet`, `drainage`, `dendrite`, `vault`, and `sigil` command-line subcommands. The `serve` subcommand provides a web interface for each generator, and its Freeform page lets you draw components and traces by hand and render them with the scene API.
+- **`cmd/hexgrid`** is the [`hexgrid` program](cmd/hexgrid/README.md), which exposes those generators through the `circuit`, `pcb`, `district`, `truchet`, `drainage`, `dendrite`, `vault`, and `sigil` command-line subcommands. The `serve` subcommand provides a web interface for each generator, and its editor lets you draw components and traces by hand and render them with the scene API.
 
 The package produces vector graphics. Its output is SVG, which can be displayed in a browser or edited in a vector-graphics application such as Inkscape. Rendering supports optional neon glow on foreground traces, components, and terminal pads; the background grid and labels remain unfiltered.
 
@@ -148,7 +148,7 @@ if err != nil {
 svg, _, _, err := circuit.Generate(options)
 ```
 
-Each generator package also has a `GenerateScene` function, which returns the `hexgrid.Scene` that `Generate` would render instead of the SVG. You can change that scene or add your own components to it before you call `hexgrid.Render`. The Freeform page of `hexgrid serve` uses `GenerateScene` to open the SVGs of the generators for editing.
+Each generator package also has a `GenerateScene` function, which returns the `hexgrid.Scene` that `Generate` would render instead of the SVG. You can change that scene or add your own components to it before you call `hexgrid.Render`. The editor of `hexgrid serve` uses `GenerateScene` to open the SVGs of the generators for editing.
 
 Each generator package declares an `AlgorithmVersion`, which increases when a code change causes the same options and seed to produce a different SVG. If the record has a different version, `OptionsFromMetadata` returns the recorded options together with an error that wraps `ErrAlgorithmVersionMismatch`. You can still generate an image from those options, but it may differ from the original.
 
