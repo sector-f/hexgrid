@@ -1,6 +1,7 @@
 package servecmd
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -11,24 +12,6 @@ import (
 
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
-
-// pageSendsField reports whether the script of a generator page sends the
-// request field with the given JSON name. createGeneratorPage in
-// generator.html adds the background and seed fields to every request. The
-// page's own call to createGeneratorPage lists the other fields, each on a
-// line of its own in the form "name: value".
-func pageSendsField(page, name string) bool {
-	switch name {
-	case "background", "seed", "seedSet":
-		return strings.Contains(page, "function createGeneratorPage(page)")
-	}
-	_, call, found := strings.Cut(page, "createGeneratorPage({")
-	if !found {
-		return false
-	}
-	call, _, _ = strings.Cut(call, "</script>")
-	return regexp.MustCompile(`\n\s*` + regexp.QuoteMeta(name) + `: `).MatchString(call)
-}
 
 // setLimits replaces the generation limits until the test ends.
 func setLimits(t *testing.T, slots weblimit.Slots, timeout time.Duration) {
@@ -158,5 +141,73 @@ func TestServeReportsAnInvalidAddress(t *testing.T) {
 	cmd.SetErr(io.Discard)
 	if err := cmd.Execute(); err == nil {
 		t.Fatal("expected an error")
+	}
+}
+
+// TestGeneratorPagesNameEveryRequestField checks that the options form of each
+// generator page has one named input for each field of the page's request,
+// apart from the fields that the shared script fills in itself. It also checks
+// that the form names no field that the request lacks, because the server
+// rejects unknown fields.
+func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
+	inputName := regexp.MustCompile(`<(?:input|select)[^>]* name="(\w+)"`)
+	for _, test := range []struct {
+		path     string
+		defaults any
+	}{
+		{"/circuit", defaultCircuitRequest()},
+		{"/pcb", defaultPCBRequest()},
+		{"/district", defaultDistrictRequest()},
+		{"/truchet", defaultTruchetRequest()},
+		{"/drainage", defaultDrainageRequest()},
+		{"/dendrite", defaultDendriteRequest()},
+		{"/vault", defaultVaultRequest()},
+		{"/sigil", defaultSigilRequest()},
+	} {
+		t.Run(test.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodGet, test.path, nil))
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+			}
+			_, form, _ := strings.Cut(response.Body.String(), `<form id="optionsForm"`)
+			form, _, _ = strings.Cut(form, "</form>")
+			named := map[string]bool{}
+			for _, match := range inputName.FindAllStringSubmatch(form, -1) {
+				named[match[1]] = true
+			}
+
+			encoded, err := json.Marshal(test.defaults)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var fields map[string]any
+			if err := json.Unmarshal(encoded, &fields); err != nil {
+				t.Fatal(err)
+			}
+			// The shared script sends these fields from the background and seed
+			// controls, which have no names.
+			for _, field := range []string{"Background", "Seed", "SeedSet"} {
+				if _, ok := fields[field]; !ok {
+					t.Errorf("the request has no %q field", field)
+				}
+				delete(fields, field)
+			}
+			// The circuit request has a word list field that the page leaves out.
+			if test.path == "/circuit" {
+				delete(fields, "LabelWordList")
+			}
+
+			for field := range fields {
+				if !named[field] {
+					t.Errorf("the form has no input named %q", field)
+				}
+			}
+			for name := range named {
+				if _, ok := fields[name]; !ok {
+					t.Errorf("the form names %q, which is not a field of the request", name)
+				}
+			}
+		})
 	}
 }

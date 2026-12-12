@@ -33,12 +33,12 @@
       <form id="optionsForm" autocomplete="off">
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
-          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy" selected>Pointy top</option><option value="flat">Flat top</option></select></div>
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
           {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Wall and corridor color</label><input id="baseColor" type="color" value="#3ddc97"></div>
-          <div class="field"><label for="accentColor">Intrusion route color</label><input id="accentColor" type="color" value="#ff2e63"></div>
+          <div class="field"><label for="baseColor">Wall and corridor color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Intrusion route color</label><input id="accentColor" name="AccentColor" type="color"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
           <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
         </div>
@@ -46,59 +46,59 @@
 
         <div class="section-title">Vaults and walls</div>
         <div class="fields">
-          <div class="field"><label for="vaultCount">Vaults</label><input id="vaultCount" type="number" min="1" max="8" step="1" value="1" required></div>
-          <div class="field"><label for="walls">Walls per vault</label><input id="walls" type="number" min="1" max="8" step="1" value="4" required></div>
-          <div class="field"><label for="gatesPerWall">Gates per wall</label><input id="gatesPerWall" type="number" min="1" max="4" step="1" value="2" required></div>
-          <div class="field"><label for="wallLines">Traces per wall</label><input id="wallLines" type="number" min="1" max="3" step="1" value="3" required></div>
+          <div class="field"><label for="vaultCount">Vaults</label><input id="vaultCount" name="VaultCount" type="number" min="1" max="8" step="1" required></div>
+          <div class="field"><label for="walls">Walls per vault</label><input id="walls" name="Walls" type="number" min="1" max="8" step="1" required></div>
+          <div class="field"><label for="gatesPerWall">Gates per wall</label><input id="gatesPerWall" name="GatesPerWall" type="number" min="1" max="4" step="1" required></div>
+          <div class="field"><label for="wallLines">Traces per wall</label><input id="wallLines" name="WallLines" type="number" min="1" max="3" step="1" required></div>
         </div>
         <div class="hint">Each vault is a core inside concentric hexagonal walls, with a tower at each corner and gates that corridors pass through. Each vault is as large as the canvas and the other vaults allow. The generator places fewer vaults, or gives a vault fewer walls, if there is no room for more.</div>
 
         <div class="section-title">Maze</div>
         <div class="fields">
-          <div class="field"><label for="corridorStep">Corridor step</label><input id="corridorStep" type="number" min="1" max="4" step="1" value="2" required></div>
-          <div class="field"><label for="straightness">Straightness</label><input id="straightness" type="number" min="0" max="1" step="0.05" value="0.6" required></div>
+          <div class="field"><label for="corridorStep">Corridor step</label><input id="corridorStep" name="CorridorStep" type="number" min="1" max="4" step="1" required></div>
+          <div class="field"><label for="straightness">Straightness</label><input id="straightness" name="Straightness" type="number" min="0" max="1" step="0.05" required></div>
         </div>
         <div class="hint">A maze of corridors fills each band between two walls. A corridor can turn or branch only every few lattice steps, which the corridor step sets. A higher straightness gives longer straight corridors, and a lower one gives more twisting corridors.</div>
 
         <div class="section-title">Routes</div>
         <div class="fields">
-          <div class="field full check-field"><input id="intrusionRoute" type="checkbox" checked><label for="intrusionRoute">Draw the intrusion route</label></div>
-          <div class="field full check-field"><input id="trunks" type="checkbox" checked><label for="trunks">Connect the vaults with trunk lines</label></div>
-          <div class="field full"><label for="trunkLines">Traces per trunk line</label><input id="trunkLines" type="number" min="1" max="3" step="1" value="2" required></div>
+          <div class="field full check-field"><input id="intrusionRoute" name="IntrusionRoute" type="checkbox"><label for="intrusionRoute">Draw the intrusion route</label></div>
+          <div class="field full check-field"><input id="trunks" name="Trunks" type="checkbox"><label for="trunks">Connect the vaults with trunk lines</label></div>
+          <div class="field full"><label for="trunkLines">Traces per trunk line</label><input id="trunkLines" name="TrunkLines" type="number" min="1" max="3" step="1" required></div>
         </div>
         <div class="hint">The intrusion route starts at an access port on the canvas edge, enters a vault through a gate in its outer wall, and follows the maze to the core. Trunk lines connect the gates of different vaults, so they appear only on a map with more than one vault.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
-          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.16" required></div>
-          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" type="number" min="0.001" step="0.001" value="0.007" required></div>
-          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" value="0.006" required></div>
-          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.60" required></div>
-          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.34" required></div>
-          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0.001" step="0.001" value="0.02" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" value="0.009" required></div>
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
         </div>
         <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest wall or trunk line must fit inside the towers.</div>
 
         <div class="section-title">Wall and corridor glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" type="checkbox"><label for="baseGlowEnabled">Enable glow on the walls, corridors, and components</label></div>
-          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.03" required></div>
-          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the walls, corridors, and components</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Intrusion route glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" type="checkbox"><label for="accentGlowEnabled">Enable glow on the intrusion route</label></div>
-          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
-          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.7" required></div>
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the intrusion route</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">
-          <div class="field full check-field"><input id="showBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
-          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color" value="#3ddc97"></div>
-          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" value="0.003" required></div>
+          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
         </div>
 
         <div class="section-title">Randomness</div>
@@ -130,44 +130,12 @@
 
   {{template "colorPresetScript" .}}
   {{template "openInEditorScript"}}
-  {{template "generatorScript"}}
+  {{template "generatorScript" .}}
   <script>
     createGeneratorPage({
       api: '/api/vault/generate',
       filename: 'vault.svg',
       presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' },
-      collectOptions: ({ value, number, checked }) => ({
-        width: number('width'),
-        height: number('height'),
-        orientation: value('orientation'),
-        baseColor: value('baseColor'),
-        accentColor: value('accentColor'),
-        gridColor: value('gridColor'),
-        baseGlow: checked('baseGlowEnabled'),
-        baseGlowBlurRadius: number('baseGlowBlurRadius'),
-        baseGlowOpacity: number('baseGlowOpacity'),
-        accentGlow: checked('accentGlowEnabled'),
-        accentGlowBlurRadius: number('accentGlowBlurRadius'),
-        accentGlowOpacity: number('accentGlowOpacity'),
-        vaultCount: number('vaultCount'),
-        walls: number('walls'),
-        gatesPerWall: number('gatesPerWall'),
-        wallLines: number('wallLines'),
-        corridorStep: number('corridorStep'),
-        straightness: number('straightness'),
-        intrusionRoute: checked('intrusionRoute'),
-        trunks: checked('trunks'),
-        trunkLines: number('trunkLines'),
-        pitch: number('pitch'),
-        componentStrokeWidth: number('componentStrokeWidth'),
-        componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
-        componentInnerHexagonScale: number('componentInnerHexagonScale'),
-        traceStrokeWidth: number('traceStrokeWidth'),
-        traceSpacing: number('traceSpacing'),
-        nodeRadius: number('nodeRadius'),
-        showBackgroundGrid: checked('showBackgroundGrid'),
-        gridStrokeWidth: number('gridStrokeWidth')
-      }),
       syncControls: ({ checked }) => {
         document.getElementById('trunkLines').disabled = !checked('trunks');
       }

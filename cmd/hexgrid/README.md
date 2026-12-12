@@ -830,7 +830,7 @@ To add a generator to the landing page and the navigation bar, add an entry to `
 | `POST /api/editor/render` | The editor's rendering API. |
 | `POST /api/editor/import` | The API that converts a generator's SVG into an editor layout. |
 
-Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`. The editor APIs take a layout or generation metadata instead of generator options, and the [Editor interface](#editor-interface) section describes them.
+Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`. Each field of a generator API has the name of a field of the generator's `Options` type, such as `Width` or `BaseColor`, and the server matches the names without regard to case. A generator request also has the fields `Seed`, which holds the seed as a string, and `SeedSet`, which tells the server to use that seed instead of a random one. The circuit API takes `TrackCountWeights` as a comma-separated string, and it uses `FontColor` only if the request sets `FontColorSpecified` to true. The editor APIs take a layout or generation metadata instead of generator options, and the [Editor interface](#editor-interface) section describes them.
 
 ### PCB interface
 

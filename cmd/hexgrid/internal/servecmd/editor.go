@@ -181,23 +181,14 @@ func decodeEditorRequest(body io.Reader) (editorRequest, error) {
 	return request, nil
 }
 
-// editorPageData is the data of the editor's template. Defaults is
-// the layout that the page starts with if the browser has no saved layout.
-type editorPageData struct {
-	pageData
-	Defaults editorRequest
-}
-
 func handleEditorPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	data := editorPageData{
-		pageData: pageData{
-			Presets:    editorColorPresets,
-			Page:       editorTemplate.Name(),
-			Generators: generatorPages,
-			Editor:     editorPage,
-		},
-		Defaults: defaultEditorRequest(),
+	data := pageData{
+		Presets:    editorColorPresets,
+		Page:       editorTemplate.Name(),
+		Generators: generatorPages,
+		Editor:     editorPage,
+		Defaults:   defaultEditorRequest(),
 	}
 	if err := editorTemplate.Execute(w, data); err != nil {
 		log.Printf("render %s template: %v", editorTemplate.Name(), err)

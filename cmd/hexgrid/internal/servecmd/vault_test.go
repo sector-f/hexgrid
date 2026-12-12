@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/vault"
@@ -23,39 +22,41 @@ func validVaultRequest() vaultRequest {
 
 func TestVaultRequestMapsToOptions(t *testing.T) {
 	req := vaultRequest{
-		Width:                       12,
-		Height:                      9,
-		Orientation:                 "flat",
-		BaseColor:                   "#123456",
-		AccentColor:                 "#abcdef",
-		GridColor:                   " #fedcba ",
-		Background:                  "#0b0b16",
-		BaseGlow:                    true,
-		BaseGlowBlurRadius:          0.04,
-		BaseGlowOpacity:             0.3,
-		AccentGlow:                  true,
-		AccentGlowBlurRadius:        0.07,
-		AccentGlowOpacity:           0.8,
-		VaultCount:                  4,
-		Walls:                       3,
-		GatesPerWall:                3,
-		WallLines:                   2,
-		CorridorStep:                3,
-		Straightness:                0.2,
-		IntrusionRoute:              false,
-		Trunks:                      false,
-		TrunkLines:                  1,
-		Pitch:                       0.2,
-		ComponentStrokeWidth:        0.01,
-		ComponentMiddleHexagonScale: 0.65,
-		ComponentInnerHexagonScale:  0.3,
-		TraceStrokeWidth:            0.008,
-		TraceSpacing:                0.025,
-		NodeRadius:                  0.012,
-		ShowBackgroundGrid:          true,
-		GridStrokeWidth:             0.004,
-		Seed:                        " 42 ",
-		SeedSet:                     true,
+		Options: vault.Options{
+			Width:                       12,
+			Height:                      9,
+			Orientation:                 "flat",
+			BaseColor:                   "#123456",
+			AccentColor:                 "#abcdef",
+			GridColor:                   " #fedcba ",
+			Background:                  "#0b0b16",
+			BaseGlow:                    true,
+			BaseGlowBlurRadius:          0.04,
+			BaseGlowOpacity:             0.3,
+			AccentGlow:                  true,
+			AccentGlowBlurRadius:        0.07,
+			AccentGlowOpacity:           0.8,
+			VaultCount:                  4,
+			Walls:                       3,
+			GatesPerWall:                3,
+			WallLines:                   2,
+			CorridorStep:                3,
+			Straightness:                0.2,
+			IntrusionRoute:              false,
+			Trunks:                      false,
+			TrunkLines:                  1,
+			Pitch:                       0.2,
+			ComponentStrokeWidth:        0.01,
+			ComponentMiddleHexagonScale: 0.65,
+			ComponentInnerHexagonScale:  0.3,
+			TraceStrokeWidth:            0.008,
+			TraceSpacing:                0.025,
+			NodeRadius:                  0.012,
+			ShowBackgroundGrid:          true,
+			GridStrokeWidth:             0.004,
+		},
+		Seed:    " 42 ",
+		SeedSet: true,
 	}
 
 	got, err := req.options()
@@ -162,34 +163,6 @@ func TestVaultRequestRejectsInvalidOptions(t *testing.T) {
 				t.Fatal("expected invalid request to be rejected")
 			}
 		})
-	}
-}
-
-// TestHandleVaultPageSendsEveryRequestField checks that the page's script
-// sends each field of vaultRequest, so that the page and the server stay in
-// step when a field is added.
-func TestHandleVaultPageSendsEveryRequestField(t *testing.T) {
-	request := httptest.NewRequest(http.MethodGet, "/vault", nil)
-	response := httptest.NewRecorder()
-
-	handleVaultPage(response, request)
-
-	if response.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
-	}
-	if got := response.Header().Get("Content-Type"); got != "text/html; charset=utf-8" {
-		t.Fatalf("content type = %q, want HTML", got)
-	}
-	page := response.Body.String()
-	fields := reflect.TypeFor[vaultRequest]()
-	for i := range fields.NumField() {
-		name := fields.Field(i).Tag.Get("json")
-		if !pageSendsField(page, name) {
-			t.Errorf("the page does not send the %q field", name)
-		}
-	}
-	if strings.Contains(page, "{{.Seed}}") {
-		t.Error("rendered HTML still contains the seed template placeholder")
 	}
 }
 

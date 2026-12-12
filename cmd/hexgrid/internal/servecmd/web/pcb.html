@@ -33,11 +33,11 @@
       <form id="optionsForm" autocomplete="off">
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
           {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Base color</label><input id="baseColor" type="color" value="#396cf8"></div>
-          <div class="field"><label for="accentColor">Power color</label><input id="accentColor" type="color" value="#ff6a00"></div>
+          <div class="field"><label for="baseColor">Base color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Power color</label><input id="accentColor" name="AccentColor" type="color"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
           <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#141314"></div>
         </div>
@@ -45,82 +45,82 @@
 
         <div class="section-title">Component clusters</div>
         <div class="fields">
-          <div class="field"><label for="componentCount">Component count</label><input id="componentCount" type="number" min="1" max="500" step="1" value="38" required></div>
-          <div class="field"><label for="clusterCount">Cluster count</label><input id="clusterCount" type="number" min="1" max="50" step="1" value="6" required></div>
-          <div class="field"><label for="minComponentsPerCluster">Minimum components</label><input id="minComponentsPerCluster" type="number" min="1" max="500" step="1" value="1" required></div>
-          <div class="field"><label for="minPowerSourcesPerCluster">Minimum power feeds</label><input id="minPowerSourcesPerCluster" type="number" min="0" max="6" step="1" value="1" required></div>
-          <div class="field"><label for="maxPowerSourcesPerCluster">Maximum power feeds</label><input id="maxPowerSourcesPerCluster" type="number" min="0" max="6" step="1" value="1" required></div>
-          <div class="field"><label for="componentRadius">Cluster base radius (in)</label><input id="componentRadius" type="number" min="0.001" step="0.01" value="0.26" required></div>
-          <div class="field"><label for="powerSourceComponentRadius">Power-source component radius (in)</label><input id="powerSourceComponentRadius" type="number" min="0.001" step="0.01" value="0.26" required></div>
-          <div class="field"><label for="componentMinRadius">Minimum cluster radius (in)</label><input id="componentMinRadius" type="number" min="0" step="0.01" value="0" required></div>
-          <div class="field"><label for="componentMaxRadius">Maximum cluster radius (in)</label><input id="componentMaxRadius" type="number" min="0" step="0.01" value="0" required></div>
-          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" type="number" min="0.001" step="0.001" value="0.012" required></div>
-          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.60" required></div>
-          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.34" required></div>
+          <div class="field"><label for="componentCount">Component count</label><input id="componentCount" name="ComponentCount" type="number" min="1" max="500" step="1" required></div>
+          <div class="field"><label for="clusterCount">Cluster count</label><input id="clusterCount" name="ClusterCount" type="number" min="1" max="50" step="1" required></div>
+          <div class="field"><label for="minComponentsPerCluster">Minimum components</label><input id="minComponentsPerCluster" name="MinComponentsPerCluster" type="number" min="1" max="500" step="1" required></div>
+          <div class="field"><label for="minPowerSourcesPerCluster">Minimum power feeds</label><input id="minPowerSourcesPerCluster" name="MinPowerSourcesPerCluster" type="number" min="0" max="6" step="1" required></div>
+          <div class="field"><label for="maxPowerSourcesPerCluster">Maximum power feeds</label><input id="maxPowerSourcesPerCluster" name="MaxPowerSourcesPerCluster" type="number" min="0" max="6" step="1" required></div>
+          <div class="field"><label for="componentRadius">Cluster base radius (in)</label><input id="componentRadius" name="ComponentRadius" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="powerSourceComponentRadius">Power-source component radius (in)</label><input id="powerSourceComponentRadius" name="PowerSourceComponentRadius" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentMinRadius">Minimum cluster radius (in)</label><input id="componentMinRadius" name="ComponentMinRadius" type="number" min="0" step="0.01" required></div>
+          <div class="field"><label for="componentMaxRadius">Maximum cluster radius (in)</label><input id="componentMaxRadius" name="ComponentMaxRadius" type="number" min="0" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
         </div>
         <div class="hint">The inner hex scale must be smaller than the middle hex scale. If you set either cluster radius bound, the generator gives every cluster component a random radius between the bounds and uses the cluster base radius for a bound that is 0. If both bounds are 0, the center of each cluster has the full base radius and the other components get random sizes. The power-source contacts use their own radius and do not count toward the component count. Each cluster gets a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
 
         <div class="section-title">Power-source rows</div>
         <div class="fields">
-          <div class="field"><label for="topPowerSourceCount">Top contacts</label><input id="topPowerSourceCount" type="number" min="0" max="100" step="1" value="10" required></div>
-          <div class="field"><label for="bottomPowerSourceCount">Bottom contacts</label><input id="bottomPowerSourceCount" type="number" min="0" max="100" step="1" value="10" required></div>
-          <div class="field"><label for="powerSourceSpacing">Contact spacing</label><select id="powerSourceSpacing"><option value="separated" selected>Separated</option><option value="adjacent">Adjacent</option></select></div>
-          <div class="field"><label for="powerSourceStyle">Contact style</label><select id="powerSourceStyle"><option value="single" selected>Single hexagon</option><option value="double">Double hexagon</option></select></div>
-          <div class="field full"><label for="connectorInset">Edge inset (in)</label><input id="connectorInset" type="number" min="0.001" step="0.01" value="0.25" required></div>
+          <div class="field"><label for="topPowerSourceCount">Top contacts</label><input id="topPowerSourceCount" name="TopPowerSourceCount" type="number" min="0" max="100" step="1" required></div>
+          <div class="field"><label for="bottomPowerSourceCount">Bottom contacts</label><input id="bottomPowerSourceCount" name="BottomPowerSourceCount" type="number" min="0" max="100" step="1" required></div>
+          <div class="field"><label for="powerSourceSpacing">Contact spacing</label><select id="powerSourceSpacing" name="PowerSourceSpacing"><option value="separated">Separated</option><option value="adjacent">Adjacent</option></select></div>
+          <div class="field"><label for="powerSourceStyle">Contact style</label><select id="powerSourceStyle" name="PowerSourceStyle"><option value="single">Single hexagon</option><option value="double">Double hexagon</option></select></div>
+          <div class="field full"><label for="connectorInset">Edge inset (in)</label><input id="connectorInset" name="ConnectorInset" type="number" min="0.001" step="0.01" required></div>
         </div>
         <div class="hint">The generator draws every contact, including the contacts that no feed uses. It assigns the active contacts to clusters within the minimum and maximum feed counts, so the two rows together need at least as many contacts as the cluster count multiplied by the minimum feed count.</div>
 
         <div class="section-title">Placement constraints</div>
         <div class="fields">
-          <div class="field full check-field"><input id="constrainComponentsToPowerSourceSpan" type="checkbox"><label for="constrainComponentsToPowerSourceSpan">Constrain components and routes to active-source horizontal span</label></div>
-          <div class="field full check-field"><input id="constrainLayoutToPowerSourceTrapezoid" type="checkbox"><label for="constrainLayoutToPowerSourceTrapezoid">Constrain layout to power-source trapezoid</label></div>
+          <div class="field full check-field"><input id="constrainComponentsToPowerSourceSpan" name="ConstrainComponentsToPowerSourceSpan" type="checkbox"><label for="constrainComponentsToPowerSourceSpan">Constrain components and routes to active-source horizontal span</label></div>
+          <div class="field full check-field"><input id="constrainLayoutToPowerSourceTrapezoid" name="ConstrainLayoutToPowerSourceTrapezoid" type="checkbox"><label for="constrainLayoutToPowerSourceTrapezoid">Constrain layout to power-source trapezoid</label></div>
         </div>
         <div class="hint">The trapezoid connects the outermost contacts of the top and bottom rows, so it requires contacts in both rows. The generator keeps every component and route inside the trapezoid.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
-          <div class="field"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.50" required></div>
-          <div class="field"><label for="connections">Extra intra-cluster connections</label><input id="connections" type="number" min="0" max="1000" step="1" value="18" required></div>
-          <div class="field"><label for="routeAttempts">Power-route attempts</label><input id="routeAttempts" type="number" min="1" max="1000" step="1" value="12" required></div>
+          <div class="field"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="connections">Extra intra-cluster connections</label><input id="connections" name="Connections" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="routeAttempts">Power-route attempts</label><input id="routeAttempts" name="RouteAttempts" type="number" min="1" max="1000" step="1" required></div>
           <div class="hint">The number of times the generator tries to route every power feed for one component placement. Each attempt routes the feeds in a new random order.</div>
-          <div class="field"><label for="generationAttempts">Generation seed attempts</label><input id="generationAttempts" type="number" min="1" max="20" step="1" value="4" required></div>
+          <div class="field"><label for="generationAttempts">Generation seed attempts</label><input id="generationAttempts" name="GenerationAttempts" type="number" min="1" max="20" step="1" required></div>
           <div class="hint">The number of times the generator tries to build a complete board. If placement or routing fails, the generator tries again with a seed that it derives from the current seed.</div>
-          <div class="field full check-field"><input id="interClusterTraces" type="checkbox"><label for="interClusterTraces">Generate occasional inter-cluster traces (accent color)</label></div>
+          <div class="field full check-field"><input id="interClusterTraces" name="InterClusterTraces" type="checkbox"><label for="interClusterTraces">Generate occasional inter-cluster traces (accent color)</label></div>
           <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace, so a board can end up with no inter-cluster traces.</div>
-          <div class="field"><label for="decorativeTraceCount">Decorative traces</label><input id="decorativeTraceCount" type="number" min="0" max="1000" step="1" value="0" required></div>
-          <div class="field"><label for="decorativeTraceMinLength">Minimum length (cells)</label><input id="decorativeTraceMinLength" type="number" min="3" max="100" step="1" value="4" required></div>
-          <div class="field"><label for="decorativeTraceMaxLength">Maximum length (cells)</label><input id="decorativeTraceMaxLength" type="number" min="3" max="100" step="1" value="10" required></div>
-          <div class="field"><label for="decorativeTraceMaxBends">Maximum bends</label><input id="decorativeTraceMaxBends" type="number" min="1" max="10" step="1" value="3" required></div>
+          <div class="field"><label for="decorativeTraceCount">Decorative traces</label><input id="decorativeTraceCount" name="DecorativeTraceCount" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="decorativeTraceMinLength">Minimum length (cells)</label><input id="decorativeTraceMinLength" name="DecorativeTraceMinLength" type="number" min="3" max="100" step="1" required></div>
+          <div class="field"><label for="decorativeTraceMaxLength">Maximum length (cells)</label><input id="decorativeTraceMaxLength" name="DecorativeTraceMaxLength" type="number" min="3" max="100" step="1" required></div>
+          <div class="field"><label for="decorativeTraceMaxBends">Maximum bends</label><input id="decorativeTraceMaxBends" name="DecorativeTraceMaxBends" type="number" min="1" max="10" step="1" required></div>
           <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. Each bundle starts at a leaf component of a cluster, finds the nearest power, inter-cluster, or earlier decorative route within two grid steps, and runs parallel to that route one cell away. The length range and the maximum bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off decorative traces.</div>
-          <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" type="number" min="1" max="3" step="1" value="3" required></div>
+          <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" name="MaxParallel" type="number" min="1" max="3" step="1" required></div>
           <div class="hint">A power feed uses fewer tracks than this maximum if its source or destination core is too small to hold them all. The generator prefers large cluster components as feed destinations.</div>
-          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" value="0.009" required></div>
-          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0.001" step="0.001" value="0.032" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" value="0.014" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
         </div>
 
         <div class="section-title">Base-color glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" type="checkbox"><label for="baseGlowEnabled">Enable glow on base-color components and signal traces</label></div>
-          <div class="field"><label for="baseGlowBlurRadius">Base glow blur radius (in)</label><input id="baseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
-          <div class="field"><label for="baseGlowOpacity">Base glow opacity</label><input id="baseGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on base-color components and signal traces</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Base glow blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Base glow opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Accent-color glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" type="checkbox"><label for="accentGlowEnabled">Enable glow on accent-color power and inter-cluster traces</label></div>
-          <div class="field"><label for="accentGlowBlurRadius">Accent glow blur radius (in)</label><input id="accentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
-          <div class="field"><label for="accentGlowOpacity">Accent glow opacity</label><input id="accentGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on accent-color power and inter-cluster traces</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Accent glow blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Accent glow opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
         <div class="hint">The base layer and the accent layer have separate glow settings. The glow does not affect the background grid.</div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">
-          <div class="field full check-field"><input id="showBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
-          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color" value="#396cf8"></div>
-          <div class="field"><label for="gridRadius">Grid radius (in)</label><input id="gridRadius" type="number" min="0.001" step="0.001" value="0.26" required></div>
-          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" value="0.0035" required></div>
-          <div class="field full check-field"><input id="omitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Omit partial grid hexagons at canvas edges</label></div>
+          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          <div class="field"><label for="gridRadius">Grid radius (in)</label><input id="gridRadius" name="GridRadius" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
+          <div class="field full check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Omit partial grid hexagons at canvas edges</label></div>
         </div>
 
         <div class="section-title">Randomness</div>
@@ -152,61 +152,12 @@
 
   {{template "colorPresetScript" .}}
   {{template "openInEditorScript"}}
-  {{template "generatorScript"}}
+  {{template "generatorScript" .}}
   <script>
     createGeneratorPage({
       api: '/api/pcb/generate',
       filename: 'pcb.svg',
-      presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' },
-      collectOptions: ({ value, number, checked }) => ({
-        width: number('width'),
-        height: number('height'),
-        baseColor: value('baseColor'),
-        gridColor: value('gridColor'),
-        accentColor: value('accentColor'),
-        baseGlow: checked('baseGlowEnabled'),
-        baseGlowBlurRadius: number('baseGlowBlurRadius'),
-        baseGlowOpacity: number('baseGlowOpacity'),
-        accentGlow: checked('accentGlowEnabled'),
-        accentGlowBlurRadius: number('accentGlowBlurRadius'),
-        accentGlowOpacity: number('accentGlowOpacity'),
-        componentCount: number('componentCount'),
-        clusterCount: number('clusterCount'),
-        minComponentsPerCluster: number('minComponentsPerCluster'),
-        minPowerSourcesPerCluster: number('minPowerSourcesPerCluster'),
-        maxPowerSourcesPerCluster: number('maxPowerSourcesPerCluster'),
-        componentRadius: number('componentRadius'),
-        powerSourceComponentRadius: number('powerSourceComponentRadius'),
-        componentMinRadius: number('componentMinRadius'),
-        componentMaxRadius: number('componentMaxRadius'),
-        componentStrokeWidth: number('componentStrokeWidth'),
-        componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
-        componentInnerHexagonScale: number('componentInnerHexagonScale'),
-        connections: number('connections'),
-        decorativeTraceCount: number('decorativeTraceCount'),
-        decorativeTraceMinLength: number('decorativeTraceMinLength'),
-        decorativeTraceMaxLength: number('decorativeTraceMaxLength'),
-        decorativeTraceMaxBends: number('decorativeTraceMaxBends'),
-        routeAttempts: number('routeAttempts'),
-        generationAttempts: number('generationAttempts'),
-        interClusterTraces: checked('interClusterTraces'),
-        maxParallel: number('maxParallel'),
-        pitch: number('pitch'),
-        traceStrokeWidth: number('traceStrokeWidth'),
-        traceSpacing: number('traceSpacing'),
-        nodeRadius: number('nodeRadius'),
-        showBackgroundGrid: checked('showBackgroundGrid'),
-        omitPartialGridHexagons: checked('omitPartialGridHexagons'),
-        gridRadius: number('gridRadius'),
-        gridStrokeWidth: number('gridStrokeWidth'),
-        topPowerSourceCount: number('topPowerSourceCount'),
-        bottomPowerSourceCount: number('bottomPowerSourceCount'),
-        powerSourceSpacing: value('powerSourceSpacing'),
-        powerSourceStyle: value('powerSourceStyle'),
-        constrainComponentsToPowerSourceSpan: checked('constrainComponentsToPowerSourceSpan'),
-        constrainLayoutToPowerSourceTrapezoid: checked('constrainLayoutToPowerSourceTrapezoid'),
-        connectorInset: number('connectorInset')
-      })
+      presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }
     });
   </script>
   {{template "imageZoom"}}

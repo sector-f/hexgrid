@@ -33,12 +33,12 @@
       <form id="optionsForm" autocomplete="off">
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
-          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy" selected>Pointy top</option><option value="flat">Flat top</option></select></div>
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
           {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Channel color</label><input id="baseColor" type="color" value="#4c9be8"></div>
-          <div class="field"><label for="accentColor">Main stem color</label><input id="accentColor" type="color" value="#e8e04c"></div>
+          <div class="field"><label for="baseColor">Channel color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Main stem color</label><input id="accentColor" name="AccentColor" type="color"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
           <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
         </div>
@@ -46,52 +46,52 @@
 
         <div class="section-title">Outlets and terrain</div>
         <div class="fields">
-          <div class="field"><label for="outletCount">Outlets</label><input id="outletCount" type="number" min="1" max="12" step="1" value="3" required></div>
-          <div class="field"><label for="outletEdge">Outlet edge</label><select id="outletEdge"><option value="any" selected>Any edge</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></div>
-          <div class="field full"><label for="roughness">Roughness</label><input id="roughness" type="number" min="0" max="1" step="0.05" value="0.5" required></div>
+          <div class="field"><label for="outletCount">Outlets</label><input id="outletCount" name="OutletCount" type="number" min="1" max="12" step="1" required></div>
+          <div class="field"><label for="outletEdge">Outlet edge</label><select id="outletEdge" name="OutletEdge"><option value="any">Any edge</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></div>
+          <div class="field full"><label for="roughness">Roughness</label><input id="roughness" name="Roughness" type="number" min="0" max="1" step="0.05" required></div>
         </div>
         <div class="hint">Every part of the canvas drains to one of the outlets on the canvas edge. The terrain slopes down to the outlets and has random hills, and the roughness sets the weight of the random noise on top of them. Rough terrain makes the channels wind more and the basins more unequal.</div>
 
         <div class="section-title">Channels</div>
         <div class="fields">
-          <div class="field"><label for="channelStep">Channel step</label><input id="channelStep" type="number" min="1" max="4" step="1" value="2" required></div>
-          <div class="field"><label for="channelThreshold">Channel threshold</label><input id="channelThreshold" type="number" min="1" max="1000" step="1" value="4" required></div>
-          <div class="field"><label for="maxLines">Traces in the largest channels</label><input id="maxLines" type="number" min="1" max="3" step="1" value="3" required></div>
-          <div class="field"><label for="accentRivers">Accented main stems</label><input id="accentRivers" type="number" min="0" max="12" step="1" value="3" required></div>
+          <div class="field"><label for="channelStep">Channel step</label><input id="channelStep" name="ChannelStep" type="number" min="1" max="4" step="1" required></div>
+          <div class="field"><label for="channelThreshold">Channel threshold</label><input id="channelThreshold" name="ChannelThreshold" type="number" min="1" max="1000" step="1" required></div>
+          <div class="field"><label for="maxLines">Traces in the largest channels</label><input id="maxLines" name="MaxLines" type="number" min="1" max="3" step="1" required></div>
+          <div class="field"><label for="accentRivers">Accented main stems</label><input id="accentRivers" name="AccentRivers" type="number" min="0" max="12" step="1" required></div>
         </div>
         <div class="hint">A channel can turn or branch only every few lattice steps, which the channel step sets. A cell holds a channel if at least the threshold number of drainage cells drain through it, so a smaller threshold draws more tributaries. The channels of the highest stream order have the most parallel traces, and each lower order has one trace fewer. The main stem of a basin follows the largest tributary from the outlet up to a source, and the largest basins draw theirs in the main stem color.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
-          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.16" required></div>
-          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" type="number" min="0.001" step="0.001" value="0.007" required></div>
-          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" value="0.006" required></div>
-          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.60" required></div>
-          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.34" required></div>
-          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0.001" step="0.001" value="0.02" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" value="0.009" required></div>
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
         </div>
         <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must fit inside the components where channels join.</div>
 
         <div class="section-title">Channel glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" type="checkbox"><label for="baseGlowEnabled">Enable glow on the channels and components</label></div>
-          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.03" required></div>
-          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the channels and components</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Accent glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" type="checkbox"><label for="accentGlowEnabled">Enable glow on the main stems</label></div>
-          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
-          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.6" required></div>
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the main stems</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">
-          <div class="field full check-field"><input id="showBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
-          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color" value="#4c9be8"></div>
-          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" value="0.003" required></div>
+          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
         </div>
 
         <div class="section-title">Randomness</div>
@@ -123,42 +123,12 @@
 
   {{template "colorPresetScript" .}}
   {{template "openInEditorScript"}}
-  {{template "generatorScript"}}
+  {{template "generatorScript" .}}
   <script>
     createGeneratorPage({
       api: '/api/drainage/generate',
       filename: 'drainage.svg',
-      presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' },
-      collectOptions: ({ value, number, checked }) => ({
-        width: number('width'),
-        height: number('height'),
-        orientation: value('orientation'),
-        baseColor: value('baseColor'),
-        accentColor: value('accentColor'),
-        gridColor: value('gridColor'),
-        baseGlow: checked('baseGlowEnabled'),
-        baseGlowBlurRadius: number('baseGlowBlurRadius'),
-        baseGlowOpacity: number('baseGlowOpacity'),
-        accentGlow: checked('accentGlowEnabled'),
-        accentGlowBlurRadius: number('accentGlowBlurRadius'),
-        accentGlowOpacity: number('accentGlowOpacity'),
-        outletCount: number('outletCount'),
-        outletEdge: value('outletEdge'),
-        channelStep: number('channelStep'),
-        channelThreshold: number('channelThreshold'),
-        roughness: number('roughness'),
-        maxLines: number('maxLines'),
-        accentRivers: number('accentRivers'),
-        pitch: number('pitch'),
-        componentStrokeWidth: number('componentStrokeWidth'),
-        componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
-        componentInnerHexagonScale: number('componentInnerHexagonScale'),
-        traceStrokeWidth: number('traceStrokeWidth'),
-        traceSpacing: number('traceSpacing'),
-        nodeRadius: number('nodeRadius'),
-        showBackgroundGrid: checked('showBackgroundGrid'),
-        gridStrokeWidth: number('gridStrokeWidth')
-      })
+      presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }
     });
   </script>
   {{template "imageZoom"}}

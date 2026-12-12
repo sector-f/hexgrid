@@ -29,81 +29,23 @@ var districtColorPresets = func() []colorPreset {
 // the number of lattice cells.
 const maxWebDistrictCount = 200
 
+// districtRequest is the JSON request of the district page. The page names each
+// option after its field in district.Options, and the request decodes it into
+// the embedded Options. encoding/json matches the names without regard to
+// case, so a request may also spell them in lower camel case. The fields
+// below Options take the place of the Options fields with the same names.
 type districtRequest struct {
-	Width                       float64 `json:"width"`
-	Height                      float64 `json:"height"`
-	Orientation                 string  `json:"orientation"`
-	BaseColor                   string  `json:"baseColor"`
-	AccentColor                 string  `json:"accentColor"`
-	GridColor                   string  `json:"gridColor"`
-	Background                  string  `json:"background"`
-	BaseGlow                    bool    `json:"baseGlow"`
-	BaseGlowBlurRadius          float64 `json:"baseGlowBlurRadius"`
-	BaseGlowOpacity             float64 `json:"baseGlowOpacity"`
-	AccentGlow                  bool    `json:"accentGlow"`
-	AccentGlowBlurRadius        float64 `json:"accentGlowBlurRadius"`
-	AccentGlowOpacity           float64 `json:"accentGlowOpacity"`
-	DistrictCount               int     `json:"districtCount"`
-	BorderLines                 int     `json:"borderLines"`
-	BorderStep                  int     `json:"borderStep"`
-	GridWeight                  int     `json:"gridWeight"`
-	HubWeight                   int     `json:"hubWeight"`
-	IndustrialWeight            int     `json:"industrialWeight"`
-	ParkWeight                  int     `json:"parkWeight"`
-	BuildingDensity             float64 `json:"buildingDensity"`
-	MinStreetSpacing            int     `json:"minStreetSpacing"`
-	MaxStreetSpacing            int     `json:"maxStreetSpacing"`
-	Pitch                       float64 `json:"pitch"`
-	ComponentStrokeWidth        float64 `json:"componentStrokeWidth"`
-	ComponentMiddleHexagonScale float64 `json:"componentMiddleHexagonScale"`
-	ComponentInnerHexagonScale  float64 `json:"componentInnerHexagonScale"`
-	TraceStrokeWidth            float64 `json:"traceStrokeWidth"`
-	TraceSpacing                float64 `json:"traceSpacing"`
-	NodeRadius                  float64 `json:"nodeRadius"`
-	ShowBackgroundGrid          bool    `json:"showBackgroundGrid"`
-	GridStrokeWidth             float64 `json:"gridStrokeWidth"`
-	Seed                        string  `json:"seed"`
-	SeedSet                     bool    `json:"seedSet"`
+	district.Options
+	// Seed is the text of the seed input, and SeedSet reports whether the
+	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
+	Seed    string
+	SeedSet bool
 }
 
 // defaultDistrictRequest returns the request that describes
 // district.DefaultOptions.
 func defaultDistrictRequest() districtRequest {
-	o := district.DefaultOptions()
-	return districtRequest{
-		Width:                       o.Width,
-		Height:                      o.Height,
-		Orientation:                 o.Orientation,
-		BaseColor:                   o.BaseColor,
-		AccentColor:                 o.AccentColor,
-		GridColor:                   o.GridColor,
-		Background:                  o.Background,
-		BaseGlow:                    o.BaseGlow,
-		BaseGlowBlurRadius:          o.BaseGlowBlurRadius,
-		BaseGlowOpacity:             o.BaseGlowOpacity,
-		AccentGlow:                  o.AccentGlow,
-		AccentGlowBlurRadius:        o.AccentGlowBlurRadius,
-		AccentGlowOpacity:           o.AccentGlowOpacity,
-		DistrictCount:               o.DistrictCount,
-		BorderLines:                 o.BorderLines,
-		BorderStep:                  o.BorderStep,
-		GridWeight:                  o.GridWeight,
-		HubWeight:                   o.HubWeight,
-		IndustrialWeight:            o.IndustrialWeight,
-		ParkWeight:                  o.ParkWeight,
-		BuildingDensity:             o.BuildingDensity,
-		MinStreetSpacing:            o.MinStreetSpacing,
-		MaxStreetSpacing:            o.MaxStreetSpacing,
-		Pitch:                       o.Pitch,
-		ComponentStrokeWidth:        o.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            o.TraceStrokeWidth,
-		TraceSpacing:                o.TraceSpacing,
-		NodeRadius:                  o.NodeRadius,
-		ShowBackgroundGrid:          o.ShowBackgroundGrid,
-		GridStrokeWidth:             o.GridStrokeWidth,
-	}
+	return districtRequest{Options: district.DefaultOptions()}
 }
 
 // decodeDistrictRequest reads one JSON request object from body. The fields that
@@ -117,7 +59,7 @@ func decodeDistrictRequest(body io.Reader) (districtRequest, error) {
 }
 
 func handleDistrictPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, districtTemplate, districtColorPresets)
+	servePage(w, districtTemplate, districtColorPresets, defaultDistrictRequest())
 }
 
 func handleDistrictGenerate(w http.ResponseWriter, r *http.Request) {
@@ -166,41 +108,9 @@ func (r districtRequest) options() (district.Options, error) {
 		seed = &parsedSeed
 	}
 
-	options := district.Options{
-		Width:                       r.Width,
-		Height:                      r.Height,
-		Orientation:                 r.Orientation,
-		BaseColor:                   r.BaseColor,
-		AccentColor:                 r.AccentColor,
-		GridColor:                   gridColor,
-		Background:                  r.Background,
-		BaseGlow:                    r.BaseGlow,
-		BaseGlowBlurRadius:          r.BaseGlowBlurRadius,
-		BaseGlowOpacity:             r.BaseGlowOpacity,
-		AccentGlow:                  r.AccentGlow,
-		AccentGlowBlurRadius:        r.AccentGlowBlurRadius,
-		AccentGlowOpacity:           r.AccentGlowOpacity,
-		DistrictCount:               r.DistrictCount,
-		BorderLines:                 r.BorderLines,
-		BorderStep:                  r.BorderStep,
-		GridWeight:                  r.GridWeight,
-		HubWeight:                   r.HubWeight,
-		IndustrialWeight:            r.IndustrialWeight,
-		ParkWeight:                  r.ParkWeight,
-		BuildingDensity:             r.BuildingDensity,
-		MinStreetSpacing:            r.MinStreetSpacing,
-		MaxStreetSpacing:            r.MaxStreetSpacing,
-		Pitch:                       r.Pitch,
-		ComponentStrokeWidth:        r.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: r.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  r.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            r.TraceStrokeWidth,
-		TraceSpacing:                r.TraceSpacing,
-		NodeRadius:                  r.NodeRadius,
-		ShowBackgroundGrid:          r.ShowBackgroundGrid,
-		GridStrokeWidth:             r.GridStrokeWidth,
-		Seed:                        seed,
-	}
+	options := r.Options
+	options.GridColor = gridColor
+	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
 	if err := checkDistrictLimits(options); err != nil {

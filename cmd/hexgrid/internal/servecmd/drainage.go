@@ -24,75 +24,23 @@ var drainageColorPresets = func() []colorPreset {
 	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
 }()
 
+// drainageRequest is the JSON request of the drainage page. The page names each
+// option after its field in drainage.Options, and the request decodes it into
+// the embedded Options. encoding/json matches the names without regard to
+// case, so a request may also spell them in lower camel case. The fields
+// below Options take the place of the Options fields with the same names.
 type drainageRequest struct {
-	Width                       float64 `json:"width"`
-	Height                      float64 `json:"height"`
-	Orientation                 string  `json:"orientation"`
-	BaseColor                   string  `json:"baseColor"`
-	AccentColor                 string  `json:"accentColor"`
-	GridColor                   string  `json:"gridColor"`
-	Background                  string  `json:"background"`
-	BaseGlow                    bool    `json:"baseGlow"`
-	BaseGlowBlurRadius          float64 `json:"baseGlowBlurRadius"`
-	BaseGlowOpacity             float64 `json:"baseGlowOpacity"`
-	AccentGlow                  bool    `json:"accentGlow"`
-	AccentGlowBlurRadius        float64 `json:"accentGlowBlurRadius"`
-	AccentGlowOpacity           float64 `json:"accentGlowOpacity"`
-	OutletCount                 int     `json:"outletCount"`
-	OutletEdge                  string  `json:"outletEdge"`
-	ChannelStep                 int     `json:"channelStep"`
-	ChannelThreshold            int     `json:"channelThreshold"`
-	Roughness                   float64 `json:"roughness"`
-	MaxLines                    int     `json:"maxLines"`
-	AccentRivers                int     `json:"accentRivers"`
-	Pitch                       float64 `json:"pitch"`
-	ComponentStrokeWidth        float64 `json:"componentStrokeWidth"`
-	ComponentMiddleHexagonScale float64 `json:"componentMiddleHexagonScale"`
-	ComponentInnerHexagonScale  float64 `json:"componentInnerHexagonScale"`
-	TraceStrokeWidth            float64 `json:"traceStrokeWidth"`
-	TraceSpacing                float64 `json:"traceSpacing"`
-	NodeRadius                  float64 `json:"nodeRadius"`
-	ShowBackgroundGrid          bool    `json:"showBackgroundGrid"`
-	GridStrokeWidth             float64 `json:"gridStrokeWidth"`
-	Seed                        string  `json:"seed"`
-	SeedSet                     bool    `json:"seedSet"`
+	drainage.Options
+	// Seed is the text of the seed input, and SeedSet reports whether the
+	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
+	Seed    string
+	SeedSet bool
 }
 
 // defaultDrainageRequest returns the request that describes
 // drainage.DefaultOptions.
 func defaultDrainageRequest() drainageRequest {
-	o := drainage.DefaultOptions()
-	return drainageRequest{
-		Width:                       o.Width,
-		Height:                      o.Height,
-		Orientation:                 o.Orientation,
-		BaseColor:                   o.BaseColor,
-		AccentColor:                 o.AccentColor,
-		GridColor:                   o.GridColor,
-		Background:                  o.Background,
-		BaseGlow:                    o.BaseGlow,
-		BaseGlowBlurRadius:          o.BaseGlowBlurRadius,
-		BaseGlowOpacity:             o.BaseGlowOpacity,
-		AccentGlow:                  o.AccentGlow,
-		AccentGlowBlurRadius:        o.AccentGlowBlurRadius,
-		AccentGlowOpacity:           o.AccentGlowOpacity,
-		OutletCount:                 o.OutletCount,
-		OutletEdge:                  o.OutletEdge,
-		ChannelStep:                 o.ChannelStep,
-		ChannelThreshold:            o.ChannelThreshold,
-		Roughness:                   o.Roughness,
-		MaxLines:                    o.MaxLines,
-		AccentRivers:                o.AccentRivers,
-		Pitch:                       o.Pitch,
-		ComponentStrokeWidth:        o.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            o.TraceStrokeWidth,
-		TraceSpacing:                o.TraceSpacing,
-		NodeRadius:                  o.NodeRadius,
-		ShowBackgroundGrid:          o.ShowBackgroundGrid,
-		GridStrokeWidth:             o.GridStrokeWidth,
-	}
+	return drainageRequest{Options: drainage.DefaultOptions()}
 }
 
 // decodeDrainageRequest reads one JSON request object from body. The fields that
@@ -106,7 +54,7 @@ func decodeDrainageRequest(body io.Reader) (drainageRequest, error) {
 }
 
 func handleDrainagePage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, drainageTemplate, drainageColorPresets)
+	servePage(w, drainageTemplate, drainageColorPresets, defaultDrainageRequest())
 }
 
 func handleDrainageGenerate(w http.ResponseWriter, r *http.Request) {
@@ -155,38 +103,9 @@ func (r drainageRequest) options() (drainage.Options, error) {
 		seed = &parsedSeed
 	}
 
-	options := drainage.Options{
-		Width:                       r.Width,
-		Height:                      r.Height,
-		Orientation:                 r.Orientation,
-		BaseColor:                   r.BaseColor,
-		AccentColor:                 r.AccentColor,
-		GridColor:                   gridColor,
-		Background:                  r.Background,
-		BaseGlow:                    r.BaseGlow,
-		BaseGlowBlurRadius:          r.BaseGlowBlurRadius,
-		BaseGlowOpacity:             r.BaseGlowOpacity,
-		AccentGlow:                  r.AccentGlow,
-		AccentGlowBlurRadius:        r.AccentGlowBlurRadius,
-		AccentGlowOpacity:           r.AccentGlowOpacity,
-		OutletCount:                 r.OutletCount,
-		OutletEdge:                  r.OutletEdge,
-		ChannelStep:                 r.ChannelStep,
-		ChannelThreshold:            r.ChannelThreshold,
-		Roughness:                   r.Roughness,
-		MaxLines:                    r.MaxLines,
-		AccentRivers:                r.AccentRivers,
-		Pitch:                       r.Pitch,
-		ComponentStrokeWidth:        r.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: r.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  r.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            r.TraceStrokeWidth,
-		TraceSpacing:                r.TraceSpacing,
-		NodeRadius:                  r.NodeRadius,
-		ShowBackgroundGrid:          r.ShowBackgroundGrid,
-		GridStrokeWidth:             r.GridStrokeWidth,
-		Seed:                        seed,
-	}
+	options := r.Options
+	options.GridColor = gridColor
+	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
 	if err := checkDrainageLimits(options); err != nil {

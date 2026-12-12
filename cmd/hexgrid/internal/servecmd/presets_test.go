@@ -86,55 +86,46 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 	for _, test := range []struct {
 		path    string
 		presets []colorPreset
-		inputs  map[string]string
 		literal string
 	}{
 		{
 			path:    "/district",
 			presets: districtColorPresets,
-			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/truchet",
 			presets: truchetColorPresets,
-			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/drainage",
 			presets: drainageColorPresets,
-			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/dendrite",
 			presets: dendriteColorPresets,
-			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/vault",
 			presets: vaultColorPresets,
-			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/sigil",
 			presets: sigilColorPresets,
-			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/pcb",
 			presets: pcbColorPresets,
-			inputs:  map[string]string{"base": "baseColor", "accent": "accentColor", "grid": "gridColor"},
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/circuit",
 			presets: circuitColorPresets,
-			inputs:  map[string]string{"base": "color", "accent": "fontColor", "grid": "gridColor"},
 			literal: "{ base: 'color', accent: 'fontColor', grid: 'gridColor' }",
 		},
 	} {
@@ -152,11 +143,6 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 			}
 			for _, preset := range test.presets {
 				want = append(want, fmt.Sprintf(`<option value="%s">%s</option>`, preset.Name, preset.Label))
-			}
-			defaults := test.presets[0]
-			colors := map[string]string{"base": defaults.Base, "accent": defaults.Accent, "grid": defaults.Grid}
-			for color, id := range test.inputs {
-				want = append(want, fmt.Sprintf(`id="%s" type="color" value="%s"`, id, colors[color]))
 			}
 			for _, s := range want {
 				if !strings.Contains(body, s) {

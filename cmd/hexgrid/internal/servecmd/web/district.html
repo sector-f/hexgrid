@@ -33,12 +33,12 @@
       <form id="optionsForm" autocomplete="off">
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="8" required></div>
-          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy" selected>Pointy top</option><option value="flat">Flat top</option></select></div>
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
           {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Building color</label><input id="baseColor" type="color" value="#396cf8"></div>
-          <div class="field"><label for="accentColor">Border color</label><input id="accentColor" type="color" value="#e0399a"></div>
+          <div class="field"><label for="baseColor">Building color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Border color</label><input id="accentColor" name="AccentColor" type="color"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
           <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
         </div>
@@ -46,55 +46,55 @@
 
         <div class="section-title">Districts and borders</div>
         <div class="fields">
-          <div class="field"><label for="districtCount">District count</label><input id="districtCount" type="number" min="1" max="200" step="1" value="9" required></div>
-          <div class="field"><label for="borderLines">Border traces</label><input id="borderLines" type="number" min="1" max="3" step="1" value="2" required></div>
-          <div class="field full"><label for="borderStep">Border step (lattice steps)</label><input id="borderStep" type="number" min="1" max="4" step="1" value="3" required></div>
+          <div class="field"><label for="districtCount">District count</label><input id="districtCount" name="DistrictCount" type="number" min="1" max="200" step="1" required></div>
+          <div class="field"><label for="borderLines">Border traces</label><input id="borderLines" name="BorderLines" type="number" min="1" max="3" step="1" required></div>
+          <div class="field full"><label for="borderStep">Border step (lattice steps)</label><input id="borderStep" name="BorderStep" type="number" min="1" max="4" step="1" required></div>
         </div>
         <div class="hint">Each border is a bundle of 1 to 3 parallel traces. The border step is the shortest distance between two turns of a border, so a larger step gives straighter, coarser borders.</div>
 
         <div class="section-title">District styles</div>
         <div class="fields">
-          <div class="field"><label for="gridWeight">Grid weight</label><input id="gridWeight" type="number" min="0" max="1000" step="1" value="4" required></div>
-          <div class="field"><label for="hubWeight">Hub weight</label><input id="hubWeight" type="number" min="0" max="1000" step="1" value="2" required></div>
-          <div class="field"><label for="industrialWeight">Industrial weight</label><input id="industrialWeight" type="number" min="0" max="1000" step="1" value="2" required></div>
-          <div class="field"><label for="parkWeight">Park weight</label><input id="parkWeight" type="number" min="0" max="1000" step="1" value="1" required></div>
-          <div class="field full"><label for="buildingDensity">Building density</label><input id="buildingDensity" type="number" min="0" max="1" step="0.05" value="0.55" required></div>
-          <div class="field"><label for="minStreetSpacing">Minimum street spacing</label><input id="minStreetSpacing" type="number" min="2" max="8" step="1" value="2" required></div>
-          <div class="field"><label for="maxStreetSpacing">Maximum street spacing</label><input id="maxStreetSpacing" type="number" min="2" max="8" step="1" value="4" required></div>
+          <div class="field"><label for="gridWeight">Grid weight</label><input id="gridWeight" name="GridWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="hubWeight">Hub weight</label><input id="hubWeight" name="HubWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="industrialWeight">Industrial weight</label><input id="industrialWeight" name="IndustrialWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="parkWeight">Park weight</label><input id="parkWeight" name="ParkWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field full"><label for="buildingDensity">Building density</label><input id="buildingDensity" name="BuildingDensity" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="minStreetSpacing">Minimum street spacing</label><input id="minStreetSpacing" name="MinStreetSpacing" type="number" min="2" max="8" step="1" required></div>
+          <div class="field"><label for="maxStreetSpacing">Maximum street spacing</label><input id="maxStreetSpacing" name="MaxStreetSpacing" type="number" min="2" max="8" step="1" required></div>
         </div>
         <div class="hint">Each district receives a style at random in proportion to these weights, and at least one weight must be positive. A grid district has a regular street grid, a hub district has a landmark with radiating avenues, an industrial district connects large buildings with trace bundles, and a park has a ringed plaza and trails. Building density applies to grid districts, and the other styles use a fraction of it. Street spacing applies only to grid districts.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
-          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.22" required></div>
-          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" type="number" min="0.001" step="0.001" value="0.008" required></div>
-          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" value="0.007" required></div>
-          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.60" required></div>
-          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.34" required></div>
-          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0.001" step="0.001" value="0.026" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" value="0.012" required></div>
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
         </div>
         <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the junctions and street intersections.</div>
 
         <div class="section-title">Building glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" type="checkbox"><label for="baseGlowEnabled">Enable glow on buildings and streets</label></div>
-          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.03" required></div>
-          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on buildings and streets</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Border glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" type="checkbox"><label for="accentGlowEnabled">Enable glow on borders and junctions</label></div>
-          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
-          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.6" required></div>
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on borders and junctions</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">
-          <div class="field full check-field"><input id="showBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
-          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color" value="#396cf8"></div>
-          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" value="0.003" required></div>
+          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
         </div>
 
         <div class="section-title">Randomness</div>
@@ -126,45 +126,12 @@
 
   {{template "colorPresetScript" .}}
   {{template "openInEditorScript"}}
-  {{template "generatorScript"}}
+  {{template "generatorScript" .}}
   <script>
     createGeneratorPage({
       api: '/api/district/generate',
       filename: 'district.svg',
-      presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' },
-      collectOptions: ({ value, number, checked }) => ({
-        width: number('width'),
-        height: number('height'),
-        orientation: value('orientation'),
-        baseColor: value('baseColor'),
-        accentColor: value('accentColor'),
-        gridColor: value('gridColor'),
-        baseGlow: checked('baseGlowEnabled'),
-        baseGlowBlurRadius: number('baseGlowBlurRadius'),
-        baseGlowOpacity: number('baseGlowOpacity'),
-        accentGlow: checked('accentGlowEnabled'),
-        accentGlowBlurRadius: number('accentGlowBlurRadius'),
-        accentGlowOpacity: number('accentGlowOpacity'),
-        districtCount: number('districtCount'),
-        borderLines: number('borderLines'),
-        borderStep: number('borderStep'),
-        gridWeight: number('gridWeight'),
-        hubWeight: number('hubWeight'),
-        industrialWeight: number('industrialWeight'),
-        parkWeight: number('parkWeight'),
-        buildingDensity: number('buildingDensity'),
-        minStreetSpacing: number('minStreetSpacing'),
-        maxStreetSpacing: number('maxStreetSpacing'),
-        pitch: number('pitch'),
-        componentStrokeWidth: number('componentStrokeWidth'),
-        componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
-        componentInnerHexagonScale: number('componentInnerHexagonScale'),
-        traceStrokeWidth: number('traceStrokeWidth'),
-        traceSpacing: number('traceSpacing'),
-        nodeRadius: number('nodeRadius'),
-        showBackgroundGrid: checked('showBackgroundGrid'),
-        gridStrokeWidth: number('gridStrokeWidth')
-      })
+      presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }
     });
   </script>
   {{template "imageZoom"}}

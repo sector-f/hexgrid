@@ -1,4 +1,5 @@
-{{define "generatorScript"}}<script>
+{{define "generatorScript"}}<script type="application/json" id="generatorDefaults">{{.Defaults}}</script>
+  <script>
     // createGeneratorPage runs the settings form and the preview of a
     // generator page. When the user changes a setting, it waits briefly,
     // posts the options to the generator's API, and shows the SVG that the
@@ -12,14 +13,19 @@
     //   - filename is the name of the file that Save SVG downloads.
     //   - presetInputs maps "base", "accent", and "grid" to the ids of the
     //     color inputs that a color preset fills in.
-    //   - collectOptions returns the generator's options. It leaves out the
-    //     background and the seed, because createGeneratorPage adds them.
     //   - syncControls is optional. If the page passes it, it enables or
-    //     disables the page's own inputs after each change.
+    //     disables the page's own inputs after each change. It receives an
+    //     object with the functions value, number, and checked, each of which
+    //     reads the input that has the given id.
     //
-    // createGeneratorPage passes an object with the functions value, number,
-    // and checked to collectOptions and syncControls. Each of these functions
-    // reads the input that has the given id.
+    // The name of each option input is the name of a field of the
+    // generator's request, which is the field's name in the generator's
+    // Options type. createGeneratorPage sends the value of every named input
+    // in the form, and it adds the Background, Seed, and SeedSet fields from
+    // the background and seed controls. When the page starts, it fills the
+    // named inputs from the generatorDefaults block, which holds the default
+    // request that the server sends with the page. It then applies the
+    // default color preset, which also chooses the background.
     function createGeneratorPage(page) {
       const form = document.getElementById('optionsForm');
       const preview = document.getElementById('preview');
@@ -50,15 +56,30 @@
         if (page.syncControls) page.syncControls(fields);
       }
 
+      const optionInputs = [...form.elements].filter(element => element.name);
+
+      function applyDefaults() {
+        const defaults = JSON.parse(document.getElementById('generatorDefaults').textContent);
+        for (const input of optionInputs) {
+          if (input.type === 'checkbox') input.checked = defaults[input.name];
+          else input.value = defaults[input.name];
+        }
+        applyColorPreset('default', page.presetInputs);
+      }
+
       function collectOptions() {
+        const options = {};
+        for (const input of optionInputs) {
+          if (input.type === 'checkbox') options[input.name] = input.checked;
+          else if (input.type === 'number') options[input.name] = Number(input.value);
+          else options[input.name] = input.value;
+        }
         let background = backgroundMode.value;
         if (background === 'custom') background = fields.value('backgroundColor');
-        return {
-          ...page.collectOptions(fields),
-          background,
-          seed: seedInput.value.trim(),
-          seedSet: seedSet.checked
-        };
+        options.Background = background;
+        options.Seed = seedInput.value.trim();
+        options.SeedSet = seedSet.checked;
+        return options;
       }
 
       function setStatus(message, isError = false) {
@@ -169,6 +190,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
+      applyDefaults();
       syncControls();
       generate();
     }

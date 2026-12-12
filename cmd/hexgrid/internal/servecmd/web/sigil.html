@@ -33,12 +33,12 @@
       <form id="optionsForm" autocomplete="off">
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" type="number" min="0.1" max="100" step="0.1" value="10" required></div>
-          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation"><option value="pointy" selected>Pointy top</option><option value="flat">Flat top</option></select></div>
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
           {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Base color</label><input id="baseColor" type="color" value="#f2c14e"></div>
-          <div class="field"><label for="accentColor">Accent color</label><input id="accentColor" type="color" value="#b15eff"></div>
+          <div class="field"><label for="baseColor">Base color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Accent color</label><input id="accentColor" name="AccentColor" type="color"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
           <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
         </div>
@@ -46,71 +46,71 @@
 
         <div class="section-title">Symmetry and components</div>
         <div class="fields">
-          <div class="field full"><label for="symmetry">Symmetry</label><select id="symmetry"><option value="d6" selected>Snowflake (6 rotations and mirrors)</option><option value="d3">Triangle (3 rotations and mirrors)</option><option value="d2">Insignia (mirrors across both axes)</option><option value="mirror">Mirror (left and right)</option></select></div>
-          <div class="field"><label for="componentGroups">Component groups</label><input id="componentGroups" type="number" min="1" max="40" step="1" value="8" required></div>
-          <div class="field"><label for="centerRadius">Center radius</label><input id="centerRadius" type="number" min="0" max="6" step="0.1" value="2.2" required></div>
-          <div class="field"><label for="minComponentRadius">Minimum radius</label><input id="minComponentRadius" type="number" min="0.3" max="4" step="0.1" value="0.4" required></div>
-          <div class="field"><label for="maxComponentRadius">Maximum radius</label><input id="maxComponentRadius" type="number" min="0.3" max="4" step="0.1" value="1.6" required></div>
+          <div class="field full"><label for="symmetry">Symmetry</label><select id="symmetry" name="Symmetry"><option value="d6">Snowflake (6 rotations and mirrors)</option><option value="d3">Triangle (3 rotations and mirrors)</option><option value="d2">Insignia (mirrors across both axes)</option><option value="mirror">Mirror (left and right)</option></select></div>
+          <div class="field"><label for="componentGroups">Component groups</label><input id="componentGroups" name="ComponentGroups" type="number" min="1" max="40" step="1" required></div>
+          <div class="field"><label for="centerRadius">Center radius</label><input id="centerRadius" name="CenterRadius" type="number" min="0" max="6" step="0.1" required></div>
+          <div class="field"><label for="minComponentRadius">Minimum radius</label><input id="minComponentRadius" name="MinComponentRadius" type="number" min="0.3" max="4" step="0.1" required></div>
+          <div class="field"><label for="maxComponentRadius">Maximum radius</label><input id="maxComponentRadius" name="MaxComponentRadius" type="number" min="0.3" max="4" step="0.1" required></div>
         </div>
         <div class="hint">The generator repeats every component and trace with the rotations and mirror images of the symmetry. Each group adds one component at a random position and a copy at every symmetric image of that position. Radii are multiples of the grid pitch, and a center radius of 0 omits the central component.</div>
 
         <div class="section-title">Connections</div>
         <div class="fields">
-          <div class="field full"><label for="extraConnections">Extra connections</label><input id="extraConnections" type="number" min="0" max="20" step="1" value="2" required></div>
-          <div class="field"><label for="minLines">Minimum traces</label><input id="minLines" type="number" min="1" max="3" step="1" value="1" required></div>
-          <div class="field"><label for="maxLines">Maximum traces</label><input id="maxLines" type="number" min="1" max="3" step="1" value="3" required></div>
-          <div class="field"><label for="rayProbability">Ray probability</label><input id="rayProbability" type="number" min="0" max="1" step="0.05" value="0.4" required></div>
-          <div class="field"><label for="accentProbability">Accent probability</label><input id="accentProbability" type="number" min="0" max="1" step="0.05" value="0.25" required></div>
-          <div class="field full check-field"><input id="accentCenter" type="checkbox" checked><label for="accentCenter">Draw the center in the accent color</label></div>
+          <div class="field full"><label for="extraConnections">Extra connections</label><input id="extraConnections" name="ExtraConnections" type="number" min="0" max="20" step="1" required></div>
+          <div class="field"><label for="minLines">Minimum traces</label><input id="minLines" name="MinLines" type="number" min="1" max="3" step="1" required></div>
+          <div class="field"><label for="maxLines">Maximum traces</label><input id="maxLines" name="MaxLines" type="number" min="1" max="3" step="1" required></div>
+          <div class="field"><label for="rayProbability">Ray probability</label><input id="rayProbability" name="RayProbability" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="accentProbability">Accent probability</label><input id="accentProbability" name="AccentProbability" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field full check-field"><input id="accentCenter" name="AccentCenter" type="checkbox"><label for="accentCenter">Draw the center in the accent color</label></div>
         </div>
         <div class="hint">Connections grow from the center like a tree, and extra connections form loops. Each connection is a bundle of parallel traces. A group of components can send short rays outward that end at terminal pads.</div>
 
         <div class="section-title">Chaos</div>
         <div class="fields">
-          <div class="field"><label for="corruption">Corruption</label><input id="corruption" type="number" min="0" max="1" step="0.01" value="0" required></div>
-          <div class="field"><label for="breaches">Breaches</label><input id="breaches" type="number" min="0" max="8" step="1" value="0" required></div>
-          <div class="field"><label for="breachColor">Breach color</label><input id="breachColor" type="color" value="#ff2e63"></div>
+          <div class="field"><label for="corruption">Corruption</label><input id="corruption" name="Corruption" type="number" min="0" max="1" step="0.01" required></div>
+          <div class="field"><label for="breaches">Breaches</label><input id="breaches" name="Breaches" type="number" min="0" max="8" step="1" required></div>
+          <div class="field"><label for="breachColor">Breach color</label><input id="breachColor" name="BreachColor" type="color"></div>
         </div>
         <div class="hint">Corruption removes components and cuts traces at random, which breaks the symmetry. The generator routes each breach from a port on the rim along a new path to the intact traces, and then along those traces to the center. It draws the breaches in the breach color. Breaches require a central component.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
-          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" type="number" min="0.001" step="0.01" value="0.18" required></div>
-          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" type="number" min="0.001" step="0.001" value="0.008" required></div>
-          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" type="number" min="0.001" step="0.001" value="0.007" required></div>
-          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.60" required></div>
-          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" value="0.34" required></div>
-          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" type="number" min="0.001" step="0.001" value="0.022" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" value="0.011" required></div>
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
         </div>
         <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must fit inside the smallest component. For a printed patch, increase the pitch and every width together.</div>
 
         <div class="section-title">Base glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" type="checkbox"><label for="baseGlowEnabled">Enable glow on the base traces and components</label></div>
-          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.03" required></div>
-          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.55" required></div>
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the base traces and components</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Accent glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" type="checkbox"><label for="accentGlowEnabled">Enable glow on the accent traces and components</label></div>
-          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
-          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.7" required></div>
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the accent traces and components</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Breach glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="breachGlowEnabled" type="checkbox"><label for="breachGlowEnabled">Enable glow on the breach routes</label></div>
-          <div class="field"><label for="breachGlowBlurRadius">Blur radius (in)</label><input id="breachGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" value="0.05" required></div>
-          <div class="field"><label for="breachGlowOpacity">Opacity</label><input id="breachGlowOpacity" type="number" min="0.01" max="1" step="0.05" value="0.7" required></div>
+          <div class="field full check-field"><input id="breachGlowEnabled" name="BreachGlow" type="checkbox"><label for="breachGlowEnabled">Enable glow on the breach routes</label></div>
+          <div class="field"><label for="breachGlowBlurRadius">Blur radius (in)</label><input id="breachGlowBlurRadius" name="BreachGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="breachGlowOpacity">Opacity</label><input id="breachGlowOpacity" name="BreachGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">
-          <div class="field full check-field"><input id="showBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
-          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color" value="#f2c14e"></div>
-          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" value="0.003" required></div>
+          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
         </div>
 
         <div class="section-title">Randomness</div>
@@ -142,52 +142,12 @@
 
   {{template "colorPresetScript" .}}
   {{template "openInEditorScript"}}
-  {{template "generatorScript"}}
+  {{template "generatorScript" .}}
   <script>
     createGeneratorPage({
       api: '/api/sigil/generate',
       filename: 'sigil.svg',
       presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' },
-      collectOptions: ({ value, number, checked }) => ({
-        width: number('width'),
-        height: number('height'),
-        orientation: value('orientation'),
-        baseColor: value('baseColor'),
-        accentColor: value('accentColor'),
-        gridColor: value('gridColor'),
-        baseGlow: checked('baseGlowEnabled'),
-        baseGlowBlurRadius: number('baseGlowBlurRadius'),
-        baseGlowOpacity: number('baseGlowOpacity'),
-        accentGlow: checked('accentGlowEnabled'),
-        accentGlowBlurRadius: number('accentGlowBlurRadius'),
-        accentGlowOpacity: number('accentGlowOpacity'),
-        breachColor: value('breachColor'),
-        breachGlow: checked('breachGlowEnabled'),
-        breachGlowBlurRadius: number('breachGlowBlurRadius'),
-        breachGlowOpacity: number('breachGlowOpacity'),
-        symmetry: value('symmetry'),
-        componentGroups: number('componentGroups'),
-        centerRadius: number('centerRadius'),
-        minComponentRadius: number('minComponentRadius'),
-        maxComponentRadius: number('maxComponentRadius'),
-        extraConnections: number('extraConnections'),
-        minLines: number('minLines'),
-        maxLines: number('maxLines'),
-        rayProbability: number('rayProbability'),
-        accentProbability: number('accentProbability'),
-        accentCenter: checked('accentCenter'),
-        corruption: number('corruption'),
-        breaches: number('breaches'),
-        pitch: number('pitch'),
-        componentStrokeWidth: number('componentStrokeWidth'),
-        componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
-        componentInnerHexagonScale: number('componentInnerHexagonScale'),
-        traceStrokeWidth: number('traceStrokeWidth'),
-        traceSpacing: number('traceSpacing'),
-        nodeRadius: number('nodeRadius'),
-        showBackgroundGrid: checked('showBackgroundGrid'),
-        gridStrokeWidth: number('gridStrokeWidth')
-      }),
       syncControls: ({ number }) => {
         document.getElementById('accentCenter').disabled = number('centerRadius') === 0;
       }

@@ -51,6 +51,10 @@ type pageData struct {
 	// Editor describes the editor, which the navigation bar links to apart
 	// from the generators.
 	Editor generatorPage
+	// Defaults is the default request of the page's API. A generator page
+	// fills its inputs from it, and the editor starts with it if the browser
+	// has no saved layout.
+	Defaults any
 }
 
 // NewCommand builds the serve subcommand.
@@ -120,9 +124,10 @@ func securityHeaders(next http.Handler) http.Handler {
 }
 
 // servePage renders a generator page with a new random seed, the page's color
-// presets, and the navigation bar. The name of page must match an entry in
-// generatorPages so that the navigation bar can mark the current page.
-func servePage(w http.ResponseWriter, page *template.Template, presets []colorPreset) {
+// presets, the default request of the generator's API, and the navigation bar.
+// The name of page must match an entry in generatorPages so that the
+// navigation bar can mark the current page.
+func servePage(w http.ResponseWriter, page *template.Template, presets []colorPreset, defaults any) {
 	seed, err := randomSeed()
 	if err != nil {
 		http.Error(w, "could not initialize random seed", http.StatusInternalServerError)
@@ -136,6 +141,7 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 		Page:       page.Name(),
 		Generators: generatorPages,
 		Editor:     editorPage,
+		Defaults:   defaults,
 	}); err != nil {
 		log.Printf("render %s template: %v", page.Name(), err)
 	}

@@ -24,79 +24,23 @@ var vaultColorPresets = func() []colorPreset {
 	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
 }()
 
+// vaultRequest is the JSON request of the vault page. The page names each
+// option after its field in vault.Options, and the request decodes it into
+// the embedded Options. encoding/json matches the names without regard to
+// case, so a request may also spell them in lower camel case. The fields
+// below Options take the place of the Options fields with the same names.
 type vaultRequest struct {
-	Width                       float64 `json:"width"`
-	Height                      float64 `json:"height"`
-	Orientation                 string  `json:"orientation"`
-	BaseColor                   string  `json:"baseColor"`
-	AccentColor                 string  `json:"accentColor"`
-	GridColor                   string  `json:"gridColor"`
-	Background                  string  `json:"background"`
-	BaseGlow                    bool    `json:"baseGlow"`
-	BaseGlowBlurRadius          float64 `json:"baseGlowBlurRadius"`
-	BaseGlowOpacity             float64 `json:"baseGlowOpacity"`
-	AccentGlow                  bool    `json:"accentGlow"`
-	AccentGlowBlurRadius        float64 `json:"accentGlowBlurRadius"`
-	AccentGlowOpacity           float64 `json:"accentGlowOpacity"`
-	VaultCount                  int     `json:"vaultCount"`
-	Walls                       int     `json:"walls"`
-	GatesPerWall                int     `json:"gatesPerWall"`
-	WallLines                   int     `json:"wallLines"`
-	CorridorStep                int     `json:"corridorStep"`
-	Straightness                float64 `json:"straightness"`
-	IntrusionRoute              bool    `json:"intrusionRoute"`
-	Trunks                      bool    `json:"trunks"`
-	TrunkLines                  int     `json:"trunkLines"`
-	Pitch                       float64 `json:"pitch"`
-	ComponentStrokeWidth        float64 `json:"componentStrokeWidth"`
-	ComponentMiddleHexagonScale float64 `json:"componentMiddleHexagonScale"`
-	ComponentInnerHexagonScale  float64 `json:"componentInnerHexagonScale"`
-	TraceStrokeWidth            float64 `json:"traceStrokeWidth"`
-	TraceSpacing                float64 `json:"traceSpacing"`
-	NodeRadius                  float64 `json:"nodeRadius"`
-	ShowBackgroundGrid          bool    `json:"showBackgroundGrid"`
-	GridStrokeWidth             float64 `json:"gridStrokeWidth"`
-	Seed                        string  `json:"seed"`
-	SeedSet                     bool    `json:"seedSet"`
+	vault.Options
+	// Seed is the text of the seed input, and SeedSet reports whether the
+	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
+	Seed    string
+	SeedSet bool
 }
 
 // defaultVaultRequest returns the request that describes
 // vault.DefaultOptions.
 func defaultVaultRequest() vaultRequest {
-	o := vault.DefaultOptions()
-	return vaultRequest{
-		Width:                       o.Width,
-		Height:                      o.Height,
-		Orientation:                 o.Orientation,
-		BaseColor:                   o.BaseColor,
-		AccentColor:                 o.AccentColor,
-		GridColor:                   o.GridColor,
-		Background:                  o.Background,
-		BaseGlow:                    o.BaseGlow,
-		BaseGlowBlurRadius:          o.BaseGlowBlurRadius,
-		BaseGlowOpacity:             o.BaseGlowOpacity,
-		AccentGlow:                  o.AccentGlow,
-		AccentGlowBlurRadius:        o.AccentGlowBlurRadius,
-		AccentGlowOpacity:           o.AccentGlowOpacity,
-		VaultCount:                  o.VaultCount,
-		Walls:                       o.Walls,
-		GatesPerWall:                o.GatesPerWall,
-		WallLines:                   o.WallLines,
-		CorridorStep:                o.CorridorStep,
-		Straightness:                o.Straightness,
-		IntrusionRoute:              o.IntrusionRoute,
-		Trunks:                      o.Trunks,
-		TrunkLines:                  o.TrunkLines,
-		Pitch:                       o.Pitch,
-		ComponentStrokeWidth:        o.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            o.TraceStrokeWidth,
-		TraceSpacing:                o.TraceSpacing,
-		NodeRadius:                  o.NodeRadius,
-		ShowBackgroundGrid:          o.ShowBackgroundGrid,
-		GridStrokeWidth:             o.GridStrokeWidth,
-	}
+	return vaultRequest{Options: vault.DefaultOptions()}
 }
 
 // decodeVaultRequest reads one JSON request object from body. The fields that
@@ -110,7 +54,7 @@ func decodeVaultRequest(body io.Reader) (vaultRequest, error) {
 }
 
 func handleVaultPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, vaultTemplate, vaultColorPresets)
+	servePage(w, vaultTemplate, vaultColorPresets, defaultVaultRequest())
 }
 
 func handleVaultGenerate(w http.ResponseWriter, r *http.Request) {
@@ -159,40 +103,9 @@ func (r vaultRequest) options() (vault.Options, error) {
 		seed = &parsedSeed
 	}
 
-	options := vault.Options{
-		Width:                       r.Width,
-		Height:                      r.Height,
-		Orientation:                 r.Orientation,
-		BaseColor:                   r.BaseColor,
-		AccentColor:                 r.AccentColor,
-		GridColor:                   gridColor,
-		Background:                  r.Background,
-		BaseGlow:                    r.BaseGlow,
-		BaseGlowBlurRadius:          r.BaseGlowBlurRadius,
-		BaseGlowOpacity:             r.BaseGlowOpacity,
-		AccentGlow:                  r.AccentGlow,
-		AccentGlowBlurRadius:        r.AccentGlowBlurRadius,
-		AccentGlowOpacity:           r.AccentGlowOpacity,
-		VaultCount:                  r.VaultCount,
-		Walls:                       r.Walls,
-		GatesPerWall:                r.GatesPerWall,
-		WallLines:                   r.WallLines,
-		CorridorStep:                r.CorridorStep,
-		Straightness:                r.Straightness,
-		IntrusionRoute:              r.IntrusionRoute,
-		Trunks:                      r.Trunks,
-		TrunkLines:                  r.TrunkLines,
-		Pitch:                       r.Pitch,
-		ComponentStrokeWidth:        r.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: r.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  r.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            r.TraceStrokeWidth,
-		TraceSpacing:                r.TraceSpacing,
-		NodeRadius:                  r.NodeRadius,
-		ShowBackgroundGrid:          r.ShowBackgroundGrid,
-		GridStrokeWidth:             r.GridStrokeWidth,
-		Seed:                        seed,
-	}
+	options := r.Options
+	options.GridColor = gridColor
+	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
 	if err := checkVaultLimits(options); err != nil {
