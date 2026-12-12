@@ -30,9 +30,25 @@ func Generate(options Options) (string, error) {
 // GenerateContext is like Generate, but it stops if ctx is done, in which case it
 // returns an error that wraps ctx.Err().
 func GenerateContext(ctx context.Context, options Options) (string, error) {
-	o, err := normalizeOptions(options)
+	scene, err := GenerateScene(ctx, options)
 	if err != nil {
 		return "", err
+	}
+	svg, err := hexgrid.Render(scene)
+	if err != nil {
+		return "", fmt.Errorf("render Truchet pattern: %w", err)
+	}
+	return svg, nil
+}
+
+// GenerateScene builds the scene that GenerateContext renders, without
+// rendering it. The scene's Metadata holds the options and the seed, as the
+// metadata of the SVG does. Like GenerateContext, GenerateScene stops if ctx is
+// done, in which case it returns an error that wraps ctx.Err().
+func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) {
+	o, err := normalizeOptions(options)
+	if err != nil {
+		return hexgrid.Scene{}, err
 	}
 	seed := time.Now().UnixNano()
 	if o.Seed != nil {
@@ -42,18 +58,14 @@ func GenerateContext(ctx context.Context, options Options) (string, error) {
 	recorded.Seed = &seed
 	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
 	if err != nil {
-		return "", err
+		return hexgrid.Scene{}, err
 	}
 
 	p, err := buildPattern(ctx, o, rand.New(rand.NewSource(seed)))
 	if err != nil {
-		return "", err
+		return hexgrid.Scene{}, err
 	}
-	svg, err := renderPattern(o, p, metadata)
-	if err != nil {
-		return "", fmt.Errorf("render Truchet pattern: %w", err)
-	}
-	return svg, nil
+	return patternScene(o, p, metadata), nil
 }
 
 // buildPattern lays out the tiles, joins their routes into curves, and
@@ -123,8 +135,8 @@ func (t *tiling) ringIsEmpty(center hexgrid.GridPosition) bool {
 	return true
 }
 
-// renderPattern renders p as SVG and stores metadata in it.
-func renderPattern(o Options, p pattern, metadata string) (string, error) {
+// patternScene returns the scene that draws p, with metadata stored in it.
+func patternScene(o Options, p pattern, metadata string) hexgrid.Scene {
 	base := hexgrid.DefaultOptions()
 	base.Width = o.Width
 	base.Height = o.Height
@@ -169,5 +181,5 @@ func renderPattern(o Options, p pattern, metadata string) (string, error) {
 			Traces:         p.Accent.traces,
 		}}
 	}
-	return hexgrid.Render(scene)
+	return scene
 }

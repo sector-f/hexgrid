@@ -268,7 +268,7 @@ func checkPatternInvariants(t *testing.T, o Options, seed int64) {
 		}
 	}
 
-	if _, err := renderPattern(o, p, ""); err != nil {
+	if _, err := hexgrid.Render(patternScene(o, p, "")); err != nil {
 		t.Errorf("render: %v", err)
 	}
 }
