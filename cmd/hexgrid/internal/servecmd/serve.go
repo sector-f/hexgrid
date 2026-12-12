@@ -1,4 +1,8 @@
-package main
+// Package servecmd implements the serve subcommand of hexgrid, which serves
+// the web interfaces of the generators and the editor over HTTP. The pages'
+// HTML templates and the landing page's card images are in the web
+// directory, and the program embeds them when you build it.
+package servecmd
 
 import (
 	"context"
@@ -49,8 +53,8 @@ type pageData struct {
 	Editor generatorPage
 }
 
-// newServeCommand builds the serve subcommand.
-func newServeCommand() *cobra.Command {
+// NewCommand builds the serve subcommand.
+func NewCommand() *cobra.Command {
 	var addr string
 	cmd := &cobra.Command{
 		Use:   "serve",

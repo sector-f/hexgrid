@@ -1,4 +1,4 @@
-package main
+package servecmd
 
 import (
 	"embed"
@@ -7,13 +7,13 @@ import (
 	"net/http"
 )
 
-//go:embed landing.html
+//go:embed web/landing.html
 var landingHTML string
 
 // cardImages holds the backgrounds of the landing page's cards. The script
-// images/generate.sh creates them with the hexgrid program.
+// web/images/generate.sh creates them with the hexgrid program.
 //
-//go:embed images/*.svg
+//go:embed web/images/*.svg
 var cardImages embed.FS
 
 var landingTemplate = template.Must(template.New("landing").Parse(landingHTML))
@@ -22,7 +22,7 @@ var landingTemplate = template.Must(template.New("landing").Parse(landingHTML))
 // page and for the navigation bar at the top of every page.
 type generatorPage struct {
 	// Name is the page's path without the leading slash. It is also the name
-	// of the page's template and the base name of its card image in images/.
+	// of the page's template and the base name of its card image in web/images/.
 	Name string
 	// Title is the generator's short name, which the landing page and the
 	// navigation bar display.
@@ -67,7 +67,7 @@ func handleLandingPage(w http.ResponseWriter, r *http.Request) {
 
 // handleCardImage serves one of the landing page's card images. The {name}
 // wildcard cannot contain a slash, so the handler serves only the files in
-// images/, and it responds with 404 if no image has the name.
+// web/images/, and it responds with 404 if no image has the name.
 func handleCardImage(w http.ResponseWriter, r *http.Request) {
-	http.ServeFileFS(w, r, cardImages, "images/"+r.PathValue("name"))
+	http.ServeFileFS(w, r, cardImages, "web/images/"+r.PathValue("name"))
 }

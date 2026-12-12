@@ -1,4 +1,4 @@
-package main
+package servecmd
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-//go:embed truchet.html
+//go:embed web/truchet.html
 var truchetHTML string
 
 var truchetTemplate = newPageTemplate("truchet", truchetHTML)

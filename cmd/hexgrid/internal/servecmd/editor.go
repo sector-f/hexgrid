@@ -1,4 +1,4 @@
-package main
+package servecmd
 
 import (
 	"context"
@@ -18,7 +18,7 @@ import (
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-//go:embed editor.html
+//go:embed web/editor.html
 var editorHTML string
 
 var editorTemplate = newPageTemplate("editor", editorHTML)

@@ -1,4 +1,4 @@
-package main
+package servecmd
 
 import (
 	"cmp"
@@ -15,7 +15,7 @@ import (
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-//go:embed circuit.html
+//go:embed web/circuit.html
 var circuitHTML string
 
 var circuitTemplate = newPageTemplate("circuit", circuitHTML)

@@ -1,4 +1,4 @@
-package main
+package servecmd
 
 import (
 	"cmp"
@@ -7,19 +7,19 @@ import (
 	"strings"
 )
 
-//go:embed presets.html
+//go:embed web/presets.html
 var colorPresetsHTML string
 
-//go:embed nav.html
+//go:embed web/nav.html
 var generatorNavHTML string
 
-//go:embed page.html
+//go:embed web/page.html
 var pageStyleHTML string
 
-//go:embed editorlink.html
+//go:embed web/editorlink.html
 var editorLinkHTML string
 
-//go:embed zoom.html
+//go:embed web/zoom.html
 var zoomHTML string
 
 // colorPreset is a named palette in the color preset menu of the generator

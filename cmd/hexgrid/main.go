@@ -8,6 +8,7 @@ package main
 import (
 	"os"
 
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/servecmd"
 	"github.com/spf13/cobra"
 )
 
@@ -23,7 +24,7 @@ func newRootCommand() *cobra.Command {
 		SilenceUsage:      true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
 	}
-	root.AddCommand(newCircuitCommand(), newPCBCommand(), newDistrictCommand(), newTruchetCommand(), newDrainageCommand(), newDendriteCommand(), newVaultCommand(), newSigilCommand(), newServeCommand())
+	root.AddCommand(newCircuitCommand(), newPCBCommand(), newDistrictCommand(), newTruchetCommand(), newDrainageCommand(), newDendriteCommand(), newVaultCommand(), newSigilCommand(), servecmd.NewCommand())
 	return root
 }
 

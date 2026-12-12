@@ -780,17 +780,17 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 ./hexgrid serve --addr 0.0.0.0:8080
 ```
 
-The landing page at `/` shows the editor's card in its header, apart from the grid of the generators' cards below it, because the editor is not a generator. The background of each card is an example of that page's output, and clicking a card opens the page. Every page has a navigation bar at the top that links to the landing page, to the generators, and to the editor, and that highlights the current page. The editor's link sits at the right end of the bar, apart from the generators. The generator pages share the style in [`page.html`](page.html), which matches the landing page, and each page defines only its own accent colors.
+The landing page at `/` shows the editor's card in its header, apart from the grid of the generators' cards below it, because the editor is not a generator. The background of each card is an example of that page's output, and clicking a card opens the page. Every page has a navigation bar at the top that links to the landing page, to the generators, and to the editor, and that highlights the current page. The editor's link sits at the right end of the bar, apart from the generators. The generator pages share the style in [`page.html`](internal/servecmd/web/page.html), which matches the landing page, and each page defines only its own accent colors.
 
-The card images are SVG files in [`images/`](images), and the program embeds them when you build it. The [`images/generate.sh`](images/generate.sh) script regenerates them with the `hexgrid` program. Run it after a change to a generator's output, and then rebuild `hexgrid`:
+The card images are SVG files in [`internal/servecmd/web/images/`](internal/servecmd/web/images), and the program embeds them when you build it. The [`generate.sh`](internal/servecmd/web/images/generate.sh) script in that directory regenerates them with the `hexgrid` program. Run it after a change to a generator's output, and then rebuild `hexgrid`:
 
 ```sh
-cmd/hexgrid/images/generate.sh
+cmd/hexgrid/internal/servecmd/web/images/generate.sh
 ```
 
-The script does not regenerate `images/editor.svg`, because no generator draws it. That image is a layout that was saved from the editor. To change it, open it in the editor with Open SVG, edit it, and save it back to `images/editor.svg`.
+The script does not regenerate `editor.svg`, because no generator draws it. That image is a layout that was saved from the editor. To change it, open it in the editor with Open SVG, edit it, and save it back to `editor.svg` in the same directory.
 
-To add a generator to the landing page and the navigation bar, add an entry to `generatorPages` in `serve_landing.go` and add a command that writes `images/<name>.svg` to `generate.sh`.
+To add a generator to the landing page and the navigation bar, add an entry to `generatorPages` in [`internal/servecmd/landing.go`](internal/servecmd/landing.go) and add a command that writes `<name>.svg` to `generate.sh`.
 
 ### Routes
 
@@ -916,7 +916,7 @@ Each preset has a base color, an accent color, a grid color, and a background co
 
 The circuit page uses the font color only if you select "Use a custom font color." Otherwise, the labels use the stroke color.
 
-The shared presets are defined in `sharedColorPresets` in [`presets.go`](presets.go). If you add or change an entry there, the menu of every page changes. Each page builds its "Default colors" preset from its generator's `DefaultOptions`.
+The shared presets are defined in `sharedColorPresets` in [`internal/servecmd/presets.go`](internal/servecmd/presets.go). If you add or change an entry there, the menu of every page changes. Each page builds its "Default colors" preset from its generator's `DefaultOptions`.
 
 ### Limits
 

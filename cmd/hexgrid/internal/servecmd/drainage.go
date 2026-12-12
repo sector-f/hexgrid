@@ -1,4 +1,4 @@
-package main
+package servecmd
 
 import (
 	"context"
@@ -9,27 +9,22 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sector-f/hexgrid/generators/district"
+	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-//go:embed district.html
-var districtHTML string
+//go:embed web/drainage.html
+var drainageHTML string
 
-var districtTemplate = newPageTemplate("district", districtHTML)
+var drainageTemplate = newPageTemplate("drainage", drainageHTML)
 
-// districtColorPresets is the color preset menu of the district page.
-var districtColorPresets = func() []colorPreset {
-	o := district.DefaultOptions()
+// drainageColorPresets is the color preset menu of the drainage page.
+var drainageColorPresets = func() []colorPreset {
+	o := drainage.DefaultOptions()
 	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
 }()
 
-// maxWebDistrictCount is the largest district count that a web request may ask
-// for. The cost of generation grows with the product of the district count and
-// the number of lattice cells.
-const maxWebDistrictCount = 200
-
-type districtRequest struct {
+type drainageRequest struct {
 	Width                       float64 `json:"width"`
 	Height                      float64 `json:"height"`
 	Orientation                 string  `json:"orientation"`
@@ -43,16 +38,13 @@ type districtRequest struct {
 	AccentGlow                  bool    `json:"accentGlow"`
 	AccentGlowBlurRadius        float64 `json:"accentGlowBlurRadius"`
 	AccentGlowOpacity           float64 `json:"accentGlowOpacity"`
-	DistrictCount               int     `json:"districtCount"`
-	BorderLines                 int     `json:"borderLines"`
-	BorderStep                  int     `json:"borderStep"`
-	GridWeight                  int     `json:"gridWeight"`
-	HubWeight                   int     `json:"hubWeight"`
-	IndustrialWeight            int     `json:"industrialWeight"`
-	ParkWeight                  int     `json:"parkWeight"`
-	BuildingDensity             float64 `json:"buildingDensity"`
-	MinStreetSpacing            int     `json:"minStreetSpacing"`
-	MaxStreetSpacing            int     `json:"maxStreetSpacing"`
+	OutletCount                 int     `json:"outletCount"`
+	OutletEdge                  string  `json:"outletEdge"`
+	ChannelStep                 int     `json:"channelStep"`
+	ChannelThreshold            int     `json:"channelThreshold"`
+	Roughness                   float64 `json:"roughness"`
+	MaxLines                    int     `json:"maxLines"`
+	AccentRivers                int     `json:"accentRivers"`
 	Pitch                       float64 `json:"pitch"`
 	ComponentStrokeWidth        float64 `json:"componentStrokeWidth"`
 	ComponentMiddleHexagonScale float64 `json:"componentMiddleHexagonScale"`
@@ -66,11 +58,11 @@ type districtRequest struct {
 	SeedSet                     bool    `json:"seedSet"`
 }
 
-// defaultDistrictRequest returns the request that describes
-// district.DefaultOptions.
-func defaultDistrictRequest() districtRequest {
-	o := district.DefaultOptions()
-	return districtRequest{
+// defaultDrainageRequest returns the request that describes
+// drainage.DefaultOptions.
+func defaultDrainageRequest() drainageRequest {
+	o := drainage.DefaultOptions()
+	return drainageRequest{
 		Width:                       o.Width,
 		Height:                      o.Height,
 		Orientation:                 o.Orientation,
@@ -84,16 +76,13 @@ func defaultDistrictRequest() districtRequest {
 		AccentGlow:                  o.AccentGlow,
 		AccentGlowBlurRadius:        o.AccentGlowBlurRadius,
 		AccentGlowOpacity:           o.AccentGlowOpacity,
-		DistrictCount:               o.DistrictCount,
-		BorderLines:                 o.BorderLines,
-		BorderStep:                  o.BorderStep,
-		GridWeight:                  o.GridWeight,
-		HubWeight:                   o.HubWeight,
-		IndustrialWeight:            o.IndustrialWeight,
-		ParkWeight:                  o.ParkWeight,
-		BuildingDensity:             o.BuildingDensity,
-		MinStreetSpacing:            o.MinStreetSpacing,
-		MaxStreetSpacing:            o.MaxStreetSpacing,
+		OutletCount:                 o.OutletCount,
+		OutletEdge:                  o.OutletEdge,
+		ChannelStep:                 o.ChannelStep,
+		ChannelThreshold:            o.ChannelThreshold,
+		Roughness:                   o.Roughness,
+		MaxLines:                    o.MaxLines,
+		AccentRivers:                o.AccentRivers,
 		Pitch:                       o.Pitch,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
@@ -106,23 +95,23 @@ func defaultDistrictRequest() districtRequest {
 	}
 }
 
-// decodeDistrictRequest reads one JSON request object from body. The fields that
-// the object omits keep the values that defaultDistrictRequest gives them.
-func decodeDistrictRequest(body io.Reader) (districtRequest, error) {
-	request := defaultDistrictRequest()
+// decodeDrainageRequest reads one JSON request object from body. The fields that
+// the object omits keep the values that defaultDrainageRequest gives them.
+func decodeDrainageRequest(body io.Reader) (drainageRequest, error) {
+	request := defaultDrainageRequest()
 	if err := decodeJSON(body, &request); err != nil {
-		return districtRequest{}, err
+		return drainageRequest{}, err
 	}
 	return request, nil
 }
 
-func handleDistrictPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, districtTemplate, districtColorPresets)
+func handleDrainagePage(w http.ResponseWriter, r *http.Request) {
+	servePage(w, drainageTemplate, drainageColorPresets)
 }
 
-func handleDistrictGenerate(w http.ResponseWriter, r *http.Request) {
+func handleDrainageGenerate(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
-	request, err := decodeDistrictRequest(r.Body)
+	request, err := decodeDrainageRequest(r.Body)
 	if err != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
 		return
@@ -135,38 +124,38 @@ func handleDistrictGenerate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	serveGeneration(w, r, func(ctx context.Context) (string, error) {
-		return district.GenerateContext(ctx, options)
+		return drainage.GenerateContext(ctx, options)
 	})
 }
 
 // options converts the request into generator options. It enforces the server's
 // resource limits and the checks that apply only to web requests, and it leaves
-// the other checks to district.Options.Validate.
-func (r districtRequest) options() (district.Options, error) {
+// the other checks to drainage.Options.Validate.
+func (r drainageRequest) options() (drainage.Options, error) {
 	gridColor := strings.TrimSpace(r.GridColor)
 	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
-		return district.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
+		return drainage.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
 	}
 	if gridColor != "" && !paintPattern.MatchString(gridColor) {
-		return district.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
+		return drainage.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
 	}
 	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
-		return district.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+		return drainage.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
 	}
 
 	var seed *int64
 	if r.SeedSet {
 		if strings.TrimSpace(r.Seed) == "" {
-			return district.Options{}, fmt.Errorf("enter an integer seed or turn off the fixed-seed option")
+			return drainage.Options{}, fmt.Errorf("enter an integer seed or turn off the fixed-seed option")
 		}
 		parsedSeed, err := strconv.ParseInt(strings.TrimSpace(r.Seed), 10, 64)
 		if err != nil {
-			return district.Options{}, fmt.Errorf("seed must be a signed 64-bit integer")
+			return drainage.Options{}, fmt.Errorf("seed must be a signed 64-bit integer")
 		}
 		seed = &parsedSeed
 	}
 
-	options := district.Options{
+	options := drainage.Options{
 		Width:                       r.Width,
 		Height:                      r.Height,
 		Orientation:                 r.Orientation,
@@ -180,16 +169,13 @@ func (r districtRequest) options() (district.Options, error) {
 		AccentGlow:                  r.AccentGlow,
 		AccentGlowBlurRadius:        r.AccentGlowBlurRadius,
 		AccentGlowOpacity:           r.AccentGlowOpacity,
-		DistrictCount:               r.DistrictCount,
-		BorderLines:                 r.BorderLines,
-		BorderStep:                  r.BorderStep,
-		GridWeight:                  r.GridWeight,
-		HubWeight:                   r.HubWeight,
-		IndustrialWeight:            r.IndustrialWeight,
-		ParkWeight:                  r.ParkWeight,
-		BuildingDensity:             r.BuildingDensity,
-		MinStreetSpacing:            r.MinStreetSpacing,
-		MaxStreetSpacing:            r.MaxStreetSpacing,
+		OutletCount:                 r.OutletCount,
+		OutletEdge:                  r.OutletEdge,
+		ChannelStep:                 r.ChannelStep,
+		ChannelThreshold:            r.ChannelThreshold,
+		Roughness:                   r.Roughness,
+		MaxLines:                    r.MaxLines,
+		AccentRivers:                r.AccentRivers,
 		Pitch:                       r.Pitch,
 		ComponentStrokeWidth:        r.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: r.ComponentMiddleHexagonScale,
@@ -203,29 +189,26 @@ func (r districtRequest) options() (district.Options, error) {
 	}
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
-	if err := checkDistrictLimits(options); err != nil {
-		return district.Options{}, err
+	if err := checkDrainageLimits(options); err != nil {
+		return drainage.Options{}, err
 	}
 	if err := options.Validate(); err != nil {
-		return district.Options{}, err
+		return drainage.Options{}, err
 	}
 	return options, nil
 }
 
-// checkDistrictLimits enforces the server's resource limits on district options.
-// The district page applies it to the options that it builds from a request, and
+// checkDrainageLimits enforces the server's resource limits on drainage options.
+// The drainage page applies it to the options that it builds from a request, and
 // the editor applies it to the options of an imported SVG. Callers
 // apply it before Options.Validate, because the cost of validation and of
 // generation grows with the number of lattice cells.
-func checkDistrictLimits(o district.Options) error {
+func checkDrainageLimits(o drainage.Options) error {
 	if o.Width > 100 || o.Height > 100 {
 		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
 	}
 	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
 		return err
-	}
-	if o.DistrictCount > maxWebDistrictCount {
-		return fmt.Errorf("district count cannot exceed %d", maxWebDistrictCount)
 	}
 	return nil
 }

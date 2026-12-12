@@ -1,4 +1,4 @@
-package main
+package servecmd
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-//go:embed sigil.html
+//go:embed web/sigil.html
 var sigilHTML string
 
 var sigilTemplate = newPageTemplate("sigil", sigilHTML)

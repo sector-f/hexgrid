@@ -7,7 +7,7 @@
 
 {{define "colorPresetScript"}}<script>
     // colorPresets lists the palettes of the color preset menu. The server
-    // fills it in from cmd/hexgrid/presets.go.
+    // fills it in from sharedColorPresets in presets.go.
     const colorPresets = {{.Presets}};
 
     // applyColorPreset copies the colors of the preset with the given name into

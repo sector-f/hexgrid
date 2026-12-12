@@ -1,4 +1,4 @@
-package main
+package servecmd
 
 import (
 	"context"
@@ -13,7 +13,7 @@ import (
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-//go:embed pcb.html
+//go:embed web/pcb.html
 var pcbHTML string
 
 var pcbTemplate = newPageTemplate("pcb", pcbHTML)

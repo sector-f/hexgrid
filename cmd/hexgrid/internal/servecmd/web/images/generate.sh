@@ -15,7 +15,7 @@
 set -eu
 
 cd "$(dirname "$0")"
-go build -o hexgrid ..
+go build -o hexgrid github.com/sector-f/hexgrid/cmd/hexgrid
 
 dark='#0b0b16'
 

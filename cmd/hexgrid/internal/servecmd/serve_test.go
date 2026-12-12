@@ -1,6 +1,7 @@
-package main
+package servecmd
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -132,7 +133,11 @@ func TestGenerateHandlersRejectOversizedBodies(t *testing.T) {
 }
 
 func TestServeReportsAnInvalidAddress(t *testing.T) {
-	if _, _, err := execute("serve", "--addr=127.0.0.1:-1"); err == nil {
+	cmd := NewCommand()
+	cmd.SetArgs([]string{"--addr=127.0.0.1:-1"})
+	cmd.SetOut(io.Discard)
+	cmd.SetErr(io.Discard)
+	if err := cmd.Execute(); err == nil {
 		t.Fatal("expected an error")
 	}
 }
