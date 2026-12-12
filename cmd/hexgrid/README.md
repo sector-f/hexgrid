@@ -766,7 +766,7 @@ Run `./hexgrid sigil --help` for the complete flag list and the defaults that th
 
 ## `hexgrid serve`
 
-`hexgrid serve` serves a web interface for each generator. Each interface generates SVG artwork on the server, previews the result in the browser, and downloads the currently displayed SVG. The server also serves the [editor](#editor-interface), where you draw your own components and traces and the server renders them with the `hexgrid` library.
+`hexgrid serve` serves a web interface for each generator. Each interface generates SVG artwork on the server, previews the result in the browser, and downloads the currently displayed SVG. Its Open in Editor button opens the displayed design in the [editor](#editor-interface) in a new tab, so that you can change it by hand while the generator page keeps its settings. The server also serves the [editor](#editor-interface), where you draw your own components and traces and the server renders them with the `hexgrid` library.
 
 ```sh
 ./hexgrid serve
@@ -881,6 +881,8 @@ Open SVG also opens the SVGs of the generators. Their metadata holds the generat
 - The scene's base layer becomes the bottom layer, and each overlay becomes a layer above it, named after the overlay, such as "Power" or "Intrusion." Each layer keeps the color and glow of its source layer.
 - Each layer holds the components that the same layer of the scene draws. Generators also put hidden copies of components in other layers so that those layers can connect traces to them. The import leaves those copies out, because the render endpoint adds them again.
 - If no layer draws a component on a cell but a trace starts or ends there, the import puts that component in an extra layer named "Hidden anchors," which is hidden.
+
+The Open in Editor button of a generator page uses the same import. It passes the SVG's generation metadata to the editor through the browser's local storage, and the editor imports it when it starts. The design replaces the drawing that was open in the editor, but the replaced drawing goes onto the undo history, and the notice says so.
 
 The page shows a notice above the canvas with any warnings until you dismiss it. The import warns about two cases:
 

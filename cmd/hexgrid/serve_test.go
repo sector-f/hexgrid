@@ -102,6 +102,11 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 			t.Errorf("/%s: the navigation bar marks %d links as current, want 1", page.Name, got)
 		}
 
+		// Every generator page can open its design in the editor.
+		if page != editorPage && !strings.Contains(response.Body.String(), `id="openInEditorButton"`) {
+			t.Errorf("/%s: the page has no Open in Editor button", page.Name)
+		}
+
 		image := "/images/" + page.Name + ".svg"
 		if response := get(image); response.Code != http.StatusOK {
 			t.Errorf("%s: status = %d, want %d", image, response.Code, http.StatusOK)

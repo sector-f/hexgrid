@@ -16,6 +16,9 @@ var generatorNavHTML string
 //go:embed page.html
 var pageStyleHTML string
 
+//go:embed editorlink.html
+var editorLinkHTML string
+
 // colorPreset is a named palette in the color preset menu of the generator
 // pages. The page script reads each preset in its JSON form.
 type colorPreset struct {
@@ -75,12 +78,14 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 
 // newPageTemplate parses a generator page together with the shared templates
 // that the page includes. The template in page.html holds the style that every
-// page shares, the templates in presets.html render the color preset menu, and
-// the templates in nav.html render the navigation bar.
+// page shares, the templates in presets.html render the color preset menu, the
+// templates in nav.html render the navigation bar, and the template in
+// editorlink.html opens a generator's design in the editor.
 func newPageTemplate(name, page string) *template.Template {
 	t := template.Must(template.New(name).Parse(page))
 	template.Must(t.New("pageStyle").Parse(pageStyleHTML))
 	template.Must(t.New("colorPresets").Parse(colorPresetsHTML))
 	template.Must(t.New("generatorNav").Parse(generatorNavHTML))
+	template.Must(t.New("editorLink").Parse(editorLinkHTML))
 	return t
 }

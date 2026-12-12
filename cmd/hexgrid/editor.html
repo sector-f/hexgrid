@@ -22,7 +22,6 @@
     /* Some of the elements that the script hides also set display, which
        would otherwise override the hidden attribute. */
     [hidden] { display: none !important; }
-    .header-actions { display: flex; gap: 10px; }
     button.small { padding: 6px 12px 6px 10px; font-size: 11px; }
 
     /* The toolbar spans the page below the header, above both the settings
@@ -348,6 +347,7 @@
   </main>
 
   {{template "colorPresetScript" .}}
+  {{template "openInEditorScript"}}
   <script>
     (() => {
       // defaultLayout is the layout that the page starts with if the browser
@@ -1270,31 +1270,49 @@
         return { layout: body.layout, warnings: body.warnings || [] };
       }
 
-      // openSVG replaces the current layout with the layout of an SVG. If the
-      // editor saved the SVG, the layout is in the SVG's metadata.
-      // Otherwise, the server regenerates the drawing from the generator name,
-      // options, and seed in the metadata.
-      async function openSVG(file) {
-        const text = await file.text();
-        const parsed = new DOMParser().parseFromString(text, 'image/svg+xml');
-        const element = parsed.querySelector('metadata[id="hexgrid-generation"]');
+      // parseMetadata decodes the generation metadata that an SVG holds. It
+      // returns null if the text is not generation metadata.
+      function parseMetadata(text) {
         let metadata = null;
         try {
-          metadata = element && JSON.parse(element.textContent);
+          metadata = JSON.parse(text);
         } catch (error) {
-          metadata = null;
+          return null;
         }
-        if (!metadata || typeof metadata.options !== 'object') {
+        return metadata && typeof metadata.options === 'object' ? metadata : null;
+      }
+
+      // openSVG opens the design of an SVG file with openMetadata.
+      async function openSVG(file) {
+        const parsed = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
+        const element = parsed.querySelector('metadata[id="hexgrid-generation"]');
+        const metadata = element && parseMetadata(element.textContent);
+        if (!metadata) {
           throw new Error('This SVG has no hexgrid metadata. Only SVGs from the hexgrid generators and the editor can be opened here.');
         }
+        await openMetadata(metadata);
+      }
+
+      // openMetadata replaces the current layout with the layout that
+      // generation metadata describes. If the editor made the SVG, the layout
+      // is in the metadata. Otherwise, the server regenerates the drawing
+      // from the generator name, options, and seed in the metadata. The
+      // previous drawing goes onto the undo stack. If announceReplacement is
+      // true and the previous drawing was not empty, the notice says that Undo
+      // brings it back.
+      async function openMetadata(metadata, announceReplacement = false) {
         let layout = metadata.options;
         let warnings = [];
         if (metadata.generator !== 'editor') {
           ({ layout, warnings } = await importLayout(metadata));
         }
         const before = snapshot();
+        const replaced = doc.components.length > 0 || doc.traces.length > 0;
         loadLayout(layout);
         pushUndo(before);
+        if (announceReplacement && replaced) {
+          warnings.push('The design replaced the drawing that was open in the editor. Press Undo to bring that drawing back. Undo does not restore its settings.');
+        }
         showNotice(warnings);
         settingsChanged();
         drawingChanged();
@@ -1583,6 +1601,25 @@
       setChoice('end', traceEnd);
       setTool('component');
       drawingChanged();
+
+      // The Open in Editor button of a generator page passes the metadata of
+      // its design through local storage. The editor removes the metadata at
+      // once, so that a reload does not open the design again.
+      let passedMetadata = null;
+      try {
+        passedMetadata = localStorage.getItem(editorImportKey);
+        localStorage.removeItem(editorImportKey);
+      } catch (error) {
+        passedMetadata = null;
+      }
+      if (passedMetadata) {
+        const metadata = parseMetadata(passedMetadata);
+        if (metadata) {
+          openMetadata(metadata, true).catch(error => setStatus(error.message || 'Could not open the design.', true));
+        } else {
+          setStatus('The generator page passed a design that the editor cannot read.', true);
+        }
+      }
     })();
   </script>
 </body>

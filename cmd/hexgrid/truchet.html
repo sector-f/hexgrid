@@ -23,7 +23,10 @@
       <h1>Truchet Tile Generator</h1>
       <div class="subtitle">Tile the canvas with hexagons and watch the arcs join up into curves and loops.</div>
     </div>
-    <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
+    <div class="header-actions">
+      <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
+      <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
+    </div>
   </header>
   <main>
     <aside>
@@ -120,6 +123,7 @@
   </main>
 
   {{template "colorPresetScript" .}}
+  {{template "openInEditorScript"}}
   <script>
     (() => {
       const form = document.getElementById('optionsForm');
@@ -227,6 +231,7 @@
             preview.hidden = false;
             emptyState.hidden = true;
             saveButton.disabled = false;
+            document.getElementById('openInEditorButton').disabled = false;
             setStatus('Up to date');
           };
           preview.onerror = () => {
@@ -268,6 +273,15 @@
         if (checked('seedSet')) seedInput.value = randomSeed();
         clearTimeout(debounceTimer);
         generate();
+      });
+
+      document.getElementById('openInEditorButton').addEventListener('click', () => {
+        if (!currentSVG) return;
+        try {
+          openInEditor(currentSVG);
+        } catch (error) {
+          setStatus(error.message, true);
+        }
       });
 
       saveButton.addEventListener('click', () => {
