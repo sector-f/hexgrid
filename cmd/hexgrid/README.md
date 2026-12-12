@@ -766,7 +766,7 @@ Run `./hexgrid sigil --help` for the complete flag list and the defaults that th
 
 ## `hexgrid serve`
 
-`hexgrid serve` serves a web interface for each generator. Each interface generates SVG artwork on the server, previews the result in the browser, and downloads the currently displayed SVG.
+`hexgrid serve` serves a web interface for each generator. Each interface generates SVG artwork on the server, previews the result in the browser, and downloads the currently displayed SVG. The server also serves the [Freeform page](#freeform-interface), where you draw your own components and traces and the server renders them with the `hexgrid` library.
 
 ```sh
 ./hexgrid serve
@@ -778,13 +778,15 @@ Open http://127.0.0.1:8080 in a browser. Use `--addr` to listen on a different a
 ./hexgrid serve --addr 0.0.0.0:8080
 ```
 
-The landing page at `/` shows one large card for each generator. The background of each card is an example of that generator's output, and clicking a card opens the generator's page. Every generator page has a navigation bar at the top that links to the landing page and to the other generators and that highlights the current generator. The generator pages share the style in [`page.html`](page.html), which matches the landing page, and each page defines only its own accent colors.
+The landing page at `/` shows one large card for each generator and one for the Freeform page. The background of each card is an example of that page's output, and clicking a card opens the page. Every generator page has a navigation bar at the top that links to the landing page and to the other generators and that highlights the current generator. The generator pages share the style in [`page.html`](page.html), which matches the landing page, and each page defines only its own accent colors.
 
 The card images are SVG files in [`images/`](images), and the program embeds them when you build it. The [`images/generate.sh`](images/generate.sh) script regenerates them with the `hexgrid` program. Run it after a change to a generator's output, and then rebuild `hexgrid`:
 
 ```sh
 cmd/hexgrid/images/generate.sh
 ```
+
+The script does not regenerate `images/freeform.svg`, because no generator draws it. That image is a layout that was saved from the Freeform page. To change it, open it on the Freeform page with Open SVG, edit it, and save it back to `images/freeform.svg`.
 
 To add a generator to the landing page and the navigation bar, add an entry to `generatorPages` in `serve_landing.go` and add a command that writes `images/<name>.svg` to `generate.sh`.
 
@@ -802,6 +804,7 @@ To add a generator to the landing page and the navigation bar, add an entry to `
 | `GET /dendrite` | The dendrite generator page. |
 | `GET /vault` | The data vault generator page. |
 | `GET /sigil` | The sigil generator page. |
+| `GET /freeform` | The Freeform page. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
 | `POST /api/district/generate` | The district map generation API. |
@@ -810,8 +813,9 @@ To add a generator to the landing page and the navigation bar, add an entry to `
 | `POST /api/dendrite/generate` | The dendrite generation API. |
 | `POST /api/vault/generate` | The data vault generation API. |
 | `POST /api/sigil/generate` | The sigil generation API. |
+| `POST /api/freeform/render` | The Freeform rendering API. |
 
-Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`.
+Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`. The Freeform API takes a layout instead of generator options, and the [Freeform interface](#freeform-interface) section describes it.
 
 ### PCB interface
 
@@ -845,9 +849,35 @@ The controls cover every option of the vault generator: the canvas size and hexa
 
 The controls cover every option of the sigil generator: the canvas size and hexagon orientation, the base, accent, grid, and background colors, the symmetry, the number of component groups, the radii of the center and of the other components, the number of extra connections, the range of traces per connection, the probabilities of rays and accent traces, whether the center uses the accent color, the corruption, the number and color of the breaches, the pitch and the stroke and spacing dimensions, an independent glow for the base layer, the accent layer, and the breaches, the background grid, and the seed. The page disables the accent-center checkbox while the center radius is 0. Like the district page, the page has the [color preset menu](#color-presets) and regenerates the sigil after a short pause when a setting changes.
 
+### Freeform interface
+
+The Freeform page is an editor for the `hexgrid` library itself. You place components on the hexagonal grid and draw traces between them, and the server renders the drawing with `hexgrid.Render`. The page shows the rendered SVG on the canvas and draws its own marks above it, such as faint guide outlines of the cells, the item under the pointer, and the trace that you are drawing. Clear the Guides checkbox to hide the guide outlines. The guides do not appear in the saved SVG.
+
+The toolbox beside the canvas has five tools. You can choose a tool with the mouse or with the key in parentheses:
+
+| Tool | Use |
+| --- | --- |
+| Select (S) | Click a component or trace to select it. The options box then shows its layer, its style and size or its number of lines and its end, and a Delete button. Press Delete to erase the selection. |
+| Component (C) | Click a cell, or drag across cells, to place components of the chosen style (single, double, or triple outline) and size. The size multiplies the component radius. Placing a component on a cell that already has one replaces the existing component. |
+| Trace (T) | Click a component to start a trace, and then click to add each corner. Every segment follows one of the three grid axes, so the editor moves each corner to the axis cell nearest to the pointer. Clicking a component ends the trace there. Double-click, press Enter, or click Finish to end the trace at the last corner with a terminal pad. Press Backspace to remove the last corner, and press Escape or click Cancel to discard the trace. |
+| Eraser (E) | Click a component or trace, or drag across them, to erase them. Erasing a component also erases the traces that start or end at it, because the library requires every trace to start at a component. |
+| Move to layer (F) | Click a component or trace to move it to the current layer. |
+
+Each trace has a number of parallel lines. The "End at a component" choice of the trace tool decides how a trace that ends at a component looks. If you choose Pad, the trace ends in a terminal pad inside the component. If you choose Border, every line stops at the component's border. A trace that ends at an empty cell always ends in a terminal pad.
+
+The Layers section lists the layers with the topmost layer first, and a drawing can have up to 8 layers. The tools draw on the selected layer, which the toolbox's layer palette also selects. Each layer has a name, a color, and an optional glow. The Add, Raise, Lower, and Delete buttons change the list. Deleting a layer erases its components and traces, together with the traces of other layers that start or end at its components. The eye button hides a layer, and the saved SVG leaves out hidden layers. The server renders the first layer as the scene's base layer and each later layer as a `hexgrid.GridOverlay`, in the order of the list. A trace can connect components on different layers, because the server adds a hidden copy of each component to every layer.
+
+The settings panel also sets the canvas size, the hexagon orientation, the background, the grid pitch and hexagon radius, the background grid, and the dimensions of the components and traces. Changing the orientation or the canvas size keeps each component on the same axial grid position.
+
+Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing and to the layers, and Clear erases every component and trace. The settings in the settings panel are not part of the undo history. The page saves the drawing and the settings in the browser's local storage, so the drawing survives a reload.
+
+The page sends the whole layout to `/api/freeform/render` after each change. If the library rejects a trace, for example because its lines do not fit inside a small component, the server names the trace's index in the response, and the page shows the error and outlines that trace in red. The page keeps showing the last image that rendered.
+
+Save SVG downloads the rendered SVG. The server stores the layout in the SVG's generation metadata under the generator name `freeform`, so Open SVG can load a saved SVG back into the editor. Open SVG refuses SVGs from the generators, because their metadata holds generator options instead of a layout.
+
 ### Color presets
 
-Every generator page has a "Color preset" menu in its "Canvas and appearance" section. When you choose a preset, the page copies the preset's colors into its color inputs and regenerates the image. You can adjust each color afterward. The menu does not change any other setting.
+Every generator page has a "Color preset" menu in its "Canvas and appearance" section, and the Freeform page has one in its "Canvas" section. When you choose a preset, the page copies the preset's colors into its color inputs and regenerates the image. You can adjust each color afterward. The menu does not change any other setting.
 
 The first preset, "Default colors," restores the generator's default colors and a transparent background. The other presets are the same on every page: Neon, Synthwave, Downtown, Sprawl, Ember, Forest, Industrial, Monochrome, and Blueprint. Each of these presets sets a dark background color.
 
@@ -863,6 +893,7 @@ Each preset has a base color, an accent color, a grid color, and a background co
 | Dendrite | Branch color | Main branch color | Grid color |
 | Vault | Wall and corridor color | Intrusion route color | Grid color |
 | Sigil | Base color | Accent color | Grid color |
+| Freeform | Color of the bottom layer | Color of the second layer from the bottom | Grid color |
 
 The circuit page uses the font color only if you select "Use a custom font color." Otherwise, the labels use the stroke color.
 
@@ -870,6 +901,6 @@ The shared presets are defined in `sharedColorPresets` in [`presets.go`](presets
 
 ### Limits
 
-The server rejects a request with status `400` if the canvas is wider or taller than 100 inches, if a component, cluster, connection, parallel-track, route-step, route-attempt, power-source, or district count exceeds the server's limit, or if the canvas would hold more than about 250,000 lattice cells at the requested pitch. It also rejects a request if building the lattice would require examining more than 4,000,000 positions, which can happen on a long, narrow canvas.
+The server rejects a request with status `400` if the canvas is wider or taller than 100 inches, if a component, cluster, connection, parallel-track, route-step, route-attempt, power-source, or district count exceeds the server's limit, if a Freeform layout has more than 8 layers, 10,000 components, or 10,000 traces, a trace with more than 8 lines, or a component larger than 10 times the component radius, or if the canvas would hold more than about 250,000 lattice cells at the requested pitch. It also rejects a request if building the lattice would require examining more than 4,000,000 positions, which can happen on a long, narrow canvas.
 
 The server runs at most one generation per CPU at a time across all generators, and each request has 30 seconds to wait for its turn and generate. The server returns status `503` if the request ends while it waits, and status `504` if generation takes too long.
