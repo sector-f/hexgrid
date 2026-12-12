@@ -24,95 +24,23 @@ var sigilColorPresets = func() []colorPreset {
 	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
 }()
 
+// sigilRequest is the JSON request of the sigil page. The page names each
+// option after its field in sigil.Options, and the request decodes it into
+// the embedded Options. encoding/json matches the names without regard to
+// case, so a request may also spell them in lower camel case. The fields
+// below Options take the place of the Options fields with the same names.
 type sigilRequest struct {
-	Width                       float64 `json:"width"`
-	Height                      float64 `json:"height"`
-	Orientation                 string  `json:"orientation"`
-	BaseColor                   string  `json:"baseColor"`
-	AccentColor                 string  `json:"accentColor"`
-	GridColor                   string  `json:"gridColor"`
-	Background                  string  `json:"background"`
-	BaseGlow                    bool    `json:"baseGlow"`
-	BaseGlowBlurRadius          float64 `json:"baseGlowBlurRadius"`
-	BaseGlowOpacity             float64 `json:"baseGlowOpacity"`
-	AccentGlow                  bool    `json:"accentGlow"`
-	AccentGlowBlurRadius        float64 `json:"accentGlowBlurRadius"`
-	AccentGlowOpacity           float64 `json:"accentGlowOpacity"`
-	BreachColor                 string  `json:"breachColor"`
-	BreachGlow                  bool    `json:"breachGlow"`
-	BreachGlowBlurRadius        float64 `json:"breachGlowBlurRadius"`
-	BreachGlowOpacity           float64 `json:"breachGlowOpacity"`
-	Symmetry                    string  `json:"symmetry"`
-	ComponentGroups             int     `json:"componentGroups"`
-	CenterRadius                float64 `json:"centerRadius"`
-	MinComponentRadius          float64 `json:"minComponentRadius"`
-	MaxComponentRadius          float64 `json:"maxComponentRadius"`
-	ExtraConnections            int     `json:"extraConnections"`
-	MinLines                    int     `json:"minLines"`
-	MaxLines                    int     `json:"maxLines"`
-	RayProbability              float64 `json:"rayProbability"`
-	AccentProbability           float64 `json:"accentProbability"`
-	AccentCenter                bool    `json:"accentCenter"`
-	Corruption                  float64 `json:"corruption"`
-	Breaches                    int     `json:"breaches"`
-	Pitch                       float64 `json:"pitch"`
-	ComponentStrokeWidth        float64 `json:"componentStrokeWidth"`
-	ComponentMiddleHexagonScale float64 `json:"componentMiddleHexagonScale"`
-	ComponentInnerHexagonScale  float64 `json:"componentInnerHexagonScale"`
-	TraceStrokeWidth            float64 `json:"traceStrokeWidth"`
-	TraceSpacing                float64 `json:"traceSpacing"`
-	NodeRadius                  float64 `json:"nodeRadius"`
-	ShowBackgroundGrid          bool    `json:"showBackgroundGrid"`
-	GridStrokeWidth             float64 `json:"gridStrokeWidth"`
-	Seed                        string  `json:"seed"`
-	SeedSet                     bool    `json:"seedSet"`
+	sigil.Options
+	// Seed is the text of the seed input, and SeedSet reports whether the
+	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
+	Seed    string
+	SeedSet bool
 }
 
 // defaultSigilRequest returns the request that describes
 // sigil.DefaultOptions.
 func defaultSigilRequest() sigilRequest {
-	o := sigil.DefaultOptions()
-	return sigilRequest{
-		Width:                       o.Width,
-		Height:                      o.Height,
-		Orientation:                 o.Orientation,
-		BaseColor:                   o.BaseColor,
-		AccentColor:                 o.AccentColor,
-		GridColor:                   o.GridColor,
-		Background:                  o.Background,
-		BaseGlow:                    o.BaseGlow,
-		BaseGlowBlurRadius:          o.BaseGlowBlurRadius,
-		BaseGlowOpacity:             o.BaseGlowOpacity,
-		AccentGlow:                  o.AccentGlow,
-		AccentGlowBlurRadius:        o.AccentGlowBlurRadius,
-		AccentGlowOpacity:           o.AccentGlowOpacity,
-		BreachColor:                 o.BreachColor,
-		BreachGlow:                  o.BreachGlow,
-		BreachGlowBlurRadius:        o.BreachGlowBlurRadius,
-		BreachGlowOpacity:           o.BreachGlowOpacity,
-		Symmetry:                    o.Symmetry,
-		ComponentGroups:             o.ComponentGroups,
-		CenterRadius:                o.CenterRadius,
-		MinComponentRadius:          o.MinComponentRadius,
-		MaxComponentRadius:          o.MaxComponentRadius,
-		ExtraConnections:            o.ExtraConnections,
-		MinLines:                    o.MinLines,
-		MaxLines:                    o.MaxLines,
-		RayProbability:              o.RayProbability,
-		AccentProbability:           o.AccentProbability,
-		AccentCenter:                o.AccentCenter,
-		Corruption:                  o.Corruption,
-		Breaches:                    o.Breaches,
-		Pitch:                       o.Pitch,
-		ComponentStrokeWidth:        o.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            o.TraceStrokeWidth,
-		TraceSpacing:                o.TraceSpacing,
-		NodeRadius:                  o.NodeRadius,
-		ShowBackgroundGrid:          o.ShowBackgroundGrid,
-		GridStrokeWidth:             o.GridStrokeWidth,
-	}
+	return sigilRequest{Options: sigil.DefaultOptions()}
 }
 
 // decodeSigilRequest reads one JSON request object from body. The fields that
@@ -126,7 +54,7 @@ func decodeSigilRequest(body io.Reader) (sigilRequest, error) {
 }
 
 func handleSigilPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, sigilTemplate, sigilColorPresets)
+	servePage(w, sigilTemplate, sigilColorPresets, defaultSigilRequest())
 }
 
 func handleSigilGenerate(w http.ResponseWriter, r *http.Request) {
@@ -175,48 +103,9 @@ func (r sigilRequest) options() (sigil.Options, error) {
 		seed = &parsedSeed
 	}
 
-	options := sigil.Options{
-		Width:                       r.Width,
-		Height:                      r.Height,
-		Orientation:                 r.Orientation,
-		BaseColor:                   r.BaseColor,
-		AccentColor:                 r.AccentColor,
-		GridColor:                   gridColor,
-		Background:                  r.Background,
-		BaseGlow:                    r.BaseGlow,
-		BaseGlowBlurRadius:          r.BaseGlowBlurRadius,
-		BaseGlowOpacity:             r.BaseGlowOpacity,
-		AccentGlow:                  r.AccentGlow,
-		AccentGlowBlurRadius:        r.AccentGlowBlurRadius,
-		AccentGlowOpacity:           r.AccentGlowOpacity,
-		BreachColor:                 r.BreachColor,
-		BreachGlow:                  r.BreachGlow,
-		BreachGlowBlurRadius:        r.BreachGlowBlurRadius,
-		BreachGlowOpacity:           r.BreachGlowOpacity,
-		Symmetry:                    r.Symmetry,
-		ComponentGroups:             r.ComponentGroups,
-		CenterRadius:                r.CenterRadius,
-		MinComponentRadius:          r.MinComponentRadius,
-		MaxComponentRadius:          r.MaxComponentRadius,
-		ExtraConnections:            r.ExtraConnections,
-		MinLines:                    r.MinLines,
-		MaxLines:                    r.MaxLines,
-		RayProbability:              r.RayProbability,
-		AccentProbability:           r.AccentProbability,
-		AccentCenter:                r.AccentCenter,
-		Corruption:                  r.Corruption,
-		Breaches:                    r.Breaches,
-		Pitch:                       r.Pitch,
-		ComponentStrokeWidth:        r.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: r.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  r.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            r.TraceStrokeWidth,
-		TraceSpacing:                r.TraceSpacing,
-		NodeRadius:                  r.NodeRadius,
-		ShowBackgroundGrid:          r.ShowBackgroundGrid,
-		GridStrokeWidth:             r.GridStrokeWidth,
-		Seed:                        seed,
-	}
+	options := r.Options
+	options.GridColor = gridColor
+	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
 	if err := checkSigilLimits(options); err != nil {

@@ -1,0 +1,239 @@
+// createZoom adds zooming and panning to a view of a design. The viewport
+// element shows the design, and its content box, inside its padding, is
+// the visible area. The design measures contentWidth by contentHeight in
+// its own units, which setContent sets.
+//
+// At a zoom of 1, the whole design fits the visible area. The mouse wheel
+// and a trackpad pinch zoom around the pointer, the + and - keys zoom
+// around the middle of the view, and the 0 key fits the design again. The
+// zoom controls in the corner of controlsParent do the same. Dragging
+// with the right mouse button pans the view, and so does dragging with
+// another button while panWith(event) returns true for the pointerdown
+// event. If spacePan is true, holding the space bar also pans.
+//
+// After each change, createZoom calls apply with the visible area in the
+// design's units: x and y are the coordinates of its top-left corner,
+// width and height are its size, and scale is the number of CSS pixels
+// per unit. paddingLeft and paddingTop are the viewport's padding in CSS
+// pixels.
+export function createZoom({ viewport, controlsParent, apply, panWith, spacePan = false, maxZoom = 32 }) {
+  let contentWidth = 0;
+  let contentHeight = 0;
+  let zoom = 1;
+  let center = { x: 0, y: 0 };
+  let pan = null;
+  let spaceHeld = false;
+
+  const controls = document.createElement('div');
+  controls.className = 'zoom-controls';
+  controls.hidden = true;
+  const button = (text, label, title) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.setAttribute('aria-label', label);
+    b.title = title;
+    return b;
+  };
+  const zoomOut = button('−', 'Zoom out', 'Zoom out (-)');
+  const level = document.createElement('span');
+  level.className = 'zoom-level';
+  const zoomIn = button('+', 'Zoom in', 'Zoom in (+)');
+  const fit = button('Fit', 'Fit the design to the view', 'Fit the design to the view (0)');
+  controls.append(zoomOut, level, zoomIn, fit);
+  controlsParent.append(controls);
+
+  // area returns the visible area in CSS pixels: the viewport's content
+  // box, and where it starts on the screen.
+  function area() {
+    const rect = viewport.getBoundingClientRect();
+    const style = getComputedStyle(viewport);
+    const padding = {
+      left: parseFloat(style.paddingLeft) || 0,
+      right: parseFloat(style.paddingRight) || 0,
+      top: parseFloat(style.paddingTop) || 0,
+      bottom: parseFloat(style.paddingBottom) || 0
+    };
+    return {
+      left: rect.left + padding.left,
+      top: rect.top + padding.top,
+      width: rect.width - padding.left - padding.right,
+      height: rect.height - padding.top - padding.bottom,
+      padding
+    };
+  }
+
+  function fitScale(a) {
+    return Math.min(a.width / contentWidth, a.height / contentHeight);
+  }
+
+  // clamp keeps the middle of the view on the design. At a zoom of 1, it
+  // centers the design.
+  function clamp() {
+    zoom = Math.min(Math.max(zoom, 1), maxZoom);
+    if (zoom === 1) {
+      center = { x: contentWidth / 2, y: contentHeight / 2 };
+      return;
+    }
+    center.x = Math.min(Math.max(center.x, 0), contentWidth);
+    center.y = Math.min(Math.max(center.y, 0), contentHeight);
+  }
+
+  function update() {
+    if (!(contentWidth > 0 && contentHeight > 0)) return;
+    const a = area();
+    if (a.width <= 0 || a.height <= 0) return;
+    clamp();
+    const scale = fitScale(a) * zoom;
+    apply({
+      x: center.x - a.width / (2 * scale),
+      y: center.y - a.height / (2 * scale),
+      width: a.width / scale,
+      height: a.height / scale,
+      scale,
+      paddingLeft: a.padding.left,
+      paddingTop: a.padding.top
+    });
+    level.textContent = Math.round(zoom * 100) + '%';
+    zoomOut.disabled = zoom <= 1;
+    fit.disabled = zoom <= 1;
+    zoomIn.disabled = zoom >= maxZoom;
+    viewport.dataset.zoomed = String(zoom > 1);
+  }
+
+  // zoomAt multiplies the zoom by factor and keeps the point of the
+  // design under the screen position (clientX, clientY) in place. Without
+  // a position, it keeps the middle of the view in place.
+  function zoomAt(factor, clientX, clientY) {
+    if (!(contentWidth > 0 && contentHeight > 0)) return;
+    const a = area();
+    const px = clientX === undefined ? a.width / 2 : clientX - a.left;
+    const py = clientY === undefined ? a.height / 2 : clientY - a.top;
+    const before = fitScale(a) * zoom;
+    const point = { x: center.x + (px - a.width / 2) / before, y: center.y + (py - a.height / 2) / before };
+    zoom = Math.min(Math.max(zoom * factor, 1), maxZoom);
+    const after = fitScale(a) * zoom;
+    center = { x: point.x - (px - a.width / 2) / after, y: point.y - (py - a.height / 2) / after };
+    update();
+  }
+
+  function reset() {
+    zoom = 1;
+    update();
+  }
+
+  zoomOut.addEventListener('click', () => zoomAt(1 / 1.5));
+  zoomIn.addEventListener('click', () => zoomAt(1.5));
+  fit.addEventListener('click', reset);
+
+  viewport.addEventListener('wheel', event => {
+    event.preventDefault();
+    // A mouse wheel reports lines on some systems, and pixels on others.
+    const pixels = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
+    zoomAt(Math.exp(-pixels * 0.0015), event.clientX, event.clientY);
+  }, { passive: false });
+
+  // The right mouse button pans, so the viewport has no context menu.
+  // Some systems open the menu when the button goes down, before a drag
+  // can begin, so the viewport cancels the menu every time.
+  viewport.addEventListener('contextmenu', event => event.preventDefault());
+
+  // The pan listeners run in the capture phase, before the page's own
+  // pointer listeners on the viewport, so that a pan does not also reach
+  // a drawing tool.
+  viewport.addEventListener('pointerdown', event => {
+    const pans = spaceHeld || event.button === 2 || panWith(event);
+    if (controls.contains(event.target) || !pans) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    pan = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    viewport.setPointerCapture(event.pointerId);
+    viewport.dataset.panning = 'true';
+  }, true);
+  // Some browsers start scrolling on a middle-button press unless the
+  // mousedown event is canceled.
+  viewport.addEventListener('mousedown', event => { if (event.button === 1) event.preventDefault(); });
+  viewport.addEventListener('pointermove', event => {
+    if (!pan || event.pointerId !== pan.id) return;
+    event.stopImmediatePropagation();
+    const scale = fitScale(area()) * zoom;
+    center.x -= (event.clientX - pan.x) / scale;
+    center.y -= (event.clientY - pan.y) / scale;
+    pan.x = event.clientX;
+    pan.y = event.clientY;
+    update();
+  }, true);
+  const endPan = event => {
+    if (!pan || event.pointerId !== pan.id) return;
+    event.stopImmediatePropagation();
+    pan = null;
+    delete viewport.dataset.panning;
+  };
+  viewport.addEventListener('pointerup', endPan, true);
+  viewport.addEventListener('pointercancel', endPan, true);
+
+  const typing = target => target.matches && target.matches('input, select, textarea');
+  document.addEventListener('keydown', event => {
+    if (typing(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === '+' || event.key === '=') zoomAt(1.5);
+    else if (event.key === '-' || event.key === '_') zoomAt(1 / 1.5);
+    else if (event.key === '0') reset();
+    else if (spacePan && event.key === ' ') {
+      // The space bar would otherwise press the focused button.
+      event.preventDefault();
+      spaceHeld = true;
+      viewport.dataset.spacePan = 'true';
+    }
+  });
+  if (spacePan) {
+    const release = () => {
+      spaceHeld = false;
+      delete viewport.dataset.spacePan;
+    };
+    document.addEventListener('keyup', event => { if (event.key === ' ') release(); });
+    window.addEventListener('blur', release);
+  }
+
+  new ResizeObserver(update).observe(viewport);
+
+  return {
+    // setContent sets the size of the design. A design of a new size
+    // keeps the zoom, and the view moves only as far as it must to stay
+    // on the design.
+    setContent(width, height) {
+      if (!(width > 0 && height > 0)) return;
+      if (contentWidth === 0) center = { x: width / 2, y: height / 2 };
+      contentWidth = width;
+      contentHeight = height;
+      controls.hidden = false;
+      update();
+    },
+    reset
+  };
+}
+
+// zoomImage adds zooming and panning to the preview image of a generator
+// page. It sizes the image itself instead of scaling it, so that the
+// browser draws the SVG sharply at every zoom. Dragging the image pans,
+// and double-clicking it fits it again.
+export function zoomImage(frame, image) {
+  image.draggable = false;
+  const zoom = createZoom({
+    viewport: frame,
+    controlsParent: frame,
+    panWith: event => event.button === 0 || event.button === 1,
+    apply: view => {
+      Object.assign(image.style, {
+        position: 'absolute',
+        maxWidth: 'none',
+        maxHeight: 'none',
+        width: image.naturalWidth * view.scale + 'px',
+        height: image.naturalHeight * view.scale + 'px',
+        left: view.paddingLeft - view.x * view.scale + 'px',
+        top: view.paddingTop - view.y * view.scale + 'px'
+      });
+    }
+  });
+  image.addEventListener('load', () => zoom.setContent(image.naturalWidth, image.naturalHeight));
+  frame.addEventListener('dblclick', () => zoom.reset());
+}

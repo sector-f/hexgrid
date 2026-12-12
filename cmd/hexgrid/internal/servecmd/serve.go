@@ -51,6 +51,10 @@ type pageData struct {
 	// Editor describes the editor, which the navigation bar links to apart
 	// from the generators.
 	Editor generatorPage
+	// Defaults is the default request of the page's API. A generator page
+	// fills its inputs from it, and the editor starts with it if the browser
+	// has no saved layout.
+	Defaults any
 }
 
 // NewCommand builds the serve subcommand.
@@ -88,6 +92,7 @@ func newServeMux() *http.ServeMux {
 	// The {$} suffix limits this route to "/", so other unknown paths return 404.
 	mux.HandleFunc("GET /{$}", handleLandingPage)
 	mux.HandleFunc("GET /images/{name}", handleCardImage)
+	mux.HandleFunc("GET /static/{name}", handleStatic)
 	mux.HandleFunc("GET /circuit", handleCircuitPage)
 	mux.HandleFunc("GET /pcb", handlePCBPage)
 	mux.HandleFunc("GET /district", handleDistrictPage)
@@ -110,19 +115,26 @@ func newServeMux() *http.ServeMux {
 	return mux
 }
 
+// securityHeaders adds the browser security headers to every response. The
+// content security policy lets a page run only the scripts that the server
+// serves from its own origin. The pages keep their scripts in web/static and
+// have no inline scripts or event handler attributes, so an injected script or
+// handler does not run. Inline styles stay allowed, because the pages use
+// style elements and attributes.
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'")
 		next.ServeHTTP(w, r)
 	})
 }
 
 // servePage renders a generator page with a new random seed, the page's color
-// presets, and the navigation bar. The name of page must match an entry in
-// generatorPages so that the navigation bar can mark the current page.
-func servePage(w http.ResponseWriter, page *template.Template, presets []colorPreset) {
+// presets, the default request of the generator's API, and the navigation bar.
+// The name of page must match an entry in generatorPages so that the
+// navigation bar can mark the current page.
+func servePage(w http.ResponseWriter, page *template.Template, presets []colorPreset, defaults any) {
 	seed, err := randomSeed()
 	if err != nil {
 		http.Error(w, "could not initialize random seed", http.StatusInternalServerError)
@@ -136,6 +148,7 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 		Page:       page.Name(),
 		Generators: generatorPages,
 		Editor:     editorPage,
+		Defaults:   defaults,
 	}); err != nil {
 		log.Printf("render %s template: %v", page.Name(), err)
 	}

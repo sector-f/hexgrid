@@ -15,26 +15,7 @@ import (
 )
 
 func validCircuitRequest() circuitRequest {
-	o := circuit.DefaultOptions()
-	return circuitRequest{
-		Width: o.Width, Height: o.Height, Color: o.Color, Background: o.Background,
-		Orientation: o.Orientation, ComponentCount: o.ComponentCount,
-		ComponentRadius: o.ComponentRadius, RoutingPitch: o.RoutingPitch,
-		AutoRoutingPitch: o.AutoRoutingPitch, GridRadius: o.GridRadius,
-		GridGap: o.GridGap, GridWidth: o.GridWidth,
-		OmitPartialGridHexagons: o.OmitPartialGridHexagons,
-		Connections:             o.Connections, MaxParallel: o.MaxParallel,
-		TrackCountWeights: "11.1111,44.44445,44.44445",
-		ParallelSpacing:   o.ParallelSpacing, StrokeWidth: o.StrokeWidth,
-		TraceWidth: o.TraceWidth, NodeRadius: o.NodeRadius,
-		TraceClearance: o.TraceClearance, DetailProb: o.DetailProb,
-		ShowLabels: o.ShowLabels, LabelFont: o.LabelFont,
-		LabelFontSize: o.LabelFontSize, LabelProbability: o.LabelProbability,
-		FontColor:     o.FontColor,
-		LabelDistance: o.LabelDistance, LabelInsideComponents: o.LabelInsideComponents,
-		MaxRouteSteps: o.MaxRouteSteps,
-		RouteAttempts: o.RouteAttempts, GenerationAttempts: o.GenerationAttempts, Seed: "42", SeedSet: true,
-	}
+	return circuitRequest{Options: circuit.DefaultOptions(), TrackCountWeights: "11.1111,44.44445,44.44445", Seed: "42", SeedSet: true}
 }
 
 // decodeCircuitWithout encodes req, removes the named JSON fields, and decodes the
@@ -78,7 +59,7 @@ func TestCircuitRequestMapsGenerationAttempts(t *testing.T) {
 }
 
 func TestCircuitRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
-	req := decodeCircuitWithout(t, validCircuitRequest(), "generationAttempts")
+	req := decodeCircuitWithout(t, validCircuitRequest(), "GenerationAttempts")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)

@@ -24,81 +24,23 @@ var dendriteColorPresets = func() []colorPreset {
 	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
 }()
 
+// dendriteRequest is the JSON request of the dendrite page. The page names each
+// option after its field in dendrite.Options, and the request decodes it into
+// the embedded Options. encoding/json matches the names without regard to
+// case, so a request may also spell them in lower camel case. The fields
+// below Options take the place of the Options fields with the same names.
 type dendriteRequest struct {
-	Width                       float64 `json:"width"`
-	Height                      float64 `json:"height"`
-	Orientation                 string  `json:"orientation"`
-	BaseColor                   string  `json:"baseColor"`
-	AccentColor                 string  `json:"accentColor"`
-	GridColor                   string  `json:"gridColor"`
-	Background                  string  `json:"background"`
-	BaseGlow                    bool    `json:"baseGlow"`
-	BaseGlowBlurRadius          float64 `json:"baseGlowBlurRadius"`
-	BaseGlowOpacity             float64 `json:"baseGlowOpacity"`
-	AccentGlow                  bool    `json:"accentGlow"`
-	AccentGlowBlurRadius        float64 `json:"accentGlowBlurRadius"`
-	AccentGlowOpacity           float64 `json:"accentGlowOpacity"`
-	Growth                      string  `json:"growth"`
-	RootCount                   int     `json:"rootCount"`
-	RootPlacement               string  `json:"rootPlacement"`
-	GrowthStep                  int     `json:"growthStep"`
-	Density                     float64 `json:"density"`
-	Stickiness                  float64 `json:"stickiness"`
-	Reach                       int     `json:"reach"`
-	BranchThreshold             int     `json:"branchThreshold"`
-	MaxLines                    int     `json:"maxLines"`
-	AccentTrees                 int     `json:"accentTrees"`
-	Pitch                       float64 `json:"pitch"`
-	ComponentStrokeWidth        float64 `json:"componentStrokeWidth"`
-	ComponentMiddleHexagonScale float64 `json:"componentMiddleHexagonScale"`
-	ComponentInnerHexagonScale  float64 `json:"componentInnerHexagonScale"`
-	TraceStrokeWidth            float64 `json:"traceStrokeWidth"`
-	TraceSpacing                float64 `json:"traceSpacing"`
-	NodeRadius                  float64 `json:"nodeRadius"`
-	ShowBackgroundGrid          bool    `json:"showBackgroundGrid"`
-	GridStrokeWidth             float64 `json:"gridStrokeWidth"`
-	Seed                        string  `json:"seed"`
-	SeedSet                     bool    `json:"seedSet"`
+	dendrite.Options
+	// Seed is the text of the seed input, and SeedSet reports whether the
+	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
+	Seed    string
+	SeedSet bool
 }
 
 // defaultDendriteRequest returns the request that describes
 // dendrite.DefaultOptions.
 func defaultDendriteRequest() dendriteRequest {
-	o := dendrite.DefaultOptions()
-	return dendriteRequest{
-		Width:                       o.Width,
-		Height:                      o.Height,
-		Orientation:                 o.Orientation,
-		BaseColor:                   o.BaseColor,
-		AccentColor:                 o.AccentColor,
-		GridColor:                   o.GridColor,
-		Background:                  o.Background,
-		BaseGlow:                    o.BaseGlow,
-		BaseGlowBlurRadius:          o.BaseGlowBlurRadius,
-		BaseGlowOpacity:             o.BaseGlowOpacity,
-		AccentGlow:                  o.AccentGlow,
-		AccentGlowBlurRadius:        o.AccentGlowBlurRadius,
-		AccentGlowOpacity:           o.AccentGlowOpacity,
-		Growth:                      o.Growth,
-		RootCount:                   o.RootCount,
-		RootPlacement:               o.RootPlacement,
-		GrowthStep:                  o.GrowthStep,
-		Density:                     o.Density,
-		Stickiness:                  o.Stickiness,
-		Reach:                       o.Reach,
-		BranchThreshold:             o.BranchThreshold,
-		MaxLines:                    o.MaxLines,
-		AccentTrees:                 o.AccentTrees,
-		Pitch:                       o.Pitch,
-		ComponentStrokeWidth:        o.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            o.TraceStrokeWidth,
-		TraceSpacing:                o.TraceSpacing,
-		NodeRadius:                  o.NodeRadius,
-		ShowBackgroundGrid:          o.ShowBackgroundGrid,
-		GridStrokeWidth:             o.GridStrokeWidth,
-	}
+	return dendriteRequest{Options: dendrite.DefaultOptions()}
 }
 
 // decodeDendriteRequest reads one JSON request object from body. The fields that
@@ -112,7 +54,7 @@ func decodeDendriteRequest(body io.Reader) (dendriteRequest, error) {
 }
 
 func handleDendritePage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, dendriteTemplate, dendriteColorPresets)
+	servePage(w, dendriteTemplate, dendriteColorPresets, defaultDendriteRequest())
 }
 
 func handleDendriteGenerate(w http.ResponseWriter, r *http.Request) {
@@ -161,41 +103,9 @@ func (r dendriteRequest) options() (dendrite.Options, error) {
 		seed = &parsedSeed
 	}
 
-	options := dendrite.Options{
-		Width:                       r.Width,
-		Height:                      r.Height,
-		Orientation:                 r.Orientation,
-		BaseColor:                   r.BaseColor,
-		AccentColor:                 r.AccentColor,
-		GridColor:                   gridColor,
-		Background:                  r.Background,
-		BaseGlow:                    r.BaseGlow,
-		BaseGlowBlurRadius:          r.BaseGlowBlurRadius,
-		BaseGlowOpacity:             r.BaseGlowOpacity,
-		AccentGlow:                  r.AccentGlow,
-		AccentGlowBlurRadius:        r.AccentGlowBlurRadius,
-		AccentGlowOpacity:           r.AccentGlowOpacity,
-		Growth:                      r.Growth,
-		RootCount:                   r.RootCount,
-		RootPlacement:               r.RootPlacement,
-		GrowthStep:                  r.GrowthStep,
-		Density:                     r.Density,
-		Stickiness:                  r.Stickiness,
-		Reach:                       r.Reach,
-		BranchThreshold:             r.BranchThreshold,
-		MaxLines:                    r.MaxLines,
-		AccentTrees:                 r.AccentTrees,
-		Pitch:                       r.Pitch,
-		ComponentStrokeWidth:        r.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: r.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  r.ComponentInnerHexagonScale,
-		TraceStrokeWidth:            r.TraceStrokeWidth,
-		TraceSpacing:                r.TraceSpacing,
-		NodeRadius:                  r.NodeRadius,
-		ShowBackgroundGrid:          r.ShowBackgroundGrid,
-		GridStrokeWidth:             r.GridStrokeWidth,
-		Seed:                        seed,
-	}
+	options := r.Options
+	options.GridColor = gridColor
+	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
 	if err := checkDendriteLimits(options); err != nil {

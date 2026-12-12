@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/district"
@@ -23,40 +22,42 @@ func validDistrictRequest() districtRequest {
 
 func TestDistrictRequestMapsToOptions(t *testing.T) {
 	req := districtRequest{
-		Width:                       12,
-		Height:                      9,
-		Orientation:                 "flat",
-		BaseColor:                   "#123456",
-		AccentColor:                 "#abcdef",
-		GridColor:                   " #fedcba ",
-		Background:                  "#0b0b16",
-		BaseGlow:                    true,
-		BaseGlowBlurRadius:          0.04,
-		BaseGlowOpacity:             0.3,
-		AccentGlow:                  true,
-		AccentGlowBlurRadius:        0.07,
-		AccentGlowOpacity:           0.8,
-		DistrictCount:               14,
-		BorderLines:                 3,
-		BorderStep:                  2,
-		GridWeight:                  1,
-		HubWeight:                   2,
-		IndustrialWeight:            3,
-		ParkWeight:                  4,
-		BuildingDensity:             0.4,
-		MinStreetSpacing:            3,
-		MaxStreetSpacing:            5,
-		Pitch:                       0.25,
-		ComponentStrokeWidth:        0.01,
-		ComponentMiddleHexagonScale: 0.65,
-		ComponentInnerHexagonScale:  0.3,
-		TraceStrokeWidth:            0.008,
-		TraceSpacing:                0.03,
-		NodeRadius:                  0.015,
-		ShowBackgroundGrid:          true,
-		GridStrokeWidth:             0.004,
-		Seed:                        " 42 ",
-		SeedSet:                     true,
+		Options: district.Options{
+			Width:                       12,
+			Height:                      9,
+			Orientation:                 "flat",
+			BaseColor:                   "#123456",
+			AccentColor:                 "#abcdef",
+			GridColor:                   " #fedcba ",
+			Background:                  "#0b0b16",
+			BaseGlow:                    true,
+			BaseGlowBlurRadius:          0.04,
+			BaseGlowOpacity:             0.3,
+			AccentGlow:                  true,
+			AccentGlowBlurRadius:        0.07,
+			AccentGlowOpacity:           0.8,
+			DistrictCount:               14,
+			BorderLines:                 3,
+			BorderStep:                  2,
+			GridWeight:                  1,
+			HubWeight:                   2,
+			IndustrialWeight:            3,
+			ParkWeight:                  4,
+			BuildingDensity:             0.4,
+			MinStreetSpacing:            3,
+			MaxStreetSpacing:            5,
+			Pitch:                       0.25,
+			ComponentStrokeWidth:        0.01,
+			ComponentMiddleHexagonScale: 0.65,
+			ComponentInnerHexagonScale:  0.3,
+			TraceStrokeWidth:            0.008,
+			TraceSpacing:                0.03,
+			NodeRadius:                  0.015,
+			ShowBackgroundGrid:          true,
+			GridStrokeWidth:             0.004,
+		},
+		Seed:    " 42 ",
+		SeedSet: true,
 	}
 
 	got, err := req.options()
@@ -165,34 +166,6 @@ func TestDistrictRequestRejectsInvalidOptions(t *testing.T) {
 				t.Fatal("expected invalid request to be rejected")
 			}
 		})
-	}
-}
-
-// TestHandleDistrictPageSendsEveryRequestField checks that the page's script
-// sends each field of districtRequest, so that the page and the server stay in
-// step when a field is added.
-func TestHandleDistrictPageSendsEveryRequestField(t *testing.T) {
-	request := httptest.NewRequest(http.MethodGet, "/district", nil)
-	response := httptest.NewRecorder()
-
-	handleDistrictPage(response, request)
-
-	if response.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
-	}
-	if got := response.Header().Get("Content-Type"); got != "text/html; charset=utf-8" {
-		t.Fatalf("content type = %q, want HTML", got)
-	}
-	page := response.Body.String()
-	fields := reflect.TypeFor[districtRequest]()
-	for i := range fields.NumField() {
-		name := fields.Field(i).Tag.Get("json")
-		if !pageSendsField(page, name) {
-			t.Errorf("the page does not send the %q field", name)
-		}
-	}
-	if strings.Contains(page, "{{.Seed}}") {
-		t.Error("rendered HTML still contains the seed template placeholder")
 	}
 }
 

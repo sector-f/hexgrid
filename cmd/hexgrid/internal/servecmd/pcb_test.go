@@ -14,35 +14,7 @@ import (
 )
 
 func validPCBRequest() pcbRequest {
-	o := pcb.DefaultOptions()
-	return pcbRequest{
-		Width: o.Width, Height: o.Height, BaseColor: o.BaseColor, GridColor: o.GridColor, AccentColor: o.AccentColor,
-		BaseGlow: o.BaseGlow, BaseGlowBlurRadius: o.BaseGlowBlurRadius, BaseGlowOpacity: o.BaseGlowOpacity,
-		AccentGlow: o.AccentGlow, AccentGlowBlurRadius: o.AccentGlowBlurRadius, AccentGlowOpacity: o.AccentGlowOpacity,
-		Background: o.Background, ComponentCount: o.ComponentCount, ClusterCount: o.ClusterCount,
-		MinComponentsPerCluster:   o.MinComponentsPerCluster,
-		MinPowerSourcesPerCluster: o.MinPowerSourcesPerCluster, MaxPowerSourcesPerCluster: o.MaxPowerSourcesPerCluster,
-		ComponentRadius:             o.ComponentRadius,
-		PowerSourceComponentRadius:  o.PowerSourceComponentRadius,
-		ComponentMinRadius:          o.ComponentMinRadius,
-		ComponentMaxRadius:          o.ComponentMaxRadius,
-		ComponentStrokeWidth:        o.ComponentStrokeWidth,
-		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
-		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
-		Connections:                 o.Connections, DecorativeTraceCount: o.DecorativeTraceCount,
-		DecorativeTraceMinLength: o.DecorativeTraceMinLength, DecorativeTraceMaxLength: o.DecorativeTraceMaxLength,
-		DecorativeTraceMaxBends: o.DecorativeTraceMaxBends,
-		InterClusterTraces:      o.InterClusterTraces, MaxParallel: o.MaxParallel,
-		RouteAttempts: o.RouteAttempts, GenerationAttempts: o.GenerationAttempts, Pitch: o.Pitch,
-		TraceStrokeWidth: o.TraceStrokeWidth, TraceSpacing: o.TraceSpacing, NodeRadius: o.NodeRadius,
-		ShowBackgroundGrid: o.ShowBackgroundGrid, OmitPartialGridHexagons: o.OmitPartialGridHexagons,
-		GridRadius: o.GridRadius, GridStrokeWidth: o.GridStrokeWidth,
-		TopPowerSourceCount: o.TopPowerSourceCount, BottomPowerSourceCount: o.BottomPowerSourceCount,
-		PowerSourceSpacing: string(o.PowerSourceSpacing), PowerSourceStyle: string(o.PowerSourceStyle),
-		ConstrainComponentsToPowerSourceSpan:  o.ConstrainComponentsToPowerSourceSpan,
-		ConstrainLayoutToPowerSourceTrapezoid: o.ConstrainLayoutToPowerSourceTrapezoid,
-		ConnectorInset:                        o.ConnectorInset, Seed: "42", SeedSet: true,
-	}
+	return pcbRequest{Options: pcb.DefaultOptions(), Seed: "42", SeedSet: true}
 }
 
 // decodePCBWithout encodes req, removes the named JSON fields, and decodes the
@@ -177,7 +149,7 @@ func TestPCBRequestAllowsUnpoweredClusters(t *testing.T) {
 }
 
 func TestPCBRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
-	req := decodePCBWithout(t, validPCBRequest(), "generationAttempts")
+	req := decodePCBWithout(t, validPCBRequest(), "GenerationAttempts")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -188,7 +160,7 @@ func TestPCBRequestDefaultsGenerationAttemptsWhenOmitted(t *testing.T) {
 }
 
 func TestPCBRequestDefaultsRouteAttemptsWhenOmitted(t *testing.T) {
-	req := decodePCBWithout(t, validPCBRequest(), "routeAttempts")
+	req := decodePCBWithout(t, validPCBRequest(), "RouteAttempts")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -199,7 +171,7 @@ func TestPCBRequestDefaultsRouteAttemptsWhenOmitted(t *testing.T) {
 }
 
 func TestPCBRequestDefaultsGlowParametersWhenOmitted(t *testing.T) {
-	req := decodePCBWithout(t, validPCBRequest(), "baseGlowBlurRadius", "baseGlowOpacity", "accentGlowBlurRadius", "accentGlowOpacity")
+	req := decodePCBWithout(t, validPCBRequest(), "BaseGlowBlurRadius", "BaseGlowOpacity", "AccentGlowBlurRadius", "AccentGlowOpacity")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)
@@ -326,7 +298,7 @@ func TestHandlePCBGenerateRejectsTrailingJSONValues(t *testing.T) {
 }
 
 func TestPCBRequestDefaultsDecorativeTraceSettingsWhenOmitted(t *testing.T) {
-	req := decodePCBWithout(t, validPCBRequest(), "decorativeTraceMinLength", "decorativeTraceMaxLength", "decorativeTraceMaxBends")
+	req := decodePCBWithout(t, validPCBRequest(), "DecorativeTraceMinLength", "DecorativeTraceMaxLength", "DecorativeTraceMaxBends")
 	got, err := req.options()
 	if err != nil {
 		t.Fatal(err)

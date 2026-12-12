@@ -16,6 +16,11 @@ var landingHTML string
 //go:embed web/images/*.svg
 var cardImages embed.FS
 
+// staticFiles holds the scripts of the pages. Each script is an ES module.
+//
+//go:embed web/static/*.js
+var staticFiles embed.FS
+
 var landingTemplate = template.Must(template.New("landing").Parse(landingHTML))
 
 // generatorPage describes one generator page, or the editor, for the landing
@@ -70,4 +75,11 @@ func handleLandingPage(w http.ResponseWriter, r *http.Request) {
 // web/images/, and it responds with 404 if no image has the name.
 func handleCardImage(w http.ResponseWriter, r *http.Request) {
 	http.ServeFileFS(w, r, cardImages, "web/images/"+r.PathValue("name"))
+}
+
+// handleStatic serves one of the pages' scripts. Like handleCardImage, it
+// serves only the files in web/static/, and it responds with 404 if no script
+// has the name.
+func handleStatic(w http.ResponseWriter, r *http.Request) {
+	http.ServeFileFS(w, r, staticFiles, "web/static/"+r.PathValue("name"))
 }

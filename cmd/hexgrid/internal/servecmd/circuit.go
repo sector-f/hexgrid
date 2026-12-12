@@ -29,87 +29,35 @@ var circuitColorPresets = func() []colorPreset {
 	return pageColorPresets(colorPreset{Base: o.Color, Accent: cmp.Or(o.FontColor, o.Color), Grid: o.GridColor, Background: o.Background})
 }()
 
+// circuitRequest is the JSON request of the circuit page. The page names each
+// option after its field in circuit.Options, and the request decodes it into
+// the embedded Options. encoding/json matches the names without regard to
+// case, so a request may also spell them in lower camel case. The fields
+// below Options take the place of the Options fields with the same names.
 type circuitRequest struct {
-	Width                   float64 `json:"width"`
-	Height                  float64 `json:"height"`
-	Color                   string  `json:"color"`
-	GridColor               string  `json:"gridColor"`
-	Background              string  `json:"background"`
-	Orientation             string  `json:"orientation"`
-	ComponentCount          int     `json:"componentCount"`
-	ComponentRadius         float64 `json:"componentRadius"`
-	RoutingPitch            float64 `json:"routingPitch"`
-	AutoRoutingPitch        bool    `json:"autoRoutingPitch"`
-	GridRadius              float64 `json:"gridRadius"`
-	GridGap                 float64 `json:"gridGap"`
-	GridWidth               float64 `json:"gridWidth"`
-	OmitPartialGridHexagons bool    `json:"omitPartialGridHexagons"`
-	Connections             int     `json:"connections"`
-	MaxParallel             int     `json:"maxParallel"`
-	TrackCountWeights       string  `json:"trackCountWeights"`
-	ParallelSpacing         float64 `json:"parallelSpacing"`
-	StrokeWidth             float64 `json:"strokeWidth"`
-	TraceWidth              float64 `json:"traceWidth"`
-	NodeRadius              float64 `json:"nodeRadius"`
-	TraceClearance          float64 `json:"traceClearance"`
-	DetailProb              float64 `json:"detailProb"`
-	ShowLabels              bool    `json:"showLabels"`
-	LabelFont               string  `json:"labelFont"`
-	LabelFontSize           float64 `json:"labelFontSize"`
-	LabelProbability        float64 `json:"labelProbability"`
-	FontColor               string  `json:"fontColor"`
-	FontColorSpecified      bool    `json:"fontColorSpecified"`
-	LabelDistance           float64 `json:"labelDistance"`
-	LabelInsideComponents   bool    `json:"labelInsideComponents"`
-	MaxRouteSteps           int     `json:"maxRouteSteps"`
-	RouteAttempts           int     `json:"routeAttempts"`
-	GenerationAttempts      int     `json:"generationAttempts"`
-	Seed                    string  `json:"seed"`
-	SeedSet                 bool    `json:"seedSet"`
+	circuit.Options
+	// Seed is the text of the seed input, and SeedSet reports whether the
+	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
+	Seed    string
+	SeedSet bool
+	// TrackCountWeights replaces the list in Options with the text of the
+	// page's input, which options parses.
+	TrackCountWeights string
+	// FontColorSpecified reports whether the generator receives FontColor.
+	// The color input on the page always holds a value, so the page sends
+	// this checkbox as well.
+	FontColorSpecified bool
 }
 
-// defaultCircuitRequest returns the request that describes circuit.DefaultOptions.
+// defaultCircuitRequest returns the request that describes
+// circuit.DefaultOptions.
 func defaultCircuitRequest() circuitRequest {
 	o := circuit.DefaultOptions()
 	weights := make([]string, len(o.TrackCountWeights))
 	for i, weight := range o.TrackCountWeights {
 		weights[i] = strconv.FormatFloat(weight, 'g', -1, 64)
 	}
-	return circuitRequest{
-		Width:                   o.Width,
-		Height:                  o.Height,
-		Color:                   o.Color,
-		GridColor:               o.GridColor,
-		Background:              o.Background,
-		Orientation:             o.Orientation,
-		ComponentCount:          o.ComponentCount,
-		ComponentRadius:         o.ComponentRadius,
-		RoutingPitch:            o.RoutingPitch,
-		AutoRoutingPitch:        o.AutoRoutingPitch,
-		GridRadius:              o.GridRadius,
-		GridGap:                 o.GridGap,
-		GridWidth:               o.GridWidth,
-		OmitPartialGridHexagons: o.OmitPartialGridHexagons,
-		Connections:             o.Connections,
-		MaxParallel:             o.MaxParallel,
-		TrackCountWeights:       strings.Join(weights, ","),
-		ParallelSpacing:         o.ParallelSpacing,
-		StrokeWidth:             o.StrokeWidth,
-		TraceWidth:              o.TraceWidth,
-		NodeRadius:              o.NodeRadius,
-		TraceClearance:          o.TraceClearance,
-		DetailProb:              o.DetailProb,
-		ShowLabels:              o.ShowLabels,
-		LabelFont:               o.LabelFont,
-		LabelFontSize:           o.LabelFontSize,
-		LabelProbability:        o.LabelProbability,
-		FontColor:               o.FontColor,
-		LabelDistance:           o.LabelDistance,
-		LabelInsideComponents:   o.LabelInsideComponents,
-		MaxRouteSteps:           o.MaxRouteSteps,
-		RouteAttempts:           o.RouteAttempts,
-		GenerationAttempts:      o.GenerationAttempts,
-	}
+	return circuitRequest{Options: o, TrackCountWeights: strings.Join(weights, ",")}
 }
 
 // decodeCircuitRequest reads one JSON request object from body. The fields that the
@@ -123,7 +71,7 @@ func decodeCircuitRequest(body io.Reader) (circuitRequest, error) {
 }
 
 func handleCircuitPage(w http.ResponseWriter, r *http.Request) {
-	servePage(w, circuitTemplate, circuitColorPresets)
+	servePage(w, circuitTemplate, circuitColorPresets, defaultCircuitRequest())
 }
 
 func handleCircuitGenerate(w http.ResponseWriter, r *http.Request) {
@@ -163,6 +111,11 @@ func (r circuitRequest) options() (circuit.Options, error) {
 	if r.FontColorSpecified && !paintPattern.MatchString(r.FontColor) {
 		return circuit.Options{}, fmt.Errorf("font color must be a hex color or a CSS color name")
 	}
+	// The page has no input for a word list, so the server keeps the
+	// built-in words.
+	if r.LabelWordList != nil {
+		return circuit.Options{}, fmt.Errorf("the web interface does not accept a label word list")
+	}
 	weights, err := flagvalue.ParseFloatList(r.TrackCountWeights)
 	if err != nil {
 		return circuit.Options{}, fmt.Errorf("track-count weights must be comma-separated numbers")
@@ -180,49 +133,15 @@ func (r circuitRequest) options() (circuit.Options, error) {
 		seed = &parsedSeed
 	}
 
+	options := r.Options
+	options.GridColor = gridColor
+	options.TrackCountWeights = weights
 	// The color input on the page always holds a value, so the checkbox decides
 	// whether the generator receives that value.
-	var fontColor string
-	if r.FontColorSpecified {
-		fontColor = r.FontColor
+	if !r.FontColorSpecified {
+		options.FontColor = ""
 	}
-
-	options := circuit.Options{
-		Width:                   r.Width,
-		Height:                  r.Height,
-		Color:                   r.Color,
-		GridColor:               gridColor,
-		Background:              r.Background,
-		Orientation:             r.Orientation,
-		ComponentCount:          r.ComponentCount,
-		ComponentRadius:         r.ComponentRadius,
-		RoutingPitch:            r.RoutingPitch,
-		AutoRoutingPitch:        r.AutoRoutingPitch,
-		GridRadius:              r.GridRadius,
-		GridGap:                 r.GridGap,
-		GridWidth:               r.GridWidth,
-		OmitPartialGridHexagons: r.OmitPartialGridHexagons,
-		Connections:             r.Connections,
-		MaxParallel:             r.MaxParallel,
-		TrackCountWeights:       weights,
-		ParallelSpacing:         r.ParallelSpacing,
-		StrokeWidth:             r.StrokeWidth,
-		TraceWidth:              r.TraceWidth,
-		NodeRadius:              r.NodeRadius,
-		TraceClearance:          r.TraceClearance,
-		DetailProb:              r.DetailProb,
-		ShowLabels:              r.ShowLabels,
-		LabelFont:               r.LabelFont,
-		LabelFontSize:           r.LabelFontSize,
-		LabelProbability:        r.LabelProbability,
-		FontColor:               fontColor,
-		LabelDistance:           r.LabelDistance,
-		LabelInsideComponents:   r.LabelInsideComponents,
-		MaxRouteSteps:           r.MaxRouteSteps,
-		RouteAttempts:           r.RouteAttempts,
-		GenerationAttempts:      r.GenerationAttempts,
-		Seed:                    seed,
-	}
+	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
 	if err := checkCircuitLimits(options); err != nil {

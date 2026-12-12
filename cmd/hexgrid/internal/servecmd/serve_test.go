@@ -1,7 +1,9 @@
 package servecmd
 
 import (
+	"encoding/json"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -11,24 +13,6 @@ import (
 
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
-
-// pageSendsField reports whether the script of a generator page sends the
-// request field with the given JSON name. createGeneratorPage in
-// generator.html adds the background and seed fields to every request. The
-// page's own call to createGeneratorPage lists the other fields, each on a
-// line of its own in the form "name: value".
-func pageSendsField(page, name string) bool {
-	switch name {
-	case "background", "seed", "seedSet":
-		return strings.Contains(page, "function createGeneratorPage(page)")
-	}
-	_, call, found := strings.Cut(page, "createGeneratorPage({")
-	if !found {
-		return false
-	}
-	call, _, _ = strings.Cut(call, "</script>")
-	return regexp.MustCompile(`\n\s*` + regexp.QuoteMeta(name) + `: `).MatchString(call)
-}
 
 // setLimits replaces the generation limits until the test ends.
 func setLimits(t *testing.T, slots weblimit.Slots, timeout time.Duration) {
@@ -51,16 +35,19 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodGet, "/images/missing.svg", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/generate.sh", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/", "", http.StatusNotFound, nil},
-		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"Circuit Motif Generator", "'/api/circuit/generate'"}},
-		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", "'/api/pcb/generate'"}},
+		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"Circuit Motif Generator", `src="/static/circuit.js"`}},
+		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", `src="/static/pcb.js"`}},
 		{http.MethodPost, "/api/circuit/generate", "{}", http.StatusOK, []string{`"svg"`}},
-		{http.MethodGet, "/district", "", http.StatusOK, []string{"District Map Generator", "'/api/district/generate'"}},
-		{http.MethodGet, "/truchet", "", http.StatusOK, []string{"Truchet Tile Generator", "'/api/truchet/generate'"}},
-		{http.MethodGet, "/drainage", "", http.StatusOK, []string{"Drainage Network Generator", "'/api/drainage/generate'"}},
-		{http.MethodGet, "/dendrite", "", http.StatusOK, []string{"Dendrite Generator", "'/api/dendrite/generate'"}},
-		{http.MethodGet, "/vault", "", http.StatusOK, []string{"Data Vault Generator", "'/api/vault/generate'"}},
-		{http.MethodGet, "/sigil", "", http.StatusOK, []string{"Sigil Generator", "'/api/sigil/generate'"}},
-		{http.MethodGet, "/editor", "", http.StatusOK, []string{"Editor", "'/api/editor/render'", `"layers":[{"name":"Base"`}},
+		{http.MethodGet, "/district", "", http.StatusOK, []string{"District Map Generator", `src="/static/district.js"`}},
+		{http.MethodGet, "/truchet", "", http.StatusOK, []string{"Truchet Tile Generator", `src="/static/truchet.js"`}},
+		{http.MethodGet, "/drainage", "", http.StatusOK, []string{"Drainage Network Generator", `src="/static/drainage.js"`}},
+		{http.MethodGet, "/dendrite", "", http.StatusOK, []string{"Dendrite Generator", `src="/static/dendrite.js"`}},
+		{http.MethodGet, "/vault", "", http.StatusOK, []string{"Data Vault Generator", `src="/static/vault.js"`}},
+		{http.MethodGet, "/sigil", "", http.StatusOK, []string{"Sigil Generator", `src="/static/sigil.js"`}},
+		{http.MethodGet, "/editor", "", http.StatusOK, []string{"Editor", `src="/static/editor.js"`, `"layers":[{"name":"Base"`}},
+		{http.MethodGet, "/static/truchet.js", "", http.StatusOK, []string{"'/api/truchet/generate'"}},
+		{http.MethodGet, "/static/editor.js", "", http.StatusOK, []string{"'/api/editor/render'"}},
+		{http.MethodGet, "/static/missing.js", "", http.StatusNotFound, nil},
 		{http.MethodPost, "/api/pcb/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/district/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/truchet/generate", "{}", http.StatusOK, []string{`"svg"`}},
@@ -84,8 +71,8 @@ func TestServeMuxRoutes(t *testing.T) {
 			t.Errorf("%s %s: status = %d, want %d", tt.method, tt.path, response.Code, tt.status)
 			continue
 		}
-		if response.Header().Get("Content-Security-Policy") == "" {
-			t.Errorf("%s %s: the response has no content security policy", tt.method, tt.path)
+		if policy := response.Header().Get("Content-Security-Policy"); !strings.Contains(policy, "script-src 'self';") {
+			t.Errorf("%s %s: the content security policy %q does not limit scripts to the server's own files", tt.method, tt.path, policy)
 		}
 		for _, want := range tt.want {
 			if !strings.Contains(response.Body.String(), want) {
@@ -158,5 +145,97 @@ func TestServeReportsAnInvalidAddress(t *testing.T) {
 	cmd.SetErr(io.Discard)
 	if err := cmd.Execute(); err == nil {
 		t.Fatal("expected an error")
+	}
+}
+
+// TestGeneratorPagesNameEveryRequestField checks that the options form of each
+// generator page has one named input for each field of the page's request,
+// apart from the fields that the shared script fills in itself. It also checks
+// that the form names no field that the request lacks, because the server
+// rejects unknown fields.
+func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
+	inputName := regexp.MustCompile(`<(?:input|select)[^>]* name="(\w+)"`)
+	for _, test := range []struct {
+		path     string
+		defaults any
+	}{
+		{"/circuit", defaultCircuitRequest()},
+		{"/pcb", defaultPCBRequest()},
+		{"/district", defaultDistrictRequest()},
+		{"/truchet", defaultTruchetRequest()},
+		{"/drainage", defaultDrainageRequest()},
+		{"/dendrite", defaultDendriteRequest()},
+		{"/vault", defaultVaultRequest()},
+		{"/sigil", defaultSigilRequest()},
+	} {
+		t.Run(test.path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodGet, test.path, nil))
+			if response.Code != http.StatusOK {
+				t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+			}
+			_, form, _ := strings.Cut(response.Body.String(), `<form id="optionsForm"`)
+			form, _, _ = strings.Cut(form, "</form>")
+			named := map[string]bool{}
+			for _, match := range inputName.FindAllStringSubmatch(form, -1) {
+				named[match[1]] = true
+			}
+
+			encoded, err := json.Marshal(test.defaults)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var fields map[string]any
+			if err := json.Unmarshal(encoded, &fields); err != nil {
+				t.Fatal(err)
+			}
+			// The shared script sends these fields from the background and seed
+			// controls, which have no names.
+			for _, field := range []string{"Background", "Seed", "SeedSet"} {
+				if _, ok := fields[field]; !ok {
+					t.Errorf("the request has no %q field", field)
+				}
+				delete(fields, field)
+			}
+			// The circuit request has a word list field that the page leaves out.
+			if test.path == "/circuit" {
+				delete(fields, "LabelWordList")
+			}
+
+			for field := range fields {
+				if !named[field] {
+					t.Errorf("the form has no input named %q", field)
+				}
+			}
+			for name := range named {
+				if _, ok := fields[name]; !ok {
+					t.Errorf("the form names %q, which is not a field of the request", name)
+				}
+			}
+		})
+	}
+}
+
+// TestStaticScriptsAreJavaScript checks that the server sends each page script
+// with a JavaScript content type, because browsers refuse to run an ES module
+// with any other type.
+func TestStaticScriptsAreJavaScript(t *testing.T) {
+	names, err := fs.Glob(staticFiles, "web/static/*.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(names) == 0 {
+		t.Fatal("no scripts are embedded")
+	}
+	for _, name := range names {
+		path := "/static/" + strings.TrimPrefix(name, "web/static/")
+		response := httptest.NewRecorder()
+		newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		if response.Code != http.StatusOK {
+			t.Errorf("GET %s: status = %d, want %d", path, response.Code, http.StatusOK)
+		}
+		if got := response.Header().Get("Content-Type"); !strings.HasPrefix(got, "text/javascript") {
+			t.Errorf("GET %s: content type = %q, want JavaScript", path, got)
+		}
 	}
 }
