@@ -4,9 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"strconv"
-	"strings"
 
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/generators/circuit"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -60,7 +59,7 @@ func bindCircuitFlags(flags *pflag.FlagSet) *circuitFlags {
 	flags.BoolVar(&opts.Generator.OmitPartialGridHexagons, "omit-partial-grid-hexagons", opts.Generator.OmitPartialGridHexagons, "Omit background hexagons whose outlines would be clipped by the canvas edge.")
 	flags.IntVar(&opts.Generator.Connections, "connections", opts.Generator.Connections, "Target number of component-to-component trace bundles.")
 	flags.IntVar(&opts.Generator.MaxParallel, "max-parallel", opts.Generator.MaxParallel, "Maximum number of parallel traces per bundle.")
-	f.trackCountWeights = formatFloatList(opts.Generator.TrackCountWeights)
+	f.trackCountWeights = flagvalue.FormatFloatList(opts.Generator.TrackCountWeights)
 	flags.StringVar(&f.trackCountWeights, "track-count-weights", f.trackCountWeights, "Comma-separated percentage weights for 1..--max-parallel tracks; count must match --max-parallel and total must be 100.")
 	flags.Float64Var(&opts.Generator.ParallelSpacing, "parallel-spacing", opts.Generator.ParallelSpacing, "Perpendicular spacing between parallel traces in inches.")
 	flags.Float64Var(&opts.Generator.StrokeWidth, "stroke-width", opts.Generator.StrokeWidth, "Hexagon component outline width in inches.")
@@ -81,7 +80,7 @@ func bindCircuitFlags(flags *pflag.FlagSet) *circuitFlags {
 	flags.BoolVar(&opts.Generator.LabelInsideComponents, "label-inside-components", opts.Generator.LabelInsideComponents, "Allow a label inside its component when no position outside it fits.")
 	flags.StringVar(&f.labelWords, "label-words", "", "Comma-separated words for labels; defaults to a built-in word list.")
 
-	flags.StringVar(&f.seed, "seed", randomSeedText, "Random seed for reproducible output, or 'random' for a different pattern each run.")
+	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Random seed for reproducible output, or 'random' for a different pattern each run.")
 	return f
 }
 
@@ -93,19 +92,19 @@ func (f *circuitFlags) options(flags *pflag.FlagSet) (circuitCLIOptions, error) 
 	if opts.Output == "" {
 		return opts, errors.New("--output cannot be empty")
 	}
-	trackCountWeights, err := parseFloatList(f.trackCountWeights)
+	trackCountWeights, err := flagvalue.ParseFloatList(f.trackCountWeights)
 	if err != nil {
 		return opts, fmt.Errorf("invalid --track-count-weights: %w", err)
 	}
 	opts.Generator.TrackCountWeights = trackCountWeights
-	opts.Generator.LabelWordList, err = parseWordList(f.labelWords)
+	opts.Generator.LabelWordList, err = flagvalue.ParseWordList(f.labelWords)
 	if err != nil {
 		return opts, fmt.Errorf("invalid --label-words: %w", err)
 	}
 	// If the user sets --routing-pitch, the generator validates that exact pitch.
 	// Otherwise, the generator may increase the pitch when necessary.
 	opts.Generator.AutoRoutingPitch = !flags.Changed("routing-pitch")
-	opts.Generator.Seed, err = parseSeed(f.seed)
+	opts.Generator.Seed, err = flagvalue.ParseSeed(f.seed)
 	if err != nil {
 		return opts, err
 	}
@@ -140,48 +139,4 @@ func newCircuitCommand() *cobra.Command {
 		return nil
 	}
 	return cmd
-}
-
-// parseFloatList parses comma-separated floating-point values without imposing
-// domain-specific constraints. normalizeOptions validates the percentage semantics.
-func parseFloatList(value string) ([]float64, error) {
-	parts := strings.Split(value, ",")
-	values := make([]float64, len(parts))
-	for i, part := range parts {
-		part = strings.TrimSpace(part)
-		if part == "" {
-			return nil, fmt.Errorf("item %d is empty", i+1)
-		}
-		parsed, err := strconv.ParseFloat(part, 64)
-		if err != nil {
-			return nil, fmt.Errorf("item %d (%q) is not a number: %w", i+1, part, err)
-		}
-		values[i] = parsed
-	}
-	return values, nil
-}
-
-// formatFloatList serializes numbers as a comma-separated list suitable for a flag default.
-func formatFloatList(values []float64) string {
-	parts := make([]string, len(values))
-	for i, value := range values {
-		parts[i] = strconv.FormatFloat(value, 'f', -1, 64)
-	}
-	return strings.Join(parts, ",")
-}
-
-// parseWordList parses comma-separated words. It returns nil for an empty value, so
-// that the generator uses its default word list.
-func parseWordList(value string) ([]string, error) {
-	if value == "" {
-		return nil, nil
-	}
-	words := strings.Split(value, ",")
-	for i, word := range words {
-		words[i] = strings.TrimSpace(word)
-		if words[i] == "" {
-			return nil, fmt.Errorf("item %d is empty", i+1)
-		}
-	}
-	return words, nil
 }

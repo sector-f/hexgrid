@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/generators/circuit"
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
@@ -162,7 +163,7 @@ func (r circuitRequest) options() (circuit.Options, error) {
 	if r.FontColorSpecified && !paintPattern.MatchString(r.FontColor) {
 		return circuit.Options{}, fmt.Errorf("font color must be a hex color or a CSS color name")
 	}
-	weights, err := parseFloatList(r.TrackCountWeights)
+	weights, err := flagvalue.ParseFloatList(r.TrackCountWeights)
 	if err != nil {
 		return circuit.Options{}, fmt.Errorf("track-count weights must be comma-separated numbers")
 	}

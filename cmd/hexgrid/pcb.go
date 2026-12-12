@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -99,7 +100,7 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 	flags.BoolVar(&opts.Generator.ConstrainLayoutToPowerSourceTrapezoid, "constrain-layout-to-power-source-trapezoid", opts.Generator.ConstrainLayoutToPowerSourceTrapezoid, "Keep components and all routes inside the trapezoid bounded by the top and bottom power-source rows.")
 	flags.Float64Var(&opts.Generator.ConnectorInset, "connector-inset", opts.Generator.ConnectorInset, "Requested gap between each enabled power-source row and its nearest canvas edge, in inches.")
 
-	flags.StringVar(&f.seed, "seed", randomSeedText, "Integer seed for reproducible output, or 'random' for a different pattern each run.")
+	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different pattern each run.")
 	return f
 }
 
@@ -113,7 +114,7 @@ func (f *pcbFlags) options(_ *pflag.FlagSet) (pcbCLIOptions, error) {
 	}
 	opts.Generator.PowerSourceSpacing = pcb.PowerSourceSpacing(f.powerSourceSpacing)
 	opts.Generator.PowerSourceStyle = pcb.PowerSourceStyle(f.powerSourceStyle)
-	seed, err := parseSeed(f.seed)
+	seed, err := flagvalue.ParseSeed(f.seed)
 	if err != nil {
 		return opts, err
 	}

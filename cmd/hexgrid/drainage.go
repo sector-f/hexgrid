@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -67,7 +68,7 @@ func bindDrainageFlags(flags *pflag.FlagSet) *drainageFlags {
 	flags.BoolVar(&opts.ShowBackgroundGrid, "show-background-grid", opts.ShowBackgroundGrid, "Draw the background hexagonal grid.")
 	flags.Float64Var(&opts.GridStrokeWidth, "grid-stroke-width", opts.GridStrokeWidth, "Background grid outline width, in inches.")
 
-	flags.StringVar(&f.seed, "seed", randomSeedText, "Integer seed for reproducible output, or 'random' for a different network each run.")
+	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different network each run.")
 	return f
 }
 
@@ -78,7 +79,7 @@ func (f *drainageFlags) options() (drainageCLIOptions, error) {
 	if opts.Output == "" {
 		return opts, errors.New("--output cannot be empty")
 	}
-	seed, err := parseSeed(f.seed)
+	seed, err := flagvalue.ParseSeed(f.seed)
 	if err != nil {
 		return opts, err
 	}
