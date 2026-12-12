@@ -143,17 +143,6 @@ func handleDistrictGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to district.Options.Validate.
 func (r districtRequest) options() (district.Options, error) {
-	if r.Width > 100 || r.Height > 100 {
-		return district.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	// This check comes before Validate, because the cost of validation and of
-	// generation grows with the number of cells.
-	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.Pitch); err != nil {
-		return district.Options{}, err
-	}
-	if r.DistrictCount > maxWebDistrictCount {
-		return district.Options{}, fmt.Errorf("district count cannot exceed %d", maxWebDistrictCount)
-	}
 	gridColor := strings.TrimSpace(r.GridColor)
 	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
 		return district.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
@@ -212,8 +201,31 @@ func (r districtRequest) options() (district.Options, error) {
 		GridStrokeWidth:             r.GridStrokeWidth,
 		Seed:                        seed,
 	}
+	// The limits come before Validate, because the cost of validation and of
+	// generation grows with the number of lattice cells.
+	if err := checkDistrictLimits(options); err != nil {
+		return district.Options{}, err
+	}
 	if err := options.Validate(); err != nil {
 		return district.Options{}, err
 	}
 	return options, nil
+}
+
+// checkDistrictLimits enforces the server's resource limits on district options.
+// The district page applies it to the options that it builds from a request, and
+// the Freeform page applies it to the options of an imported SVG. Callers
+// apply it before Options.Validate, because the cost of validation and of
+// generation grows with the number of lattice cells.
+func checkDistrictLimits(o district.Options) error {
+	if o.Width > 100 || o.Height > 100 {
+		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
+		return err
+	}
+	if o.DistrictCount > maxWebDistrictCount {
+		return fmt.Errorf("district count cannot exceed %d", maxWebDistrictCount)
+	}
+	return nil
 }

@@ -134,14 +134,6 @@ func handleTruchetGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to truchet.Options.Validate.
 func (r truchetRequest) options() (truchet.Options, error) {
-	if r.Width > 100 || r.Height > 100 {
-		return truchet.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	// This check comes before Validate, because the cost of validation and of
-	// generation grows with the number of cells.
-	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.Pitch); err != nil {
-		return truchet.Options{}, err
-	}
 	gridColor := strings.TrimSpace(r.GridColor)
 	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
 		return truchet.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
@@ -198,8 +190,28 @@ func (r truchetRequest) options() (truchet.Options, error) {
 		GridStrokeWidth:             r.GridStrokeWidth,
 		Seed:                        seed,
 	}
+	// The limits come before Validate, because the cost of validation and of
+	// generation grows with the number of lattice cells.
+	if err := checkTruchetLimits(options); err != nil {
+		return truchet.Options{}, err
+	}
 	if err := options.Validate(); err != nil {
 		return truchet.Options{}, err
 	}
 	return options, nil
+}
+
+// checkTruchetLimits enforces the server's resource limits on truchet options.
+// The truchet page applies it to the options that it builds from a request, and
+// the Freeform page applies it to the options of an imported SVG. Callers
+// apply it before Options.Validate, because the cost of validation and of
+// generation grows with the number of lattice cells.
+func checkTruchetLimits(o truchet.Options) error {
+	if o.Width > 100 || o.Height > 100 {
+		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
+		return err
+	}
+	return nil
 }

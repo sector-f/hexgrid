@@ -152,14 +152,6 @@ func handleSigilGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to sigil.Options.Validate.
 func (r sigilRequest) options() (sigil.Options, error) {
-	if r.Width > 100 || r.Height > 100 {
-		return sigil.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	// This check comes before Validate, because the cost of validation and of
-	// generation grows with the number of cells.
-	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.Pitch); err != nil {
-		return sigil.Options{}, err
-	}
 	gridColor := strings.TrimSpace(r.GridColor)
 	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) || !paintPattern.MatchString(r.BreachColor) {
 		return sigil.Options{}, fmt.Errorf("base, accent, and breach colors must be hex colors or CSS color names")
@@ -225,8 +217,28 @@ func (r sigilRequest) options() (sigil.Options, error) {
 		GridStrokeWidth:             r.GridStrokeWidth,
 		Seed:                        seed,
 	}
+	// The limits come before Validate, because the cost of validation and of
+	// generation grows with the number of lattice cells.
+	if err := checkSigilLimits(options); err != nil {
+		return sigil.Options{}, err
+	}
 	if err := options.Validate(); err != nil {
 		return sigil.Options{}, err
 	}
 	return options, nil
+}
+
+// checkSigilLimits enforces the server's resource limits on sigil options.
+// The sigil page applies it to the options that it builds from a request, and
+// the Freeform page applies it to the options of an imported SVG. Callers
+// apply it before Options.Validate, because the cost of validation and of
+// generation grows with the number of lattice cells.
+func checkSigilLimits(o sigil.Options) error {
+	if o.Width > 100 || o.Height > 100 {
+		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
+		return err
+	}
+	return nil
 }

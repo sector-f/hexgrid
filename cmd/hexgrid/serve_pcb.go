@@ -170,14 +170,6 @@ func handlePCBGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to pcb.Options.Validate.
 func (r pcbRequest) options() (pcb.Options, error) {
-	if r.Width > 100 || r.Height > 100 {
-		return pcb.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	// This check comes before Validate, because the cost of validation and of
-	// generation grows with the number of cells.
-	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.Pitch); err != nil {
-		return pcb.Options{}, err
-	}
 	gridColor := strings.TrimSpace(r.GridColor)
 	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
 		return pcb.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
@@ -187,21 +179,6 @@ func (r pcbRequest) options() (pcb.Options, error) {
 	}
 	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
 		return pcb.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
-	}
-	if r.ComponentCount > 500 {
-		return pcb.Options{}, fmt.Errorf("component count cannot exceed 500")
-	}
-	if r.ClusterCount > 50 {
-		return pcb.Options{}, fmt.Errorf("cluster count cannot exceed 50")
-	}
-	if r.Connections > 1000 {
-		return pcb.Options{}, fmt.Errorf("extra connection count cannot exceed 1000")
-	}
-	if r.RouteAttempts > 1000 {
-		return pcb.Options{}, fmt.Errorf("route attempts cannot exceed 1000")
-	}
-	if r.TopPowerSourceCount > 100 || r.BottomPowerSourceCount > 100 {
-		return pcb.Options{}, fmt.Errorf("top and bottom contact counts cannot exceed 100")
 	}
 
 	var seed *int64
@@ -267,8 +244,43 @@ func (r pcbRequest) options() (pcb.Options, error) {
 		ConnectorInset:                        r.ConnectorInset,
 		Seed:                                  seed,
 	}
+	// The limits come before Validate, because the cost of validation and of
+	// generation grows with the number of lattice cells.
+	if err := checkPCBLimits(options); err != nil {
+		return pcb.Options{}, err
+	}
 	if err := options.Validate(); err != nil {
 		return pcb.Options{}, err
 	}
 	return options, nil
+}
+
+// checkPCBLimits enforces the server's resource limits on pcb options.
+// The pcb page applies it to the options that it builds from a request, and
+// the Freeform page applies it to the options of an imported SVG. Callers
+// apply it before Options.Validate, because the cost of validation and of
+// generation grows with the number of lattice cells.
+func checkPCBLimits(o pcb.Options) error {
+	if o.Width > 100 || o.Height > 100 {
+		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
+		return err
+	}
+	if o.ComponentCount > 500 {
+		return fmt.Errorf("component count cannot exceed 500")
+	}
+	if o.ClusterCount > 50 {
+		return fmt.Errorf("cluster count cannot exceed 50")
+	}
+	if o.Connections > 1000 {
+		return fmt.Errorf("extra connection count cannot exceed 1000")
+	}
+	if o.RouteAttempts > 1000 {
+		return fmt.Errorf("route attempts cannot exceed 1000")
+	}
+	if o.TopPowerSourceCount > 100 || o.BottomPowerSourceCount > 100 {
+		return fmt.Errorf("top and bottom contact counts cannot exceed 100")
+	}
+	return nil
 }

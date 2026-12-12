@@ -138,14 +138,6 @@ func handleDendriteGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to dendrite.Options.Validate.
 func (r dendriteRequest) options() (dendrite.Options, error) {
-	if r.Width > 100 || r.Height > 100 {
-		return dendrite.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	// This check comes before Validate, because the cost of validation and of
-	// generation grows with the number of cells.
-	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.Pitch); err != nil {
-		return dendrite.Options{}, err
-	}
 	gridColor := strings.TrimSpace(r.GridColor)
 	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
 		return dendrite.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
@@ -204,8 +196,28 @@ func (r dendriteRequest) options() (dendrite.Options, error) {
 		GridStrokeWidth:             r.GridStrokeWidth,
 		Seed:                        seed,
 	}
+	// The limits come before Validate, because the cost of validation and of
+	// generation grows with the number of lattice cells.
+	if err := checkDendriteLimits(options); err != nil {
+		return dendrite.Options{}, err
+	}
 	if err := options.Validate(); err != nil {
 		return dendrite.Options{}, err
 	}
 	return options, nil
+}
+
+// checkDendriteLimits enforces the server's resource limits on dendrite options.
+// The dendrite page applies it to the options that it builds from a request, and
+// the Freeform page applies it to the options of an imported SVG. Callers
+// apply it before Options.Validate, because the cost of validation and of
+// generation grows with the number of lattice cells.
+func checkDendriteLimits(o dendrite.Options) error {
+	if o.Width > 100 || o.Height > 100 {
+		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
+		return err
+	}
+	return nil
 }

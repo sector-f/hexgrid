@@ -149,16 +149,8 @@ func handleCircuitGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to circuit.Options.Validate.
 func (r circuitRequest) options() (circuit.Options, error) {
-	if r.Width > 100 || r.Height > 100 {
-		return circuit.Options{}, fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
 	if !paintPattern.MatchString(r.Color) {
 		return circuit.Options{}, fmt.Errorf("color must be a hex color or a CSS color name")
-	}
-	// This check comes before Validate, because the cost of validation and of
-	// generation grows with the number of cells.
-	if err := weblimit.CheckLatticeCells(r.Width, r.Height, r.RoutingPitch); err != nil {
-		return circuit.Options{}, err
 	}
 	gridColor := strings.TrimSpace(r.GridColor)
 	if gridColor != "" && !paintPattern.MatchString(gridColor) {
@@ -169,21 +161,6 @@ func (r circuitRequest) options() (circuit.Options, error) {
 	}
 	if r.FontColorSpecified && !paintPattern.MatchString(r.FontColor) {
 		return circuit.Options{}, fmt.Errorf("font color must be a hex color or a CSS color name")
-	}
-	if r.ComponentCount > 500 {
-		return circuit.Options{}, fmt.Errorf("component count cannot exceed 500")
-	}
-	if r.Connections > 1000 {
-		return circuit.Options{}, fmt.Errorf("connections cannot exceed 1000")
-	}
-	if r.MaxParallel > 12 {
-		return circuit.Options{}, fmt.Errorf("max parallel cannot exceed 12")
-	}
-	if r.MaxRouteSteps > 1000 {
-		return circuit.Options{}, fmt.Errorf("max route steps cannot exceed 1000")
-	}
-	if r.RouteAttempts > 1000 {
-		return circuit.Options{}, fmt.Errorf("route attempts cannot exceed 1000")
 	}
 	weights, err := parseFloatList(r.TrackCountWeights)
 	if err != nil {
@@ -245,8 +222,43 @@ func (r circuitRequest) options() (circuit.Options, error) {
 		GenerationAttempts:      r.GenerationAttempts,
 		Seed:                    seed,
 	}
+	// The limits come before Validate, because the cost of validation and of
+	// generation grows with the number of lattice cells.
+	if err := checkCircuitLimits(options); err != nil {
+		return circuit.Options{}, err
+	}
 	if err := options.Validate(); err != nil {
 		return circuit.Options{}, err
 	}
 	return options, nil
+}
+
+// checkCircuitLimits enforces the server's resource limits on circuit options.
+// The circuit page applies it to the options that it builds from a request, and
+// the Freeform page applies it to the options of an imported SVG. Callers
+// apply it before Options.Validate, because the cost of validation and of
+// generation grows with the number of lattice cells.
+func checkCircuitLimits(o circuit.Options) error {
+	if o.Width > 100 || o.Height > 100 {
+		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.RoutingPitch); err != nil {
+		return err
+	}
+	if o.ComponentCount > 500 {
+		return fmt.Errorf("component count cannot exceed 500")
+	}
+	if o.Connections > 1000 {
+		return fmt.Errorf("connections cannot exceed 1000")
+	}
+	if o.MaxParallel > 12 {
+		return fmt.Errorf("max parallel cannot exceed 12")
+	}
+	if o.MaxRouteSteps > 1000 {
+		return fmt.Errorf("max route steps cannot exceed 1000")
+	}
+	if o.RouteAttempts > 1000 {
+		return fmt.Errorf("route attempts cannot exceed 1000")
+	}
+	return nil
 }
