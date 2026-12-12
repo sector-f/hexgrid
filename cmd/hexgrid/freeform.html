@@ -366,7 +366,7 @@
 
       const toolHints = {
         select: 'Click a component or trace to select it. Press Delete to erase the selection.',
-        component: 'Click a cell, or drag across cells, to place components. Placing a component on an existing one replaces it.',
+        component: 'Click a cell, or drag across cells, to place components on the current layer. A component replaces the one that the current layer already has on the cell.',
         trace: 'Click a component to start a trace.',
         eraser: 'Click a component or trace, or drag across them, to erase them.',
         fill: 'Click a component or trace to move it to the current layer.'
@@ -517,13 +517,20 @@
       function traceCells(trace) { return [trace.start, ...trace.path]; }
       function traceEndCell(trace) { return trace.path[trace.path.length - 1]; }
 
-      function componentIndexAt(cell) {
-        return doc.components.findIndex(c => sameCell(c, cell));
+      // Each layer can hold its own component at a cell, so a cell can hold
+      // several components. A trace attaches to the cell, not to one of them.
+      function hasComponentAt(cell) {
+        return doc.components.some(c => sameCell(c, cell));
+      }
+
+      function layerComponentIndex(cell, layer) {
+        return doc.components.findIndex(c => sameCell(c, cell) && c.layer === layer);
       }
 
       // componentAtPoint returns the index of the visible component whose
       // outline contains the point. If several outlines contain it, it returns
-      // the component whose center is nearest. It returns -1 if there is none.
+      // the component whose center is nearest, and of components on the same
+      // cell, the one on the highest layer. It returns -1 if there is none.
       function componentAtPoint(point) {
         let best = -1;
         let bestDistance = Infinity;
@@ -531,7 +538,8 @@
           if (!layerVisible(c.layer)) return;
           const center = toPoint(c);
           const distance = Math.hypot(point.x - center.x, point.y - center.y);
-          if (distance <= geometry.componentRadius * c.scale && distance < bestDistance) {
+          const closer = distance < bestDistance || (distance === bestDistance && c.layer > doc.components[best].layer);
+          if (distance <= geometry.componentRadius * c.scale && closer) {
             best = i;
             bestDistance = distance;
           }
@@ -567,14 +575,17 @@
         return selected.kind === 'component' ? doc.components[selected.index] : doc.traces[selected.index];
       }
 
-      // eraseItem erases one component or trace. Erasing a component also
-      // erases the traces that start or end at it, because the hexgrid package
-      // requires a trace to start at a component.
+      // eraseItem erases one component or trace. If erasing a component
+      // leaves its cell empty, it also erases the traces that start or end at
+      // the cell, because the hexgrid package requires a trace to start at a
+      // component.
       function eraseItem(item) {
         if (item.kind === 'component') {
           const component = doc.components[item.index];
           doc.components.splice(item.index, 1);
-          doc.traces = doc.traces.filter(t => !sameCell(t.start, component) && !sameCell(traceEndCell(t), component));
+          if (!hasComponentAt(component)) {
+            doc.traces = doc.traces.filter(t => !sameCell(t.start, component) && !sameCell(traceEndCell(t), component));
+          }
         } else {
           doc.traces.splice(item.index, 1);
         }
@@ -582,14 +593,15 @@
       }
 
       // placeComponent places a component of the current style, size, and
-      // layer on a cell, or it gives an existing component on the cell those
-      // properties. It returns true if the drawing changed.
+      // layer on a cell. If the current layer already has a component on the
+      // cell, it gives that component those properties instead. It returns
+      // true if the drawing changed.
       function placeComponent(cell) {
         if (!insideCanvas(cell)) return false;
         let scale = num('componentScale');
         if (!(scale > 0 && scale <= 10)) scale = 1;
         const properties = { style: componentStyle, scale, layer: currentLayer };
-        const i = componentIndexAt(cell);
+        const i = layerComponentIndex(cell, currentLayer);
         if (i < 0) {
           doc.components.push({ q: cell.q, r: cell.r, ...properties });
           return true;
@@ -703,15 +715,15 @@
 
       // deleteLayer deletes the current layer together with its components
       // and traces. It also erases the traces of other layers that start or
-      // end at the deleted components.
+      // end at a cell that the deletion leaves empty.
       function deleteLayer() {
         if (doc.layers.length <= 1) return;
         const index = currentLayer;
         commit(() => {
           const removed = doc.components.filter(c => c.layer === index);
-          const touchesRemoved = t => removed.some(c => sameCell(c, t.start) || sameCell(c, traceEndCell(t)));
           doc.components = doc.components.filter(c => c.layer !== index);
-          doc.traces = doc.traces.filter(t => t.layer !== index && !touchesRemoved(t));
+          const emptied = cell => removed.some(c => sameCell(c, cell)) && !hasComponentAt(cell);
+          doc.traces = doc.traces.filter(t => t.layer !== index && !emptied(t.start) && !emptied(traceEndCell(t)));
           for (const item of [...doc.components, ...doc.traces]) {
             if (item.layer > index) item.layer--;
           }
@@ -889,7 +901,7 @@
           const target = snapTarget(point);
           if (!target) return;
           addWaypoint(target);
-          if (componentIndexAt(target) >= 0) {
+          if (hasComponentAt(target)) {
             finishDraft();
             return;
           }
@@ -906,7 +918,7 @@
         if (draft.path.length) {
           let lines = Math.round(num('traceLines'));
           if (!(lines >= 1 && lines <= 8)) lines = 1;
-          const endsAtComponent = componentIndexAt(draftEnd()) >= 0;
+          const endsAtComponent = hasComponentAt(draftEnd());
           const trace = {
             start: draft.start,
             path: draft.path,
@@ -951,9 +963,26 @@
           el('selectionScale').value = item.scale;
         } else {
           el('selectionLines').value = item.lines;
-          const endsAtComponent = componentIndexAt(traceEndCell(item)) >= 0;
+          const endsAtComponent = hasComponentAt(traceEndCell(item));
           el('selectionEnd').value = item.hideTerminal ? 'border' : 'pad';
           el('selectionEnd').disabled = !endsAtComponent;
+        }
+      }
+
+      // moveToLayer moves a component or trace to a layer. If the layer
+      // already has a component on the same cell, the moved component
+      // replaces it. Removing that component can change the index of the
+      // selected item, so moveToLayer finds the selected item again.
+      function moveToLayer(item, layer) {
+        const target = itemOf(item);
+        const selected = selection && itemOf(selection);
+        if (item.kind === 'component') {
+          doc.components = doc.components.filter(c => c === target || !(sameCell(c, target) && c.layer === layer));
+        }
+        target.layer = layer;
+        if (selected) {
+          const index = (selection.kind === 'component' ? doc.components : doc.traces).indexOf(selected);
+          selection = index >= 0 ? { kind: selection.kind, index } : null;
         }
       }
 
@@ -1296,7 +1325,7 @@
           drawMarks();
         } else if (tool === 'fill') {
           const item = itemAt(point);
-          if (item && drawingAllowed()) commit(() => { itemOf(item).layer = currentLayer; });
+          if (item && drawingAllowed()) commit(() => moveToLayer(item, currentLayer));
         }
       });
 
@@ -1387,7 +1416,9 @@
       el('finishTrace').addEventListener('click', finishDraft);
       el('cancelTrace').addEventListener('click', cancelDraft);
 
-      el('selectionLayer').addEventListener('change', event => editSelection(item => { item.layer = Number(event.target.value); }));
+      el('selectionLayer').addEventListener('change', event => {
+        if (selection) commit(() => moveToLayer(selection, Number(event.target.value)));
+      });
       el('selectionStyle').addEventListener('change', event => editSelection(item => { item.style = event.target.value; }));
       el('selectionScale').addEventListener('change', event => {
         const scale = Number(event.target.value);

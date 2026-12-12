@@ -125,6 +125,41 @@ func TestFreeformSceneLeavesOutHiddenLayers(t *testing.T) {
 	}
 }
 
+func TestFreeformSceneStacksComponentsOfDifferentLayers(t *testing.T) {
+	request := twoLayerRequest()
+	// The accent layer adds a small component on top of the base component at
+	// (-2, 0), and an accent trace leaves it.
+	request.Components = append(request.Components, freeformComponent{Q: -2, R: 0, Style: "single", Scale: 0.5, Layer: 1})
+	request.Traces = append(request.Traces, freeformTrace{Start: freeformPosition{Q: -2, R: 0}, Path: []freeformPosition{{Q: -2, R: -2}}, Lines: 1, Layer: 1})
+	scene, err := request.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	at := hexgrid.GridPosition{Q: -2, R: 0}
+	find := func(components []hexgrid.GridComponent) []hexgrid.GridComponent {
+		var found []hexgrid.GridComponent
+		for _, c := range components {
+			if c.Position == at {
+				found = append(found, c)
+			}
+		}
+		return found
+	}
+	base := hexgrid.GridComponent{Position: at, Style: hexgrid.ComponentStyleDouble, RadiusScale: 1}
+	if got := find(scene.Components); !reflect.DeepEqual(got, []hexgrid.GridComponent{base}) {
+		t.Errorf("the base layer holds %+v at (-2, 0), want only the base component", got)
+	}
+	top := hexgrid.GridComponent{Position: at, Style: hexgrid.ComponentStyleSingle, RadiusScale: 0.5}
+	if got := find(scene.Overlays[0].Components); !reflect.DeepEqual(got, []hexgrid.GridComponent{top}) {
+		t.Errorf("the accent layer holds %+v at (-2, 0), want only its own component", got)
+	}
+	// The accent trace starts at the accent layer's own small component.
+	if _, err := hexgrid.Render(scene); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestFreeformRenderReportsTheInvalidTrace(t *testing.T) {
 	request := twoLayerRequest()
 	// Five lines do not fit inside a component of a fifth of the usual size.
@@ -199,7 +234,7 @@ func TestFreeformRequestRejectsInvalidLayouts(t *testing.T) {
 		{"component style", func(r *freeformRequest) { r.Components[0].Style = "quadruple" }, `unknown style "quadruple"`},
 		{"component size", func(r *freeformRequest) { r.Components[0].Scale = 11 }, "component 0 size"},
 		{"component layer", func(r *freeformRequest) { r.Components[1].Layer = 2 }, "component 1 belongs to layer 2"},
-		{"shared position", func(r *freeformRequest) { r.Components[1].Q = -2 }, "multiple components occupy grid position (-2, 0)"},
+		{"shared position", func(r *freeformRequest) { r.Components[1].Q, r.Components[1].Layer = -2, 0 }, `multiple components of layer "Base" occupy grid position (-2, 0)`},
 		{"trace layer", func(r *freeformRequest) { r.Traces[1].Layer = -1 }, "trace 1 belongs to layer -1"},
 		{"trace lines", func(r *freeformRequest) { r.Traces[0].Lines = 9 }, "trace 0 can have at most 8 lines"},
 		{"empty path", func(r *freeformRequest) { r.Traces[1].Path = nil }, "trace 1 must contain at least one path position"},

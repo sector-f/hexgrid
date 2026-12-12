@@ -243,11 +243,14 @@ func handleFreeformRender(w http.ResponseWriter, r *http.Request) {
 // invalid.
 //
 // The first layer becomes the scene's base layer, and each later layer becomes
-// an overlay. A trace can connect components of different layers, so every
-// layer holds a copy of every component, and the renderer draws only the
-// copies in the component's own layer. An overlay trace must end at a
-// component of the overlay, so each overlay also holds a hidden component at
-// the free end of each of its traces.
+// an overlay. Each layer can hold its own component at a position, so a
+// component in a higher layer can sit on top of a component in a lower layer.
+// A trace can connect components of different layers, so every layer holds a
+// component at every position where any layer has one. If the layer has no
+// component of its own there, it holds a hidden copy of the position's
+// highest component. An overlay trace must end at a component of the overlay,
+// so each overlay also holds a hidden component at the free end of each of its
+// traces.
 func (r freeformRequest) scene() (hexgrid.Scene, error) {
 	if err := r.checkLimits(); err != nil {
 		return hexgrid.Scene{}, err
@@ -257,8 +260,8 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 		return hexgrid.Scene{}, err
 	}
 
-	components := make([]hexgrid.GridComponent, len(r.Components))
-	byPosition := make(map[hexgrid.GridPosition]hexgrid.GridComponent, len(r.Components))
+	var cells []*freeformCell
+	cellAt := make(map[hexgrid.GridPosition]*freeformCell)
 	for i, c := range r.Components {
 		style, ok := freeformComponentStyles[c.Style]
 		if !ok {
@@ -271,11 +274,17 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 			return hexgrid.Scene{}, fmt.Errorf("component %d belongs to layer %d, which does not exist", i, c.Layer)
 		}
 		position := hexgrid.GridPosition{Q: c.Q, R: c.R}
-		if _, exists := byPosition[position]; exists {
-			return hexgrid.Scene{}, fmt.Errorf("multiple components occupy grid position (%d, %d)", c.Q, c.R)
+		cell := cellAt[position]
+		if cell == nil {
+			cell = &freeformCell{byLayer: make(map[int]hexgrid.GridComponent), top: c.Layer}
+			cellAt[position] = cell
+			cells = append(cells, cell)
 		}
-		components[i] = hexgrid.GridComponent{Position: position, Style: style, RadiusScale: c.Scale}
-		byPosition[position] = components[i]
+		if _, exists := cell.byLayer[c.Layer]; exists {
+			return hexgrid.Scene{}, fmt.Errorf("multiple components of layer %q occupy grid position (%d, %d)", r.Layers[c.Layer].Name, c.Q, c.R)
+		}
+		cell.byLayer[c.Layer] = hexgrid.GridComponent{Position: position, Style: style, RadiusScale: c.Scale}
+		cell.top = max(cell.top, c.Layer)
 	}
 
 	traces := make([]hexgrid.GridTrace, len(r.Traces))
@@ -295,13 +304,13 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 		}
 		traces[i] = hexgrid.GridTrace{Start: t.Start.grid(), Path: path, Lines: t.Lines, HideTerminal: t.HideTerminal}
 	}
-	if err := checkFreeformTraces(options, byPosition, traces); err != nil {
+	if err := r.checkTraces(options, cellAt, traces); err != nil {
 		return hexgrid.Scene{}, err
 	}
 
 	scene := hexgrid.Scene{Options: options}
 	for layer := range r.Layers {
-		layerComponents, layerTraces, visible := r.layerContents(layer, components, traces, byPosition)
+		layerComponents, layerTraces, visible := r.layerContents(layer, cells, cellAt, traces)
 		if layer == 0 {
 			scene.Components, scene.Traces = layerComponents, layerTraces
 			continue
@@ -333,18 +342,41 @@ func (r freeformRequest) scene() (hexgrid.Scene, error) {
 	return scene, nil
 }
 
+// freeformCell holds the components at one grid position, with at most one
+// component in each layer. The field top is the highest layer that has a
+// component at the position.
+type freeformCell struct {
+	byLayer map[int]hexgrid.GridComponent
+	top     int
+}
+
+// component returns the component that a layer uses at the cell. That is the
+// layer's own component if the layer has one at the cell. Otherwise, it is a
+// hidden copy of the cell's highest component, and own is false.
+func (c *freeformCell) component(layer int) (component hexgrid.GridComponent, own bool) {
+	if component, ok := c.byLayer[layer]; ok {
+		return component, true
+	}
+	component = c.byLayer[c.top]
+	component.Hidden = true
+	return component, false
+}
+
 // layerContents returns the components and traces of one layer of the scene.
-// The layer holds every component, and it hides each component that belongs
-// to another layer. It also holds the traces that belong to it. An overlay
-// gets a hidden component at the free end of each of its traces. If the layer
-// is hidden, every component is hidden and the layer has no traces. The
-// result visible reports whether the layer draws anything.
-func (r freeformRequest) layerContents(layer int, components []hexgrid.GridComponent, traces []hexgrid.GridTrace,
-	byPosition map[hexgrid.GridPosition]hexgrid.GridComponent,
+// The layer holds the component that it uses at each cell, which is either
+// its own component or a hidden copy of another layer's component. It also
+// holds the traces that belong to it. An overlay gets a hidden component at
+// the free end of each of its traces. If the layer is hidden, every component
+// is hidden and the layer has no traces. The result visible reports whether
+// the layer draws anything.
+func (r freeformRequest) layerContents(layer int, cells []*freeformCell, cellAt map[hexgrid.GridPosition]*freeformCell, traces []hexgrid.GridTrace,
 ) (layerComponents []hexgrid.GridComponent, layerTraces []hexgrid.GridTrace, visible bool) {
 	shown := !r.Layers[layer].Hidden
-	for i, c := range components {
-		c.Hidden = !shown || r.Components[i].Layer != layer
+	for _, cell := range cells {
+		c, own := cell.component(layer)
+		if own {
+			c.Hidden = !shown
+		}
 		visible = visible || !c.Hidden
 		layerComponents = append(layerComponents, c)
 	}
@@ -361,7 +393,7 @@ func (r freeformRequest) layerContents(layer int, components []hexgrid.GridCompo
 		layerTraces = append(layerTraces, t)
 
 		end := t.Path[len(t.Path)-1]
-		if _, isComponent := byPosition[end]; layer > 0 && !isComponent && !anchored[end] {
+		if _, isComponent := cellAt[end]; layer > 0 && !isComponent && !anchored[end] {
 			anchored[end] = true
 			layerComponents = append(layerComponents, hexgrid.GridComponent{
 				Position:    end,
@@ -374,18 +406,22 @@ func (r freeformRequest) layerContents(layer int, components []hexgrid.GridCompo
 	return layerComponents, layerTraces, visible
 }
 
-// checkFreeformTraces checks each trace on its own, in a scene that holds only
-// the trace and the components at its two ends. It returns a
-// *freeformTraceError for the first trace that the hexgrid package rejects.
-// Checking each trace separately tells the page which trace to highlight.
-func checkFreeformTraces(options hexgrid.Options, components map[hexgrid.GridPosition]hexgrid.GridComponent, traces []hexgrid.GridTrace) error {
+// checkTraces checks each trace on its own, in a scene that holds only the
+// trace and the components that the trace's layer uses at its two ends. It
+// returns a *freeformTraceError for the first trace that the hexgrid package
+// rejects. Checking each trace separately tells the page which trace to
+// highlight.
+func (r freeformRequest) checkTraces(options hexgrid.Options, cellAt map[hexgrid.GridPosition]*freeformCell, traces []hexgrid.GridTrace) error {
 	for i, trace := range traces {
+		layer := r.Traces[i].Layer
 		scene := hexgrid.Scene{Options: options, Traces: []hexgrid.GridTrace{trace}}
-		if start, ok := components[trace.Start]; ok {
+		if cell, ok := cellAt[trace.Start]; ok {
+			start, _ := cell.component(layer)
 			scene.Components = append(scene.Components, start)
 		}
 		end := trace.Path[len(trace.Path)-1]
-		if destination, ok := components[end]; ok && end != trace.Start {
+		if cell, ok := cellAt[end]; ok && end != trace.Start {
+			destination, _ := cell.component(layer)
 			scene.Components = append(scene.Components, destination)
 		}
 
