@@ -152,200 +152,62 @@
 
   {{template "colorPresetScript" .}}
   {{template "openInEditorScript"}}
+  {{template "generatorScript"}}
   <script>
-    (() => {
-      const form = document.getElementById('optionsForm');
-      const preview = document.getElementById('preview');
-      const emptyState = document.getElementById('emptyState');
-      const status = document.getElementById('status');
-      const saveButton = document.getElementById('saveButton');
-      const newImageButton = document.getElementById('newImageButton');
-      const seedSet = document.getElementById('seedSet');
-      const seedInput = document.getElementById('seed');
-      const backgroundMode = document.getElementById('backgroundMode');
-      const backgroundColorField = document.getElementById('backgroundColorField');
-      let debounceTimer = null;
-      let activeController = null;
-      let requestNumber = 0;
-      let currentSVG = '';
-      let previewURL = '';
-
-      function value(id) { return document.getElementById(id).value; }
-      function number(id) { return Number(value(id)); }
-      function checked(id) { return document.getElementById(id).checked; }
-
-      function syncControls() {
-        seedInput.disabled = !seedSet.checked;
-        backgroundColorField.hidden = backgroundMode.value !== 'custom';
-      }
-
-      function collectOptions() {
-        let background = backgroundMode.value;
-        if (background === 'custom') background = value('backgroundColor');
-        return {
-          width: number('width'),
-          height: number('height'),
-          baseColor: value('baseColor'),
-          gridColor: value('gridColor'),
-          accentColor: value('accentColor'),
-          baseGlow: checked('baseGlowEnabled'),
-          baseGlowBlurRadius: number('baseGlowBlurRadius'),
-          baseGlowOpacity: number('baseGlowOpacity'),
-          accentGlow: checked('accentGlowEnabled'),
-          accentGlowBlurRadius: number('accentGlowBlurRadius'),
-          accentGlowOpacity: number('accentGlowOpacity'),
-          background,
-          componentCount: number('componentCount'),
-          clusterCount: number('clusterCount'),
-          minComponentsPerCluster: number('minComponentsPerCluster'),
-          minPowerSourcesPerCluster: number('minPowerSourcesPerCluster'),
-          maxPowerSourcesPerCluster: number('maxPowerSourcesPerCluster'),
-          componentRadius: number('componentRadius'),
-          powerSourceComponentRadius: number('powerSourceComponentRadius'),
-          componentMinRadius: number('componentMinRadius'),
-          componentMaxRadius: number('componentMaxRadius'),
-          componentStrokeWidth: number('componentStrokeWidth'),
-          componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
-          componentInnerHexagonScale: number('componentInnerHexagonScale'),
-          connections: number('connections'),
-          decorativeTraceCount: number('decorativeTraceCount'),
-          decorativeTraceMinLength: number('decorativeTraceMinLength'),
-          decorativeTraceMaxLength: number('decorativeTraceMaxLength'),
-          decorativeTraceMaxBends: number('decorativeTraceMaxBends'),
-          routeAttempts: number('routeAttempts'),
-          generationAttempts: number('generationAttempts'),
-          interClusterTraces: checked('interClusterTraces'),
-          maxParallel: number('maxParallel'),
-          pitch: number('pitch'),
-          traceStrokeWidth: number('traceStrokeWidth'),
-          traceSpacing: number('traceSpacing'),
-          nodeRadius: number('nodeRadius'),
-          showBackgroundGrid: checked('showBackgroundGrid'),
-          omitPartialGridHexagons: checked('omitPartialGridHexagons'),
-          gridRadius: number('gridRadius'),
-          gridStrokeWidth: number('gridStrokeWidth'),
-          topPowerSourceCount: number('topPowerSourceCount'),
-          bottomPowerSourceCount: number('bottomPowerSourceCount'),
-          powerSourceSpacing: value('powerSourceSpacing'),
-          powerSourceStyle: value('powerSourceStyle'),
-          constrainComponentsToPowerSourceSpan: checked('constrainComponentsToPowerSourceSpan'),
-          constrainLayoutToPowerSourceTrapezoid: checked('constrainLayoutToPowerSourceTrapezoid'),
-          connectorInset: number('connectorInset'),
-          seed: seedInput.value.trim(),
-          seedSet: checked('seedSet')
-        };
-      }
-
-      function setStatus(message, isError = false) {
-        status.textContent = message;
-        status.classList.toggle('error', isError);
-      }
-
-      function scheduleGenerate() {
-        syncControls();
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(generate, 300);
-      }
-
-      async function generate() {
-        const thisRequest = ++requestNumber;
-        if (activeController) activeController.abort();
-        activeController = new AbortController();
-        setStatus('Generating…');
-        newImageButton.disabled = true;
-        const options = collectOptions();
-
-        try {
-          const response = await fetch('/api/pcb/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(options),
-            signal: activeController.signal
-          });
-          const body = await response.json();
-          if (thisRequest !== requestNumber) return;
-          if (!response.ok) throw new Error(body.error || 'Generation failed.');
-          if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
-
-          const nextURL = URL.createObjectURL(new Blob([body.svg], { type: 'image/svg+xml;charset=utf-8' }));
-          const previousURL = previewURL;
-          previewURL = nextURL;
-          preview.onload = () => {
-            if (previousURL) URL.revokeObjectURL(previousURL);
-            if (thisRequest !== requestNumber) return;
-            currentSVG = body.svg;
-            preview.hidden = false;
-            emptyState.hidden = true;
-            saveButton.disabled = false;
-            document.getElementById('openInEditorButton').disabled = false;
-            setStatus('Up to date');
-          };
-          preview.onerror = () => {
-            if (thisRequest !== requestNumber) return;
-            URL.revokeObjectURL(nextURL);
-            if (previewURL === nextURL) previewURL = '';
-            setStatus('Could not display the generated SVG.', true);
-            newImageButton.disabled = false;
-          };
-          preview.src = nextURL;
-        } catch (error) {
-          if (error.name === 'AbortError' || thisRequest !== requestNumber) return;
-          setStatus(error.message || 'Generation failed.', true);
-        } finally {
-          if (thisRequest === requestNumber) newImageButton.disabled = false;
-        }
-      }
-
-      function randomSeed() {
-        if (window.crypto && window.crypto.getRandomValues && typeof BigInt === 'function') {
-          const words = new Uint32Array(2);
-          window.crypto.getRandomValues(words);
-          return BigInt.asIntN(64, (BigInt(words[0]) << 32n) | BigInt(words[1])).toString();
-        }
-        return String(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
-      }
-
-      form.addEventListener('submit', event => event.preventDefault());
-      form.addEventListener('input', scheduleGenerate);
-      form.addEventListener('change', scheduleGenerate);
-      seedSet.addEventListener('change', syncControls);
-      backgroundMode.addEventListener('change', syncControls);
-      // The change event reaches the select before it bubbles to the form, so
-      // this listener applies the preset before scheduleGenerate shows or hides
-      // the background color field.
-      document.getElementById('colorPreset').addEventListener('change', event => applyColorPreset(event.target.value, { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }));
-
-      newImageButton.addEventListener('click', () => {
-        if (checked('seedSet')) seedInput.value = randomSeed();
-        clearTimeout(debounceTimer);
-        generate();
-      });
-
-      document.getElementById('openInEditorButton').addEventListener('click', () => {
-        if (!currentSVG) return;
-        try {
-          openInEditor(currentSVG);
-        } catch (error) {
-          setStatus(error.message, true);
-        }
-      });
-
-      saveButton.addEventListener('click', () => {
-        if (!currentSVG) return;
-        const blob = new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'pcb.svg';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      });
-
-      syncControls();
-      generate();
-    })();
+    createGeneratorPage({
+      api: '/api/pcb/generate',
+      filename: 'pcb.svg',
+      presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' },
+      collectOptions: ({ value, number, checked }) => ({
+        width: number('width'),
+        height: number('height'),
+        baseColor: value('baseColor'),
+        gridColor: value('gridColor'),
+        accentColor: value('accentColor'),
+        baseGlow: checked('baseGlowEnabled'),
+        baseGlowBlurRadius: number('baseGlowBlurRadius'),
+        baseGlowOpacity: number('baseGlowOpacity'),
+        accentGlow: checked('accentGlowEnabled'),
+        accentGlowBlurRadius: number('accentGlowBlurRadius'),
+        accentGlowOpacity: number('accentGlowOpacity'),
+        componentCount: number('componentCount'),
+        clusterCount: number('clusterCount'),
+        minComponentsPerCluster: number('minComponentsPerCluster'),
+        minPowerSourcesPerCluster: number('minPowerSourcesPerCluster'),
+        maxPowerSourcesPerCluster: number('maxPowerSourcesPerCluster'),
+        componentRadius: number('componentRadius'),
+        powerSourceComponentRadius: number('powerSourceComponentRadius'),
+        componentMinRadius: number('componentMinRadius'),
+        componentMaxRadius: number('componentMaxRadius'),
+        componentStrokeWidth: number('componentStrokeWidth'),
+        componentMiddleHexagonScale: number('componentMiddleHexagonScale'),
+        componentInnerHexagonScale: number('componentInnerHexagonScale'),
+        connections: number('connections'),
+        decorativeTraceCount: number('decorativeTraceCount'),
+        decorativeTraceMinLength: number('decorativeTraceMinLength'),
+        decorativeTraceMaxLength: number('decorativeTraceMaxLength'),
+        decorativeTraceMaxBends: number('decorativeTraceMaxBends'),
+        routeAttempts: number('routeAttempts'),
+        generationAttempts: number('generationAttempts'),
+        interClusterTraces: checked('interClusterTraces'),
+        maxParallel: number('maxParallel'),
+        pitch: number('pitch'),
+        traceStrokeWidth: number('traceStrokeWidth'),
+        traceSpacing: number('traceSpacing'),
+        nodeRadius: number('nodeRadius'),
+        showBackgroundGrid: checked('showBackgroundGrid'),
+        omitPartialGridHexagons: checked('omitPartialGridHexagons'),
+        gridRadius: number('gridRadius'),
+        gridStrokeWidth: number('gridStrokeWidth'),
+        topPowerSourceCount: number('topPowerSourceCount'),
+        bottomPowerSourceCount: number('bottomPowerSourceCount'),
+        powerSourceSpacing: value('powerSourceSpacing'),
+        powerSourceStyle: value('powerSourceStyle'),
+        constrainComponentsToPowerSourceSpan: checked('constrainComponentsToPowerSourceSpan'),
+        constrainLayoutToPowerSourceTrapezoid: checked('constrainLayoutToPowerSourceTrapezoid'),
+        connectorInset: number('connectorInset')
+      })
+    });
   </script>
   {{template "imageZoom"}}
 </body>

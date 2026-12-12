@@ -4,12 +4,31 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
+
+// pageSendsField reports whether the script of a generator page sends the
+// request field with the given JSON name. createGeneratorPage in
+// generator.html adds the background and seed fields to every request. The
+// page's own call to createGeneratorPage lists the other fields, each on a
+// line of its own in the form "name: value".
+func pageSendsField(page, name string) bool {
+	switch name {
+	case "background", "seed", "seedSet":
+		return strings.Contains(page, "function createGeneratorPage(page)")
+	}
+	_, call, found := strings.Cut(page, "createGeneratorPage({")
+	if !found {
+		return false
+	}
+	call, _, _ = strings.Cut(call, "</script>")
+	return regexp.MustCompile(`\n\s*` + regexp.QuoteMeta(name) + `: `).MatchString(call)
+}
 
 // setLimits replaces the generation limits until the test ends.
 func setLimits(t *testing.T, slots weblimit.Slots, timeout time.Duration) {
