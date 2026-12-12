@@ -69,6 +69,13 @@ let geometry = null;
 
 let currentSVG = '';
 let imageURL = '';
+// renderedCenterlines holds the centerline of each trace in the last image
+// that the server rendered, in inches, and renderedTraces holds the JSON of
+// each trace as the page sent it for that image. A trace that shares a
+// component side with other traces runs beside its lattice line, so the
+// marks follow these centerlines instead of the centers of the cells.
+let renderedCenterlines = [];
+let renderedTraces = [];
 // view is the part of the canvas that is in view, in inches. The zoom
 // sets it.
 let view = null;
@@ -190,6 +197,18 @@ function distanceToSegment(p, a, b) {
 function layerVisible(index) { return doc.layers[index] && !doc.layers[index].hidden; }
 function layerColor(index) { return doc.layers[index] ? doc.layers[index].color : '#ffffff'; }
 function traceCells(trace) { return [trace.start, ...trace.path]; }
+
+// tracePoints returns the points, in inches, of the path that a trace
+// follows in the image: the centerline that the server returned for it in
+// the last render. If the trace has changed since that render, or the image
+// leaves the trace out, tracePoints returns the path through the centers of
+// the trace's cells until the next render arrives.
+function tracePoints(trace) {
+  const index = doc.traces.indexOf(trace);
+  const centerline = renderedCenterlines[index];
+  if (centerline && renderedTraces[index] === JSON.stringify(trace)) return centerline;
+  return traceCells(trace).map(toPoint);
+}
 function traceEndCell(trace) { return trace.path[trace.path.length - 1]; }
 
 // Each layer can hold its own component at a cell, so a cell can hold
@@ -233,7 +252,7 @@ function itemAt(point) {
   let bestDistance = Infinity;
   doc.traces.forEach((trace, i) => {
     if (!layerVisible(trace.layer)) return;
-    const points = traceCells(trace).map(toPoint);
+    const points = tracePoints(trace);
     const halfWidth = (trace.lines - 1) * geometry.traceSpacing / 2;
     for (let j = 1; j < points.length; j++) {
       const distance = distanceToSegment(point, points[j - 1], points[j]);
@@ -783,7 +802,7 @@ function componentMark(c, className) {
 }
 
 function traceMark(trace, className) {
-  return svgElement('polyline', { class: 'mark line ' + className, points: pointList(traceCells(trace).map(toPoint)) });
+  return svgElement('polyline', { class: 'mark line ' + className, points: pointList(tracePoints(trace)) });
 }
 
 function entryMark(entry, className) {
@@ -955,6 +974,9 @@ async function render() {
   renderPending = false;
   rendering = true;
   const request = collectRequest();
+  // request.traces is the drawing's own array, which can change while the
+  // request runs, so record the traces as they are sent.
+  const sentTraces = request.traces.map(trace => JSON.stringify(trace));
   try {
     localStorage.setItem(storageKey, JSON.stringify(request));
   } catch (error) {
@@ -978,6 +1000,9 @@ async function render() {
     await showImage(body.svg, request.width, request.height);
     if (renderPending) return;
     currentSVG = body.svg;
+    renderedCenterlines = Array.isArray(body.centerlines) ? body.centerlines : [];
+    renderedTraces = sentTraces;
+    drawMarks();
     el('saveButton').disabled = false;
     setStatus('Up to date');
   } catch (error) {

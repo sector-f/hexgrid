@@ -217,9 +217,26 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveGeneration(w, r, func(context.Context) (string, error) {
-		return hexgrid.Render(scene)
+	serveInSlot(w, r, func(context.Context) (editorRenderResponse, error) {
+		svg, err := hexgrid.Render(scene)
+		if err != nil {
+			return editorRenderResponse{}, err
+		}
+		centerlines, err := hexgrid.TraceCenterlines(scene)
+		if err != nil {
+			return editorRenderResponse{}, err
+		}
+		return editorRenderResponse{SVG: svg, Centerlines: request.traceCenterlines(scene, centerlines)}, nil
 	})
+}
+
+// editorRenderResponse is the JSON response of a render request. Centerlines
+// holds the centerline of each trace of the request, in the order of the
+// request, so that the page can mark a trace where the SVG draws it. A trace
+// that the SVG leaves out, because its layer is hidden, has a null centerline.
+type editorRenderResponse struct {
+	SVG         string          `json:"svg"`
+	Centerlines [][]editorPoint `json:"centerlines"`
 }
 
 // scene converts the request into a hexgrid scene. It enforces the server's
@@ -288,8 +305,6 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 	}
 
 	scene := hexgrid.Scene{Options: options}
-	// overlayLayers holds the index of the layer that each overlay draws.
-	var overlayLayers []int
 	for layer := range r.Layers {
 		layerComponents, layerTraces, visible := r.layerContents(layer, cells, traces)
 		if layer == 0 {
@@ -302,11 +317,8 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 			continue
 		}
 		l := r.Layers[layer]
-		overlayLayers = append(overlayLayers, layer)
 		scene.Overlays = append(scene.Overlays, hexgrid.GridOverlay{
-			// The overlay name becomes part of the SVG's IDs, so it comes from
-			// the layer's index instead of the name that the user chose.
-			Name:           fmt.Sprintf("layer-%d", layer+1),
+			Name:           overlayName(layer),
 			Color:          l.Color,
 			GlowEnabled:    l.Glow,
 			GlowBlurRadius: l.GlowBlurRadius,
@@ -316,7 +328,7 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		})
 	}
 
-	if err := r.checkTraces(scene, overlayLayers, options, cellAt, traces); err != nil {
+	if err := r.checkTraces(scene, options, cellAt, traces); err != nil {
 		return hexgrid.Scene{}, err
 	}
 
@@ -382,13 +394,12 @@ func (r editorRequest) layerContents(layer int, cells []*editorCell, traces []he
 //
 // The scene holds the traces of the shown layers, and traces that share a side
 // of a component depend on each other, so checkTraces builds the whole scene
-// to check them. overlayLayers holds the index of the layer that each of the
-// scene's overlays draws, which identifies the trace that an error names.
+// to check them.
 //
 // The scene leaves out the traces of hidden layers, so checkTraces checks each
 // of those traces on its own, in a scene that holds only the trace and the
 // components that the trace's layer uses at its two ends.
-func (r editorRequest) checkTraces(scene hexgrid.Scene, overlayLayers []int, options hexgrid.Options, cellAt map[hexgrid.GridPosition]*editorCell, traces []hexgrid.GridTrace) error {
+func (r editorRequest) checkTraces(scene hexgrid.Scene, options hexgrid.Options, cellAt map[hexgrid.GridPosition]*editorCell, traces []hexgrid.GridTrace) error {
 	for i, trace := range traces {
 		layer := r.Traces[i].Layer
 		if !r.Layers[layer].Hidden {
@@ -415,24 +426,71 @@ func (r editorRequest) checkTraces(scene hexgrid.Scene, overlayLayers []int, opt
 		// Render reports any other error.
 		return nil
 	}
-	layer := 0
-	for j, overlay := range scene.Overlays {
-		if overlay.Name == traceErr.Overlay {
-			layer = overlayLayers[j]
+	traceIndices := r.layerTraceIndices(r.overlayLayer(traceErr.Overlay))
+	if traceErr.Trace >= len(traceIndices) {
+		return err
+	}
+	return traceError(traceIndices[traceErr.Trace], traceErr)
+}
+
+// overlayName returns the name of the overlay that draws the layer with the
+// given index. The name becomes part of the SVG's IDs, so it comes from the
+// layer's index instead of the name that the user chose.
+func overlayName(layer int) string {
+	return fmt.Sprintf("layer-%d", layer+1)
+}
+
+// overlayLayer returns the index of the layer that the overlay with the given
+// name draws. It returns 0, the base layer, for the empty name, which a
+// *hexgrid.TraceError uses for a trace of the base layer.
+func (r editorRequest) overlayLayer(name string) int {
+	for layer := range r.Layers {
+		if layer > 0 && overlayName(layer) == name {
+			return layer
 		}
 	}
-	// The layer holds its traces in the order of the request.
-	count := 0
+	return 0
+}
+
+// layerTraceIndices returns the indexes in the request of the traces of one
+// layer. The scene holds a layer's traces in this order.
+func (r editorRequest) layerTraceIndices(layer int) []int {
+	var indices []int
 	for i, t := range r.Traces {
-		if t.Layer != layer {
-			continue
+		if t.Layer == layer {
+			indices = append(indices, i)
 		}
-		if count == traceErr.Trace {
-			return traceError(i, traceErr)
-		}
-		count++
 	}
-	return err
+	return indices
+}
+
+// editorPoint is a point of a trace's centerline, in inches from the top left
+// corner of the canvas.
+type editorPoint struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
+// traceCenterlines returns the centerline of each trace of the request, in the
+// order of the request, from the centerlines of the scene that scene built. A
+// trace of a hidden layer has no centerline, because the scene leaves it out.
+func (r editorRequest) traceCenterlines(scene hexgrid.Scene, centerlines hexgrid.Centerlines) [][]editorPoint {
+	result := make([][]editorPoint, len(r.Traces))
+	assign := func(layer int, paths [][]geometry.Point) {
+		for k, i := range r.layerTraceIndices(layer) {
+			if k >= len(paths) {
+				return
+			}
+			for _, p := range paths[k] {
+				result[i] = append(result[i], editorPoint{X: p.X, Y: p.Y})
+			}
+		}
+	}
+	assign(0, centerlines.Base)
+	for j, overlay := range scene.Overlays {
+		assign(r.overlayLayer(overlay.Name), centerlines.Overlays[j])
+	}
+	return result
 }
 
 // traceError returns a *editorTraceError that reports err for the trace with

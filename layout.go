@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
@@ -253,11 +254,12 @@ type preparedLayer struct {
 // own. The second stage places the traces of all layers within the bundles at
 // the component sides. The last stage draws each layer's traces.
 func buildGeometryScene(layout Scene) (geometry.Scene, error) {
-	o := layout.Options
-	if err := validateOptions(o); err != nil {
+	layers, plans, err := planScene(layout)
+	if err != nil {
 		return geometry.Scene{}, err
 	}
 
+	o := layout.Options
 	visual := geometry.Scene{
 		Width:                       o.Width,
 		Height:                      o.Height,
@@ -280,39 +282,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		Metadata:                    layout.Metadata,
 	}
 
-	base, err := prepareLayer(o, layout.Components, layout.Traces)
-	if err != nil {
-		return geometry.Scene{}, err
-	}
-	layers := []preparedLayer{base}
-	names := make(map[string]bool, len(layout.Overlays))
-	for i, overlay := range layout.Overlays {
-		if !overlayNamePattern.MatchString(overlay.Name) {
-			return geometry.Scene{}, fmt.Errorf("overlay %d name %q must start with a lowercase letter and contain only lowercase letters, digits, and hyphens", i, overlay.Name)
-		}
-		if names[overlay.Name] {
-			return geometry.Scene{}, fmt.Errorf("multiple overlays are named %q", overlay.Name)
-		}
-		names[overlay.Name] = true
-		if !isValidColor(overlay.Color) {
-			return geometry.Scene{}, inLayer(overlay.Name, fmt.Errorf("color %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", overlay.Color))
-		}
-		if err := validateGlow(overlay.GlowEnabled, overlay.GlowBlurRadius, overlay.GlowOpacity); err != nil {
-			return geometry.Scene{}, inLayer(overlay.Name, err)
-		}
-		layer, err := prepareLayer(o, overlay.Components, overlay.Traces)
-		if err != nil {
-			return geometry.Scene{}, inLayer(overlay.Name, err)
-		}
-		layer.name = overlay.Name
-		layers = append(layers, layer)
-	}
-
-	plans, err := planBundles(o, layers)
-	if err != nil {
-		return geometry.Scene{}, err
-	}
-
+	base := layers[0]
 	walls := lowerWalls(layers)
 	visual.Components = base.visible
 	visual.Traces, visual.Terminals, err = drawLayer(o, base, plans[0], walls[0])
@@ -338,6 +308,90 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 	}
 
 	return visual, nil
+}
+
+// planScene runs the first two stages of buildGeometryScene. It validates the
+// options and each layer of the scene, and it places the traces of all layers
+// within the bundles at the component sides. The first prepared layer is the
+// base layer, and the others are the overlays in order. plans holds one plan for
+// each trace, indexed in the same way.
+func planScene(layout Scene) (layers []preparedLayer, plans [][]tracePlan, err error) {
+	o := layout.Options
+	if err := validateOptions(o); err != nil {
+		return nil, nil, err
+	}
+	base, err := prepareLayer(o, layout.Components, layout.Traces)
+	if err != nil {
+		return nil, nil, err
+	}
+	layers = []preparedLayer{base}
+	names := make(map[string]bool, len(layout.Overlays))
+	for i, overlay := range layout.Overlays {
+		if !overlayNamePattern.MatchString(overlay.Name) {
+			return nil, nil, fmt.Errorf("overlay %d name %q must start with a lowercase letter and contain only lowercase letters, digits, and hyphens", i, overlay.Name)
+		}
+		if names[overlay.Name] {
+			return nil, nil, fmt.Errorf("multiple overlays are named %q", overlay.Name)
+		}
+		names[overlay.Name] = true
+		if !isValidColor(overlay.Color) {
+			return nil, nil, inLayer(overlay.Name, fmt.Errorf("color %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", overlay.Color))
+		}
+		if err := validateGlow(overlay.GlowEnabled, overlay.GlowBlurRadius, overlay.GlowOpacity); err != nil {
+			return nil, nil, inLayer(overlay.Name, err)
+		}
+		layer, err := prepareLayer(o, overlay.Components, overlay.Traces)
+		if err != nil {
+			return nil, nil, inLayer(overlay.Name, err)
+		}
+		layer.name = overlay.Name
+		layers = append(layers, layer)
+	}
+
+	plans, err = planBundles(o, layers)
+	if err != nil {
+		return nil, nil, err
+	}
+	return layers, plans, nil
+}
+
+// Centerlines holds the paths that the centers of a scene's traces follow.
+// Base holds one path for each trace of Scene.Traces, in the same order, and
+// Overlays holds one list for each overlay of Scene.Overlays, with one path for
+// each of the overlay's traces.
+type Centerlines struct {
+	Base     [][]geometry.Point
+	Overlays [][][]geometry.Point
+}
+
+// TraceCenterlines returns the path that the center of each trace's lines
+// follows when Render draws scene. The lines of a trace run parallel to its
+// path, Options.TraceSpacing apart. A trace that shares a component side with
+// other traces runs beside the lattice line rather than on it, so its path can
+// differ from the line through the centers of its cells.
+//
+// Each path runs from the cell where its trace starts to the cell where it
+// ends, so a path reaches into the components at its ends, where Render clips
+// the lines. TraceCenterlines returns the errors that Render reports while it
+// validates the scene and places its traces within their bundles. It does not
+// draw the lines, so it misses the few errors that Render finds only then.
+func TraceCenterlines(scene Scene) (Centerlines, error) {
+	_, plans, err := planScene(scene)
+	if err != nil {
+		return Centerlines{}, err
+	}
+	paths := func(layer []tracePlan) [][]geometry.Point {
+		result := make([][]geometry.Point, len(layer))
+		for i, plan := range layer {
+			result[i] = slices.Clone(plan.centerline)
+		}
+		return result
+	}
+	centerlines := Centerlines{Base: paths(plans[0])}
+	for _, overlay := range plans[1:] {
+		centerlines.Overlays = append(centerlines.Overlays, paths(overlay))
+	}
+	return centerlines, nil
 }
 
 // prepareLayer validates one set of components and traces and converts the

@@ -418,3 +418,46 @@ func TestTurnBetween(t *testing.T) {
 		}
 	}
 }
+
+func TestTraceCenterlinesFollowTheCentersOfTheBundles(t *testing.T) {
+	scene := fanOutScene()
+	centerlines, err := TraceCenterlines(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(centerlines.Base) != len(scene.Traces) || len(centerlines.Overlays) != 0 {
+		t.Fatalf("got %d base centerlines and %d overlays, want %d and 0", len(centerlines.Base), len(centerlines.Overlays), len(scene.Traces))
+	}
+	o := scene.Options
+	// The centers of the traces' groups of lines, from TestSharedSourceSideOrdersTracesByWhereTheyGo
+	// and TestSharedSourceSideArrivesCentered, in units of the trace spacing.
+	wantStart := []float64{3.5, 0, -2.5, -4, 2}
+	wantEnd := []float64{0, 0, 0, 0, 2}
+	for i, trace := range scene.Traces {
+		path := centerlines.Base[i]
+		line := []geometry.Trace{{Points: path}}
+		checkOffsets(t, "trace start", startOffsets(o, trace, line), []float64{wantStart[i]})
+		checkOffsets(t, "trace end", endOffsets(o, trace, line), []float64{wantEnd[i]})
+	}
+}
+
+func TestTraceCenterlinesIncludeOverlays(t *testing.T) {
+	source, baseEnd, overlayEnd := GridPosition{Q: -2}, GridPosition{Q: 2}, GridPosition{Q: 0, R: 2}
+	overlayComponents := components(source, overlayEnd)
+	overlayComponents[0].Hidden = true
+	overlayTrace := GridTrace{Start: source, Path: path(GridPosition{}, overlayEnd), Lines: 1}
+	scene := Scene{
+		Options:    DefaultOptions(),
+		Components: components(source, baseEnd),
+		Traces:     []GridTrace{{Start: source, Path: path(baseEnd), Lines: 1}},
+		Overlays:   []GridOverlay{{Name: "power", Color: "#ff0000", Components: overlayComponents, Traces: []GridTrace{overlayTrace}}},
+	}
+	centerlines, err := TraceCenterlines(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(centerlines.Overlays) != 1 || len(centerlines.Overlays[0]) != 1 {
+		t.Fatalf("got overlay centerlines %v, want one overlay with one path", centerlines.Overlays)
+	}
+	checkOffsets(t, "overlay start", startOffsets(scene.Options, overlayTrace, []geometry.Trace{{Points: centerlines.Overlays[0][0]}}), []float64{0.5})
+}

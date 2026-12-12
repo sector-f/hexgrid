@@ -3,6 +3,7 @@ package servecmd
 import (
 	"encoding/json"
 	"errors"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -240,6 +241,49 @@ func TestEditorSceneChecksTheTracesOfHiddenLayers(t *testing.T) {
 	traceErr, ok := errors.AsType[*editorTraceError](err)
 	if !ok || traceErr.Trace != 1 || traceErr.Message != "trace 1 reverses direction at path position 1" {
 		t.Errorf("error = %v, want trace 1 to reverse direction", err)
+	}
+}
+
+func TestEditorRenderReturnsTraceCenterlines(t *testing.T) {
+	request := defaultEditorRequest()
+	request.Layers[1].Hidden = true
+	request.Components = []editorComponent{
+		{Q: -2, R: 0, Style: "single", Scale: 1, Layer: 0},
+		{Q: 2, R: 0, Style: "single", Scale: 1, Layer: 0},
+		{Q: 0, R: 2, Style: "single", Scale: 1, Layer: 0},
+	}
+	request.Traces = []editorTrace{
+		// Traces 0 and 1 leave the same side of the component at (-2, 0),
+		// so they run side by side instead of on the lattice line.
+		{Start: editorPosition{Q: -2, R: 0}, Path: []editorPosition{{Q: 2, R: 0}}, Lines: 1, HideTerminal: true, Layer: 0},
+		{Start: editorPosition{Q: -2, R: 0}, Path: []editorPosition{{Q: 0, R: 0}, {Q: 0, R: 2}}, Lines: 1, HideTerminal: true, Layer: 0},
+		// Trace 2 belongs to the hidden layer, so the SVG leaves it out.
+		{Start: editorPosition{Q: 2, R: 0}, Path: []editorPosition{{Q: 2, R: -2}}, Lines: 1, Layer: 1},
+	}
+	body, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := httptest.NewRecorder()
+	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/editor/render", strings.NewReader(string(body))))
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d: %s", response.Code, http.StatusOK, response.Body)
+	}
+	var got editorRenderResponse
+	if err := json.NewDecoder(response.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got.SVG, "<svg") || len(got.Centerlines) != 3 {
+		t.Fatalf("got %d centerlines and SVG %.40q, want 3 and an SVG", len(got.Centerlines), got.SVG)
+	}
+	if got.Centerlines[2] != nil {
+		t.Errorf("the trace of the hidden layer has the centerline %v, want none", got.Centerlines[2])
+	}
+	// The lattice line runs horizontally, so the two traces that share it
+	// start one trace spacing apart, one on each side of it.
+	first, second := got.Centerlines[0][0], got.Centerlines[1][0]
+	if gap := second.Y - first.Y; math.Abs(math.Abs(gap)-request.TraceSpacing) > 1e-9 || first.X != second.X {
+		t.Errorf("the traces start at %v and %v, want points %g inches apart vertically", first, second, request.TraceSpacing)
 	}
 }
 
