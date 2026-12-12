@@ -1,36 +1,19 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Drainage Network Generator</title>
-  <style>
-    /* The shared style in page.html uses these accent colors. */
-    :root {
-      --accent: #4c9be8;
+{{template "generatorLayout" .}}
+
+{{define "title"}}Drainage Network Generator{{end}}
+{{define "subtitle"}}Make it rain on some random terrain and see where the water goes.{{end}}
+{{define "accentColors"}}--accent: #4c9be8;
       --accent-hover: #74b3ef;
       --accent-border: #2c6fb0;
-      --accent-ink: #0d1724;
-    }
-  </style>
-  {{template "pageStyle"}}
-  {{template "generatorNavStyle"}}
-</head>
-<body>
-  {{template "generatorNav" .}}
-  <header>
-    <div>
-      <h1>Drainage Network Generator</h1>
-      <div class="subtitle">Make it rain on some random terrain and see where the water goes.</div>
-    </div>
-    <div class="header-actions">
-      <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
-      <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
-    </div>
-  </header>
-  <main>
-    <aside>
-      <form id="optionsForm" autocomplete="off">
+      --accent-ink: #0d1724;{{end}}
+{{define "newImageLabel"}}Generate new network{{end}}
+{{define "seedHint"}}A fixed seed keeps the same terrain while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial network…{{end}}
+{{define "emptyState"}}The generated drainage network will appear here.{{end}}
+{{define "previewAlt"}}Generated drainage network SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector network currently shown in the preview.{{end}}
+
+{{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
           <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
@@ -93,44 +76,12 @@
           <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
           <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
         </div>
+{{end}}
 
-        <div class="section-title">Randomness</div>
-        <div class="fields">
-          <div class="field full check-field"><input id="seedSet" type="checkbox" checked><label for="seedSet">Keep a fixed seed while adjusting settings</label></div>
-          <div class="field full">
-            <div class="seed-row">
-              <div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div>
-              <button id="newImageButton" type="button">Generate new network</button>
-            </div>
-            <div class="hint">A fixed seed keeps the same terrain while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.</div>
-          </div>
-        </div>
-      </form>
-    </aside>
-
-    <section class="preview-column" aria-label="Generated SVG preview">
-      <div class="preview-toolbar">
-        <div class="preview-heading">Live preview</div>
-        <div id="status" role="status" aria-live="polite">Generating initial network…</div>
-      </div>
-      <div class="canvas" id="canvas">
-        <div class="empty" id="emptyState">The generated drainage network will appear here.</div>
-        <img id="preview" alt="Generated drainage network SVG preview" hidden>
-      </div>
-      <div class="footer-note">Save SVG downloads the vector network currently shown in the preview.</div>
-    </section>
-  </main>
-
-  {{template "colorPresetScript" .}}
-  {{template "openInEditorScript"}}
-  {{template "generatorScript" .}}
-  <script>
+{{define "pageScript"}}<script>
     createGeneratorPage({
       api: '/api/drainage/generate',
       filename: 'drainage.svg',
       presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }
     });
-  </script>
-  {{template "imageZoom"}}
-</body>
-</html>
+  </script>{{end}}

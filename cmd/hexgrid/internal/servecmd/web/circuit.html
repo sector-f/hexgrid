@@ -1,36 +1,19 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Circuit Motif Generator</title>
-  <style>
-    /* The shared style in page.html uses these accent colors. */
-    :root {
-      --accent: #d2915c;
+{{template "generatorLayout" .}}
+
+{{define "title"}}Circuit Motif Generator{{end}}
+{{define "subtitle"}}Wire hexagonal components together with traces and terminal pads.{{end}}
+{{define "accentColors"}}--accent: #d2915c;
       --accent-hover: #e1a775;
       --accent-border: #a86d40;
-      --accent-ink: #1b1713;
-    }
-  </style>
-  {{template "pageStyle"}}
-  {{template "generatorNavStyle"}}
-</head>
-<body>
-  {{template "generatorNav" .}}
-  <header>
-    <div>
-      <h1>Circuit Motif Generator</h1>
-      <div class="subtitle">Wire hexagonal components together with traces and terminal pads.</div>
-    </div>
-    <div class="header-actions">
-      <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
-      <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
-    </div>
-  </header>
-  <main>
-    <aside>
-      <form id="optionsForm" autocomplete="off">
+      --accent-ink: #1b1713;{{end}}
+{{define "newImageLabel"}}Generate new image with these parameters{{end}}
+{{define "seedHint"}}With a fixed seed, changing settings keeps the same random layout where the settings permit it. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial image…{{end}}
+{{define "emptyState"}}The generated SVG will appear here.{{end}}
+{{define "previewAlt"}}Generated circuit motif SVG preview{{end}}
+{{define "footerNote"}}The preview is vector artwork. Save SVG downloads the image currently shown here.{{end}}
+
+{{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
           <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
@@ -93,32 +76,9 @@
           <div class="field"><label for="generationAttempts">Generation attempts</label><input id="generationAttempts" name="GenerationAttempts" type="number" min="1" max="20" step="1" required></div>
           <div class="field full"><div class="hint">The number of times the generator tries to build a complete layout. The first attempt uses the current seed. If random placement fails, each later attempt uses a fallback seed that the generator derives from the current seed.</div></div>
         </div>
+{{end}}
 
-        <div class="section-title">Randomness</div>
-        <div class="fields">
-          <div class="field full check-field"><input id="seedSet" type="checkbox" checked><label for="seedSet">Keep a fixed seed while adjusting settings</label></div>
-          <div class="field full"><div class="seed-row"><div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div><button id="newImageButton" type="button">Generate new image with these parameters</button></div><div class="hint">With a fixed seed, changing settings keeps the same random layout where the settings permit it. Clear the checkbox to use a new seed for each update.</div></div>
-        </div>
-      </form>
-    </aside>
-
-    <section class="preview-column" aria-label="Generated SVG preview">
-      <div class="preview-toolbar">
-        <div class="preview-heading">Live preview</div>
-        <div id="status" role="status" aria-live="polite">Generating initial image…</div>
-      </div>
-      <div class="canvas" id="canvas">
-        <div class="empty" id="emptyState">The generated SVG will appear here.</div>
-        <img id="preview" alt="Generated circuit motif SVG preview" hidden>
-      </div>
-      <div class="footer-note">The preview is vector artwork. Save SVG downloads the image currently shown here.</div>
-    </section>
-  </main>
-
-  {{template "colorPresetScript" .}}
-  {{template "openInEditorScript"}}
-  {{template "generatorScript" .}}
-  <script>
+{{define "pageScript"}}<script>
     createGeneratorPage({
       api: '/api/circuit/generate',
       filename: 'circuit_motif.svg',
@@ -132,7 +92,4 @@
         document.getElementById('fontColor').disabled = !labelsEnabled || !checked('fontColorSpecified');
       }
     });
-  </script>
-  {{template "imageZoom"}}
-</body>
-</html>
+  </script>{{end}}

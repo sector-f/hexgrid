@@ -1,0 +1,87 @@
+{{/*
+The generatorLayout template is the markup that every generator page shares:
+the head, the navigation bar, the header with the Open in Editor and Save SVG
+buttons, the settings form with its Randomness section, the preview, and the
+shared scripts. Each page file executes generatorLayout and defines these
+templates, which fill in the parts that differ from page to page:
+
+  - title is the page's title and heading.
+  - subtitle is the line below the heading.
+  - accentColors sets the --accent, --accent-hover, --accent-border, and
+    --accent-ink colors that the shared style in page.html uses.
+  - settings holds the sections of the settings form above Randomness.
+  - newImageLabel is the label of the button that chooses a new seed.
+  - seedHint explains what a fixed seed keeps.
+  - initialStatus is the status text while the first image generates.
+  - emptyState is the text that the preview shows before the first image.
+  - previewAlt is the alternative text of the preview image.
+  - footerNote is the note below the preview.
+  - pageScript calls createGeneratorPage with the page's own settings.
+*/}}
+{{define "generatorLayout"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{template "title"}}</title>
+  <style>
+    /* The shared style in page.html uses these accent colors. */
+    :root {
+      {{template "accentColors"}}
+    }
+  </style>
+  {{template "pageStyle"}}
+  {{template "generatorNavStyle"}}
+</head>
+<body>
+  {{template "generatorNav" .}}
+  <header>
+    <div>
+      <h1>{{template "title"}}</h1>
+      <div class="subtitle">{{template "subtitle"}}</div>
+    </div>
+    <div class="header-actions">
+      <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
+      <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <form id="optionsForm" autocomplete="off">
+        {{template "settings" .}}
+
+        <div class="section-title">Randomness</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="seedSet" type="checkbox" checked><label for="seedSet">Keep a fixed seed while adjusting settings</label></div>
+          <div class="field full">
+            <div class="seed-row">
+              <div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div>
+              <button id="newImageButton" type="button">{{template "newImageLabel"}}</button>
+            </div>
+            <div class="hint">{{template "seedHint"}}</div>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <section class="preview-column" aria-label="Generated SVG preview">
+      <div class="preview-toolbar">
+        <div class="preview-heading">Live preview</div>
+        <div id="status" role="status" aria-live="polite">{{template "initialStatus"}}</div>
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="empty" id="emptyState">{{template "emptyState"}}</div>
+        <img id="preview" alt="{{template "previewAlt"}}" hidden>
+      </div>
+      <div class="footer-note">{{template "footerNote"}}</div>
+    </section>
+  </main>
+
+  {{template "colorPresetScript" .}}
+  {{template "openInEditorScript"}}
+  {{template "generatorScript" .}}
+  {{template "pageScript"}}
+  {{template "imageZoom"}}
+</body>
+</html>
+{{end}}
