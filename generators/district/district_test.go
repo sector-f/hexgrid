@@ -201,7 +201,7 @@ func checkMapInvariants(t *testing.T, o Options, seed int64) {
 		return allowed
 	}())
 
-	if _, err := renderMap(o, m, ""); err != nil {
+	if _, err := hexgrid.Render(mapScene(o, m, "")); err != nil {
 		t.Errorf("render: %v", err)
 	}
 }
