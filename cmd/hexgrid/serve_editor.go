@@ -195,6 +195,7 @@ func handleEditorPage(w http.ResponseWriter, r *http.Request) {
 			Presets:    editorColorPresets,
 			Page:       editorTemplate.Name(),
 			Generators: generatorPages,
+			Editor:     editorPage,
 		},
 		Defaults: defaultEditorRequest(),
 	}

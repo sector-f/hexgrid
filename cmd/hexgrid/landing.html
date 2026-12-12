@@ -39,7 +39,41 @@
       z-index: 10;
     }
     .wrap { max-width: 1320px; margin: 0 auto; padding: 56px 32px 40px; }
-    header { margin-bottom: 40px; }
+    /* The header puts the title on the left and the editor's card on the
+       right, apart from the generators' cards below it, because the editor
+       is not a generator. Narrow screens put the card below the title. */
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+      align-items: end;
+      gap: 32px;
+      margin-bottom: 44px;
+    }
+    header .card { min-height: 230px; }
+    .kicker {
+      margin-bottom: 8px;
+      color: var(--card);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    /* A rule fills the rest of the section label's line. */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .section-label::after { content: ""; flex: 1; height: 1px; background: #ffffff14; }
+    @media (max-width: 900px) {
+      header { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    }
     h1 {
       position: relative;
       margin: 0;
@@ -156,6 +190,7 @@
     @media (max-width: 700px) {
       .wrap { padding: 36px 16px 28px; }
       header { margin-bottom: 28px; }
+      header .card { min-height: 190px; }
       .grid { grid-template-columns: minmax(0, 1fr); }
       .grid .card:first-child { min-height: 210px; }
       .card { min-height: 210px; padding: 20px 18px 18px; }
@@ -171,11 +206,21 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>hexgrid<span class="cursor" aria-hidden="true"></span></h1>
-      <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, play with the settings, and save the SVG when you like what you see. If you would rather draw your own, the editor renders whatever you place on the grid.</p>
+      <div>
+        <h1>hexgrid<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, play with the settings, and save the SVG when you like what you see. If you would rather draw your own, the editor renders whatever you place on the grid.</p>
+      </div>
+      <a class="card" href="/{{.Editor.Name}}" style="--card: {{.Editor.Color}}">
+        <span class="face" aria-hidden="true"><span class="art" style="background-image: url('/images/{{.Editor.Name}}.svg')"></span></span>
+        <span class="kicker">Draw your own</span>
+        <h2>{{.Editor.Title}}</h2>
+        <p>{{.Editor.Description}}</p>
+        <span class="launch">Open</span>
+      </a>
     </header>
-    <nav class="grid" aria-label="Generators">
-      {{- range $g := .}}
+    <h2 class="section-label" id="generators">Generators</h2>
+    <nav class="grid" aria-labelledby="generators">
+      {{- range $g := .Generators}}
       <a class="card" href="/{{$g.Name}}" style="--card: {{$g.Color}}">
         <span class="face" aria-hidden="true"><span class="art" style="background-image: url('/images/{{$g.Name}}.svg')"></span></span>
         <h2>{{$g.Title}}</h2>

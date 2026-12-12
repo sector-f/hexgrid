@@ -87,17 +87,18 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 	}
 
 	landing := get("/").Body.String()
-	for _, page := range generatorPages {
+	for _, page := range append(generatorPages, editorPage) {
 		response := get("/" + page.Name)
 		if response.Code != http.StatusOK {
 			t.Errorf("/%s: status = %d, want %d", page.Name, response.Code, http.StatusOK)
 			continue
 		}
-		current := `<a href="/` + page.Name + `" aria-current="page">`
+		// The editor's link has a class attribute after aria-current.
+		current := `<a href="/` + page.Name + `" aria-current="page"`
 		if !strings.Contains(response.Body.String(), current) {
 			t.Errorf("/%s: the navigation bar does not contain %q", page.Name, current)
 		}
-		if got := strings.Count(response.Body.String(), `" aria-current="page">`); got != 1 {
+		if got := strings.Count(response.Body.String(), `" aria-current="page"`); got != 1 {
 			t.Errorf("/%s: the navigation bar marks %d links as current, want 1", page.Name, got)
 		}
 

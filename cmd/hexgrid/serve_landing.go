@@ -18,9 +18,8 @@ var cardImages embed.FS
 
 var landingTemplate = template.Must(template.New("landing").Parse(landingHTML))
 
-// generatorPage describes one generator page for the landing page and for the
-// navigation bar at the top of every generator page. The editor is not a
-// generator, but it has an entry so that it appears in the same places.
+// generatorPage describes one generator page, or the editor, for the landing
+// page and for the navigation bar at the top of every page.
 type generatorPage struct {
 	// Name is the page's path without the leading slash. It is also the name
 	// of the page's template and the base name of its card image in images/.
@@ -47,12 +46,21 @@ var generatorPages = []generatorPage{
 	{Name: "dendrite", Title: "Dendrite", Color: "#a66cff", Description: "Branching trees grow out from their roots and look like lightning, coral, roots, or nerve cells."},
 	{Name: "vault", Title: "Vault", Color: "#3ddc97", Description: "Hexagonal vaults with mazes between their walls and a highlighted route that shows how someone broke in."},
 	{Name: "sigil", Title: "Sigil", Color: "#f2c14e", Description: "Hexagons and traces form a symmetric emblem, like a seal or a patch. You can corrupt it if symmetry gets boring."},
-	{Name: "editor", Title: "Editor", Color: "#2bd9e6", Description: "Draw your own artwork. Place components on the grid, wire them together with traces, and render them with the same library that the generators use."},
+}
+
+// editorPage describes the editor. The landing page and the navigation bar
+// show it apart from the generators, because it is not a generator.
+var editorPage = generatorPage{Name: "editor", Title: "Editor", Color: "#2bd9e6", Description: "Place components on the grid, wire them together with traces, and open the generators' designs to change them."}
+
+// landingData is the data of the landing page's template.
+type landingData struct {
+	Generators []generatorPage
+	Editor     generatorPage
 }
 
 func handleLandingPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := landingTemplate.Execute(w, generatorPages); err != nil {
+	if err := landingTemplate.Execute(w, landingData{Generators: generatorPages, Editor: editorPage}); err != nil {
 		log.Printf("render landing template: %v", err)
 	}
 }

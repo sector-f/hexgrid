@@ -41,6 +41,13 @@
       letter-spacing: .2em;
       text-shadow: -1px 0 #ff3fb4, 1px 0 #2bd9e6;
     }
+    /* The editor's link sits at the right end of the bar, apart from the
+       generators, because the editor is not a generator. */
+    .generator-nav .editor-link {
+      margin-left: auto;
+      padding-left: 16px;
+      border-left: 1px solid var(--border);
+    }
     .generator-nav .home::before { content: "\2B21"; margin-right: 8px; color: var(--accent); text-shadow: 0 0 8px var(--accent); }
     @media (max-width: 700px) {
       .generator-nav { padding: 0 8px; }
@@ -48,11 +55,12 @@
     }
   </style>{{end}}
 
-{{define "generatorNav"}}<nav class="generator-nav" aria-label="Generators">
+{{define "generatorNav"}}<nav class="generator-nav" aria-label="Pages">
     <a class="home" href="/">hexgrid</a>
     {{- range .Generators}}
     <a href="/{{.Name}}"{{if eq .Name $.Page}} aria-current="page"{{end}}>{{.Title}}</a>
     {{- end}}
+    <a href="/{{.Editor.Name}}"{{if eq .Editor.Name $.Page}} aria-current="page"{{end}} class="editor-link">{{.Editor.Title}}</a>
   </nav>
   <script>
     // On narrow screens the navigation bar scrolls sideways. Scroll it so that

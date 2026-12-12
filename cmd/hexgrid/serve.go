@@ -44,6 +44,9 @@ type pageData struct {
 	// generator page. The navigation bar uses both.
 	Page       string
 	Generators []generatorPage
+	// Editor describes the editor, which the navigation bar links to apart
+	// from the generators.
+	Editor generatorPage
 }
 
 // newServeCommand builds the serve subcommand.
@@ -128,6 +131,7 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 		Presets:    presets,
 		Page:       page.Name(),
 		Generators: generatorPages,
+		Editor:     editorPage,
 	}); err != nil {
 		log.Printf("render %s template: %v", page.Name(), err)
 	}
