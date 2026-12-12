@@ -49,6 +49,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodPost, "/api/vault/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/sigil/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/freeform/render", "{}", http.StatusOK, []string{`"svg"`}},
+		{http.MethodPost, "/api/freeform/import", "{}", http.StatusBadRequest, []string{"cannot import"}},
 		{http.MethodGet, "/unknown", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/api/pcb/generate", "", http.StatusMethodNotAllowed, nil},
 	}
@@ -112,7 +113,7 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 
 func TestGenerateHandlersRejectOversizedBodies(t *testing.T) {
 	body := `{"seed":"` + strings.Repeat("1", maxRequestBody) + `"}`
-	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/district/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate", "/api/freeform/render"} {
+	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/district/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate", "/api/freeform/render", "/api/freeform/import"} {
 		request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 		response := httptest.NewRecorder()
 

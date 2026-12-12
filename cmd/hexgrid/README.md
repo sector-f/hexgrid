@@ -814,8 +814,9 @@ To add a generator to the landing page and the navigation bar, add an entry to `
 | `POST /api/vault/generate` | The data vault generation API. |
 | `POST /api/sigil/generate` | The sigil generation API. |
 | `POST /api/freeform/render` | The Freeform rendering API. |
+| `POST /api/freeform/import` | The API that converts a generator's SVG into a Freeform layout. |
 
-Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`. The Freeform API takes a layout instead of generator options, and the [Freeform interface](#freeform-interface) section describes it.
+Each API accepts one JSON object and returns an SVG string. The server limits request bodies to 1 MiB, rejects unknown JSON fields, and applies restrictive browser security headers. A field that a request omits keeps its value from the generator's `DefaultOptions`. The Freeform APIs take a layout or generation metadata instead of generator options, and the [Freeform interface](#freeform-interface) section describes them.
 
 ### PCB interface
 
@@ -873,7 +874,18 @@ Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawin
 
 The page sends the whole layout to `/api/freeform/render` after each change. If the library rejects a trace, for example because its lines do not fit inside a small component, the server names the trace's index in the response, and the page shows the error and outlines that trace in red. The page keeps showing the last image that rendered.
 
-Save SVG downloads the rendered SVG. The server stores the layout in the SVG's generation metadata under the generator name `freeform`, so Open SVG can load a saved SVG back into the editor. Open SVG refuses SVGs from the generators, because their metadata holds generator options instead of a layout.
+Save SVG downloads the rendered SVG. The server stores the layout in the SVG's generation metadata under the generator name `freeform`, so Open SVG can load a saved SVG back into the editor.
+
+Open SVG also opens the SVGs of the generators. Their metadata holds the generator's options and seed instead of a layout, so the page sends the metadata to `/api/freeform/import`. The server applies the same resource limits as the generator's page, regenerates the scene with the generator's `GenerateScene` function, and converts the scene into a layout:
+
+- The scene's base layer becomes the bottom layer, and each overlay becomes a layer above it, named after the overlay, such as "Power" or "Intrusion." Each layer keeps the color and glow of its source layer.
+- Each layer holds the components that the same layer of the scene draws. Generators also put hidden copies of components in other layers so that those layers can connect traces to them. The import leaves those copies out, because the render endpoint adds them again.
+- If no layer draws a component on a cell but a trace starts or ends there, the import puts that component in an extra layer named "Hidden anchors," which is hidden.
+
+The page shows a notice above the canvas with any warnings until you dismiss it. The import warns about two cases:
+
+- If a different version of the generator made the SVG, the regenerated drawing can differ from the image. The import still opens it.
+- The Freeform page has no labels yet, so the import leaves out the circuit generator's labels.
 
 ### Color presets
 

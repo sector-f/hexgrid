@@ -99,6 +99,7 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("POST /api/vault/generate", handleVaultGenerate)
 	mux.HandleFunc("POST /api/sigil/generate", handleSigilGenerate)
 	mux.HandleFunc("POST /api/freeform/render", handleFreeformRender)
+	mux.HandleFunc("POST /api/freeform/import", handleFreeformImport)
 	return mux
 }
 
@@ -150,13 +151,23 @@ func decodeJSON(body io.Reader, request any) error {
 // serveGeneration waits for a generation slot, calls generate, and writes either
 // the SVG or an error to w.
 func serveGeneration(w http.ResponseWriter, r *http.Request, generate func(context.Context) (string, error)) {
+	serveInSlot(w, r, func(ctx context.Context) (generateResponse, error) {
+		svgText, err := generate(ctx)
+		return generateResponse{SVG: svgText}, err
+	})
+}
+
+// serveInSlot waits for a generation slot, calls work, and writes either the
+// JSON form of its result or an error to w. The request's time limit covers
+// both the wait and the work.
+func serveInSlot[T any](w http.ResponseWriter, r *http.Request, work func(context.Context) (T, error)) {
 	ctx, cancel := context.WithTimeout(r.Context(), generationTimeout)
 	defer cancel()
 	if !generationSlots.Acquire(ctx) {
 		writeJSONError(w, http.StatusServiceUnavailable, "the server is busy; try again later")
 		return
 	}
-	svgText, err := generateInSlot(ctx, generate)
+	result, err := runInSlot(ctx, work)
 	if errors.Is(err, context.DeadlineExceeded) {
 		writeJSONError(w, http.StatusGatewayTimeout, "generation took longer than the server allows; reduce the size of the layout")
 		return
@@ -168,16 +179,16 @@ func serveGeneration(w http.ResponseWriter, r *http.Request, generate func(conte
 
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	if err := json.NewEncoder(w).Encode(generateResponse{SVG: svgText}); err != nil {
+	if err := json.NewEncoder(w).Encode(result); err != nil {
 		log.Printf("write generation response: %v", err)
 	}
 }
 
-// generateInSlot runs one generation and then releases the slot that the caller
-// acquired. The deferred call also releases the slot if the generator panics.
-func generateInSlot(ctx context.Context, generate func(context.Context) (string, error)) (string, error) {
+// runInSlot calls work and then releases the slot that the caller acquired. The
+// deferred call also releases the slot if work panics.
+func runInSlot[T any](ctx context.Context, work func(context.Context) (T, error)) (T, error) {
 	defer generationSlots.Release()
-	return generate(ctx)
+	return work(ctx)
 }
 
 func randomSeed() (int64, error) {

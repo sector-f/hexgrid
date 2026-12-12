@@ -148,6 +148,8 @@ if err != nil {
 svg, _, _, err := circuit.Generate(options)
 ```
 
+Each generator package also has a `GenerateScene` function, which returns the `hexgrid.Scene` that `Generate` would render instead of the SVG. You can change that scene or add your own components to it before you call `hexgrid.Render`. The Freeform page of `hexgrid serve` uses `GenerateScene` to open the SVGs of the generators for editing.
+
 Each generator package declares an `AlgorithmVersion`, which increases when a code change causes the same options and seed to produce a different SVG. If the record has a different version, `OptionsFromMetadata` returns the recorded options together with an error that wraps `ErrAlgorithmVersionMismatch`. You can still generate an image from those options, but it may differ from the original.
 
 Labelled output also depends on the installed fonts, because Fontconfig chooses the font file that the generator measures. Two labelled images are guaranteed to be byte-identical only if Fontconfig resolves the label font family to the same font file both times.

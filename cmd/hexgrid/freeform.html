@@ -132,6 +132,19 @@
     .mark.draft { fill: none; stroke-width: 2px; stroke-linejoin: round; }
     .mark.draft.next { stroke-dasharray: 5 4; opacity: .8; }
     .mark.dot { stroke-width: 2px; }
+    /* The notice lists the warnings of an import until the user dismisses it. */
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 10px 8px 12px;
+      border: 1px solid #f7c94880;
+      background: #f7c94812;
+      color: #f3dd9b;
+      font-size: 12px;
+    }
+    .notice ul { flex: 1 1 auto; margin: 0; padding-left: 16px; }
+    .notice button { flex: 0 0 auto; }
     .statusbar {
       display: flex;
       flex-wrap: wrap;
@@ -238,6 +251,10 @@
           <div class="check-field"><input id="showGuides" type="checkbox" checked><label for="showGuides">Guides</label></div>
         </div>
         <div id="status" role="status" aria-live="polite">Rendering…</div>
+      </div>
+      <div class="notice" id="notice" role="alert" hidden>
+        <ul id="noticeList"></ul>
+        <button id="dismissNotice" type="button" class="secondary small">Dismiss</button>
       </div>
       <div class="workspace">
         <div class="toolbox">
@@ -1235,8 +1252,39 @@
         });
       }
 
-      // openSVG reads the layout that the server stored in the metadata of an
-      // SVG that the Freeform page saved, and it replaces the current layout.
+      // showNotice lists messages above the canvas until the user dismisses
+      // them. The messages come from the server, so it sets them with
+      // textContent.
+      function showNotice(messages) {
+        const list = el('noticeList');
+        list.replaceChildren(...messages.map(message => {
+          const item = document.createElement('li');
+          item.textContent = message;
+          return item;
+        }));
+        el('notice').hidden = messages.length === 0;
+      }
+
+      // importLayout asks the server to regenerate the drawing of an SVG that
+      // a generator made, from the SVG's metadata, and to convert it into a
+      // layout. It returns the layout and the server's warnings about ways in
+      // which the layout can differ from the SVG.
+      async function importLayout(metadata) {
+        setStatus('Importing the ' + metadata.generator + ' drawing…');
+        const response = await fetch('/api/freeform/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(metadata)
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || 'The import failed.');
+        return { layout: body.layout, warnings: body.warnings || [] };
+      }
+
+      // openSVG replaces the current layout with the layout of an SVG. If the
+      // Freeform page saved the SVG, the layout is in the SVG's metadata.
+      // Otherwise, the server regenerates the drawing from the generator name,
+      // options, and seed in the metadata.
       async function openSVG(file) {
         const text = await file.text();
         const parsed = new DOMParser().parseFromString(text, 'image/svg+xml');
@@ -1248,14 +1296,17 @@
           metadata = null;
         }
         if (!metadata || typeof metadata.options !== 'object') {
-          throw new Error('This SVG has no hexgrid layout. Only SVGs saved from the Freeform page can be opened here.');
+          throw new Error('This SVG has no hexgrid metadata. Only SVGs from the hexgrid generators and the Freeform page can be opened here.');
         }
+        let layout = metadata.options;
+        let warnings = [];
         if (metadata.generator !== 'freeform') {
-          throw new Error('The ' + metadata.generator + ' generator made this SVG. Only SVGs saved from the Freeform page can be opened here.');
+          ({ layout, warnings } = await importLayout(metadata));
         }
         const before = snapshot();
-        loadLayout(metadata.options);
+        loadLayout(layout);
         pushUndo(before);
+        showNotice(warnings);
         settingsChanged();
         drawingChanged();
       }
@@ -1490,6 +1541,7 @@
         });
       });
 
+      el('dismissNotice').addEventListener('click', () => showNotice([]));
       el('openButton').addEventListener('click', () => el('openFile').click());
       el('openFile').addEventListener('change', async event => {
         const file = event.target.files[0];

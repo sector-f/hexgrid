@@ -1,0 +1,334 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/circuit"
+	"github.com/sector-f/hexgrid/generators/dendrite"
+	"github.com/sector-f/hexgrid/generators/district"
+	"github.com/sector-f/hexgrid/generators/drainage"
+	"github.com/sector-f/hexgrid/generators/pcb"
+	"github.com/sector-f/hexgrid/generators/sigil"
+	"github.com/sector-f/hexgrid/generators/truchet"
+	"github.com/sector-f/hexgrid/generators/vault"
+)
+
+// defaultScenes returns a function for each generator that builds the scene
+// of the generator's default options with a fixed seed.
+func defaultScenes() map[string]func() (hexgrid.Scene, error) {
+	ctx := context.Background()
+	seed := int64(7)
+	return map[string]func() (hexgrid.Scene, error){
+		"circuit": func() (hexgrid.Scene, error) {
+			o := circuit.DefaultOptions()
+			o.Seed = &seed
+			scene, _, _, err := circuit.GenerateScene(ctx, o)
+			return scene, err
+		},
+		"pcb": func() (hexgrid.Scene, error) {
+			o := pcb.DefaultOptions()
+			o.Seed = &seed
+			scene, _, _, err := pcb.GenerateScene(ctx, o)
+			return scene, err
+		},
+		"district": func() (hexgrid.Scene, error) {
+			o := district.DefaultOptions()
+			o.Seed = &seed
+			return district.GenerateScene(ctx, o)
+		},
+		"truchet": func() (hexgrid.Scene, error) {
+			o := truchet.DefaultOptions()
+			o.Seed = &seed
+			return truchet.GenerateScene(ctx, o)
+		},
+		"drainage": func() (hexgrid.Scene, error) {
+			o := drainage.DefaultOptions()
+			o.Seed = &seed
+			return drainage.GenerateScene(ctx, o)
+		},
+		"dendrite": func() (hexgrid.Scene, error) {
+			o := dendrite.DefaultOptions()
+			o.Seed = &seed
+			return dendrite.GenerateScene(ctx, o)
+		},
+		"vault": func() (hexgrid.Scene, error) {
+			o := vault.DefaultOptions()
+			o.Seed = &seed
+			return vault.GenerateScene(ctx, o)
+		},
+		"sigil": func() (hexgrid.Scene, error) {
+			o := sigil.DefaultOptions()
+			o.Seed = &seed
+			return sigil.GenerateScene(ctx, o)
+		},
+	}
+}
+
+func sceneMetadata(t *testing.T, scene hexgrid.Scene) hexgrid.GenerationMetadata {
+	t.Helper()
+	var m hexgrid.GenerationMetadata
+	if err := json.Unmarshal([]byte(scene.Metadata), &m); err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+// drawnByLayer returns the components that each layer of a scene draws, by
+// position, and the traces of each layer.
+func drawnByLayer(scene hexgrid.Scene) ([]map[hexgrid.GridPosition]hexgrid.GridComponent, [][]hexgrid.GridTrace) {
+	layers := []struct {
+		components []hexgrid.GridComponent
+		traces     []hexgrid.GridTrace
+	}{{scene.Components, scene.Traces}}
+	for _, overlay := range scene.Overlays {
+		layers = append(layers, struct {
+			components []hexgrid.GridComponent
+			traces     []hexgrid.GridTrace
+		}{overlay.Components, overlay.Traces})
+	}
+	var components []map[hexgrid.GridPosition]hexgrid.GridComponent
+	var traces [][]hexgrid.GridTrace
+	for _, l := range layers {
+		drawn := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
+		for _, c := range l.components {
+			if !c.Hidden {
+				drawn[c.Position] = c
+			}
+		}
+		components = append(components, drawn)
+		traces = append(traces, l.traces)
+	}
+	return components, traces
+}
+
+// TestFreeformImportMatchesEveryGenerator checks that the import of each
+// generator's output regenerates the same scene, and that the layout draws the
+// same components and traces in the same layers.
+func TestFreeformImportMatchesEveryGenerator(t *testing.T) {
+	scenes := defaultScenes()
+	if len(scenes) != len(sceneImporters) {
+		t.Fatalf("the test covers %d generators, and the import covers %d", len(scenes), len(sceneImporters))
+	}
+	for name, build := range scenes {
+		original, err := build()
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		imported, warnings, err := sceneImporters[name](context.Background(), sceneMetadata(t, original))
+		if err != nil {
+			t.Fatalf("%s: import: %v", name, err)
+		}
+		if !reflect.DeepEqual(imported, original) {
+			t.Errorf("%s: the import regenerated a different scene", name)
+		}
+		layout, conversionWarnings := layoutFromScene(imported)
+		if len(warnings)+len(conversionWarnings) > 0 {
+			t.Errorf("%s: warnings = %q, want none", name, append(warnings, conversionWarnings...))
+		}
+
+		wantComponents, wantTraces := drawnByLayer(original)
+		for layer := range wantComponents {
+			gotComponents := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
+			for _, c := range layout.Components {
+				if c.Layer == layer {
+					position := hexgrid.GridPosition{Q: c.Q, R: c.R}
+					gotComponents[position] = hexgrid.GridComponent{Position: position, Style: freeformComponentStyles[c.Style], RadiusScale: c.Scale}
+				}
+			}
+			want := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
+			for position, c := range wantComponents[layer] {
+				if c.RadiusScale == 0 {
+					c.RadiusScale = 1
+				}
+				want[position] = c
+			}
+			if !reflect.DeepEqual(gotComponents, want) {
+				t.Errorf("%s: layer %d holds %d components, want the %d that the scene draws", name, layer, len(gotComponents), len(want))
+			}
+
+			var gotTraces []hexgrid.GridTrace
+			for _, tr := range layout.Traces {
+				if tr.Layer == layer {
+					path := make([]hexgrid.GridPosition, len(tr.Path))
+					for i, p := range tr.Path {
+						path[i] = p.grid()
+					}
+					gotTraces = append(gotTraces, hexgrid.GridTrace{Start: tr.Start.grid(), Path: path, Lines: tr.Lines, HideTerminal: tr.HideTerminal})
+				}
+			}
+			if !reflect.DeepEqual(gotTraces, wantTraces[layer]) {
+				t.Errorf("%s: layer %d holds %d traces, want the %d of the scene", name, layer, len(gotTraces), len(wantTraces[layer]))
+			}
+		}
+
+		scene, err := layout.scene()
+		if err != nil {
+			t.Fatalf("%s: the layout does not render: %v", name, err)
+		}
+		if _, err := hexgrid.Render(scene); err != nil {
+			t.Errorf("%s: render the layout: %v", name, err)
+		}
+	}
+}
+
+func TestLayoutFromSceneKeepsTheDrawnComponents(t *testing.T) {
+	at := func(q, r int) hexgrid.GridPosition { return hexgrid.GridPosition{Q: q, R: r} }
+	component := func(p hexgrid.GridPosition, hidden bool) hexgrid.GridComponent {
+		return hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleDouble, Hidden: hidden}
+	}
+	options := hexgrid.DefaultOptions()
+	options.Background = ""
+	scene := hexgrid.Scene{
+		Options: options,
+		Components: []hexgrid.GridComponent{
+			component(at(0, 0), false),
+			component(at(3, 0), true),
+			component(at(-3, 0), false),
+			// No layer draws this component, and no trace uses it.
+			component(at(3, 3), true),
+		},
+		Traces: []hexgrid.GridTrace{{Start: at(0, 0), Path: []hexgrid.GridPosition{at(3, 0)}, Lines: 1, HideTerminal: true}},
+		Labels: []hexgrid.GridLabelRequest{{Component: at(0, 0)}},
+		Overlays: []hexgrid.GridOverlay{{
+			Name:  "inter-cluster",
+			Color: "#ff0000",
+			Components: []hexgrid.GridComponent{
+				component(at(0, 0), true),
+				component(at(3, 0), false),
+				// Both layers draw this component.
+				component(at(-3, 0), false),
+				// No layer draws this component, but a trace ends at it.
+				component(at(0, 3), true),
+			},
+			Traces: []hexgrid.GridTrace{{Start: at(0, 0), Path: []hexgrid.GridPosition{at(0, 3)}, Lines: 1}},
+		}},
+	}
+
+	layout, warnings := layoutFromScene(scene)
+
+	var names []string
+	for _, l := range layout.Layers {
+		names = append(names, l.Name)
+	}
+	if want := []string{"Base", "Inter-cluster", importedAnchorLayerName}; !reflect.DeepEqual(names, want) {
+		t.Errorf("layers = %q, want %q", names, want)
+	}
+	if !layout.Layers[2].Hidden {
+		t.Error("the anchor layer is visible")
+	}
+	if layout.Background != "none" {
+		t.Errorf("background = %q, want none for an empty background", layout.Background)
+	}
+	wantComponents := []freeformComponent{
+		{Q: 0, R: 0, Style: "double", Scale: 1, Layer: 0},
+		{Q: -3, R: 0, Style: "double", Scale: 1, Layer: 0},
+		{Q: 3, R: 0, Style: "double", Scale: 1, Layer: 1},
+		{Q: -3, R: 0, Style: "double", Scale: 1, Layer: 1},
+		{Q: 0, R: 3, Style: "double", Scale: 1, Layer: 2},
+	}
+	if !reflect.DeepEqual(layout.Components, wantComponents) {
+		t.Errorf("components = %+v, want %+v", layout.Components, wantComponents)
+	}
+	if len(layout.Traces) != 2 || layout.Traces[0].Layer != 0 || layout.Traces[1].Layer != 1 {
+		t.Errorf("traces = %+v, want one trace in each of the first two layers", layout.Traces)
+	}
+	if len(warnings) != 1 || !strings.Contains(warnings[0], "left out 1 labels") {
+		t.Errorf("warnings = %q, want one about the label", warnings)
+	}
+
+	rendered, err := layout.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hexgrid.Render(rendered); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func postImport(t *testing.T, body string) *httptest.ResponseRecorder {
+	t.Helper()
+	response := httptest.NewRecorder()
+	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/freeform/import", strings.NewReader(body)))
+	return response
+}
+
+func TestFreeformImportWarnsAboutAVersionMismatch(t *testing.T) {
+	original, err := defaultScenes()["vault"]()
+	if err != nil {
+		t.Fatal(err)
+	}
+	metadata := sceneMetadata(t, original)
+	metadata.AlgorithmVersion = 99
+	body, err := json.Marshal(metadata)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	response := postImport(t, string(body))
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d: %s", response.Code, http.StatusOK, response.Body)
+	}
+	var got freeformImportResponse
+	if err := json.NewDecoder(response.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Warnings) != 1 || !strings.Contains(got.Warnings[0], "different version of the vault generator") {
+		t.Errorf("warnings = %q, want one about the version", got.Warnings)
+	}
+	if len(got.Layout.Components) == 0 || len(got.Layout.Layers) < 2 {
+		t.Errorf("the layout has %d components and %d layers, want the vault map", len(got.Layout.Components), len(got.Layout.Layers))
+	}
+}
+
+func TestFreeformImportRejectsInvalidMetadata(t *testing.T) {
+	original, err := defaultScenes()["vault"]()
+	if err != nil {
+		t.Fatal(err)
+	}
+	metadata := sceneMetadata(t, original)
+	var options map[string]any
+	if err := json.Unmarshal(metadata.Options, &options); err != nil {
+		t.Fatal(err)
+	}
+	options["Width"] = 101
+	metadata.Options, err = json.Marshal(options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tooWide, err := json.Marshal(metadata)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name   string
+		body   string
+		status int
+		want   string
+	}{
+		{"freeform", `{"generator":"freeform","algorithmVersion":1,"seed":0,"options":{}}`, http.StatusBadRequest, `cannot import an SVG from the "freeform" generator`},
+		{"unknown generator", `{"generator":"mosaic","algorithmVersion":1,"seed":0,"options":{}}`, http.StatusBadRequest, `"mosaic" generator`},
+		{"unknown field", `{"generator":"vault","extra":1}`, http.StatusBadRequest, "invalid request"},
+		{"web limit", string(tooWide), http.StatusUnprocessableEntity, "cannot exceed 100 inches"},
+	}
+	for _, tt := range tests {
+		response := postImport(t, tt.body)
+		var got struct {
+			Error string `json:"error"`
+		}
+		if err := json.NewDecoder(response.Body).Decode(&got); err != nil {
+			t.Fatalf("%s: %v", tt.name, err)
+		}
+		if response.Code != tt.status || !strings.Contains(got.Error, tt.want) {
+			t.Errorf("%s: status %d and error %q, want status %d and an error that contains %q", tt.name, response.Code, got.Error, tt.status, tt.want)
+		}
+	}
+}
