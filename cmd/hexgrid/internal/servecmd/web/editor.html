@@ -370,6 +370,9 @@
       const directions = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
       // These colors are offered, in order, to each new layer.
       const newLayerColors = ['#ff3fb4', '#f7e65c', '#76e39a', '#b967ff', '#ff6a3d', '#8fa8ff', '#ffffff', '#2bd9e6'];
+      // paintPattern matches the colors that the server accepts. It is the
+      // same pattern as paintPattern in serve.go.
+      const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
 
       // The settings form holds these inputs. Each input's id is also its
       // field name in the request that the server renders.
@@ -1118,13 +1121,25 @@
         guides.setAttribute('d', d);
       }
 
+      // svgElement creates an SVG element and sets its attributes. The marks
+      // pass every value through setAttribute, so a value that comes from a
+      // loaded layout, such as a layer color, cannot add markup to the page.
+      function svgElement(name, attributes) {
+        const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+        for (const [attribute, value] of Object.entries(attributes)) element.setAttribute(attribute, value);
+        return element;
+      }
+
+      function pointList(points) {
+        return points.map(p => p.x.toFixed(4) + ',' + p.y.toFixed(4)).join(' ');
+      }
+
       function componentMark(c, className) {
-        return '<polygon class="mark ' + className + '" points="' + hexPoints(toPoint(c), geometry.componentRadius * c.scale) + '"/>';
+        return svgElement('polygon', { class: 'mark ' + className, points: hexPoints(toPoint(c), geometry.componentRadius * c.scale) });
       }
 
       function traceMark(trace, className) {
-        const points = traceCells(trace).map(toPoint).map(p => p.x.toFixed(4) + ',' + p.y.toFixed(4)).join(' ');
-        return '<polyline class="mark line ' + className + '" points="' + points + '"/>';
+        return svgElement('polyline', { class: 'mark line ' + className, points: pointList(traceCells(trace).map(toPoint)) });
       }
 
       function entryMark(entry, className) {
@@ -1137,18 +1152,17 @@
 
       // drawMarks draws the editor's own marks above the rendered SVG: the
       // trace that failed to render, the selection, the item or cell under
-      // the pointer, and the trace that the user is drawing. The marks contain
-      // only numbers and color input values, so building them as text is safe.
+      // the pointer, and the trace that the user is drawing.
       function drawMarks() {
         if (!geometry.valid) {
-          marks.innerHTML = '';
+          marks.replaceChildren();
           return;
         }
-        let html = '';
-        for (const entry of selection) html += entryMark(entry, 'selected');
+        const fragment = new DocumentFragment();
+        for (const entry of selection) fragment.append(entryMark(entry, 'selected'));
         // The mark of the trace that failed to render comes after the
         // selection, so that it stays red if the user selects that trace.
-        if (errorTrace !== null && doc.traces[errorTrace]) html += traceMark(doc.traces[errorTrace], 'danger');
+        if (errorTrace !== null && doc.traces[errorTrace]) fragment.append(traceMark(doc.traces[errorTrace], 'danger'));
 
         const color = layerColor(currentLayer);
         if (hoverPoint && !draft) {
@@ -1161,15 +1175,15 @@
               // dashed outline shows the size of the component itself.
               let scale = num('componentScale');
               if (!(scale > 0 && scale <= 10)) scale = 1;
-              html += '<polygon class="mark cell" points="' + hexPoints(toPoint(cell), cellRadius()) + '"/>';
-              html += '<polygon class="mark ghost" stroke="' + color + '" points="' + hexPoints(toPoint(cell), geometry.componentRadius * scale) + '"/>';
+              fragment.append(svgElement('polygon', { class: 'mark cell', points: hexPoints(toPoint(cell), cellRadius()) }));
+              fragment.append(svgElement('polygon', { class: 'mark ghost', stroke: color, points: hexPoints(toPoint(cell), geometry.componentRadius * scale) }));
             }
           } else if (tool === 'trace') {
             const component = componentAtPoint(hoverPoint);
-            if (component >= 0) html += componentMark(doc.components[component], 'hover');
+            if (component >= 0) fragment.append(componentMark(doc.components[component], 'hover'));
           } else if (tool !== 'pan') {
             const item = itemAt(hoverPoint);
-            if (item) html += itemMark(item, tool === 'eraser' ? 'danger' : 'hover');
+            if (item) fragment.append(itemMark(item, tool === 'eraser' ? 'danger' : 'hover'));
           }
         }
 
@@ -1177,17 +1191,16 @@
           const cells = [draft.start, ...draft.path];
           const points = cells.map(toPoint);
           const target = hoverPoint && snapTarget(hoverPoint);
-          const formatted = list => list.map(p => p.x.toFixed(4) + ',' + p.y.toFixed(4)).join(' ');
-          if (points.length > 1) html += '<polyline class="mark draft" stroke="' + color + '" points="' + formatted(points) + '"/>';
+          if (points.length > 1) fragment.append(svgElement('polyline', { class: 'mark draft', stroke: color, points: pointList(points) }));
           if (target) {
             const end = toPoint(target);
-            html += '<polyline class="mark draft next" stroke="' + color + '" points="' + formatted([points[points.length - 1], end]) + '"/>';
-            html += '<circle class="mark dot" stroke="' + color + '" cx="' + end.x.toFixed(4) + '" cy="' + end.y.toFixed(4) + '" r="' + (geometry.pitch * 0.12).toFixed(4) + '"/>';
+            fragment.append(svgElement('polyline', { class: 'mark draft next', stroke: color, points: pointList([points[points.length - 1], end]) }));
+            fragment.append(svgElement('circle', { class: 'mark dot', stroke: color, cx: end.x.toFixed(4), cy: end.y.toFixed(4), r: (geometry.pitch * 0.12).toFixed(4) }));
           }
           const start = toPoint(draft.start);
-          html += '<circle class="mark dot" stroke="' + color + '" fill="' + color + '" cx="' + start.x.toFixed(4) + '" cy="' + start.y.toFixed(4) + '" r="' + (geometry.pitch * 0.08).toFixed(4) + '"/>';
+          fragment.append(svgElement('circle', { class: 'mark dot', stroke: color, fill: color, cx: start.x.toFixed(4), cy: start.y.toFixed(4), r: (geometry.pitch * 0.08).toFixed(4) }));
         }
-        marks.innerHTML = html;
+        marks.replaceChildren(fragment);
       }
 
       function updateCounts() {
@@ -1253,7 +1266,7 @@
       function loadDrawing(layout) {
         const layers = (Array.isArray(layout.layers) ? layout.layers : []).slice(0, maxLayers).map(l => ({
           name: String(l.name ?? ''),
-          color: String(l.color ?? '#ffffff'),
+          color: typeof l.color === 'string' && paintPattern.test(l.color) ? l.color : '#ffffff',
           hidden: !!l.hidden,
           glow: !!l.glow,
           glowBlurRadius: Number(l.glowBlurRadius ?? 0.05),
