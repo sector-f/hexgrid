@@ -218,16 +218,16 @@
     <div class="tool-options" id="toolOptions">
       <span class="options-title" id="toolOptionsTitle">Options</span>
       <div data-options="select">
-        <span class="hint" id="selectionEmpty">Click a component or trace to select it.</span>
+        <span class="hint" id="selectionEmpty">Click a component or trace to select it. Ctrl+click selects more.</span>
         <div id="selectionFields" hidden>
           <span class="option"><label for="selectionLayer">Layer</label><select id="selectionLayer"></select></span>
           <div id="selectionComponent">
-            <span class="option"><label for="selectionStyle">Style</label><select id="selectionStyle"><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option></select></span>
+            <span class="option"><label for="selectionStyle">Style</label><select id="selectionStyle"><option value="" hidden></option><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option></select></span>
             <span class="option"><label for="selectionScale">Size</label><input id="selectionScale" type="number" min="0.1" max="10" step="0.05"></span>
           </div>
           <div id="selectionTrace">
             <span class="option"><label for="selectionLines">Lines</label><input id="selectionLines" type="number" min="1" max="8" step="1"></span>
-            <span class="option"><label for="selectionEnd">End</label><select id="selectionEnd"><option value="pad">Terminal pad</option><option value="border">Component border</option></select></span>
+            <span class="option"><label for="selectionEnd">End</label><select id="selectionEnd"><option value="" hidden></option><option value="pad">Terminal pad</option><option value="border">Component border</option></select></span>
           </div>
           <button id="deleteSelection" type="button" class="secondary small">Delete</button>
         </div>
@@ -385,7 +385,7 @@
       const status = el('status');
 
       const toolHints = {
-        select: 'Click a component or trace to select it. Press Delete to erase the selection.',
+        select: 'Click a component or trace to select it, and Ctrl+click to add items to the selection or remove them. Press Delete to erase the selection.',
         component: 'Click a cell, or drag across cells, to place components on the current layer. A component replaces the one that the current layer already has on the cell.',
         trace: 'Click a component to start a trace.',
         eraser: 'Click a component or trace, or drag across them, to erase them.',
@@ -409,7 +409,11 @@
       let traceEnd = 'pad';
       // draft is the trace that the trace tool is drawing: { start, path }.
       let draft = null;
-      let selection = null;
+      // selection lists the selected components and traces as { kind, item }
+      // entries, where item is the component or trace object itself. The
+      // entries keep pointing at the right items when erasing or moving other
+      // items changes the indexes of the arrays.
+      let selection = [];
       let errorTrace = null;
       let hoverPoint = null;
       let dragging = false;
@@ -613,7 +617,6 @@
         } else {
           doc.traces.splice(item.index, 1);
         }
-        selection = null;
       }
 
       // placeComponent places a component of the current style, size, and
@@ -670,7 +673,7 @@
       function restore(state) {
         doc = JSON.parse(state);
         draft = null;
-        selection = null;
+        selection = [];
         drawingChanged();
       }
 
@@ -696,7 +699,8 @@
       // schedules a new render.
       function drawingChanged() {
         currentLayer = Math.min(currentLayer, doc.layers.length - 1);
-        if (selection && !itemOf(selection)) selection = null;
+        // Drop the entries whose items an erasure or an undo removed.
+        selection = selection.filter(entry => listOf(entry.kind).includes(entry.item));
         errorTrace = null;
         renderLayers();
         updateSelectionPanel();
@@ -753,7 +757,6 @@
           }
           doc.layers.splice(index, 1);
           currentLayer = Math.max(0, index - 1);
-          selection = null;
         });
       }
 
@@ -773,7 +776,12 @@
         const list = el('layerList');
         const menu = el('selectionLayer');
         list.replaceChildren();
-        menu.replaceChildren();
+        // The hidden blank option shows a selection whose items are on
+        // different layers.
+        const blank = document.createElement('option');
+        blank.value = '';
+        blank.hidden = true;
+        menu.replaceChildren(blank);
 
         for (let i = doc.layers.length - 1; i >= 0; i--) {
           const layer = doc.layers[i];
@@ -829,7 +837,6 @@
         el('raiseLayer').disabled = currentLayer >= doc.layers.length - 1;
         el('lowerLayer').disabled = currentLayer <= 0;
         el('deleteLayer').disabled = doc.layers.length <= 1;
-        if (selection) menu.value = String(itemOf(selection).layer);
       }
 
       // ---- Traces ----
@@ -955,47 +962,112 @@
 
       // ---- Selection ----
 
+      function listOf(kind) { return kind === 'component' ? doc.components : doc.traces; }
+      function entryOf(hit) { return { kind: hit.kind, item: itemOf(hit) }; }
+      function isSelected(entry) { return selection.some(e => e.item === entry.item); }
+
+      // commonValue returns the value that every item gives, or undefined if
+      // the items give different values.
+      function commonValue(items, value) {
+        const first = value(items[0]);
+        return items.every(item => value(item) === first) ? first : undefined;
+      }
+
+      // showValue shows a value in a field, or blanks the field if the value
+      // is undefined because the selected items differ. A blank select shows
+      // its hidden blank option.
+      function showValue(id, value) {
+        el(id).value = value === undefined ? '' : String(value);
+      }
+
+      // endingTraces returns the selected traces that end at a component.
+      // Only those traces can stop at a component's border.
+      function endingTraces() {
+        return selection.filter(e => e.kind === 'trace' && hasComponentAt(traceEndCell(e.item))).map(e => e.item);
+      }
+
+      // updateSelectionPanel shows the options that every selected item has.
+      // All items have a layer. Components also have a style and a size, and
+      // traces also have a number of lines and an end, so those options
+      // appear only if every selected item is a component or every selected
+      // item is a trace. An option whose value differs between the items is
+      // blank.
       function updateSelectionPanel() {
-        const item = selection && itemOf(selection);
-        el('selectionEmpty').hidden = !!item;
-        el('selectionFields').hidden = !item;
-        if (!item) return;
-        const isComponent = selection.kind === 'component';
-        el('selectionComponent').hidden = !isComponent;
-        el('selectionTrace').hidden = isComponent;
-        el('toolOptionsTitle').textContent = isComponent ? 'Component' : 'Trace';
-        el('selectionLayer').value = String(item.layer);
-        if (isComponent) {
-          el('selectionStyle').value = item.style;
-          el('selectionScale').value = item.scale;
+        el('selectionEmpty').hidden = selection.length > 0;
+        el('selectionFields').hidden = selection.length === 0;
+        if (!selection.length) {
+          el('toolOptionsTitle').textContent = toolTitles[tool];
+          return;
+        }
+        const items = selection.map(e => e.item);
+        const kinds = new Set(selection.map(e => e.kind));
+        const onlyComponents = kinds.size === 1 && kinds.has('component');
+        const onlyTraces = kinds.size === 1 && kinds.has('trace');
+        el('selectionComponent').hidden = !onlyComponents;
+        el('selectionTrace').hidden = !onlyTraces;
+        if (selection.length === 1) {
+          el('toolOptionsTitle').textContent = onlyComponents ? 'Component' : 'Trace';
         } else {
-          el('selectionLines').value = item.lines;
-          const endsAtComponent = hasComponentAt(traceEndCell(item));
-          el('selectionEnd').value = item.hideTerminal ? 'border' : 'pad';
-          el('selectionEnd').disabled = !endsAtComponent;
+          el('toolOptionsTitle').textContent = plural(selection.length, onlyComponents ? 'component' : onlyTraces ? 'trace' : 'item');
+        }
+        showValue('selectionLayer', commonValue(items, item => item.layer));
+        if (onlyComponents) {
+          showValue('selectionStyle', commonValue(items, item => item.style));
+          showValue('selectionScale', commonValue(items, item => item.scale));
+        }
+        if (onlyTraces) {
+          showValue('selectionLines', commonValue(items, item => item.lines));
+          const ending = endingTraces();
+          el('selectionEnd').disabled = ending.length === 0;
+          showValue('selectionEnd', ending.length ? commonValue(ending, t => t.hideTerminal ? 'border' : 'pad') : 'pad');
         }
       }
 
-      // moveToLayer moves a component or trace to a layer. If the layer
-      // already has a component on the same cell, the moved component
-      // replaces it. Removing that component can change the index of the
-      // selected item, so moveToLayer finds the selected item again.
-      function moveToLayer(item, layer) {
-        const target = itemOf(item);
-        const selected = selection && itemOf(selection);
-        if (item.kind === 'component') {
+      // moveToLayer moves a component or trace, given as a selection entry,
+      // to a layer. If the layer already has a component on the same cell,
+      // the moved component replaces it.
+      function moveToLayer(entry, layer) {
+        const target = entry.item;
+        if (entry.kind === 'component') {
           doc.components = doc.components.filter(c => c === target || !(sameCell(c, target) && c.layer === layer));
         }
         target.layer = layer;
-        if (selected) {
-          const index = (selection.kind === 'component' ? doc.components : doc.traces).indexOf(selected);
-          selection = index >= 0 ? { kind: selection.kind, index } : null;
-        }
       }
 
+      // editSelection applies a change to every selected item as one undo
+      // step.
       function editSelection(change) {
-        const item = selection && itemOf(selection);
-        if (item) commit(() => change(item));
+        if (selection.length) commit(() => selection.forEach(entry => change(entry.item)));
+      }
+
+      // eraseSelection erases every selected item as one undo step. Erasing a
+      // component can also erase traces, so it finds each item's index again
+      // and skips the items that are already gone.
+      function eraseSelection() {
+        if (!selection.length) return;
+        commit(() => {
+          for (const entry of selection) {
+            const index = listOf(entry.kind).indexOf(entry.item);
+            if (index >= 0) eraseItem({ kind: entry.kind, index });
+          }
+        });
+      }
+
+      // selectAt updates the selection after a click with the selection
+      // tool. A click selects the item under the pointer alone, or clears
+      // the selection if no item is there. A click with Ctrl (or Command)
+      // adds the item to the selection, or removes it if it is already
+      // selected.
+      function selectAt(point, toggle) {
+        const hit = itemAt(point);
+        const entry = hit && entryOf(hit);
+        if (!toggle) {
+          selection = entry ? [entry] : [];
+        } else if (entry) {
+          selection = isSelected(entry) ? selection.filter(e => e.item !== entry.item) : [...selection, entry];
+        }
+        updateSelectionPanel();
+        drawMarks();
       }
 
       // ---- Drawing the editor's marks ----
@@ -1055,6 +1127,10 @@
         return '<polyline class="mark line ' + className + '" points="' + points + '"/>';
       }
 
+      function entryMark(entry, className) {
+        return entry.kind === 'component' ? componentMark(entry.item, className) : traceMark(entry.item, className);
+      }
+
       function itemMark(item, className) {
         return item.kind === 'component' ? componentMark(doc.components[item.index], className) : traceMark(doc.traces[item.index], className);
       }
@@ -1069,7 +1145,7 @@
           return;
         }
         let html = '';
-        if (selection && itemOf(selection)) html += itemMark(selection, 'selected');
+        for (const entry of selection) html += entryMark(entry, 'selected');
         // The mark of the trace that failed to render comes after the
         // selection, so that it stays red if the user selects that trace.
         if (errorTrace !== null && doc.traces[errorTrace]) html += traceMark(doc.traces[errorTrace], 'danger');
@@ -1204,7 +1280,7 @@
         };
         currentLayer = Math.min(currentLayer, layers.length - 1);
         draft = null;
-        selection = null;
+        selection = [];
       }
 
       // scheduleRender asks the server to render the drawing soon. While a
@@ -1359,7 +1435,7 @@
       function setTool(name) {
         if (draft) cancelDraft();
         tool = name;
-        selection = null;
+        selection = [];
         editor.dataset.tool = name;
         for (const button of document.querySelectorAll('.tool')) button.setAttribute('aria-pressed', String(button.dataset.tool === name));
         for (const options of document.querySelectorAll('[data-options]')) options.hidden = options.dataset.options !== name;
@@ -1413,13 +1489,10 @@
         } else if (tool === 'trace') {
           if (drawingAllowed()) traceClick(point);
         } else if (tool === 'select') {
-          selection = itemAt(point);
-          updateSelectionPanel();
-          if (!selection) el('toolOptionsTitle').textContent = toolTitles.select;
-          drawMarks();
+          selectAt(point, event.ctrlKey || event.metaKey);
         } else if (tool === 'fill') {
           const item = itemAt(point);
-          if (item && drawingAllowed()) commit(() => moveToLayer(item, currentLayer));
+          if (item && drawingAllowed()) commit(() => moveToLayer(entryOf(item), currentLayer));
         }
       });
 
@@ -1471,10 +1544,9 @@
         if (typing || event.altKey) return;
         if (event.key === 'Escape') {
           if (draft) cancelDraft();
-          else if (selection) {
-            selection = null;
+          else if (selection.length) {
+            selection = [];
             updateSelectionPanel();
-            el('toolOptionsTitle').textContent = toolTitles[tool];
             drawMarks();
           }
         } else if (event.key === 'Enter' && draft && target.tagName !== 'BUTTON') {
@@ -1486,9 +1558,9 @@
             if (draft.path.length) draft.path.pop();
             else draft = null;
             draftChanged();
-          } else if (selection) {
+          } else if (selection.length) {
             event.preventDefault();
-            commit(() => eraseItem(selection));
+            eraseSelection();
           }
         } else {
           const shortcuts = { s: 'select', c: 'component', t: 'trace', e: 'eraser', f: 'fill', h: 'pan' };
@@ -1511,21 +1583,31 @@
       el('cancelTrace').addEventListener('click', cancelDraft);
 
       el('selectionLayer').addEventListener('change', event => {
-        if (selection) commit(() => moveToLayer(selection, Number(event.target.value)));
+        if (event.target.value === '') return;
+        const layer = Number(event.target.value);
+        if (selection.length) commit(() => selection.forEach(entry => moveToLayer(entry, layer)));
       });
-      el('selectionStyle').addEventListener('change', event => editSelection(item => { item.style = event.target.value; }));
+      el('selectionStyle').addEventListener('change', event => {
+        if (event.target.value !== '') editSelection(item => { item.style = event.target.value; });
+      });
       el('selectionScale').addEventListener('change', event => {
-        const scale = Number(event.target.value);
+        const scale = event.target.value === '' ? NaN : Number(event.target.value);
         if (scale > 0 && scale <= 10) editSelection(item => { item.scale = scale; });
         else updateSelectionPanel();
       });
       el('selectionLines').addEventListener('change', event => {
-        const lines = Math.round(Number(event.target.value));
+        const lines = event.target.value === '' ? NaN : Math.round(Number(event.target.value));
         if (lines >= 1 && lines <= 8) editSelection(item => { item.lines = lines; });
         else updateSelectionPanel();
       });
-      el('selectionEnd').addEventListener('change', event => editSelection(item => { item.hideTerminal = event.target.value === 'border'; }));
-      el('deleteSelection').addEventListener('click', () => { if (selection) commit(() => eraseItem(selection)); });
+      // Only a trace that ends at a component can stop at its border, so
+      // the other selected traces keep their terminal pads.
+      el('selectionEnd').addEventListener('change', event => {
+        if (event.target.value === '') return;
+        const ending = endingTraces();
+        editSelection(trace => { trace.hideTerminal = event.target.value === 'border' && ending.includes(trace); });
+      });
+      el('deleteSelection').addEventListener('click', eraseSelection);
 
       el('addLayer').addEventListener('click', addLayer);
       el('raiseLayer').addEventListener('click', () => moveLayer(1));
