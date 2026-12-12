@@ -1,0 +1,175 @@
+{{define "generatorScript"}}<script>
+    // createGeneratorPage runs the settings form and the preview of a
+    // generator page. When the user changes a setting, it waits briefly,
+    // posts the options to the generator's API, and shows the SVG that the
+    // server returns. It also handles the controls that every generator page
+    // has: the seed, the background, the color preset menu, Save SVG, and
+    // Open in Editor.
+    //
+    // The page argument describes the generator page:
+    //
+    //   - api is the path of the generator's API.
+    //   - filename is the name of the file that Save SVG downloads.
+    //   - presetInputs maps "base", "accent", and "grid" to the ids of the
+    //     color inputs that a color preset fills in.
+    //   - collectOptions returns the generator's options. It leaves out the
+    //     background and the seed, because createGeneratorPage adds them.
+    //   - syncControls is optional. If the page passes it, it enables or
+    //     disables the page's own inputs after each change.
+    //
+    // createGeneratorPage passes an object with the functions value, number,
+    // and checked to collectOptions and syncControls. Each of these functions
+    // reads the input that has the given id.
+    function createGeneratorPage(page) {
+      const form = document.getElementById('optionsForm');
+      const preview = document.getElementById('preview');
+      const emptyState = document.getElementById('emptyState');
+      const status = document.getElementById('status');
+      const saveButton = document.getElementById('saveButton');
+      const openInEditorButton = document.getElementById('openInEditorButton');
+      const newImageButton = document.getElementById('newImageButton');
+      const seedSet = document.getElementById('seedSet');
+      const seedInput = document.getElementById('seed');
+      const backgroundMode = document.getElementById('backgroundMode');
+      const backgroundColorField = document.getElementById('backgroundColorField');
+      let debounceTimer = null;
+      let activeController = null;
+      let requestNumber = 0;
+      let currentSVG = '';
+      let previewURL = '';
+
+      const fields = {
+        value: id => document.getElementById(id).value,
+        number: id => Number(document.getElementById(id).value),
+        checked: id => document.getElementById(id).checked
+      };
+
+      function syncControls() {
+        seedInput.disabled = !seedSet.checked;
+        backgroundColorField.hidden = backgroundMode.value !== 'custom';
+        if (page.syncControls) page.syncControls(fields);
+      }
+
+      function collectOptions() {
+        let background = backgroundMode.value;
+        if (background === 'custom') background = fields.value('backgroundColor');
+        return {
+          ...page.collectOptions(fields),
+          background,
+          seed: seedInput.value.trim(),
+          seedSet: seedSet.checked
+        };
+      }
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle('error', isError);
+      }
+
+      // scheduleGenerate syncs the controls at once, so that a change to any
+      // input enables or disables the inputs that depend on it before the
+      // page waits to generate.
+      function scheduleGenerate() {
+        syncControls();
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(generate, 300);
+      }
+
+      async function generate() {
+        const thisRequest = ++requestNumber;
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+        setStatus('Generating…');
+        newImageButton.disabled = true;
+        const options = collectOptions();
+
+        try {
+          const response = await fetch(page.api, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(options),
+            signal: activeController.signal
+          });
+          const body = await response.json();
+          if (thisRequest !== requestNumber) return;
+          if (!response.ok) throw new Error(body.error || 'Generation failed.');
+          if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
+
+          const nextURL = URL.createObjectURL(new Blob([body.svg], { type: 'image/svg+xml;charset=utf-8' }));
+          const previousURL = previewURL;
+          previewURL = nextURL;
+          preview.onload = () => {
+            if (previousURL) URL.revokeObjectURL(previousURL);
+            if (thisRequest !== requestNumber) return;
+            currentSVG = body.svg;
+            preview.hidden = false;
+            emptyState.hidden = true;
+            saveButton.disabled = false;
+            openInEditorButton.disabled = false;
+            setStatus('Up to date');
+          };
+          preview.onerror = () => {
+            if (thisRequest !== requestNumber) return;
+            URL.revokeObjectURL(nextURL);
+            if (previewURL === nextURL) previewURL = '';
+            setStatus('Could not display the generated SVG.', true);
+            newImageButton.disabled = false;
+          };
+          preview.src = nextURL;
+        } catch (error) {
+          if (error.name === 'AbortError' || thisRequest !== requestNumber) return;
+          setStatus(error.message || 'Generation failed.', true);
+        } finally {
+          if (thisRequest === requestNumber) newImageButton.disabled = false;
+        }
+      }
+
+      function randomSeed() {
+        if (window.crypto && window.crypto.getRandomValues && typeof BigInt === 'function') {
+          const words = new Uint32Array(2);
+          window.crypto.getRandomValues(words);
+          return BigInt.asIntN(64, (BigInt(words[0]) << 32n) | BigInt(words[1])).toString();
+        }
+        return String(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+      }
+
+      form.addEventListener('submit', event => event.preventDefault());
+      form.addEventListener('input', scheduleGenerate);
+      form.addEventListener('change', scheduleGenerate);
+      // The change event reaches the select before it bubbles to the form, so
+      // this listener applies the preset before scheduleGenerate shows or hides
+      // the background color field.
+      document.getElementById('colorPreset').addEventListener('change', event => applyColorPreset(event.target.value, page.presetInputs));
+
+      newImageButton.addEventListener('click', () => {
+        if (seedSet.checked) seedInput.value = randomSeed();
+        clearTimeout(debounceTimer);
+        generate();
+      });
+
+      openInEditorButton.addEventListener('click', () => {
+        if (!currentSVG) return;
+        try {
+          openInEditor(currentSVG);
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      });
+
+      saveButton.addEventListener('click', () => {
+        if (!currentSVG) return;
+        const blob = new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = page.filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      syncControls();
+      generate();
+    }
+  </script>{{end}}

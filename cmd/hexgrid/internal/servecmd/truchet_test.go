@@ -179,10 +179,7 @@ func TestHandleTruchetPageSendsEveryRequestField(t *testing.T) {
 	fields := reflect.TypeFor[truchetRequest]()
 	for i := range fields.NumField() {
 		name := fields.Field(i).Tag.Get("json")
-		// The script writes each field either as "name: value" or, when a
-		// variable has the field's name, in the shorthand form "name,".
-		line := "\n          " + name
-		if !strings.Contains(page, line+":") && !strings.Contains(page, line+",") {
+		if !pageSendsField(page, name) {
 			t.Errorf("the page does not send the %q field", name)
 		}
 	}

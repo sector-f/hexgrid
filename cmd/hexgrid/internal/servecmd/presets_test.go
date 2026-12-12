@@ -148,7 +148,7 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 
 			want := []string{
 				`const colorPresets = [{"name":"default","label":"Default colors",`,
-				"applyColorPreset(event.target.value, " + test.literal,
+				"presetInputs: " + test.literal,
 			}
 			for _, preset := range test.presets {
 				want = append(want, fmt.Sprintf(`<option value="%s">%s</option>`, preset.Name, preset.Label))
