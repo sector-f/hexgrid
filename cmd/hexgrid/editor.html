@@ -16,42 +16,61 @@
   {{template "pageStyle"}}
   {{template "generatorNavStyle"}}
   <style>
-    /* The editor adds a toolbox beside the canvas, like the tool
-       palette of a paint program, and a status bar below the canvas. */
+    /* The editor adds a toolbar below the header, like the tool palette and
+       the tool options of a paint program, and a status bar below the
+       canvas. */
     /* Some of the elements that the script hides also set display, which
        would otherwise override the hidden attribute. */
     [hidden] { display: none !important; }
     .header-actions { display: flex; gap: 10px; }
-    .preview-toolbar { flex-wrap: wrap; }
-    .edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .edit-actions .check-field { min-height: 0; margin-left: 6px; font-size: 12px; }
     button.small { padding: 6px 12px 6px 10px; font-size: 11px; }
-    .workspace { flex: 1 1 0; min-height: 0; display: flex; gap: 12px; }
-    .toolbox {
-      flex: 0 0 136px;
+
+    /* The toolbar spans the page below the header, above both the settings
+       panel and the canvas, so the tools stay in view while the settings
+       panel scrolls. It holds the tools, the options of the current tool, and
+       the editing actions, and it wraps onto a second row if the window is
+       too narrow for one. */
+    .toolbar {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 0;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: var(--field-border) transparent;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      padding: 8px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
     }
-    .box { border: 1px solid var(--border); background: var(--panel); padding: 8px; }
-    .box-title {
-      margin-bottom: 7px;
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .toolbar-divider { align-self: stretch; width: 1px; background: var(--border); }
+    .toolbar-end { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+    .toolbar .check-field { min-height: 0; font-size: 12px; }
+    .tools { display: flex; gap: 4px; }
+    /* The options of a tool sit in one row, and each option has its label
+       before its control. */
+    .tool-options, .tool-options [data-options], #selectionFields, #selectionComponent, #selectionTrace {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+    }
+    .tool-options { min-height: 36px; }
+    .options-title {
       color: var(--accent);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: .16em;
       text-transform: uppercase;
+      text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
     }
-    .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-    .choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .option { display: flex; align-items: center; gap: 7px; }
+    .option > label, .option-label { margin: 0; color: #c3c9d6; font-size: 11.5px; white-space: nowrap; }
+    .tool-options input, .tool-options select { width: auto; min-height: 32px; height: 32px; padding: 4px 7px; }
+    .tool-options input[type="number"] { width: 76px; }
+    .tool-options .hint { margin: 0; }
+    .choices { display: flex; gap: 4px; }
     /* Tool buttons, choice buttons, and layer buttons drop the cut corner and
        the filled accent color of the shared button style. */
-    button.tool, button.choice, button.swatch, button.layer-select, button.eye {
+    button.tool, button.choice, button.layer-select, button.eye {
       display: grid;
       place-items: center;
       min-width: 0;
@@ -64,14 +83,14 @@
       font-size: 10px;
       letter-spacing: .06em;
     }
-    button.tool { aspect-ratio: 1; }
-    button.choice { height: 34px; }
-    button.choice.text { height: 30px; }
-    button.tool:hover, button.choice:hover, button.swatch:hover, button.layer-select:hover, button.eye:hover {
+    button.tool { width: 36px; height: 36px; }
+    button.choice { width: 34px; height: 32px; }
+    button.choice.text { width: auto; padding: 0 12px; }
+    button.tool:hover, button.choice:hover, button.layer-select:hover, button.eye:hover {
       background-color: var(--panel-raised);
       color: var(--text);
     }
-    button.tool[aria-pressed="true"], button.choice[aria-pressed="true"], button.swatch[aria-pressed="true"], button.layer-select[aria-pressed="true"] {
+    button.tool[aria-pressed="true"], button.choice[aria-pressed="true"], button.layer-select[aria-pressed="true"] {
       border-color: var(--accent);
       color: var(--accent);
       background-color: color-mix(in srgb, var(--accent) 10%, var(--field));
@@ -80,15 +99,6 @@
     .tool svg, .choice svg, .eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
     .choice svg { width: 20px; height: 20px; }
     .eye svg { width: 16px; height: 16px; }
-    .tool-options label { font-size: 11px; margin: 8px 0 4px; }
-    .tool-options input, .tool-options select { min-height: 30px; padding: 4px 7px; }
-    .tool-options .hint { margin-top: 0; }
-    .tool-options .actions { display: grid; gap: 6px; margin-top: 8px; }
-    .tool-options .actions button { padding: 6px 8px; font-size: 11px; }
-    .palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-    button.swatch { aspect-ratio: 1; padding: 4px; }
-    .swatch span { display: block; width: 100%; height: 100%; border: 1px solid #0006; }
-    .current-layer { margin-top: 7px; overflow: hidden; color: var(--text); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 
     /* The layer list shows the topmost layer first. */
     .layer-list { display: grid; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; }
@@ -155,20 +165,16 @@
     }
     .statusbar #cursorCell { min-width: 11ch; color: var(--text); }
     .statusbar #toolHint { flex: 1 1 260px; }
+    .statusbar #status { margin-left: auto; }
 
-    /* On narrow screens, the canvas gets most of the height, and the toolbox
-       becomes a short strip above it that scrolls sideways. */
+    /* On narrow screens, the canvas gets most of the height, and the toolbar
+       stays on one row that scrolls sideways. */
     @media (max-width: 700px) {
       main { grid-template-rows: minmax(340px, 68%) minmax(0, 1fr); }
       header .subtitle { display: none; }
-      .workspace { flex-direction: column; gap: 8px; }
-      .toolbox { flex: 0 0 auto; flex-direction: row; gap: 8px; overflow-x: auto; overflow-y: hidden; }
-      .toolbox .box { flex: 0 0 auto; padding: 6px; }
-      .box-title, .current-layer { display: none; }
-      .tools { grid-template-columns: repeat(5, 36px); gap: 4px; }
-      .tool-options { width: 200px; max-height: 84px; overflow-y: auto; }
-      .palette { grid-template-columns: repeat(4, 28px); }
-      .statusbar #toolHint { display: none; }
+      .toolbar { flex-wrap: nowrap; padding: 6px 10px; overflow-x: auto; scrollbar-width: thin; }
+      .toolbar > *, .tool-options, .tool-options [data-options], #selectionFields { flex: 0 0 auto; flex-wrap: nowrap; }
+      .options-title, .statusbar #toolHint { display: none; }
     }
   </style>
 </head>
@@ -185,6 +191,84 @@
       <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>
     </div>
   </header>
+  <div class="toolbar" role="toolbar" aria-label="Tools and actions">
+    <div class="tools" role="group" aria-label="Tools">
+      <button type="button" class="tool" data-tool="select" title="Select (S)" aria-label="Select">
+        <svg viewBox="0 0 24 24"><path d="M6 3.5l12 9-5.4 1.2 3 5.6-2.4 1.3-3-5.7L6 18.6z"/></svg>
+      </button>
+      <button type="button" class="tool" data-tool="component" title="Component (C)" aria-label="Component">
+        <svg viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 8.4l3.1 1.8v3.6L12 15.6l-3.1-1.8v-3.6z"/></svg>
+      </button>
+      <button type="button" class="tool" data-tool="trace" title="Trace (T)" aria-label="Trace">
+        <svg viewBox="0 0 24 24"><path d="M3 18.5h6.5L15 9h3.6"/><circle cx="20.4" cy="9" r="1.8"/><circle cx="3" cy="18.5" r=".6"/></svg>
+      </button>
+      <button type="button" class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser">
+        <svg viewBox="0 0 24 24"><path d="M3.8 15.2l9.4-9.4 6.8 6.8-6.6 6.6H8.6z"/><path d="M8.6 10.4l6.8 6.8"/><path d="M13.4 19.2h7"/></svg>
+      </button>
+      <button type="button" class="tool" data-tool="fill" title="Move to layer (F)" aria-label="Move to layer">
+        <svg viewBox="0 0 24 24"><path d="M4.5 11.5l7-7 7 7-7 7z"/><path d="M4.5 11.5h14"/><path d="M20.5 14.5c0 1.6 1.2 2.6 1.2 3.8a1.2 1.2 0 0 1-2.4 0c0-1.2 1.2-2.2 1.2-3.8z"/></svg>
+      </button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <div class="tool-options" id="toolOptions">
+      <span class="options-title" id="toolOptionsTitle">Options</span>
+      <div data-options="select">
+        <span class="hint" id="selectionEmpty">Click a component or trace to select it.</span>
+        <div id="selectionFields" hidden>
+          <span class="option"><label for="selectionLayer">Layer</label><select id="selectionLayer"></select></span>
+          <div id="selectionComponent">
+            <span class="option"><label for="selectionStyle">Style</label><select id="selectionStyle"><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option></select></span>
+            <span class="option"><label for="selectionScale">Size</label><input id="selectionScale" type="number" min="0.1" max="10" step="0.05"></span>
+          </div>
+          <div id="selectionTrace">
+            <span class="option"><label for="selectionLines">Lines</label><input id="selectionLines" type="number" min="1" max="8" step="1"></span>
+            <span class="option"><label for="selectionEnd">End</label><select id="selectionEnd"><option value="pad">Terminal pad</option><option value="border">Component border</option></select></span>
+          </div>
+          <button id="deleteSelection" type="button" class="secondary small">Delete</button>
+        </div>
+      </div>
+      <div data-options="component">
+        <span class="option">
+          <span class="option-label">Style</span>
+          <span class="choices" role="group" aria-label="Component style">
+            <button type="button" class="choice" data-style="single" title="Single outline" aria-label="Single outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/></svg></button>
+            <button type="button" class="choice" data-style="double" title="Double outline" aria-label="Double outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.6l3.8 2.2v4.4L12 16.4l-3.8-2.2V9.8z"/></svg></button>
+            <button type="button" class="choice" data-style="triple" title="Triple outline" aria-label="Triple outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 10.3l1.5.85v1.7l-1.5.85-1.5-.85v-1.7z"/></svg></button>
+          </span>
+        </span>
+        <span class="option"><label for="componentScale">Size</label><input id="componentScale" type="number" min="0.1" max="10" step="0.05" value="1"></span>
+      </div>
+      <div data-options="trace">
+        <span class="option"><label for="traceLines">Lines</label><input id="traceLines" type="number" min="1" max="8" step="1" value="1"></span>
+        <span class="option">
+          <span class="option-label">End at a component</span>
+          <span class="choices" role="group" aria-label="End at a component">
+            <button type="button" class="choice text" data-end="pad" title="End in a terminal pad inside the component">Pad</button>
+            <button type="button" class="choice text" data-end="border" title="Stop at the component's border">Border</button>
+          </span>
+        </span>
+        <span class="toolbar-group" id="draftActions" hidden>
+          <button id="finishTrace" type="button" class="small">Finish</button>
+          <button id="cancelTrace" type="button" class="secondary small">Cancel</button>
+        </span>
+      </div>
+      <div data-options="eraser"><span class="hint">Erasing a component also erases the traces of its cell if no other component remains there.</span></div>
+      <div data-options="fill"><span class="hint">Click a component or trace to move it to the current layer.</span></div>
+    </div>
+    <div class="toolbar-end">
+      <div class="toolbar-group">
+        <button id="undoButton" type="button" class="secondary small" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button id="redoButton" type="button" class="secondary small" title="Redo (Ctrl+Y)" disabled>Redo</button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group">
+        <button id="clearButton" type="button" class="secondary small" title="Erase every component and trace, and keep the settings">Clear</button>
+        <button id="resetButton" type="button" class="secondary small" title="Restore the default canvas and grid settings, and keep the drawing">Reset</button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="check-field"><input id="showGuides" type="checkbox" checked><label for="showGuides">Guides</label></div>
+    </div>
+  </div>
   <main>
     <aside>
       <div class="section-title">Layers</div>
@@ -242,112 +326,23 @@
     </aside>
 
     <section class="preview-column" aria-label="Drawing canvas">
-      <div class="preview-toolbar">
-        <div class="edit-actions">
-          <div class="preview-heading">Canvas</div>
-          <button id="undoButton" type="button" class="secondary small" title="Undo (Ctrl+Z)" disabled>Undo</button>
-          <button id="redoButton" type="button" class="secondary small" title="Redo (Ctrl+Y)" disabled>Redo</button>
-          <button id="clearButton" type="button" class="secondary small" title="Erase every component and trace">Clear</button>
-          <div class="check-field"><input id="showGuides" type="checkbox" checked><label for="showGuides">Guides</label></div>
-        </div>
-        <div id="status" role="status" aria-live="polite">Rendering…</div>
-      </div>
       <div class="notice" id="notice" role="alert" hidden>
         <ul id="noticeList"></ul>
         <button id="dismissNotice" type="button" class="secondary small">Dismiss</button>
       </div>
-      <div class="workspace">
-        <div class="toolbox">
-          <div class="box">
-            <div class="box-title">Tools</div>
-            <div class="tools" role="toolbar" aria-label="Tools">
-              <button type="button" class="tool" data-tool="select" title="Select (S)" aria-label="Select">
-                <svg viewBox="0 0 24 24"><path d="M6 3.5l12 9-5.4 1.2 3 5.6-2.4 1.3-3-5.7L6 18.6z"/></svg>
-              </button>
-              <button type="button" class="tool" data-tool="component" title="Component (C)" aria-label="Component">
-                <svg viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 8.4l3.1 1.8v3.6L12 15.6l-3.1-1.8v-3.6z"/></svg>
-              </button>
-              <button type="button" class="tool" data-tool="trace" title="Trace (T)" aria-label="Trace">
-                <svg viewBox="0 0 24 24"><path d="M3 18.5h6.5L15 9h3.6"/><circle cx="20.4" cy="9" r="1.8"/><circle cx="3" cy="18.5" r=".6"/></svg>
-              </button>
-              <button type="button" class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser">
-                <svg viewBox="0 0 24 24"><path d="M3.8 15.2l9.4-9.4 6.8 6.8-6.6 6.6H8.6z"/><path d="M8.6 10.4l6.8 6.8"/><path d="M13.4 19.2h7"/></svg>
-              </button>
-              <button type="button" class="tool" data-tool="fill" title="Move to layer (F)" aria-label="Move to layer">
-                <svg viewBox="0 0 24 24"><path d="M4.5 11.5l7-7 7 7-7 7z"/><path d="M4.5 11.5h14"/><path d="M20.5 14.5c0 1.6 1.2 2.6 1.2 3.8a1.2 1.2 0 0 1-2.4 0c0-1.2 1.2-2.2 1.2-3.8z"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="box tool-options" id="toolOptions">
-            <div class="box-title" id="toolOptionsTitle">Options</div>
-            <div data-options="select">
-              <div class="hint" id="selectionEmpty">Click a component or trace to select it.</div>
-              <div id="selectionFields" hidden>
-                <label for="selectionLayer">Layer</label>
-                <select id="selectionLayer"></select>
-                <div id="selectionComponent">
-                  <label for="selectionStyle">Style</label>
-                  <select id="selectionStyle"><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option></select>
-                  <label for="selectionScale">Size</label>
-                  <input id="selectionScale" type="number" min="0.1" max="10" step="0.05">
-                </div>
-                <div id="selectionTrace">
-                  <label for="selectionLines">Lines</label>
-                  <input id="selectionLines" type="number" min="1" max="8" step="1">
-                  <label for="selectionEnd">End</label>
-                  <select id="selectionEnd"><option value="pad">Terminal pad</option><option value="border">Component border</option></select>
-                </div>
-                <div class="actions"><button id="deleteSelection" type="button" class="secondary">Delete</button></div>
-              </div>
-            </div>
-            <div data-options="component">
-              <div class="field-label">Style</div>
-              <div class="choices" role="group" aria-label="Component style">
-                <button type="button" class="choice" data-style="single" title="Single outline" aria-label="Single outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/></svg></button>
-                <button type="button" class="choice" data-style="double" title="Double outline" aria-label="Double outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.6l3.8 2.2v4.4L12 16.4l-3.8-2.2V9.8z"/></svg></button>
-                <button type="button" class="choice" data-style="triple" title="Triple outline" aria-label="Triple outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 10.3l1.5.85v1.7l-1.5.85-1.5-.85v-1.7z"/></svg></button>
-              </div>
-              <label for="componentScale">Size</label>
-              <input id="componentScale" type="number" min="0.1" max="10" step="0.05" value="1">
-            </div>
-            <div data-options="trace">
-              <label for="traceLines">Lines</label>
-              <input id="traceLines" type="number" min="1" max="8" step="1" value="1">
-              <div class="field-label" style="margin-top: 8px">End at a component</div>
-              <div class="choices two" role="group" aria-label="End at a component">
-                <button type="button" class="choice text" data-end="pad" title="End in a terminal pad inside the component">Pad</button>
-                <button type="button" class="choice text" data-end="border" title="Stop at the component's border">Border</button>
-              </div>
-              <div class="actions" id="draftActions" hidden>
-                <button id="finishTrace" type="button">Finish</button>
-                <button id="cancelTrace" type="button" class="secondary">Cancel</button>
-              </div>
-            </div>
-            <div data-options="eraser"><div class="hint">Erasing a component also erases the traces that start or end at it.</div></div>
-            <div data-options="fill"><div class="hint">Click a component or trace to move it to the current layer.</div></div>
-          </div>
-
-          <div class="box">
-            <div class="box-title">Layer</div>
-            <div class="palette" id="palette" role="group" aria-label="Current layer"></div>
-            <div class="current-layer" id="currentLayerName"></div>
-          </div>
-        </div>
-
-        <div class="canvas" id="canvas">
-          <svg id="editor" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Drawing canvas">
-            <image id="rendered" x="0" y="0" preserveAspectRatio="none"/>
-            <rect id="pageOutline" x="0" y="0"/>
-            <path id="guides"/>
-            <g id="marks"></g>
-          </svg>
-        </div>
+      <div class="canvas" id="canvas">
+        <svg id="editor" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Drawing canvas">
+          <image id="rendered" x="0" y="0" preserveAspectRatio="none"/>
+          <rect id="pageOutline" x="0" y="0"/>
+          <path id="guides"/>
+          <g id="marks"></g>
+        </svg>
       </div>
       <div class="statusbar">
         <span id="cursorCell">—</span>
         <span id="counts"></span>
         <span id="toolHint"></span>
+        <span id="status" role="status" aria-live="polite">Rendering…</span>
       </div>
     </section>
   </main>
@@ -759,16 +754,13 @@
       const eyeOpen = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
       const eyeClosed = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><path d="M4 20L20 4"/></svg>';
 
-      // renderLayers rebuilds the layer list, the layer palette in the
-      // toolbox, the current layer's fields, and the layer menu of the
-      // selection panel. Layer names come from the user, so this function sets
+      // renderLayers rebuilds the layer list, the current layer's fields, and
+      // the layer menu of the selection options. Layer names come from the user, so this function sets
       // them with textContent.
       function renderLayers() {
         const list = el('layerList');
-        const palette = el('palette');
         const menu = el('selectionLayer');
         list.replaceChildren();
-        palette.replaceChildren();
         menu.replaceChildren();
 
         for (let i = doc.layers.length - 1; i >= 0; i--) {
@@ -805,19 +797,6 @@
           row.append(eye, pick);
           list.append(row);
 
-          const swatch = document.createElement('button');
-          swatch.type = 'button';
-          swatch.className = 'swatch';
-          swatch.title = layer.name;
-          swatch.setAttribute('aria-label', layer.name);
-          swatch.setAttribute('aria-pressed', String(i === currentLayer));
-          const color = document.createElement('span');
-          color.style.background = layer.color;
-          if (layer.hidden) color.style.opacity = '.35';
-          swatch.append(color);
-          swatch.addEventListener('click', () => selectLayer(i));
-          palette.append(swatch);
-
           const option = document.createElement('option');
           option.value = String(i);
           option.textContent = layer.name || 'Untitled';
@@ -825,7 +804,6 @@
         }
 
         const layer = doc.layers[currentLayer];
-        el('currentLayerName').textContent = layer.name + (layer.hidden ? ' (hidden)' : '');
         // Updating a field that has focus would move the caret while the user
         // types in it.
         if (document.activeElement !== el('layerName')) el('layerName').value = layer.name;
@@ -1134,10 +1112,17 @@
         return request;
       }
 
-      // loadLayout copies a layout into the settings and the drawing. It copies
+      // loadLayout copies a layout into the drawing and the settings. It copies
       // only the fields that the server accepts, so a layout from an older or a
       // damaged file cannot add unknown fields to later requests.
       function loadLayout(layout) {
+        loadDrawing(layout);
+        loadSettings(layout);
+      }
+
+      // loadSettings copies the settings of a layout into the settings panel.
+      // It leaves a setting unchanged if the layout lacks it.
+      function loadSettings(layout) {
         for (const id of numberFields) if (typeof layout[id] === 'number') el(id).value = layout[id];
         for (const id of checkFields) if (typeof layout[id] === 'boolean') el(id).checked = layout[id];
         if (layout.orientation === 'pointy' || layout.orientation === 'flat') el('orientation').value = layout.orientation;
@@ -1146,7 +1131,14 @@
           el('backgroundMode').value = transparent ? 'none' : 'custom';
           if (!transparent) el('backgroundColor').value = layout.background;
         }
+        // An empty grid color means that the grid uses the color of the first
+        // layer. The color input cannot be empty, so it shows that color.
+        el('gridColor').value = layout.gridColor || doc.layers[0].color;
+      }
 
+      // loadDrawing copies the layers, components, and traces of a layout
+      // into the drawing.
+      function loadDrawing(layout) {
         const layers = (Array.isArray(layout.layers) ? layout.layers : []).slice(0, maxLayers).map(l => ({
           name: String(l.name ?? ''),
           color: String(l.color ?? '#ffffff'),
@@ -1174,9 +1166,6 @@
             layer: layerIndex(t.layer)
           }))
         };
-        // An empty grid color means that the grid uses the color of the first
-        // layer. The color input cannot be empty, so it shows that color.
-        el('gridColor').value = layout.gridColor || layers[0].color;
         currentLayer = Math.min(currentLayer, layers.length - 1);
         draft = null;
         selection = null;
@@ -1522,6 +1511,15 @@
         doc.traces = [];
         draft = null;
       }));
+      // Reset restores the default canvas and grid settings and keeps the
+      // drawing. The settings are not part of the undo history, so Reset
+      // asks first.
+      el('resetButton').addEventListener('click', () => {
+        if (!window.confirm('Restore the default canvas and grid settings? The drawing and its layers stay as they are. You cannot undo this.')) return;
+        loadSettings(defaultLayout);
+        el('colorPreset').value = '';
+        settingsChanged();
+      });
       el('showGuides').addEventListener('change', drawGuides);
 
       form.addEventListener('submit', event => event.preventDefault());
