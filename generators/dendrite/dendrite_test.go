@@ -427,7 +427,7 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 		}
 	}
 
-	if _, err := renderDrawing(o, d, ""); err != nil {
+	if _, err := hexgrid.Render(drawingScene(o, d, "")); err != nil {
 		t.Errorf("render: %v", err)
 	}
 }
