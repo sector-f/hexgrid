@@ -127,19 +127,25 @@
     .seed-row > div { flex: 1 1 180px; min-width: 0; }
     .seed-row > button { flex: 1 0 auto; }
     /* Buttons have a cut corner at the bottom right, like the landing page's
-       cards. The clip path removes the border along the cut, so a gradient
-       draws a 1px line there in the border color. The cut is 9px on each
-       side, so the line starts 9px / sqrt(2), or about 6.4px, from the
-       corner. The clip path reaches 1px past the other edges. At fractional
-       display scales, browsers snap the border to device pixels, and a path
-       that ends exactly at the edge can cut off the bottom border. The cut
-       still follows the line x + y = width + height - 9px. */
+       cards. The script static/buttons.js gives each button an SVG polygon
+       that draws the fill and the 1px outline as a single shape, so the
+       outline stays continuous at every zoom level. The button itself has no
+       border or background. CSS cannot draw this reliably. Browsers snap a
+       CSS border to device pixels but draw a clip path, a mask, or a
+       gradient at the button's exact position, which is often fractional.
+       At some zoom levels the two methods put the straight edges and the
+       diagonal on different pixels, or leave the diagonal out. The polygon
+       sits behind the label. Its colors come from --button-fill and
+       --button-border. */
     button {
+      --button-fill: var(--accent);
       --button-border: var(--accent-border);
-      border: 1px solid var(--button-border);
+      position: relative;
+      isolation: isolate;
+      border: 0;
       border-radius: 0;
-      padding: 9px 16px 9px 14px;
-      background-color: var(--accent);
+      padding: 10px 17px 10px 15px;
+      background: none;
       color: var(--accent-ink);
       font: inherit;
       font-size: 12px;
@@ -148,19 +154,32 @@
       text-transform: uppercase;
       white-space: nowrap;
       cursor: pointer;
-      background-image: linear-gradient(315deg, transparent 6.4px, var(--button-border) 6.4px, var(--button-border) 7.4px, transparent 7.4px);
-      clip-path: polygon(-1px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% - 10px), calc(100% - 10px) calc(100% + 1px), -1px calc(100% + 1px));
-      transition: background-color .15s ease, color .15s ease;
+      transition: color .15s ease;
     }
-    button:hover { background-color: var(--accent-hover); }
+    .button-shape {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .button-shape polygon {
+      fill: var(--button-fill);
+      stroke: var(--button-border);
+      stroke-width: 1px;
+      transition: fill .15s ease;
+    }
+    button:hover { --button-fill: var(--accent-hover); }
     button:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
     button:disabled { opacity: .4; cursor: not-allowed; }
     button.secondary {
+      --button-fill: color-mix(in srgb, var(--accent) 8%, transparent);
       --button-border: color-mix(in srgb, var(--accent) 55%, transparent);
-      background-color: color-mix(in srgb, var(--accent) 8%, transparent);
       color: var(--accent);
     }
-    button.secondary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-hover); }
+    button.secondary:hover:not(:disabled) { --button-fill: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-hover); }
     .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .preview-heading {
       display: flex;
@@ -232,8 +251,6 @@
       padding: 0 8px;
       border: 0;
       background-color: transparent;
-      background-image: none;
-      clip-path: none;
       color: var(--text);
       font-size: 14px;
       font-weight: 600;
@@ -267,6 +284,6 @@
       #status { max-width: 55%; }
     }
     @media (prefers-reduced-motion: reduce) {
-      input, select, button { transition: none; }
+      input, select, button, .button-shape polygon { transition: none; }
     }
   </style>{{end}}

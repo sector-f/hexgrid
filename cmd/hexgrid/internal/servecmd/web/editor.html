@@ -22,7 +22,7 @@
     /* Some of the elements that the script hides also set display, which
        would otherwise override the hidden attribute. */
     [hidden] { display: none !important; }
-    button.small { padding: 6px 12px 6px 10px; font-size: 11px; }
+    button.small { padding: 7px 13px 7px 11px; font-size: 11px; }
 
     /* The toolbar spans the page below the header, above both the settings
        panel and the canvas, so the tools stay in view while the settings
@@ -76,12 +76,11 @@
       padding: 0;
       border: 1px solid var(--field-border);
       background-color: var(--field);
-      background-image: none;
-      clip-path: none;
       color: var(--muted);
       font-size: 10px;
       letter-spacing: .06em;
     }
+    button.tool > .button-shape, button.choice > .button-shape, button.layer-select > .button-shape, button.eye > .button-shape { display: none; }
     button.tool { width: 36px; height: 36px; }
     button.choice { width: 34px; height: 32px; }
     button.choice.text { width: auto; padding: 0 12px; }
@@ -121,7 +120,7 @@
     .layer-select .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .layer-select .count { margin-left: auto; color: var(--muted); font-size: 11px; }
     .layer-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
-    .layer-buttons button { padding: 6px 4px; font-size: 10.5px; letter-spacing: .06em; }
+    .layer-buttons button { padding: 7px 5px; font-size: 10.5px; letter-spacing: .06em; }
 
     #canvas { padding: 12px; }
     #editor { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
@@ -357,6 +356,7 @@
 
   {{template "colorPresetData" .}}
   <script type="application/json" id="editorDefaults">{{.Defaults}}</script>
+  <script src="/static/buttons.js"></script>
   <script type="module" src="/static/editor.js"></script>
 </body>
 </html>

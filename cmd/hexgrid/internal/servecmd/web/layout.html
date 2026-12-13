@@ -82,6 +82,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 
   {{template "colorPresetData" .}}
   <script type="application/json" id="generatorDefaults">{{.Defaults}}</script>
+  <script src="/static/buttons.js"></script>
   <script type="module" src="/static/{{.Page}}.js"></script>
 </body>
 </html>
