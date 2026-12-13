@@ -31,9 +31,9 @@ dark='#0b0b16'
 
 ./hexgrid vault --seed 6 --background "$dark" \
   --base-color '#76e39a' --accent-color '#ff3fb4' --accent-glow \
-  --corridor-step 1 --walls 6 --straightness 0.3 --pitch 0.12 \
-  --trace-spacing 0.015 --trace-stroke-width 0.005 --node-radius 0.007 \
-  --component-stroke-width 0.005 \
+  --walls 6 --straightness 0.3 --pitch 0.08 \
+  --trace-spacing 0.01 --trace-stroke-width 0.004 --node-radius 0.005 \
+  --component-stroke-width 0.004 \
   -o 06-labyrinth.svg
 
 ./hexgrid vault --seed 9 --background "$dark" \

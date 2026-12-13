@@ -597,7 +597,7 @@ The [package README](../../generators/dendrite/README.md#options) explains each 
 
 ## `hexgrid vault`
 
-`hexgrid vault` draws a map of data vaults with [`generators/vault`](../../generators/vault/README.md). Each vault is a core inside concentric hexagonal walls. Gates in the walls lead into a maze of corridors that fills the bands between the walls. An accent-colored intrusion route runs from an access port on the edge of the canvas, through the gates and the maze, to a core, and trunk lines connect the vaults to each other. The [examples](../../generators/vault/examples/README.md) show the range of maps that the options produce.
+`hexgrid vault` draws a map of data vaults with [`generators/vault`](../../generators/vault/README.md). Each vault is a core inside concentric hexagonal walls, and a maze fills the bands between the walls. The passages of the maze are the open space between its walls, and the gates are openings in the walls. An accent-colored intrusion route runs from an access port on the edge of the canvas, through an opening in a vault's outer wall and along the passages, to the core. Trunk lines connect the vaults to each other. The [examples](../../generators/vault/examples/README.md) show the range of maps that the options produce.
 
 ### Examples
 
@@ -630,25 +630,25 @@ The [package README](../../generators/vault/README.md#options) explains each opt
 | `-o, --output` | `vault.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
-| `--base-color`, `--accent-color` | `#3DDC97`, `#FF2E63` | Colors of the walls, corridors, and trunk lines, and of the intrusion route. |
+| `--base-color`, `--accent-color` | `#3DDC97`, `#FF2E63` | Colors of the walls and trunk lines, and of the intrusion route. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
 | `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the intrusion route. |
 | `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
 | `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.7` | Settings of the accent glow. |
 | `--vault-count` | `1` | Number of vaults, from 1 to 8. The generator places fewer if the canvas has no room for more. |
 | `--walls` | `4` | Number of concentric walls around each core, from 1 to 8. |
-| `--gates-per-wall` | `2` | Number of gates in each wall, from 1 to 4. |
+| `--gates-per-wall` | `2` | Number of gates, which are openings, in each wall, from 1 to 4. |
 | `--wall-lines` | `3` | Number of parallel traces in each wall, from 1 to 3. |
-| `--corridor-step` | `2` | Number of lattice steps between two places where a corridor can turn or branch, from 1 to 4. |
-| `--straightness` | `0.6` | Probability that the maze continues a corridor straight ahead, from 0 to 1. |
-| `--intrusion-route` | `true` | Draw the intrusion route from the canvas edge to a core. |
+| `--corridor-step` | `2` | Side length in lattice steps of the triangles that form the maze, from 2 to 4. It sets the width of the passages. |
+| `--straightness` | `0.6` | Probability that the maze continues a passage straight ahead, from 0 to 1. |
+| `--intrusion-route` | `true` | Draw the intrusion route from the canvas edge through the maze to a core. If you pass `--intrusion-route=false`, the vaults look like ordinary mazes. |
 | `--trunks` | `true` | Connect the vaults with trunk lines. |
 | `--trunk-lines` | `2` | Number of parallel traces in each trunk line, from 1 to 3. |
 | `--pitch` | `0.16` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
 | `--component-stroke-width` | `0.007` | Component outline width. |
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
 | `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.02` | Trace width and the distance between parallel traces. |
-| `--node-radius` | `0.009` | Radius of the terminal pads at the dead ends of the corridors. |
+| `--node-radius` | `0.009` | Radius of the terminal pads at the free ends of the maze walls. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new map on each run. |
 

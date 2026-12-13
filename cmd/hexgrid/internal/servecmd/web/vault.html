@@ -20,12 +20,12 @@
           <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
           <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
           {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Wall and corridor color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="baseColor">Wall color</label><input id="baseColor" name="BaseColor" type="color"></div>
           <div class="field"><label for="accentColor">Intrusion route color</label><input id="accentColor" name="AccentColor" type="color"></div>
           <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
           <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
         </div>
-        <div class="hint">Choosing a preset replaces the wall and corridor, intrusion route, grid, and background colors. You can adjust each color afterward.</div>
+        <div class="hint">Choosing a preset replaces the wall, intrusion route, grid, and background colors. You can adjust each color afterward.</div>
 
         <div class="section-title">Vaults and walls</div>
         <div class="fields">
@@ -34,14 +34,14 @@
           <div class="field"><label for="gatesPerWall">Gates per wall</label><input id="gatesPerWall" name="GatesPerWall" type="number" min="1" max="4" step="1" required></div>
           <div class="field"><label for="wallLines">Traces per wall</label><input id="wallLines" name="WallLines" type="number" min="1" max="3" step="1" required></div>
         </div>
-        <div class="hint">Each vault is a core inside concentric hexagonal walls, with a tower at each corner and gates that corridors pass through. Each vault is as large as the canvas and the other vaults allow. The generator places fewer vaults, or gives a vault fewer walls, if there is no room for more.</div>
+        <div class="hint">Each vault is a core inside concentric hexagonal walls, with a tower at each corner. Each gate is an opening in a wall, with a post at each side. Each vault is as large as the canvas and the other vaults allow. The generator places fewer vaults, or gives a vault fewer walls, if there is no room for more.</div>
 
         <div class="section-title">Maze</div>
         <div class="fields">
-          <div class="field"><label for="corridorStep">Corridor step</label><input id="corridorStep" name="CorridorStep" type="number" min="1" max="4" step="1" required></div>
+          <div class="field"><label for="corridorStep">Corridor step</label><input id="corridorStep" name="CorridorStep" type="number" min="2" max="4" step="1" required></div>
           <div class="field"><label for="straightness">Straightness</label><input id="straightness" name="Straightness" type="number" min="0" max="1" step="0.05" required></div>
         </div>
-        <div class="hint">A maze of corridors fills each band between two walls. A corridor can turn or branch only every few lattice steps, which the corridor step sets. A higher straightness gives longer straight corridors, and a lower one gives more twisting corridors.</div>
+        <div class="hint">A maze fills each band between two walls, and its passages are the open space between the maze walls. The maze is built from triangles whose sides are as many lattice steps long as the corridor step, so a larger corridor step gives wider passages. A higher straightness gives longer straight passages, and a lower one gives more twisting passages.</div>
 
         <div class="section-title">Routes</div>
         <div class="fields">
@@ -49,7 +49,7 @@
           <div class="field full check-field"><input id="trunks" name="Trunks" type="checkbox"><label for="trunks">Connect the vaults with trunk lines</label></div>
           <div class="field full"><label for="trunkLines">Traces per trunk line</label><input id="trunkLines" name="TrunkLines" type="number" min="1" max="3" step="1" required></div>
         </div>
-        <div class="hint">The intrusion route starts at an access port on the canvas edge, enters a vault through a gate in its outer wall, and follows the maze to the core. Trunk lines connect the gates of different vaults, so they appear only on a map with more than one vault.</div>
+        <div class="hint">The intrusion route starts at an access port on the canvas edge, enters a vault through an opening in its outer wall, and follows the passages of the maze to the core without touching a wall. If you clear the checkbox, the vault looks like an ordinary maze. Trunk lines connect sockets in the outer walls of different vaults, so they appear only on a map with more than one vault.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
@@ -63,9 +63,9 @@
         </div>
         <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest wall or trunk line must fit inside the towers.</div>
 
-        <div class="section-title">Wall and corridor glow</div>
+        <div class="section-title">Wall glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the walls, corridors, and components</label></div>
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the walls, trunk lines, and components</label></div>
           <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
           <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>

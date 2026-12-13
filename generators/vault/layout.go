@@ -37,10 +37,10 @@ const (
 
 // lattice holds the corridor cells, which are the lattice positions whose
 // coordinates are both multiples of o.CorridorStep. Two corridor cells are
-// neighbors if they are o.CorridorStep positions apart along a lattice line,
-// so a corridor between them is a straight run of o.CorridorStep steps. The
-// walls, the corridors, and the paths outside the vaults can therefore turn or
-// branch only at corridor cells.
+// neighbors if they are o.CorridorStep positions apart along a lattice line.
+// Three corridor cells that are neighbors of each other form a triangle, which
+// is a cell of the maze. The walls and the trunk lines run along the edges
+// between corridor cells, so they can turn or branch only at corridor cells.
 type lattice struct {
 	o Options
 	// cells lists the corridor cells on the canvas in a fixed order, so that
@@ -163,12 +163,14 @@ type vault struct {
 	gates [][]gate
 }
 
-// gate is a corridor cell in a wall where a corridor passes through the wall.
+// gate is an opening in a wall. The wall leaves out the ring edge between the
+// corridor cells a and b, so that the triangle inside the edge and the triangle
+// outside the edge are connected.
 type gate struct {
-	cell hexgrid.GridPosition
-	// outward is the direction from cell to the corridor cell outside the
-	// wall. The corridor cell inside the wall lies in the opposite direction.
-	outward int
+	a, b hexgrid.GridPosition
+	// inner and outer are the corners opposite the edge of the triangles
+	// inside and outside the wall.
+	inner, outer hexgrid.GridPosition
 }
 
 // radius returns the radius of the vault's outer wall in corridor steps.
@@ -176,21 +178,24 @@ func (v vault) radius() int {
 	return v.walls[len(v.walls)-1]
 }
 
-// band returns the index of the band that holds cell. Band 0 is the core band
-// inside the innermost wall, and band k lies between walls k-1 and k. band
-// returns -1 for a cell on a wall and len(v.walls) for a cell outside the
-// vault.
-func (v vault) band(l *lattice, cell hexgrid.GridPosition) int {
-	d := l.distance(v.center, cell)
+// band returns the index of the band that holds the triangle t. Band 0 is
+// the core band inside the innermost wall, and band k lies between walls k-1
+// and k. band returns -1 for a triangle outside the vault.
+func (v vault) band(l *lattice, t tri) int {
+	nearest, farthest := l.distance(v.center, t[0]), l.distance(v.center, t[0])
+	for _, corner := range t[1:] {
+		d := l.distance(v.center, corner)
+		nearest, farthest = min(nearest, d), max(farthest, d)
+	}
+	if farthest > v.radius() {
+		return -1
+	}
 	for k, radius := range v.walls {
-		if d == radius {
-			return -1
-		}
-		if d < radius {
+		if nearest < radius {
 			return k
 		}
 	}
-	return len(v.walls)
+	return -1
 }
 
 // placeVaults chooses up to o.VaultCount vault centers and gives each vault its
@@ -276,33 +281,45 @@ func (l *lattice) placeCenters(rng *rand.Rand) []hexgrid.GridPosition {
 	return centers
 }
 
-// chooseGates picks up to o.GatesPerWall gates in the wall of the given radius
-// around center. A gate cannot be a corner of the wall, and two gates are at
-// least minGateGap steps apart. Each gate's corridor passes straight through
-// the wall, from a cell one step closer to the center to a cell one step
-// farther from it.
+// chooseGates picks up to o.GatesPerWall openings in the wall of the given
+// radius around center. Each opening is one edge of the wall's ring. If the
+// wall is long enough, an opening does not touch a corner. Two openings are at
+// least minGateGap steps apart.
 func chooseGates(l *lattice, rng *rand.Rand, center hexgrid.GridPosition, radius int) []gate {
 	cells := l.ringCells(center, radius)
+	n := len(cells)
 	var gates []gate
-	for _, i := range rng.Perm(len(cells)) {
+	for _, i := range rng.Perm(n) {
 		if len(gates) == l.o.GatesPerWall {
 			break
 		}
-		if i%radius == 0 {
+		if radius > 2 && (i%radius == 0 || (i+1)%radius == 0) {
 			continue
 		}
-		cell := cells[i]
-		tooClose := slices.ContainsFunc(gates, func(g gate) bool { return l.distance(g.cell, cell) < minGateGap })
+		a, b := cells[i], cells[(i+1)%n]
+		tooClose := slices.ContainsFunc(gates, func(g gate) bool {
+			return min(l.distance(g.a, a), l.distance(g.a, b), l.distance(g.b, a), l.distance(g.b, b)) < minGateGap
+		})
 		if tooClose {
 			continue
 		}
-		var outward []int
-		for d := range 6 {
-			if l.distance(center, l.neighbor(cell, d)) == radius+1 && l.distance(center, l.neighbor(cell, d+3)) == radius-1 {
-				outward = append(outward, d)
+		g := gate{a: a, b: b}
+		for _, apex := range l.apexes(a, b) {
+			if l.distance(center, apex) < radius {
+				g.inner = apex
+			} else {
+				g.outer = apex
 			}
 		}
-		gates = append(gates, gate{cell: cell, outward: outward[rng.Intn(len(outward))]})
+		gates = append(gates, g)
 	}
 	return gates
+}
+
+// apexes returns the corners opposite the edge between the neighboring
+// corridor cells a and b of the two triangles that share the edge.
+func (l *lattice) apexes(a, b hexgrid.GridPosition) [2]hexgrid.GridPosition {
+	d := b.Sub(a)
+	k, _ := latticepath.DirectionIndex(hexgrid.GridPosition{Q: d.Q / l.o.CorridorStep, R: d.R / l.o.CorridorStep})
+	return [2]hexgrid.GridPosition{a.Add(scaled(k+1, l.o.CorridorStep)), a.Add(scaled(k-1, l.o.CorridorStep))}
 }

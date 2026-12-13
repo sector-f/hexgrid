@@ -119,7 +119,7 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"zero gates", func(o *Options) { o.GatesPerWall = 0 }},
 		{"too many gates", func(o *Options) { o.GatesPerWall = 5 }},
 		{"four wall lines", func(o *Options) { o.WallLines = 4 }},
-		{"zero corridor step", func(o *Options) { o.CorridorStep = 0 }},
+		{"corridor step of one", func(o *Options) { o.CorridorStep = 1 }},
 		{"corridor step above four", func(o *Options) { o.CorridorStep = 5 }},
 		{"negative straightness", func(o *Options) { o.Straightness = -0.1 }},
 		{"straightness above one", func(o *Options) { o.Straightness = 1.1 }},
@@ -152,8 +152,9 @@ func TestSingleVaultSitsAtTheCenter(t *testing.T) {
 }
 
 // TestVaultsAreSeparated checks that the outer walls of the vaults keep their
-// clearance from each other and from the canvas edge, and that every gate's
-// corridor passes straight through its wall away from the corners.
+// clearance from each other and from the canvas edge, and that every gate is
+// an edge of its wall's ring between a triangle inside the wall and a triangle
+// outside it.
 func TestVaultsAreSeparated(t *testing.T) {
 	o := DefaultOptions()
 	o.VaultCount = 6
@@ -177,14 +178,18 @@ func TestVaultsAreSeparated(t *testing.T) {
 				t.Errorf("vault %d: walls %d and %d are fewer than two steps apart", i, k-1, k)
 			}
 			for _, g := range v.gates[k] {
-				inner, outer := l.neighbor(g.cell, g.outward+3), l.neighbor(g.cell, g.outward)
-				if l.distance(v.center, g.cell) != radius || l.distance(v.center, inner) != radius-1 || l.distance(v.center, outer) != radius+1 {
-					t.Errorf("vault %d: the gate at %v does not pass straight through wall %d", i, g.cell, k)
+				if l.distance(v.center, g.a) != radius || l.distance(v.center, g.b) != radius || l.distance(g.a, g.b) != 1 {
+					t.Errorf("vault %d: the gate from %v to %v is not an edge of wall %d", i, g.a, g.b, k)
 				}
-				corners := l.ringCells(v.center, radius)
-				for c := 0; c < len(corners); c += radius {
-					if corners[c] == g.cell {
-						t.Errorf("vault %d: the gate at %v is a corner of wall %d", i, g.cell, k)
+				if l.distance(v.center, g.inner) != radius-1 || l.distance(v.center, g.outer) != radius+1 {
+					t.Errorf("vault %d: the gate from %v to %v does not lead through wall %d", i, g.a, g.b, k)
+				}
+				if radius > 2 {
+					corners := l.ringCells(v.center, radius)
+					for c := 0; c < len(corners); c += radius {
+						if corners[c] == g.a || corners[c] == g.b {
+							t.Errorf("vault %d: the gate from %v to %v touches a corner of wall %d", i, g.a, g.b, k)
+						}
 					}
 				}
 			}
@@ -192,8 +197,8 @@ func TestVaultsAreSeparated(t *testing.T) {
 	}
 }
 
-// TestMazeReachesEveryCell checks that the corridors connect every cell inside
-// every vault to the vault's core.
+// TestMazeReachesEveryCell checks that the open edges connect every triangle
+// inside every vault to the triangles around the vault's core.
 func TestMazeReachesEveryCell(t *testing.T) {
 	o := DefaultOptions()
 	o.VaultCount = 3
@@ -201,16 +206,37 @@ func TestMazeReachesEveryCell(t *testing.T) {
 	rng := rand.New(rand.NewSource(5))
 	vaults := placeVaults(&l, rng)
 	m := buildMaze(&l, vaults, rng)
+	if len(m.tris) == 0 {
+		t.Fatal("the maze has no triangles")
+	}
 	for _, v := range vaults {
-		for _, cell := range l.cells {
-			if b := v.band(&l, cell); b >= 0 && b < len(v.walls) && m.path(cell, v.center) == nil {
-				t.Errorf("no corridor leads from %v to the core at %v", cell, v.center)
+		step := o.CorridorStep
+		chamber := makeTri(v.center, v.center.Add(scaled(0, step)), v.center.Add(scaled(1, step)))
+		reached := map[tri]bool{chamber: true}
+		queue := []tri{chamber}
+		for len(queue) > 0 {
+			current := queue[0]
+			queue = queue[1:]
+			for i := range 3 {
+				next := current.neighbor(i)
+				if _, inside := m.band[next]; inside && m.open[current.edge(i)] && !reached[next] {
+					reached[next] = true
+					queue = append(queue, next)
+				}
+			}
+		}
+		for _, cell := range m.tris {
+			if v.band(&l, cell) >= 0 && !reached[cell] {
+				t.Errorf("no passage leads from the triangle %v to the core at %v", cell, v.center)
 			}
 		}
 	}
 }
 
-func TestIntrusionRouteRunsFromTheEdgeToACore(t *testing.T) {
+// TestIntrusionRouteRunsFromACoreToTheEdge checks that the intrusion route
+// starts at a core, leaves the vault through an opening in its outer wall, ends
+// on the canvas edge, and never touches a wall.
+func TestIntrusionRouteRunsFromACoreToTheEdge(t *testing.T) {
 	o := DefaultOptions()
 	o.VaultCount = 3
 	l := newLattice(o)
@@ -219,22 +245,28 @@ func TestIntrusionRouteRunsFromTheEdgeToACore(t *testing.T) {
 	m := buildMaze(&l, vaults, rng)
 	out := planOutside(&l, vaults, m, rng)
 
-	if out.target < 0 || len(out.entry) < 2 || len(out.route) < 2 {
+	if out.target < 0 || len(out.intrusion) < 2 {
 		t.Fatalf("the map has no intrusion route: %+v", out)
 	}
 	target := vaults[out.target]
-	if out.entry[0] != out.route[0] {
-		t.Errorf("the entry starts at %v, but the route through the maze starts at %v", out.entry[0], out.route[0])
+	if core := out.intrusion[0]; core != target.center {
+		t.Errorf("the route starts at %v, want the target core at %v", core, target.center)
 	}
-	outerGates := target.gates[len(target.gates)-1]
-	if !slices.ContainsFunc(outerGates, func(g gate) bool { return g.cell == out.entry[0] }) {
-		t.Errorf("the route enters at %v, which is not a gate in the target's outer wall", out.entry[0])
-	}
-	if port := out.entry[len(out.entry)-1]; !l.isEdge(port) {
+	if port := out.intrusion[len(out.intrusion)-1]; !l.isEdge(port) {
 		t.Errorf("the access port at %v is not on the canvas edge", port)
 	}
-	if core := out.route[len(out.route)-1]; core != target.center {
-		t.Errorf("the route ends at %v, want the target core at %v", core, target.center)
+	outerGates := target.gates[len(target.gates)-1]
+	if !slices.ContainsFunc(outerGates, func(g gate) bool { return slices.Contains(out.intrusion, g.outer) }) {
+		t.Error("the route does not leave through an opening in the target's outer wall")
+	}
+	walls := wallPositions(&l, vaults, m)
+	for i, position := range out.intrusion {
+		if walls[position] {
+			t.Errorf("the route touches a wall at %v", position)
+		}
+		if i > 0 && position.DistanceTo(out.intrusion[i-1]) != 1 {
+			t.Errorf("route positions %d and %d are not neighbors", i-1, i)
+		}
 	}
 }
 
@@ -247,20 +279,23 @@ func TestTrunksConnectTheVaults(t *testing.T) {
 	m := buildMaze(&l, vaults, rng)
 	out := planOutside(&l, vaults, m, rng)
 
-	gateOwner := make(map[hexgrid.GridPosition]int)
+	owner := make(map[hexgrid.GridPosition]int)
 	for i, v := range vaults {
-		for _, g := range v.gates[len(v.gates)-1] {
-			gateOwner[g.cell] = i
+		for _, cell := range l.ringCells(v.center, v.radius()) {
+			owner[cell] = i
 		}
 	}
 	if len(out.trunks) != len(vaults)-1 {
 		t.Errorf("the map has %d trunk lines for %d vaults, want %d", len(out.trunks), len(vaults), len(vaults)-1)
 	}
 	for i, trunk := range out.trunks {
-		from, okFrom := gateOwner[trunk[0]]
-		to, okTo := gateOwner[trunk[len(trunk)-1]]
+		from, okFrom := owner[trunk[0]]
+		to, okTo := owner[trunk[len(trunk)-1]]
 		if !okFrom || !okTo || from == to {
-			t.Errorf("trunk %d does not connect the outer gates of two different vaults", i)
+			t.Errorf("trunk %d does not connect the outer walls of two different vaults", i)
+		}
+		if !out.sockets[trunk[0]] || !out.sockets[trunk[len(trunk)-1]] {
+			t.Errorf("trunk %d does not end at two sockets", i)
 		}
 	}
 
@@ -277,14 +312,14 @@ func TestTrunksConnectTheVaults(t *testing.T) {
 // TestDrawingInvariants checks the properties that keep the art legible: every
 // trace follows lattice lines, starts at a component of its own layer, and
 // ends at a component if it hides its terminal pad. Two traces share a position
-// only at a component, and no trace passes through a component.
+// only at a component, and no trace passes through a visible component.
 func TestDrawingInvariants(t *testing.T) {
 	configurations := map[string]func(*Options){
 		"default":       func(*Options) {},
 		"flat":          func(o *Options) { o.Orientation = "flat" },
 		"several":       func(o *Options) { o.VaultCount = 4 },
 		"many":          func(o *Options) { o.VaultCount, o.GatesPerWall = 8, 4 },
-		"step 1":        func(o *Options) { o.CorridorStep = 1 },
+		"step 3":        func(o *Options) { o.CorridorStep = 3 },
 		"step 4":        func(o *Options) { o.CorridorStep = 4 },
 		"one wall":      func(o *Options) { o.Walls, o.GatesPerWall = 1, 1 },
 		"many walls":    func(o *Options) { o.Walls = 8 },
@@ -317,10 +352,17 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 		t.Errorf("the drawing has %d accent traces with the intrusion route set to %v", len(d.Accent.traces), o.IntrusionRoute)
 	}
 
+	// A vault wall passes through the hidden anchors where the maze walls
+	// meet it, so only the visible components count for the pass-through
+	// check.
 	nodes := make(map[hexgrid.GridPosition]bool)
+	visible := make(map[hexgrid.GridPosition]bool)
 	for _, l := range []layer{d.Base, d.Accent} {
 		for _, component := range l.components {
 			nodes[component.Position] = true
+			if !component.Hidden || component.RadiusScale != anchorRadiusScale {
+				visible[component.Position] = true
+			}
 		}
 	}
 	used := make(map[hexgrid.GridPosition]bool)
@@ -338,8 +380,11 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 				if j == 0 || (j == len(path)-1 && nodes[position]) {
 					continue
 				}
-				if nodes[position] {
+				if visible[position] {
 					t.Errorf("trace %d passes through the component at %v", i, position)
+				}
+				if nodes[position] {
+					continue
 				}
 				if used[position] {
 					t.Errorf("two traces share the position %v", position)
@@ -349,8 +394,8 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 		}
 	}
 
-	// Every component is drawn by exactly one layer, so that the glows of the
-	// two layers never mix on it.
+	// Every component except a hidden anchor is drawn by exactly one layer,
+	// so that the glows of the two layers never mix on it.
 	drawn := make(map[hexgrid.GridPosition]int)
 	for _, l := range []layer{d.Base, d.Accent} {
 		for _, c := range l.components {
@@ -361,7 +406,7 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 	}
 	for _, l := range []layer{d.Base, d.Accent} {
 		for _, c := range l.components {
-			if drawn[c.Position] != 1 {
+			if visible[c.Position] && drawn[c.Position] != 1 {
 				t.Errorf("the component at %v is drawn by %d layers, want 1", c.Position, drawn[c.Position])
 			}
 		}

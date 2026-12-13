@@ -148,6 +148,7 @@ func TestVaultRequestRejectsInvalidOptions(t *testing.T) {
 		{"zero walls", func(r *vaultRequest) { r.Walls = 0 }},
 		{"too many gates", func(r *vaultRequest) { r.GatesPerWall = 5 }},
 		{"four wall lines", func(r *vaultRequest) { r.WallLines = 4 }},
+		{"corridor step of one", func(r *vaultRequest) { r.CorridorStep = 1 }},
 		{"corridor step above four", func(r *vaultRequest) { r.CorridorStep = 5 }},
 		{"straightness above one", func(r *vaultRequest) { r.Straightness = 1.1 }},
 		{"zero trunk lines", func(r *vaultRequest) { r.TrunkLines = 0 }},

@@ -4,7 +4,7 @@ These images show the `vault` generator. `generate.sh` builds `hexgrid` and rege
 
 ## Default options
 
-`hexgrid vault --seed 42` uses the default colors and a transparent background. One vault with four walls fills the canvas, and the intrusion route runs from an access port on the canvas edge through the maze to the core.
+`hexgrid vault --seed 42` uses the default colors and a transparent background. One vault with four walls fills the canvas. The intrusion route runs from an access port on the canvas edge, through an opening in the outer wall and along the passages of the maze, to the core.
 
 ![Default options](01-defaults.svg)
 
@@ -22,7 +22,7 @@ With `--vault-count 4 --walls 3`, the map holds four smaller vaults, and trunk l
 
 ## Sprawl
 
-With `--vault-count 8 --walls 2 --gates-per-wall 3`, the generator places as many small vaults as fit on the canvas. The extra gates give the trunk lines more ways to reach each vault.
+With `--vault-count 8 --walls 2 --gates-per-wall 3`, the generator places as many small vaults as fit on the canvas. The extra gates give each wall more openings, so the mazes have more ways in.
 
 ![Sprawl](04-sprawl.svg)
 
@@ -34,13 +34,13 @@ With `--walls 8 --gates-per-wall 1`, every wall has a single gate, so the intrus
 
 ## Labyrinth
 
-With `--corridor-step 1`, a corridor can turn at every lattice position. A smaller pitch and thinner traces pack many more corridor cells into the vault, and a straightness of 0.3 makes the corridors twist.
+A smaller pitch and thinner traces pack many more triangles into the vault, and a straightness of 0.3 makes the passages twist.
 
 ![Labyrinth](06-labyrinth.svg)
 
 ## Blocks
 
-With `--corridor-step 4`, a corridor can turn only every four lattice steps, which gives a coarse maze of long straight corridors.
+With `--corridor-step 4`, the triangles of the maze are four lattice steps on a side, which gives a coarse maze of wide passages.
 
 ![Blocks](07-blocks.svg)
 
@@ -58,13 +58,13 @@ This image shows the background grid and draws each wall with two traces.
 
 ## No intrusion route
 
-With `--intrusion-route=false`, the map shows only the vaults and their trunk lines. This image draws each trunk line with three traces.
+With `--intrusion-route=false`, nothing marks a path through the mazes, so each vault looks like an ordinary maze. This image draws each trunk line with three traces.
 
 ![No intrusion route](10-no-intrusion.svg)
 
 ## Straightness
 
-These three images use the same seed with `--straightness` set to 0, 0.5, and 1. At 0, the maze picks a random direction at every step, so the corridors twist. At 1, the maze continues straight ahead wherever it can, so the corridors run in long lines that follow the walls.
+These three images use the same seed with `--straightness` set to 0, 0.5, and 1. At 0, the maze picks a random direction at every step, so the passages twist. At 1, the maze continues straight ahead wherever it can, so the passages run in long lines that follow the walls.
 
 ![Straightness 0](11-straightness-0.svg)
 

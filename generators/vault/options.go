@@ -1,9 +1,10 @@
 // Package vault generates artwork that resembles a netrunner's map of a data
 // vault on a hexagonal lattice. Each vault is a core inside concentric
-// hexagonal walls. Gates in the walls connect a maze of corridors in the bands
-// between the walls. An optional intrusion route runs from the canvas edge
-// through the gates and the maze to a core, and optional trunk lines connect
-// several vaults.
+// hexagonal walls, and a maze fills the bands between the walls. The passages
+// of the maze are the open space between the walls, and gates are openings in
+// the walls. An optional intrusion route runs from the canvas edge through an
+// opening in a vault's outer wall and along the passages to the core, and
+// optional trunk lines connect several vaults.
 package vault
 
 import (
@@ -22,7 +23,8 @@ type Options struct {
 	// hexagons.
 	Orientation string
 
-	// BaseColor is the color of the walls, the corridors, and the trunk lines.
+	// BaseColor is the color of the vault walls, the maze walls, and the trunk
+	// lines.
 	BaseColor string
 	// AccentColor is the color of the intrusion route.
 	AccentColor string
@@ -33,7 +35,7 @@ type Options struct {
 	// the canvas transparent.
 	Background string
 
-	// BaseGlow adds a neon bloom to the base-color walls, corridors, and
+	// BaseGlow adds a neon bloom to the base-color walls, trunk lines, and
 	// components.
 	BaseGlow bool
 	// BaseGlowBlurRadius is the Gaussian blur standard deviation of the base
@@ -55,25 +57,27 @@ type Options struct {
 	// Walls is the number of concentric walls around each core (1-8). A vault
 	// that is too small for this many walls has fewer.
 	Walls int
-	// GatesPerWall is the number of gates in each wall (1-4). A wall that is
-	// too short for this many gates has fewer.
+	// GatesPerWall is the number of gates, which are openings, in each wall
+	// (1-4). A wall that is too short for this many gates has fewer.
 	GatesPerWall int
 	// WallLines is the number of parallel traces in each wall (1-3).
 	WallLines int
-	// CorridorStep is the number of lattice steps between two places where a
-	// corridor can turn or branch (1-4). The rings of the walls are also
-	// CorridorStep steps apart.
+	// CorridorStep is the side length, in lattice steps, of the triangles that
+	// form the cells of the maze (2-4). It sets the width of the passages, and
+	// the rings of the walls are also CorridorStep steps apart. The minimum is
+	// 2, because the intrusion route needs a lattice position between two
+	// walls.
 	CorridorStep int
 	// Straightness is the probability, from 0 to 1, that the maze continues a
-	// corridor straight ahead where it can. A higher value gives longer
-	// straight corridors, and a lower value gives more twisting corridors.
+	// passage straight ahead where it can. A higher value gives longer
+	// straight passages, and a lower value gives more twisting passages.
 	Straightness float64
 
 	// IntrusionRoute draws a route in AccentColor that starts at an access
-	// port on the canvas edge, enters a vault through a gate in its outer
-	// wall, and follows the corridors to the vault's core.
+	// port on the canvas edge, enters a vault through an opening in its outer
+	// wall, and follows the passages of the maze to the vault's core.
 	IntrusionRoute bool
-	// Trunks connects the vaults with trunk lines between the gates of their
+	// Trunks connects the vaults with trunk lines between sockets in their
 	// outer walls. It has no effect if the map has only one vault.
 	Trunks bool
 	// TrunkLines is the number of parallel traces in each trunk line (1-3).
@@ -93,8 +97,8 @@ type Options struct {
 	// TraceSpacing is the perpendicular distance between the centerlines of
 	// parallel traces in a wall or a trunk line.
 	TraceSpacing float64
-	// NodeRadius is the radius of the hollow terminal pads at the dead ends of
-	// the corridors.
+	// NodeRadius is the radius of the hollow terminal pads at the free ends of
+	// the maze walls.
 	NodeRadius float64
 
 	// ShowBackgroundGrid draws the background hexagon grid.
@@ -222,7 +226,7 @@ func normalizeOptions(o Options) (Options, error) {
 		{"wall count", o.Walls, 1, 8},
 		{"gate count", o.GatesPerWall, 1, 4},
 		{"wall line count", o.WallLines, 1, 3},
-		{"corridor step", o.CorridorStep, 1, 4},
+		{"corridor step", o.CorridorStep, 2, 4},
 		{"trunk line count", o.TrunkLines, 1, 3},
 	} {
 		if item.value < item.low || item.value > item.high {
