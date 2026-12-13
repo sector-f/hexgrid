@@ -235,6 +235,41 @@ func TestTracesThatNeverSeparateKeepTheirOrder(t *testing.T) {
 	}
 }
 
+// TestTracesShareFreeCells checks that two traces that enter the same free cell
+// from the same direction form a bundle there, just as they do at the side of a
+// component.
+func TestTracesShareFreeCells(t *testing.T) {
+	source, joiner, end := GridPosition{Q: -3}, GridPosition{Q: -3, R: 2}, GridPosition{Q: 1}
+	traces := []GridTrace{
+		{Start: source, Path: path(end), Lines: 1},
+		{Start: joiner, Path: path(GridPosition{Q: -1}, end), Lines: 1},
+	}
+	want := [][]float64{{-0.5}, {0.5}}
+	for _, endsAtComponent := range []bool{true, false} {
+		scene := Scene{
+			Options:    DefaultOptions(),
+			Components: components(source, joiner),
+			Traces:     traces,
+		}
+		name := "free cell"
+		if endsAtComponent {
+			scene.Components = components(source, joiner, end)
+			name = "component"
+		}
+		visual, err := BuildGeometry(scene)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		lines := linesOf(scene.Traces, visual.Traces)
+		for i, trace := range scene.Traces {
+			checkOffsets(t, name+" trace "+string(rune('0'+i))+" end", endOffsets(scene.Options, trace, lines[i]), want[i])
+		}
+		if len(visual.Terminals) != 2 || visual.Terminals[0] == visual.Terminals[1] {
+			t.Errorf("%s: terminals = %v, want two separate terminals", name, visual.Terminals)
+		}
+	}
+}
+
 func TestTracesShareSidesAcrossLayers(t *testing.T) {
 	source, baseEnd, overlayEnd := GridPosition{Q: -2}, GridPosition{Q: 2}, GridPosition{Q: 0, R: 2}
 	overlayComponents := components(source, overlayEnd)
@@ -326,6 +361,24 @@ func TestSharedSideErrors(t *testing.T) {
 			},
 			wantTrace: 0,
 			want:      "trace 0 shares a component side with another trace but trace spacing is zero",
+		},
+		{
+			name: "zero spacing at a free cell",
+			scene: func() Scene {
+				o := DefaultOptions()
+				o.TraceSpacing = 0
+				joiner := GridPosition{Q: -3, R: 2}
+				return Scene{
+					Options:    o,
+					Components: components(source, joiner),
+					Traces: []GridTrace{
+						{Start: source, Path: path(end), Lines: 1},
+						{Start: joiner, Path: path(GridPosition{Q: -1}, end), Lines: 1},
+					},
+				}
+			},
+			wantTrace: 0,
+			want:      "trace 0 ends at the same free cell as another trace but trace spacing is zero",
 		},
 		{
 			name: "source bundle too wide",

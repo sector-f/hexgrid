@@ -20,11 +20,17 @@ import (
 // join two straight segments at any two offsets. Otherwise it moves with a short
 // jog along a neighboring grid axis.
 //
+// Several traces can also end at the same free cell, which is a cell that holds
+// no component. The traces that enter a free cell from the same direction form a
+// bundle in the same way, so that their lines and terminal pads stay apart.
+//
 // A trace that shares neither of its sides with another trace stays centered on
 // the lattice line for its whole length, exactly as a lone trace always has.
 
 // componentSide identifies one side of a component by the component's position
 // and the unit grid step that leads away from the component through that side.
+// It also identifies the side through which traces enter a free cell, by the
+// free cell's position and the unit grid step that leads back along the traces.
 type componentSide struct {
 	position GridPosition
 	step     GridPosition
@@ -82,8 +88,10 @@ func bundleHalfWidth(lines int, spacing float64) float64 {
 // sides, checks that the bundles fit inside their components, and computes the
 // trace's centerline. It returns one plan for each trace,
 // indexed first by layer and then by the trace's index within the layer. If the
-// end of a trace holds no component of the trace's layer, the trace has no
-// bundle at its end and keeps its source offset for its whole length.
+// end of a trace holds no component of the trace's layer, the trace shares a
+// bundle at its end only with the other traces that enter the same cell from the
+// same direction. If no other trace does so, the trace has no bundle at its end
+// and keeps its source offset for its whole length.
 func planBundles(o Options, layers []preparedLayer) ([][]tracePlan, error) {
 	var all []layerTrace
 	plans := make([][]tracePlan, len(layers))
@@ -103,23 +111,26 @@ func planBundles(o Options, layers []preparedLayer) ([][]tracePlan, error) {
 	// always reports the same error.
 	cells := make([][]GridPosition, len(all))
 	lines := make([]int, len(all))
+	endSides := make([]componentSide, len(all))
+	freeEnds := make([]bool, len(all))
 	groups := make(map[componentSide][]traceEnd)
 	var sides []componentSide
 	for i, ref := range all {
 		layer := layers[ref.layer]
 		cells[i] = expandCells(layer.positions[ref.trace])
 		lines[i] = layer.traces[ref.trace].Lines
-		ends := []traceEnd{{trace: i, atStart: true}}
-		if _, found := layer.components[cells[i][len(cells[i])-1]]; found {
-			ends = append(ends, traceEnd{trace: i, atStart: false})
-		}
-		for _, end := range ends {
+		_, destinationFound := layer.components[cells[i][len(cells[i])-1]]
+		freeEnds[i] = !destinationFound
+		for _, end := range []traceEnd{{trace: i, atStart: true}, {trace: i, atStart: false}} {
 			walk := walkAway(cells[i], end.atStart)
 			side := componentSide{position: walk[0], step: walk[1].Sub(walk[0])}
 			if _, exists := groups[side]; !exists {
 				sides = append(sides, side)
 			}
 			groups[side] = append(groups[side], end)
+			if !end.atStart {
+				endSides[i] = side
+			}
 		}
 	}
 
@@ -128,6 +139,9 @@ func planBundles(o Options, layers []preparedLayer) ([][]tracePlan, error) {
 		placements := placeEnds(ends, lines, cells, o.TraceSpacing)
 		for j, end := range ends {
 			if placements[j].totalLines > 1 && o.TraceSpacing == 0 {
+				if !end.atStart && freeEnds[end.trace] {
+					return nil, traceError(end.trace, errors.New("ends at the same free cell as another trace but trace spacing is zero"))
+				}
 				return nil, traceError(end.trace, errors.New("shares a component side with another trace but trace spacing is zero"))
 			}
 			ref := all[end.trace]
@@ -145,8 +159,9 @@ func planBundles(o Options, layers []preparedLayer) ([][]tracePlan, error) {
 		plan := &plans[ref.layer][ref.trace]
 		source := layer.components[trace.Start]
 		destination, destinationFound := layer.components[cells[i][len(cells[i])-1]]
-		if !destinationFound {
-			// A free end has no bundle, so the trace keeps its source offset.
+		if !destinationFound && len(groups[endSides[i]]) == 1 {
+			// A free end that no other trace shares has no bundle, so the
+			// trace keeps its source offset.
 			plan.destination = endPlacement{offset: plan.source.offset, totalLines: lines[i], sharedCells: 1}
 		}
 
@@ -261,7 +276,8 @@ type centerPiece struct {
 // at its source offset while it shares cells with the other traces of the source
 // bundle, and it reaches its destination offset before it shares cells with the
 // other traces of the destination bundle. In between, it changes offset at the
-// first turn, or with a jog if it does not turn there.
+// first turn, or with a jog if it does not turn there. If the trace ends at a
+// free cell, destinationRadius is zero.
 func traceCenterline(o Options, positions, cells []GridPosition, plan tracePlan, sourceRadius, destinationRadius float64) ([]geometry.Point, error) {
 	point := func(position GridPosition) geometry.Point {
 		return gridgeom.PositionToPoint(position.Q, position.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
@@ -314,7 +330,8 @@ func traceCenterline(o Options, positions, cells []GridPosition, plan tracePlan,
 	// The jog runs along the neighboring grid axis, 60 degrees from the
 	// direction of travel, and it sits in the middle of the free stretch,
 	// clear of the components and of the corners where other traces leave or
-	// join the lattice line.
+	// join the lattice line. If the trace ends at a free cell, the jog also
+	// stays clear of the terminal pads of the bundle at that cell.
 	piece := 0
 	for piece+1 < len(pieces) && bounds[piece+1] <= freeFrom {
 		piece++
@@ -323,7 +340,7 @@ func traceCenterline(o Options, positions, cells []GridPosition, plan tracePlan,
 	direction := unitVector(sub(point(cells[freeFrom+1]), start))
 	stretch := float64(freeTo-freeFrom) * o.Grid.Pitch
 	clearance := func(cell int, radius float64, bundle endPlacement) float64 {
-		if cell == 0 || cell == last {
+		if (cell == 0 || cell == last) && radius > 0 {
 			return radius
 		}
 		return 2*bundleHalfWidth(bundle.totalLines, o.TraceSpacing) + o.TraceSpacing
