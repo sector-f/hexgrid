@@ -124,6 +124,11 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"negative straightness", func(o *Options) { o.Straightness = -0.1 }},
 		{"straightness above one", func(o *Options) { o.Straightness = 1.1 }},
 		{"zero trunk lines", func(o *Options) { o.TrunkLines = 0 }},
+		{"negative intrusion routes", func(o *Options) { o.IntrusionRoutes = -1 }},
+		{"too many intrusion routes", func(o *Options) { o.IntrusionRoutes = 9 }},
+		{"too many trunks per vault", func(o *Options) { o.TrunksPerVault = 7 }},
+		{"negative pad traces", func(o *Options) { o.PadTracesPerVault = -1 }},
+		{"too many pad traces", func(o *Options) { o.PadTracesPerVault = 25 }},
 		{"bundles too wide", func(o *Options) { o.TraceSpacing = 0.05 }},
 		{"large terminal pads", func(o *Options) { o.NodeRadius = 0.05 }},
 	}
@@ -233,51 +238,73 @@ func TestMazeReachesEveryCell(t *testing.T) {
 	}
 }
 
-// TestIntrusionRouteRunsFromACoreToTheEdge checks that the intrusion route
-// starts at a core, leaves the vault through an opening in its outer wall, ends
-// on the canvas edge, and never touches a wall.
-func TestIntrusionRouteRunsFromACoreToTheEdge(t *testing.T) {
-	o := DefaultOptions()
-	o.VaultCount = 3
+// planForTest places the vaults, builds their mazes, and plans the paths
+// outside the vaults for the options o and the seed.
+func planForTest(o Options, seed int64) (lattice, []vault, maze, outside) {
 	l := newLattice(o)
-	rng := rand.New(rand.NewSource(2))
+	rng := rand.New(rand.NewSource(seed))
 	vaults := placeVaults(&l, rng)
 	m := buildMaze(&l, vaults, rng)
-	out := planOutside(&l, vaults, m, rng)
+	return l, vaults, m, planOutside(&l, vaults, m, rng)
+}
 
-	if out.target < 0 || len(out.intrusion) < 2 {
-		t.Fatalf("the map has no intrusion route: %+v", out)
-	}
-	target := vaults[out.target]
-	if core := out.intrusion[0]; core != target.center {
-		t.Errorf("the route starts at %v, want the target core at %v", core, target.center)
-	}
-	if port := out.intrusion[len(out.intrusion)-1]; !l.isEdge(port) {
-		t.Errorf("the access port at %v is not on the canvas edge", port)
-	}
-	outerGates := target.gates[len(target.gates)-1]
-	if !slices.ContainsFunc(outerGates, func(g gate) bool { return slices.Contains(out.intrusion, g.outer) }) {
-		t.Error("the route does not leave through an opening in the target's outer wall")
+// TestIntrusionRoutesRunFromTheCoresToTheEdge checks that each intrusion route
+// starts at the core of a different vault, leaves the vault through an opening
+// in its outer wall, ends on the canvas edge, and never touches a wall.
+func TestIntrusionRoutesRunFromTheCoresToTheEdge(t *testing.T) {
+	o := DefaultOptions()
+	o.VaultCount = 3
+	o.IntrusionRoutes = 3
+	l, vaults, m, out := planForTest(o, 2)
+
+	if len(out.intrusions) != len(vaults) {
+		t.Fatalf("the map has %d intrusion routes for %d vaults, want one for each vault", len(out.intrusions), len(vaults))
 	}
 	walls := wallPositions(&l, vaults, m)
-	for i, position := range out.intrusion {
-		if walls[position] {
-			t.Errorf("the route touches a wall at %v", position)
+	targets := make(map[int]bool)
+	for r, route := range out.intrusions {
+		if targets[route.target] {
+			t.Errorf("route %d enters vault %d, which another route already enters", r, route.target)
 		}
-		if i > 0 && position.DistanceTo(out.intrusion[i-1]) != 1 {
-			t.Errorf("route positions %d and %d are not neighbors", i-1, i)
+		targets[route.target] = true
+		target := vaults[route.target]
+		if core := route.path[0]; core != target.center {
+			t.Errorf("route %d starts at %v, want the target core at %v", r, core, target.center)
 		}
+		if port := route.path[len(route.path)-1]; !l.isEdge(port) {
+			t.Errorf("the access port of route %d at %v is not on the canvas edge", r, port)
+		}
+		outerGates := target.gates[len(target.gates)-1]
+		if !slices.ContainsFunc(outerGates, func(g gate) bool { return slices.Contains(route.path, g.outer) }) {
+			t.Errorf("route %d does not leave through an opening in the target's outer wall", r)
+		}
+		for i, position := range route.path {
+			if walls[position] {
+				t.Errorf("route %d touches a wall at %v", r, position)
+			}
+			if i > 0 && position.DistanceTo(route.path[i-1]) != 1 {
+				t.Errorf("positions %d and %d of route %d are not neighbors", i-1, i, r)
+			}
+		}
+	}
+
+	o.IntrusionRoutes = 2
+	if _, _, _, out := planForTest(o, 2); len(out.intrusions) != 2 {
+		t.Errorf("the map has %d intrusion routes, want 2", len(out.intrusions))
+	}
+	o.IntrusionRoutes = 0
+	if _, _, _, out := planForTest(o, 2); len(out.intrusions) != 0 {
+		t.Errorf("the map has %d intrusion routes, want none", len(out.intrusions))
 	}
 }
 
+// TestTrunksConnectTheVaults checks that the trunk lines run between sockets
+// of two different vaults, that they connect every vault, and that the
+// generator adds trunk lines beyond the ones that connect the vaults.
 func TestTrunksConnectTheVaults(t *testing.T) {
 	o := DefaultOptions()
 	o.VaultCount = 4
-	l := newLattice(o)
-	rng := rand.New(rand.NewSource(4))
-	vaults := placeVaults(&l, rng)
-	m := buildMaze(&l, vaults, rng)
-	out := planOutside(&l, vaults, m, rng)
+	l, vaults, _, out := planForTest(o, 4)
 
 	owner := make(map[hexgrid.GridPosition]int)
 	for i, v := range vaults {
@@ -285,8 +312,21 @@ func TestTrunksConnectTheVaults(t *testing.T) {
 			owner[cell] = i
 		}
 	}
-	if len(out.trunks) != len(vaults)-1 {
-		t.Errorf("the map has %d trunk lines for %d vaults, want %d", len(out.trunks), len(vaults), len(vaults)-1)
+	if len(out.trunks) <= len(vaults)-1 {
+		t.Errorf("the map has %d trunk lines for %d vaults, want more than %d", len(out.trunks), len(vaults), len(vaults)-1)
+	}
+	// connected holds the vaults that trunk lines connect to vault 0.
+	connected := map[int]bool{0: true}
+	for range vaults {
+		for _, trunk := range out.trunks {
+			from, to := owner[trunk[0]], owner[trunk[len(trunk)-1]]
+			if connected[from] || connected[to] {
+				connected[from], connected[to] = true, true
+			}
+		}
+	}
+	if len(connected) != len(vaults) {
+		t.Errorf("trunk lines connect %d of the %d vaults", len(connected), len(vaults))
 	}
 	for i, trunk := range out.trunks {
 		from, okFrom := owner[trunk[0]]
@@ -299,13 +339,71 @@ func TestTrunksConnectTheVaults(t *testing.T) {
 		}
 	}
 
-	o.Trunks = false
-	l = newLattice(o)
-	rng = rand.New(rand.NewSource(4))
-	vaults = placeVaults(&l, rng)
-	m = buildMaze(&l, vaults, rng)
-	if out := planOutside(&l, vaults, m, rng); len(out.trunks) != 0 {
+	o.VaultCount = 2
+	o.TrunksPerVault = 3
+	if _, vaults, _, out := planForTest(o, 4); len(vaults) != 2 || len(out.trunks) < 2 {
+		t.Errorf("%d vaults have %d trunk lines, want two vaults with several trunk lines", len(vaults), len(out.trunks))
+	}
+
+	o.TrunksPerVault = 0
+	if _, _, _, out := planForTest(o, 4); len(out.trunks) != 0 {
 		t.Errorf("the map has %d trunk lines with trunks disabled", len(out.trunks))
+	}
+}
+
+// TestPadTracesLeaveTheOuterWalls checks that each pad trace starts at a
+// socket in an outer wall, runs outside the vaults, and ends at a pad that no
+// other path outside the vaults reaches.
+func TestPadTracesLeaveTheOuterWalls(t *testing.T) {
+	o := DefaultOptions()
+	o.VaultCount = 3
+	l, vaults, _, out := planForTest(o, 6)
+
+	owner := make(map[hexgrid.GridPosition]int)
+	for i, v := range vaults {
+		for _, cell := range l.ringCells(v.center, v.radius()) {
+			owner[cell] = i
+		}
+	}
+	if len(out.pads) == 0 {
+		t.Fatal("the map has no pad traces")
+	}
+	perVault := make(map[int]int)
+	others := make(map[hexgrid.GridPosition]bool)
+	for _, path := range slices.Concat(out.trunks, out.pads) {
+		for _, cell := range path[1:] {
+			others[cell] = true
+		}
+	}
+	for i, pad := range out.pads {
+		vault, ok := owner[pad[0]]
+		if !ok || !out.sockets[pad[0]] {
+			t.Errorf("pad trace %d does not start at a socket in an outer wall", i)
+		}
+		perVault[vault]++
+		for _, cell := range pad[1:] {
+			for _, v := range vaults {
+				if l.distance(v.center, cell) <= v.radius() {
+					t.Errorf("pad trace %d enters a vault at %v", i, cell)
+				}
+			}
+		}
+		end := pad[len(pad)-1]
+		for d := range 6 {
+			if neighbor := l.neighbor(end, d); neighbor != pad[len(pad)-2] && others[neighbor] {
+				t.Errorf("the pad of trace %d at %v lies next to another path", i, end)
+			}
+		}
+	}
+	for vault, count := range perVault {
+		if count > o.PadTracesPerVault {
+			t.Errorf("vault %d has %d pad traces, want at most %d", vault, count, o.PadTracesPerVault)
+		}
+	}
+
+	o.PadTracesPerVault = 0
+	if _, _, _, out := planForTest(o, 6); len(out.pads) != 0 {
+		t.Errorf("the map has %d pad traces with pad traces disabled", len(out.pads))
 	}
 }
 
@@ -323,8 +421,12 @@ func TestDrawingInvariants(t *testing.T) {
 		"step 4":        func(o *Options) { o.CorridorStep = 4 },
 		"one wall":      func(o *Options) { o.Walls, o.GatesPerWall = 1, 1 },
 		"many walls":    func(o *Options) { o.Walls = 8 },
-		"no route":      func(o *Options) { o.IntrusionRoute, o.VaultCount = false, 3 },
-		"no trunks":     func(o *Options) { o.Trunks, o.VaultCount = false, 3 },
+		"no route":      func(o *Options) { o.IntrusionRoutes, o.VaultCount = 0, 3 },
+		"every route":   func(o *Options) { o.IntrusionRoutes, o.VaultCount = 8, 4 },
+		"no trunks":     func(o *Options) { o.TrunksPerVault, o.VaultCount = 0, 3 },
+		"many trunks":   func(o *Options) { o.TrunksPerVault, o.VaultCount = 6, 3 },
+		"no pads":       func(o *Options) { o.PadTracesPerVault = 0 },
+		"many pads":     func(o *Options) { o.PadTracesPerVault, o.VaultCount = 24, 2 },
 		"twisting":      func(o *Options) { o.Straightness = 0 },
 		"straight":      func(o *Options) { o.Straightness = 1 },
 		"single lines":  func(o *Options) { o.WallLines, o.TrunkLines = 1, 1 },
@@ -348,8 +450,8 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if o.IntrusionRoute != (len(d.Accent.traces) > 0) {
-		t.Errorf("the drawing has %d accent traces with the intrusion route set to %v", len(d.Accent.traces), o.IntrusionRoute)
+	if (o.IntrusionRoutes > 0) != (len(d.Accent.traces) > 0) {
+		t.Errorf("the drawing has %d accent traces with %d intrusion routes requested", len(d.Accent.traces), o.IntrusionRoutes)
 	}
 
 	// A vault wall passes through the hidden anchors where the maze walls

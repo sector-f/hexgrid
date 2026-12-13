@@ -73,7 +73,7 @@ Flags that request a number of connections, traces, or vaults set a target. A ge
 
 ### Boolean flags
 
-To turn off a Boolean flag whose default is `true`, pass the flag with `=false`, for example `--trunks=false`.
+To turn off a Boolean flag whose default is `true`, pass the flag with `=false`, for example `--accent-center=false`.
 
 ## `hexgrid circuit`
 
@@ -597,7 +597,7 @@ The [package README](../../generators/dendrite/README.md#options) explains each 
 
 ## `hexgrid vault`
 
-`hexgrid vault` draws a map of data vaults with [`generators/vault`](../../generators/vault/README.md). Each vault is a core inside concentric hexagonal walls, and a maze fills the bands between the walls. The passages of the maze are the open space between its walls, and the gates are openings in the walls. An accent-colored intrusion route runs from an access port on the edge of the canvas, through an opening in a vault's outer wall and along the passages, to the core. Trunk lines connect the vaults to each other. The [examples](../../generators/vault/examples/README.md) show the range of maps that the options produce.
+`hexgrid vault` draws a map of data vaults with [`generators/vault`](../../generators/vault/README.md). Each vault is a core inside concentric hexagonal walls, and a maze fills the bands between the walls. The passages of the maze are the open space between its walls, and the gates are openings in the walls. Accent-colored intrusion routes run from access ports on the edge of the canvas, through an opening in a vault's outer wall and along the passages, to the core. Trunk lines connect the vaults to each other, and pad traces run from the outer walls to terminal pads on empty cells. The [examples](../../generators/vault/examples/README.md) show the range of maps that the options produce.
 
 ### Examples
 
@@ -611,12 +611,12 @@ Generate one glowing vault on a dark background:
   -o vault.svg
 ```
 
-Generate four vaults that trunk lines connect, without an intrusion route:
+Generate four vaults that trunk lines connect, without intrusion routes:
 
 ```sh
 ./hexgrid vault \
   --vault-count 4 --walls 3 \
-  --intrusion-route=false \
+  --intrusion-routes 0 \
   --seed 7 \
   -o vault-network.svg
 ```
@@ -630,9 +630,9 @@ The [package README](../../generators/vault/README.md#options) explains each opt
 | `-o, --output` | `vault.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
-| `--base-color`, `--accent-color` | `#3DDC97`, `#FF2E63` | Colors of the walls and trunk lines, and of the intrusion route. |
+| `--base-color`, `--accent-color` | `#3DDC97`, `#FF2E63` | Colors of the walls, trunk lines, and pad traces, and of the intrusion routes. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
-| `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the intrusion route. |
+| `--base-glow`, `--accent-glow` | `false` | Neon glow on the base layer and on the intrusion routes. |
 | `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
 | `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.7` | Settings of the accent glow. |
 | `--vault-count` | `1` | Number of vaults, from 1 to 8. The generator places fewer if the canvas has no room for more. |
@@ -641,14 +641,15 @@ The [package README](../../generators/vault/README.md#options) explains each opt
 | `--wall-lines` | `3` | Number of parallel traces in each wall, from 1 to 3. |
 | `--corridor-step` | `2` | Side length in lattice steps of the triangles that form the maze, from 2 to 4. It sets the width of the passages. |
 | `--straightness` | `0.6` | Probability that the maze continues a passage straight ahead, from 0 to 1. |
-| `--intrusion-route` | `true` | Draw the intrusion route from the canvas edge through the maze to a core. If you pass `--intrusion-route=false`, the vaults look like ordinary mazes. |
-| `--trunks` | `true` | Connect the vaults with trunk lines. |
+| `--intrusion-routes` | `1` | Number of vaults that get an intrusion route from the canvas edge through the maze to the core, from 0 to 8. The generator picks the vaults at random. If you pass `--intrusion-routes 0`, the vaults look like ordinary mazes. |
+| `--trunks-per-vault` | `2` | Best-effort number of trunk lines that end at each vault, from 0 to 6. The generator first connects every vault, and then it adds trunk lines between nearby vaults. Pass `0` to omit the trunk lines. |
 | `--trunk-lines` | `2` | Number of parallel traces in each trunk line, from 1 to 3. |
+| `--pad-traces-per-vault` | `6` | Best-effort number of traces that run from each vault's outer wall to a terminal pad on an empty cell, from 0 to 24. |
 | `--pitch` | `0.16` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
 | `--component-stroke-width` | `0.007` | Component outline width. |
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
 | `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.02` | Trace width and the distance between parallel traces. |
-| `--node-radius` | `0.009` | Radius of the terminal pads at the free ends of the maze walls. |
+| `--node-radius` | `0.009` | Radius of the terminal pads at the free ends of the maze walls and the pad traces. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new map on each run. |
 

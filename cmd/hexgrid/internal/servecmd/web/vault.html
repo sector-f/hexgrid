@@ -45,11 +45,12 @@
 
         <div class="section-title">Routes</div>
         <div class="fields">
-          <div class="field full check-field"><input id="intrusionRoute" name="IntrusionRoute" type="checkbox"><label for="intrusionRoute">Draw the intrusion route</label></div>
-          <div class="field full check-field"><input id="trunks" name="Trunks" type="checkbox"><label for="trunks">Connect the vaults with trunk lines</label></div>
-          <div class="field full"><label for="trunkLines">Traces per trunk line</label><input id="trunkLines" name="TrunkLines" type="number" min="1" max="3" step="1" required></div>
+          <div class="field"><label for="intrusionRoutes">Intrusion routes</label><input id="intrusionRoutes" name="IntrusionRoutes" type="number" min="0" max="8" step="1" required></div>
+          <div class="field"><label for="padTracesPerVault">Pad traces per vault</label><input id="padTracesPerVault" name="PadTracesPerVault" type="number" min="0" max="24" step="1" required></div>
+          <div class="field"><label for="trunksPerVault">Trunk lines per vault</label><input id="trunksPerVault" name="TrunksPerVault" type="number" min="0" max="6" step="1" required></div>
+          <div class="field"><label for="trunkLines">Traces per trunk line</label><input id="trunkLines" name="TrunkLines" type="number" min="1" max="3" step="1" required></div>
         </div>
-        <div class="hint">The intrusion route starts at an access port on the canvas edge, enters a vault through an opening in its outer wall, and follows the passages of the maze to the core without touching a wall. If you clear the checkbox, the vault looks like an ordinary maze. Trunk lines connect sockets in the outer walls of different vaults, so they appear only on a map with more than one vault.</div>
+        <div class="hint">Each intrusion route starts at an access port on the canvas edge, enters a vault through an opening in its outer wall, and follows the passages of the maze to the core without touching a wall. The generator picks the vaults at random, so if you ask for as many routes as there are vaults, every vault gets one. With no routes, each vault looks like an ordinary maze. Pad traces run from sockets in the outer walls to terminal pads on empty cells. Trunk lines connect sockets in the outer walls of different vaults, so they appear only on a map with more than one vault. The generator first connects every vault and then adds trunk lines between nearby vaults until each vault has the requested number. It skips a pad trace or a trunk line if it finds no room for it.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
@@ -65,14 +66,14 @@
 
         <div class="section-title">Wall glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the walls, trunk lines, and components</label></div>
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the walls, trunk lines, pad traces, and components</label></div>
           <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
           <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
 
         <div class="section-title">Intrusion route glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the intrusion route</label></div>
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the intrusion routes</label></div>
           <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
           <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>

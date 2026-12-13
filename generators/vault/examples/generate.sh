@@ -16,12 +16,12 @@ dark='#0b0b16'
 
 ./hexgrid vault --seed 7 --background '#120824' \
   --base-color '#b967ff' --accent-color '#ff6ad5' --base-glow --accent-glow \
-  --vault-count 4 --walls 3 \
+  --vault-count 4 --walls 3 --intrusion-routes 4 \
   -o 03-network.svg
 
 ./hexgrid vault --seed 8 --background "$dark" \
   --base-color '#8fa8ff' --accent-color '#ff6a3d' --accent-glow \
-  --vault-count 8 --walls 2 --gates-per-wall 3 \
+  --vault-count 8 --walls 2 --gates-per-wall 3 --intrusion-routes 3 \
   -o 04-sprawl.svg
 
 ./hexgrid vault --seed 5 --background "$dark" \
@@ -43,7 +43,7 @@ dark='#0b0b16'
 
 ./hexgrid vault --seed 21 --background "$dark" --orientation flat \
   --base-color '#7cf7c4' --accent-color '#f7e65c' --accent-glow \
-  --vault-count 2 \
+  --vault-count 2 --intrusion-routes 2 --trunks-per-vault 3 \
   -o 08-flat-orientation.svg
 
 ./hexgrid vault --seed 4 --background '#0e2a5c' \
@@ -53,7 +53,7 @@ dark='#0b0b16'
 
 ./hexgrid vault --seed 11 --background '#111315' \
   --base-color '#9aa3ad' --accent-color '#ffffff' \
-  --vault-count 3 --intrusion-route=false --trunk-lines 3 \
+  --vault-count 3 --intrusion-routes 0 --trunks-per-vault 4 --trunk-lines 3 \
   -o 10-no-intrusion.svg
 
 for straightness in 0 0.5 1; do
@@ -62,5 +62,15 @@ for straightness in 0 0.5 1; do
     --straightness "$straightness" \
     -o "11-straightness-$straightness.svg"
 done
+
+./hexgrid vault --seed 3 --background "$dark" \
+  --base-color '#5ce1e6' --accent-color '#ff5c8a' --accent-glow \
+  --vault-count 3 --walls 3 --intrusion-routes 2 --pad-traces-per-vault 16 \
+  -o 12-wired.svg
+
+./hexgrid vault --seed 3 --background "$dark" \
+  --base-color '#5ce1e6' --accent-color '#ff5c8a' --accent-glow \
+  --vault-count 3 --walls 3 --intrusion-routes 2 --pad-traces-per-vault 0 \
+  -o 13-no-pad-traces.svg
 
 rm hexgrid

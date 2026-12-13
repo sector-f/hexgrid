@@ -1,10 +1,10 @@
 # Vault examples
 
-These images show the `vault` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the vaults, the mazes, the intrusion route, and the trunk lines work.
+These images show the `vault` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the vaults, the mazes, the intrusion routes, the trunk lines, and the pad traces work.
 
 ## Default options
 
-`hexgrid vault --seed 42` uses the default colors and a transparent background. One vault with four walls fills the canvas. The intrusion route runs from an access port on the canvas edge, through an opening in the outer wall and along the passages of the maze, to the core.
+`hexgrid vault --seed 42` uses the default colors and a transparent background. One vault with four walls fills the canvas. The intrusion route runs from an access port on the canvas edge, through an opening in the outer wall and along the passages of the maze, to the core. Six pad traces run from sockets in the outer wall to terminal pads.
 
 ![Default options](01-defaults.svg)
 
@@ -16,13 +16,13 @@ This image uses the same seed as the first image, with a dark background and a g
 
 ## Network
 
-With `--vault-count 4 --walls 3`, the map holds four smaller vaults, and trunk lines connect them. This image enables both glows.
+With `--vault-count 4 --walls 3`, the map holds four smaller vaults. Trunk lines connect them, and each vault has up to two trunk lines by default. With `--intrusion-routes 4`, every vault gets an intrusion route. This image enables both glows.
 
 ![Network](03-network.svg)
 
 ## Sprawl
 
-With `--vault-count 8 --walls 2 --gates-per-wall 3`, the generator places as many small vaults as fit on the canvas. The extra gates give each wall more openings, so the mazes have more ways in.
+With `--vault-count 8 --walls 2 --gates-per-wall 3`, the generator places as many small vaults as fit on the canvas. The extra gates give each wall more openings, so the mazes have more ways in. With `--intrusion-routes 3`, three of the vaults get an intrusion route.
 
 ![Sprawl](04-sprawl.svg)
 
@@ -46,7 +46,7 @@ With `--corridor-step 4`, the triangles of the maze are four lattice steps on a 
 
 ## Flat orientation
 
-With `--orientation flat`, the lattice has vertical lines instead of horizontal ones, so the walls have vertical sides. This image holds two vaults.
+With `--orientation flat`, the lattice has vertical lines instead of horizontal ones, so the walls have vertical sides. This image holds two vaults, and each of them gets an intrusion route. With `--trunks-per-vault 3`, the generator tries to connect the two vaults with three trunk lines, and two of them fit in this image.
 
 ![Flat orientation](08-flat-orientation.svg)
 
@@ -58,7 +58,7 @@ This image shows the background grid and draws each wall with two traces.
 
 ## No intrusion route
 
-With `--intrusion-route=false`, nothing marks a path through the mazes, so each vault looks like an ordinary maze. This image draws each trunk line with three traces.
+With `--intrusion-routes 0`, nothing marks a path through the mazes, so each vault looks like an ordinary maze. With `--trunks-per-vault 4`, more trunk lines connect the vaults, and each trunk line has three traces.
 
 ![No intrusion route](10-no-intrusion.svg)
 
@@ -71,3 +71,11 @@ These three images use the same seed with `--straightness` set to 0, 0.5, and 1.
 ![Straightness 0.5](11-straightness-0.5.svg)
 
 ![Straightness 1](11-straightness-1.svg)
+
+## Pad traces
+
+These two images use the same seed. In the first image, `--pad-traces-per-vault 16` asks for sixteen pad traces from each vault, and the generator places as many as fit around the vaults and the trunk lines. The second image passes `--pad-traces-per-vault 0` and has no pad traces.
+
+![Wired](12-wired.svg)
+
+![No pad traces](13-no-pad-traces.svg)

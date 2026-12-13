@@ -11,7 +11,7 @@ import (
 // renders with hexgrid.Options.ComponentRadius set to the pitch.
 const (
 	// gateRadiusScale is the radius scale of the sockets where the trunk
-	// lines meet the outer walls.
+	// lines and the pad traces meet the outer walls.
 	gateRadiusScale = 0.42
 	// towerRadiusScale is the radius scale of the towers at the corners of
 	// the walls. The towers are the smallest components that a wall or a
@@ -28,7 +28,7 @@ const (
 	// more maze walls meet.
 	junctionRadiusScale = 0.26
 	// portRadiusScale is the radius scale of the access port on the canvas
-	// edge where the intrusion route enters the map.
+	// edge where an intrusion route enters the map.
 	portRadiusScale = 0.5
 	// coreRadiusScalePerStep is the radius scale of a core for each lattice
 	// step between corridor cells, so that the core grows with the space
@@ -80,8 +80,8 @@ func (l *layer) addTrace(path []hexgrid.GridPosition, lines int, hide bool) {
 
 // drawing is a vault map before rendering.
 type drawing struct {
-	// Base holds the walls, the trunk lines, and their components. Accent
-	// holds the intrusion route and its components.
+	// Base holds the walls, the trunk lines, the pad traces, and their
+	// components. Accent holds the intrusion routes and their components.
 	Base   layer
 	Accent layer
 }
@@ -130,13 +130,16 @@ func draw(l *lattice, vaults []vault, m maze, out outside) drawing {
 	for _, trunk := range out.trunks {
 		d.Base.addTrace(expandCells(trunk, step), l.o.TrunkLines, false)
 	}
+	for _, pad := range out.pads {
+		d.Base.addTrace(expandCells(pad, step), 1, false)
+	}
 
-	if out.intrusion != nil {
-		core := vaults[out.target].center
-		port := out.intrusion[len(out.intrusion)-1]
+	for _, route := range out.intrusions {
+		core := vaults[route.target].center
+		port := route.path[len(route.path)-1]
 		d.Accent.addComponent(core, hexgrid.ComponentStyleTriple, coreScale)
 		d.Accent.addComponent(port, hexgrid.ComponentStyleTriple, portRadiusScale)
-		d.Accent.addTrace(out.intrusion, 1, false)
+		d.Accent.addTrace(route.path, 1, false)
 	}
 	d.hideCoveredComponents()
 	return d

@@ -44,6 +44,9 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.CorridorStep = 3
 			o.Straightness = 0.2
 			o.TrunkLines = 3
+			o.IntrusionRoutes = 3
+			o.TrunksPerVault = 3
+			o.PadTracesPerVault = 10
 		}},
 	}
 

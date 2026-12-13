@@ -2,9 +2,10 @@
 // vault on a hexagonal lattice. Each vault is a core inside concentric
 // hexagonal walls, and a maze fills the bands between the walls. The passages
 // of the maze are the open space between the walls, and gates are openings in
-// the walls. An optional intrusion route runs from the canvas edge through an
-// opening in a vault's outer wall and along the passages to the core, and
-// optional trunk lines connect several vaults.
+// the walls. Optional intrusion routes run from the canvas edge through an
+// opening in a vault's outer wall and along the passages to the core. Optional
+// trunk lines connect several vaults, and optional pad traces run from the
+// outer walls to terminal pads on empty cells.
 package vault
 
 import (
@@ -26,7 +27,7 @@ type Options struct {
 	// BaseColor is the color of the vault walls, the maze walls, and the trunk
 	// lines.
 	BaseColor string
-	// AccentColor is the color of the intrusion route.
+	// AccentColor is the color of the intrusion routes.
 	AccentColor string
 	// GridColor is the color of the background grid. If it is empty, the
 	// background grid uses BaseColor.
@@ -43,7 +44,7 @@ type Options struct {
 	BaseGlowBlurRadius float64
 	// BaseGlowOpacity is the opacity of the base glow, from 0 to 1.
 	BaseGlowOpacity float64
-	// AccentGlow adds a neon bloom to the intrusion route.
+	// AccentGlow adds a neon bloom to the intrusion routes.
 	AccentGlow bool
 	// AccentGlowBlurRadius is the Gaussian blur standard deviation of the
 	// accent glow, in inches.
@@ -73,15 +74,30 @@ type Options struct {
 	// straight passages, and a lower value gives more twisting passages.
 	Straightness float64
 
-	// IntrusionRoute draws a route in AccentColor that starts at an access
-	// port on the canvas edge, enters a vault through an opening in its outer
-	// wall, and follows the passages of the maze to the vault's core.
-	IntrusionRoute bool
-	// Trunks connects the vaults with trunk lines between sockets in their
-	// outer walls. It has no effect if the map has only one vault.
-	Trunks bool
+	// IntrusionRoutes is the number of vaults that get an intrusion route
+	// (0-8). Each route is drawn in AccentColor. It starts at an access port
+	// on the canvas edge, enters a vault through an opening in its outer
+	// wall, and follows the passages of the maze to the vault's core. The
+	// generator picks the vaults at random. If IntrusionRoutes is at least
+	// the number of vaults, every vault gets a route. A vault gets no route
+	// if no path from its openings reaches the canvas edge.
+	IntrusionRoutes int
+	// TrunksPerVault is the best-effort number of trunk lines that end at
+	// each vault (0-6). Trunk lines run between sockets in the outer walls of
+	// two vaults. If TrunksPerVault is greater than zero, the generator first
+	// connects all the vaults, even if that gives a vault more trunk lines
+	// than TrunksPerVault. It then adds trunk lines between nearby vaults
+	// until each vault has TrunksPerVault of them or no more fit. Two vaults
+	// can have several trunk lines between them. TrunksPerVault has no effect
+	// if the map has only one vault.
+	TrunksPerVault int
 	// TrunkLines is the number of parallel traces in each trunk line (1-3).
 	TrunkLines int
+	// PadTracesPerVault is the best-effort number of pad traces that leave
+	// each vault (0-24). A pad trace starts at a socket in a vault's outer
+	// wall, runs a short way across the empty cells outside the vault, and
+	// ends at a terminal pad.
+	PadTracesPerVault int
 
 	// Pitch is the center-to-center spacing of neighboring lattice positions.
 	// The sizes of the components scale with the pitch.
@@ -98,7 +114,7 @@ type Options struct {
 	// parallel traces in a wall or a trunk line.
 	TraceSpacing float64
 	// NodeRadius is the radius of the hollow terminal pads at the free ends of
-	// the maze walls.
+	// the maze walls and the pad traces.
 	NodeRadius float64
 
 	// ShowBackgroundGrid draws the background hexagon grid.
@@ -130,9 +146,10 @@ func DefaultOptions() Options {
 		WallLines:                   3,
 		CorridorStep:                2,
 		Straightness:                0.6,
-		IntrusionRoute:              true,
-		Trunks:                      true,
+		IntrusionRoutes:             1,
+		TrunksPerVault:              2,
 		TrunkLines:                  2,
+		PadTracesPerVault:           6,
 		Pitch:                       0.16,
 		ComponentStrokeWidth:        0.007,
 		ComponentMiddleHexagonScale: 0.60,
@@ -227,7 +244,10 @@ func normalizeOptions(o Options) (Options, error) {
 		{"gate count", o.GatesPerWall, 1, 4},
 		{"wall line count", o.WallLines, 1, 3},
 		{"corridor step", o.CorridorStep, 2, 4},
+		{"intrusion route count", o.IntrusionRoutes, 0, 8},
+		{"trunks per vault", o.TrunksPerVault, 0, 6},
 		{"trunk line count", o.TrunkLines, 1, 3},
+		{"pad traces per vault", o.PadTracesPerVault, 0, 24},
 	} {
 		if item.value < item.low || item.value > item.high {
 			return o, fmt.Errorf("%s must be from %d to %d", item.name, item.low, item.high)
