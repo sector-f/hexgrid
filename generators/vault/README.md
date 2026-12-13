@@ -44,7 +44,11 @@ The generator lays out the map on corridor cells, which are the lattice position
 
 ### Vaults
 
-A single vault sits at the center of the canvas. For several vaults, the generator chooses up to `VaultCount` centers with Mitchell's best-candidate algorithm, which keeps the vaults well separated. It tries eight such layouts and keeps the layout whose vaults cover the most area. Each vault is as large as its surroundings allow: its outer wall stays at least two steps from the canvas edge and at least three steps from the outer wall of every other vault. If the canvas has no room for another vault, the generator places fewer vaults than `VaultCount`.
+A vault's outer wall stays at least two steps from the canvas edge and at least three steps from the outer wall of every other vault. The generator places the vaults in two stages.
+
+First, it packs `VaultCount` vaults of one radius as large as possible. It sorts the corridor cells along 24 random directions, as if a line swept across the canvas in each direction. For a given radius, it visits the cells in the order of one sweep and places a vault at each cell that leaves room for the vault and lies far enough from the vaults placed before. A sweep packs the vaults against one side of the canvas and against each other, which leaves the rest of the canvas free for more vaults. The generator binary searches for the largest radius at which at least one of the 24 sweeps places every vault, and it picks one of the successful sweeps at random. If the vaults do not fit even at the smallest radius of two steps, it places fewer vaults than `VaultCount`.
+
+Second, it inflates the vaults. In each of three rounds, it visits the vaults in a random order. It moves each vault to the cell where the vault can be largest, given the other vaults as they are, and it makes the vault that large. If several cells allow the same radius, the vault moves to the one nearest the middle of those cells. A vault never shrinks, so every vault stays at least as large as the packed radius. The vaults that move first take the most free space, so the vaults can end up with different sizes. A single vault moves to the middle of the canvas and fills it.
 
 Each vault has `Walls` concentric hexagonal walls, which divide the vault into bands. The core band lies inside the innermost wall, and each other band lies between two neighboring walls. The walls are evenly spaced and at least two steps apart, so that every band holds at least two rings of triangles. If a vault is too small for `Walls` walls, it has fewer.
 
@@ -70,9 +74,9 @@ The trunk lines and the pad traces start and end at sockets in the outer walls. 
 
 ### Trunk lines
 
-If `TrunksPerVault` is greater than zero and the map has more than one vault, trunk lines of `TrunkLines` traces connect the vaults. The generator first considers the pairs of vaults from the closest pair to the farthest pair, and it connects a pair unless trunk lines already connect the two vaults. This is Kruskal's algorithm for a minimum spanning tree. If no trunk line fits between two vaults, a longer trunk line can still connect them through other vaults. This first pass connects every vault that it can, even if a vault ends up with more than `TrunksPerVault` trunk lines.
+If `TrunksPerVault` is greater than zero and the map has more than one vault, trunk lines of `TrunkLines` traces connect the vaults. The generator first considers the pairs of vaults from the closest pair to the farthest pair, and it connects a pair unless trunk lines already connect the two vaults. This is Kruskal's algorithm for a minimum spanning tree. If no trunk line fits between two vaults, a longer trunk line can still connect them through other vaults. The generator runs this pass twice. The first run accepts only direct trunk lines, which are at most 1.5 times as long as the distance between their sockets. The second run accepts any trunk line, so a long detour around a vault connects only vaults that no direct trunk line can reach. These passes connect every vault that they can, even if a vault ends up with more than `TrunksPerVault` trunk lines.
 
-The generator then makes more passes over the pairs, closest pair first. In each pass, it adds a trunk line to each pair whose vaults both have fewer than `TrunksPerVault` trunk lines, and it stops after a pass that adds no trunk line. Two vaults can therefore have several trunk lines between them. For each trunk line, the generator tries the four closest pairs of free sockets.
+The generator then makes more passes over the pairs, closest pair first. In each pass, it adds a direct trunk line to each pair whose vaults both have fewer than `TrunksPerVault` trunk lines, and it stops after a pass that adds no trunk line. Two vaults can therefore have several trunk lines between them. For each trunk line, the generator tries the four closest pairs of free sockets.
 
 ### Pad traces
 

@@ -2,6 +2,7 @@ package vault
 
 import (
 	"cmp"
+	"math"
 	"math/rand"
 	"slices"
 
@@ -13,12 +14,12 @@ import (
 const sqrt3 = 1.7320508075688772935
 
 const (
-	// placementTrials is the number of layouts of several vaults that
-	// placeVaults compares.
-	placementTrials = 8
-	// placementCandidates is the number of random cells that placeCenters
-	// compares when it chooses the center of each vault.
-	placementCandidates = 12
+	// packingTrials is the number of sweep directions that packCenters tries
+	// for each radius.
+	packingTrials = 24
+	// inflateRounds is the number of times that inflate moves and grows each
+	// vault.
+	inflateRounds = 3
 	// minVaultRadius is the smallest radius of a vault's outer wall, in
 	// corridor steps. A vault of this radius has one wall around a core band
 	// of one ring.
@@ -198,40 +199,30 @@ func (v vault) band(l *lattice, t tri) int {
 	return -1
 }
 
-// placeVaults chooses up to o.VaultCount vault centers and gives each vault its
-// walls and gates. A single vault sits at the center of the canvas. For several
-// vaults, the function tries placementTrials layouts and keeps the one whose
-// vaults cover the most area.
+// placeVaults places up to o.VaultCount vaults and gives each vault its walls
+// and gates. It packs vaults of one radius as large as possible with
+// packCenters, and it then moves the vaults apart and lets each of them grow
+// into the free space around it with inflate. If the canvas has no room for
+// o.VaultCount vaults, placeVaults places fewer.
 func placeVaults(l *lattice, rng *rand.Rand) []vault {
 	var centers []hexgrid.GridPosition
-	origin := hexgrid.GridPosition{}
-	if l.o.VaultCount == 1 && l.inDomain[origin] && l.room(origin, nil) >= minVaultRadius {
-		centers = append(centers, origin)
+	radius := 0
+	for count := l.o.VaultCount; count > 0 && centers == nil; count-- {
+		centers, radius = l.packCenters(count, rng)
 	}
-	if l.o.VaultCount > 1 {
-		bestArea := -1
-		for range placementTrials {
-			trial := l.placeCenters(rng)
-			area := 0
-			for _, center := range trial {
-				radius := l.room(center, trial)
-				area += radius * radius
-			}
-			if area > bestArea {
-				centers, bestArea = trial, area
-			}
-		}
+	if centers == nil {
+		return nil
 	}
+	centers, radii := l.inflate(centers, radius, rng)
 
 	vaults := make([]vault, len(centers))
 	for i, center := range centers {
-		radius := l.room(center, centers)
-		count := min(l.o.Walls, radius/2)
+		count := min(l.o.Walls, radii[i]/2)
 		v := vault{center: center}
 		// Integer division spaces the walls evenly. Neighboring walls are at
 		// least two steps apart, so that every band holds a ring of cells.
 		for k := range count {
-			v.walls = append(v.walls, (k+1)*radius/count)
+			v.walls = append(v.walls, (k+1)*radii[i]/count)
 		}
 		for _, wallRadius := range v.walls {
 			v.gates = append(v.gates, chooseGates(l, rng, center, wallRadius))
@@ -241,44 +232,163 @@ func placeVaults(l *lattice, rng *rand.Rand) []vault {
 	return vaults
 }
 
-// room returns the largest radius, in corridor steps, of a vault at center
-// that keeps edgeClearance steps from the canvas edge and vaultClearance steps
-// from the vaults at the other centers.
-func (l *lattice) room(center hexgrid.GridPosition, centers []hexgrid.GridPosition) int {
-	radius := l.edgeDistance[center] - edgeClearance
-	for _, other := range centers {
-		if other != center {
-			radius = min(radius, (l.distance(center, other)-vaultClearance)/2)
-		}
-	}
-	return radius
+// edgeRoom returns the largest radius, in corridor steps, of a vault at center
+// that keeps edgeClearance steps from the canvas edge.
+func (l *lattice) edgeRoom(center hexgrid.GridPosition) int {
+	return l.edgeDistance[center] - edgeClearance
 }
 
-// placeCenters chooses up to o.VaultCount vault centers with Mitchell's
-// best-candidate algorithm. For each vault, it draws placementCandidates random
-// cells and keeps the one that leaves room for the largest vault, given the
-// centers chosen so far. It stops early if no candidate leaves room for a
-// vault.
-func (l *lattice) placeCenters(rng *rand.Rand) []hexgrid.GridPosition {
-	var centers []hexgrid.GridPosition
-	for len(centers) < l.o.VaultCount {
-		var best hexgrid.GridPosition
-		bestRoom := minVaultRadius - 1
-		for range placementCandidates {
-			candidate := l.cells[rng.Intn(len(l.cells))]
-			if slices.Contains(centers, candidate) {
-				continue
-			}
-			if r := l.room(candidate, centers); r > bestRoom {
-				best, bestRoom = candidate, r
-			}
-		}
-		if bestRoom < minVaultRadius {
-			break
-		}
-		centers = append(centers, best)
+// packCenters finds a large radius at which count vaults of that radius fit on
+// the canvas, and it returns their centers and the radius. Two vaults of radius
+// r fit if their centers are at least 2r+vaultClearance steps apart. It
+// prepares packingTrials random sweep orders, and it binary searches the
+// radii from minVaultRadius to the largest radius that the canvas allows. At
+// each radius, it tries every sweep order with sweepPack. At the radius it
+// finds, it picks one of the packings that succeed at random. It returns nil if
+// count vaults do not fit even at minVaultRadius.
+//
+// The binary search assumes that if no sweep order packs the vaults at one
+// radius, none packs them at a larger radius. Greedy packings can break that
+// rule, so the search can rarely settle one step below the largest radius at
+// which a sweep order succeeds. inflate makes up for such a step.
+func (l *lattice) packCenters(count int, rng *rand.Rand) ([]hexgrid.GridPosition, int) {
+	largest := 0
+	for _, cell := range l.cells {
+		largest = max(largest, l.edgeRoom(cell))
 	}
-	return centers
+	orders := make([][]hexgrid.GridPosition, packingTrials)
+	for i := range orders {
+		orders[i] = l.sweepOrder(rng.Float64() * 2 * math.Pi)
+	}
+
+	var best [][]hexgrid.GridPosition
+	bestRadius := 0
+	low, high := minVaultRadius, largest
+	for low <= high {
+		radius := (low + high) / 2
+		var packings [][]hexgrid.GridPosition
+		for _, order := range orders {
+			if centers := l.sweepPack(order, count, radius); centers != nil {
+				packings = append(packings, centers)
+			}
+		}
+		if len(packings) > 0 {
+			best, bestRadius = packings, radius
+			low = radius + 1
+		} else {
+			high = radius - 1
+		}
+	}
+	if best == nil {
+		return nil, 0
+	}
+	return best[rng.Intn(len(best))], bestRadius
+}
+
+// sweepOrder returns the corridor cells in the order in which a line that
+// moves across the canvas in the direction of angle reaches them. The angle is
+// measured in radians in the plane of the SVG.
+func (l *lattice) sweepOrder(angle float64) []hexgrid.GridPosition {
+	dx, dy := math.Cos(angle), math.Sin(angle)
+	type swept struct {
+		cell hexgrid.GridPosition
+		key  float64
+	}
+	cells := make([]swept, len(l.cells))
+	for i, cell := range l.cells {
+		point := gridgeom.PositionToPoint(cell.Q, cell.R, l.o.Width, l.o.Height, l.o.Pitch, l.o.Orientation)
+		cells[i] = swept{cell: cell, key: point.X*dx + point.Y*dy}
+	}
+	slices.SortStableFunc(cells, func(a, b swept) int { return cmp.Compare(a.key, b.key) })
+	order := make([]hexgrid.GridPosition, len(cells))
+	for i, c := range cells {
+		order[i] = c.cell
+	}
+	return order
+}
+
+// sweepPack places count vaults of the given radius greedily. It visits the
+// cells in order, and it places a vault at each cell that leaves room for the
+// vault and lies far enough from the vaults placed before. If order is a sweep
+// order, the sweep packs the vaults against one side of the canvas and against
+// each other, which leaves the rest of the canvas free for more vaults.
+// sweepPack returns nil if fewer than count vaults fit.
+func (l *lattice) sweepPack(order []hexgrid.GridPosition, count, radius int) []hexgrid.GridPosition {
+	var centers []hexgrid.GridPosition
+	for _, cell := range order {
+		if l.edgeRoom(cell) < radius {
+			continue
+		}
+		farEnough := !slices.ContainsFunc(centers, func(center hexgrid.GridPosition) bool {
+			return l.distance(center, cell) < 2*radius+vaultClearance
+		})
+		if farEnough {
+			centers = append(centers, cell)
+			if len(centers) == count {
+				return centers
+			}
+		}
+	}
+	return nil
+}
+
+// inflate returns new centers and radii for vaults that packCenters packed at
+// radius. In each of inflateRounds rounds, it visits the vaults in a random
+// order. It moves each vault to the cell where the vault can be largest, given
+// the current centers and radii of the other vaults, and makes the vault that
+// large. If several cells allow the same radius, inflate picks the one nearest
+// the middle of those cells, so the vault sits in the middle of the free space.
+// A vault never shrinks, because its current cell always allows its current
+// radius.
+func (l *lattice) inflate(packed []hexgrid.GridPosition, radius int, rng *rand.Rand) ([]hexgrid.GridPosition, []int) {
+	centers := slices.Clone(packed)
+	radii := make([]int, len(centers))
+	for i := range radii {
+		radii[i] = radius
+	}
+	for range inflateRounds {
+		for _, i := range rng.Perm(len(centers)) {
+			largest := radii[i]
+			var best []hexgrid.GridPosition
+			for _, cell := range l.cells {
+				room := l.edgeRoom(cell)
+				for j, other := range centers {
+					if j != i {
+						room = min(room, l.distance(cell, other)-vaultClearance-radii[j])
+					}
+				}
+				if room > largest {
+					largest, best = room, nil
+				}
+				if room == largest {
+					best = append(best, cell)
+				}
+			}
+			centers[i] = middle(best)
+			radii[i] = largest
+		}
+	}
+	return centers, radii
+}
+
+// middle returns the cell of cells that lies nearest the mean of their
+// positions. If several cells are equally near, it returns the first of them.
+func middle(cells []hexgrid.GridPosition) hexgrid.GridPosition {
+	var sumQ, sumR float64
+	for _, cell := range cells {
+		sumQ += float64(cell.Q)
+		sumR += float64(cell.R)
+	}
+	meanQ, meanR := sumQ/float64(len(cells)), sumR/float64(len(cells))
+	// squaredDistance measures the distance from cell to the mean in the
+	// plane, where the axial axes meet at 60 degrees.
+	squaredDistance := func(cell hexgrid.GridPosition) float64 {
+		dq, dr := float64(cell.Q)-meanQ, float64(cell.R)-meanR
+		return dq*dq + dq*dr + dr*dr
+	}
+	return slices.MinFunc(cells, func(a, b hexgrid.GridPosition) int {
+		return cmp.Compare(squaredDistance(a), squaredDistance(b))
+	})
 }
 
 // chooseGates picks up to o.GatesPerWall openings in the wall of the given

@@ -20,6 +20,9 @@ const (
 	// maxTrunkAttempts is the number of socket pairs that planTrunk tries for
 	// each pair of vaults before it gives up on that pair.
 	maxTrunkAttempts = 4
+	// maxTrunkDetour is the largest ratio between the length of an extra
+	// trunk line and the distance between its sockets.
+	maxTrunkDetour = 1.5
 	// A pad trace runs straight for 1 to padMaxRun corridor steps. It can then
 	// turn 60 degrees and run 1 to padMaxTail more steps.
 	padMaxRun  = 3
@@ -153,10 +156,14 @@ func (p *planner) planIntrusions(m maze) {
 // planTrunks plans the trunk lines. It first connects the vaults with
 // Kruskal's algorithm for a minimum spanning tree: it considers the pairs of
 // vaults from the closest pair to the farthest pair, and it connects a pair
-// unless trunk lines already connect the two vaults. It then makes more passes
-// over the pairs, closest pair first, and it adds a trunk line to each pair
-// whose vaults both have fewer than o.TrunksPerVault trunk lines. It stops when
-// a pass adds no trunk line.
+// unless trunk lines already connect the two vaults. This first pass accepts
+// only direct trunk lines, and a second pass of the same kind accepts any
+// trunk line, so that a long detour connects only vaults that no direct trunk
+// line can reach. planTrunks then makes more passes over the pairs, closest
+// pair first, and it adds a trunk line to each pair whose vaults both have
+// fewer than o.TrunksPerVault trunk lines. It stops when a pass adds no trunk
+// line. The trunk lines of these later passes must be direct, so that an extra
+// trunk line never wraps around a vault.
 func (p *planner) planTrunks() {
 	if p.l.o.TrunksPerVault == 0 || len(p.vaults) < 2 {
 		return
@@ -175,17 +182,22 @@ func (p *planner) planTrunks() {
 		return group[i]
 	}
 	degree := make([]int, len(p.vaults))
-	// failed records the pairs that have no room for another trunk line. A
-	// pair that fails once fails again later, because every new path only
-	// uses more cells.
-	failed := make(map[[2]int]bool)
-	connect := func(pair [2]int) bool {
-		if failed[pair] {
+	// failed records the pairs that have no room for another trunk line,
+	// separately for direct trunk lines and for any trunk lines. A pair that
+	// fails once fails again later, because every new path only uses more
+	// cells.
+	type attempt struct {
+		pair   [2]int
+		direct bool
+	}
+	failed := make(map[attempt]bool)
+	connect := func(pair [2]int, direct bool) bool {
+		if failed[attempt{pair, direct}] {
 			return false
 		}
-		path := planTrunk(p.l, p.vaults[pair[0]], p.vaults[pair[1]], p.result.sockets, p.isFree)
+		path := planTrunk(p.l, p.vaults[pair[0]], p.vaults[pair[1]], p.result.sockets, p.isFree, direct)
 		if path == nil {
-			failed[pair] = true
+			failed[attempt{pair, direct}] = true
 			return false
 		}
 		p.result.trunks = append(p.result.trunks, path)
@@ -197,15 +209,17 @@ func (p *planner) planTrunks() {
 	}
 
 	pairs := vaultPairs(p.l, p.vaults)
-	for _, pair := range pairs {
-		if find(pair[0]) != find(pair[1]) && connect(pair) {
-			group[find(pair[0])] = find(pair[1])
+	for _, direct := range []bool{true, false} {
+		for _, pair := range pairs {
+			if find(pair[0]) != find(pair[1]) && connect(pair, direct) {
+				group[find(pair[0])] = find(pair[1])
+			}
 		}
 	}
 	for added := true; added; {
 		added = false
 		for _, pair := range pairs {
-			if degree[pair[0]] < p.l.o.TrunksPerVault && degree[pair[1]] < p.l.o.TrunksPerVault && connect(pair) {
+			if degree[pair[0]] < p.l.o.TrunksPerVault && degree[pair[1]] < p.l.o.TrunksPerVault && connect(pair, true) {
 				added = true
 			}
 		}
@@ -378,17 +392,23 @@ func vaultPairs(l *lattice, vaults []vault) [][2]int {
 // planTrunk finds a trunk line between two sockets in the outer walls of a
 // and b, which sockets chooses. planTrunk tries up to maxTrunkAttempts pairs of
 // sockets, closest pair first, and returns nil if none of them has a free
-// path.
-func planTrunk(l *lattice, a, b vault, used map[hexgrid.GridPosition]bool, isFree func(hexgrid.GridPosition) bool) []hexgrid.GridPosition {
+// path. If direct is true, planTrunk rejects a path that is more than
+// maxTrunkDetour times as long as the distance between its sockets.
+func planTrunk(l *lattice, a, b vault, used map[hexgrid.GridPosition]bool, isFree func(hexgrid.GridPosition) bool, direct bool) []hexgrid.GridPosition {
 	for i, ends := range socketPairs(l, a, b, used) {
 		if i == maxTrunkAttempts {
 			break
 		}
 		from, to := ends[0], ends[1]
 		canStep := func(_, next hexgrid.GridPosition) bool { return next == to || isFree(next) }
-		if path := l.route(from, -1, l.o.CorridorStep, canStep, func(cell hexgrid.GridPosition) bool { return cell == to }); path != nil {
-			return path
+		path := l.route(from, -1, l.o.CorridorStep, canStep, func(cell hexgrid.GridPosition) bool { return cell == to })
+		if path == nil {
+			continue
 		}
+		if direct && float64(len(path)-1) > maxTrunkDetour*float64(l.distance(from, to)) {
+			continue
+		}
+		return path
 	}
 	return nil
 }

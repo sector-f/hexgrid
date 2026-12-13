@@ -156,6 +156,33 @@ func TestSingleVaultSitsAtTheCenter(t *testing.T) {
 	}
 }
 
+// TestVaultsFillTheCanvas checks that placeVaults places every requested vault
+// on the default canvas and makes every vault at least as large as the largest
+// radius at which that many vaults of one size fit. An exhaustive search found
+// those radii, and no larger radius fits for any of these counts.
+func TestVaultsFillTheCanvas(t *testing.T) {
+	tests := []struct{ count, radius int }{
+		{1, 11}, {2, 6}, {3, 5}, {4, 4}, {5, 4}, {6, 3}, {7, 3}, {8, 3},
+	}
+	for _, tt := range tests {
+		o := DefaultOptions()
+		o.VaultCount = tt.count
+		l := newLattice(o)
+		for seed := range int64(3) {
+			vaults := placeVaults(&l, rand.New(rand.NewSource(seed)))
+			if len(vaults) != tt.count {
+				t.Errorf("count %d, seed %d: placed %d vaults", tt.count, seed, len(vaults))
+				continue
+			}
+			for i, v := range vaults {
+				if v.radius() < tt.radius {
+					t.Errorf("count %d, seed %d: vault %d has radius %d, want at least %d", tt.count, seed, i, v.radius(), tt.radius)
+				}
+			}
+		}
+	}
+}
+
 // TestVaultsAreSeparated checks that the outer walls of the vaults keep their
 // clearance from each other and from the canvas edge, and that every gate is
 // an edge of its wall's ring between a triangle inside the wall and a triangle
@@ -304,7 +331,7 @@ func TestIntrusionRoutesRunFromTheCoresToTheEdge(t *testing.T) {
 func TestTrunksConnectTheVaults(t *testing.T) {
 	o := DefaultOptions()
 	o.VaultCount = 4
-	l, vaults, _, out := planForTest(o, 4)
+	l, vaults, _, out := planForTest(o, 0)
 
 	owner := make(map[hexgrid.GridPosition]int)
 	for i, v := range vaults {
@@ -341,12 +368,12 @@ func TestTrunksConnectTheVaults(t *testing.T) {
 
 	o.VaultCount = 2
 	o.TrunksPerVault = 3
-	if _, vaults, _, out := planForTest(o, 4); len(vaults) != 2 || len(out.trunks) < 2 {
+	if _, vaults, _, out := planForTest(o, 0); len(vaults) != 2 || len(out.trunks) < 2 {
 		t.Errorf("%d vaults have %d trunk lines, want two vaults with several trunk lines", len(vaults), len(out.trunks))
 	}
 
 	o.TrunksPerVault = 0
-	if _, _, _, out := planForTest(o, 4); len(out.trunks) != 0 {
+	if _, _, _, out := planForTest(o, 0); len(out.trunks) != 0 {
 		t.Errorf("the map has %d trunk lines with trunks disabled", len(out.trunks))
 	}
 }

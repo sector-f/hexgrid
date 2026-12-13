@@ -16,13 +16,13 @@ This image uses the same seed as the first image, with a dark background and a g
 
 ## Network
 
-With `--vault-count 4 --walls 3`, the map holds four smaller vaults. Trunk lines connect them, and each vault has up to two trunk lines by default. With `--intrusion-routes 4`, every vault gets an intrusion route. This image enables both glows.
+With `--vault-count 4 --walls 3`, the map holds four smaller vaults. Trunk lines connect them, and by default the generator aims for two trunk lines at each vault. With `--intrusion-routes 4`, every vault gets an intrusion route. This image enables both glows.
 
 ![Network](03-network.svg)
 
 ## Sprawl
 
-With `--vault-count 8 --walls 2 --gates-per-wall 3`, the generator places as many small vaults as fit on the canvas. The extra gates give each wall more openings, so the mazes have more ways in. With `--intrusion-routes 3`, three of the vaults get an intrusion route.
+With `--vault-count 8 --walls 2 --gates-per-wall 3`, the canvas holds eight vaults. The generator packs them as large as it can and then lets each vault grow into the free space around it, so the vaults have different sizes. The extra gates give each wall more openings, so the mazes have more ways in. With `--intrusion-routes 3`, three of the vaults get an intrusion route.
 
 ![Sprawl](04-sprawl.svg)
 
@@ -46,7 +46,7 @@ With `--corridor-step 4`, the triangles of the maze are four lattice steps on a 
 
 ## Flat orientation
 
-With `--orientation flat`, the lattice has vertical lines instead of horizontal ones, so the walls have vertical sides. This image holds two vaults, and each of them gets an intrusion route. With `--trunks-per-vault 3`, the generator tries to connect the two vaults with three trunk lines, and two of them fit in this image.
+With `--orientation flat`, the lattice has vertical lines instead of horizontal ones, so the walls have vertical sides. This image holds two vaults, and each of them gets an intrusion route. With `--trunks-per-vault 3`, the generator tries to connect the two vaults with three trunk lines, and it draws as many of them as fit.
 
 ![Flat orientation](08-flat-orientation.svg)
 
