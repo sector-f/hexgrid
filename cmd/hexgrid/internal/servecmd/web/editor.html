@@ -135,7 +135,9 @@
     .mark.hover { stroke: var(--text); fill: #ffffff14; }
     .mark.selected { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke-dasharray: 5 3; }
     .mark.danger { stroke: var(--danger); fill: color-mix(in srgb, var(--danger) 15%, transparent); }
-    .mark.line { fill: none; stroke-width: 10px; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+    /* The editor sets the stroke width of a trace's mark in inches, so the
+       mark scales with the zoom like the trace that it covers. */
+    #marks .mark.line { fill: none; vector-effect: none; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
     .mark.line.hover { stroke: var(--text); }
     .mark.line.selected { stroke: var(--accent); stroke-dasharray: none; }
     .mark.line.danger { stroke: var(--danger); }
