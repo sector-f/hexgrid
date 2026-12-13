@@ -87,4 +87,29 @@ for corruption in 0 0.1 0.25; do
     -o "15-corruption-$corruption.svg"
 done
 
+# The same sigil as 02-neon.svg, with symmetric branches.
+./hexgrid sigil --seed 42 --background "$dark" \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' --accent-glow \
+  --component-branch-groups 4 --pad-branch-groups 4 \
+  -o 16-branches.svg
+
+./hexgrid sigil --seed 4 --background '#07140d' \
+  --base-color '#76e39a' --accent-color '#e8f06b' --accent-glow \
+  --symmetry d3 --component-groups 10 \
+  --component-branch-groups 10 --pad-branch-groups 10 \
+  -o 17-triangle-branches.svg
+
+# The same sigil as 05-mirror.svg, with overgrowth.
+./hexgrid sigil --seed 7 --background '#120824' \
+  --base-color '#b967ff' --accent-color '#ff6ad5' --base-glow --accent-glow \
+  --symmetry mirror --component-groups 16 --extra-connections 4 \
+  --overgrowth 0.5 \
+  -o 18-overgrowth.svg
+
+./hexgrid sigil --seed 2 --background "$dark" \
+  --base-color '#f2c14e' --accent-color '#b15eff' --accent-glow \
+  --breaches 3 --breach-color '#ff2e63' --breach-glow \
+  --component-branch-groups 4 --pad-branch-groups 4 --overgrowth 0.5 \
+  -o 19-overgrown-breaches.svg
+
 rm hexgrid

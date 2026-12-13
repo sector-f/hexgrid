@@ -83,10 +83,14 @@ func buildSigil(ctx context.Context, o Options, rng *rand.Rand) (*builder, error
 	}
 	b.addExtraConnections()
 	b.addRays()
+	b.addBranchGroups()
 	// Corruption comes before the breaches, so that a breach can follow only
 	// the traces that corruption left intact.
 	b.corrupt()
 	b.addBreaches()
+	// Overgrowth comes last, so that branches can grow from the damaged
+	// traces and from the breach routes.
+	b.addOvergrowth()
 	return b, nil
 }
 

@@ -51,6 +51,9 @@ func TestSigilOptionsSupportsEveryOption(t *testing.T) {
 		"--accent-center=false",
 		"--corruption=0.2",
 		"--breaches=3",
+		"--component-branch-groups=3",
+		"--pad-branch-groups=4",
+		"--overgrowth=0.25",
 		"--breach-color=#00ff00",
 		"--breach-glow",
 		"--pitch=0.2",
@@ -78,6 +81,9 @@ func TestSigilOptionsSupportsEveryOption(t *testing.T) {
 	}
 	if g.Corruption != 0.2 || g.Breaches != 3 || g.BreachColor != "#00ff00" || !g.BreachGlow {
 		t.Errorf("chaos options = (%g, %d, %q, %v), want (0.2, 3, #00ff00, true)", g.Corruption, g.Breaches, g.BreachColor, g.BreachGlow)
+	}
+	if g.ComponentBranchGroups != 3 || g.PadBranchGroups != 4 || g.Overgrowth != 0.25 {
+		t.Errorf("branch options = (%d, %d, %g), want (3, 4, 0.25)", g.ComponentBranchGroups, g.PadBranchGroups, g.Overgrowth)
 	}
 	if g.Pitch != 0.2 || !g.ShowBackgroundGrid {
 		t.Errorf("grid options = (%g, %v), want (0.2, true)", g.Pitch, g.ShowBackgroundGrid)

@@ -63,8 +63,11 @@ func TestSigilRequestMapsToOptions(t *testing.T) {
 			ShowBackgroundGrid:          true,
 			GridStrokeWidth:             0.004,
 		},
-		Seed:    " 42 ",
-		SeedSet: true,
+		Seed:                  " 42 ",
+		SeedSet:               true,
+		ComponentBranchGroups: 3,
+		PadBranchGroups:       4,
+		Overgrowth:            0.25,
 	}
 
 	got, err := req.options()
@@ -102,6 +105,9 @@ func TestSigilRequestMapsToOptions(t *testing.T) {
 		AccentCenter:                false,
 		Corruption:                  0.2,
 		Breaches:                    3,
+		ComponentBranchGroups:       3,
+		PadBranchGroups:             4,
+		Overgrowth:                  0.25,
 		Pitch:                       0.2,
 		ComponentStrokeWidth:        0.01,
 		ComponentMiddleHexagonScale: 0.65,
@@ -172,6 +178,8 @@ func TestSigilRequestRejectsInvalidOptions(t *testing.T) {
 		{"negative accent probability", func(r *sigilRequest) { r.AccentProbability = -0.1 }},
 		{"corruption above one", func(r *sigilRequest) { r.Corruption = 1.5 }},
 		{"too many breaches", func(r *sigilRequest) { r.Breaches = 9 }},
+		{"too many branch groups", func(r *sigilRequest) { r.PadBranchGroups = 21 }},
+		{"overgrowth above one", func(r *sigilRequest) { r.Overgrowth = 1.5 }},
 		{"bundles too wide", func(r *sigilRequest) { r.TraceSpacing = 0.2 }},
 		{"base glow opacity above one", func(r *sigilRequest) { r.BaseGlowOpacity = 1.1 }},
 		{"negative accent glow blur radius", func(r *sigilRequest) { r.AccentGlowBlurRadius = -0.1 }},

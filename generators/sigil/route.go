@@ -80,7 +80,21 @@ func (b *builder) route(from, to int) []hexgrid.GridPosition {
 	}
 	start, goal := b.components[from].position, b.components[to].position
 	bound := start.DistanceTo(goal) + routeSlack
-	first := routeState{cell: start, direction: -1}
+	canEnter := func(next hexgrid.GridPosition) bool {
+		if next.DistanceTo(start) > bound || next == start {
+			return false
+		}
+		return next == goal || b.canPass(next, from, to, false)
+	}
+	return search(routeState{cell: start, direction: -1}, goal, canEnter)
+}
+
+// search finds the cheapest path from first.cell to goal that enters only the
+// positions that canEnter accepts. If first.direction is not -1, the path
+// counts as arriving at first.cell in that direction, so that turning away from
+// it costs as much as any other turn. The path starts at first.cell, and search
+// returns nil if no path exists.
+func search(first routeState, goal hexgrid.GridPosition, canEnter func(hexgrid.GridPosition) bool) []hexgrid.GridPosition {
 	cost := map[routeState]int{first: 0}
 	previous := make(map[routeState]routeState)
 	queue := &routeQueue{{state: first}}
@@ -100,10 +114,7 @@ func (b *builder) route(from, to int) []hexgrid.GridPosition {
 		}
 		for d := range 6 {
 			next := current.cell.Add(latticepath.Direction(d))
-			if next.DistanceTo(start) > bound || next == start {
-				continue
-			}
-			if next != goal && !b.canPass(next, from, to, false) {
+			if !canEnter(next) {
 				continue
 			}
 			nextCost := item.cost + stepCost
@@ -183,8 +194,9 @@ func (b *builder) addConnection(path []hexgrid.GridPosition, ray bool) bool {
 				b.claimed[q] = true
 			}
 		}
-		b.connections = append(b.connections, connection{path: p, lines: lines, accent: accent, open: ray})
+		b.connections = append(b.connections, connection{path: p, lines: lines, accent: accent, open: ray, orbit: b.orbits})
 	}
+	b.orbits++
 	return true
 }
 

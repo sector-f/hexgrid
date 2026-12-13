@@ -1,6 +1,6 @@
 # Sigil examples
 
-These images show the `sigil` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the symmetry, the components, the connections, the corruption, and the breaches work.
+These images show the `sigil` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the symmetry, the components, the connections, the branches, the corruption, the breaches, and the overgrowth work.
 
 ## Default options
 
@@ -99,3 +99,27 @@ These three images use the same seed and 12 component groups with `--corruption`
 ![Corruption 0.1](15-corruption-0.1.svg)
 
 ![Corruption 0.25](15-corruption-0.25.svg)
+
+## Branches
+
+This image uses the same seed and colors as the [neon](#neon) image, with `--component-branch-groups 4 --pad-branch-groups 4`. Each branch leaves a component beside an existing trace and turns away from it, and the symmetry repeats each branch like any other trace. Most branches leave the large central component, which has the most room for extra lines. The branches that split from the spokes in pairs give the snowflake side shoots that end at components or terminal pads. Some branches to components use the accent color, so pink traces peel out of the cyan bundles.
+
+![Branches](16-branches.svg)
+
+## Many branches
+
+This image uses the same seed and options as the [triangle](#triangle) image, with 10 groups of each kind of branch.
+
+![Many branches](17-triangle-branches.svg)
+
+## Overgrowth
+
+This image uses the same seed and options as the [mirror](#mirror) image, with `--overgrowth 0.5`. Each trace grows one branch without symmetry with probability 0.5, so the branches break the symmetry of the mask. Overgrowth shows the most in a design with empty space for the branches to grow into. A crowded snowflake has little room left, so most of its traces cannot grow a branch.
+
+![Overgrowth](18-overgrowth.svg)
+
+## Overgrown breaches
+
+This image uses the same seed and options as the [breaches](#breaches) image, with symmetric branches and `--overgrowth 0.5`. Overgrowth comes after the breaches, and a branch that grows from a breach route has the breach color, so the breaches spread into the sigil.
+
+![Overgrown breaches](19-overgrown-breaches.svg)

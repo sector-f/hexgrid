@@ -50,7 +50,7 @@ func main() {
 
 The mirrors of every group include the vertical axis of the canvas, in either orientation, so every design is symmetric from left to right.
 
-Until the corruption and the breaches, which break the symmetry on purpose, the generator makes every decision for one representative and applies it to all of the representative's images. The set of distinct images of a position is its orbit. A component at a general position has as many images as the group has transforms. A component on a symmetry axis has fewer, and the central component has one.
+Until the corruption, the breaches, and the overgrowth, which break the symmetry on purpose, the generator makes every decision for one representative and applies it to all of the representative's images. The set of distinct images of a position is its orbit. A component at a general position has as many images as the group has transforms. A component on a symmetry axis has fewer, and the central component has one.
 
 ### Components
 
@@ -74,11 +74,23 @@ With probability `RayProbability`, each group of components sends a group of ray
 
 If `AccentCenter` is true, the central component is drawn in `AccentColor`.
 
+### Branches
+
+`ComponentBranchGroups` and `PadBranchGroups` add groups of branches after the rays. A branch leaves a component through the same side as an existing trace or ray, which is called its trunk, and the two traces form one bundle up to a position of the trunk where the branch turns 60 degrees away. The branch then runs to its own destination. A branch that `ComponentBranchGroups` requests routes to one of the four live components nearest to that position, other than the trunk's own components. A branch that `PadBranchGroups` requests runs a few steps and ends at a terminal pad that no other trace passes next to. Like every other trace, a branch avoids the symmetry axes and the footprints of other components, and the symmetry repeats it at every image.
+
+A branch can start at either end of a trace between two components, or at the start of a ray. The renderer can move a trace to a new place in a shared bundle only at a turn, or else at a short jog that needs room. A branch always turns where it splits, and a ray never needs to move, so a branch can split anywhere along a ray. From a trace that ends at a component, a branch splits only where the trace turns, or where the trace runs straight and a mirror image of the branch splits from the same position in the other direction. The trace then stays in the middle of the bundle between the two branches, which gives the spokes of a snowflake their side shoots.
+
+The lines of a trunk and of all its branches must fit through one side of the start component, with room for one more line at each edge of the bundle. Each group of branches uses as many lines as still fit, up to `MaxLines`, and the generator skips a group if it finds no room. The large central component has the most room, so most branches start there. With the default sizes, a side of the smallest components holds only one line, so those components never start a branch.
+
+A branch that ends at a pad uses `BaseColor`, because an accent trace must end at a component. A branch that ends at a component uses `AccentColor` if its trunk does, and otherwise with probability `AccentProbability`, in which case an accent trace peels out of a base bundle. A branch that grows from a breach route has the breach color (see [Overgrowth](#overgrowth)).
+
 ### Corruption
 
 `Corruption` breaks the symmetry of the finished design, as if the sigil were damaged. The generator removes each component except the central one with probability `Corruption`. A trace that ends at a removed component stops before that component's footprint and ends at a terminal pad, like a dangling wire. A trace whose components are both removed disappears, and so does a ray from a removed component. The generator then cuts each other trace between two components with probability `Corruption`: a gap of three steps opens at a random place between the footprints, and both pieces end at terminal pads. A damaged trace always uses `BaseColor`, because an accent trace must end at a component.
 
 Each copy of a component or a trace is damaged independently, so the damage has no symmetry, while the undamaged design keeps it.
+
+Corruption keeps the branches attached to their trunks. A cut always opens beyond the last position that a trace shares with its trunk or its branches. If corruption shortens a trunk so much that it no longer reaches beyond its branches, the trunk disappears, and its branches still run from the component. If the start component of a branch is removed, the branch disappears.
 
 ### Breaches
 
@@ -87,6 +99,12 @@ Each copy of a component or a trace is damaged independently, so the damage has 
 The generator adds the breaches after the corruption, so a breach never follows a cut trace or passes through a removed component. No two breaches share a trace, and the paths from the ports never share a position, so every breach takes its own way through the sigil, and the breaches meet only at shared components and at the center. If no port leads to an intact path, the generator adds fewer breaches. A sigil without a central component has no breaches.
 
 The breaches use `BreachColor`, in their own overlay with its own glow settings. The components on a breach show the breach color. That includes the central component, even if `AccentCenter` is true.
+
+### Overgrowth
+
+`Overgrowth` adds branches without symmetry after the corruption and the breaches. For each trace that is not a branch, the generator grows one branch with probability `Overgrowth`. The branch ends at a component or at a terminal pad, with equal probability, and the generator tries the other kind if the first one finds no room. An overgrowth branch follows the same rules as a symmetric branch, except that it may cross the symmetry axes, because it has no images. Overgrowth can also grow from the pieces of a trace that corruption cut and from the breach routes. A branch that grows from a breach route has the breach color, so the breach spreads into the sigil.
+
+Overgrowth shows the most in a design that has empty space, such as a `"mirror"` design. A crowded snowflake leaves little room, so most of its traces cannot grow a branch.
 
 ### Layers
 
@@ -121,6 +139,8 @@ All dimensions are in inches. The component radii are multiples of `Pitch`, so c
 | `AccentCenter` | `true` | Draws the central component in the accent color. |
 | `Corruption` | `0` | Probability that each component other than the center is removed, and that each trace between two components is cut. |
 | `Breaches` | `0` | Number of breach routes from the rim to the center, from 0 to 8. |
+| `ComponentBranchGroups`, `PadBranchGroups` | `0`, `0` | Best-effort numbers of groups of branches that end at components and at terminal pads, from 0 to 20. |
+| `Overgrowth` | `0` | Probability that each trace grows one branch without symmetry after the corruption and the breaches. |
 | `Pitch` | `0.18` | Distance between neighboring lattice positions. |
 | `ComponentStrokeWidth` | `0.008` | Outline width of the components. |
 | `ComponentMiddleHexagonScale`, `ComponentInnerHexagonScale` | `0.60`, `0.34` | Sizes of the inner outlines of double and triple components, relative to the outer radius. |

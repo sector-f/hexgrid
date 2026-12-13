@@ -48,13 +48,21 @@
         </div>
         <div class="hint">Connections grow from the center like a tree, and extra connections form loops. Each connection is a bundle of parallel traces. A group of components can send short rays outward that end at terminal pads.</div>
 
+        <div class="section-title">Branches</div>
+        <div class="fields">
+          <div class="field"><label for="componentBranchGroups">Branches to components</label><input id="componentBranchGroups" name="ComponentBranchGroups" type="number" min="0" max="20" step="1" required></div>
+          <div class="field"><label for="padBranchGroups">Branches to pads</label><input id="padBranchGroups" name="PadBranchGroups" type="number" min="0" max="20" step="1" required></div>
+        </div>
+        <div class="hint">Each group adds a branch and a copy at every symmetric image. A branch leaves a component beside an existing trace as part of one bundle, and it then turns away to another component or to a terminal pad. Branches that split from a spoke in pairs give the arms of a snowflake their side shoots. The generator skips a group if it finds no room for it.</div>
+
         <div class="section-title">Chaos</div>
         <div class="fields">
           <div class="field"><label for="corruption">Corruption</label><input id="corruption" name="Corruption" type="number" min="0" max="1" step="0.01" required></div>
           <div class="field"><label for="breaches">Breaches</label><input id="breaches" name="Breaches" type="number" min="0" max="8" step="1" required></div>
           <div class="field"><label for="breachColor">Breach color</label><input id="breachColor" name="BreachColor" type="color"></div>
+          <div class="field"><label for="overgrowth">Overgrowth</label><input id="overgrowth" name="Overgrowth" type="number" min="0" max="1" step="0.05" required></div>
         </div>
-        <div class="hint">Corruption removes components and cuts traces at random, which breaks the symmetry. The generator routes each breach from a port on the rim along a new path to the intact traces, and then along those traces to the center. It draws the breaches in the breach color. Breaches require a central component.</div>
+        <div class="hint">Corruption removes components and cuts traces at random, which breaks the symmetry. The generator routes each breach from a port on the rim along a new path to the intact traces, and then along those traces to the center. It draws the breaches in the breach color. Breaches require a central component. Overgrowth is the probability that each trace grows one branch without symmetry after the damage and the breaches, so branches can grow from cut traces and spread the breach color.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">

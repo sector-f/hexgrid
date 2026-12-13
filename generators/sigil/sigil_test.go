@@ -206,6 +206,7 @@ func TestDrawingIsSymmetric(t *testing.T) {
 	for _, symmetry := range []string{SymmetryD6, SymmetryD3, SymmetryD2, SymmetryMirror} {
 		o := DefaultOptions()
 		o.Symmetry = symmetry
+		o.ComponentBranchGroups, o.PadBranchGroups = 4, 4
 		d, err := buildDrawing(t.Context(), o, rand.New(rand.NewSource(3)))
 		if err != nil {
 			t.Fatal(err)
@@ -283,6 +284,19 @@ func TestDrawingInvariants(t *testing.T) {
 		"both":          func(o *Options) { o.Corruption, o.Breaches, o.ComponentGroups = 0.15, 3, 16 },
 		"mirror chaos":  func(o *Options) { o.Symmetry, o.Corruption, o.Breaches = SymmetryMirror, 0.1, 2 },
 		"total ruin":    func(o *Options) { o.Corruption, o.Breaches = 1, 3 },
+		"branches":      func(o *Options) { o.ComponentBranchGroups, o.PadBranchGroups = 4, 4 },
+		"many branches": func(o *Options) { o.ComponentBranchGroups, o.PadBranchGroups, o.ComponentGroups = 20, 20, 16 },
+		"mirror branches": func(o *Options) {
+			o.Symmetry, o.ComponentGroups, o.ComponentBranchGroups, o.PadBranchGroups = SymmetryMirror, 16, 6, 6
+		},
+		"overgrowth": func(o *Options) { o.Overgrowth = 1 },
+		"grown chaos": func(o *Options) {
+			o.ComponentBranchGroups, o.PadBranchGroups = 6, 6
+			o.Corruption, o.Breaches, o.Overgrowth = 0.15, 3, 0.6
+		},
+		"branch ruin": func(o *Options) {
+			o.ComponentBranchGroups, o.PadBranchGroups, o.Corruption, o.Overgrowth = 6, 6, 1, 1
+		},
 	}
 	for name, configure := range configurations {
 		for seed := range int64(3) {
@@ -313,7 +327,15 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 			}
 		}
 	}
-	used := make(map[hexgrid.GridPosition]bool)
+	// A branch shares the positions of its trunk up to its split, so each of
+	// those positions may hold one more trace.
+	allowed := make(map[hexgrid.GridPosition]int)
+	for _, c := range b.connections {
+		for _, p := range c.path[1 : c.split+1] {
+			allowed[p]++
+		}
+	}
+	used := make(map[hexgrid.GridPosition]int)
 	touched := make(map[hexgrid.GridPosition]bool)
 	for _, l := range []layer{d.Base, d.Accent, d.Breach} {
 		for i, trace := range l.traces {
@@ -333,10 +355,10 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 				if center, inside := footprint[p]; inside && center != trace.Start && center != end {
 					t.Errorf("trace %d passes through the footprint of the component at %v", i, center)
 				}
-				if used[p] {
-					t.Errorf("two traces share the position %v", p)
+				used[p]++
+				if used[p] > allowed[p]+1 {
+					t.Errorf("%d traces share the position %v", used[p], p)
 				}
-				used[p] = true
 			}
 		}
 	}

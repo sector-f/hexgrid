@@ -35,6 +35,14 @@ type sigilRequest struct {
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
 	SeedSet bool
+	// The Options fields with these names leave themselves out of JSON when
+	// they are zero, so that the generation metadata of a sigil without
+	// branches stays the same. The page fills its inputs from the JSON form of
+	// the defaults, so the request repeats the fields without that tag.
+	// options copies them into Options.
+	ComponentBranchGroups int
+	PadBranchGroups       int
+	Overgrowth            float64
 }
 
 // defaultSigilRequest returns the request that describes
@@ -106,6 +114,9 @@ func (r sigilRequest) options() (sigil.Options, error) {
 	options := r.Options
 	options.GridColor = gridColor
 	options.Seed = seed
+	options.ComponentBranchGroups = r.ComponentBranchGroups
+	options.PadBranchGroups = r.PadBranchGroups
+	options.Overgrowth = r.Overgrowth
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
 	if err := checkSigilLimits(options); err != nil {

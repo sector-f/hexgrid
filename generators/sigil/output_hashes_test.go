@@ -51,6 +51,15 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.Breaches = 2
 			o.BreachGlow = true
 		}},
+		{"branches", func(o *Options) {
+			o.Symmetry = SymmetryD3
+			o.ComponentGroups = 12
+			o.ComponentBranchGroups = 6
+			o.PadBranchGroups = 6
+			o.Corruption = 0.1
+			o.Breaches = 2
+			o.Overgrowth = 0.5
+		}},
 	}
 
 	for _, set := range optionSets {

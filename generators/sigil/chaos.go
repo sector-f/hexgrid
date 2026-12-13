@@ -49,6 +49,16 @@ func (b *builder) corrupt() {
 		}
 	}
 
+	// shared maps the start side of each trunk that has branches to the
+	// largest index at which a branch splits from it. Damage to a trunk or a
+	// branch must lie beyond that index, so that the branches stay attached.
+	shared := make(map[side]int)
+	for _, c := range b.connections {
+		if c.split > 0 {
+			shared[startSide(c.path)] = max(shared[startSide(c.path)], c.split)
+		}
+	}
+
 	var result []connection
 	for _, c := range b.connections {
 		// The random number is drawn for every trace, so that the cuts do not
@@ -56,19 +66,24 @@ func (b *builder) corrupt() {
 		roll := b.rng.Float64()
 		startGone := b.removed[at[c.path[0]]]
 		endGone := !c.open && b.removed[at[c.path[len(c.path)-1]]]
+		// keep is the number of positions at the start of the trace that it
+		// shares with its trunk or its branches.
+		keep := max(c.split, shared[startSide(c.path)]) + 1
 		switch {
-		case startGone && (c.open || endGone):
+		case startGone && (c.open || endGone || c.split > 0):
 			continue
-		case startGone || endGone:
+		case startGone:
 			path := slices.Clone(c.path)
-			if startGone {
-				slices.Reverse(path)
-			}
+			slices.Reverse(path)
 			if truncated := b.truncate(path, at); truncated != nil {
 				result = append(result, connection{path: truncated, lines: c.lines, open: true})
 			}
+		case endGone:
+			if truncated := b.truncate(slices.Clone(c.path), at); len(truncated) > keep {
+				result = append(result, connection{path: truncated, lines: c.lines, open: true, split: c.split})
+			}
 		case !c.open && roll < b.o.Corruption:
-			result = append(result, b.cut(c, at)...)
+			result = append(result, b.cut(c, at, keep)...)
 		default:
 			result = append(result, c)
 		}
@@ -101,13 +116,14 @@ func (b *builder) truncate(path []hexgrid.GridPosition, at map[hexgrid.GridPosit
 }
 
 // cut returns the two pieces of a trace with a gap of cutGap steps at a random
-// place between the footprints of its components. Each piece starts at one of
-// the components and ends at a terminal pad. If the trace is too short for a
-// gap outside the footprints, cut returns the trace unchanged.
-func (b *builder) cut(c connection, at map[hexgrid.GridPosition]int) []connection {
+// place between the footprints of its components and beyond the first keep
+// positions. Each piece starts at one of the components and ends at a terminal
+// pad. If the trace is too short for such a gap, cut returns the trace
+// unchanged.
+func (b *builder) cut(c connection, at map[hexgrid.GridPosition]int, keep int) []connection {
 	start, end := at[c.path[0]], at[c.path[len(c.path)-1]]
 	// The positions from low to high lie outside both footprints.
-	low, high := 1, len(c.path)-2
+	low, high := keep, len(c.path)-2
 	for low < len(c.path) && !b.outsideFootprint(c.path[low], start) {
 		low++
 	}
@@ -122,7 +138,7 @@ func (b *builder) cut(c connection, at map[hexgrid.GridPosition]int) []connectio
 	tail := slices.Clone(c.path[second:])
 	slices.Reverse(tail)
 	return []connection{
-		{path: slices.Clone(c.path[:first+1]), lines: c.lines, open: true},
+		{path: slices.Clone(c.path[:first+1]), lines: c.lines, open: true, split: c.split},
 		{path: tail, lines: c.lines, open: true},
 	}
 }

@@ -101,6 +101,17 @@ type Options struct {
 	// in BreachColor. No two breaches share a trace. A sigil without a
 	// central component has no breaches.
 	Breaches int
+	// ComponentBranchGroups and PadBranchGroups are the best-effort numbers of
+	// groups of branches (0-20). A branch leaves a component beside an
+	// existing trace, shares its bundle, and turns away from it to end at
+	// another component or at a terminal pad. The symmetry repeats each branch
+	// like any other trace.
+	ComponentBranchGroups int `json:",omitempty"`
+	PadBranchGroups       int `json:",omitempty"`
+	// Overgrowth is the probability, from 0 to 1, that each trace grows one
+	// branch without symmetry after the corruption and the breaches. A branch
+	// from a breach route has the breach color.
+	Overgrowth float64 `json:",omitempty"`
 
 	// Pitch is the center-to-center spacing of neighboring lattice positions.
 	Pitch float64
@@ -259,6 +270,9 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.Breaches < 0 || o.Breaches > 8 {
 		return o, fmt.Errorf("breach count must be from 0 to 8")
 	}
+	if o.ComponentBranchGroups < 0 || o.ComponentBranchGroups > 20 || o.PadBranchGroups < 0 || o.PadBranchGroups > 20 {
+		return o, fmt.Errorf("branch group counts must be from 0 to 20")
+	}
 	if o.ExtraConnections < 0 || o.ExtraConnections > 20 {
 		return o, fmt.Errorf("extra connection count must be from 0 to 20")
 	}
@@ -279,6 +293,7 @@ func normalizeOptions(o Options) (Options, error) {
 		{"ray probability", o.RayProbability},
 		{"accent probability", o.AccentProbability},
 		{"corruption", o.Corruption},
+		{"overgrowth", o.Overgrowth},
 	} {
 		if !isFinite(item.value) || item.value < 0 || item.value > 1 {
 			return o, fmt.Errorf("%s must be between 0 and 1", item.name)

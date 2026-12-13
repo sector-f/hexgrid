@@ -678,6 +678,16 @@ Generate a damaged snowflake with three glowing breach routes:
   -o breached.svg
 ```
 
+Generate a snowflake whose spokes grow side branches:
+
+```sh
+./hexgrid sigil \
+  --component-branch-groups 4 --pad-branch-groups 4 \
+  --background '#0b0b16' --accent-glow \
+  --seed 42 \
+  -o branches.svg
+```
+
 Generate a dense design that is symmetric only from left to right:
 
 ```sh
@@ -712,6 +722,8 @@ The [package README](../../generators/sigil/README.md#options) explains each opt
 | `--accent-probability` | `0.25` | Probability that a group of traces between components uses the accent color. |
 | `--accent-center` | `true` | Draw the central component in the accent color. |
 | `--corruption` | `0` | Probability that each component other than the center is removed and that each trace between two components is cut, which breaks the symmetry. |
+| `--component-branch-groups`, `--pad-branch-groups` | `0`, `0` | Best-effort numbers of symmetric groups of branches that end at components and at terminal pads, from 0 to 20. A branch leaves a component beside an existing trace, shares its bundle, and turns away from it. |
+| `--overgrowth` | `0` | Probability that each trace grows one asymmetric branch after the corruption and the breaches. |
 | `--breaches` | `0` | Number of asymmetric breach routes from the rim of the sigil to the center, from 0 to 8. |
 | `--breach-color` | `#FF2E63` | Color of the breach routes and of the components on them. |
 | `--breach-glow` | `false` | Neon glow on the breach routes. |

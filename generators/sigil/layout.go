@@ -95,6 +95,9 @@ type builder struct {
 	removed map[int]bool
 
 	connections []connection
+	// orbits counts the groups of connections that addConnection has added.
+	// The connections of one group share their orbit number.
+	orbits int
 	// breaches lists, for each breach, the indexes in connections of its
 	// traces, starting with the trace from the port to the first component.
 	breaches [][]int
@@ -112,6 +115,14 @@ type connection struct {
 	// open reports whether the trace ends at a terminal pad instead of a
 	// component. Rays are open, and so are the traces that corruption cuts.
 	open bool
+	// orbit identifies the group of connections that are images of each other
+	// under the symmetry. Only the connections that addConnection adds have
+	// meaningful orbits.
+	orbit int
+	// split is zero, unless the connection is a branch. A branch leaves its
+	// start component through the same side as another connection, its trunk,
+	// and shares the trunk's positions up to path[split], where it turns away.
+	split int
 }
 
 // newBuilder finds the positions inside the largest circle around the canvas
