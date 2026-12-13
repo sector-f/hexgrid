@@ -4,8 +4,7 @@
 // of the maze are the open space between the walls, and gates are openings in
 // the walls. Optional intrusion routes run from the canvas edge through an
 // opening in a vault's outer wall and along the passages to the core. Optional
-// trunk lines connect several vaults, and optional pad traces run from the
-// outer walls to terminal pads on empty cells.
+// trunk lines connect several vaults.
 package vault
 
 import (
@@ -93,11 +92,6 @@ type Options struct {
 	TrunksPerVault int
 	// TrunkLines is the number of parallel traces in each trunk line (1-3).
 	TrunkLines int
-	// PadTracesPerVault is the best-effort number of pad traces that leave
-	// each vault (0-24). A pad trace starts at a socket in a vault's outer
-	// wall, runs a short way across the empty cells outside the vault, and
-	// ends at a terminal pad.
-	PadTracesPerVault int
 
 	// Pitch is the center-to-center spacing of neighboring lattice positions.
 	// The sizes of the components scale with the pitch.
@@ -114,7 +108,7 @@ type Options struct {
 	// parallel traces in a wall or a trunk line.
 	TraceSpacing float64
 	// NodeRadius is the radius of the hollow terminal pads at the free ends of
-	// the maze walls and the pad traces.
+	// the maze walls.
 	NodeRadius float64
 
 	// ShowBackgroundGrid draws the background hexagon grid.
@@ -149,7 +143,6 @@ func DefaultOptions() Options {
 		IntrusionRoutes:             1,
 		TrunksPerVault:              2,
 		TrunkLines:                  2,
-		PadTracesPerVault:           6,
 		Pitch:                       0.16,
 		ComponentStrokeWidth:        0.007,
 		ComponentMiddleHexagonScale: 0.60,
@@ -247,7 +240,6 @@ func normalizeOptions(o Options) (Options, error) {
 		{"intrusion route count", o.IntrusionRoutes, 0, 8},
 		{"trunks per vault", o.TrunksPerVault, 0, 6},
 		{"trunk line count", o.TrunkLines, 1, 3},
-		{"pad traces per vault", o.PadTracesPerVault, 0, 24},
 	} {
 		if item.value < item.low || item.value > item.high {
 			return o, fmt.Errorf("%s must be from %d to %d", item.name, item.low, item.high)

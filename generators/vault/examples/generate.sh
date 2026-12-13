@@ -63,14 +63,4 @@ for straightness in 0 0.5 1; do
     -o "11-straightness-$straightness.svg"
 done
 
-./hexgrid vault --seed 3 --background "$dark" \
-  --base-color '#5ce1e6' --accent-color '#ff5c8a' --accent-glow \
-  --vault-count 3 --walls 3 --intrusion-routes 2 --pad-traces-per-vault 16 \
-  -o 12-wired.svg
-
-./hexgrid vault --seed 3 --background "$dark" \
-  --base-color '#5ce1e6' --accent-color '#ff5c8a' --accent-glow \
-  --vault-count 3 --walls 3 --intrusion-routes 2 --pad-traces-per-vault 0 \
-  -o 13-no-pad-traces.svg
-
 rm hexgrid

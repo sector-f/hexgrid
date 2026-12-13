@@ -1,10 +1,10 @@
 # Vault examples
 
-These images show the `vault` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the vaults, the mazes, the intrusion routes, the trunk lines, and the pad traces work.
+These images show the `vault` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the vaults, the mazes, the intrusion routes, and the trunk lines work.
 
 ## Default options
 
-`hexgrid vault --seed 42` uses the default colors and a transparent background. One vault with four walls fills the canvas. The intrusion route runs from an access port on the canvas edge, through an opening in the outer wall and along the passages of the maze, to the core. Six pad traces run from sockets in the outer wall to terminal pads.
+`hexgrid vault --seed 42` uses the default colors and a transparent background. One vault with four walls fills the canvas. The intrusion route runs from an access port on the canvas edge, through an opening in the outer wall and along the passages of the maze, to the core.
 
 ![Default options](01-defaults.svg)
 
@@ -71,11 +71,3 @@ These three images use the same seed with `--straightness` set to 0, 0.5, and 1.
 ![Straightness 0.5](11-straightness-0.5.svg)
 
 ![Straightness 1](11-straightness-1.svg)
-
-## Pad traces
-
-These two images use the same seed. In the first image, `--pad-traces-per-vault 16` asks for sixteen pad traces from each vault, and the generator places as many as fit around the vaults and the trunk lines. The second image passes `--pad-traces-per-vault 0` and has no pad traces.
-
-![Wired](12-wired.svg)
-
-![No pad traces](13-no-pad-traces.svg)

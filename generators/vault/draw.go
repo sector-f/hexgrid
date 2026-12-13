@@ -11,7 +11,7 @@ import (
 // renders with hexgrid.Options.ComponentRadius set to the pitch.
 const (
 	// gateRadiusScale is the radius scale of the sockets where the trunk
-	// lines and the pad traces meet the outer walls.
+	// lines meet the outer walls.
 	gateRadiusScale = 0.42
 	// towerRadiusScale is the radius scale of the towers at the corners of
 	// the walls. The towers are the smallest components that a wall or a
@@ -80,8 +80,8 @@ func (l *layer) addTrace(path []hexgrid.GridPosition, lines int, hide bool) {
 
 // drawing is a vault map before rendering.
 type drawing struct {
-	// Base holds the walls, the trunk lines, the pad traces, and their
-	// components. Accent holds the intrusion routes and their components.
+	// Base holds the walls, the trunk lines, and their components. Accent
+	// holds the intrusion routes and their components.
 	Base   layer
 	Accent layer
 }
@@ -129,9 +129,6 @@ func draw(l *lattice, vaults []vault, m maze, out outside) drawing {
 
 	for _, trunk := range out.trunks {
 		d.Base.addTrace(expandCells(trunk, step), l.o.TrunkLines, false)
-	}
-	for _, pad := range out.pads {
-		d.Base.addTrace(expandCells(pad, step), 1, false)
 	}
 
 	for _, route := range out.intrusions {

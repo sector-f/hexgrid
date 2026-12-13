@@ -127,8 +127,6 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"negative intrusion routes", func(o *Options) { o.IntrusionRoutes = -1 }},
 		{"too many intrusion routes", func(o *Options) { o.IntrusionRoutes = 9 }},
 		{"too many trunks per vault", func(o *Options) { o.TrunksPerVault = 7 }},
-		{"negative pad traces", func(o *Options) { o.PadTracesPerVault = -1 }},
-		{"too many pad traces", func(o *Options) { o.PadTracesPerVault = 25 }},
 		{"bundles too wide", func(o *Options) { o.TraceSpacing = 0.05 }},
 		{"large terminal pads", func(o *Options) { o.NodeRadius = 0.05 }},
 	}
@@ -378,62 +376,6 @@ func TestTrunksConnectTheVaults(t *testing.T) {
 	}
 }
 
-// TestPadTracesLeaveTheOuterWalls checks that each pad trace starts at a
-// socket in an outer wall, runs outside the vaults, and ends at a pad that no
-// other path outside the vaults reaches.
-func TestPadTracesLeaveTheOuterWalls(t *testing.T) {
-	o := DefaultOptions()
-	o.VaultCount = 3
-	l, vaults, _, out := planForTest(o, 6)
-
-	owner := make(map[hexgrid.GridPosition]int)
-	for i, v := range vaults {
-		for _, cell := range l.ringCells(v.center, v.radius()) {
-			owner[cell] = i
-		}
-	}
-	if len(out.pads) == 0 {
-		t.Fatal("the map has no pad traces")
-	}
-	perVault := make(map[int]int)
-	others := make(map[hexgrid.GridPosition]bool)
-	for _, path := range slices.Concat(out.trunks, out.pads) {
-		for _, cell := range path[1:] {
-			others[cell] = true
-		}
-	}
-	for i, pad := range out.pads {
-		vault, ok := owner[pad[0]]
-		if !ok || !out.sockets[pad[0]] {
-			t.Errorf("pad trace %d does not start at a socket in an outer wall", i)
-		}
-		perVault[vault]++
-		for _, cell := range pad[1:] {
-			for _, v := range vaults {
-				if l.distance(v.center, cell) <= v.radius() {
-					t.Errorf("pad trace %d enters a vault at %v", i, cell)
-				}
-			}
-		}
-		end := pad[len(pad)-1]
-		for d := range 6 {
-			if neighbor := l.neighbor(end, d); neighbor != pad[len(pad)-2] && others[neighbor] {
-				t.Errorf("the pad of trace %d at %v lies next to another path", i, end)
-			}
-		}
-	}
-	for vault, count := range perVault {
-		if count > o.PadTracesPerVault {
-			t.Errorf("vault %d has %d pad traces, want at most %d", vault, count, o.PadTracesPerVault)
-		}
-	}
-
-	o.PadTracesPerVault = 0
-	if _, _, _, out := planForTest(o, 6); len(out.pads) != 0 {
-		t.Errorf("the map has %d pad traces with pad traces disabled", len(out.pads))
-	}
-}
-
 // TestDrawingInvariants checks the properties that keep the art legible: every
 // trace follows lattice lines, starts at a component of its own layer, and
 // ends at a component if it hides its terminal pad. Two traces share a position
@@ -452,8 +394,6 @@ func TestDrawingInvariants(t *testing.T) {
 		"every route":   func(o *Options) { o.IntrusionRoutes, o.VaultCount = 8, 4 },
 		"no trunks":     func(o *Options) { o.TrunksPerVault, o.VaultCount = 0, 3 },
 		"many trunks":   func(o *Options) { o.TrunksPerVault, o.VaultCount = 6, 3 },
-		"no pads":       func(o *Options) { o.PadTracesPerVault = 0 },
-		"many pads":     func(o *Options) { o.PadTracesPerVault, o.VaultCount = 24, 2 },
 		"twisting":      func(o *Options) { o.Straightness = 0 },
 		"straight":      func(o *Options) { o.Straightness = 1 },
 		"single lines":  func(o *Options) { o.WallLines, o.TrunkLines = 1, 1 },

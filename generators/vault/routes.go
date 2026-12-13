@@ -23,10 +23,6 @@ const (
 	// maxTrunkDetour is the largest ratio between the length of an extra
 	// trunk line and the distance between its sockets.
 	maxTrunkDetour = 1.5
-	// A pad trace runs straight for 1 to padMaxRun corridor steps. It can then
-	// turn 60 degrees and run 1 to padMaxTail more steps.
-	padMaxRun  = 3
-	padMaxTail = 2
 )
 
 // outside holds the paths that run outside the vaults and the intrusion
@@ -37,11 +33,8 @@ type outside struct {
 	// trunks run between sockets in the outer walls of two different vaults.
 	// Each trunk is a list of neighboring corridor cells.
 	trunks [][]hexgrid.GridPosition
-	// pads run from a socket in an outer wall to a terminal pad. Each pad
-	// trace is a list of neighboring corridor cells.
-	pads [][]hexgrid.GridPosition
-	// sockets records the cells of the outer walls where a trunk line or a
-	// pad trace starts or ends.
+	// sockets records the cells of the outer walls where a trunk line starts
+	// or ends.
 	sockets map[hexgrid.GridPosition]bool
 }
 
@@ -62,8 +55,7 @@ type planner struct {
 	rng    *rand.Rand
 	// reserved holds the cells that new paths outside the vaults must avoid:
 	// the corner of the triangle outside each opening in an outer wall, so
-	// that no path blocks an opening, and the cells next to each pad, so that
-	// every pad stays clear of other paths.
+	// that no path blocks an opening.
 	reserved map[hexgrid.GridPosition]bool
 	// used holds the corridor cells that the planned paths outside the
 	// vaults occupy.
@@ -71,8 +63,8 @@ type planner struct {
 	result outside
 }
 
-// planOutside plans the intrusion routes, the trunk lines, and the pad traces,
-// in that order. The paths outside the vaults never share a corridor cell.
+// planOutside plans the intrusion routes and then the trunk lines. The paths
+// outside the vaults never share a corridor cell.
 func planOutside(l *lattice, vaults []vault, m maze, rng *rand.Rand) outside {
 	p := planner{
 		l:        l,
@@ -89,7 +81,6 @@ func planOutside(l *lattice, vaults []vault, m maze, rng *rand.Rand) outside {
 	}
 	p.planIntrusions(m)
 	p.planTrunks()
-	p.planPadTraces()
 	return p.result
 }
 
@@ -226,99 +217,6 @@ func (p *planner) planTrunks() {
 	}
 }
 
-// planPadTraces plans up to o.PadTracesPerVault pad traces for each vault. Each
-// pad trace starts at a random free socket in the vault's outer wall.
-func (p *planner) planPadTraces() {
-	for _, v := range p.vaults {
-		candidates := sockets(p.l, v, p.result.sockets)
-		p.rng.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
-		count := 0
-		for _, socket := range candidates {
-			if count == p.l.o.PadTracesPerVault {
-				break
-			}
-			// An earlier pad trace of this vault may have taken a socket
-			// near this one.
-			if !socketIsFree(p.l, socket, p.result.sockets) {
-				continue
-			}
-			if path := p.padPath(v, socket); path != nil {
-				p.result.pads = append(p.result.pads, path)
-				p.result.sockets[socket] = true
-				p.claim(path)
-				for d := range 6 {
-					p.reserved[p.l.neighbor(path[len(path)-1], d)] = true
-				}
-				count++
-			}
-		}
-	}
-}
-
-// padPath chooses a random short path of corridor cells that leaves socket
-// away from the center of v and ends at a terminal pad. The path runs straight
-// for 1 to padMaxRun steps, and it can then turn 60 degrees and run 1 to
-// padMaxTail more steps. A path without a turn runs at least two steps. Every
-// cell after the socket must be free. The pad must not lie next to a vault or
-// to another path outside the vaults. padPath returns nil if no such path
-// exists.
-func (p *planner) padPath(v vault, socket hexgrid.GridPosition) []hexgrid.GridPosition {
-	type shape struct {
-		direction, run, tail int
-		turn                 int // The tail turns this many sixths of a full turn, -1 or 1.
-	}
-	var shapes []shape
-	for d := range 6 {
-		if p.l.distance(v.center, p.l.neighbor(socket, d)) != v.radius()+1 {
-			continue
-		}
-		for run := 1; run <= padMaxRun; run++ {
-			if run >= 2 {
-				shapes = append(shapes, shape{direction: d, run: run})
-			}
-			for tail := 1; tail <= padMaxTail; tail++ {
-				shapes = append(shapes, shape{direction: d, run: run, tail: tail, turn: -1}, shape{direction: d, run: run, tail: tail, turn: 1})
-			}
-		}
-	}
-	p.rng.Shuffle(len(shapes), func(i, j int) { shapes[i], shapes[j] = shapes[j], shapes[i] })
-
-	for _, s := range shapes {
-		path := []hexgrid.GridPosition{socket}
-		for range s.run {
-			path = append(path, p.l.neighbor(path[len(path)-1], s.direction))
-		}
-		for range s.tail {
-			path = append(path, p.l.neighbor(path[len(path)-1], s.direction+s.turn))
-		}
-		if p.padPathIsClear(path) {
-			return path
-		}
-	}
-	return nil
-}
-
-// padPathIsClear reports whether a pad trace may use path, which starts at its
-// socket. See padPath.
-func (p *planner) padPathIsClear(path []hexgrid.GridPosition) bool {
-	for _, cell := range path[1:] {
-		if !p.isFree(cell) {
-			return false
-		}
-	}
-	end := path[len(path)-1]
-	for d := range 6 {
-		neighbor := p.l.neighbor(end, d)
-		if neighbor == path[len(path)-2] {
-			continue
-		}
-		if p.used[neighbor] || p.reserved[neighbor] || p.l.inDomain[neighbor] && !p.isOutside(neighbor) {
-			return false
-		}
-	}
-	return true
-}
-
 // insideRoute finds the path of lattice positions from the core of v, through
 // the open space of the maze, to the corner outside the opening g in the
 // outer wall. The path does not touch a wall. It returns nil if no path
@@ -428,8 +326,8 @@ func socketPairs(l *lattice, a, b vault, used map[hexgrid.GridPosition]bool) [][
 	return pairs
 }
 
-// sockets returns the cells of v's outer wall where a trunk line or a pad
-// trace could end. A socket is not a corner, and it is at least minGateGap
+// sockets returns the cells of v's outer wall where a trunk line could end. A
+// socket is not a corner, and it is at least minGateGap
 // steps from the posts of every opening and from every socket in used.
 func sockets(l *lattice, v vault, used map[hexgrid.GridPosition]bool) []hexgrid.GridPosition {
 	radius := v.radius()

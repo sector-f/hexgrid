@@ -47,7 +47,6 @@ func TestVaultOptionsSupportsEveryOption(t *testing.T) {
 		"--intrusion-routes=3",
 		"--trunks-per-vault=4",
 		"--trunk-lines=1",
-		"--pad-traces-per-vault=10",
 		"--pitch=0.2",
 		"--show-background-grid",
 		"--seed=42",
@@ -65,8 +64,8 @@ func TestVaultOptionsSupportsEveryOption(t *testing.T) {
 	if g.CorridorStep != 3 || g.Straightness != 0.2 {
 		t.Errorf("maze options = (%d, %g), want (3, 0.2)", g.CorridorStep, g.Straightness)
 	}
-	if g.IntrusionRoutes != 3 || g.TrunksPerVault != 4 || g.TrunkLines != 1 || g.PadTracesPerVault != 10 {
-		t.Errorf("route options = (%d, %d, %d, %d), want (3, 4, 1, 10)", g.IntrusionRoutes, g.TrunksPerVault, g.TrunkLines, g.PadTracesPerVault)
+	if g.IntrusionRoutes != 3 || g.TrunksPerVault != 4 || g.TrunkLines != 1 {
+		t.Errorf("route options = (%d, %d, %d), want (3, 4, 1)", g.IntrusionRoutes, g.TrunksPerVault, g.TrunkLines)
 	}
 	if g.Pitch != 0.2 || !g.ShowBackgroundGrid {
 		t.Errorf("grid options = (%g, %v), want (0.2, true)", g.Pitch, g.ShowBackgroundGrid)

@@ -1,6 +1,6 @@
 # `generators/vault`
 
-The `vault` package generates artwork that resembles a netrunner's map of a data vault on the shared hexagonal grid. Each vault is a core inside concentric hexagonal walls, like the walls of a concentric castle, and a maze fills the bands between the walls. As in a traditional maze, the passages are the open space between the walls, and the gates are openings in the walls. Optional intrusion routes in the accent color run from access ports on the canvas edge, through an opening in a vault's outer wall and along the passages, to the core. A vault without an intrusion route looks like an ordinary maze. A map can hold several vaults, and optional trunk lines connect them. Optional pad traces run from the outer walls to terminal pads on empty cells. The [examples](examples/README.md) show the range of maps that the options produce.
+The `vault` package generates artwork that resembles a netrunner's map of a data vault on the shared hexagonal grid. Each vault is a core inside concentric hexagonal walls, like the walls of a concentric castle, and a maze fills the bands between the walls. As in a traditional maze, the passages are the open space between the walls, and the gates are openings in the walls. Optional intrusion routes in the accent color run from access ports on the canvas edge, through an opening in a vault's outer wall and along the passages, to the core. A vault without an intrusion route looks like an ordinary maze. A map can hold several vaults, and optional trunk lines connect them. The [examples](examples/README.md) show the range of maps that the options produce.
 
 The package uses `github.com/sector-f/hexgrid` to render the map, so the output uses the same components, trace bundles, terminal pads, glow, and background grid as the other generators.
 
@@ -70,17 +70,13 @@ Each intrusion route is a trace of its own and does not cover any trace of the m
 
 ### Sockets
 
-The trunk lines and the pad traces start and end at sockets in the outer walls. A socket is a corridor cell of an outer wall that is not a corner. It lies at least two steps from the posts of every opening and from every other socket. The generator draws a gate component at each socket that a path uses.
+The trunk lines start and end at sockets in the outer walls. A socket is a corridor cell of an outer wall that is not a corner. It lies at least two steps from the posts of every opening and from every other socket. The generator draws a gate component at each socket that a path uses.
 
 ### Trunk lines
 
 If `TrunksPerVault` is greater than zero and the map has more than one vault, trunk lines of `TrunkLines` traces connect the vaults. The generator first considers the pairs of vaults from the closest pair to the farthest pair, and it connects a pair unless trunk lines already connect the two vaults. This is Kruskal's algorithm for a minimum spanning tree. If no trunk line fits between two vaults, a longer trunk line can still connect them through other vaults. The generator runs this pass twice. The first run accepts only direct trunk lines, which are at most 1.5 times as long as the distance between their sockets. The second run accepts any trunk line, so a long detour around a vault connects only vaults that no direct trunk line can reach. These passes connect every vault that they can, even if a vault ends up with more than `TrunksPerVault` trunk lines.
 
 The generator then makes more passes over the pairs, closest pair first. In each pass, it adds a direct trunk line to each pair whose vaults both have fewer than `TrunksPerVault` trunk lines, and it stops after a pass that adds no trunk line. Two vaults can therefore have several trunk lines between them. For each trunk line, the generator tries the four closest pairs of free sockets.
-
-### Pad traces
-
-After the intrusion routes and the trunk lines, the generator adds up to `PadTracesPerVault` pad traces to each vault. It tries the free sockets of the vault's outer wall in a random order. A pad trace leaves its socket away from the vault and runs straight for one to three corridor steps. It can then turn 60 degrees and run one or two more steps. A pad trace without a turn runs at least two steps. The trace ends at a terminal pad, and no vault and no other path outside the vaults may lie next to the pad.
 
 ### Paths outside the vaults
 
@@ -94,7 +90,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
-| `BaseColor` | `"#3DDC97"` | Color of the vault walls, the maze walls, the trunk lines, and the pad traces. |
+| `BaseColor` | `"#3DDC97"` | Color of the vault walls, the maze walls, and the trunk lines. |
 | `AccentColor` | `"#FF2E63"` | Color of the intrusion routes. |
 | `GridColor` | `""` | Color of the background grid. If it is empty, the grid uses `BaseColor`. |
 | `Background` | `"none"` | Canvas fill. |
@@ -110,13 +106,12 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `IntrusionRoutes` | `1` | Number of vaults that get an intrusion route, from 0 to 8. |
 | `TrunksPerVault` | `2` | Best-effort number of trunk lines that end at each vault, from 0 to 6. Zero omits the trunk lines. |
 | `TrunkLines` | `2` | Number of parallel traces in each trunk line, from 1 to 3. |
-| `PadTracesPerVault` | `6` | Best-effort number of pad traces that leave each vault, from 0 to 24. |
 | `Pitch` | `0.16` | Distance between neighboring lattice positions. |
 | `ComponentStrokeWidth` | `0.007` | Outline width of the components. |
 | `ComponentMiddleHexagonScale`, `ComponentInnerHexagonScale` | `0.60`, `0.34` | Sizes of the inner outlines of double and triple components, relative to the outer radius. |
 | `TraceStrokeWidth` | `0.006` | Width of each trace. |
 | `TraceSpacing` | `0.02` | Distance between the centerlines of parallel traces. |
-| `NodeRadius` | `0.009` | Radius of the terminal pads at the free ends of the maze walls and the pad traces. |
+| `NodeRadius` | `0.009` | Radius of the terminal pads at the free ends of the maze walls. |
 | `ShowBackgroundGrid` | `false` | Draws the background hexagon grid. |
 | `GridStrokeWidth` | `0.003` | Outline width of the background hexagons. |
 | `Seed` | `nil` | Seed for reproducible output. If it is nil, `Generate` chooses a new seed. |
