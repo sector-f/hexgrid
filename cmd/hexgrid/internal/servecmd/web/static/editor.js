@@ -103,6 +103,7 @@ function readGeometry() {
     pitch: num('pitch'),
     orientation: el('orientation').value,
     componentRadius: num('componentRadius'),
+    traceStrokeWidth: num('traceStrokeWidth'),
     traceSpacing: num('traceSpacing')
   };
   g.valid = [g.width, g.height, g.pitch, g.componentRadius].every(v => Number.isFinite(v) && v > 0) &&
@@ -801,8 +802,29 @@ function componentMark(c, className) {
   return svgElement('polygon', { class: 'mark ' + className, points: hexPoints(toPoint(c), geometry.componentRadius * c.scale) });
 }
 
+// traceMarkMargin is how far, in CSS pixels, a trace's mark reaches past
+// each side of the lines that the image draws.
+const traceMarkMargin = 3;
+
+// traceMarkWidth returns the stroke width of a trace's mark in inches.
+// The mark covers all of the trace's lines and reaches traceMarkMargin
+// pixels past them, so it shows how wide the trace is at every zoom. If
+// the trace width setting is not a positive number, the mark uses only
+// the spacing of the lines and the margin.
+function traceMarkWidth(trace) {
+  const lineWidth = geometry.traceStrokeWidth > 0 ? geometry.traceStrokeWidth : 0;
+  const traceWidth = (trace.lines - 1) * Math.max(geometry.traceSpacing, 0) + lineWidth;
+  const pixelsPerInch = view && view.scale > 0 ? view.scale : 96;
+  return traceWidth + 2 * traceMarkMargin / pixelsPerInch;
+}
+
+// traceMark sets the stroke width through the element's style, because
+// the page's .mark rule would override a stroke-width attribute. One CSS
+// pixel is one user unit of the SVG, and a user unit is one inch.
 function traceMark(trace, className) {
-  return svgElement('polyline', { class: 'mark line ' + className, points: pointList(tracePoints(trace)) });
+  const mark = svgElement('polyline', { class: 'mark line ' + className, points: pointList(tracePoints(trace)) });
+  mark.style.strokeWidth = traceMarkWidth(trace).toFixed(5) + 'px';
+  return mark;
 }
 
 function entryMark(entry, className) {
@@ -1406,6 +1428,8 @@ const zoom = createZoom({
     view = visible;
     editor.setAttribute('viewBox', [visible.x, visible.y, visible.width, visible.height].join(' '));
     drawGuides();
+    // The width of a trace's mark depends on the zoom.
+    drawMarks();
   }
 });
 
