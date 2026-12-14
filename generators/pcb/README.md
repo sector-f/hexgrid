@@ -81,7 +81,7 @@ All physical dimensions are in inches.
 | `TopPowerSourceCount` | Number of physical power-source contacts along the top row |
 | `BottomPowerSourceCount` | Number of physical power-source contacts along the bottom row |
 | `PowerSourceSpacing` | `PowerSourceSpacingSeparated` places physical contacts two lattice cells apart; `PowerSourceSpacingAdjacent` places them in neighboring cells |
-| `PowerSourceStyle` | `PowerSourceStyleSingle` or `PowerSourceStyleDouble` base-layer hexagons for rendered source contacts |
+| `PowerSourceStyle` | `PowerSourceStyleSingle`, `PowerSourceStyleDouble`, or `PowerSourceStyleFilled` base-layer hexagons for rendered source contacts |
 | `ConstrainComponentsToPowerSourceSpan` | Restricts ordinary components and every route to the horizontal span between the leftmost and rightmost active power-source contacts; disabled by default |
 | `ConstrainLayoutToPowerSourceTrapezoid` | Restricts ordinary components and every route to the trapezoid connecting the left/right extents of the top and bottom power-source rows; disabled by default and requires both rows |
 | `MaxParallel` | Maximum requested parallel tracks per bundle (`1`–`3`); bundles automatically use fewer when an endpoint component or core is too small |

@@ -357,7 +357,7 @@ The generator retries at two levels. For each arrangement of the components, it 
 | `--top-power-source-count` | `10` | Number of physical power contacts along the top edge. |
 | `--bottom-power-source-count` | `10` | Number of physical power contacts along the bottom edge. |
 | `--power-source-spacing` | `separated` | `separated` places physical contacts two lattice cells apart; `adjacent` places them in neighboring cells. |
-| `--power-source-style` | `single` | Base-layer style for all contacts: `single` or concentric `double` hexagons. |
+| `--power-source-style` | `single` | Base-layer style for all contacts: `single`, concentric `double` hexagons, or `filled` solid hexagons. |
 | `--connector-inset` | `0.25` | Requested gap between each enabled source row and its nearest canvas edge. |
 
 The two rows together must have at least `--cluster-count` × `--min-power-sources-per-cluster` contacts, because each feed needs its own contact. Each row must also fit along its edge of the canvas. If the minimum number of feeds per cluster is zero, the board needs no contacts at all.

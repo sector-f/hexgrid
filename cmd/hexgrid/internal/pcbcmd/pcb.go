@@ -99,7 +99,7 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 	f.powerSourceSpacing = string(opts.Generator.PowerSourceSpacing)
 	flags.StringVar(&f.powerSourceSpacing, "power-source-spacing", f.powerSourceSpacing, "Spacing between active contacts: 'separated' leaves an empty position between them; 'adjacent' permits neighbors.")
 	f.powerSourceStyle = string(opts.Generator.PowerSourceStyle)
-	flags.StringVar(&f.powerSourceStyle, "power-source-style", f.powerSourceStyle, "Base-layer style for rendered power contacts: 'single' or 'double'.")
+	flags.StringVar(&f.powerSourceStyle, "power-source-style", f.powerSourceStyle, "Base-layer style for rendered power contacts: 'single', 'double', or 'filled'.")
 	flags.BoolVar(&opts.Generator.ConstrainComponentsToPowerSourceSpan, "constrain-components-to-power-source-span", opts.Generator.ConstrainComponentsToPowerSourceSpan, "Keep ordinary components and their traces horizontally between the leftmost and rightmost active power sources.")
 	flags.BoolVar(&opts.Generator.ConstrainLayoutToPowerSourceTrapezoid, "constrain-layout-to-power-source-trapezoid", opts.Generator.ConstrainLayoutToPowerSourceTrapezoid, "Keep components and all routes inside the trapezoid bounded by the top and bottom power-source rows.")
 	flags.Float64Var(&opts.Generator.ConnectorInset, "connector-inset", opts.Generator.ConnectorInset, "Requested gap between each enabled power-source row and its nearest canvas edge, in inches.")

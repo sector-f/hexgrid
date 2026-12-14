@@ -343,3 +343,18 @@ func TestEditorRequestRejectsInvalidLayouts(t *testing.T) {
 		}
 	}
 }
+
+func TestEditorSceneAcceptsFilledComponents(t *testing.T) {
+	request := defaultEditorRequest()
+	request.Components = []editorComponent{{Q: 0, R: 0, Style: "filled", Scale: 1, Layer: 0}}
+	scene, err := request.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(scene.Components) != 1 || scene.Components[0].Style != hexgrid.ComponentStyleFilled {
+		t.Fatalf("components = %+v, want one filled component", scene.Components)
+	}
+	if got := editorStyleName(hexgrid.ComponentStyleFilled); got != "filled" {
+		t.Errorf("editorStyleName(filled) = %q, want filled", got)
+	}
+}

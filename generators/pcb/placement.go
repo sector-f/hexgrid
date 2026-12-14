@@ -933,10 +933,14 @@ func randomComponentStyle(rng *rand.Rand) hexgrid.ComponentStyle {
 }
 
 func powerSourceComponentStyle(style PowerSourceStyle) hexgrid.ComponentStyle {
-	if style == PowerSourceStyleDouble {
+	switch style {
+	case PowerSourceStyleDouble:
 		return hexgrid.ComponentStyleDouble
+	case PowerSourceStyleFilled:
+		return hexgrid.ComponentStyleFilled
+	default:
+		return hexgrid.ComponentStyleSingle
 	}
-	return hexgrid.ComponentStyleSingle
 }
 
 // choosePowerSourceIndices selects sorted, distinct contacts. Separated mode

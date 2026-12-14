@@ -45,6 +45,8 @@ const (
 	PowerSourceStyleSingle PowerSourceStyle = "single"
 	// PowerSourceStyleDouble draws two concentric base-layer hexagons per rendered power contact.
 	PowerSourceStyleDouble PowerSourceStyle = "double"
+	// PowerSourceStyleFilled draws one filled base-layer hexagon per rendered power contact.
+	PowerSourceStyleFilled PowerSourceStyle = "filled"
 )
 
 // Options contains the settings used to generate a PCB-inspired illustration.
@@ -392,8 +394,8 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.PowerSourceSpacing != PowerSourceSpacingAdjacent && o.PowerSourceSpacing != PowerSourceSpacingSeparated {
 		return o, fmt.Errorf("power-source spacing must be %q or %q", PowerSourceSpacingAdjacent, PowerSourceSpacingSeparated)
 	}
-	if o.PowerSourceStyle != PowerSourceStyleSingle && o.PowerSourceStyle != PowerSourceStyleDouble {
-		return o, fmt.Errorf("power-source style must be %q or %q", PowerSourceStyleSingle, PowerSourceStyleDouble)
+	if o.PowerSourceStyle != PowerSourceStyleSingle && o.PowerSourceStyle != PowerSourceStyleDouble && o.PowerSourceStyle != PowerSourceStyleFilled {
+		return o, fmt.Errorf("power-source style must be %q, %q, or %q", PowerSourceStyleSingle, PowerSourceStyleDouble, PowerSourceStyleFilled)
 	}
 	// The mandatory signal traces connect every pair of parent and child
 	// components, so a single line must fit inside the smallest component.

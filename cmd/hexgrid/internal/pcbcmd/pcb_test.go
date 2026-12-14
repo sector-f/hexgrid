@@ -135,3 +135,13 @@ func TestPCBOptionsAllowsExplicitZeroPowerSourceRow(t *testing.T) {
 		t.Fatalf("source counts = %d top, %d bottom, want 0 and 10", opts.Generator.TopPowerSourceCount, opts.Generator.BottomPowerSourceCount)
 	}
 }
+
+func TestPCBOptionsAcceptsFilledPowerSourceStyle(t *testing.T) {
+	opts, err := parsePCBArgs([]string{"--power-source-style=filled"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opts.Generator.PowerSourceStyle != pcb.PowerSourceStyleFilled {
+		t.Errorf("power-source style = %q, want filled", opts.Generator.PowerSourceStyle)
+	}
+}

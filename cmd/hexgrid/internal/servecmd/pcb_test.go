@@ -398,3 +398,15 @@ func TestHandlePCBGenerateRejectsTooManyLatticeCells(t *testing.T) {
 		t.Errorf("response %s does not mention the lattice cells", response.Body)
 	}
 }
+
+func TestPCBRequestAcceptsFilledPowerSourceStyle(t *testing.T) {
+	req := validPCBRequest()
+	req.PowerSourceStyle = "filled"
+	got, err := req.options()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.PowerSourceStyle != pcb.PowerSourceStyleFilled {
+		t.Fatalf("power-source style = %q, want filled", got.PowerSourceStyle)
+	}
+}

@@ -269,13 +269,15 @@ func layerTitle(name string) string {
 
 // editorStyleName returns the name that an editor layout uses for a
 // component style. The renderer rejects other styles, so a valid scene has
-// only these three.
+// only these four.
 func editorStyleName(style hexgrid.ComponentStyle) string {
 	switch style {
 	case hexgrid.ComponentStyleDouble:
 		return "double"
 	case hexgrid.ComponentStyleTriple:
 		return "triple"
+	case hexgrid.ComponentStyleFilled:
+		return "filled"
 	default:
 		return "single"
 	}

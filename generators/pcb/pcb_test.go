@@ -941,6 +941,7 @@ func TestSourceStyleControlsBaseLayerComponents(t *testing.T) {
 	}{
 		{PowerSourceStyleSingle, hexgrid.ComponentStyleSingle},
 		{PowerSourceStyleDouble, hexgrid.ComponentStyleDouble},
+		{PowerSourceStyleFilled, hexgrid.ComponentStyleFilled},
 	} {
 		o := DefaultOptions()
 		o.PowerSourceStyle = test.style

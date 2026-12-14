@@ -48,7 +48,7 @@
           <div class="field"><label for="topPowerSourceCount">Top contacts</label><input id="topPowerSourceCount" name="TopPowerSourceCount" type="number" min="0" max="100" step="1" required></div>
           <div class="field"><label for="bottomPowerSourceCount">Bottom contacts</label><input id="bottomPowerSourceCount" name="BottomPowerSourceCount" type="number" min="0" max="100" step="1" required></div>
           <div class="field"><label for="powerSourceSpacing">Contact spacing</label><select id="powerSourceSpacing" name="PowerSourceSpacing"><option value="separated">Separated</option><option value="adjacent">Adjacent</option></select></div>
-          <div class="field"><label for="powerSourceStyle">Contact style</label><select id="powerSourceStyle" name="PowerSourceStyle"><option value="single">Single hexagon</option><option value="double">Double hexagon</option></select></div>
+          <div class="field"><label for="powerSourceStyle">Contact style</label><select id="powerSourceStyle" name="PowerSourceStyle"><option value="single">Single hexagon</option><option value="double">Double hexagon</option><option value="filled">Filled hexagon</option></select></div>
           <div class="field full"><label for="connectorInset">Edge inset (in)</label><input id="connectorInset" name="ConnectorInset" type="number" min="0.001" step="0.01" required></div>
         </div>
         <div class="hint">The generator draws every contact, including the contacts that no feed uses. It assigns the active contacts to clusters within the minimum and maximum feed counts, so the two rows together need at least as many contacts as the cluster count multiplied by the minimum feed count.</div>

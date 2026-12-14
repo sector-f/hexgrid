@@ -72,6 +72,7 @@ A `hexgrid.GridComponent` places a component at one grid position. Components ar
 - `ComponentStyleSingle` draws one hexagon.
 - `ComponentStyleDouble` draws two concentric hexagons.
 - `ComponentStyleTriple` draws three concentric hexagons.
+- `ComponentStyleFilled` draws one hexagon that the layer color fills.
 
 `Options.ComponentRadius` sets the outer radius for components. A component's optional `RadiusScale` multiplies that base radius; a zero value uses a scale of `1`. Component outline width and the scales of the inner outlines are configurable through `Options`.
 
