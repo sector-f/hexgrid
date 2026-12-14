@@ -41,4 +41,5 @@ const (
 	ComponentStyleSingle ComponentStyle = iota + 1
 	ComponentStyleDouble
 	ComponentStyleTriple
+	ComponentStyleFilled
 )

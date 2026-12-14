@@ -650,6 +650,8 @@ func geometryComponentStyle(style ComponentStyle) (geometry.ComponentStyle, bool
 		return geometry.ComponentStyleDouble, true
 	case ComponentStyleTriple:
 		return geometry.ComponentStyleTriple, true
+	case ComponentStyleFilled:
+		return geometry.ComponentStyleFilled, true
 	default:
 		return 0, false
 	}

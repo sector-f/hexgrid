@@ -63,6 +63,7 @@ const (
 	ComponentStyleSingle ComponentStyle = iota + 1
 	ComponentStyleDouble
 	ComponentStyleTriple
+	ComponentStyleFilled
 )
 
 // HexagonCount reports the number of outlines rendered by the style. It returns
@@ -494,7 +495,11 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, components []Component) {
 	canvas.Group(groupAttributes(id, color, scene.ComponentStrokeWidth, filterID, `stroke-linejoin="round"`)...)
 	for _, component := range components {
-		drawPolygon(canvas, HexVertices(component.X, component.Y, component.Radius, scene.Orientation), "")
+		var style string
+		if component.Style == ComponentStyleFilled {
+			style = fmt.Sprintf("fill=\"%s\"", color)
+		}
+		drawPolygon(canvas, HexVertices(component.X, component.Y, component.Radius, scene.Orientation), style)
 		for _, scale := range componentInnerScales(scene, component) {
 			inner := HexVertices(component.X, component.Y, component.Radius*scale, scene.Orientation)
 			drawPolygon(canvas, inner, fmt.Sprintf("stroke-width:%dpx", userUnits(scene.ComponentStrokeWidth*innerDetailStrokeScale)))
