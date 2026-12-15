@@ -13,6 +13,7 @@
 | `vault` | Write an SVG that resembles a map of data vaults. |
 | `sigil` | Write a symmetric, emblem-like SVG. |
 | `hive` | Write an SVG of honeycomb clusters. |
+| `contour` | Write an SVG that resembles a topographic map. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -38,7 +39,7 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 Every generator draws with the same three elements, which the [library README](../../README.md) describes in detail:
 
-- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive generator draws filled components, and the editor can draw them too.
+- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive and contour generators draw filled components, and the editor can draw them too.
 - A **trace** is a line that runs from cell to cell along the three axes of the lattice. Generators often draw a trace as a bundle of two or three parallel lines.
 - A **terminal pad** is the small hollow circle that ends a trace when the trace does not end at a component.
 
@@ -48,19 +49,19 @@ Because the generators share these elements, many of their flags work the same w
 
 Every length is in inches, except the circuit generator's `--label-font-size`, which is in points. The canvas is 10 inches wide and 8 inches high unless you pass `-W` and `-H`, and the sigil generator's default canvas is 10 inches square. Each subcommand writes to the file that its options table lists as the default of `-o`.
 
-`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, and hive generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
+`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, and contour generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
 ### Colors and glow
 
 Most generators draw in two colors. The base color draws most of the design, and the accent color highlights one feature, such as the power feeds of a PCB or the main stems of a drainage network. Each subcommand's options table says what its accent color highlights. The circuit generator draws in one color, which you set with `--color`.
 
-`--background` fills the canvas, which is transparent by default. `--grid-color` colors the background grid, and it falls back to the base color if you leave it empty. The hive generator has no `--grid-color` flag, because it never draws the background grid.
+`--background` fills the canvas, which is transparent by default. `--grid-color` colors the background grid, and it falls back to the base color if you leave it empty. The hive and contour generators have no `--grid-color` flag, because they never draw the background grid.
 
 `--base-glow` and `--accent-glow` add a blurred neon halo around the base-color and accent-color parts of the design. Each glow has its own `-blur-radius` and `-opacity` flags. The generators never apply glow to the background grid.
 
 ### Background grid
 
-Every generator except the circuit and hive generators can draw the cells of the lattice faintly behind the design. These generators leave the grid out unless you pass `--show-background-grid`. The circuit generator always draws its grid. The hive generator never draws it, because the gaps between the hive's cells already show the lattice.
+Every generator except the circuit, hive, and contour generators can draw the cells of the lattice faintly behind the design. These generators leave the grid out unless you pass `--show-background-grid`. The circuit generator always draws its grid. The hive and contour generators never draw it. The gaps between the hive's cells already show the lattice, and the contour lines and the halftone dots of a contour map follow it.
 
 ### Seeds and reproducibility
 
@@ -796,6 +797,68 @@ The [package README](../../generators/hive/README.md#options) explains each opti
 | `--component-stroke-width` | `0.006` | Hexagon outline width. |
 | `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.018` | Trace width and the distance between the lines of a ribbon trace or a loop. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new hive on each run. |
+
+## `hexgrid contour`
+
+`hexgrid contour` draws a topographic map with [`generators/contour`](../../generators/contour/README.md). The generator builds a landscape of hills and mountain ranges in memory, lets rivers cut branching valleys into it, and floods its lowest part with a sea. It draws the land in the base color as contour lines, as a halftone of filled hexagons that grow with the height, or as a hillshade halftone whose hexagons grow with the light that falls on the slopes from the northwest. It draws the water in the accent color as depth contours, as rings that follow the shore, or as a halftone whose hexagons grow with the depth, and rivers run downhill into the water as rows of accent-colored dots. The [examples](../../generators/contour/examples/README.md) show the styles and the range of landscapes that the options produce.
+
+### Examples
+
+Generate a hillshaded map on a dark background:
+
+```sh
+./hexgrid contour \
+  --background '#0b0b16' \
+  --seed 1 \
+  -o contour.svg
+```
+
+Generate a map of contour lines with depth contours in the water:
+
+```sh
+./hexgrid contour \
+  --background '#0b0b16' \
+  --land-style contours --water-style contours \
+  --seed 1 \
+  -o contour-lines.svg
+```
+
+### Options
+
+The [package README](../../generators/contour/README.md#options) explains each option in more detail. Area flags use square inches.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `contour.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#F2B035`, `#3DF2FF` | Colors of the land, and of the water and the rivers. |
+| `--background` | `none` | Canvas fill. |
+| `--base-glow`, `--accent-glow` | `false`, `true` | Neon glow on the land, and on the water and the rivers. Pass `--accent-glow=false` to turn off the accent glow. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.3` | Settings of the base glow. The default opacity is low, because glow on filled hexagons is much stronger than glow on lines. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.04`, `0.35` | Settings of the accent glow. |
+| `--feature-size` | `4` | Size of the largest hills and mountain ranges, from 0.5 to 100. |
+| `--mountains` | `0.9` | Weight of the mountain ranges against the rolling hills, from 0 to 4. Pass `0` to leave only the hills. |
+| `--warp` | `0.4` | How far the landforms bend, as a fraction of the feature size, from 0 to 2. |
+| `--erosion` | `1` | How deeply the rivers cut their valleys, from 0 to 10. Pass `0` to turn the erosion off. |
+| `--water-fraction` | `0.2` | Fraction of the cells that lie under the sea, from 0.01 to 0.9. The map always shows some water. |
+| `--min-lake-area` | `0.1` | Area of the smallest lake or body of sea water, from 0 to 100. The largest body of sea water always stays. |
+| `--river-area` | `1.3` | Area that must drain through a cell for a river to run through it, from 0 to 1000. Pass `0` to draw no rivers. |
+| `--land-style` | `hillshade` | Style of the land: `contours`, `halftone`, or `hillshade`. |
+| `--water-style` | `halftone` | Style of the water: `contours`, `rings`, or `halftone`. |
+| `--contour-levels` | `36` | Number of contour intervals between the sea and the highest point, from 2 to 200. |
+| `--index-every` | `5` | Make every nth contour line an index line, from 0 to 50. Pass `0` to draw no index lines. |
+| `--contour-lines`, `--index-lines` | `1`, `2` | Number of parallel lines in each contour line and in each index line, from 1 to 4. |
+| `--water-interval` | `1` | Depth interval of the depth contours and of the water halftone, as a multiple of the contour interval on land, from 0.1 to 10. |
+| `--water-lines` | `8` | Greatest number of depth contours or rings, including the shore, from 1 to 100. |
+| `--halftone-levels` | `8` | Number of dot sizes on land in the `halftone` land style, from 2 to 100. |
+| `--halftone-min-scale` | `0.3` | Size of the smallest halftone dots, as a fraction of full size, from 0.1 to 1. |
+| `--hillshade-relief` | `20` | Factor by which the `hillshade` land style exaggerates the slopes, from 1 to 200. |
+| `--pitch` | `0.1` | Distance between neighboring lattice positions. The terrain does not depend on the pitch, so a smaller pitch draws the same landscape in more detail. |
+| `--grout` | `0.01` | Width of the gap between the hexagons of neighboring cells. |
+| `--component-stroke-width` | `0.005` | Hexagon outline width. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.016` | Width of each line of a contour and the distance between the lines of one contour. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new map on each run. |
 
 ## `hexgrid serve`
 
