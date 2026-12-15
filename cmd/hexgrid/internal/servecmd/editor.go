@@ -55,12 +55,11 @@ var editorColorPresets = func() []colorPreset {
 	return pageColorPresets(colorPreset{Base: d.Layers[0].Color, Accent: d.Layers[1].Color, Grid: d.GridColor, Background: d.Background})
 }()
 
-// editorLayer is one layer of an editor layout. The first layer of a layout
-// is the scene's base layer, and each later layer is an overlay that the
-// renderer draws above the layers before it. Name is the name that the page
-// shows. If Hidden is true, the renderer draws none of the layer's components
-// and traces, but the traces of other layers can still connect to the layer's
-// components.
+// editorLayer is one layer of an editor layout. Each layer becomes one layer
+// of the scene, which the renderer draws above the layers before it. Name is
+// the name that the page shows. If Hidden is true, the renderer draws none of
+// the layer's components and traces, but the traces of other layers can still
+// connect to the layer's components.
 type editorLayer struct {
 	Name           string  `json:"name"`
 	Color          string  `json:"color"`
@@ -156,8 +155,8 @@ func defaultEditorRequest() editorRequest {
 		TraceSpacing:                o.TraceSpacing,
 		NodeRadius:                  o.NodeRadius,
 		Layers: []editorLayer{
-			{Name: "Base", Color: strings.ToLower(o.Color), Glow: o.GlowEnabled, GlowBlurRadius: o.GlowBlurRadius, GlowOpacity: o.GlowOpacity},
-			{Name: "Accent", Color: "#2bd9e6", Glow: true, GlowBlurRadius: o.GlowBlurRadius, GlowOpacity: o.GlowOpacity},
+			{Name: "Base", Color: strings.ToLower(o.Color), GlowBlurRadius: hexgrid.DefaultGlowBlurRadius, GlowOpacity: hexgrid.DefaultGlowOpacity},
+			{Name: "Accent", Color: "#2bd9e6", Glow: true, GlowBlurRadius: hexgrid.DefaultGlowBlurRadius, GlowOpacity: hexgrid.DefaultGlowOpacity},
 		},
 		Components: []editorComponent{},
 		Traces:     []editorTrace{},
@@ -244,8 +243,8 @@ type editorRenderResponse struct {
 // resource limits, and it returns a *editorTraceError if a single trace is
 // invalid.
 //
-// The first layer becomes the scene's base layer, and each later layer becomes
-// an overlay. Each layer can hold its own component at a position, so a
+// Each layer of the request becomes a layer of the scene. Each layer can hold
+// its own component at a position, so a
 // component in a higher layer can sit on top of a component in a lower layer.
 // A trace can connect components of different layers, so every layer holds a
 // component at every position where any layer has one. If the layer has no
@@ -308,25 +307,15 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 	scene := hexgrid.Scene{Options: options}
 	for layer := range r.Layers {
 		layerComponents, layerTraces, visible := r.layerContents(layer, cells, traces)
-		if layer == 0 {
-			scene.Components, scene.Traces = layerComponents, layerTraces
+		// A later layer that draws nothing would add only empty groups and, if
+		// it has glow, an unused filter to the SVG. The scene keeps the first
+		// layer in any case, because a scene needs at least one layer.
+		if layer > 0 && !visible {
 			continue
 		}
-		// An overlay that draws nothing would add only an empty group and,
-		// if it has glow, an unused filter to the SVG.
-		if !visible {
-			continue
-		}
-		l := r.Layers[layer]
-		scene.Overlays = append(scene.Overlays, hexgrid.GridOverlay{
-			Name:           overlayName(layer),
-			Color:          l.Color,
-			GlowEnabled:    l.Glow,
-			GlowBlurRadius: l.GlowBlurRadius,
-			GlowOpacity:    l.GlowOpacity,
-			Components:     layerComponents,
-			Traces:         layerTraces,
-		})
+		sceneLayer := r.sceneLayer(layer)
+		sceneLayer.Components, sceneLayer.Traces = layerComponents, layerTraces
+		scene.Layers = append(scene.Layers, sceneLayer)
 	}
 
 	if err := r.checkTraces(scene, options, cellAt, traces); err != nil {
@@ -359,6 +348,19 @@ func (c *editorCell) component(layer int) (component hexgrid.GridComponent, own 
 	component = c.byLayer[c.top]
 	component.Hidden = true
 	return component, false
+}
+
+// sceneLayer returns a scene layer with the name, color, and glow of the layer
+// with the given index, and with no components or traces.
+func (r editorRequest) sceneLayer(layer int) hexgrid.Layer {
+	l := r.Layers[layer]
+	return hexgrid.Layer{
+		Name:           layerName(layer),
+		Color:          l.Color,
+		GlowEnabled:    l.Glow,
+		GlowBlurRadius: l.GlowBlurRadius,
+		GlowOpacity:    l.GlowOpacity,
+	}
 }
 
 // layerContents returns the components and traces of one layer of the scene.
@@ -406,16 +408,18 @@ func (r editorRequest) checkTraces(scene hexgrid.Scene, options hexgrid.Options,
 		if !r.Layers[layer].Hidden {
 			continue
 		}
-		single := hexgrid.Scene{Options: options, Traces: []hexgrid.GridTrace{trace}}
+		only := r.sceneLayer(layer)
+		only.Traces = []hexgrid.GridTrace{trace}
 		if cell, ok := cellAt[trace.Start]; ok {
 			start, _ := cell.component(layer)
-			single.Components = append(single.Components, start)
+			only.Components = append(only.Components, start)
 		}
 		end := trace.Path[len(trace.Path)-1]
 		if cell, ok := cellAt[end]; ok && end != trace.Start {
 			destination, _ := cell.component(layer)
-			single.Components = append(single.Components, destination)
+			only.Components = append(only.Components, destination)
 		}
+		single := hexgrid.Scene{Options: options, Layers: []hexgrid.Layer{only}}
 		if _, err := hexgrid.BuildGeometry(single); err != nil {
 			return traceError(i, err)
 		}
@@ -427,30 +431,29 @@ func (r editorRequest) checkTraces(scene hexgrid.Scene, options hexgrid.Options,
 		// Render reports any other error.
 		return nil
 	}
-	traceIndices := r.layerTraceIndices(r.overlayLayer(traceErr.Overlay))
+	traceIndices := r.layerTraceIndices(r.layerIndex(traceErr.Layer))
 	if traceErr.Trace >= len(traceIndices) {
 		return err
 	}
 	return traceError(traceIndices[traceErr.Trace], traceErr)
 }
 
-// overlayName returns the name of the overlay that draws the layer with the
+// layerName returns the name of the scene layer that draws the layer with the
 // given index. The name becomes part of the SVG's IDs, so it comes from the
 // layer's index instead of the name that the user chose.
-func overlayName(layer int) string {
+func layerName(layer int) string {
 	return fmt.Sprintf("layer-%d", layer+1)
 }
 
-// overlayLayer returns the index of the layer that the overlay with the given
-// name draws. It returns 0, the base layer, for the empty name, which a
-// *hexgrid.TraceError uses for a trace of the base layer.
-func (r editorRequest) overlayLayer(name string) int {
+// layerIndex returns the index of the layer that the scene layer with the given
+// name draws, or -1 if no layer has that name.
+func (r editorRequest) layerIndex(name string) int {
 	for layer := range r.Layers {
-		if layer > 0 && overlayName(layer) == name {
+		if layerName(layer) == name {
 			return layer
 		}
 	}
-	return 0
+	return -1
 }
 
 // layerTraceIndices returns the indexes in the request of the traces of one
@@ -475,7 +478,7 @@ type editorPoint struct {
 // traceCenterlines returns the centerline of each trace of the request, in the
 // order of the request, from the centerlines of the scene that scene built. A
 // trace of a hidden layer has no centerline, because the scene leaves it out.
-func (r editorRequest) traceCenterlines(scene hexgrid.Scene, centerlines hexgrid.Centerlines) [][]editorPoint {
+func (r editorRequest) traceCenterlines(scene hexgrid.Scene, centerlines [][][]geometry.Point) [][]editorPoint {
 	result := make([][]editorPoint, len(r.Traces))
 	assign := func(layer int, paths [][]geometry.Point) {
 		for k, i := range r.layerTraceIndices(layer) {
@@ -487,9 +490,8 @@ func (r editorRequest) traceCenterlines(scene hexgrid.Scene, centerlines hexgrid
 			}
 		}
 	}
-	assign(0, centerlines.Base)
-	for j, overlay := range scene.Overlays {
-		assign(r.overlayLayer(overlay.Name), centerlines.Overlays[j])
+	for j, layer := range scene.Layers {
+		assign(r.layerIndex(layer.Name), centerlines[j])
 	}
 	return result
 }
@@ -544,18 +546,19 @@ func (r editorRequest) checkLimits() error {
 }
 
 // checkLayers checks the drawing options together with the color and glow of
-// each layer. It gives the base options each layer's color and glow in turn,
-// so that the hexgrid package checks every layer the same way, and it names
-// the layer in the error. Checking the options before the traces also keeps
-// checkEditorTraces from blaming a trace for an invalid option.
+// each layer. It builds a scene that holds only the layer, without its
+// components and traces, so that the hexgrid package checks every layer the
+// same way, and it names the layer in the error by the name that the user
+// chose. Checking the options before the traces also keeps checkTraces from
+// blaming a trace for an invalid option.
 func (r editorRequest) checkLayers(options hexgrid.Options) error {
-	for _, layer := range r.Layers {
-		o := options
-		o.Color = layer.Color
-		o.GlowEnabled = layer.Glow
-		o.GlowBlurRadius = layer.GlowBlurRadius
-		o.GlowOpacity = layer.GlowOpacity
-		if _, err := hexgrid.BuildGeometry(hexgrid.Scene{Options: o}); err != nil {
+	for i, layer := range r.Layers {
+		scene := hexgrid.Scene{Options: options, Layers: []hexgrid.Layer{r.sceneLayer(i)}}
+		if _, err := hexgrid.BuildGeometry(scene); err != nil {
+			// A *hexgrid.LayerError names the layer by its name in the scene.
+			if layerErr, ok := errors.AsType[*hexgrid.LayerError](err); ok {
+				err = layerErr.Err
+			}
 			return fmt.Errorf("layer %q: %w", layer.Name, err)
 		}
 	}
@@ -563,8 +566,8 @@ func (r editorRequest) checkLayers(options hexgrid.Options) error {
 }
 
 // options converts the drawing settings of the request into hexgrid options.
-// The color and glow of the first layer become the options' color and glow.
-// If the background grid is hidden, the grid's stroke width is zero, which
+// The color of the first layer becomes the options' color, which the
+// background grid uses if the request gives no grid color. If the background grid is hidden, the grid's stroke width is zero, which
 // tells the renderer to omit the grid.
 func (r editorRequest) options() hexgrid.Options {
 	gridStrokeWidth := 0.0
@@ -591,10 +594,6 @@ func (r editorRequest) options() hexgrid.Options {
 	o.TraceSpacing = r.TraceSpacing
 	o.NodeRadius = r.NodeRadius
 
-	base := r.Layers[0]
-	o.Color = base.Color
-	o.GlowEnabled = base.Glow
-	o.GlowBlurRadius = base.GlowBlurRadius
-	o.GlowOpacity = base.GlowOpacity
+	o.Color = r.Layers[0].Color
 	return o
 }

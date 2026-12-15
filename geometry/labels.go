@@ -22,11 +22,14 @@ type LabelCandidate struct {
 }
 
 // LabelGroupRequest asks geometry to place at most one label for a component.
-// Candidates and their sides are tried in order. Numbered appends a per-text
+// Layer is the index in Scene.Layers of the layer that holds the component, and
+// ComponentIndex matches the component's Index. Candidates and their sides are
+// tried in order. Numbered appends a per-text
 // 1-based counter, incremented only after a successful placement. InsideFallback
 // tries a centered placement after all external candidates fail, unless the
 // component is filled.
 type LabelGroupRequest struct {
+	Layer          int
 	ComponentIndex int
 	Candidates     []LabelCandidate
 	Numbered       bool
@@ -42,8 +45,10 @@ type labelFont struct {
 }
 
 // PlaceLabelGroups measures candidate text with the configured font, then attempts
-// collision-aware placement in request order. Previously placed labels are included
-// when positioning later requests. It returns only labels placed here.
+// collision-aware placement in request order. It appends each placed label to the
+// Labels of the request's layer, so that later requests avoid it. Numbered labels
+// share one counter for each text across all layers. It returns only labels placed
+// here.
 func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, error) {
 	if scene == nil {
 		return nil, fmt.Errorf("label scene cannot be nil")
@@ -52,8 +57,8 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 		return nil, nil
 	}
 	for requestIndex, request := range requests {
-		if request.ComponentIndex < 0 || request.ComponentIndex >= len(scene.Components) {
-			return nil, fmt.Errorf("label request %d refers to invalid component index %d", requestIndex, request.ComponentIndex)
+		if _, err := findComponent(*scene, request.Layer, request.ComponentIndex); err != nil {
+			return nil, fmt.Errorf("label request %d: %w", requestIndex, err)
 		}
 		for _, value := range []float64{request.Gap, request.Padding, request.ObjectGap} {
 			if math.IsNaN(value) || math.IsInf(value, 0) || value < 0 {
@@ -102,6 +107,7 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 			}
 			if inside {
 				label, placeErr := TryPlaceLabel(*scene, LabelRequest{
+					Layer:          request.Layer,
 					ComponentIndex: request.ComponentIndex,
 					Text:           text, Metrics: metrics, Inside: true,
 					Gap: request.Gap, Padding: request.Padding, ObjectGap: request.ObjectGap,
@@ -121,6 +127,7 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 					return Label{}, false, fmt.Errorf("label candidate %q has invalid side %d; sides must be between 0 and 5", candidate.Text, side)
 				}
 				label, placeErr := TryPlaceLabel(*scene, LabelRequest{
+					Layer:          request.Layer,
 					ComponentIndex: request.ComponentIndex,
 					Text:           text, Metrics: metrics, Side: side,
 					Gap: request.Gap, Padding: request.Padding, ObjectGap: request.ObjectGap,
@@ -141,7 +148,8 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 			if !ok {
 				continue
 			}
-			scene.Labels = append(scene.Labels, label)
+			layer := &scene.Layers[request.Layer]
+			layer.Labels = append(layer.Labels, label)
 			placed = append(placed, label)
 			counts[candidate.Text]++
 			accepted = true
@@ -158,7 +166,8 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 			if !ok {
 				continue
 			}
-			scene.Labels = append(scene.Labels, label)
+			layer := &scene.Layers[request.Layer]
+			layer.Labels = append(layer.Labels, label)
 			placed = append(placed, label)
 			counts[candidate.Text]++
 			break

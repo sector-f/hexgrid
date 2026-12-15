@@ -1774,7 +1774,7 @@ func TestGenerateUsesSeparateGridColor(t *testing.T) {
 		t.Fatal(err)
 	}
 	gridStart := strings.Index(svg, `id="background-grid"`)
-	tracesStart := strings.Index(svg, `id="traces"`)
+	tracesStart := strings.Index(svg, `id="base-traces"`)
 	if gridStart < 0 || tracesStart <= gridStart {
 		t.Fatal("could not locate background grid layer in generated SVG")
 	}
@@ -1991,7 +1991,7 @@ func TestRenderBoardUsesIndependentBaseAndAccentGlowSettings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{"hexgrid-neon-glow", "power-hexgrid-neon-glow", "inter-cluster-hexgrid-neon-glow"} {
+	for _, id := range []string{"base-hexgrid-neon-glow", "power-hexgrid-neon-glow", "inter-cluster-hexgrid-neon-glow"} {
 		if !strings.Contains(svg, `id="`+id+`"`) {
 			t.Errorf("combined SVG is missing filter definition %q", id)
 		}
@@ -2032,7 +2032,7 @@ func TestRenderBoardCanGlowOnlyOneColorLayer(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			baseHasFilter := strings.Contains(svg, `id="hexgrid-neon-glow"`)
+			baseHasFilter := strings.Contains(svg, `id="base-hexgrid-neon-glow"`)
 			accentHasFilter := strings.Contains(svg, `id="power-hexgrid-neon-glow"`)
 			if baseHasFilter != test.wantBase || accentHasFilter != test.wantAccent {
 				t.Fatalf("filter presence = (base %v, accent %v), want (%v, %v)", baseHasFilter, accentHasFilter, test.wantBase, test.wantAccent)

@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="8883,6801 8630,7239 8677,7320" />
 <polyline points="2854,1949 3100,1523 3077,1483" />
 <polyline points="2877,1962 3130,1523 3099,1470" />
@@ -234,7 +234,7 @@
 <polyline points="8793,5905 9127,5905" />
 <polyline points="9233,5905 9567,5905" />
 </g>
-<g id="components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
 <polygon points="8960,6489 9115,6578 9115,6757 8960,6846 8805,6757 8805,6578" />
 <polygon points="8960,6560 9053,6614 9053,6721 8960,6774 8867,6721 8867,6614" style="stroke-width:6px" />
 <polygon points="8740,7284 8866,7357 8866,7502 8740,7575 8614,7502 8614,7357" />
@@ -699,9 +699,9 @@
 <polygon points="9290,5650 9346,5682 9346,5747 9290,5780 9234,5747 9234,5682" />
 <polygon points="9290,5676 9324,5695 9324,5734 9290,5754 9256,5734 9256,5695" style="stroke-width:6px" />
 </g>
-<g id="component-labels" fill="#2bd9e6" stroke="none" >
+<g id="base-component-labels" fill="#2bd9e6" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
+<g id="base-terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
 <circle cx="8850" cy="1904" r="12" />
 <circle cx="8520" cy="2476" r="12" />
 <circle cx="2580" cy="4000" r="12" />
@@ -784,6 +784,8 @@
 <polygon points="3460,7731 3529,7771 3529,7850 3460,7890 3391,7850 3391,7771" />
 <polygon points="5660,7731 5729,7771 5729,7850 5660,7890 5591,7850 5591,7771" />
 <polygon points="6760,7731 6829,7771 6829,7850 6760,7890 6691,7850 6691,7771" />
+</g>
+<g id="borders-component-labels" fill="#ff3fb4" stroke="none" >
 </g>
 <g id="borders-terminal-pads" fill="none" stroke="#ff3fb4" stroke-width="7" >
 </g>

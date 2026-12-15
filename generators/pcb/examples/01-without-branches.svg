@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#396CF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#396CF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="1387,6403 1352,6341" />
 <polyline points="1725,6598 1810,6598" />
 <polyline points="1134,5997 1078,5899" />
@@ -87,7 +87,7 @@
 <polyline points="8842,2026 8882,2096" />
 <polyline points="8854,5479 8905,5568" />
 </g>
-<g id="components" fill="none" stroke="#396CF8" stroke-width="12" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#396CF8" stroke-width="12" stroke-linejoin="round" >
 <polygon points="9500,6338 9725,6468 9725,6728 9500,6858 9275,6728 9275,6468" />
 <polygon points="9500,6442 9635,6520 9635,6676 9500,6754 9365,6676 9365,6520" style="stroke-width:9px" />
 <polygon points="9500,6510 9577,6554 9577,6642 9500,6686 9423,6642 9423,6554" style="stroke-width:9px" />
@@ -172,9 +172,9 @@
 <polygon points="8500,7204 8725,7334 8725,7594 8500,7724 8275,7594 8275,7334" />
 <polygon points="9500,7204 9725,7334 9725,7594 9500,7724 9275,7594 9275,7334" />
 </g>
-<g id="component-labels" fill="#396CF8" stroke="none" >
+<g id="base-component-labels" fill="#396CF8" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#396CF8" stroke-width="9" >
+<g id="base-terminal-pads" fill="none" stroke="#396CF8" stroke-width="9" >
 </g>
 <g id="power-traces" fill="none" stroke="#FF6A00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#power-hexgrid-neon-glow)" >
 <polyline points="513,7378 732,6999 2232,6999 2713,6165 2482,5764 2018,5764 1818,6111" />
@@ -215,6 +215,8 @@
 <polygon points="7750,1741 7831,1788 7831,1882 7750,1929 7669,1882 7669,1788" />
 <polygon points="9500,7371 9581,7417 9581,7511 9500,7558 9419,7511 9419,7417" />
 <polygon points="8750,6071 8831,6118 8831,6212 8750,6259 8669,6212 8669,6118" />
+</g>
+<g id="power-component-labels" fill="#FF6A00" stroke="none" >
 </g>
 <g id="power-terminal-pads" fill="none" stroke="#FF6A00" stroke-width="9" filter="url(#power-hexgrid-neon-glow)" >
 </g>

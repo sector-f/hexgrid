@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="9023,5689 9237,5689" />
 <polyline points="9023,5715 9237,5715" />
 <polyline points="9023,5741 9237,5741" />
@@ -208,7 +208,7 @@
 <polyline points="6347,5216 6305,5143 6577,4673" />
 <polyline points="6370,5203 6335,5143 6599,4686" />
 </g>
-<g id="components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
 <polygon points="8850,5515 9023,5615 9023,5815 8850,5914 8677,5815 8677,5615" />
 <polygon points="8850,5595 8954,5655 8954,5775 8850,5835 8746,5775 8746,5655" style="stroke-width:6px" />
 <polygon points="8850,5647 8909,5681 8909,5749 8850,5783 8791,5749 8791,5681" style="stroke-width:6px" />
@@ -606,9 +606,9 @@
 <polygon points="6100,5101 6136,5122 6136,5164 6100,5185 6064,5164 6064,5122" style="stroke-width:6px" />
 <polygon points="5990,5254 6059,5294 6059,5374 5990,5414 5921,5374 5921,5294" />
 </g>
-<g id="component-labels" fill="#2bd9e6" stroke="none" >
+<g id="base-component-labels" fill="#2bd9e6" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
+<g id="base-terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
 <circle cx="9620" cy="5143" r="12" />
 <circle cx="8960" cy="7048" r="12" />
 <circle cx="9180" cy="7429" r="12" />
@@ -693,6 +693,8 @@
 <polygon points="5990,6779 6059,6818 6059,6897 5990,6937 5921,6897 5921,6818" />
 <polygon points="160,7350 229,7390 229,7469 160,7509 91,7469 91,7390" />
 <polygon points="6100,7731 6169,7771 6169,7850 6100,7890 6031,7850 6031,7771" />
+</g>
+<g id="borders-component-labels" fill="#ff3fb4" stroke="none" >
 </g>
 <g id="borders-terminal-pads" fill="none" stroke="#ff3fb4" stroke-width="7" filter="url(#borders-hexgrid-neon-glow)" >
 </g>

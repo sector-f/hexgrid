@@ -92,7 +92,7 @@ The generator divides each drawn tree into reaches, which run between two nodes.
 | Fork | A small component. It has a double outline if the Strahler order increases there and a single outline otherwise. |
 | Tip | A terminal pad, or a small component at the tip of a main branch. |
 
-The main branch of a tree runs from the root to the drawn tip that is the most steps away from the root. The generator draws the main branches of the `AccentTrees` largest trees in `AccentColor`, in an overlay with its own glow settings. The overlay alone draws the components on a main branch, so the base glow does not mix with the accent glow on them. The base layer keeps them only as hidden anchors for the side branches that join the main branch.
+The main branch of a tree runs from the root to the drawn tip that is the most steps away from the root. The generator draws the main branches of the `AccentTrees` largest trees in `AccentColor`, in a separate layer with its own glow settings. That layer alone draws the components on a main branch, so the base glow does not mix with the accent glow on them. The base layer keeps them only as hidden anchors for the side branches that join the main branch.
 
 ## Options
 

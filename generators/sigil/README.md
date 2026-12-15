@@ -98,7 +98,7 @@ Corruption keeps the branches attached to their trunks. A cut always opens beyon
 
 The generator adds the breaches after the corruption, so a breach never follows a cut trace or passes through a removed component. No two breaches share a trace, and the paths from the ports never share a position, so every breach takes its own way through the sigil, and the breaches meet only at shared components and at the center. If no port leads to an intact path, the generator adds fewer breaches. A sigil without a central component has no breaches.
 
-The breaches use `BreachColor`, in their own overlay with its own glow settings. The components on a breach show the breach color. That includes the central component, even if `AccentCenter` is true.
+The breaches use `BreachColor`, in their own layer with its own glow settings. The components on a breach show the breach color. That includes the central component, even if `AccentCenter` is true.
 
 ### Overgrowth
 

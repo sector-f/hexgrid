@@ -1155,7 +1155,7 @@ func orderedPair(a, b int) [2]int {
 // completeSceneForRender returns the scene of one layout, which GenerateScene
 // returns after it adds the metadata. It converts the generated layout with
 // gridSceneForRender, and then it adds the label requests, the label options,
-// and the component details.
+// and the component details to the scene's only layer.
 func completeSceneForRender(
 	o Options,
 	components []placedComponent,
@@ -1171,13 +1171,14 @@ func completeSceneForRender(
 	if len(o.LabelWordList) > 0 {
 		wordList = o.LabelWordList
 	}
+	base := &scene.Layers[0]
 	if o.ShowLabels && o.LabelProbability > 0 {
-		scene.Labels = componentLabelRequests(o, scene, seed, wordList)
+		base.Labels = componentLabelRequests(o, base.Components, seed, wordList)
 	}
 	scene.Options.LabelFontFamily = o.LabelFont
 	scene.Options.LabelColor = componentLabelFontColor(o)
 	scene.Options.LabelFontSize = o.LabelFontSize
-	assignComponentDetails(o, components, &scene, seed)
+	assignComponentDetails(o, components, base, seed)
 	return scene, nil
 }
 
@@ -1186,15 +1187,15 @@ func completeSceneForRender(
 // A separate RNG stream keeps detail selection from perturbing placement/routing.
 // The XOR with a constant keeps that stream from repeating the values that the
 // placement RNG draws from the same seed.
-func assignComponentDetails(o Options, components []placedComponent, scene *hexgrid.Scene, seed int64) {
+func assignComponentDetails(o Options, components []placedComponent, layer *hexgrid.Layer, seed int64) {
 	componentByIndex := make(map[int]placedComponent, len(components))
 	for _, component := range components {
 		componentByIndex[component.Index] = component
 	}
 
 	detailRNG := rand.New(rand.NewSource(seed ^ int64(0x44455441494c)))
-	for i := range scene.Components {
-		visualComponent := &scene.Components[i]
+	for i := range layer.Components {
+		visualComponent := &layer.Components[i]
 		component, ok := componentByIndex[i]
 		if !ok {
 			continue
@@ -1220,7 +1221,8 @@ func assignComponentDetails(o Options, components []placedComponent, scene *hexg
 
 // gridSceneForRender converts generation policy structures into the high-level
 // hexgrid API. Components retain their axial positions and relative radii; each
-// accepted route retains its axial path and selected parallel-line count.
+// accepted route retains its axial path and selected parallel-line count. The
+// scene has one layer, which is named "base".
 func gridSceneForRender(
 	o Options,
 	components []placedComponent,
@@ -1243,17 +1245,17 @@ func gridSceneForRender(
 	gridOptions.TraceSpacing = o.ParallelSpacing
 	gridOptions.NodeRadius = o.NodeRadius
 
-	layout := hexgrid.Scene{Options: gridOptions}
-	layout.Components = make([]hexgrid.GridComponent, 0, len(components))
+	base := hexgrid.Layer{Name: "base", Color: o.Color}
+	base.Components = make([]hexgrid.GridComponent, 0, len(components))
 	for _, component := range components {
-		layout.Components = append(layout.Components, hexgrid.GridComponent{
+		base.Components = append(base.Components, hexgrid.GridComponent{
 			Position:    component.Coord(),
 			Style:       hexgrid.ComponentStyleSingle,
 			RadiusScale: component.RadiusScale,
 		})
 	}
 
-	layout.Traces = make([]hexgrid.GridTrace, 0, len(connections))
+	base.Traces = make([]hexgrid.GridTrace, 0, len(connections))
 	for i, connection := range connections {
 		if len(connection.Path) < 2 {
 			return hexgrid.Scene{}, fmt.Errorf("connection %d must contain a source and destination grid position", i)
@@ -1267,7 +1269,7 @@ func gridSceneForRender(
 			Path:  make([]hexgrid.GridPosition, 0, len(connection.Path)-1),
 		}
 		trace.Path = append(trace.Path, connection.Path[1:]...)
-		layout.Traces = append(layout.Traces, trace)
+		base.Traces = append(base.Traces, trace)
 	}
-	return layout, nil
+	return hexgrid.Scene{Options: gridOptions, Layers: []hexgrid.Layer{base}}, nil
 }

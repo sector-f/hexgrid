@@ -83,27 +83,17 @@ func sceneMetadata(t *testing.T, scene hexgrid.Scene) hexgrid.GenerationMetadata
 // drawnByLayer returns the components that each layer of a scene draws, by
 // position, and the traces of each layer.
 func drawnByLayer(scene hexgrid.Scene) ([]map[hexgrid.GridPosition]hexgrid.GridComponent, [][]hexgrid.GridTrace) {
-	layers := []struct {
-		components []hexgrid.GridComponent
-		traces     []hexgrid.GridTrace
-	}{{scene.Components, scene.Traces}}
-	for _, overlay := range scene.Overlays {
-		layers = append(layers, struct {
-			components []hexgrid.GridComponent
-			traces     []hexgrid.GridTrace
-		}{overlay.Components, overlay.Traces})
-	}
 	var components []map[hexgrid.GridPosition]hexgrid.GridComponent
 	var traces [][]hexgrid.GridTrace
-	for _, l := range layers {
+	for _, l := range scene.Layers {
 		drawn := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
-		for _, c := range l.components {
+		for _, c := range l.Components {
 			if !c.Hidden {
 				drawn[c.Position] = c
 			}
 		}
 		components = append(components, drawn)
-		traces = append(traces, l.traces)
+		traces = append(traces, l.Traces)
 	}
 	return components, traces
 }
@@ -187,16 +177,18 @@ func TestLayoutFromSceneKeepsTheDrawnComponents(t *testing.T) {
 	options.Background = ""
 	scene := hexgrid.Scene{
 		Options: options,
-		Components: []hexgrid.GridComponent{
-			component(at(0, 0), false),
-			component(at(3, 0), true),
-			component(at(-3, 0), false),
-			// No layer draws this component, and no trace uses it.
-			component(at(3, 3), true),
-		},
-		Traces: []hexgrid.GridTrace{{Start: at(0, 0), Path: []hexgrid.GridPosition{at(3, 0)}, Lines: 1, HideTerminal: true}},
-		Labels: []hexgrid.GridLabelRequest{{Component: at(0, 0)}},
-		Overlays: []hexgrid.GridOverlay{{
+		Layers: []hexgrid.Layer{{
+			Name: "base",
+			Components: []hexgrid.GridComponent{
+				component(at(0, 0), false),
+				component(at(3, 0), true),
+				component(at(-3, 0), false),
+				// No layer draws this component, and no trace uses it.
+				component(at(3, 3), true),
+			},
+			Traces: []hexgrid.GridTrace{{Start: at(0, 0), Path: []hexgrid.GridPosition{at(3, 0)}, Lines: 1, HideTerminal: true}},
+			Labels: []hexgrid.GridLabelRequest{{Component: at(0, 0)}},
+		}, {
 			Name:  "inter-cluster",
 			Color: "#ff0000",
 			Components: []hexgrid.GridComponent{

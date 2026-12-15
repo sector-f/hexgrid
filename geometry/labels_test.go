@@ -3,6 +3,7 @@ package geometry
 import (
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"testing"
 )
@@ -18,9 +19,12 @@ func TestLabelFontSizeIsPhysicalPoints(t *testing.T) {
 		Height:          8,
 		Orientation:     "pointy",
 		Color:           "#ffffff",
-		Components:      []Component{{Index: 0, X: 5, Y: 4, Radius: 0.4, Style: ComponentStyleSingle}},
 		LabelFontFamily: "DejaVu Sans Mono",
 		LabelFontSize:   points,
+		Layers: []Layer{{
+			Name:       "base",
+			Components: []Component{{Index: 0, X: 5, Y: 4, Radius: 0.4, Style: ComponentStyleSingle}},
+		}},
 	}
 	// A capital H has no ascender above or descender below its cap height, so the
 	// label bounds equal the cap height when Padding is zero.
@@ -64,11 +68,14 @@ func TestLabelFontSizeIsPhysicalPoints(t *testing.T) {
 	}
 }
 
-func TestTryPlaceLabelAvoidsOverlayGeometry(t *testing.T) {
+func TestTryPlaceLabelAvoidsTheGeometryOfOtherLayers(t *testing.T) {
 	scene := Scene{
 		Width: 10, Height: 8, Orientation: "pointy",
-		Components:       []Component{{Index: 0, X: 5, Y: 4, Radius: 0.4, Style: ComponentStyleSingle}},
 		TraceStrokeWidth: 0.01,
+		Layers: []Layer{{
+			Name:       "base",
+			Components: []Component{{Index: 0, X: 5, Y: 4, Radius: 0.4, Style: ComponentStyleSingle}},
+		}},
 	}
 	request := LabelRequest{
 		ComponentIndex: 0, Text: "CPU", Gap: 0.1,
@@ -83,17 +90,19 @@ func TestTryPlaceLabelAvoidsOverlayGeometry(t *testing.T) {
 		Y: (label.Bounds.MinY + label.Bounds.MaxY) / 2,
 	}
 
-	tests := map[string]Overlay{
+	tests := map[string]Layer{
 		"component": {Components: []Component{{X: center.X, Y: center.Y, Radius: 0.1}}},
 		"trace":     {Traces: []Trace{{Points: []Point{{X: center.X - 1, Y: center.Y}, {X: center.X + 1, Y: center.Y}}}}},
 		"terminal":  {Terminals: []Terminal{{X: center.X, Y: center.Y, Radius: 0.05}}},
+		"label":     {Labels: []Label{{Bounds: Rect{MinX: center.X - 0.01, MinY: center.Y - 0.01, MaxX: center.X + 0.01, MaxY: center.Y + 0.01}}}},
 	}
-	for name, overlay := range tests {
+	for name, layer := range tests {
 		t.Run(name, func(t *testing.T) {
-			withOverlay := scene
-			withOverlay.Overlays = []Overlay{overlay}
-			if _, err := TryPlaceLabel(withOverlay, request); err == nil {
-				t.Error("the label was placed on top of the overlay")
+			withLayer := scene
+			layer.Name = "power"
+			withLayer.Layers = append(slices.Clone(scene.Layers), layer)
+			if _, err := TryPlaceLabel(withLayer, request); err == nil {
+				t.Error("the label was placed on top of the other layer")
 			}
 		})
 	}

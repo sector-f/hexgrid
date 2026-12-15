@@ -27,14 +27,14 @@ func componentLabelFontColor(o Options) string {
 // componentLabelRequests chooses text candidates and side orders without doing any
 // physical placement. hexgrid.Render delegates measurement and collision resolution
 // to the geometry package after converting the grid scene.
-func componentLabelRequests(o Options, scene hexgrid.Scene, seed int64, wordList []string) []hexgrid.GridLabelRequest {
-	if !o.ShowLabels || o.LabelProbability <= 0 || len(scene.Components) == 0 || len(wordList) == 0 {
+func componentLabelRequests(o Options, components []hexgrid.GridComponent, seed int64, wordList []string) []hexgrid.GridLabelRequest {
+	if !o.ShowLabels || o.LabelProbability <= 0 || len(components) == 0 || len(wordList) == 0 {
 		return nil
 	}
 	labelRNG := rand.New(rand.NewSource(seed ^ int64(0x4c4142454c)))
-	requests := make([]hexgrid.GridLabelRequest, 0, len(scene.Components))
+	requests := make([]hexgrid.GridLabelRequest, 0, len(components))
 
-	for _, component := range scene.Components {
+	for _, component := range components {
 		if labelRNG.Float64() >= o.LabelProbability {
 			continue
 		}

@@ -24,7 +24,7 @@ func TestGridSceneForRenderPassesGridColor(t *testing.T) {
 		t.Fatal(err)
 	}
 	gridStart := strings.Index(svg, `id="background-grid"`)
-	tracesStart := strings.Index(svg, `id="traces"`)
+	tracesStart := strings.Index(svg, `id="base-traces"`)
 	if gridStart < 0 || tracesStart <= gridStart {
 		t.Fatal("could not locate background grid layer in SVG")
 	}

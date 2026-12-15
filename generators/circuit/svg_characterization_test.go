@@ -398,9 +398,9 @@ func TestGenerateIsRepeatableForFixedSeed(t *testing.T) {
 					continue
 				}
 				switch attr.Value {
-				case "traces":
+				case "base-traces":
 					foundTraceLayer = true
-				case "components":
+				case "base-components":
 					foundComponentLayer = true
 				}
 			}

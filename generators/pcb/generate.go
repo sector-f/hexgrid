@@ -357,9 +357,6 @@ func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 	base.Color = o.BaseColor
 	base.GridColor = o.GridColor
 	base.Background = o.Background
-	base.GlowEnabled = o.BaseGlow
-	base.GlowBlurRadius = o.BaseGlowBlurRadius
-	base.GlowOpacity = o.BaseGlowOpacity
 	base.Grid.Pitch = o.Pitch
 	base.Grid.Radius = o.GridRadius
 	base.Grid.StrokeWidth = 0
@@ -377,24 +374,31 @@ func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 
 	baseTraces := append(append([]hexgrid.GridTrace(nil), plan.SignalTraces...), plan.DecorativeTraces...)
 	scene := hexgrid.Scene{
-		Options:    base,
-		Components: plan.Components,
-		Traces:     baseTraces,
-		Metadata:   metadata,
+		Options: base,
+		Layers: []hexgrid.Layer{{
+			Name:           "base",
+			Color:          o.BaseColor,
+			GlowEnabled:    o.BaseGlow,
+			GlowBlurRadius: o.BaseGlowBlurRadius,
+			GlowOpacity:    o.BaseGlowOpacity,
+			Components:     plan.Components,
+			Traces:         baseTraces,
+		}},
+		Metadata: metadata,
 	}
 	if len(plan.PowerTraces) > 0 {
-		scene.Overlays = append(scene.Overlays, accentOverlay(o, "power", plan.PowerCores, plan.PowerTraces))
+		scene.Layers = append(scene.Layers, accentLayer(o, "power", plan.PowerCores, plan.PowerTraces))
 	}
 	if len(plan.InterClusterTraces) > 0 {
-		scene.Overlays = append(scene.Overlays, accentOverlay(o, "inter-cluster", plan.InterclusterComponents, plan.InterClusterTraces))
+		scene.Layers = append(scene.Layers, accentLayer(o, "inter-cluster", plan.InterclusterComponents, plan.InterClusterTraces))
 	}
 	return scene
 }
 
-// accentOverlay returns a layer that is drawn above the base board in the accent
+// accentLayer returns a layer that is drawn above the base board in the accent
 // color and with the accent glow settings.
-func accentOverlay(o Options, name string, components []hexgrid.GridComponent, traces []hexgrid.GridTrace) hexgrid.GridOverlay {
-	return hexgrid.GridOverlay{
+func accentLayer(o Options, name string, components []hexgrid.GridComponent, traces []hexgrid.GridTrace) hexgrid.Layer {
+	return hexgrid.Layer{
 		Name:           name,
 		Color:          o.AccentColor,
 		GlowEnabled:    o.AccentGlow,

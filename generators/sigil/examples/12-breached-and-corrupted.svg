@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="10000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="5491,5895 5152,5308" />
 <polyline points="5510,5884 5171,5297" />
 <polyline points="5529,5873 5191,5286" />
@@ -145,7 +145,7 @@
 <polyline points="8314,2356 8414,2183 8519,2183" />
 <polyline points="8333,2367 8426,2205 8519,2205" />
 </g>
-<g id="components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
 <polygon points="5630,5814 5870,5953 5870,6230 5630,6368 5390,6230 5390,5953" />
 <polygon points="5630,5925 5774,6008 5774,6174 5630,6257 5486,6174 5486,6008" style="stroke-width:6px" />
 <polygon points="5630,5997 5711,6044 5711,6138 5630,6185 5549,6138 5549,6044" style="stroke-width:6px" />
@@ -210,9 +210,9 @@
 <polygon points="1400,2100 1481,2147 1481,2241 1400,2288 1319,2241 1319,2147" />
 <polygon points="5630,385 5711,432 5711,526 5630,573 5549,526 5549,432" />
 </g>
-<g id="component-labels" fill="#2bd9e6" stroke="none" >
+<g id="base-component-labels" fill="#2bd9e6" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
+<g id="base-terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
 <circle cx="6260" cy="6559" r="11" />
 <circle cx="5720" cy="6871" r="11" />
 <circle cx="2120" cy="5312" r="11" />
@@ -287,6 +287,8 @@
 <polygon points="6440,2983 6567,3056 6567,3203 6440,3276 6313,3203 6313,3056" />
 <polygon points="6440,3042 6516,3085 6516,3173 6440,3217 6364,3173 6364,3085" style="stroke-width:6px" />
 </g>
+<g id="accent-component-labels" fill="#ff3fb4" stroke="none" >
+</g>
 <g id="accent-terminal-pads" fill="none" stroke="#ff3fb4" stroke-width="7" filter="url(#accent-hexgrid-neon-glow)" >
 </g>
 <g id="breach-traces" fill="none" stroke="#f7e65c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#breach-hexgrid-neon-glow)" >
@@ -358,6 +360,8 @@
 <polygon points="5000,8343 5075,8386 5075,8473 5000,8516 4925,8473 4925,8386" style="stroke-width:6px" />
 <polygon points="4640,233 4718,278 4718,368 4640,413 4562,368 4562,278" />
 <polygon points="6800,9275 6878,9320 6878,9410 6800,9455 6722,9410 6722,9320" />
+</g>
+<g id="breach-component-labels" fill="#f7e65c" stroke="none" >
 </g>
 <g id="breach-terminal-pads" fill="none" stroke="#f7e65c" stroke-width="7" filter="url(#breach-hexgrid-neon-glow)" >
 </g>

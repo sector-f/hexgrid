@@ -124,8 +124,8 @@ func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 // layoutFromScene converts a scene into an editor layout, and it returns
 // warnings about the parts of the scene that the layout cannot hold.
 //
-// The scene's base layer becomes the first layer of the layout, and each
-// overlay becomes a later layer. Each layer of the layout holds the components
+// Each layer of the scene becomes a layer of the layout, in the same order.
+// Each layer of the layout holds the components
 // that the same layer of the scene draws. A generator often also puts hidden
 // copies of a component in other layers, so that those layers can connect
 // traces to it. The layout leaves the hidden copies out, because the render
@@ -160,27 +160,21 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string) {
 	layout.TraceSpacing = o.TraceSpacing
 	layout.NodeRadius = o.NodeRadius
 
-	type sceneLayer struct {
-		components []hexgrid.GridComponent
-		traces     []hexgrid.GridTrace
-	}
-	layout.Layers = []editorLayer{{
-		Name:           "Base",
-		Color:          o.Color,
-		Glow:           o.GlowEnabled,
-		GlowBlurRadius: o.GlowBlurRadius,
-		GlowOpacity:    o.GlowOpacity,
-	}}
-	layers := []sceneLayer{{scene.Components, scene.Traces}}
-	for _, overlay := range scene.Overlays {
+	layout.Layers = nil
+	for _, l := range scene.Layers {
+		// A layout layer needs a color, and a scene layer without one uses
+		// the options' color.
+		color := l.Color
+		if color == "" {
+			color = o.Color
+		}
 		layout.Layers = append(layout.Layers, editorLayer{
-			Name:           layerTitle(overlay.Name),
-			Color:          overlay.Color,
-			Glow:           overlay.GlowEnabled,
-			GlowBlurRadius: overlay.GlowBlurRadius,
-			GlowOpacity:    overlay.GlowOpacity,
+			Name:           layerTitle(l.Name),
+			Color:          color,
+			Glow:           l.GlowEnabled,
+			GlowBlurRadius: l.GlowBlurRadius,
+			GlowOpacity:    l.GlowOpacity,
 		})
-		layers = append(layers, sceneLayer{overlay.Components, overlay.Traces})
 	}
 
 	// Keep each drawn component in its layer, and remember the first hidden
@@ -188,8 +182,8 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string) {
 	var hidden []hexgrid.GridComponent
 	drawnAt := make(map[hexgrid.GridPosition]bool)
 	hiddenAt := make(map[hexgrid.GridPosition]bool)
-	for i, l := range layers {
-		for _, c := range l.components {
+	for i, l := range scene.Layers {
+		for _, c := range l.Components {
 			if c.Hidden {
 				if !hiddenAt[c.Position] {
 					hiddenAt[c.Position] = true
@@ -203,8 +197,8 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string) {
 	}
 
 	usedByTraces := make(map[hexgrid.GridPosition]bool)
-	for i, l := range layers {
-		for _, t := range l.traces {
+	for i, l := range scene.Layers {
+		for _, t := range l.Traces {
 			path := make([]editorPosition, len(t.Path))
 			for j, p := range t.Path {
 				path[j] = editorPosition{Q: p.Q, R: p.R}
@@ -236,16 +230,20 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string) {
 				Name:           importedAnchorLayerName,
 				Color:          o.Color,
 				Hidden:         true,
-				GlowBlurRadius: o.GlowBlurRadius,
-				GlowOpacity:    o.GlowOpacity,
+				GlowBlurRadius: hexgrid.DefaultGlowBlurRadius,
+				GlowOpacity:    hexgrid.DefaultGlowOpacity,
 			})
 		}
 		layout.Components = append(layout.Components, editorComponentFrom(c, anchorLayer))
 	}
 
 	var warnings []string
-	if len(scene.Labels) > 0 {
-		warnings = append(warnings, fmt.Sprintf("The editor cannot show labels yet, so it left out %d labels.", len(scene.Labels)))
+	labels := 0
+	for _, l := range scene.Layers {
+		labels += len(l.Labels)
+	}
+	if labels > 0 {
+		warnings = append(warnings, fmt.Sprintf("The editor cannot show labels yet, so it left out %d labels.", labels))
 	}
 	return layout, warnings
 }
@@ -261,8 +259,8 @@ func editorComponentFrom(c hexgrid.GridComponent, layer int) editorComponent {
 	return editorComponent{Q: c.Position.Q, R: c.Position.R, Style: editorStyleName(c.Style), Scale: scale, Layer: layer}
 }
 
-// layerTitle turns an overlay name, such as "inter-cluster", into a layer
-// name, such as "Inter-cluster".
+// layerTitle turns a scene layer's name, such as "inter-cluster", into a
+// layout layer's name, such as "Inter-cluster".
 func layerTitle(name string) string {
 	if name == "" {
 		return "Layer"

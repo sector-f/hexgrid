@@ -9,7 +9,7 @@ The repository separates three concerns:
 - **`generators/`** contains procedural composition algorithms that use `hexgrid` to create particular kinds of artwork. See [`generators/circuit`](generators/circuit/README.md), [`generators/pcb`](generators/pcb/README.md), [`generators/district`](generators/district/README.md), [`generators/truchet`](generators/truchet/README.md), [`generators/drainage`](generators/drainage/README.md), [`generators/dendrite`](generators/dendrite/README.md), [`generators/vault`](generators/vault/README.md), and [`generators/sigil`](generators/sigil/README.md).
 - **`cmd/hexgrid`** is the [`hexgrid` program](cmd/hexgrid/README.md), which exposes those generators through the `circuit`, `pcb`, `district`, `truchet`, `drainage`, `dendrite`, `vault`, and `sigil` command-line subcommands. The `serve` subcommand provides a web interface for each generator, and its editor lets you draw components and traces by hand and render them with the scene API.
 
-The package produces vector graphics. Its output is SVG, which can be displayed in a browser or edited in a vector-graphics application such as Inkscape. Rendering supports optional neon glow on foreground traces, components, and terminal pads; the background grid and labels remain unfiltered.
+The package produces vector graphics. Its output is SVG, which can be displayed in a browser or edited in a vector-graphics application such as Inkscape. Each layer of a scene can enable an optional neon glow on its traces, components, and terminal pads. The background grid and the labels never glow.
 
 ## Requirements
 
@@ -80,7 +80,7 @@ A trace that ends at a filled component looks the same whether or not it hides i
 
 A component is identified in a grid layout by its `GridPosition`.
 
-If a component's `Hidden` field is true, `Render` does not draw it, but the traces of the same layer can still start and end at it, and `Render` clips them at its outline. Use a hidden component when one layer connects traces to a component that another layer draws, such as a base-layer trace that ends at a component in an overlay. Only one layer then draws the component and its glow. Each layer draws its traces beneath its own components, so a component's wall normally covers the ends of the traces that meet it. An overlay trace that meets a component that only a lower layer draws would cover that component's wall, so `Render` stops the trace flush with the outside of the wall instead. It does so by ending the trace at the outside of the wall and drawing it with flat line caps. A label request cannot name a hidden component.
+If a component's `Hidden` field is true, `Render` does not draw it, but the traces of the same layer can still start and end at it, and `Render` clips them at its outline. Use a hidden component when one layer connects traces to a component that another layer draws, such as a trace of the first layer that ends at a component that a later layer draws. Only one layer then draws the component and its glow. Each layer draws its traces beneath its own components, so a component's wall normally covers the ends of the traces that meet it. A trace that meets a component that only a lower layer draws would cover that component's wall, so `Render` stops the trace flush with the outside of the wall instead. It does so by ending the trace at the outside of the wall and drawing it with flat line caps. A label request cannot name a hidden component.
 
 ## Traces
 
@@ -104,11 +104,11 @@ Several traces can leave or enter the same side of a component. This applies to 
 
 - Where two traces separate, the trace that turns further left takes the lines on the left, as seen in the direction in which the traces leave the side.
 - A trace that ends before it separates from the others counts as continuing straight ahead.
-- Traces that never separate keep the order in which the scene lists them. The base layer's traces come first, followed by the traces of each overlay in order.
+- Traces that never separate keep the order in which the scene lists them. The traces of the first layer come first, followed by the traces of each later layer in order.
 
 A trace's position in the bundle at its start can differ from its position in the bundle at its end. The renderer moves the trace from one position to the other at a turn when the trace has a turn between the point where it leaves its source bundle and the point where it joins its destination bundle. Otherwise, the renderer inserts a short jog that runs 60 degrees away from the trace's direction of travel. Traces that start or end at the same free cell, and that leave or enter it in the same direction, also form a bundle there, so that their lines and terminal pads do not overlap. This rule applies to a trace that starts at a free cell together with a trace that ends there. If one end of a trace is a free cell that no other trace shares, the trace has no bundle at that end, so it keeps its position from the bundle at its other end for its whole length. A trace that shares no side with another trace stays centered on its grid path.
 
-`Render` returns an error if a combined bundle does not fit inside its component, if `Options.TraceSpacing` is zero, if a trace has to move but shares every cell of its path with other traces of its bundles, or if the stretch where a trace could jog is too short to hold the jog. Every error that concerns one trace is a `*hexgrid.TraceError`, which names the trace's overlay (or the empty string for the base layer) and the trace's index within that layer.
+`Render` returns an error if a combined bundle does not fit inside its component, if `Options.TraceSpacing` is zero, if a trace has to move but shares every cell of its path with other traces of its bundles, or if the stretch where a trace could jog is too short to hold the jog. Every error that concerns one trace is a `*hexgrid.TraceError`, which names the trace's layer and the trace's index within that layer. Every other error that concerns one layer is a `*hexgrid.LayerError`, which names the layer.
 
 The high-level layout API validates coordinate paths and bundle dimensions, but it does not find routes, enforce a circuit topology, or perform general collision avoidance. Those decisions belong to a generator or to the application constructing the layout.
 
@@ -129,17 +129,30 @@ The lower-level geometry API represents terminals explicitly as `geometry.Termin
 For a manually authored composition, use `hexgrid.Scene` and `hexgrid.Render`:
 
 1. Start with `DefaultOptions` and set the canvas, grid, component, and trace styling.
-2. Add `GridComponent` values at the desired axial positions.
-3. Add `GridTrace` values that connect those components or that start or end at free cells.
-4. Pass the scene to `Render` to receive an SVG string.
+2. Add at least one `Layer` to `Scene.Layers`.
+3. Add `GridComponent` values at the desired axial positions to the layers.
+4. Add `GridTrace` values that connect those components or that start or end at free cells.
+5. Pass the scene to `Render` to receive an SVG string.
 
-The `Color`, `GridColor`, `Background`, and `LabelColor` options accept a `#RGB` or `#RRGGBB` hex color, or a color name of 1 to 32 ASCII letters, which includes `none` and `transparent`. `Render` does not check that a name is a real CSS color. `GridColor`, `Background`, and `LabelColor` may also be empty. `Render` returns an error for any other value, including `rgb()`, `hsl()`, `url()`, and 8-digit hex values.
+### Layers
 
-A `hexgrid.Scene` can also hold `Overlays`. A `GridOverlay` is an additional set of components and traces that is drawn above the base layers with its own color and glow settings. Like a base trace, an overlay trace can start at a free cell, and it can end at one unless it hides its terminal. A free cell of an overlay is a cell that holds no component of that overlay. Each overlay needs a unique `Name`, which prefixes its SVG IDs. `Render` places labels so that they avoid the overlays.
+A `hexgrid.Scene` holds its components, traces, and label requests in `Layers`, and `Render` returns an error if the scene has no layers. Each `hexgrid.Layer` has its own components, traces, label requests, color, and glow settings. `Render` draws the layers in order, so that each layer appears above the layers before it. Within a layer, it draws the traces, the components, the labels, and then the terminal pads.
 
-`hexgrid.Scene` is the public grid-oriented scene type. It supports grid-oriented label requests in `Scene.Labels`. Each request identifies a component by axial position and supplies ordered text candidates, preferred sides, spacing, and an optional inside-component fallback. `Render` measures the text, places labels without collisions, and renders them. Label font family, size, and color are configured through `Options`. `Options.LabelFontSize` is measured in physical points (1/72 inch), so an 8 pt label is about 0.11 inch tall regardless of the canvas size, and `DefaultOptions` sets it to 8.
+Each layer needs a unique `Name`, which must start with a lowercase letter and contain only lowercase letters, digits, and hyphens. `Render` uses the name as the prefix of the IDs of the layer's SVG groups, so a layer named `base` draws its traces in the group `base-traces`. The generators name their first layer `base`.
 
-Applications that need arbitrary inch-based geometry can import `github.com/sector-f/hexgrid/geometry` and use `geometry.Scene`, `geometry.Render`, and the lower-level geometry label-placement APIs. The low-level renderer draws supplied geometry without rearranging objects or preventing overlaps. Its layer order is background fill, background grid, traces, components, labels, and terminal pads, followed by the traces, components, and terminal pads of each overlay in `Scene.Overlays`. `geometry.Scene.GridColor` controls the background grid independently of `geometry.Scene.Color`; an empty grid color falls back to `Color`.
+If a layer's `Color` is empty, the layer uses `Options.Color`. To make a layer glow, set its `GlowEnabled` field to `true`, and set its `GlowBlurRadius` and `GlowOpacity` fields to values greater than zero. The constants `DefaultGlowBlurRadius` and `DefaultGlowOpacity` hold useful starting values.
+
+The `Color`, `GridColor`, `Background`, and `LabelColor` options and the `Color` of each layer accept a `#RGB` or `#RRGGBB` hex color, or a color name of 1 to 32 ASCII letters, which includes `none` and `transparent`. `Render` does not check that a name is a real CSS color. `GridColor`, `Background`, `LabelColor`, and the color of a layer may also be empty. `Render` returns an error for any other value, including `rgb()`, `hsl()`, `url()`, and 8-digit hex values.
+
+### Labels
+
+Each layer can hold grid-oriented label requests in its `Labels` field. Each request identifies a component of the same layer by axial position and supplies ordered text candidates, preferred sides, spacing, and an optional inside-component fallback. `Render` measures the text, places labels without collisions, and renders them. It places the labels of the first layer first, followed by the labels of each later layer, and each label avoids the components, traces, terminal pads, and labels of every layer. If a request asks for a numbered label, `Render` counts the labels of each text across all layers.
+
+Label font family, size, and color are configured through `Options`. If `Options.LabelColor` is empty, each layer draws its labels in the layer's color. `Options.LabelFontSize` is measured in physical points (1/72 inch), so an 8 pt label is about 0.11 inch tall regardless of the canvas size, and `DefaultOptions` sets it to 8.
+
+### Low-level geometry
+
+Applications that need arbitrary inch-based geometry can import `github.com/sector-f/hexgrid/geometry` and use `geometry.Scene`, `geometry.Render`, and the lower-level geometry label-placement APIs. The low-level renderer draws supplied geometry without rearranging objects or preventing overlaps. It draws the background fill and the background grid first, and then each layer in `Scene.Layers`, in the same order as `hexgrid.Render`. `geometry.Scene.GridColor` controls the background grid independently of `geometry.Scene.Color`. If the grid color or a layer's color is empty, the renderer uses `Color` instead.
 
 ## Generation metadata
 
@@ -190,8 +203,8 @@ func main() {
     options.Width = 8
     options.Height = 6
     options.Color = "#396cf8"
-    layout := hexgrid.Scene{
-        Options: options,
+    base := hexgrid.Layer{
+        Name: "base",
         Components: []hexgrid.GridComponent{
             {Position: hexgrid.GridPosition{Q: -2, R: 0}, Style: hexgrid.ComponentStyleSingle},
             {Position: hexgrid.GridPosition{Q: 2, R: 0}, Style: hexgrid.ComponentStyleTriple},
@@ -214,6 +227,7 @@ func main() {
             },
         },
     }
+    layout := hexgrid.Scene{Options: options, Layers: []hexgrid.Layer{base}}
 
     svg, err := hexgrid.Render(layout)
     if err != nil {

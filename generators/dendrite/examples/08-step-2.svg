@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#ff8a3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#ff8a3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="6489,2347 6324,2347" />
 <polyline points="6489,2327 6324,2327" />
 <polyline points="6236,2347 6004,2347" />
@@ -42,7 +42,7 @@
 <polyline points="3858,1467 3725,1237" />
 <polyline points="4151,1229 5631,1229" />
 </g>
-<g id="components" fill="none" stroke="#ff8a3d" stroke-width="7" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#ff8a3d" stroke-width="7" stroke-linejoin="round" >
 <polygon points="6280,2286 6324,2312 6324,2363 6280,2388 6236,2363 6236,2312" />
 <polygon points="5960,2286 6004,2312 6004,2363 5960,2388 5916,2363 5916,2312" />
 <polygon points="5960,2307 5987,2322 5987,2353 5960,2368 5933,2353 5933,2322" style="stroke-width:5px" />
@@ -50,9 +50,9 @@
 <polygon points="6440,5889 6484,5914 6484,5965 6440,5991 6396,5965 6396,5914" />
 <polygon points="6440,5909 6467,5925 6467,5955 6440,5971 6413,5955 6413,5925" style="stroke-width:5px" />
 </g>
-<g id="component-labels" fill="#ff8a3d" stroke="none" >
+<g id="base-component-labels" fill="#ff8a3d" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#ff8a3d" stroke-width="6" >
+<g id="base-terminal-pads" fill="none" stroke="#ff8a3d" stroke-width="6" >
 <circle cx="5320" cy="2337" r="9" />
 <circle cx="5800" cy="2060" r="9" />
 <circle cx="4840" cy="3723" r="9" />
@@ -146,6 +146,8 @@
 <polygon points="3400,1732 3444,1757 3444,1809 3400,1834 3356,1809 3356,1757" />
 <polygon points="3400,1752 3427,1768 3427,1798 3400,1814 3373,1798 3373,1768" style="stroke-width:5px" />
 <polygon points="2440,2840 2484,2866 2484,2917 2440,2943 2396,2917 2396,2866" />
+</g>
+<g id="accent-component-labels" fill="#c64bff" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#c64bff" stroke-width="6" filter="url(#accent-hexgrid-neon-glow)" >
 </g>

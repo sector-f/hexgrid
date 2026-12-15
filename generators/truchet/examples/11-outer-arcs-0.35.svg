@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#20c4b0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#20c4b0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="796,674 680,674 600,536 760,259 680,120 369,120" />
 <polyline points="884,674 1000,674 1080,536 920,259 1000,120 1311,120" />
 <polyline points="6161,1893 6108,1803 5788,1803 5697,1644 5857,1367 5788,1249 5652,1249 5503,1506 5583,1644 5492,1803 5148,1803 5057,1644 5217,1367 5148,1249 4828,1249 4737,1090 4817,952 4668,694 4532,694 4463,813 4623,1090 4532,1249 4348,1249 4177,952 4257,813 4188,694 4052,694 3903,952 3983,1090 3892,1249 3548,1249 3457,1090 3537,952 3217,397 3297,259 3228,140 3089,140" />
@@ -309,7 +309,7 @@
 <polyline points="4809,7846 4748,7741 4834,7593 5166,7593 5252,7741 5166,7890 4884,7890" />
 <polyline points="4826,7836 4772,7741 4846,7613 5154,7613 5228,7741 5154,7870 4884,7870" />
 </g>
-<g id="components" fill="none" stroke="#20c4b0" stroke-width="7" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#20c4b0" stroke-width="7" stroke-linejoin="round" >
 <polygon points="840,623 884,649 884,700 840,726 796,700 796,649" />
 <polygon points="840,644 867,659 867,690 840,705 813,690 813,659" style="stroke-width:5px" />
 <polygon points="6200,1870 6244,1896 6244,1947 6200,1973 6156,1947 6156,1896" />
@@ -665,9 +665,9 @@
 <polygon points="9800,7811 9859,7846 9859,7914 9800,7948 9741,7914 9741,7846" />
 <polygon points="9800,7839 9836,7859 9836,7900 9800,7921 9764,7900 9764,7859" style="stroke-width:5px" />
 </g>
-<g id="component-labels" fill="#20c4b0" stroke="none" >
+<g id="base-component-labels" fill="#20c4b0" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#20c4b0" stroke-width="6" >
+<g id="base-terminal-pads" fill="none" stroke="#20c4b0" stroke-width="6" >
 <circle cx="360" cy="120" r="9" />
 <circle cx="1320" cy="120" r="9" />
 <circle cx="3080" cy="140" r="9" />
@@ -885,6 +885,8 @@
 <polygon points="3320,7413 3364,7439 3364,7490 3320,7515 3276,7490 3276,7439" />
 <polygon points="4600,7690 4644,7716 4644,7767 4600,7792 4556,7767 4556,7716" />
 <polygon points="4600,7711 4627,7726 4627,7757 4600,7772 4573,7757 4573,7726" style="stroke-width:5px" />
+</g>
+<g id="accent-component-labels" fill="#f2a541" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#f2a541" stroke-width="6" >
 </g>

@@ -6,7 +6,7 @@
      height="1056.000"
      xmlns="http://www.w3.org/2000/svg"
      xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;sigil&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:12,&#34;options&#34;:{&#34;Width&#34;:11,&#34;Height&#34;:11,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;BaseColor&#34;:&#34;#f2c14e&#34;,&#34;AccentColor&#34;:&#34;#ff3fb4&#34;,&#34;BreachColor&#34;:&#34;#ff3fb4&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;none&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.55,&#34;AccentGlow&#34;:false,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.7,&#34;BreachGlow&#34;:false,&#34;BreachGlowBlurRadius&#34;:0.05,&#34;BreachGlowOpacity&#34;:0.7,&#34;Symmetry&#34;:&#34;d6&#34;,&#34;ComponentGroups&#34;:10,&#34;CenterRadius&#34;:2.2,&#34;MinComponentRadius&#34;:0.4,&#34;MaxComponentRadius&#34;:1.6,&#34;ExtraConnections&#34;:2,&#34;MinLines&#34;:1,&#34;MaxLines&#34;:3,&#34;RayProbability&#34;:0.4,&#34;AccentProbability&#34;:0,&#34;AccentCenter&#34;:true,&#34;Corruption&#34;:0,&#34;Breaches&#34;:2,&#34;Pitch&#34;:0.3,&#34;ComponentStrokeWidth&#34;:0.02,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.02,&#34;TraceSpacing&#34;:0.05,&#34;NodeRadius&#34;:0.025,&#34;ShowBackgroundGrid&#34;:false,&#34;GridStrokeWidth&#34;:0.003,&#34;Seed&#34;:12}}</metadata>
-<g id="traces" fill="none" stroke="#f2c14e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#f2c14e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="7197,5500 6072,5500" />
 <polyline points="4651,6970 5214,5995" />
 <polyline points="3803,5500 4928,5500" />
@@ -190,7 +190,7 @@
 <polyline points="6648,913 6700,823 6550,564 5650,564 5592,665" />
 <polyline points="10046,4201 10150,4201 10300,3941 9850,3162 9733,3162" />
 </g>
-<g id="components" fill="none" stroke="#f2c14e" stroke-width="20" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#f2c14e" stroke-width="20" stroke-linejoin="round" >
 <polygon points="7450,8408 7856,8643 7856,9112 7450,9347 7044,9112 7044,8643" />
 <polygon points="7450,8596 7694,8737 7694,9018 7450,9159 7206,9018 7206,8737" style="stroke-width:16px" />
 <polygon points="7450,8718 7588,8798 7588,8957 7450,9037 7312,8957 7312,8798" style="stroke-width:16px" />
@@ -282,13 +282,15 @@
 <polygon points="7750,7716 7856,7777 7856,7900 7750,7961 7644,7900 7644,7777" />
 <polygon points="4600,8495 4706,8556 4706,8679 4600,8740 4494,8679 4494,8556" />
 </g>
-<g id="component-labels" fill="#f2c14e" stroke="none" >
+<g id="base-component-labels" fill="#f2c14e" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#f2c14e" stroke-width="20" >
+<g id="base-terminal-pads" fill="none" stroke="#f2c14e" stroke-width="20" >
 </g>
 <g id="accent-traces" fill="none" stroke="#ff3fb4" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" >
 </g>
 <g id="accent-components" fill="none" stroke="#ff3fb4" stroke-width="20" stroke-linejoin="round" >
+</g>
+<g id="accent-component-labels" fill="#ff3fb4" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#ff3fb4" stroke-width="20" >
 </g>
@@ -358,6 +360,8 @@
 <polygon points="6550,947 6668,1015 6668,1151 6550,1219 6432,1151 6432,1015" style="stroke-width:16px" />
 <polygon points="7600,673 7730,748 7730,898 7600,973 7470,898 7470,748" />
 <polygon points="7000,10027 7130,10102 7130,10252 7000,10327 6870,10252 6870,10102" />
+</g>
+<g id="breach-component-labels" fill="#ff3fb4" stroke="none" >
 </g>
 <g id="breach-terminal-pads" fill="none" stroke="#ff3fb4" stroke-width="20" >
 </g>
