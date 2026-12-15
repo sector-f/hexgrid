@@ -52,7 +52,7 @@ Second, it inflates the vaults. In each of three rounds, it visits the vaults in
 
 Each vault has `Walls` concentric hexagonal walls, which divide the vault into bands. The core band lies inside the innermost wall, and each other band lies between two neighboring walls. The walls are evenly spaced and at least two steps apart, so that every band holds at least two rings of triangles. If a vault is too small for `Walls` walls, it has fewer.
 
-A wall is a bundle of `WallLines` traces. A small tower stands at each of the wall's six corners, and the wall has up to `GatesPerWall` gates. A gate is an opening of one step in the wall, and a post of the same size as a tower stands at each side of the opening. If a wall is longer than two steps on each side, its gates do not touch a corner. Two gates in the same wall are at least two steps apart. The wall runs as one trace between each pair of neighboring towers, posts, and sockets.
+A wall is a bundle of `WallLines` traces, and it has up to `GatesPerWall` gates. A gate is an opening of one step in the wall, and a small post stands at each side of the opening. Every wall has at least one gate, so every wall has posts. If a wall is longer than two steps on each side, its gates do not touch a corner. Two gates in the same wall are at least two steps apart. The corners of a wall have no components. The wall runs as one trace between each pair of neighboring posts and sockets, and the trace turns at the corners that it passes.
 
 ### Maze
 
@@ -116,4 +116,4 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `GridStrokeWidth` | `0.003` | Outline width of the background hexagons. |
 | `Seed` | `nil` | Seed for reproducible output. If it is nil, `Generate` chooses a new seed. |
 
-`Validate` rejects a combination of `Pitch`, `TraceSpacing`, `TraceStrokeWidth`, `WallLines`, and `TrunkLines` in which the widest bundle does not fit inside the towers. If you reduce the pitch, reduce the trace spacing and stroke widths as well.
+`Validate` rejects a combination of `Pitch`, `TraceSpacing`, `TraceStrokeWidth`, `WallLines`, and `TrunkLines` in which the widest bundle does not fit inside the posts. If you reduce the pitch, reduce the trace spacing and stroke widths as well.

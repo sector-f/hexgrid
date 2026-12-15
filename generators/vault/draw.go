@@ -13,13 +13,10 @@ const (
 	// gateRadiusScale is the radius scale of the sockets where the trunk
 	// lines meet the outer walls.
 	gateRadiusScale = 0.42
-	// towerRadiusScale is the radius scale of the towers at the corners of
-	// the walls. The towers are the smallest components that a wall or a
-	// trunk line ends at.
-	towerRadiusScale = 0.36
 	// postRadiusScale is the radius scale of the posts at the ends of an
-	// opening in a wall.
-	postRadiusScale = towerRadiusScale
+	// opening in a wall. The posts are the smallest components that a wall or
+	// a trunk line ends at.
+	postRadiusScale = 0.36
 	// anchorRadiusScale is the radius scale of the hidden components at the
 	// ends of the maze walls that no visible component marks, such as the
 	// cells where a maze wall meets a vault wall.
@@ -104,14 +101,10 @@ func draw(l *lattice, vaults []vault, m maze, out outside) drawing {
 		for k, radius := range v.walls {
 			cells := l.ringCells(v.center, radius)
 			splits := make(map[hexgrid.GridPosition]bool)
-			for i, cell := range cells {
+			for _, cell := range cells {
 				onWall[cell] = true
 				if out.sockets[cell] {
 					d.Base.addComponent(cell, hexgrid.ComponentStyleDouble, gateRadiusScale)
-					splits[cell] = true
-				}
-				if i%radius == 0 {
-					d.Base.addComponent(cell, hexgrid.ComponentStyleSingle, towerRadiusScale)
 					splits[cell] = true
 				}
 			}

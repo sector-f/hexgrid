@@ -250,13 +250,13 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, fmt.Errorf("straightness must be between 0 and 1")
 	}
 
-	// The walls and the trunk lines end at the gates and the towers, so their
-	// bundles must fit inside those components. The towers are the smaller of
+	// The walls and the trunk lines end at the sockets and the posts, so their
+	// bundles must fit inside those components. The posts are the smaller of
 	// the two.
 	widest := max(o.WallLines, o.TrunkLines)
 	bundleWidth := float64(widest-1)*o.TraceSpacing + o.TraceStrokeWidth
-	if bundleWidth/2 >= towerRadiusScale*o.Pitch*sqrt3/2 {
-		return o, fmt.Errorf("a bundle of %d traces is too wide for the towers at pitch %g; reduce the trace spacing or the line counts, or increase the pitch", widest, o.Pitch)
+	if bundleWidth/2 >= postRadiusScale*o.Pitch*sqrt3/2 {
+		return o, fmt.Errorf("a bundle of %d traces is too wide for the posts at pitch %g; reduce the trace spacing or the line counts, or increase the pitch", widest, o.Pitch)
 	}
 	if o.NodeRadius+o.TraceStrokeWidth >= o.Pitch/4 {
 		return o, fmt.Errorf("node radius must be less than a quarter of the pitch")

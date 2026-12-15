@@ -34,7 +34,7 @@
           <div class="field"><label for="gatesPerWall">Gates per wall</label><input id="gatesPerWall" name="GatesPerWall" type="number" min="1" max="4" step="1" required></div>
           <div class="field"><label for="wallLines">Traces per wall</label><input id="wallLines" name="WallLines" type="number" min="1" max="3" step="1" required></div>
         </div>
-        <div class="hint">Each vault is a core inside concentric hexagonal walls, with a tower at each corner. Each gate is an opening in a wall, with a post at each side. Each vault is as large as the canvas and the other vaults allow. The generator places fewer vaults, or gives a vault fewer walls, if there is no room for more.</div>
+        <div class="hint">Each vault is a core inside concentric hexagonal walls. Each gate is an opening in a wall, with a post at each side. Each vault is as large as the canvas and the other vaults allow. The generator places fewer vaults, or gives a vault fewer walls, if there is no room for more.</div>
 
         <div class="section-title">Maze</div>
         <div class="fields">
@@ -61,7 +61,7 @@
           <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
           <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
         </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest wall or trunk line must fit inside the towers.</div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest wall or trunk line must fit inside the posts.</div>
 
         <div class="section-title">Wall glow</div>
         <div class="fields">
