@@ -56,6 +56,13 @@
         </div>
         <div class="hint">A ribbon is a row of parallel traces that bend together. The generator tries to connect every pair of neighboring clusters, and it skips a pair if no ribbon fits without crossing another ribbon or a cluster. A ribbon has fewer traces if the clusters have no room for more.</div>
 
+        <div class="section-title">Loops</div>
+        <div class="fields">
+          <div class="field"><label for="loopFill">Loop fill</label><input id="loopFill" name="LoopFill" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="loopLines">Lines per loop</label><input id="loopLines" name="LoopLines" type="number" min="1" max="4" step="1" required></div>
+        </div>
+        <div class="hint">Loops are closed traces that fill the empty space between the clusters and the ribbons with concentric rings. Each loop starts and ends at a cell outline. The loop fill is the fraction of each space that the rings fill, from its edge inward. A fill of 1 fills each space completely, and a fill of 0 turns the loops off.</div>
+
         <div class="section-title">Infection</div>
         <div class="fields">
           <div class="field"><label for="infectedClusters">Infected clusters</label><input id="infectedClusters" name="InfectedClusters" type="number" min="0" max="16" step="1" required></div>

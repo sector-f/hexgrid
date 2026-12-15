@@ -79,6 +79,10 @@ type hive struct {
 	traces []hexgrid.GridTrace
 	// ribbons lists the pairs of clusters, by index, that a ribbon connects.
 	ribbons [][2]int
+	// pads lists the cell outlines where the loops start and end, and isPad
+	// holds their positions.
+	pads  []hexgrid.GridComponent
+	isPad map[hexgrid.GridPosition]bool
 }
 
 // newHive finds the lattice positions on the canvas. Every position keeps a
@@ -93,6 +97,7 @@ func newHive(o Options, rng *rand.Rand) *hive {
 		cell:     make(map[hexgrid.GridPosition]hexgrid.GridComponent),
 		infected: make(map[hexgrid.GridPosition]bool),
 		used:     make(map[hexgrid.GridPosition]bool),
+		isPad:    make(map[hexgrid.GridPosition]bool),
 	}
 	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch) {
 		h.cells = append(h.cells, hexgrid.GridPosition{Q: c.Q, R: c.R})

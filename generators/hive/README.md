@@ -1,6 +1,6 @@
 # `generators/hive`
 
-The `hive` package generates artwork that resembles a honeycomb on the shared hexagonal grid. Clusters of small filled hexagons sit at random places on an otherwise empty canvas. The hexagons are slightly smaller than the cells of the lattice, so the gaps between neighboring hexagons form a honeycomb of thin dark lines, and the grid appears only inside the clusters as negative space. Ribbons of parallel traces connect neighboring clusters, and an infection in the accent color spreads into one of the clusters from the place where a ribbon enters it. The [examples](examples/README.md) show the range of hives that the options produce.
+The `hive` package generates artwork that resembles a honeycomb on the shared hexagonal grid. Clusters of small filled hexagons sit at random places on an otherwise empty canvas. The hexagons are slightly smaller than the cells of the lattice, so the gaps between neighboring hexagons form a honeycomb of thin dark lines, and the grid appears only inside the clusters as negative space. Ribbons of parallel traces connect neighboring clusters, optional loops of traces fill the empty space between them, and an infection in the accent color spreads into one of the clusters from the place where a ribbon enters it. The [examples](examples/README.md) show the range of hives that the options produce.
 
 The package uses `github.com/sector-f/hexgrid` to render the hive, so the output uses the same components, trace bundles, and glow as the other generators. The generator never draws the background grid.
 
@@ -71,6 +71,16 @@ The infection spreads into `InfectedClusters` clusters. The generator prefers th
 
 The accent layer alone draws the infected cells, in `AccentColor` with the accent glow, so that the base glow does not mix with the accent glow on them. The base layer keeps those cells only as hidden anchors, so that the ribbons that end at them still stop at their outlines.
 
+### Loops
+
+If `LoopFill` is greater than zero, loops fill the empty space around the clusters and the ribbons. A loop is a closed trace with `LoopLines` lines. It starts at a cell outline of full size, which serves as its pad, runs once around a space, and ends at the same pad.
+
+The generator divides the empty cells into spaces, which are the connected groups of cells that hold neither a cluster cell nor a ribbon. It then peels each space from its edge inward, one ring of cells at a time. The first ring holds the cells of the space that touch a cluster, a ribbon, or the edge of the canvas, and each later ring holds the cells that touch the ring before it. The generator traces each ring in order along its edge, so a space with an island in it, such as a cluster that no ribbon reaches, gets one loop along its outside and one loop around the island. Where a ring narrows to a single cell, a loop would have to pass through that cell twice, so the generator leaves the cell empty and traces the parts on either side of it as separate loops. The generator skips a loop that is shorter than six cells, and it stops peeling a space when the space has no cells left.
+
+If a space holds `n` rings, the generator keeps the outer `ceil(LoopFill * n)` of them. A value of 1 therefore fills each space until no room is left, and a value of 0.5 fills the outer half of each space. Every space with room for a loop gets at least one loop unless `LoopFill` is 0.
+
+The generator places the pad of each loop at random on a cell where the loop runs straight, and it prefers a cell with no pad and no cluster cell beside it. The generator adds the loops after it spreads the infection, so a hive with loops has the same clusters, ribbons, and infection as the same hive without loops.
+
 ## Options
 
 All dimensions are in inches.
@@ -96,14 +106,16 @@ All dimensions are in inches.
 | `FringeRings` | `2` | Width in cells of the fringe of each honey cluster, from 0 to 8. Zero turns the fringe off. |
 | `InfectedClusters` | `1` | Number of clusters that the infection spreads into, from 0 to 16. |
 | `InfectionFraction` | `0.35` | Fraction of the cells of an infected cluster that the infection covers, from 0 to 1. The infection always covers the cells where a ribbon enters the cluster. Zero turns the infection off. |
-| `Traces` | `true` | Draws the ribbons. If it is false, the hive has no traces. |
+| `Traces` | `true` | Draws the ribbons. If it is false, the hive has no ribbons. |
 | `RibbonTraces` | `4` | Greatest number of traces in a ribbon, from 2 to 8. |
 | `RibbonLines` | `2` | Number of parallel lines in each trace of a ribbon, from 1 to 4. |
+| `LoopFill` | `0` | Fraction of each empty space that loops fill, from 0 to 1. Zero turns the loops off. |
+| `LoopLines` | `3` | Number of parallel lines in each loop, from 1 to 4. |
 | `Pitch` | `0.12` | Distance between neighboring lattice positions. |
 | `Grout` | `0.012` | Width of the gap between the hexagons of neighboring cells. |
 | `ComponentStrokeWidth` | `0.006` | Outline width of the hexagons. |
-| `TraceStrokeWidth` | `0.006` | Width of each line of a ribbon. |
-| `TraceSpacing` | `0.018` | Distance between the centerlines of the lines of one ribbon trace. |
+| `TraceStrokeWidth` | `0.006` | Width of each line of a ribbon or a loop. |
+| `TraceSpacing` | `0.018` | Distance between the centerlines of the lines of one ribbon trace or one loop. |
 | `Seed` | `nil` | Seed for reproducible output. If it is nil, `Generate` chooses a new seed. |
 
-`Validate` rejects a combination of `Pitch`, `Grout`, `ComponentStrokeWidth`, `TraceSpacing`, `TraceStrokeWidth`, and `RibbonLines` in which a ribbon trace does not fit inside a full-size cell. A ribbon trace can end only at a cell that is large enough to hold it, so a hive with a small `HalftoneMinScale` or many `RibbonLines` has fewer places where ribbons can end.
+`Validate` rejects a combination of `Pitch`, `Grout`, `ComponentStrokeWidth`, `TraceSpacing`, `TraceStrokeWidth`, and `RibbonLines` in which a ribbon trace does not fit inside a full-size cell. A ribbon trace can end only at a cell that is large enough to hold it, so a hive with a small `HalftoneMinScale` or many `RibbonLines` has fewer places where ribbons can end. If `LoopFill` is greater than zero, `Validate` also rejects a `LoopLines` value for which a loop does not fit inside its pad.

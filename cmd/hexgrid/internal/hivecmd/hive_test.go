@@ -55,6 +55,8 @@ func TestHiveOptionsSupportsEveryOption(t *testing.T) {
 		"--traces=false",
 		"--ribbon-traces=6",
 		"--ribbon-lines=1",
+		"--loop-fill=0.4",
+		"--loop-lines=2",
 		"--pitch=0.2",
 		"--grout=0.02",
 		"--seed=42",
@@ -78,6 +80,9 @@ func TestHiveOptionsSupportsEveryOption(t *testing.T) {
 	}
 	if g.Traces || g.RibbonTraces != 6 || g.RibbonLines != 1 {
 		t.Errorf("trace options = (%v, %d, %d), want (false, 6, 1)", g.Traces, g.RibbonTraces, g.RibbonLines)
+	}
+	if g.LoopFill != 0.4 || g.LoopLines != 2 {
+		t.Errorf("loop options = (%g, %d), want (0.4, 2)", g.LoopFill, g.LoopLines)
 	}
 	if g.Pitch != 0.2 || g.Grout != 0.02 {
 		t.Errorf("grid options = (%g, %g), want (0.2, 0.02)", g.Pitch, g.Grout)

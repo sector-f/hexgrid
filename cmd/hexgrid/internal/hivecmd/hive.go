@@ -66,9 +66,11 @@ func bindHiveFlags(flags *pflag.FlagSet) *hiveFlags {
 	flags.IntVar(&opts.InfectedClusters, "infected-clusters", opts.InfectedClusters, "Number of clusters that the accent-color infection spreads into (0-16).")
 	flags.Float64Var(&opts.InfectionFraction, "infection-fraction", opts.InfectionFraction, "Fraction of the cells of an infected cluster that the infection covers (0-1). Pass 0 to turn the infection off.")
 
-	flags.BoolVar(&opts.Traces, "traces", opts.Traces, "Connect neighboring clusters with ribbons of parallel traces. Pass --traces=false to draw no traces.")
+	flags.BoolVar(&opts.Traces, "traces", opts.Traces, "Connect neighboring clusters with ribbons of parallel traces. Pass --traces=false to draw no ribbons.")
 	flags.IntVar(&opts.RibbonTraces, "ribbon-traces", opts.RibbonTraces, "Greatest number of traces in a ribbon (2-8).")
 	flags.IntVar(&opts.RibbonLines, "ribbon-lines", opts.RibbonLines, "Number of parallel lines in each trace of a ribbon (1-4).")
+	flags.Float64Var(&opts.LoopFill, "loop-fill", opts.LoopFill, "Fraction of each empty space that concentric loops of traces fill (0-1). Pass 1 to fill each space completely, or 0 to draw no loops.")
+	flags.IntVar(&opts.LoopLines, "loop-lines", opts.LoopLines, "Number of parallel lines in each loop (1-4).")
 
 	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
 	flags.Float64Var(&opts.Grout, "grout", opts.Grout, "Width of the gap between the hexagons of neighboring cells, in inches.")

@@ -100,7 +100,7 @@ type Options struct {
 	// where a ribbon enters the cluster. A value of 0 turns the infection off.
 	InfectionFraction float64
 
-	// Traces adds the ribbons. If it is false, the hive has no traces.
+	// Traces adds the ribbons. If it is false, the hive has no ribbons.
 	//
 	// A ribbon is a row of parallel traces that leave neighboring rim cells
 	// of one cluster, bend together, and end at neighboring rim cells of
@@ -118,6 +118,18 @@ type Options struct {
 	// (1-4).
 	RibbonLines int
 
+	// LoopFill is the fraction of each empty space that loops fill (0-1). A
+	// loop is a closed trace that starts and ends at a cell outline. The
+	// first ring of loops runs along the edge of each space between the
+	// clusters, the ribbons, and the edge of the canvas, and each later ring
+	// runs one step inside the ring before it. A value of 1 fills each space
+	// with rings until no room is left, and a value of 0.5 keeps the outer
+	// half of those rings. Every space with room for a loop gets at least one
+	// ring unless LoopFill is 0, which turns the loops off.
+	LoopFill float64
+	// LoopLines is the number of parallel lines in each loop (1-4).
+	LoopLines int
+
 	// Pitch is the center-to-center spacing of neighboring lattice positions.
 	Pitch float64
 	// Grout is the width of the dark gap between the hexagons of two
@@ -126,10 +138,10 @@ type Options struct {
 	Grout float64
 	// ComponentStrokeWidth is the outline width of the hexagons.
 	ComponentStrokeWidth float64
-	// TraceStrokeWidth is the width of each trace.
+	// TraceStrokeWidth is the width of each line of a ribbon or a loop.
 	TraceStrokeWidth float64
 	// TraceSpacing is the perpendicular distance between the centerlines of
-	// the parallel lines of a ribbon trace.
+	// the parallel lines of a ribbon trace or a loop.
 	TraceSpacing float64
 
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
@@ -172,6 +184,7 @@ func DefaultOptions() Options {
 		ComponentStrokeWidth: 0.006,
 		TraceStrokeWidth:     0.006,
 		TraceSpacing:         0.018,
+		LoopLines:            3,
 	}
 }
 
@@ -257,6 +270,7 @@ func normalizeOptions(o Options) (Options, error) {
 		{"infected cluster count", o.InfectedClusters, 0, 16},
 		{"ribbon trace count", o.RibbonTraces, 2, 8},
 		{"ribbon line count", o.RibbonLines, 1, 4},
+		{"loop line count", o.LoopLines, 1, 4},
 	} {
 		if item.value < item.low || item.value > item.high {
 			return o, fmt.Errorf("%s must be from %d to %d", item.name, item.low, item.high)
@@ -280,6 +294,7 @@ func normalizeOptions(o Options) (Options, error) {
 	}{
 		{"honey fill", o.HoneyFill},
 		{"infection fraction", o.InfectionFraction},
+		{"loop fill", o.LoopFill},
 	} {
 		if !isFinite(item.value) || item.value < 0 || item.value > 1 {
 			return o, fmt.Errorf("%s must be between 0 and 1", item.name)
@@ -293,6 +308,12 @@ func normalizeOptions(o Options) (Options, error) {
 	// one.
 	if bundleHalfWidth(o, o.RibbonLines) >= bundleFitScale*cellApothem(o) {
 		return o, fmt.Errorf("a ribbon trace of %d lines is too wide for the cells at pitch %g; reduce the trace spacing or the ribbon line count, or increase the pitch", o.RibbonLines, o.Pitch)
+	}
+	// A loop starts and ends at a pad of full size, so its lines must fit
+	// inside one. The check applies only if the hive has loops, so that the
+	// default LoopLines does not reject options that never draw a loop.
+	if o.LoopFill > 0 && bundleHalfWidth(o, o.LoopLines) >= bundleFitScale*cellApothem(o) {
+		return o, fmt.Errorf("a loop of %d lines is too wide for the cells at pitch %g; reduce the trace spacing or the loop line count, or increase the pitch", o.LoopLines, o.Pitch)
 	}
 	return o, nil
 }

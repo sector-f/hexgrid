@@ -59,4 +59,9 @@ for grout in 0.006 0.012 0.024; do
     -o "14-grout-$grout.svg"
 done
 
+for fill in 0.25 0.5 1; do
+  ./hexgrid hive --seed 1 --background "$dark" --loop-fill "$fill" \
+    -o "15-loops-$fill.svg"
+done
+
 rm hexgrid

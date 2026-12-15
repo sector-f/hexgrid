@@ -50,6 +50,8 @@ func TestHiveRequestMapsToOptions(t *testing.T) {
 		Traces:               true,
 		RibbonTraces:         6,
 		RibbonLines:          1,
+		LoopFill:             0.4,
+		LoopLines:            2,
 		Pitch:                0.2,
 		Grout:                0.02,
 		ComponentStrokeWidth: 0.01,

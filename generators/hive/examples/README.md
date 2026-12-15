@@ -87,3 +87,11 @@ These images use the same seed with a grout of 0.006, 0.012, and 0.024 inch and 
 ![Grout 0.006](14-grout-0.006.svg)
 ![Grout 0.012](14-grout-0.012.svg)
 ![Grout 0.024](14-grout-0.024.svg)
+
+## Loops
+
+These images use the seed of the defaults with a loop fill of 0.25, 0.5, and 1. Concentric loops of three lines fill each empty space from its edge inward, and a loop fill of 1 fills each space until no room is left.
+
+![Loop fill 0.25](15-loops-0.25.svg)
+![Loop fill 0.5](15-loops-0.5.svg)
+![Loop fill 1](15-loops-1.svg)

@@ -739,7 +739,7 @@ The [package README](../../generators/sigil/README.md#options) explains each opt
 
 ## `hexgrid hive`
 
-`hexgrid hive` draws a honeycomb with [`generators/hive`](../../generators/hive/README.md). Clusters of small filled hexagons sit at random places on an otherwise empty canvas, and the thin gaps between neighboring hexagons form a honeycomb. A honey cluster fills a few patches of its cells and draws the other cells as outlines, like a comb that is partly filled with honey, and its cells shrink toward its edge. A halftone cluster fills every cell and shrinks the cells with their distance from its center. Ribbons of parallel traces connect neighboring clusters, and an accent-colored infection spreads into a cluster from the place where a ribbon enters it. The [examples](../../generators/hive/examples/README.md) show the range of hives that the options produce.
+`hexgrid hive` draws a honeycomb with [`generators/hive`](../../generators/hive/README.md). Clusters of small filled hexagons sit at random places on an otherwise empty canvas, and the thin gaps between neighboring hexagons form a honeycomb. A honey cluster fills a few patches of its cells and draws the other cells as outlines, like a comb that is partly filled with honey, and its cells shrink toward its edge. A halftone cluster fills every cell and shrinks the cells with their distance from its center. Ribbons of parallel traces connect neighboring clusters, optional concentric loops of traces fill the empty space between them, and an accent-colored infection spreads into a cluster from the place where a ribbon enters it. The [examples](../../generators/hive/examples/README.md) show the range of hives that the options produce.
 
 ### Examples
 
@@ -786,13 +786,15 @@ The [package README](../../generators/hive/README.md#options) explains each opti
 | `--halftone-min-scale` | `0.3` | Size of the smallest cells of a halftone cluster or a fringe, as a fraction of full size, from 0.1 to 1. |
 | `--infected-clusters` | `1` | Number of clusters that the infection spreads into, from 0 to 16. |
 | `--infection-fraction` | `0.35` | Fraction of the cells of an infected cluster that the infection covers, from 0 to 1. Pass `0` to turn the infection off. |
-| `--traces` | `true` | Connect neighboring clusters with ribbons. Pass `--traces=false` to draw no traces. |
+| `--traces` | `true` | Connect neighboring clusters with ribbons. Pass `--traces=false` to draw no ribbons. |
 | `--ribbon-traces` | `4` | Greatest number of traces in a ribbon, from 2 to 8. |
 | `--ribbon-lines` | `2` | Number of parallel lines in each trace of a ribbon, from 1 to 4. |
+| `--loop-fill` | `0` | Fraction of each empty space that concentric loops of traces fill, from 0 to 1. Pass `1` to fill each space completely, or `0` to draw no loops. |
+| `--loop-lines` | `3` | Number of parallel lines in each loop, from 1 to 4. |
 | `--pitch` | `0.12` | Distance between neighboring lattice positions. The cell sizes scale with the pitch. |
 | `--grout` | `0.012` | Width of the gap between the hexagons of neighboring cells. |
 | `--component-stroke-width` | `0.006` | Hexagon outline width. |
-| `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.018` | Trace width and the distance between the lines of a ribbon trace. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.018` | Trace width and the distance between the lines of a ribbon trace or a loop. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new hive on each run. |
 
 ## `hexgrid serve`

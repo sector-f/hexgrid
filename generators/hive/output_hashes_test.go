@@ -47,6 +47,9 @@ func TestOutputHashesGolden(t *testing.T) {
 		{"no-traces", func(o *Options) {
 			o.Traces = false
 		}},
+		{"loops", func(o *Options) {
+			o.LoopFill = 0.5
+		}},
 	}
 
 	for _, set := range optionSets {

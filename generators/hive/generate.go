@@ -58,7 +58,9 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 }
 
 // buildHive places and grows the clusters, styles their cells, adds the
-// traces, and spreads the infection.
+// ribbons, spreads the infection, and fills the empty space with loops. The
+// loops come last so that they do not change the random choices of the steps
+// before them.
 func buildHive(ctx context.Context, o Options, rng *rand.Rand) (*hive, error) {
 	h := newHive(o, rng)
 	h.placeSeeds()
@@ -75,6 +77,9 @@ func buildHive(ctx context.Context, o Options, rng *rand.Rand) (*hive, error) {
 		}
 	}
 	h.infect()
+	if err := h.addLoops(ctx); err != nil {
+		return nil, err
+	}
 	return h, nil
 }
 
@@ -126,6 +131,7 @@ func (h *hive) scene(metadata string) hexgrid.Scene {
 			base.Components = append(base.Components, component)
 		}
 	}
+	base.Components = append(base.Components, h.pads...)
 
 	scene := hexgrid.Scene{Options: options, Layers: []hexgrid.Layer{base}, Metadata: metadata}
 	if len(accent.Components) > 0 {

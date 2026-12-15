@@ -152,6 +152,9 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"one ribbon trace", func(o *Options) { o.RibbonTraces = 1 }},
 		{"too many ribbon lines", func(o *Options) { o.RibbonLines = 5 }},
 		{"ribbon traces too wide", func(o *Options) { o.TraceSpacing = 0.1 }},
+		{"loop fill above one", func(o *Options) { o.LoopFill = 1.5 }},
+		{"too many loop lines", func(o *Options) { o.LoopLines = 5 }},
+		{"loops too wide", func(o *Options) { o.LoopFill, o.LoopLines, o.TraceSpacing = 1, 4, 0.03 }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
