@@ -14,6 +14,7 @@
 | `sigil` | Write a symmetric, emblem-like SVG. |
 | `hive` | Write an SVG of honeycomb clusters. |
 | `contour` | Write an SVG that resembles a topographic map. |
+| `landscape` | Write an SVG of a landscape in perspective, drawn as a halftone. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -39,7 +40,7 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 Every generator draws with the same three elements, which the [library README](../../README.md) describes in detail:
 
-- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive and contour generators draw filled components, and the editor can draw them too.
+- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive, contour, and landscape generators draw filled components, and the editor can draw them too.
 - A **trace** is a line that runs from cell to cell along the three axes of the lattice. Generators often draw a trace as a bundle of two or three parallel lines.
 - A **terminal pad** is the small hollow circle that ends a trace when the trace does not end at a component.
 
@@ -47,21 +48,21 @@ Because the generators share these elements, many of their flags work the same w
 
 ### Canvas and units
 
-Every length is in inches, except the circuit generator's `--label-font-size`, which is in points. The canvas is 10 inches wide and 8 inches high unless you pass `-W` and `-H`, and the sigil generator's default canvas is 10 inches square. Each subcommand writes to the file that its options table lists as the default of `-o`.
+Every length is in inches, except the circuit generator's `--label-font-size`, which is in points. The canvas is 10 inches wide and 8 inches high unless you pass `-W` and `-H`. The sigil generator's default canvas is 10 inches square, and the landscape generator's default canvas is 10 inches wide and 6 inches high. The landscape generator also measures its world in kilometers and meters, and its camera and sun angles in degrees. Each subcommand writes to the file that its options table lists as the default of `-o`.
 
-`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, and contour generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
+`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, and landscape generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
 ### Colors and glow
 
-Most generators draw in two colors. The base color draws most of the design, and the accent color highlights one feature, such as the power feeds of a PCB or the main stems of a drainage network. Each subcommand's options table says what its accent color highlights. The circuit generator draws in one color, which you set with `--color`.
+Most generators draw in two colors. The base color draws most of the design, and the accent color highlights one feature, such as the power feeds of a PCB or the main stems of a drainage network. Each subcommand's options table says what its accent color highlights. The circuit generator draws in one color, which you set with `--color`. The landscape generator draws in four colors, one each for the land, the water, the sky, and the sun.
 
-`--background` fills the canvas, which is transparent by default. `--grid-color` colors the background grid, and it falls back to the base color if you leave it empty. The hive and contour generators have no `--grid-color` flag, because they never draw the background grid.
+`--background` fills the canvas, which is transparent by default. `--grid-color` colors the background grid, and it falls back to the base color if you leave it empty. The hive, contour, and landscape generators have no `--grid-color` flag, because they never draw the background grid.
 
-`--base-glow` and `--accent-glow` add a blurred neon halo around the base-color and accent-color parts of the design. Each glow has its own `-blur-radius` and `-opacity` flags. The generators never apply glow to the background grid.
+`--base-glow` and `--accent-glow` add a blurred neon halo around the base-color and accent-color parts of the design. Each glow has its own `-blur-radius` and `-opacity` flags. The landscape generator instead has `--land-glow`, `--water-glow`, `--sky-glow`, and `--sun-glow`, which share one `--glow-blur-radius` and one `--glow-opacity`. The generators never apply glow to the background grid.
 
 ### Background grid
 
-Every generator except the circuit, hive, and contour generators can draw the cells of the lattice faintly behind the design. These generators leave the grid out unless you pass `--show-background-grid`. The circuit generator always draws its grid. The hive and contour generators never draw it. The gaps between the hive's cells already show the lattice, and the contour lines and the halftone dots of a contour map follow it.
+Every generator except the circuit, hive, contour, and landscape generators can draw the cells of the lattice faintly behind the design. These generators leave the grid out unless you pass `--show-background-grid`. The circuit generator always draws its grid. The hive, contour, and landscape generators never draw it. The gaps between the hive's cells already show the lattice, the contour lines and the halftone dots of a contour map follow it, and a landscape draws a dot in every cell.
 
 ### Seeds and reproducibility
 
@@ -859,6 +860,77 @@ The [package README](../../generators/contour/README.md#options) explains each o
 | `--component-stroke-width` | `0.005` | Hexagon outline width. |
 | `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.016` | Width of each line of a contour and the distance between the lines of one contour. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new map on each run. |
+
+## `hexgrid landscape`
+
+`hexgrid landscape` draws a landscape in perspective with [`generators/landscape`](../../generators/landscape/README.md). The generator builds a world of hills and mountain ranges in memory, lets rivers cut valleys into it, and floods its lowest parts with a sea and lakes. It then casts rays from a camera through the cells of the lattice and draws each cell as a filled hexagon whose size shows how bright the land, the water, the sky, or the sun is behind it, like a dot of a printed photograph. The sun lights the land and casts shadows, the water reflects the land and the sky, and haze mixes the colors of distant land and water into the sky color. The [examples](../../generators/landscape/examples/README.md) show several scenes.
+
+The canvas flags use inches. The world flags use kilometers for distances and meters for heights, and the camera and sun flags use degrees. The world's coordinates have their origin at the middle of the world, with x growing toward the east and y growing toward the north. A compass heading of 0 points north, and a heading of 90 points east.
+
+### Examples
+
+Generate a landscape on a dark background with the default camera, which stands 1,000 meters above the middle of the world and looks north:
+
+```sh
+./hexgrid landscape \
+  --background '#0b0b16' \
+  --seed 1 \
+  -o landscape.svg
+```
+
+Turn the world into an island, stand on its southern coast, and look out to sea toward a low sun:
+
+```sh
+./hexgrid landscape \
+  --background '#0b0b16' \
+  --island 1 --camera-y -13 --camera-height 400 \
+  --camera-heading 180 --camera-tilt -3 \
+  --sun-azimuth 190 --sun-elevation 5 \
+  --seed 3 \
+  -o island-sunset.svg
+```
+
+### Options
+
+The [package README](../../generators/landscape/README.md#options) explains each option in more detail.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `landscape.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `6` | Canvas size, in inches. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--land-color`, `--water-color` | `#F2B035`, `#3DF2FF` | Hex colors of the land and the water. |
+| `--sky-color`, `--sun-color` | `#8C7BFF`, `#FFF4D6` | Hex colors of the sky and the sun. The haze mixes the colors of distant land and water into the sky color. |
+| `--background` | `none` | Canvas fill. |
+| `--land-glow`, `--water-glow`, `--sky-glow`, `--sun-glow` | `false`, `false`, `false`, `true` | Neon glow on the land, the water, the sky, and the sun. Pass `--sun-glow=false` to turn off the glow on the sun. |
+| `--glow-blur-radius`, `--glow-opacity` | `0.03`, `0.35` | Settings of every glow. |
+| `--world-width`, `--world-height` | `40`, `40` | Size of the world from west to east and from south to north, in kilometers, from 1 to 500. A larger world takes longer to build. |
+| `--feature-size` | `8` | Size of the largest hills and mountain ranges, in kilometers, from 1 to 200. |
+| `--mountains` | `0.9` | Weight of the mountain ranges against the rolling hills, from 0 to 4. Pass `0` to leave only the hills. |
+| `--warp` | `0.4` | How far the landforms bend, as a fraction of the feature size, from 0 to 2. |
+| `--erosion` | `1` | How deeply the rivers cut their valleys, from 0 to 10. Pass `0` to turn the erosion off. |
+| `--relief` | `2500` | Height of the highest point above the sea, in meters, from 10 to 10,000. |
+| `--water-fraction` | `0.2` | Fraction of the world that lies under the sea, from 0 to 0.9. |
+| `--island` | `0` | How far the edges of the world sink toward the lowest point of the terrain, from 0 to 1. Pass `1` to make the world an island. |
+| `--min-lake-area` | `0.5` | Area of the smallest lake, in square kilometers, from 0 to 1,000. |
+| `--detail`, `--detail-size` | `250`, `0.8` | Height of the fine bumps on the land in meters, from 0 to 1,000, and size of the largest bumps in kilometers, from 0.05 to 10. Pass `--detail 0` to turn the detail off. |
+| `--waves` | `0.1` | Steepness of the waves on the water, from 0 to 1. Pass `0` to make the water a flat mirror. |
+| `--camera-x`, `--camera-y` | `0`, `0` | Position of the camera east and north of the middle of the world, in kilometers. Pass negative values to move the camera west or south. |
+| `--camera-height` | `1000` | Height of the camera above the ground or the water under it, in meters, from 1 to 100,000. |
+| `--camera-heading` | `0` | Compass direction in which the camera looks, from -360 to 360. |
+| `--camera-tilt` | `-6` | Angle of the camera above the horizon, from -90 to 90. Pass a negative value to look down. |
+| `--field-of-view` | `60` | Angle that the width of the canvas covers, from 1 to 150. |
+| `--sun-azimuth` | `270` | Compass direction of the sun, from -360 to 360. |
+| `--sun-elevation` | `20` | Angle of the sun above the horizon, from -10 to 90. If the sun lies below the horizon, it lights only the sky. |
+| `--sun-size` | `2.5` | Angular radius of the sun's disc, from 0 to 20. Pass `0` to hide the disc but keep the light. |
+| `--haze-distance` | `20` | Distance over which the haze replaces about 63% of the light from the land and the water, in kilometers, from 0 to 10,000. Pass `0` to turn the haze off. |
+| `--haze-levels` | `8` | Number of colors from the land or water color to the sky color, from 2 to 32. |
+| `--halftone-min-scale` | `0.15` | Size of the smallest dots, as a fraction of full size, from 0.1 to 1. |
+| `--samples` | `3` | Number of rays through each cell along each axis, from 1 to 6. More samples make smoother edges and take longer. |
+| `--pitch` | `0.05` | Distance between neighboring lattice positions. The world does not depend on the pitch, so a smaller pitch draws the same scene in more detail. |
+| `--grout` | `0.01` | Width of the gap between the hexagons of neighboring cells. |
+| `--component-stroke-width` | `0.005` | Hexagon outline width. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new landscape on each run. |
 
 ## `hexgrid serve`
 

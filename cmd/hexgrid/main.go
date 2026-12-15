@@ -2,7 +2,8 @@
 // interfaces for the generators.
 //
 // All dimensional options are expressed in inches, except the label font size,
-// which is expressed in points.
+// which is expressed in points, and the landscape generator's world, which is
+// expressed in kilometers and meters.
 package main
 
 import (
@@ -14,6 +15,7 @@ import (
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/districtcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/drainagecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/hivecmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/landscapecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/pcbcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/servecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/sigilcmd"
@@ -28,7 +30,7 @@ func newRootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "hexgrid",
 		Short: "Generate hexagonal artwork as SVG",
-		Long:  "hexgrid generates hexagonal circuit-board, PCB, district-map, Truchet-tile, drainage-network, dendrite, data-vault, sigil, honeycomb, and topographic-map artwork as SVG files.",
+		Long:  "hexgrid generates hexagonal circuit-board, PCB, district-map, Truchet-tile, drainage-network, dendrite, data-vault, sigil, honeycomb, topographic-map, and landscape artwork as SVG files.",
 		// Cobra would otherwise print the flag list when generation or file
 		// output fails.
 		SilenceUsage:      true,
@@ -45,6 +47,7 @@ func newRootCommand() *cobra.Command {
 		sigilcmd.NewCommand(),
 		hivecmd.NewCommand(),
 		contourcmd.NewCommand(),
+		landscapecmd.NewCommand(),
 		servecmd.NewCommand(),
 	)
 	return root
