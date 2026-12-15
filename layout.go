@@ -130,6 +130,18 @@ type GridComponent struct {
 // of those bundles. If one end of a trace is a free cell that no other trace
 // shares, the trace has no bundle at that end, so it keeps its position from the
 // bundle at its other end.
+//
+// A trace can pass through a free cell where another trace starts or ends, in
+// the direction in which the other trace leaves or enters that cell. If the two
+// traces do not already share a bundle, the passing trace joins the bundle at
+// that cell, so that it runs beside the other trace instead of on top of it.
+// After the other trace ends, or before it starts, the passing trace moves back
+// to its own position at a turn or with a jog, so that it still reaches the
+// center of its destination. If the other trace leaves or enters the free cell
+// along a different grid axis, such as at a turn of the passing trace, the
+// passing trace moves aside at that cell, away from the other trace, so that it
+// clears the other trace's terminal pads. The passing trace stays where it is if
+// free ends lie on both of its sides at the same cell.
 type GridTrace struct {
 	Start        GridPosition
 	Path         []GridPosition
@@ -411,8 +423,9 @@ func planScene(layout Scene) (layers []preparedLayer, plans [][]tracePlan, err e
 // scene.Layers, in the same order, and each list holds one path for each of the
 // layer's traces, in the same order. The lines of a trace run parallel to its
 // path, Options.TraceSpacing apart. A trace that shares a component side with
-// other traces runs beside the lattice line rather than on it, so its path can
-// differ from the line through the centers of its cells.
+// other traces, or that passes a free cell where another trace starts or ends,
+// runs beside the lattice line rather than on it, so its path can differ from
+// the line through the centers of its cells.
 //
 // Each path runs from the cell where its trace starts to the cell where it
 // ends, so a path reaches into the components at its ends, where Render clips
