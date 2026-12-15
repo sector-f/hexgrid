@@ -22,6 +22,9 @@ const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
 // field name in the request that the server renders.
 const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius'];
 const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
+// settingInputs lists every input of the settings form. An undo step
+// that replaces the settings records the values of these inputs.
+const settingInputs = [...numberFields, ...checkFields, 'orientation', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor'];
 
 const el = id => document.getElementById(id);
 const form = el('settingsForm');
@@ -44,6 +47,10 @@ const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace'
 // doc is the drawing: its layers, components, and traces. Undo and redo
 // restore earlier copies of it. The drawing settings are not part of it.
 let doc = { layers: [], components: [], traces: [] };
+// Each entry of the undo and redo stacks is { doc, settings }, where doc
+// is a snapshot of the drawing. Most steps change only the drawing, and
+// their settings are null. A step that replaces the settings too, such as
+// Reset, records the settings in the form that settingsSnapshot returns.
 let undoStack = [];
 let redoStack = [];
 // editSnapshot is the copy of doc from before the current drag or field
@@ -317,8 +324,23 @@ function placeComponent(cell) {
 
 function snapshot() { return JSON.stringify(doc); }
 
-function pushUndo(state) {
-  undoStack.push(state);
+// settingsSnapshot returns the value of every input of the settings
+// form, keyed by the input's id.
+function settingsSnapshot() {
+  return Object.fromEntries(settingInputs.map(id => [id, el(id).type === 'checkbox' ? el(id).checked : el(id).value]));
+}
+
+function restoreSettings(settings) {
+  for (const id of settingInputs) {
+    if (el(id).type === 'checkbox') el(id).checked = settings[id];
+    else el(id).value = settings[id];
+  }
+}
+
+// pushUndo adds an undo step that restores the drawing snapshot state. If
+// settings is not null, the step also restores those settings.
+function pushUndo(state, settings = null) {
+  undoStack.push({ doc: state, settings });
   if (undoStack.length > maxUndo) undoStack.shift();
   redoStack = [];
 }
@@ -344,24 +366,39 @@ function endEdit() {
   updateUndoButtons();
 }
 
-function restore(state) {
-  doc = JSON.parse(state);
+// restore replaces the drawing with an undo or redo entry. If the entry
+// has settings, restore also replaces the settings.
+function restore(entry) {
+  doc = JSON.parse(entry.doc);
   draft = null;
   selection = [];
+  if (entry.settings) {
+    restoreSettings(entry.settings);
+    settingsChanged();
+  }
   drawingChanged();
+}
+
+// currentEntry returns an entry that brings back the current state when
+// another entry is undone or redone. The current entry records the
+// settings only if the other entry replaces them.
+function currentEntry(other) {
+  return { doc: snapshot(), settings: other.settings ? settingsSnapshot() : null };
 }
 
 function undo() {
   if (draft) { cancelDraft(); return; }
   if (!undoStack.length) return;
-  redoStack.push(snapshot());
-  restore(undoStack.pop());
+  const entry = undoStack.pop();
+  redoStack.push(currentEntry(entry));
+  restore(entry);
 }
 
 function redo() {
   if (!redoStack.length) return;
-  undoStack.push(snapshot());
-  restore(redoStack.pop());
+  const entry = redoStack.pop();
+  undoStack.push(currentEntry(entry));
+  restore(entry);
 }
 
 function updateUndoButtons() {
@@ -1141,9 +1178,9 @@ async function openSVG(file) {
 // text is the metadata exactly as the SVG holds it. If the editor made the
 // SVG, the layout is in the metadata. Otherwise, the server regenerates
 // the drawing from the generator name, options, and seed in text. The
-// previous drawing goes onto the undo stack. If announceReplacement is
-// true and the previous drawing was not empty, the notice says that Undo
-// brings it back.
+// previous drawing and settings go onto the undo stack. If
+// announceReplacement is true and the previous drawing was not empty, the
+// notice says that Undo brings it back.
 async function openMetadata(metadata, text, announceReplacement = false) {
   let layout = metadata.options;
   let warnings = [];
@@ -1151,11 +1188,12 @@ async function openMetadata(metadata, text, announceReplacement = false) {
     ({ layout, warnings } = await importLayout(metadata, text));
   }
   const before = snapshot();
+  const settingsBefore = settingsSnapshot();
   const replaced = doc.components.length > 0 || doc.traces.length > 0;
   loadLayout(layout);
-  pushUndo(before);
+  pushUndo(before, settingsBefore);
   if (announceReplacement && replaced) {
-    warnings.push('The design replaced the drawing that was open in the editor. Press Undo to bring that drawing back. Undo does not restore its settings.');
+    warnings.push('The design replaced the drawing that was open in the editor. Press Undo to bring that drawing and its settings back.');
   }
   showNotice(warnings);
   settingsChanged();
@@ -1379,14 +1417,20 @@ el('clearButton').addEventListener('click', () => commit(() => {
   doc.traces = [];
   draft = null;
 }));
-// Reset restores the default canvas and grid settings and keeps the
-// drawing. The settings are not part of the undo history, so Reset
-// asks first.
+// Reset replaces the drawing and the settings with the default layout,
+// except that it keeps only the default layout's bottom layer. It erases
+// every component and trace and deletes the other layers. The whole reset
+// becomes one undo step, which restores both the drawing and the settings.
 el('resetButton').addEventListener('click', () => {
-  if (!window.confirm('Restore the default canvas and grid settings? The drawing and its layers stay as they are. You cannot undo this.')) return;
-  loadSettings(defaultLayout);
+  if (draft) cancelDraft();
+  const before = snapshot();
+  const settingsBefore = settingsSnapshot();
+  loadLayout({ ...defaultLayout, layers: defaultLayout.layers.slice(0, 1) });
   el('colorPreset').value = '';
+  if (snapshot() === before && JSON.stringify(settingsSnapshot()) === JSON.stringify(settingsBefore)) return;
+  pushUndo(before, settingsBefore);
   settingsChanged();
+  drawingChanged();
 });
 el('showGuides').addEventListener('change', drawGuides);
 

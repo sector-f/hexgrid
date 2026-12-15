@@ -864,11 +864,11 @@ Open SVG can also open an image from any generator. A generator's SVG records th
 - The editor does not support labels yet, so it leaves out the circuit generator's labels.
 - Some generators attach traces to cells where no layer draws a component. The editor puts invisible components on those cells in a hidden layer named "Hidden anchors." The traces stop at the borders of those components, as they do in the generator's image. Without the components, the traces would start or end at terminal pads.
 
-Opening a design replaces the current drawing and its settings. Undo brings back the previous drawing, but it does not bring back the previous settings.
+Opening a design replaces the current drawing and its settings. Undo brings back both the previous drawing and the previous settings.
 
 #### Undo, clearing, and resetting
 
-Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing and the layers, but they do not cover changes in the settings panel. Clear erases the drawing and keeps the settings. Reset restores the default settings, such as the canvas size and the grid's pitch, and keeps the drawing. Because you cannot undo a reset, the editor asks you to confirm it.
+Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing and the layers, but they do not cover changes in the settings panel. Clear erases the drawing and keeps the settings. Reset starts over: it erases every component and trace, deletes every layer except a default Base layer, and restores the default settings, such as the canvas size, the grid's pitch, and the colors. Undo reverses a reset, and it brings back both the drawing and the settings that were in place before the reset.
 
 The editor saves the drawing and the settings in the browser's local storage, so you do not lose your work when you reload the page.
 
