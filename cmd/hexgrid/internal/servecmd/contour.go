@@ -1,0 +1,139 @@
+package servecmd
+
+import (
+	"context"
+	_ "embed"
+	"fmt"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+
+	"github.com/sector-f/hexgrid/generators/contour"
+	"github.com/sector-f/hexgrid/internal/weblimit"
+)
+
+//go:embed web/contour.html
+var contourHTML string
+
+var contourTemplate = newPageTemplate("contour", contourHTML)
+
+// maxContourArea is the largest canvas area, in square inches, that the
+// contour page accepts. The generator builds the terrain on a raster with a
+// fixed resolution, so the cost of the terrain grows with the area of the
+// canvas whatever the pitch. A canvas of this size takes roughly 15 seconds.
+const maxContourArea = 2500
+
+// contourColorPresets is the color preset menu of the contour page. The
+// contour map has no background grid, so the page uses only the base and
+// accent colors of each preset.
+var contourColorPresets = func() []colorPreset {
+	o := contour.DefaultOptions()
+	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Background: o.Background})
+}()
+
+// contourRequest is the JSON request of the contour page. The page names each
+// option after its field in contour.Options, and the request decodes it into
+// the embedded Options. encoding/json matches the names without regard to
+// case, so a request may also spell them in lower camel case. The fields below
+// Options take the place of the Options fields with the same names.
+type contourRequest struct {
+	contour.Options
+	// Seed is the text of the seed input, and SeedSet reports whether the
+	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
+	Seed    string
+	SeedSet bool
+}
+
+// defaultContourRequest returns the request that describes
+// contour.DefaultOptions.
+func defaultContourRequest() contourRequest {
+	return contourRequest{Options: contour.DefaultOptions()}
+}
+
+// decodeContourRequest reads one JSON request object from body. The fields
+// that the object omits keep the values that defaultContourRequest gives them.
+func decodeContourRequest(body io.Reader) (contourRequest, error) {
+	request := defaultContourRequest()
+	if err := decodeJSON(body, &request); err != nil {
+		return contourRequest{}, err
+	}
+	return request, nil
+}
+
+func handleContourPage(w http.ResponseWriter, r *http.Request) {
+	servePage(w, contourTemplate, contourColorPresets, defaultContourRequest())
+}
+
+func handleContourGenerate(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
+	request, err := decodeContourRequest(r.Body)
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
+		return
+	}
+
+	options, err := request.options()
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	serveGeneration(w, r, func(ctx context.Context) (string, error) {
+		return contour.GenerateContext(ctx, options)
+	})
+}
+
+// options converts the request into generator options. It enforces the server's
+// resource limits and the checks that apply only to web requests, and it leaves
+// the other checks to contour.Options.Validate.
+func (r contourRequest) options() (contour.Options, error) {
+	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
+		return contour.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
+	}
+	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
+		return contour.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	}
+
+	var seed *int64
+	if r.SeedSet {
+		if strings.TrimSpace(r.Seed) == "" {
+			return contour.Options{}, fmt.Errorf("enter an integer seed or turn off the fixed-seed option")
+		}
+		parsedSeed, err := strconv.ParseInt(strings.TrimSpace(r.Seed), 10, 64)
+		if err != nil {
+			return contour.Options{}, fmt.Errorf("seed must be a signed 64-bit integer")
+		}
+		seed = &parsedSeed
+	}
+
+	options := r.Options
+	options.Seed = seed
+	// The limits come before Validate, because the cost of validation and of
+	// generation grows with the number of lattice cells.
+	if err := checkContourLimits(options); err != nil {
+		return contour.Options{}, err
+	}
+	if err := options.Validate(); err != nil {
+		return contour.Options{}, err
+	}
+	return options, nil
+}
+
+// checkContourLimits enforces the server's resource limits on contour
+// options. The contour page applies it to the options that it builds from a
+// request, and the editor applies it to the options of an imported SVG.
+// Callers apply it before Options.Validate, because the cost of validation
+// and of generation grows with the number of lattice cells.
+func checkContourLimits(o contour.Options) error {
+	if o.Width > 100 || o.Height > 100 {
+		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	if o.Width*o.Height > maxContourArea {
+		return fmt.Errorf("the canvas area cannot exceed %d square inches, because the terrain takes longer to build on a larger canvas", maxContourArea)
+	}
+	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
+		return err
+	}
+	return nil
+}

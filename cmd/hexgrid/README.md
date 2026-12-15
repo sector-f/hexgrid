@@ -954,6 +954,8 @@ The pages use the following routes. You can also call the APIs directly.
 | `GET /dendrite` | The dendrite generator page. |
 | `GET /vault` | The data vault generator page. |
 | `GET /sigil` | The sigil generator page. |
+| `GET /hive` | The hive generator page. |
+| `GET /contour` | The contour map generator page. |
 | `GET /editor` | The editor. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
@@ -963,6 +965,8 @@ The pages use the following routes. You can also call the APIs directly.
 | `POST /api/dendrite/generate` | The dendrite generation API. |
 | `POST /api/vault/generate` | The data vault generation API. |
 | `POST /api/sigil/generate` | The sigil generation API. |
+| `POST /api/hive/generate` | The hive generation API. |
+| `POST /api/contour/generate` | The contour map generation API. |
 | `POST /api/editor/render` | The editor's rendering API. |
 | `POST /api/editor/import` | The API that converts a generator's SVG into an editor layout. |
 
@@ -975,7 +979,7 @@ A generator request has two more fields that control the seed. `Seed` holds the 
 The server limits how much work one request can cause. It rejects a request with status `400` in the following cases:
 
 - The request body is larger than 1 MiB.
-- The canvas is wider or taller than 100 inches.
+- The canvas is wider or taller than 100 inches, or a contour map's canvas covers more than 2,500 square inches. The contour generator builds its terrain at a fixed resolution, so its cost grows with the area of the canvas, whatever the pitch.
 - The canvas would hold more than about 250,000 lattice cells at the requested pitch, or building the lattice would require examining more than 4,000,000 positions. The second limit applies mainly to long, narrow canvases.
 - A count option, such as the number of components, clusters, connections, power sources, or districts, exceeds the server's limit for that option.
 - An editor layout has more than 8 layers, 10,000 components, or 10,000 traces, or it has a trace with more than 8 lines or a component larger than 10 times the component radius.

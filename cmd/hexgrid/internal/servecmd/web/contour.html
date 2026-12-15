@@ -1,0 +1,97 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Contour Generator{{end}}
+{{define "subtitle"}}Raise mountains, let rivers carve their valleys, and map the land and the sea.{{end}}
+{{define "accentColors"}}--accent: #3df2ff;
+      --accent-hover: #7af6ff;
+      --accent-border: #1fb0bb;
+      --accent-ink: #061d20;{{end}}
+{{define "newImageLabel"}}Generate new map{{end}}
+{{define "seedHint"}}A fixed seed keeps the same landscape while you change the styles and colors. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial map…{{end}}
+{{define "emptyState"}}The generated map will appear here.{{end}}
+{{define "previewAlt"}}Generated contour map SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector map currently shown in the preview.{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="baseColor">Land color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Water color</label><input id="accentColor" name="AccentColor" type="color"></div>
+          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+        </div>
+        <div class="hint">Choosing a preset replaces the land, water, and background colors. You can adjust each color afterward. The canvas area cannot exceed 2,500 square inches, because the terrain takes longer to build on a larger canvas.</div>
+
+        <div class="section-title">Styles</div>
+        <div class="fields">
+          <div class="field"><label for="landStyle">Land</label><select id="landStyle" name="LandStyle"><option value="contours">Contour lines</option><option value="halftone">Halftone of height</option><option value="hillshade">Hillshade</option></select></div>
+          <div class="field"><label for="waterStyle">Water</label><select id="waterStyle" name="WaterStyle"><option value="contours">Depth contours</option><option value="rings">Shore rings</option><option value="halftone">Halftone of depth</option></select></div>
+        </div>
+        <div class="hint">Contour lines run around the land at evenly spaced heights. The height halftone draws larger dots on higher ground, and the hillshade draws larger dots on the slopes that face a light from the northwest. In the water, depth contours run at evenly spaced depths, shore rings follow the shore whatever the depth, and the depth halftone draws larger dots in deeper water.</div>
+
+        <div class="section-title">Terrain</div>
+        <div class="fields">
+          <div class="field"><label for="featureSize">Feature size (in)</label><input id="featureSize" name="FeatureSize" type="number" min="0.5" max="100" step="0.5" required></div>
+          <div class="field"><label for="mountains">Mountains</label><input id="mountains" name="Mountains" type="number" min="0" max="4" step="0.1" required></div>
+          <div class="field"><label for="warp">Warp</label><input id="warp" name="Warp" type="number" min="0" max="2" step="0.1" required></div>
+          <div class="field"><label for="erosion">Erosion</label><input id="erosion" name="Erosion" type="number" min="0" max="10" step="0.25" required></div>
+        </div>
+        <div class="hint">The feature size is the size of the largest hills and mountain ranges. Mountains sets the weight of the ranges against the rolling hills, and 0 leaves only the hills. Warp bends the landforms so that they branch instead of looking like round blobs. Erosion sets how deeply the rivers cut their valleys, and 0 turns the erosion off.</div>
+
+        <div class="section-title">Water and rivers</div>
+        <div class="fields">
+          <div class="field"><label for="waterFraction">Water fraction</label><input id="waterFraction" name="WaterFraction" type="number" min="0.01" max="0.9" step="0.05" required></div>
+          <div class="field"><label for="minLakeArea">Smallest lake (sq in)</label><input id="minLakeArea" name="MinLakeArea" type="number" min="0" max="100" step="0.05" required></div>
+          <div class="field full"><label for="riverArea">River drainage area (sq in)</label><input id="riverArea" name="RiverArea" type="number" min="0" max="1000" step="0.1" required></div>
+        </div>
+        <div class="hint">The water fraction is the fraction of the map that lies under the sea, and the map always shows some water. The generator fills in each lake, and each small body of sea water apart from the largest, if it is smaller than the smallest lake. A river runs wherever at least the river drainage area of land drains through a cell, and a smaller area draws more and longer rivers. A drainage area of 0 turns the rivers off.</div>
+
+        <div class="section-title">Contour lines</div>
+        <div class="fields">
+          <div class="field"><label for="contourLevels">Contour levels</label><input id="contourLevels" name="ContourLevels" type="number" min="2" max="200" step="1" required></div>
+          <div class="field"><label for="indexEvery">Index line every</label><input id="indexEvery" name="IndexEvery" type="number" min="0" max="50" step="1" required></div>
+          <div class="field"><label for="contourLines">Lines per contour</label><input id="contourLines" name="ContourLines" type="number" min="1" max="4" step="1" required></div>
+          <div class="field"><label for="indexLines">Lines per index line</label><input id="indexLines" name="IndexLines" type="number" min="1" max="4" step="1" required></div>
+          <div class="field"><label for="waterInterval">Depth interval</label><input id="waterInterval" name="WaterInterval" type="number" min="0.1" max="10" step="0.1" required></div>
+          <div class="field"><label for="waterLines">Lines in the water (max)</label><input id="waterLines" name="WaterLines" type="number" min="1" max="100" step="1" required></div>
+        </div>
+        <div class="hint">The contour levels divide the height from the sea to the highest point into equal intervals. Every nth line is an index line, which has more parallel lines, and 0 draws no index lines. The shore is an index line too. The depth interval is the spacing of the depth contours and of the steps of the depth halftone, as a multiple of the contour interval on land. The water has at most the given number of depth contours or shore rings, including the shore.</div>
+
+        <div class="section-title">Halftone</div>
+        <div class="fields">
+          <div class="field"><label for="halftoneLevels">Height steps</label><input id="halftoneLevels" name="HalftoneLevels" type="number" min="2" max="100" step="1" required></div>
+          <div class="field"><label for="halftoneMinScale">Smallest dot size</label><input id="halftoneMinScale" name="HalftoneMinScale" type="number" min="0.1" max="1" step="0.05" required></div>
+          <div class="field full"><label for="hillshadeRelief">Hillshade relief</label><input id="hillshadeRelief" name="HillshadeRelief" type="number" min="1" max="200" step="1" required></div>
+        </div>
+        <div class="hint">The height steps are the number of dot sizes in the height halftone. The smallest dot size is a fraction of a full cell, and it applies to every halftone and to the rivers. The hillshade relief exaggerates the slopes before the hillshade shades them, so a larger value makes deeper shadows.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          <div class="field"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="grout">Grout (in)</label><input id="grout" name="Grout" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentStrokeWidth">Dot outline width (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Line width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceSpacing">Line spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+        </div>
+        <div class="hint">The terrain does not depend on the pitch, so a smaller pitch draws the same landscape in more detail. The grout is the dark gap between neighboring dots. If you reduce the pitch, reduce the line spacing and width as well, because every contour must fit inside a cell.</div>
+
+        <div class="section-title">Land glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the land</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+
+        <div class="section-title">Water glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the water and the rivers</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+        <div class="hint">Glow on filled dots is much stronger than glow on lines, so the default glow opacities are low.</div>
+{{end}}

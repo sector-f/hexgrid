@@ -58,4 +58,11 @@ dark='#0b0b16'
   --base-color '#f2b035' --accent-color '#3df2ff' \
   -o hive.svg
 
+# The contour image draws lines instead of the default halftone, which fills
+# every cell with a bright dot and would hide the text of the card.
+./hexgrid contour --seed 1 -W 10 -H 6 --background "$dark" \
+  --land-style contours --water-style rings \
+  --base-color '#f2b035' --accent-color '#3df2ff' \
+  -o contour.svg
+
 rm hexgrid

@@ -70,6 +70,7 @@ func TestPageColorPresetsStartWithTheGeneratorDefaults(t *testing.T) {
 		{page: "vault", presets: vaultColorPresets, base: "#3ddc97", accent: "#ff2e63", grid: "#3ddc97"},
 		{page: "sigil", presets: sigilColorPresets, base: "#f2c14e", accent: "#b15eff", grid: "#f2c14e"},
 		{page: "hive", presets: hiveColorPresets, base: "#f2b035", accent: "#3df2ff", grid: "#f2b035"},
+		{page: "contour", presets: contourColorPresets, base: "#f2b035", accent: "#3df2ff", grid: "#f2b035"},
 	} {
 		t.Run(test.page, func(t *testing.T) {
 			want := colorPreset{Name: "default", Label: "Default colors", Base: test.base, Accent: test.accent, Grid: test.grid}
@@ -127,6 +128,11 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 		{
 			path:    "/hive",
 			presets: hiveColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor' }",
+		},
+		{
+			path:    "/contour",
+			presets: contourColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor' }",
 		},
 		{

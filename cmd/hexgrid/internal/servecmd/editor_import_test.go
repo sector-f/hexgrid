@@ -11,6 +11,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/circuit"
+	"github.com/sector-f/hexgrid/generators/contour"
 	"github.com/sector-f/hexgrid/generators/dendrite"
 	"github.com/sector-f/hexgrid/generators/district"
 	"github.com/sector-f/hexgrid/generators/drainage"
@@ -73,6 +74,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := hive.DefaultOptions()
 			o.Seed = &seed
 			return hive.GenerateScene(ctx, o)
+		},
+		"contour": func() (hexgrid.Scene, error) {
+			o := contour.DefaultOptions()
+			o.Seed = &seed
+			return contour.GenerateScene(ctx, o)
 		},
 	}
 }
