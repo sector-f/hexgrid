@@ -290,13 +290,20 @@ function eraseItem(item) {
   }
 }
 
+// isClosedLoop reports whether a trace starts and ends at the same empty
+// cell. The renderer joins the two ends of such a trace and requires it to
+// hide its terminal.
+function isClosedLoop(trace) {
+  return sameCell(trace.start, traceEndCell(trace)) && !hasComponentAt(trace.start);
+}
+
 // padTracesEndingAt makes the traces that end at any of the given cells
-// end in terminal pads. A trace can stop at a component's border only if
-// it ends at a component, so the editor calls this function for cells
-// that it has just emptied.
+// end in terminal pads, unless a trace becomes a closed loop. A trace can
+// stop at a component's border only if it ends at a component, so the
+// editor calls this function for cells that it has just emptied.
 function padTracesEndingAt(cells) {
   for (const trace of doc.traces) {
-    if (cells.some(cell => sameCell(traceEndCell(trace), cell))) trace.hideTerminal = false;
+    if (cells.some(cell => sameCell(traceEndCell(trace), cell))) trace.hideTerminal = isClosedLoop(trace);
   }
 }
 
@@ -646,20 +653,22 @@ function traceClick(point) {
 // finishDraft adds the draft to the drawing. If the trace ends at a
 // component, the trace tool's "End at a component" choice decides
 // whether the trace ends in a terminal pad or stops at the component's
-// border. A trace that ends at an empty cell always ends in a pad.
+// border. A trace that ends at an empty cell ends in a pad, unless it
+// ends at the empty cell where it starts. That trace is a closed loop, so
+// its two ends join without pads.
 function finishDraft() {
   if (!draft) return;
   if (draft.path.length) {
     let lines = Math.round(num('traceLines'));
     if (!(lines >= 1 && lines <= 8)) lines = 1;
-    const endsAtComponent = hasComponentAt(draftEnd());
     const trace = {
       start: draft.start,
       path: draft.path,
       lines,
-      hideTerminal: endsAtComponent && traceEnd === 'border',
+      hideTerminal: false,
       layer: currentLayer
     };
+    trace.hideTerminal = isClosedLoop(trace) || (hasComponentAt(draftEnd()) && traceEnd === 'border');
     commit(() => doc.traces.push(trace));
   }
   draft = null;
