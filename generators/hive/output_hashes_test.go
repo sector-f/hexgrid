@@ -1,0 +1,75 @@
+// The files in testdata/output_hashes/ record a SHA-256 hash of the SVG for
+// several seeds and option sets, so that they catch any change to the output. To
+// regenerate them after an intentional output change, run:
+//
+//	go test ./generators/hive -run Golden -update
+//
+// Each file is named after an option set, and each line in it names the seed of
+// one run.
+
+package hive
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid/internal/goldentest"
+)
+
+// hashSeeds is the number of seeds that each option set generates.
+const hashSeeds = 10
+
+func TestOutputHashesGolden(t *testing.T) {
+	if goldentest.RaceEnabled {
+		t.Skip("the hash goldens run only without -race")
+	}
+
+	optionSets := []struct {
+		name      string
+		configure func(*Options)
+	}{
+		{"default", func(*Options) {}},
+		{"all-features", func(o *Options) {
+			o.Orientation = "flat"
+			o.Background = "#0b0b16"
+			o.BaseGlow = true
+			o.ClusterCount = 12
+			o.LargeClusters = 3
+			o.HoneyWeight = 2
+			o.FringeRings = 3
+			o.InfectedClusters = 3
+			o.InfectionFraction = 0.5
+			o.RibbonTraces = 6
+			o.RibbonLines = 1
+		}},
+		{"no-traces", func(o *Options) {
+			o.Traces = false
+		}},
+	}
+
+	for _, set := range optionSets {
+		t.Run(set.name, func(t *testing.T) {
+			t.Parallel()
+
+			var lines strings.Builder
+			for seed := range int64(hashSeeds) {
+				opts := DefaultOptions()
+				set.configure(&opts)
+				opts.Seed = new(seed)
+
+				// An error is recorded instead of failing the test, so that a
+				// change that adds or removes an error appears in the diff.
+				svg, err := Generate(opts)
+				if err != nil {
+					fmt.Fprintf(&lines, "seed=%d error=%v\n", seed, err)
+					continue
+				}
+				fmt.Fprintf(&lines, "seed=%d sha256=%x\n", seed, sha256.Sum256([]byte(svg)))
+			}
+
+			goldentest.Assert(t, "testdata/output_hashes/"+set.name+".txt", []byte(lines.String()))
+		})
+	}
+}
