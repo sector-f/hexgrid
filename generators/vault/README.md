@@ -52,7 +52,7 @@ Second, it inflates the vaults. In each of three rounds, it visits the vaults in
 
 Each vault has `Walls` concentric hexagonal walls, which divide the vault into bands. The core band lies inside the innermost wall, and each other band lies between two neighboring walls. The walls are evenly spaced and at least two steps apart, so that every band holds at least two rings of triangles. If a vault is too small for `Walls` walls, it has fewer.
 
-A wall is a bundle of `WallLines` traces. A small tower stands at each of the wall's six corners, and the wall has up to `GatesPerWall` gates. A gate is an opening of one step in the wall, and a post of the same size as a tower stands at each side of the opening. If a wall is longer than two steps on each side, its gates do not touch a corner. Two gates in the same wall are at least two steps apart. The wall runs as one trace between each pair of neighboring towers, posts, and sockets.
+A wall is a bundle of `WallLines` traces, and it has up to `GatesPerWall` gates. A gate is an opening of one step in the wall, and a small post stands at each side of the opening. Every wall has at least one gate, so every wall has posts. If a wall is longer than two steps on each side, its gates do not touch a corner. Two gates in the same wall are at least two steps apart. The corners of a wall have no components. The wall runs as one trace between each pair of neighboring posts, sockets, and joints, and the trace turns at the corners that it passes. A joint is a component of the same size as a post, and the generator puts one at each cell where a maze wall meets the vault wall.
 
 ### Maze
 
@@ -60,11 +60,11 @@ The generator fills each band with a random spanning tree of triangles, using th
 
 The six triangles around each core form an open chamber, and the tree of the core band grows from that chamber. The gates connect the trees of neighboring bands, so every triangle is connected to its vault's core. A wall with more than one gate gives the maze more than one way through it.
 
-Every edge between two triangles of the same band that the search leaves closed is a wall of the maze, which the generator draws as a single trace. A small component marks each corridor cell where three or more maze walls meet, and a terminal pad marks the free end of a maze wall. A maze wall that ends at a vault wall ends at a small hidden component, because every trace must start at a component.
+Every edge between two triangles of the same band that the search leaves closed is a wall of the maze, which the generator draws as a single trace. A small component marks each corridor cell where three or more maze walls meet, and a terminal pad marks the free end of a maze wall. A maze wall that reaches a vault wall ends at the joint there.
 
 ### Intrusion routes
 
-The generator picks `IntrusionRoutes` vaults at random, or every vault if the map has no more vaults than that, and it plans an intrusion route into each of them. For each vault, it tries the openings in the outer wall in a random order. For each opening, a router finds a path of lattice positions from the core, through the passages, to the corridor cell just outside the opening. The path never touches a wall, so it runs through the open space between the walls. The router then finds the cheapest path of corridor cells from that cell to the canvas edge, where a large component marks the access port. If no path leaves an opening, the generator tries the next one, and if no opening of a vault has a path, that vault gets no route. The generator draws the routes and their cores in `AccentColor`, in a separate layer with its own glow settings. That layer alone draws those cores, so the base glow does not mix with the accent glow on them. The base layer keeps them only as hidden anchors.
+The generator picks `IntrusionRoutes` vaults at random, or every vault if the map has no more vaults than that, and it plans an intrusion route into each of them. For each vault, it tries the openings in the outer wall in a random order. For each opening, a router finds a path of lattice positions from the core, through the passages, to the corridor cell just outside the opening. The path never touches a wall, so it runs through the open space between the walls. The router then finds the cheapest path of corridor cells from that cell to the canvas edge, where a large component marks the access port. If no path leaves an opening, the generator tries the next one, and if no opening of a vault has a path, that vault gets no route. The generator draws the routes and their cores in `AccentColor`, in a separate layer with its own glow settings. That layer alone draws those cores, so the base glow does not mix with the accent glow on them. The base layer keeps a hidden copy of each of those cores.
 
 Each intrusion route is a trace of its own and does not cover any trace of the maze. If a vault has no intrusion route, nothing marks a path through its maze.
 
@@ -116,4 +116,4 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `GridStrokeWidth` | `0.003` | Outline width of the background hexagons. |
 | `Seed` | `nil` | Seed for reproducible output. If it is nil, `Generate` chooses a new seed. |
 
-`Validate` rejects a combination of `Pitch`, `TraceSpacing`, `TraceStrokeWidth`, `WallLines`, and `TrunkLines` in which the widest bundle does not fit inside the towers. If you reduce the pitch, reduce the trace spacing and stroke widths as well.
+`Validate` rejects a combination of `Pitch`, `TraceSpacing`, `TraceStrokeWidth`, `WallLines`, and `TrunkLines` in which the widest bundle does not fit inside the posts. If you reduce the pitch, reduce the trace spacing and stroke widths as well.

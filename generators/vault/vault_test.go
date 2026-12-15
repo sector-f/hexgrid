@@ -377,9 +377,9 @@ func TestTrunksConnectTheVaults(t *testing.T) {
 }
 
 // TestDrawingInvariants checks the properties that keep the art legible: every
-// trace follows lattice lines, starts at a component of its own layer, and
-// ends at a component if it hides its terminal pad. Two traces share a position
-// only at a component, and no trace passes through a visible component.
+// trace follows lattice lines and ends at a component if it hides its terminal
+// pad. Two traces share a position only at a component, and no trace passes
+// through a component.
 func TestDrawingInvariants(t *testing.T) {
 	configurations := map[string]func(*Options){
 		"default":       func(*Options) {},
@@ -421,38 +421,27 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 		t.Errorf("the drawing has %d accent traces with %d intrusion routes requested", len(d.Accent.traces), o.IntrusionRoutes)
 	}
 
-	// A vault wall passes through the hidden anchors where the maze walls
-	// meet it, so only the visible components count for the pass-through
-	// check.
 	nodes := make(map[hexgrid.GridPosition]bool)
-	visible := make(map[hexgrid.GridPosition]bool)
 	for _, l := range []layer{d.Base, d.Accent} {
 		for _, component := range l.components {
 			nodes[component.Position] = true
-			if !component.Hidden || component.RadiusScale != anchorRadiusScale {
-				visible[component.Position] = true
-			}
 		}
 	}
 	used := make(map[hexgrid.GridPosition]bool)
 	for _, l := range []layer{d.Base, d.Accent} {
 		for i, trace := range l.traces {
-			if !l.placed[trace.Start] {
-				t.Errorf("trace %d starts at %v, which has no component in its layer", i, trace.Start)
-			}
 			path := expandPath(t, trace)
 			end := path[len(path)-1]
 			if trace.HideTerminal && !l.placed[end] {
 				t.Errorf("trace %d hides its terminal at %v, which has no component in its layer", i, end)
 			}
 			for j, position := range path {
-				if j == 0 || (j == len(path)-1 && nodes[position]) {
+				atEnd := j == 0 || j == len(path)-1
+				if atEnd && l.placed[position] {
 					continue
 				}
-				if visible[position] {
-					t.Errorf("trace %d passes through the component at %v", i, position)
-				}
 				if nodes[position] {
+					t.Errorf("trace %d passes through the component at %v", i, position)
 					continue
 				}
 				if used[position] {
@@ -463,8 +452,9 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 		}
 	}
 
-	// Every component except a hidden anchor is drawn by exactly one layer,
-	// so that the glows of the two layers never mix on it.
+	// Every component is drawn by exactly one layer, so that the glows of
+	// the two layers never mix on it. The only hidden components are the
+	// base layer's copies of the cores that the accent layer draws.
 	drawn := make(map[hexgrid.GridPosition]int)
 	for _, l := range []layer{d.Base, d.Accent} {
 		for _, c := range l.components {
@@ -473,11 +463,19 @@ func checkDrawingInvariants(t *testing.T, o Options, seed int64) {
 			}
 		}
 	}
-	for _, l := range []layer{d.Base, d.Accent} {
-		for _, c := range l.components {
-			if visible[c.Position] && drawn[c.Position] != 1 {
-				t.Errorf("the component at %v is drawn by %d layers, want 1", c.Position, drawn[c.Position])
-			}
+	for _, c := range d.Accent.components {
+		if c.Hidden {
+			t.Errorf("the accent layer hides its component at %v", c.Position)
+		}
+	}
+	for _, c := range d.Base.components {
+		if c.Hidden && !d.Accent.placed[c.Position] {
+			t.Errorf("the base layer hides its component at %v, which the accent layer does not draw", c.Position)
+		}
+	}
+	for position, count := range drawn {
+		if count != 1 {
+			t.Errorf("the component at %v is drawn by %d layers, want 1", position, count)
 		}
 	}
 

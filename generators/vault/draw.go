@@ -13,17 +13,14 @@ const (
 	// gateRadiusScale is the radius scale of the sockets where the trunk
 	// lines meet the outer walls.
 	gateRadiusScale = 0.42
-	// towerRadiusScale is the radius scale of the towers at the corners of
-	// the walls. The towers are the smallest components that a wall or a
-	// trunk line ends at.
-	towerRadiusScale = 0.36
 	// postRadiusScale is the radius scale of the posts at the ends of an
-	// opening in a wall.
-	postRadiusScale = towerRadiusScale
-	// anchorRadiusScale is the radius scale of the hidden components at the
-	// ends of the maze walls that no visible component marks, such as the
-	// cells where a maze wall meets a vault wall.
-	anchorRadiusScale = 0.06
+	// opening in a wall. The posts are the smallest components that a wall or
+	// a trunk line ends at.
+	postRadiusScale = 0.36
+	// jointRadiusScale is the radius scale of the joints where a maze wall
+	// meets a vault wall. The vault wall ends at each joint, so a joint is as
+	// large as a post.
+	jointRadiusScale = postRadiusScale
 	// junctionRadiusScale is the radius scale of the components where three or
 	// more maze walls meet.
 	junctionRadiusScale = 0.26
@@ -54,17 +51,6 @@ func (l *layer) addComponent(position hexgrid.GridPosition, style hexgrid.Compon
 	}
 	l.placed[position] = true
 	l.components = append(l.components, hexgrid.GridComponent{Position: position, Style: style, RadiusScale: scale})
-}
-
-// addAnchor adds a hidden component at position unless l already has a
-// component there. A trace can start and end at the anchor, and the anchor is
-// small enough that the trace reaches the wall that it meets.
-func (l *layer) addAnchor(position hexgrid.GridPosition) {
-	if l.placed[position] {
-		return
-	}
-	l.placed[position] = true
-	l.components = append(l.components, hexgrid.GridComponent{Position: position, Style: hexgrid.ComponentStyleSingle, RadiusScale: anchorRadiusScale, Hidden: true})
 }
 
 // addTrace adds a trace along path to l. The trace hides its terminal pad if
@@ -100,18 +86,35 @@ func draw(l *lattice, vaults []vault, m maze, out outside) drawing {
 	// walls can end.
 	onWall := make(map[hexgrid.GridPosition]bool)
 	for _, v := range vaults {
+		for _, radius := range v.walls {
+			for _, cell := range l.ringCells(v.center, radius) {
+				onWall[cell] = true
+			}
+		}
+	}
+	// joints records the cells where a maze wall meets a vault wall.
+	mazeWalls := m.walls()
+	joints := make(map[hexgrid.GridPosition]bool)
+	for _, e := range mazeWalls {
+		for _, cell := range e {
+			if onWall[cell] {
+				joints[cell] = true
+			}
+		}
+	}
+
+	for _, v := range vaults {
 		d.Base.addComponent(v.center, hexgrid.ComponentStyleTriple, coreScale)
 		for k, radius := range v.walls {
 			cells := l.ringCells(v.center, radius)
 			splits := make(map[hexgrid.GridPosition]bool)
-			for i, cell := range cells {
-				onWall[cell] = true
+			for _, cell := range cells {
 				if out.sockets[cell] {
 					d.Base.addComponent(cell, hexgrid.ComponentStyleDouble, gateRadiusScale)
 					splits[cell] = true
 				}
-				if i%radius == 0 {
-					d.Base.addComponent(cell, hexgrid.ComponentStyleSingle, towerRadiusScale)
+				if joints[cell] {
+					d.Base.addComponent(cell, hexgrid.ComponentStyleSingle, jointRadiusScale)
 					splits[cell] = true
 				}
 			}
@@ -125,7 +128,7 @@ func draw(l *lattice, vaults []vault, m maze, out outside) drawing {
 		}
 	}
 
-	drawMazeWalls(&d.Base, m.walls(), onWall, step)
+	drawMazeWalls(&d.Base, mazeWalls, onWall, step)
 
 	for _, trunk := range out.trunks {
 		d.Base.addTrace(expandCells(trunk, step), l.o.TrunkLines, false)
@@ -142,8 +145,8 @@ func draw(l *lattice, vaults []vault, m maze, out outside) drawing {
 	return d
 }
 
-// hideCoveredComponents turns every base component that the accent layer also
-// holds into a hidden anchor. The accent layer then draws the component alone,
+// hideCoveredComponents hides every base component that the accent layer also
+// holds. The accent layer then draws the component alone,
 // so that the base glow does not mix with the accent glow on it.
 func (d *drawing) hideCoveredComponents() {
 	for i, c := range d.Base.components {
@@ -182,9 +185,10 @@ func drawWall(l *layer, cells []hexgrid.GridPosition, step int, splits map[hexgr
 
 // drawMazeWalls adds the walls of the maze to l as single traces. Each trace
 // runs between two nodes, which are the cells on a vault wall, the cells where
-// three or more maze walls meet, and the free ends of the maze walls. A small
-// component marks each cell where three or more maze walls meet, and a
-// terminal pad marks each free end.
+// three or more maze walls meet, and the free ends of the maze walls. The
+// caller has already put a joint on each cell where a maze wall meets a vault
+// wall. drawMazeWalls adds a small component to each cell where three or more
+// maze walls meet, and the renderer draws a terminal pad at each free end.
 func drawMazeWalls(l *layer, walls []edge, onWall map[hexgrid.GridPosition]bool, step int) {
 	links := make(map[hexgrid.GridPosition][]hexgrid.GridPosition)
 	var cells []hexgrid.GridPosition
@@ -227,16 +231,13 @@ func drawMazeWalls(l *layer, walls []edge, onWall map[hexgrid.GridPosition]bool,
 				}
 				path = append(path, next)
 			}
-			// The terminal pad goes on a free end.
+			// The trace starts at a component if it can. If both ends
+			// are free, the trace starts at a free cell, and the
+			// renderer draws a terminal pad at each end.
 			if isFreeEnd(path[0]) && !isFreeEnd(path[len(path)-1]) {
 				slices.Reverse(path)
 			}
-			end := path[len(path)-1]
-			l.addAnchor(path[0])
-			if !isFreeEnd(end) {
-				l.addAnchor(end)
-			}
-			l.addTrace(expandCells(path, step), 1, !isFreeEnd(end))
+			l.addTrace(expandCells(path, step), 1, false)
 		}
 	}
 }

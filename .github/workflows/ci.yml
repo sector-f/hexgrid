@@ -41,3 +41,33 @@ jobs:
 
       - name: Test with the race detector
         run: go test -race ./...
+
+  # This job fails if a committed image differs from what its generate.sh script
+  # produces, which means that someone needs to run the script and commit the
+  # result.
+  generated-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Run the generate scripts
+        run: |
+          shopt -s globstar
+          cmd/hexgrid/internal/servecmd/web/images/generate.sh
+          for script in generators/**/examples/generate.sh; do
+            echo "Running $script"
+            "$script"
+          done
+
+      - name: Check for changed images
+        run: |
+          changes="$(git status --porcelain)"
+          if [ -n "$changes" ]; then
+            echo "Running the generate scripts changed these files. Run the scripts and commit the result:"
+            echo "$changes"
+            exit 1
+          fi
