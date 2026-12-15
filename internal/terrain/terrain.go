@@ -55,6 +55,12 @@ type Options struct {
 	// WaterFraction is the fraction of the area that will lie under the sea.
 	// The erosion drains the water into this lowest part of the terrain.
 	WaterFraction float64
+	// Island pulls the heights near the edges of the area down toward the
+	// lowest height of the terrain, so that the terrain becomes an island in
+	// an open sea (0-1). A value of 1 lowers the edges all the way, so that
+	// they lie under the sea whatever WaterFraction is. A value of 0 leaves
+	// the edges as the noise makes them.
+	Island float64
 }
 
 // Heightmap is a raster of heights with square pixels that covers the area of
@@ -125,20 +131,23 @@ func (m *Heightmap) normalize() {
 func New(ctx context.Context, o Options, rng *rand.Rand) (*Heightmap, error) {
 	m := &Heightmap{w: int(o.Width*o.Resolution) + 2, h: int(o.Height*o.Resolution) + 2, resolution: o.Resolution}
 	m.v = make([]float64, m.w*m.h)
-	hills, ridges, warpX, warpY, ranges := newPerlin(rng), newPerlin(rng), newPerlin(rng), newPerlin(rng), newPerlin(rng)
+	hills, ridges, warpX, warpY, ranges := NewPerlin(rng), NewPerlin(rng), NewPerlin(rng), NewPerlin(rng), NewPerlin(rng)
 	for y := range m.h {
 		for x := range m.w {
 			u := float64(x) / o.Resolution / o.FeatureSize
 			v := float64(y) / o.Resolution / o.FeatureSize
-			wu := u + o.Warp*warpX.fbm(u, v, 4)
-			wv := v + o.Warp*warpY.fbm(u, v, 4)
-			height := hills.fbm(wu, wv, noiseOctaves)
+			wu := u + o.Warp*warpX.Fbm(u, v, 4)
+			wv := v + o.Warp*warpY.Fbm(u, v, 4)
+			height := hills.Fbm(wu, wv, noiseOctaves)
 			// The ranges noise confines the mountains to part of the map, so
 			// that the map has both lowlands and mountain ranges.
-			inRange := smoothstep(-0.15, 0.35, ranges.fbm(u*0.5, v*0.5, 3))
+			inRange := Smoothstep(-0.15, 0.35, ranges.Fbm(u*0.5, v*0.5, 3))
 			height += o.Mountains * inRange * ridges.ridged(wu*1.3, wv*1.3, noiseOctaves)
 			m.v[y*m.w+x] = height
 		}
+	}
+	if o.Island > 0 {
+		m.sinkEdges(o.Island)
 	}
 	m.normalize()
 	if o.Erosion > 0 {
@@ -150,11 +159,100 @@ func New(ctx context.Context, o Options, rng *rand.Rand) (*Heightmap, error) {
 	return m, nil
 }
 
-// smoothstep returns 0 below lo, 1 above hi, and a smooth S-shaped curve
+// sinkEdges moves each height toward the lowest height of the terrain by a
+// share that grows toward the edges. The share is 0 in the middle of the area,
+// and it rises along a smooth curve to island at the middle of each edge and
+// beyond, so that the corners sink as far as the edges. The curve starts 65%
+// of the way from the middle to the edges, which leaves a round island.
+func (m *Heightmap) sinkEdges(island float64) {
+	lowest := slices.Min(m.v)
+	for y := range m.h {
+		for x := range m.w {
+			u := 2*float64(x)/float64(m.w-1) - 1
+			v := 2*float64(y)/float64(m.h-1) - 1
+			share := island * Smoothstep(0.65, 1, math.Hypot(u, v))
+			i := y*m.w + x
+			m.v[i] = (1-share)*m.v[i] + share*lowest
+		}
+	}
+}
+
+// Smoothstep returns 0 below lo, 1 above hi, and a smooth S-shaped curve
 // between them.
-func smoothstep(lo, hi, x float64) float64 {
+func Smoothstep(lo, hi, x float64) float64 {
 	t := min(max((x-lo)/(hi-lo), 0), 1)
 	return t * t * (3 - 2*t)
+}
+
+// Quantile returns the height below which the given fraction of the pixels
+// lie. A fraction of 0 returns the lowest height, and a fraction of 1 returns
+// the highest.
+func (m *Heightmap) Quantile(fraction float64) float64 {
+	sorted := slices.Sorted(slices.Values(m.v))
+	return sorted[int(fraction*float64(len(sorted)-1))]
+}
+
+// outlets reports, for each pixel, whether water leaves the terrain there.
+// The outlets are the pixels on the edges of the raster and the pixels at or
+// below seaLevel.
+func (m *Heightmap) outlets(seaLevel float64) []bool {
+	outlet := make([]bool, m.w*m.h)
+	for y := range m.h {
+		for x := range m.w {
+			i := y*m.w + x
+			outlet[i] = x == 0 || y == 0 || x == m.w-1 || y == m.h-1 || m.v[i] <= seaLevel
+		}
+	}
+	return outlet
+}
+
+// WaterLevels returns a raster with the same size and resolution as m that
+// holds the level of the water at each pixel. The level is the height of the
+// surface of a lake, or seaLevel everywhere else, and water covers each pixel
+// whose level lies above its ground.
+//
+// WaterLevels finds the basins without an outlet by a priority flood from
+// the edges of the raster and from the pixels at or below seaLevel, as Barnes,
+// Lehman, and Mulla (2014) describe. The water in a basin rises to the height
+// where the basin spills over. A basin becomes a lake if it covers at least
+// minLakeArea, in the units of Options squared. A smaller basin stays dry.
+func (m *Heightmap) WaterLevels(seaLevel, minLakeArea float64) *Heightmap {
+	outlet := m.outlets(seaLevel)
+	_, _, level := m.flood(outlet)
+	water := &Heightmap{w: m.w, h: m.h, v: make([]float64, len(m.v)), resolution: m.resolution}
+	for i := range water.v {
+		water.v[i] = seaLevel
+	}
+	flooded := func(i int) bool { return !outlet[i] && level[i] > m.v[i] }
+	minPixels := minLakeArea * m.resolution * m.resolution
+	seen := make([]bool, len(m.v))
+	for i := range m.v {
+		if seen[i] || !flooded(i) {
+			continue
+		}
+		// Each connected group of flooded pixels is one basin.
+		seen[i] = true
+		basin := []int{i}
+		for next := 0; next < len(basin); next++ {
+			x, y := basin[next]%m.w, basin[next]/m.w
+			for _, d := range pixelOffsets {
+				nx, ny := x+d.dx, y+d.dy
+				if nx < 0 || ny < 0 || nx >= m.w || ny >= m.h {
+					continue
+				}
+				if j := ny*m.w + nx; !seen[j] && flooded(j) {
+					seen[j] = true
+					basin = append(basin, j)
+				}
+			}
+		}
+		if float64(len(basin)) >= minPixels {
+			for _, j := range basin {
+				water.v[j] = level[j]
+			}
+		}
+	}
+	return water
 }
 
 // pixelOffsets lists the eight neighbors of a pixel and their distances.
@@ -180,17 +278,8 @@ var pixelOffsets = [8]struct {
 // waterFraction of it, which will lie under the sea. The outlets keep their
 // heights, except that the hillslope diffusion smooths the sea floor.
 func (m *Heightmap) carve(ctx context.Context, waterFraction, strength float64) error {
-	n := m.w * m.h
-	sorted := slices.Sorted(slices.Values(m.v))
-	seaLevel := sorted[int(waterFraction*float64(n-1))]
-	outlet := make([]bool, n)
-	for y := range m.h {
-		for x := range m.w {
-			i := y*m.w + x
-			outlet[i] = x == 0 || y == 0 || x == m.w-1 || y == m.h-1 || m.v[i] <= seaLevel
-		}
-	}
-	area := make([]float64, n)
+	outlet := m.outlets(m.Quantile(waterFraction))
+	area := make([]float64, m.w*m.h)
 	for range erosionSteps {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return err
@@ -238,8 +327,37 @@ func (m *Heightmap) diffuse() {
 // the flood toward the basin's outlet. Either way, every pixel drains into a
 // pixel that comes before it in the order.
 func (m *Heightmap) drainage(outlet []bool) (order, receiver []int) {
+	order, receiver, level := m.flood(outlet)
+	for _, i := range order {
+		if outlet[i] {
+			continue
+		}
+		x, y := i%m.w, i/m.w
+		steepest := 0.0
+		for _, d := range pixelOffsets {
+			nx, ny := x+d.dx, y+d.dy
+			if nx < 0 || ny < 0 || nx >= m.w || ny >= m.h {
+				continue
+			}
+			j := ny*m.w + nx
+			if slope := (level[i] - level[j]) / d.distance; slope > steepest {
+				steepest = slope
+				receiver[i] = j
+			}
+		}
+	}
+	return order, receiver
+}
+
+// flood runs a priority flood from the outlets, which always spreads next
+// from the lowest pixel that it has reached. It returns the order in which
+// the flood reaches the pixels, the pixel that the flood reached each pixel
+// from, or -1 for an outlet, and the level of the water at each pixel. A
+// pixel that the flood reaches from a higher level lies in a basin, and its
+// level is the height where the basin spills over.
+func (m *Heightmap) flood(outlet []bool) (order, receiver []int, level []float64) {
 	n := m.w * m.h
-	level := make([]float64, n)
+	level = make([]float64, n)
 	reached := make([]bool, n)
 	receiver = make([]int, n)
 	var queue FloodQueue[int]
@@ -268,23 +386,5 @@ func (m *Heightmap) drainage(outlet []bool) (order, receiver []int) {
 			queue.Push(j, level[j])
 		}
 	}
-	for _, i := range order {
-		if outlet[i] {
-			continue
-		}
-		x, y := i%m.w, i/m.w
-		steepest := 0.0
-		for _, d := range pixelOffsets {
-			nx, ny := x+d.dx, y+d.dy
-			if nx < 0 || ny < 0 || nx >= m.w || ny >= m.h {
-				continue
-			}
-			j := ny*m.w + nx
-			if slope := (level[i] - level[j]) / d.distance; slope > steepest {
-				steepest = slope
-				receiver[i] = j
-			}
-		}
-	}
-	return order, receiver
+	return order, receiver, level
 }
