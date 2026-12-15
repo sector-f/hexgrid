@@ -55,6 +55,7 @@ var generatorPages = []generatorPage{
 	{Name: "hive", Title: "Hive", Color: "#f2b035", Description: "Clusters of honeycomb grow across the canvas and ribbons of traces wire them together."},
 	{Name: "contour", Title: "Contour", Color: "#3df2ff", Description: "Rivers carve valleys into a random landscape, and the map shows its land and sea as contour lines or halftone dots."},
 	{Name: "landscape", Title: "Landscape", Color: "#8c7bff", Description: "A camera looks across mountains, lakes, and sea, and the view comes out as a halftone print with haze and a setting sun."},
+	{Name: "fault", Title: "Fault", Color: "#ff4d6d", Description: "Fractures burst from impact points and tear through a perfectly regular substrate, severing every trace in their way."},
 }
 
 // editorPage describes the editor. The landing page and the navigation bar

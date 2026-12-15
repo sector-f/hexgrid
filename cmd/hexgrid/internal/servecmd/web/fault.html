@@ -1,0 +1,82 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Fault Generator{{end}}
+{{define "subtitle"}}Crack a perfectly ordered substrate and watch the fractures sever its traces.{{end}}
+{{define "accentColors"}}--accent: #ff4d6d;
+      --accent-hover: #ff7a90;
+      --accent-border: #d93453;
+      --accent-ink: #2a0a10;{{end}}
+{{define "newImageLabel"}}Generate new fractures{{end}}
+{{define "seedHint"}}A fixed seed keeps the same impact points and fractures while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial fractures…{{end}}
+{{define "emptyState"}}The generated fractures will appear here.{{end}}
+{{define "previewAlt"}}Generated fault SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector image currently shown in the preview.{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="baseColor">Substrate color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Fracture color</label><input id="accentColor" name="AccentColor" type="color"></div>
+          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+        </div>
+        <div class="hint">Choosing a preset replaces the substrate, fracture, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Substrate</div>
+        <div class="fields">
+          <div class="field"><label for="substrateSpacing">Component spacing</label><input id="substrateSpacing" name="SubstrateSpacing" type="number" min="3" max="6" step="1" required></div>
+          <div class="field"><label for="substrateAxes">Trace axes</label><input id="substrateAxes" name="SubstrateAxes" type="number" min="1" max="3" step="1" required></div>
+        </div>
+        <div class="hint">The substrate is a regular lattice of small components, and the component spacing is the number of lattice steps between neighboring components. Straight traces connect each component to its neighbors along one, two, or all three lattice axes.</div>
+
+        <div class="section-title">Fractures</div>
+        <div class="fields">
+          <div class="field full"><label for="impacts">Impact points</label><input id="impacts" name="Impacts" type="number" min="0" max="20" step="1" required></div>
+          <div class="field"><label for="minRays">Minimum fractures per impact</label><input id="minRays" name="MinRays" type="number" min="1" max="6" step="1" required></div>
+          <div class="field"><label for="maxRays">Maximum fractures per impact</label><input id="maxRays" name="MaxRays" type="number" min="1" max="6" step="1" required></div>
+          <div class="field"><label for="crackLength">Fracture length (steps)</label><input id="crackLength" name="CrackLength" type="number" min="1" max="500" step="1" required></div>
+          <div class="field"><label for="trunkLines">Traces per trunk</label><input id="trunkLines" name="TrunkLines" type="number" min="1" max="3" step="1" required></div>
+          <div class="field"><label for="turnProbability">Turn probability</label><input id="turnProbability" name="TurnProbability" type="number" min="0" max="1" step="0.01" required></div>
+          <div class="field"><label for="bendProbability">Bend probability</label><input id="bendProbability" name="BendProbability" type="number" min="0" max="1" step="0.01" required></div>
+          <div class="field full"><label for="forkProbability">Fork probability</label><input id="forkProbability" name="ForkProbability" type="number" min="0" max="1" step="0.01" required></div>
+        </div>
+        <div class="hint">Each impact point clears a crater in the substrate and sends fractures in different directions. A fracture zigzags around its heading. At each step, it turns away from its heading or back toward it with the turn probability. With the bend probability, a fracture keeps its new direction instead of turning back. A fracture stops before it touches another fracture. The fractures cut the substrate traces that they cross, and the components that they pass through buckle. Each fracture that leaves an impact point has the trunk's number of traces, and its branches have one trace. The generator places fewer impact points if the canvas has no room for more.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
+        </div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing, the widths, and the terminal radius as well, because the widest fracture must leave a gap to the terminal pads beside it.</div>
+
+        <div class="section-title">Substrate glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the substrate</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+
+        <div class="section-title">Fracture glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the fractures and impact points</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
+        </div>
+{{end}}

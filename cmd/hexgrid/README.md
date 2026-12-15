@@ -1086,6 +1086,7 @@ The pages use the following routes. You can also call the APIs directly.
 | `GET /hive` | The hive generator page. |
 | `GET /contour` | The contour map generator page. |
 | `GET /landscape` | The landscape generator page. |
+| `GET /fault` | The fault generator page. |
 | `GET /editor` | The editor. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
@@ -1098,6 +1099,7 @@ The pages use the following routes. You can also call the APIs directly.
 | `POST /api/hive/generate` | The hive generation API. |
 | `POST /api/contour/generate` | The contour map generation API. |
 | `POST /api/landscape/generate` | The landscape generation API. |
+| `POST /api/fault/generate` | The fault generation API. |
 | `POST /api/editor/render` | The editor's rendering API. |
 | `POST /api/editor/import` | The API that converts a generator's SVG into an editor layout. |
 

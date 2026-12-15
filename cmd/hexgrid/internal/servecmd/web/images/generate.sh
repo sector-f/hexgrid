@@ -76,4 +76,12 @@ dark='#0b0b16'
   --sun-azimuth 190 --sun-elevation 5 \
   -o landscape.svg
 
+# The fault image uses a coarser pitch than the default, with traces and pads
+# scaled to match, because the default pitch would make the image about three
+# times as large as the other cards.
+./hexgrid fault --seed 1 -W 10 -H 6 --background "$dark" \
+  --pitch 0.16 --trace-spacing 0.024 --trace-stroke-width 0.007 \
+  --node-radius 0.016 --component-stroke-width 0.008 --crack-length 30 \
+  -o fault.svg
+
 rm hexgrid

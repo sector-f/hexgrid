@@ -72,6 +72,7 @@ func TestPageColorPresetsStartWithTheGeneratorDefaults(t *testing.T) {
 		{page: "hive", presets: hiveColorPresets, base: "#f2b035", accent: "#3df2ff", grid: "#f2b035"},
 		{page: "contour", presets: contourColorPresets, base: "#f2b035", accent: "#3df2ff", grid: "#f2b035"},
 		{page: "landscape", presets: landscapeColorPresets, base: "#f2b035", accent: "#3df2ff", grid: "#f2b035"},
+		{page: "fault", presets: faultColorPresets, base: "#2b7a8c", accent: "#ff4d6d", grid: "#2b7a8c"},
 	} {
 		t.Run(test.page, func(t *testing.T) {
 			want := colorPreset{Name: "default", Label: "Default colors", Base: test.base, Accent: test.accent, Grid: test.grid}
@@ -140,6 +141,11 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 			path:    "/landscape",
 			presets: landscapeColorPresets,
 			literal: "{ base: 'landColor', accent: 'waterColor' }",
+		},
+		{
+			path:    "/fault",
+			presets: faultColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/circuit",

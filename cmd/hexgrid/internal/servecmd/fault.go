@@ -1,0 +1,133 @@
+package servecmd
+
+import (
+	"context"
+	_ "embed"
+	"fmt"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+
+	"github.com/sector-f/hexgrid/generators/fault"
+	"github.com/sector-f/hexgrid/internal/weblimit"
+)
+
+//go:embed web/fault.html
+var faultHTML string
+
+var faultTemplate = newPageTemplate("fault", faultHTML)
+
+// faultColorPresets is the color preset menu of the fault page.
+var faultColorPresets = func() []colorPreset {
+	o := fault.DefaultOptions()
+	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
+}()
+
+// faultRequest is the JSON request of the fault page. The page names each
+// option after its field in fault.Options, and the request decodes it into
+// the embedded Options. encoding/json matches the names without regard to
+// case, so a request may also spell them in lower camel case. The fields
+// below Options take the place of the Options fields with the same names.
+type faultRequest struct {
+	fault.Options
+	// Seed is the text of the seed input, and SeedSet reports whether the
+	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
+	Seed    string
+	SeedSet bool
+}
+
+// defaultFaultRequest returns the request that describes
+// fault.DefaultOptions.
+func defaultFaultRequest() faultRequest {
+	return faultRequest{Options: fault.DefaultOptions()}
+}
+
+// decodeFaultRequest reads one JSON request object from body. The fields that
+// the object omits keep the values that defaultFaultRequest gives them.
+func decodeFaultRequest(body io.Reader) (faultRequest, error) {
+	request := defaultFaultRequest()
+	if err := decodeJSON(body, &request); err != nil {
+		return faultRequest{}, err
+	}
+	return request, nil
+}
+
+func handleFaultPage(w http.ResponseWriter, r *http.Request) {
+	servePage(w, faultTemplate, faultColorPresets, defaultFaultRequest())
+}
+
+func handleFaultGenerate(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
+	request, err := decodeFaultRequest(r.Body)
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
+		return
+	}
+
+	options, err := request.options()
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	serveGeneration(w, r, func(ctx context.Context) (string, error) {
+		return fault.GenerateContext(ctx, options)
+	})
+}
+
+// options converts the request into generator options. It enforces the server's
+// resource limits and the checks that apply only to web requests, and it leaves
+// the other checks to fault.Options.Validate.
+func (r faultRequest) options() (fault.Options, error) {
+	gridColor := strings.TrimSpace(r.GridColor)
+	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
+		return fault.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
+	}
+	if gridColor != "" && !paintPattern.MatchString(gridColor) {
+		return fault.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
+	}
+	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
+		return fault.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	}
+
+	var seed *int64
+	if r.SeedSet {
+		if strings.TrimSpace(r.Seed) == "" {
+			return fault.Options{}, fmt.Errorf("enter an integer seed or turn off the fixed-seed option")
+		}
+		parsedSeed, err := strconv.ParseInt(strings.TrimSpace(r.Seed), 10, 64)
+		if err != nil {
+			return fault.Options{}, fmt.Errorf("seed must be a signed 64-bit integer")
+		}
+		seed = &parsedSeed
+	}
+
+	options := r.Options
+	options.GridColor = gridColor
+	options.Seed = seed
+	// The limits come before Validate, because the cost of validation and of
+	// generation grows with the number of lattice cells.
+	if err := checkFaultLimits(options); err != nil {
+		return fault.Options{}, err
+	}
+	if err := options.Validate(); err != nil {
+		return fault.Options{}, err
+	}
+	return options, nil
+}
+
+// checkFaultLimits enforces the server's resource limits on fault options.
+// The fault page applies it to the options that it builds from a request, and
+// the editor applies it to the options of an imported SVG. Callers
+// apply it before Options.Validate, because the cost of validation and of
+// generation grows with the number of lattice cells.
+func checkFaultLimits(o fault.Options) error {
+	if o.Width > 100 || o.Height > 100 {
+		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	}
+	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
+		return err
+	}
+	return nil
+}
