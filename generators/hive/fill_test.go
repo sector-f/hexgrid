@@ -43,19 +43,19 @@ func TestRingLoopsTraceTheEdge(t *testing.T) {
 	for _, p := range cells {
 		region[p] = true
 	}
-	loops := ringLoops(cells, region)
-	if len(loops) != 1 {
-		t.Fatalf("got %d loops, want 1", len(loops))
+	loops := ringPaths(cells, region, nil, nil)
+	if len(loops) != 1 || !loops[0].closed {
+		t.Fatalf("got %d paths, want 1 closed loop", len(loops))
 	}
-	if len(loops[0]) != 18 {
-		t.Errorf("the loop has %d cells, want the 18 cells of the outer ring", len(loops[0]))
+	if len(loops[0].cells) != 18 {
+		t.Errorf("the loop has %d cells, want the 18 cells of the outer ring", len(loops[0].cells))
 	}
-	for _, p := range loops[0] {
+	for _, p := range loops[0].cells {
 		if p.DistanceTo(hexgrid.GridPosition{}) != 3 {
 			t.Errorf("the loop passes through %v, which is not on the outer ring", p)
 		}
 	}
-	checkClosedWalk(t, loops[0])
+	checkClosedWalk(t, loops[0].cells)
 }
 
 // TestRingLoopsSplitAtNarrowPassages checks that two disks joined by a passage
@@ -71,14 +71,17 @@ func TestRingLoopsSplitAtNarrowPassages(t *testing.T) {
 	for _, p := range cells {
 		region[p] = true
 	}
-	loops := ringLoops(cells, region)
+	loops := ringPaths(cells, region, nil, nil)
 	if len(loops) != 2 {
-		t.Fatalf("got %d loops, want 2", len(loops))
+		t.Fatalf("got %d paths, want 2", len(loops))
 	}
 	seen := make(map[hexgrid.GridPosition]bool)
-	for _, walk := range loops {
-		checkClosedWalk(t, walk)
-		for _, p := range walk {
+	for _, loop := range loops {
+		if !loop.closed {
+			t.Error("a path is open, want a closed loop")
+		}
+		checkClosedWalk(t, loop.cells)
+		for _, p := range loop.cells {
 			if seen[p] {
 				t.Errorf("the loops pass through %v twice", p)
 			}
@@ -90,14 +93,57 @@ func TestRingLoopsSplitAtNarrowPassages(t *testing.T) {
 	}
 }
 
+// TestRingPathsOpenAtOpenPositions checks that a ring whose edge passes beyond
+// an open edge becomes an open path that stops at that edge. The region is a
+// disk, and the positions just past its left side are open.
+func TestRingPathsOpenAtOpenPositions(t *testing.T) {
+	cells := disk(hexgrid.GridPosition{}, 3)
+	region := make(map[hexgrid.GridPosition]bool)
+	for _, p := range cells {
+		region[p] = true
+	}
+	open := make(map[hexgrid.GridPosition]bool)
+	for _, p := range cells {
+		for _, d := range latticepath.Directions {
+			next := p.Add(d)
+			if !region[next] && next.Q < -1 {
+				open[next] = true
+			}
+		}
+	}
+	paths := ringPaths(cells, region, open, nil)
+	if len(paths) != 1 || paths[0].closed {
+		t.Fatalf("got %d paths, want 1 open path", len(paths))
+	}
+	path := paths[0]
+	for _, p := range path.cells {
+		if p.Q < -1 && p.DistanceTo(hexgrid.GridPosition{}) == 3 {
+			t.Errorf("the path runs along the open edge through %v", p)
+		}
+	}
+	if !open[path.before] || !open[path.after] {
+		t.Errorf("the path runs from %v to %v, want two open positions", path.before, path.after)
+	}
+}
+
 // TestLoopsFillTheSpaces checks that the loops are closed traces that start and
-// end at pads, that no two traces share a cell, that no loop enters a cluster,
-// and that more fill draws more loops without changing the rest of the hive.
+// end at pads, that the open paths start and end beyond the canvas, that no two
+// traces share a cell, that no loop enters a cluster, that no trace runs along
+// an open edge of the canvas, and that more fill draws more loops without
+// changing the rest of the hive.
 func TestLoopsFillTheSpaces(t *testing.T) {
-	plain := buildTestHive(t, DefaultOptions(), 1)
+	for _, orientation := range []string{"pointy", "flat"} {
+		t.Run(orientation, func(t *testing.T) { testLoopsFillTheSpaces(t, orientation) })
+	}
+}
+
+func testLoopsFillTheSpaces(t *testing.T, orientation string) {
+	plainOptions := DefaultOptions()
+	plainOptions.Orientation = orientation
+	plain := buildTestHive(t, plainOptions, 1)
 	counts := make(map[float64]int)
 	for _, fill := range []float64{0.01, 0.5, 1} {
-		opts := DefaultOptions()
+		opts := plainOptions
 		opts.LoopFill = fill
 		h := buildTestHive(t, opts, 1)
 		ribbons := len(plain.traces)
@@ -106,25 +152,37 @@ func TestLoopsFillTheSpaces(t *testing.T) {
 		}) {
 			t.Fatalf("fill %g changed the ribbons", fill)
 		}
-		loops := h.traces[ribbons:]
-		counts[fill] = len(loops)
-		if len(h.pads) != len(loops) {
-			t.Errorf("fill %g: %d pads for %d loops", fill, len(h.pads), len(loops))
-		}
-
+		counts[fill] = len(h.traces) - ribbons
+		edge := h.edgeCells(h.openCells())
+		pads := 0
 		seen := make(map[hexgrid.GridPosition]int)
 		for i, trace := range h.traces {
 			path := tracePath(trace)
 			if i >= ribbons {
-				pad := h.pads[i-ribbons].Position
-				if trace.Lines != opts.LoopLines || path[0] != pad || path[len(path)-1] != pad {
-					t.Errorf("fill %g: loop %d has %d lines and runs from %v to %v, want %d lines from the pad %v back to it", fill, i, trace.Lines, path[0], path[len(path)-1], opts.LoopLines, pad)
+				start, end := path[0], path[len(path)-1]
+				if trace.HideTerminal {
+					pad := h.pads[pads].Position
+					pads++
+					if start != pad || end != pad {
+						t.Errorf("fill %g: loop %d runs from %v to %v, want from the pad %v back to it", fill, i, start, end, pad)
+					}
+					// The last cell of a loop is its first cell again.
+					path = path[:len(path)-1]
+				} else if h.onCanvas[start] || h.onCanvas[end] {
+					t.Errorf("fill %g: open path %d runs from %v to %v, want two positions beyond the canvas", fill, i, start, end)
 				}
-				// The last cell of a loop is its first cell again.
-				path = path[:len(path)-1]
-				for _, p := range path {
+				if trace.Lines != opts.LoopLines {
+					t.Errorf("fill %g: loop %d has %d lines, want %d", fill, i, trace.Lines, opts.LoopLines)
+				}
+				for j, p := range path {
 					if _, owned := h.owner[p]; owned {
 						t.Errorf("fill %g: loop %d passes through the cluster cell %v", fill, i, p)
+					}
+					// A loop never passes beside an open edge. An open path
+					// passes beside one only where it runs straight off the
+					// canvas.
+					if edge[p] && (trace.HideTerminal || !straight(path[:j+1]) && !straight(path[j:])) {
+						t.Errorf("fill %g: loop %d runs along an open edge at %v", fill, i, p)
 					}
 				}
 			}
@@ -136,6 +194,9 @@ func TestLoopsFillTheSpaces(t *testing.T) {
 			}
 		}
 
+		if pads != len(h.pads) {
+			t.Errorf("fill %g: %d closed loops for %d pads", fill, pads, len(h.pads))
+		}
 		if _, err := hexgrid.BuildGeometry(h.scene("")); err != nil {
 			t.Fatalf("fill %g: %v", fill, err)
 		}
@@ -143,4 +204,14 @@ func TestLoopsFillTheSpaces(t *testing.T) {
 	if !(0 < counts[0.01] && counts[0.01] < counts[0.5] && counts[0.5] < counts[1]) {
 		t.Errorf("loop counts for fills 0.01, 0.5, and 1 are %d, %d, and %d, want them to increase", counts[0.01], counts[0.5], counts[1])
 	}
+}
+
+// straight reports whether every step of path goes in the same direction.
+func straight(path []hexgrid.GridPosition) bool {
+	for i := 2; i < len(path); i++ {
+		if path[i].Sub(path[i-1]) != path[1].Sub(path[0]) {
+			return false
+		}
+	}
+	return true
 }

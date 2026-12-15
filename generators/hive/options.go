@@ -121,8 +121,11 @@ type Options struct {
 	// LoopFill is the fraction of each empty space that loops fill (0-1). A
 	// loop is a closed trace that starts and ends at a cell outline. The
 	// first ring of loops runs along the edge of each space between the
-	// clusters, the ribbons, and the edge of the canvas, and each later ring
-	// runs one step inside the ring before it. A value of 1 fills each space
+	// clusters, the ribbons, and the straight edges of the canvas, and each
+	// later ring runs one step inside the ring before it. The straight edges
+	// are the top and bottom edges in the pointy orientation and the side
+	// edges in the flat orientation. A ring that reaches one of the other
+	// edges does not follow it, and its lines run off the canvas instead. A value of 1 fills each space
 	// with rings until no room is left, and a value of 0.5 keeps the outer
 	// half of those rings. Every space with room for a loop gets at least one
 	// ring unless LoopFill is 0, which turns the loops off.
