@@ -23,7 +23,7 @@ func execute(args ...string) (stdout, stderr string, err error) {
 }
 
 func TestGeneratorSubcommandsWriteSVG(t *testing.T) {
-	for _, subcommand := range []string{"circuit", "pcb", "district", "truchet", "drainage", "dendrite", "vault", "sigil"} {
+	for _, subcommand := range []string{"circuit", "pcb", "district", "truchet", "drainage", "dendrite", "vault", "sigil", "hive"} {
 		t.Run(subcommand, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "out.svg")
 			_, stderr, err := execute(subcommand, "--seed=42", "--output", path)
@@ -59,7 +59,7 @@ func TestRootCommandPrintsUsage(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", args, err)
 		}
-		for _, want := range []string{"Usage:", "circuit", "pcb", "district", "truchet", "drainage", "dendrite", "vault", "sigil", "serve"} {
+		for _, want := range []string{"Usage:", "circuit", "pcb", "district", "truchet", "drainage", "dendrite", "vault", "sigil", "hive", "serve"} {
 			if !strings.Contains(stdout, want) {
 				t.Errorf("%q: usage text is missing %q:\n%s", args, want, stdout)
 			}
@@ -81,6 +81,7 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"dendrite", "extra"},
 		{"vault", "extra"},
 		{"sigil", "extra"},
+		{"hive", "extra"},
 		{"serve", "extra"},
 		{"circuit", "--unknown-flag"},
 		{"circuit", "--width=-1"},
@@ -97,6 +98,8 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"vault", "--walls=9"},
 		{"sigil", "--width=-1"},
 		{"sigil", "--symmetry=d4"},
+		{"hive", "--width=-1"},
+		{"hive", "--cluster-count=17"},
 	} {
 		stdout, stderr, err := execute(args...)
 		if err == nil {

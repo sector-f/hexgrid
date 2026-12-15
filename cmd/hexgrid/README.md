@@ -12,6 +12,7 @@
 | `dendrite` | Write an SVG of branching trees, such as lightning, coral, or roots. |
 | `vault` | Write an SVG that resembles a map of data vaults. |
 | `sigil` | Write a symmetric, emblem-like SVG. |
+| `hive` | Write an SVG of honeycomb clusters. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -37,7 +38,7 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 Every generator draws with the same three elements, which the [library README](../../README.md) describes in detail:
 
-- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. The generators do not draw filled components, but the editor can.
+- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive generator draws filled components, and the editor can draw them too.
 - A **trace** is a line that runs from cell to cell along the three axes of the lattice. Generators often draw a trace as a bundle of two or three parallel lines.
 - A **terminal pad** is the small hollow circle that ends a trace when the trace does not end at a component.
 
@@ -47,19 +48,19 @@ Because the generators share these elements, many of their flags work the same w
 
 Every length is in inches, except the circuit generator's `--label-font-size`, which is in points. The canvas is 10 inches wide and 8 inches high unless you pass `-W` and `-H`, and the sigil generator's default canvas is 10 inches square. Each subcommand writes to the file that its options table lists as the default of `-o`.
 
-`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, and sigil generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
+`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, and hive generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
 ### Colors and glow
 
 Most generators draw in two colors. The base color draws most of the design, and the accent color highlights one feature, such as the power feeds of a PCB or the main stems of a drainage network. Each subcommand's options table says what its accent color highlights. The circuit generator draws in one color, which you set with `--color`.
 
-`--background` fills the canvas, which is transparent by default. `--grid-color` colors the background grid, and it falls back to the base color if you leave it empty.
+`--background` fills the canvas, which is transparent by default. `--grid-color` colors the background grid, and it falls back to the base color if you leave it empty. The hive generator has no `--grid-color` flag, because it never draws the background grid.
 
 `--base-glow` and `--accent-glow` add a blurred neon halo around the base-color and accent-color parts of the design. Each glow has its own `-blur-radius` and `-opacity` flags. The generators never apply glow to the background grid.
 
 ### Background grid
 
-Every generator except the circuit generator can draw the cells of the lattice faintly behind the design. These generators leave the grid out unless you pass `--show-background-grid`. The circuit generator always draws its grid.
+Every generator except the circuit and hive generators can draw the cells of the lattice faintly behind the design. These generators leave the grid out unless you pass `--show-background-grid`. The circuit generator always draws its grid. The hive generator never draws it, because the gaps between the hive's cells already show the lattice.
 
 ### Seeds and reproducibility
 
@@ -69,7 +70,7 @@ The circuit and PCB generators can fail to lay out a design with a particular se
 
 ### Counts are targets
 
-Flags that request a number of connections, traces, or vaults set a target. A generator skips any connection, trace, or vault that it cannot fit within its geometric rules, so an image can contain fewer of them than you requested. The program does not treat a shortfall as an error.
+Flags that request a number of connections, traces, vaults, or clusters set a target. A generator skips any connection, trace, vault, or cluster that it cannot fit within its geometric rules, so an image can contain fewer of them than you requested. The program does not treat a shortfall as an error.
 
 ### Boolean flags
 
@@ -735,6 +736,64 @@ The [package README](../../generators/sigil/README.md#options) explains each opt
 | `--node-radius` | `0.011` | Radius of the terminal pads at the ends of the rays. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new sigil on each run. |
+
+## `hexgrid hive`
+
+`hexgrid hive` draws a honeycomb with [`generators/hive`](../../generators/hive/README.md). Clusters of small filled hexagons sit at random places on an otherwise empty canvas, and the thin gaps between neighboring hexagons form a honeycomb. A honey cluster fills a few patches of its cells and draws the other cells as outlines, like a comb that is partly filled with honey, and its cells shrink toward its edge. A halftone cluster fills every cell and shrinks the cells with their distance from its center. Ribbons of parallel traces connect neighboring clusters, and an accent-colored infection spreads into a cluster from the place where a ribbon enters it. The [examples](../../generators/hive/examples/README.md) show the range of hives that the options produce.
+
+### Examples
+
+Generate a hive on a dark background:
+
+```sh
+./hexgrid hive \
+  --background '#0b0b16' \
+  --seed 1 \
+  -o hive.svg
+```
+
+Generate sixteen small clusters without traces:
+
+```sh
+./hexgrid hive \
+  --cluster-count 16 --large-clusters 0 \
+  --traces=false \
+  --seed 4 \
+  -o hive-swarm.svg
+```
+
+### Options
+
+The [package README](../../generators/hive/README.md#options) explains each option in more detail.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `hive.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#F2B035`, `#3DF2FF` | Colors of the clusters and ribbons, and of the infected cells. |
+| `--background` | `none` | Canvas fill. |
+| `--base-glow`, `--accent-glow` | `false`, `true` | Neon glow on the clusters and ribbons, and on the infected cells. Pass `--accent-glow=false` to turn off the accent glow. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.3` | Settings of the base glow. The default opacity is low, because glow on filled hexagons is much stronger than glow on outlines. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.04`, `0.35` | Settings of the accent glow. |
+| `--cluster-count` | `8` | Number of clusters, including the large ones, from 1 to 16. The generator places fewer if the canvas has no room for more. |
+| `--large-clusters` | `2` | Number of large clusters, from 0 to 16. The other clusters are small satellites. |
+| `--min-large-cluster-cells`, `--max-large-cluster-cells` | `260`, `420` | Range of the number of cells in a large cluster, from 1 to 2000. |
+| `--min-cluster-cells`, `--max-cluster-cells` | `20`, `70` | Range of the number of cells in a small cluster, from 1 to 2000. |
+| `--honey-weight`, `--halftone-weight` | `1`, `1` | Relative weights of the honey and halftone styles, from 0 to 100. |
+| `--honey-fill` | `0.45` | Fraction of the cells of a honey cluster that its patches fill, from 0 to 1. |
+| `--fringe-rings` | `2` | Width in cells of the shrinking fringe of each honey cluster, from 0 to 8. Pass `0` to turn the fringe off. |
+| `--halftone-min-scale` | `0.3` | Size of the smallest cells of a halftone cluster or a fringe, as a fraction of full size, from 0.1 to 1. |
+| `--infected-clusters` | `1` | Number of clusters that the infection spreads into, from 0 to 16. |
+| `--infection-fraction` | `0.35` | Fraction of the cells of an infected cluster that the infection covers, from 0 to 1. Pass `0` to turn the infection off. |
+| `--traces` | `true` | Connect neighboring clusters with ribbons. Pass `--traces=false` to draw no traces. |
+| `--ribbon-traces` | `4` | Greatest number of traces in a ribbon, from 2 to 8. |
+| `--ribbon-lines` | `2` | Number of parallel lines in each trace of a ribbon, from 1 to 4. |
+| `--pitch` | `0.12` | Distance between neighboring lattice positions. The cell sizes scale with the pitch. |
+| `--grout` | `0.012` | Width of the gap between the hexagons of neighboring cells. |
+| `--component-stroke-width` | `0.006` | Hexagon outline width. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.006`, `0.018` | Trace width and the distance between the lines of a ribbon trace. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new hive on each run. |
 
 ## `hexgrid serve`
 
