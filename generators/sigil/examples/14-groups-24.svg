@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="10000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#f2c14e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#f2c14e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="4149,4978 4657,4978" />
 <polyline points="4149,5000 4657,5000" />
 <polyline points="4149,5022 4657,5022" />
@@ -353,7 +353,7 @@
 <polyline points="8991,3807 9230,4221 9410,4221 9420,4204" />
 <polyline points="8953,3785 9217,4243 9423,4243 9439,4215" />
 </g>
-<g id="components" fill="none" stroke="#f2c14e" stroke-width="8" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#f2c14e" stroke-width="8" stroke-linejoin="round" >
 <polygon points="6440,3174 6671,3308 6671,3575 6440,3708 6209,3575 6209,3308" />
 <polygon points="6440,3281 6579,3361 6579,3521 6440,3601 6301,3521 6301,3361" style="stroke-width:6px" />
 <polygon points="6440,3350 6519,3396 6519,3487 6440,3532 6361,3487 6361,3396" style="stroke-width:6px" />
@@ -577,9 +577,9 @@
 <polygon points="5000,9276 5077,9321 5077,9409 5000,9453 4923,9409 4923,9321" />
 <polygon points="1220,7094 1297,7138 1297,7227 1220,7271 1143,7227 1143,7138" />
 </g>
-<g id="component-labels" fill="#f2c14e" stroke="none" >
+<g id="base-component-labels" fill="#f2c14e" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#f2c14e" stroke-width="7" >
+<g id="base-terminal-pads" fill="none" stroke="#f2c14e" stroke-width="7" >
 </g>
 <g id="accent-traces" fill="none" stroke="#b15eff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#accent-hexgrid-neon-glow)" >
 <polyline points="3721,5635 3942,5252" />
@@ -707,6 +707,8 @@
 <polygon points="1220,5350 1457,5487 1457,5760 1220,5897 983,5760 983,5487" />
 <polygon points="1220,5459 1362,5541 1362,5706 1220,5788 1078,5706 1078,5541" style="stroke-width:6px" />
 <polygon points="1220,5531 1301,5577 1301,5670 1220,5717 1139,5670 1139,5577" style="stroke-width:6px" />
+</g>
+<g id="accent-component-labels" fill="#b15eff" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#b15eff" stroke-width="7" filter="url(#accent-hexgrid-neon-glow)" >
 </g>

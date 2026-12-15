@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="8785,6858 9070,6858 9318,7287" />
 <polyline points="2436,2226 2690,2666 2648,2739" />
 <polyline points="2273,1970 2022,1536 1743,1536" />
@@ -276,7 +276,7 @@
 <polyline points="8107,5570 8273,5859" />
 <polyline points="8327,5951 8404,6085" />
 </g>
-<g id="components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
 <polygon points="8630,6679 8785,6768 8785,6947 8630,7037 8475,6947 8475,6768" />
 <polygon points="8630,6750 8723,6804 8723,6912 8630,6965 8537,6912 8537,6804" style="stroke-width:6px" />
 <polygon points="9400,7239 9565,7334 9565,7525 9400,7620 9235,7525 9235,7334" />
@@ -762,9 +762,9 @@
 <polygon points="9290,5638 9357,5676 9357,5753 9290,5792 9223,5753 9223,5676" />
 <polygon points="8190,6044 8235,6070 8235,6122 8190,6148 8145,6122 8145,6070" />
 </g>
-<g id="component-labels" fill="#2bd9e6" stroke="none" >
+<g id="base-component-labels" fill="#2bd9e6" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
+<g id="base-terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
 <circle cx="8520" cy="952" r="12" />
 <circle cx="7530" cy="1523" r="12" />
 <circle cx="1370" cy="2666" r="12" />
@@ -866,6 +866,8 @@
 <polygon points="3680,7731 3749,7771 3749,7850 3680,7890 3611,7850 3611,7771" />
 <polygon points="5440,7731 5509,7771 5509,7850 5440,7890 5371,7850 5371,7771" />
 <polygon points="7200,7731 7269,7771 7269,7850 7200,7890 7131,7850 7131,7771" />
+</g>
+<g id="borders-component-labels" fill="#ff3fb4" stroke="none" >
 </g>
 <g id="borders-terminal-pads" fill="none" stroke="#ff3fb4" stroke-width="7" >
 </g>

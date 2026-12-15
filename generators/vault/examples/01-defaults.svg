@@ -6,7 +6,7 @@
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
      xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;vault&#34;,&#34;algorithmVersion&#34;:5,&#34;seed&#34;:42,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;BaseColor&#34;:&#34;#3DDC97&#34;,&#34;AccentColor&#34;:&#34;#FF2E63&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;none&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.55,&#34;AccentGlow&#34;:false,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.7,&#34;VaultCount&#34;:1,&#34;Walls&#34;:4,&#34;GatesPerWall&#34;:2,&#34;WallLines&#34;:3,&#34;CorridorStep&#34;:2,&#34;Straightness&#34;:0.6,&#34;IntrusionRoutes&#34;:1,&#34;TrunksPerVault&#34;:2,&#34;TrunkLines&#34;:2,&#34;Pitch&#34;:0.16,&#34;ComponentStrokeWidth&#34;:0.007,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.006,&#34;TraceSpacing&#34;:0.02,&#34;NodeRadius&#34;:0.009,&#34;ShowBackgroundGrid&#34;:false,&#34;GridStrokeWidth&#34;:0.003,&#34;Seed&#34;:42}}</metadata>
-<g id="traces" fill="none" stroke="#3DDC97" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#3DDC97" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="5472,4330 5362,4521" />
 <polyline points="5455,4320 5345,4511" />
 <polyline points="5438,4310 5328,4501" />
@@ -146,7 +146,7 @@
 <polyline points="6255,6260 6125,6486" />
 <polyline points="4836,7041 4520,6494 4360,6771 3729,6771" />
 </g>
-<g id="components" fill="none" stroke="#3DDC97" stroke-width="7" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#3DDC97" stroke-width="7" stroke-linejoin="round" >
 <polygon points="5640,3942 5690,3971 5690,4029 5640,4058 5590,4029 5590,3971" />
 <polygon points="5320,4497 5370,4525 5370,4583 5320,4612 5270,4583 5270,4525" />
 <polygon points="4680,4497 4730,4525 4730,4583 4680,4612 4630,4583 4630,4525" />
@@ -192,9 +192,9 @@
 <polygon points="3080,3958 3116,3979 3116,4021 3080,4042 3044,4021 3044,3979" />
 <polygon points="7400,4790 7436,4811 7436,4852 7400,4873 7364,4852 7364,4811" />
 </g>
-<g id="component-labels" fill="#3DDC97" stroke="none" >
+<g id="base-component-labels" fill="#3DDC97" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#3DDC97" stroke-width="6" >
+<g id="base-terminal-pads" fill="none" stroke="#3DDC97" stroke-width="6" >
 <circle cx="3720" cy="1229" r="9" />
 <circle cx="5000" cy="1229" r="9" />
 <circle cx="2440" cy="2891" r="9" />
@@ -246,6 +246,8 @@
 <polygon points="9800,2257 9869,2297 9869,2377 9800,2417 9731,2377 9731,2297" />
 <polygon points="9800,2289 9842,2313 9842,2361 9800,2385 9758,2361 9758,2313" style="stroke-width:5px" />
 <polygon points="9800,2310 9824,2324 9824,2351 9800,2364 9776,2351 9776,2324" style="stroke-width:5px" />
+</g>
+<g id="intrusion-component-labels" fill="#FF2E63" stroke="none" >
 </g>
 <g id="intrusion-terminal-pads" fill="none" stroke="#FF2E63" stroke-width="6" >
 </g>

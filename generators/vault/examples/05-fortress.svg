@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#ffb347" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#ffb347" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="5632,4053 5362,4521" />
 <polyline points="5615,4043 5345,4511" />
 <polyline points="5598,4033 5328,4501" />
@@ -157,7 +157,7 @@
 <polyline points="3702,6740 3565,6502" />
 <polyline points="6916,6764 6765,6502" />
 </g>
-<g id="components" fill="none" stroke="#ffb347" stroke-width="7" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#ffb347" stroke-width="7" stroke-linejoin="round" >
 <polygon points="5640,3942 5690,3971 5690,4029 5640,4058 5590,4029 5590,3971" />
 <polygon points="5320,4497 5370,4525 5370,4583 5320,4612 5270,4583 5270,4525" />
 <polygon points="4680,4497 4730,4525 4730,4583 4680,4612 4630,4583 4630,4525" />
@@ -200,9 +200,9 @@
 <polygon points="7400,2573 7436,2594 7436,2635 7400,2656 7364,2635 7364,2594" />
 <polygon points="3720,6730 3756,6750 3756,6792 3720,6813 3684,6792 3684,6750" />
 </g>
-<g id="component-labels" fill="#ffb347" stroke="none" >
+<g id="base-component-labels" fill="#ffb347" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#ffb347" stroke-width="6" >
+<g id="base-terminal-pads" fill="none" stroke="#ffb347" stroke-width="6" >
 <circle cx="3400" cy="1783" r="9" />
 <circle cx="5800" cy="1506" r="9" />
 <circle cx="6760" cy="2060" r="9" />
@@ -252,6 +252,8 @@
 <polygon points="360,3089 429,3129 429,3209 360,3249 291,3209 291,3129" />
 <polygon points="360,3121 402,3145 402,3193 360,3217 318,3193 318,3145" style="stroke-width:5px" />
 <polygon points="360,3141 384,3155 384,3182 360,3196 336,3182 336,3155" style="stroke-width:5px" />
+</g>
+<g id="intrusion-component-labels" fill="#39d0ff" stroke="none" >
 </g>
 <g id="intrusion-terminal-pads" fill="none" stroke="#39d0ff" stroke-width="6" filter="url(#intrusion-hexgrid-neon-glow)" >
 </g>

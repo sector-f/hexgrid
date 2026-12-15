@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#111315;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#9aa3ad" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#9aa3ad" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="7493,7838 7696,7838 7751,7741 7691,7637 7756,7526 7884,7526 7944,7630 8296,7630 8351,7533 8291,7429 8337,7351" />
 <polyline points="7493,7853 7704,7853 7769,7741 7709,7637 7764,7541 7876,7541 7936,7645 8304,7645 8369,7533 8309,7429 8350,7358" />
 <polyline points="8343,7297 8300,7222 8093,7222" />
@@ -247,7 +247,7 @@
 <polyline points="7297,646 7397,473" />
 <polyline points="8163,391 8124,461" />
 </g>
-<g id="components" fill="none" stroke="#9aa3ad" stroke-width="5" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#9aa3ad" stroke-width="5" stroke-linejoin="round" >
 <polygon points="8360,7287 8393,7306 8393,7345 8360,7364 8327,7345 8327,7306" />
 <polygon points="8360,7302 8380,7314 8380,7337 8360,7349 8340,7337 8340,7314" style="stroke-width:4px" />
 <polygon points="8060,7183 8093,7202 8093,7241 8060,7260 8027,7241 8027,7202" />
@@ -364,9 +364,9 @@
 <polygon points="5600,1675 5633,1694 5633,1733 5600,1752 5567,1733 5567,1694" />
 <polygon points="5600,1691 5620,1702 5620,1725 5600,1737 5580,1725 5580,1702" style="stroke-width:4px" />
 </g>
-<g id="component-labels" fill="#9aa3ad" stroke="none" >
+<g id="base-component-labels" fill="#9aa3ad" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#9aa3ad" stroke-width="5" >
+<g id="base-terminal-pads" fill="none" stroke="#9aa3ad" stroke-width="5" >
 <circle cx="7820" cy="6182" r="7" />
 <circle cx="8180" cy="6598" r="7" />
 <circle cx="8720" cy="7326" r="7" />
@@ -669,6 +669,8 @@
 <polygon points="5780,5105 5813,5124 5813,5162 5780,5182 5747,5162 5747,5124" />
 <polygon points="5780,5120 5800,5132 5800,5155 5780,5166 5760,5155 5760,5132" style="stroke-width:4px" />
 <polygon points="6320,4793 6353,4812 6353,4851 6320,4870 6287,4851 6287,4812" />
+</g>
+<g id="accent-component-labels" fill="#ffffff" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#ffffff" stroke-width="5" >
 </g>

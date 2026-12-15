@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#2bd9e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="9120,6871 8858,6871 8609,7301" />
 <polyline points="9120,6845 8842,6845 8587,7288" />
 <polyline points="1393,2069 1465,2069 2039,1074" />
@@ -280,7 +280,7 @@
 <polyline points="9153,5951 9076,6085" />
 <polyline points="9593,5951 9516,6085" />
 </g>
-<g id="components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#2bd9e6" stroke-width="8" stroke-linejoin="round" >
 <polygon points="9290,6661 9460,6759 9460,6956 9290,7055 9120,6956 9120,6759" />
 <polygon points="9290,6740 9392,6799 9392,6917 9290,6976 9188,6917 9188,6799" style="stroke-width:6px" />
 <polygon points="9290,6791 9348,6824 9348,6891 9290,6925 9232,6891 9232,6824" style="stroke-width:6px" />
@@ -770,9 +770,9 @@
 <polygon points="8960,5871 8989,5888 8989,5922 8960,5939 8931,5922 8931,5888" style="stroke-width:6px" />
 <polygon points="9400,5830 9465,5868 9465,5943 9400,5980 9335,5943 9335,5868" />
 </g>
-<g id="component-labels" fill="#2bd9e6" stroke="none" >
+<g id="base-component-labels" fill="#2bd9e6" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
+<g id="base-terminal-pads" fill="none" stroke="#2bd9e6" stroke-width="7" >
 <circle cx="7860" cy="952" r="12" />
 <circle cx="7860" cy="1714" r="12" />
 <circle cx="1370" cy="4572" r="12" />
@@ -858,6 +858,8 @@
 <polygon points="3460,7731 3529,7771 3529,7850 3460,7890 3391,7850 3391,7771" />
 <polygon points="5440,7731 5509,7771 5509,7850 5440,7890 5371,7850 5371,7771" />
 <polygon points="6760,7731 6829,7771 6829,7850 6760,7890 6691,7850 6691,7771" />
+</g>
+<g id="borders-component-labels" fill="#ff3fb4" stroke="none" >
 </g>
 <g id="borders-terminal-pads" fill="none" stroke="#ff3fb4" stroke-width="7" >
 </g>

@@ -3758,7 +3758,7 @@
 <polygon points="9880,-103 9954,-61 9954,24 9880,67 9806,24 9806,-61" />
 <polygon points="10040,-103 10114,-61 10114,24 10040,67 9966,24 9966,-61" />
 </g>
-<g id="traces" fill="none" stroke="#dfe9ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#dfe9ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="418,497 205,128" />
 <polyline points="484,536 600,536 760,259 920,259 1080,536 1000,674 209,674" />
 <polyline points="1422,220 1476,128" />
@@ -3908,7 +3908,7 @@
 <polyline points="7516,7880 7400,7880 7320,7741 7480,7464 7640,7464 7720,7603 7582,7841" />
 <polyline points="8302,7503 8440,7741 8360,7880 8200,7880 8040,7603 8120,7464 8236,7464" />
 </g>
-<g id="components" fill="none" stroke="#dfe9ff" stroke-width="7" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#dfe9ff" stroke-width="7" stroke-linejoin="round" >
 <polygon points="440,485 484,510 484,561 440,587 396,561 396,510" />
 <polygon points="440,505 467,521 467,551 440,567 413,551 413,521" style="stroke-width:5px" />
 <polygon points="1400,208 1444,233 1444,284 1400,310 1356,284 1356,233" />
@@ -4205,9 +4205,9 @@
 <polygon points="9800,7810 9860,7845 9860,7914 9800,7949 9740,7914 9740,7845" />
 <polygon points="9800,7838 9836,7859 9836,7901 9800,7921 9764,7901 9764,7859" style="stroke-width:5px" />
 </g>
-<g id="component-labels" fill="#dfe9ff" stroke="none" >
+<g id="base-component-labels" fill="#dfe9ff" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#dfe9ff" stroke-width="6" >
+<g id="base-terminal-pads" fill="none" stroke="#dfe9ff" stroke-width="6" >
 <circle cx="200" cy="120" r="9" />
 <circle cx="200" cy="674" r="9" />
 <circle cx="1480" cy="120" r="9" />
@@ -4320,6 +4320,8 @@
 <polygon points="7640,7156 7667,7172 7667,7202 7640,7218 7613,7202 7613,7172" style="stroke-width:5px" />
 <polygon points="5560,7413 5604,7439 5604,7490 5560,7515 5516,7490 5516,7439" />
 <polygon points="5560,7433 5587,7449 5587,7479 5560,7495 5533,7479 5533,7449" style="stroke-width:5px" />
+</g>
+<g id="accent-component-labels" fill="#ffffff" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#ffffff" stroke-width="6" >
 </g>

@@ -9,7 +9,7 @@
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="traces" fill="none" stroke="#396CF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#396CF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="725,1386 821,1386" />
 <polyline points="725,1418 821,1418" />
 <polyline points="640,1581 672,1636" />
@@ -101,7 +101,7 @@
 <polyline points="603,1994 445,2268 695,2701 445,3134 701,3579" />
 <polyline points="9101,2443 9250,2701 8500,4000 8000,4000 7007,5720" />
 </g>
-<g id="components" fill="none" stroke="#396CF8" stroke-width="12" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#396CF8" stroke-width="12" stroke-linejoin="round" >
 <polygon points="4000,1142 4225,1272 4225,1532 4000,1662 3775,1532 3775,1272" />
 <polygon points="4000,1246 4135,1324 4135,1480 4000,1558 3865,1480 3865,1324" style="stroke-width:9px" />
 <polygon points="4250,1647 4413,1741 4413,1929 4250,2023 4087,1929 4087,1741" />
@@ -194,9 +194,9 @@
 <polygon points="8500,7204 8725,7334 8725,7594 8500,7724 8275,7594 8275,7334" />
 <polygon points="9500,7204 9725,7334 9725,7594 9500,7724 9275,7594 9275,7334" />
 </g>
-<g id="component-labels" fill="#396CF8" stroke="none" >
+<g id="base-component-labels" fill="#396CF8" stroke="none" >
 </g>
-<g id="terminal-pads" fill="none" stroke="#396CF8" stroke-width="9" >
+<g id="base-terminal-pads" fill="none" stroke="#396CF8" stroke-width="9" >
 <circle cx="9014" cy="3992" r="14" />
 <circle cx="9042" cy="3976" r="14" />
 <circle cx="3500" cy="6598" r="14" />
@@ -241,6 +241,8 @@
 <polygon points="9500,7371 9581,7417 9581,7511 9500,7558 9419,7511 9419,7417" />
 <polygon points="8500,6504 8581,6551 8581,6645 8500,6692 8419,6645 8419,6551" />
 </g>
+<g id="power-component-labels" fill="#FF6A00" stroke="none" >
+</g>
 <g id="power-terminal-pads" fill="none" stroke="#FF6A00" stroke-width="9" filter="url(#power-hexgrid-neon-glow)" >
 </g>
 <g id="inter-cluster-traces" fill="none" stroke="#FF6A00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#inter-cluster-hexgrid-neon-glow)" >
@@ -255,6 +257,8 @@
 <polygon points="8500,1308 8581,1355 8581,1449 8500,1496 8419,1449 8419,1355" />
 <polygon points="1250,6071 1331,6118 1331,6212 1250,6259 1169,6212 1169,6118" />
 <polygon points="9000,2174 9081,2221 9081,2315 9000,2362 8919,2315 8919,2221" />
+</g>
+<g id="inter-cluster-component-labels" fill="#FF6A00" stroke="none" >
 </g>
 <g id="inter-cluster-terminal-pads" fill="none" stroke="#FF6A00" stroke-width="9" filter="url(#inter-cluster-hexgrid-neon-glow)" >
 </g>
