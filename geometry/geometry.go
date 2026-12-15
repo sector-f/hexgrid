@@ -126,25 +126,40 @@ type Label struct {
 	Inside         bool
 }
 
-// Overlay is an additional set of traces, components, and terminal pads that is
-// drawn above the base scene with its own color and glow settings. It uses the
-// scene's stroke widths, node radius, and inner hexagon scales, and it has no
-// background fill, grid, or labels.
-type Overlay struct {
-	Name           string // ID prefix; must match ^[a-z][a-z0-9-]*$ and be unique.
-	Color          string
-	GlowEnabled    bool
+// Layer is one set of traces, components, terminal pads, and labels that the
+// renderer draws with its own color and glow settings. Every layer uses the
+// scene's stroke widths, node radius, inner hexagon scales, and label font.
+type Layer struct {
+	// Name prefixes the IDs of the layer's SVG elements. It must match
+	// ^[a-z][a-z0-9-]*$ and be unique within the scene.
+	Name string
+	// Color is the color of the layer's traces, components, and terminal pads.
+	// If Color is empty, the layer uses the scene's Color.
+	Color string
+	// GlowEnabled applies a soft neon bloom to the layer's traces, component
+	// outlines, and terminal pads.
+	GlowEnabled bool
+	// GlowBlurRadius is the Gaussian blur standard deviation, in inches.
 	GlowBlurRadius float64
-	GlowOpacity    float64
-	Components     []Component
-	Traces         []Trace
-	Terminals      []Terminal
+	// GlowOpacity controls the opacity of the blurred glow (0-1).
+	GlowOpacity float64
+	Components  []Component
+	Traces      []Trace
+	Terminals   []Terminal
+	// Labels holds the layer's placed labels. The ComponentIndex of each label
+	// matches the Index of one of the layer's components.
+	Labels []Label
 }
 
-// Scene describes both the geometry to draw and its visual styling. Coordinates and
-// dimensions use inches. Empty GridColor and LabelColor values fall back to Color. The
-// renderer preserves the established layer order: grid, traces, components, labels,
-// then terminal pads.
+// Scene describes both the geometry to draw and its visual styling. Coordinates
+// and dimensions use inches. Color is the default color of the grid, the layers,
+// and the labels. If GridColor is empty, the grid uses Color. If LabelColor is
+// empty, each layer draws its labels in the layer's color.
+//
+// The renderer draws the background fill and the grid first. It then draws the
+// layers in order, so that each layer appears above the layers before it. Within
+// a layer, it draws the traces, the components, the labels, and then the
+// terminal pads.
 type Scene struct {
 	Width, Height float64
 	Orientation   string
@@ -152,20 +167,8 @@ type Scene struct {
 	GridColor     string
 	Background    string
 
-	// GlowEnabled applies a soft neon bloom to traces, component outlines, and terminal pads.
-	GlowEnabled bool
-	// GlowBlurRadius is the Gaussian blur standard deviation, in inches.
-	GlowBlurRadius float64
-	// GlowOpacity controls the opacity of the blurred glow (0-1).
-	GlowOpacity float64
-
-	Grid       Grid
-	Components []Component
-	Traces     []Trace
-	Terminals  []Terminal
-	Labels     []Label
-	// Overlays are drawn above the base layers, in order.
-	Overlays []Overlay
+	Grid   Grid
+	Layers []Layer
 
 	ComponentStrokeWidth        float64
 	ComponentMiddleHexagonScale float64
@@ -185,10 +188,13 @@ type Scene struct {
 }
 
 // LabelRequest describes one attempt to place text beside a component or inside it.
-// Side is 0..5 for external placement; it is ignored when Inside is true. Metrics are
-// the measured glyph bounds relative to the text origin and baseline. A label cannot
-// be placed inside a filled component.
+// Layer is the index in Scene.Layers of the layer that holds the component, and
+// ComponentIndex matches the component's Index. Side is 0..5 for external
+// placement; it is ignored when Inside is true. Metrics are the measured glyph
+// bounds relative to the text origin and baseline. A label cannot be placed inside
+// a filled component.
 type LabelRequest struct {
+	Layer          int
 	ComponentIndex int
 	Text           string
 	Metrics        TextMetrics
@@ -201,18 +207,12 @@ type LabelRequest struct {
 
 // TryPlaceLabel calculates and validates one label placement. It returns an error when
 // the requested position does not fit on the canvas or intersects occupied geometry.
-// It does not mutate the scene; append the returned label to Scene.Labels after success.
+// It does not mutate the scene. After a successful placement, the caller appends
+// the returned label to the Labels of the request's layer.
 func TryPlaceLabel(scene Scene, request LabelRequest) (Label, error) {
-	var owner Component
-	found := false
-	for _, component := range scene.Components {
-		if component.Index == request.ComponentIndex {
-			owner, found = component, true
-			break
-		}
-	}
-	if !found {
-		return Label{}, fmt.Errorf("component index %d does not exist in the scene", request.ComponentIndex)
+	owner, err := findComponent(scene, request.Layer, request.ComponentIndex)
+	if err != nil {
+		return Label{}, err
 	}
 	for _, value := range []float64{
 		request.Metrics.MinX, request.Metrics.MinY, request.Metrics.MaxX, request.Metrics.MaxY,
@@ -256,10 +256,24 @@ func TryPlaceLabel(scene Scene, request LabelRequest) (Label, error) {
 		Bounds:         bounds,
 		Inside:         request.Inside,
 	}
-	if err := labelFits(scene, owner, label, request); err != nil {
+	if err := labelFits(scene, request.Layer, owner, label, request); err != nil {
 		return Label{}, fmt.Errorf("label %q does not fit: %w", request.Text, err)
 	}
 	return label, nil
+}
+
+// findComponent returns the component whose Index is index in the layer of the
+// scene with the given index in Scene.Layers.
+func findComponent(scene Scene, layer, index int) (Component, error) {
+	if layer < 0 || layer >= len(scene.Layers) {
+		return Component{}, fmt.Errorf("layer index %d does not exist in the scene", layer)
+	}
+	for _, component := range scene.Layers[layer].Components {
+		if component.Index == index {
+			return component, nil
+		}
+	}
+	return Component{}, fmt.Errorf("component index %d does not exist in layer %q", index, scene.Layers[layer].Name)
 }
 
 // ExternalLabelCandidates returns the six unvalidated placements for a text rectangle.
@@ -300,7 +314,10 @@ func externalLabelCandidate(component Component, text string, metrics TextMetric
 // AxisSign returns -1, 0, or 1, treating floating-point residues near zero as zero.
 func AxisSign(value float64) float64 { return axisSign(value) }
 
-func labelFits(scene Scene, owner Component, candidate Label, request LabelRequest) error {
+// labelFits reports an error if candidate, a label of the component owner in the
+// layer with the index ownerLayer, leaves the canvas or comes too close to the
+// geometry or the labels of any layer.
+func labelFits(scene Scene, ownerLayer int, owner Component, candidate Label, request LabelRequest) error {
 	bounds := candidate.Bounds
 	for _, value := range []float64{bounds.MinX, bounds.MinY, bounds.MaxX, bounds.MaxY} {
 		if math.IsNaN(value) || math.IsInf(value, 0) {
@@ -326,44 +343,32 @@ func labelFits(scene Scene, owner Component, candidate Label, request LabelReque
 	// distance. Checking the owner without the ObjectGap expansion prevents a Gap
 	// that is not larger than ObjectGap from rejecting every external label.
 	ownerCheck := expandRect(bounds, -epsilon)
-	for _, component := range scene.Components {
-		isOwner := component.Index == owner.Index
-		if candidate.Inside && isOwner {
-			continue
-		}
-		check := componentCheck
-		if isOwner {
-			check = ownerCheck
-		}
-		if rectIntersectsPolygon(check, HexVertices(component.X, component.Y, component.Radius, scene.Orientation)) {
-			return fmt.Errorf("label intersects component %d", component.Index)
-		}
-	}
-
-	for _, existing := range scene.Labels {
-		if rectsOverlap(expandRect(bounds, request.ObjectGap), existing.Bounds) {
-			return fmt.Errorf("label overlaps an existing label")
-		}
-	}
-
-	if err := checkLabelAgainstPaths(scene, bounds, request.ObjectGap, scene.Traces, scene.Terminals); err != nil {
-		return err
-	}
-
-	// Overlays are drawn above the base layers, so a label must avoid them too.
-	for _, overlay := range scene.Overlays {
-		for _, component := range overlay.Components {
-			// A component at the owner's position is part of the same visual object.
+	for l, layer := range scene.Layers {
+		for _, component := range layer.Components {
+			isOwner := l == ownerLayer && component.Index == owner.Index
+			if candidate.Inside && isOwner {
+				continue
+			}
+			// A component of another layer at the owner's position is part of
+			// the same visual object as the owner, so an external label treats it
+			// like the owner.
 			check := componentCheck
-			if !candidate.Inside && component.X == owner.X && component.Y == owner.Y {
+			if isOwner || (!candidate.Inside && component.X == owner.X && component.Y == owner.Y) {
 				check = ownerCheck
 			}
 			if rectIntersectsPolygon(check, HexVertices(component.X, component.Y, component.Radius, scene.Orientation)) {
-				return fmt.Errorf("label intersects a component of overlay %q", overlay.Name)
+				return fmt.Errorf("label intersects component %d of layer %q", component.Index, layer.Name)
 			}
 		}
-		if err := checkLabelAgainstPaths(scene, bounds, request.ObjectGap, overlay.Traces, overlay.Terminals); err != nil {
-			return fmt.Errorf("overlay %q: %w", overlay.Name, err)
+
+		for _, existing := range layer.Labels {
+			if rectsOverlap(expandRect(bounds, request.ObjectGap), existing.Bounds) {
+				return fmt.Errorf("label overlaps an existing label of layer %q", layer.Name)
+			}
+		}
+
+		if err := checkLabelAgainstPaths(scene, bounds, request.ObjectGap, layer.Traces, layer.Terminals); err != nil {
+			return fmt.Errorf("layer %q: %w", layer.Name, err)
 		}
 	}
 	return nil
@@ -417,25 +422,48 @@ func Render(scene Scene) string {
 	// Layer 1: continue grid hexagons beyond the canvas edge unless configured otherwise.
 	drawBackgroundGrid(canvas, scene)
 
-	baseFilter := ""
-	if scene.GlowEnabled {
-		baseFilter = glowFilterID
+	// Each layer follows, with its own color and glow filter. Callers must supply
+	// valid names; escaping them keeps the document well formed if they do not.
+	for _, layer := range scene.Layers {
+		drawLayer(canvas, scene, layer)
 	}
 
-	// Layers 2 and 3: traces, then component outlines.
-	drawTraces(canvas, scene, "traces", scene.Color, baseFilter, scene.Traces)
-	drawComponents(canvas, scene, "components", scene.Color, baseFilter, scene.Components)
+	canvas.End()
+	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene))
+}
+
+// layerColor returns the color in which the renderer draws the layer's traces,
+// components, and terminal pads.
+func layerColor(scene Scene, layer Layer) string {
+	if layer.Color == "" {
+		return scene.Color
+	}
+	return layer.Color
+}
+
+// drawLayer draws the traces, the components, the labels, and the terminal pads
+// of one layer. It draws the hollow terminal pads after the labels to keep their
+// outlines visible.
+func drawLayer(canvas *svgo.SVG, scene Scene, layer Layer) {
+	prefix := html.EscapeString(layer.Name) + "-"
+	color := layerColor(scene, layer)
+	filter := ""
+	if layer.GlowEnabled {
+		filter = prefix + glowFilterID
+	}
+	drawTraces(canvas, scene, prefix+"traces", color, filter, layer.Traces)
+	drawComponents(canvas, scene, prefix+"components", color, filter, layer.Components)
 
 	labelColor := scene.LabelColor
 	if labelColor == "" {
-		labelColor = scene.Color
+		labelColor = color
 	}
 	canvas.Group(
-		`id="component-labels"`,
+		fmt.Sprintf(`id="%scomponent-labels"`, prefix),
 		fmt.Sprintf(`fill="%s"`, html.EscapeString(labelColor)),
 		`stroke="none"`,
 	)
-	for _, label := range scene.Labels {
+	for _, label := range layer.Labels {
 		style := fmt.Sprintf(
 			"font-family:%s;font-size:%spx;font-kerning:normal;font-variant-ligatures:none;text-anchor:%s",
 			cssFontFamily(scene.LabelFontFamily), formatFloat(scene.LabelFontSize*unitsPerInch/pointsPerInch), label.Anchor,
@@ -444,25 +472,7 @@ func Render(scene Scene) string {
 	}
 	canvas.Gend()
 
-	// Layer 4: hollow terminal pads are drawn after the labels to keep their
-	// outlines visible.
-	drawTerminals(canvas, scene, "terminal-pads", scene.Color, baseFilter, scene.Terminals)
-
-	// Each overlay follows, with its own color and glow filter. Callers must supply
-	// valid names; escaping them keeps the document well formed if they do not.
-	for _, overlay := range scene.Overlays {
-		prefix := html.EscapeString(overlay.Name) + "-"
-		filter := ""
-		if overlay.GlowEnabled {
-			filter = prefix + glowFilterID
-		}
-		drawTraces(canvas, scene, prefix+"traces", overlay.Color, filter, overlay.Traces)
-		drawComponents(canvas, scene, prefix+"components", overlay.Color, filter, overlay.Components)
-		drawTerminals(canvas, scene, prefix+"terminal-pads", overlay.Color, filter, overlay.Terminals)
-	}
-
-	canvas.End()
-	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene))
+	drawTerminals(canvas, scene, prefix+"terminal-pads", color, filter, layer.Terminals)
 }
 
 // groupAttributes returns the attributes of one stroked foreground group. An empty
@@ -561,8 +571,8 @@ func isNoPaint(paint string) bool {
 	return strings.EqualFold(paint, "none") || strings.EqualFold(paint, "transparent")
 }
 
-// glowFilterID is the ID of the base scene's glow filter. An overlay's filter ID is
-// this ID with the overlay's name and a hyphen in front of it.
+// glowFilterID is the suffix of the ID of each layer's glow filter. A layer's
+// filter ID is this suffix with the layer's name and a hyphen in front of it.
 const glowFilterID = "hexgrid-neon-glow"
 
 // MetadataElementID is the ID of the <metadata> element that holds Scene.Metadata.
@@ -594,19 +604,16 @@ func insertAfterRootTag(svg, content string) string {
 	return svg[:insertAt] + content + svg[insertAt:]
 }
 
-// glowDefinitions returns one <defs> element, which holds a filter for the base
-// scene and for each overlay that enables glow. It returns an empty string if no
-// glow is enabled. The filter region uses SVG user coordinates with a generous
-// margin so blurred strokes are not clipped.
+// glowDefinitions returns one <defs> element, which holds a filter for each layer
+// that enables glow. It returns an empty string if no layer enables glow. The
+// filter region uses SVG user coordinates with a generous margin so blurred
+// strokes are not clipped.
 func glowDefinitions(scene Scene) string {
 	var filters strings.Builder
-	if scene.GlowEnabled {
-		filters.WriteString(glowFilter(scene, glowFilterID, scene.GlowBlurRadius, scene.GlowOpacity))
-	}
-	for _, overlay := range scene.Overlays {
-		if overlay.GlowEnabled {
-			id := html.EscapeString(overlay.Name) + "-" + glowFilterID
-			filters.WriteString(glowFilter(scene, id, overlay.GlowBlurRadius, overlay.GlowOpacity))
+	for _, layer := range scene.Layers {
+		if layer.GlowEnabled {
+			id := html.EscapeString(layer.Name) + "-" + glowFilterID
+			filters.WriteString(glowFilter(scene, id, layer.GlowBlurRadius, layer.GlowOpacity))
 		}
 	}
 	if filters.Len() == 0 {

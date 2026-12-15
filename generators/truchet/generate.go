@@ -86,8 +86,8 @@ func buildPattern(ctx context.Context, o Options, rng *rand.Rand) (pattern, erro
 		}
 		lines := o.MinLines + rng.Intn(o.MaxLines-o.MinLines+1)
 		target := &p.Base
-		// An overlay trace must end at a component, so only closed curves,
-		// whose traces all run between vias, can use the accent color.
+		// Only closed curves, whose traces all run between vias, can use the
+		// accent color.
 		if c.closed && rng.Float64() < o.AccentLoopProbability {
 			target = &p.Accent
 		}
@@ -144,9 +144,6 @@ func patternScene(o Options, p pattern, metadata string) hexgrid.Scene {
 	base.Color = o.BaseColor
 	base.GridColor = o.GridColor
 	base.Background = o.Background
-	base.GlowEnabled = o.BaseGlow
-	base.GlowBlurRadius = o.BaseGlowBlurRadius
-	base.GlowOpacity = o.BaseGlowOpacity
 	base.Grid.Pitch = o.Pitch
 	// A background hexagon with this radius leaves a small gap to each of its
 	// neighbors, whose centers are one pitch away.
@@ -165,13 +162,20 @@ func patternScene(o Options, p pattern, metadata string) hexgrid.Scene {
 	base.NodeRadius = o.NodeRadius
 
 	scene := hexgrid.Scene{
-		Options:    base,
-		Components: p.Base.components,
-		Traces:     p.Base.traces,
-		Metadata:   metadata,
+		Options: base,
+		Layers: []hexgrid.Layer{{
+			Name:           "base",
+			Color:          o.BaseColor,
+			GlowEnabled:    o.BaseGlow,
+			GlowBlurRadius: o.BaseGlowBlurRadius,
+			GlowOpacity:    o.BaseGlowOpacity,
+			Components:     p.Base.components,
+			Traces:         p.Base.traces,
+		}},
+		Metadata: metadata,
 	}
 	if len(p.Accent.traces) > 0 {
-		scene.Overlays = []hexgrid.GridOverlay{{
+		scene.Layers = append(scene.Layers, hexgrid.Layer{
 			Name:           "accent",
 			Color:          o.AccentColor,
 			GlowEnabled:    o.AccentGlow,
@@ -179,7 +183,7 @@ func patternScene(o Options, p pattern, metadata string) hexgrid.Scene {
 			GlowOpacity:    o.AccentGlowOpacity,
 			Components:     p.Accent.components,
 			Traces:         p.Accent.traces,
-		}}
+		})
 	}
 	return scene
 }

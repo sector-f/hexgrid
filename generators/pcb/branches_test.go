@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 )
 
@@ -166,9 +167,9 @@ func TestBranchesRenderWithoutJogs(t *testing.T) {
 		if err != nil {
 			t.Fatalf("seed %d: %v", seed, err)
 		}
-		lines := slices.Clone(visual.Traces)
-		for _, overlay := range visual.Overlays {
-			lines = append(lines, overlay.Traces...)
+		var lines []geometry.Trace
+		for _, layer := range visual.Layers {
+			lines = append(lines, layer.Traces...)
 		}
 		for _, line := range lines {
 			for i := 1; i+2 < len(line.Points); i++ {

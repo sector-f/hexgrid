@@ -791,7 +791,7 @@ If the library rejects part of the drawing, for example because the lines of a t
 
 Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 8 layers, and each layer has a name, a color, and an optional glow. The tools draw on the layer that you select in the Layers list.
 
-The server renders the bottom layer as the scene's base layer and each layer above it as a `hexgrid.GridOverlay`. Each layer can hold its own component on a cell, so you can draw a small component on a higher layer inside a larger one on a lower layer, in the same way that the PCB generator draws its power cores inside its contacts. A trace attaches to a cell rather than to a particular component, so a trace on one layer can end at a component on another layer.
+The server renders each layer as one `hexgrid.Layer` of the scene, in order from the bottom layer to the top layer. Each layer can hold its own component on a cell, so you can draw a small component on a higher layer inside a larger one on a lower layer, in the same way that the PCB generator draws its power cores inside its contacts. A trace attaches to a cell rather than to a particular component, so a trace on one layer can end at a component on another layer.
 
 The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components and traces. If the deletion leaves a cell empty, the traces of other layers that end at that cell end at terminal pads there instead.
 

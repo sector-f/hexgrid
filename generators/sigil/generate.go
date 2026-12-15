@@ -103,9 +103,6 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 	base.Color = o.BaseColor
 	base.GridColor = o.GridColor
 	base.Background = o.Background
-	base.GlowEnabled = o.BaseGlow
-	base.GlowBlurRadius = o.BaseGlowBlurRadius
-	base.GlowOpacity = o.BaseGlowOpacity
 	base.Grid.Pitch = o.Pitch
 	// A background hexagon with this radius leaves a small gap to each of its
 	// neighbors, whose centers are one pitch away.
@@ -124,15 +121,22 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 	base.NodeRadius = o.NodeRadius
 
 	scene := hexgrid.Scene{
-		Options:    base,
-		Components: d.Base.components,
-		Traces:     d.Base.traces,
-		Metadata:   metadata,
+		Options: base,
+		Layers: []hexgrid.Layer{{
+			Name:           "base",
+			Color:          o.BaseColor,
+			GlowEnabled:    o.BaseGlow,
+			GlowBlurRadius: o.BaseGlowBlurRadius,
+			GlowOpacity:    o.BaseGlowOpacity,
+			Components:     d.Base.components,
+			Traces:         d.Base.traces,
+		}},
+		Metadata: metadata,
 	}
-	// The breach overlay comes last, so that a component on a breach, such as
+	// The breach layer comes last, so that a component on a breach, such as
 	// the central component, shows the breach color.
 	if len(d.Accent.traces) > 0 || len(d.Accent.components) > 0 {
-		scene.Overlays = append(scene.Overlays, hexgrid.GridOverlay{
+		scene.Layers = append(scene.Layers, hexgrid.Layer{
 			Name:           "accent",
 			Color:          o.AccentColor,
 			GlowEnabled:    o.AccentGlow,
@@ -143,7 +147,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 		})
 	}
 	if len(d.Breach.traces) > 0 {
-		scene.Overlays = append(scene.Overlays, hexgrid.GridOverlay{
+		scene.Layers = append(scene.Layers, hexgrid.Layer{
 			Name:           "breach",
 			Color:          o.BreachColor,
 			GlowEnabled:    o.BreachGlow,

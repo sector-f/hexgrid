@@ -1,6 +1,7 @@
 package hexgrid
 
 import (
+	"errors"
 	"math"
 	"strings"
 	"testing"
@@ -14,18 +15,21 @@ func TestSceneBuildsComponentsAndParallelTrace(t *testing.T) {
 	opts := DefaultOptions()
 	layout := Scene{
 		Options: opts,
-		Components: []GridComponent{
-			{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
-			{Position: GridPosition{Q: 2, R: 1}, Style: ComponentStyleTriple, RadiusScale: 0.9},
-		},
-		Traces: []GridTrace{{
-			Start: GridPosition{Q: 0, R: 0},
-			Path: []GridPosition{
-				{Q: 1, R: 0},
-				{Q: 1, R: 1},
-				{Q: 2, R: 1},
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{
+				{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
+				{Position: GridPosition{Q: 2, R: 1}, Style: ComponentStyleTriple, RadiusScale: 0.9},
 			},
-			Lines: 3,
+			Traces: []GridTrace{{
+				Start: GridPosition{Q: 0, R: 0},
+				Path: []GridPosition{
+					{Q: 1, R: 0},
+					{Q: 1, R: 1},
+					{Q: 2, R: 1},
+				},
+				Lines: 3,
+			}},
 		}},
 	}
 
@@ -33,26 +37,26 @@ func TestSceneBuildsComponentsAndParallelTrace(t *testing.T) {
 	if err != nil {
 		t.Fatalf("buildGeometryScene() error = %v", err)
 	}
-	if len(scene.Components) != 2 {
-		t.Fatalf("got %d components, want 2", len(scene.Components))
+	if len(scene.Layers[0].Components) != 2 {
+		t.Fatalf("got %d components, want 2", len(scene.Layers[0].Components))
 	}
-	if scene.Components[0].Style != geometry.ComponentStyleSingle || scene.Components[1].Style != geometry.ComponentStyleTriple {
-		t.Fatalf("component styles = %v, %v", scene.Components[0].Style, scene.Components[1].Style)
+	if scene.Layers[0].Components[0].Style != geometry.ComponentStyleSingle || scene.Layers[0].Components[1].Style != geometry.ComponentStyleTriple {
+		t.Fatalf("component styles = %v, %v", scene.Layers[0].Components[0].Style, scene.Layers[0].Components[1].Style)
 	}
-	if scene.Components[1].Radius != opts.ComponentRadius*0.9 {
-		t.Errorf("destination radius = %v, want %v", scene.Components[1].Radius, opts.ComponentRadius*0.9)
+	if scene.Layers[0].Components[1].Radius != opts.ComponentRadius*0.9 {
+		t.Errorf("destination radius = %v, want %v", scene.Layers[0].Components[1].Radius, opts.ComponentRadius*0.9)
 	}
-	if len(scene.Traces) != 3 || len(scene.Terminals) != 3 {
-		t.Fatalf("got %d traces and %d terminals, want 3 each", len(scene.Traces), len(scene.Terminals))
+	if len(scene.Layers[0].Traces) != 3 || len(scene.Layers[0].Terminals) != 3 {
+		t.Fatalf("got %d traces and %d terminals, want 3 each", len(scene.Layers[0].Traces), len(scene.Layers[0].Terminals))
 	}
 
-	source := gridgeom.PositionToPoint(layout.Components[0].Position.Q, layout.Components[0].Position.R, opts.Width, opts.Height, opts.Grid.Pitch, opts.Orientation)
-	for i, trace := range scene.Traces {
+	source := gridgeom.PositionToPoint(layout.Layers[0].Components[0].Position.Q, layout.Layers[0].Components[0].Position.R, opts.Width, opts.Height, opts.Grid.Pitch, opts.Orientation)
+	for i, trace := range scene.Layers[0].Traces {
 		if len(trace.Points) < 2 {
 			t.Errorf("trace %d has %d points, want at least 2", i, len(trace.Points))
 			continue
 		}
-		if distance(trace.Points[0], source) < scene.Components[0].Radius*0.8 {
+		if distance(trace.Points[0], source) < scene.Layers[0].Components[0].Radius*0.8 {
 			t.Errorf("trace %d starts inside its source component: point=%+v center=%+v", i, trace.Points[0], source)
 		}
 	}
@@ -66,9 +70,12 @@ func TestRenderDoesNotTrimHideTerminalTrace(t *testing.T) {
 		Color:            "#000000",
 		TraceStrokeWidth: 0.01,
 		NodeRadius:       0.2,
-		Traces: []geometry.Trace{{
-			Points:       []geometry.Point{{X: 0.5, Y: 0.5}, {X: 1.5, Y: 0.5}},
-			HideTerminal: true,
+		Layers: []geometry.Layer{{
+			Name: "base",
+			Traces: []geometry.Trace{{
+				Points:       []geometry.Point{{X: 0.5, Y: 0.5}, {X: 1.5, Y: 0.5}},
+				HideTerminal: true,
+			}},
 		}},
 	}
 	rendered := geometry.Render(scene)
@@ -123,14 +130,17 @@ func TestSceneRejectsPathSegmentThatIsNotOnAGridAxis(t *testing.T) {
 	opts := DefaultOptions()
 	layout := Scene{
 		Options: opts,
-		Components: []GridComponent{
-			{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
-			{Position: GridPosition{Q: 2, R: 1}, Style: ComponentStyleSingle},
-		},
-		Traces: []GridTrace{{
-			Start: GridPosition{Q: 0, R: 0},
-			Path:  []GridPosition{{Q: 2, R: 1}},
-			Lines: 1,
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{
+				{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
+				{Position: GridPosition{Q: 2, R: 1}, Style: ComponentStyleSingle},
+			},
+			Traces: []GridTrace{{
+				Start: GridPosition{Q: 0, R: 0},
+				Path:  []GridPosition{{Q: 2, R: 1}},
+				Lines: 1,
+			}},
 		}},
 	}
 	if _, err := buildGeometryScene(layout); err == nil {
@@ -142,14 +152,17 @@ func TestSceneAcceptsStraightPathSegmentThatSkipsCells(t *testing.T) {
 	opts := DefaultOptions()
 	layout := Scene{
 		Options: opts,
-		Components: []GridComponent{
-			{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
-			{Position: GridPosition{Q: 0, R: -2}, Style: ComponentStyleSingle},
-		},
-		Traces: []GridTrace{{
-			Start: GridPosition{Q: 0, R: 0},
-			Path:  []GridPosition{{Q: 0, R: -2}},
-			Lines: 1,
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{
+				{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
+				{Position: GridPosition{Q: 0, R: -2}, Style: ComponentStyleSingle},
+			},
+			Traces: []GridTrace{{
+				Start: GridPosition{Q: 0, R: 0},
+				Path:  []GridPosition{{Q: 0, R: -2}},
+				Lines: 1,
+			}},
 		}},
 	}
 	if _, err := buildGeometryScene(layout); err != nil {
@@ -161,17 +174,20 @@ func TestSceneAcceptsStraightRunsAndTurns(t *testing.T) {
 	opts := DefaultOptions()
 	layout := Scene{
 		Options: opts,
-		Components: []GridComponent{
-			{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
-			{Position: GridPosition{Q: 2, R: -2}, Style: ComponentStyleDouble},
-		},
-		Traces: []GridTrace{{
-			Start: GridPosition{Q: 0, R: 0},
-			Path: []GridPosition{
-				{Q: 0, R: -2},
-				{Q: 2, R: -2},
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{
+				{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
+				{Position: GridPosition{Q: 2, R: -2}, Style: ComponentStyleDouble},
 			},
-			Lines: 1,
+			Traces: []GridTrace{{
+				Start: GridPosition{Q: 0, R: 0},
+				Path: []GridPosition{
+					{Q: 0, R: -2},
+					{Q: 2, R: -2},
+				},
+				Lines: 1,
+			}},
 		}},
 	}
 	if _, err := buildGeometryScene(layout); err != nil {
@@ -184,24 +200,27 @@ func TestSceneAllowsTerminalAtCoordinateWithoutComponent(t *testing.T) {
 	endpoint := GridPosition{Q: 0, R: 2}
 	layout := Scene{
 		Options: opts,
-		Components: []GridComponent{
-			{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
-		},
-		Traces: []GridTrace{{
-			Start: GridPosition{Q: 0, R: 0},
-			Path:  []GridPosition{endpoint},
-			Lines: 1,
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{
+				{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
+			},
+			Traces: []GridTrace{{
+				Start: GridPosition{Q: 0, R: 0},
+				Path:  []GridPosition{endpoint},
+				Lines: 1,
+			}},
 		}},
 	}
 	scene, err := buildGeometryScene(layout)
 	if err != nil {
 		t.Fatalf("buildGeometryScene() rejected a free terminal coordinate: %v", err)
 	}
-	if len(scene.Terminals) != 1 {
-		t.Fatalf("got %d terminal pads, want 1", len(scene.Terminals))
+	if len(scene.Layers[0].Terminals) != 1 {
+		t.Fatalf("got %d terminal pads, want 1", len(scene.Layers[0].Terminals))
 	}
 	want := gridgeom.PositionToPoint(endpoint.Q, endpoint.R, opts.Width, opts.Height, opts.Grid.Pitch, opts.Orientation)
-	got := scene.Terminals[0]
+	got := scene.Layers[0].Terminals[0]
 	if distance(geometry.Point{X: got.X, Y: got.Y}, want) > 1e-9 {
 		t.Errorf("terminal center = (%v, %v), want endpoint (%v, %v)", got.X, got.Y, want.X, want.Y)
 	}
@@ -211,14 +230,17 @@ func TestSceneHideTerminalRequiresDestinationComponent(t *testing.T) {
 	opts := DefaultOptions()
 	layout := Scene{
 		Options: opts,
-		Components: []GridComponent{
-			{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
-		},
-		Traces: []GridTrace{{
-			Start:        GridPosition{Q: 0, R: 0},
-			Path:         []GridPosition{{Q: 0, R: 2}},
-			Lines:        1,
-			HideTerminal: true,
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{
+				{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
+			},
+			Traces: []GridTrace{{
+				Start:        GridPosition{Q: 0, R: 0},
+				Path:         []GridPosition{{Q: 0, R: 2}},
+				Lines:        1,
+				HideTerminal: true,
+			}},
 		}},
 	}
 	if _, err := buildGeometryScene(layout); err == nil {
@@ -231,32 +253,35 @@ func TestSceneHideTerminalClipsBundleToDestinationBoundary(t *testing.T) {
 	destinationPosition := GridPosition{Q: 0, R: 2}
 	layout := Scene{
 		Options: opts,
-		Components: []GridComponent{
-			{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
-			{Position: destinationPosition, Style: ComponentStyleTriple, RadiusScale: 0.9},
-		},
-		Traces: []GridTrace{{
-			Start:        GridPosition{Q: 0, R: 0},
-			Path:         []GridPosition{destinationPosition},
-			Lines:        3,
-			HideTerminal: true,
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{
+				{Position: GridPosition{Q: 0, R: 0}, Style: ComponentStyleSingle},
+				{Position: destinationPosition, Style: ComponentStyleTriple, RadiusScale: 0.9},
+			},
+			Traces: []GridTrace{{
+				Start:        GridPosition{Q: 0, R: 0},
+				Path:         []GridPosition{destinationPosition},
+				Lines:        3,
+				HideTerminal: true,
+			}},
 		}},
 	}
 	scene, err := buildGeometryScene(layout)
 	if err != nil {
 		t.Fatalf("buildGeometryScene() error = %v", err)
 	}
-	if len(scene.Traces) != 3 {
-		t.Fatalf("got %d tracks, want 3", len(scene.Traces))
+	if len(scene.Layers[0].Traces) != 3 {
+		t.Fatalf("got %d tracks, want 3", len(scene.Layers[0].Traces))
 	}
-	if len(scene.Terminals) != 0 {
-		t.Fatalf("got %d terminal pads, want none", len(scene.Terminals))
+	if len(scene.Layers[0].Terminals) != 0 {
+		t.Fatalf("got %d terminal pads, want none", len(scene.Layers[0].Terminals))
 	}
-	destination := scene.Components[1]
+	destination := scene.Layers[0].Components[1]
 	center := geometry.Point{X: destination.X, Y: destination.Y}
 	baseAngle := geometry.OrientationBaseAngle(opts.Orientation)
 	apothem := destination.Radius * sqrt3 / 2
-	for i, trace := range scene.Traces {
+	for i, trace := range scene.Layers[0].Traces {
 		if !trace.HideTerminal {
 			t.Errorf("track %d did not preserve HideTerminal in the rendered scene", i)
 		}
@@ -284,19 +309,22 @@ func TestRenderPlacesGridLabelRequests(t *testing.T) {
 	options.LabelFontSize = 36
 	scene := Scene{
 		Options: options,
-		Components: []GridComponent{{
-			Position: GridPosition{},
-			Style:    ComponentStyleSingle,
-		}},
-		Labels: []GridLabelRequest{{
-			Component: GridPosition{},
-			Candidates: []GridLabelCandidate{{
-				Text:      "VCO",
-				SideOrder: []int{0, 1, 2, 3, 4, 5},
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{{
+				Position: GridPosition{},
+				Style:    ComponentStyleSingle,
 			}},
-			Gap:       0.05,
-			Padding:   0.005,
-			ObjectGap: 0.006,
+			Labels: []GridLabelRequest{{
+				Component: GridPosition{},
+				Candidates: []GridLabelCandidate{{
+					Text:      "VCO",
+					SideOrder: []int{0, 1, 2, 3, 4, 5},
+				}},
+				Gap:       0.05,
+				Padding:   0.005,
+				ObjectGap: 0.006,
+			}},
 		}},
 	}
 	svg, err := Render(scene)
@@ -316,19 +344,22 @@ func TestRenderEscapesLabelTextOnce(t *testing.T) {
 	options.LabelFontSize = 40
 	scene := Scene{
 		Options: options,
-		Components: []GridComponent{{
-			Position: GridPosition{},
-			Style:    ComponentStyleSingle,
-		}},
-		Labels: []GridLabelRequest{{
-			Component: GridPosition{},
-			Candidates: []GridLabelCandidate{{
-				Text:      text,
-				SideOrder: []int{0, 1, 2, 3, 4, 5},
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{{
+				Position: GridPosition{},
+				Style:    ComponentStyleSingle,
 			}},
-			Gap:       0.02,
-			Padding:   0.005,
-			ObjectGap: 0.006,
+			Labels: []GridLabelRequest{{
+				Component: GridPosition{},
+				Candidates: []GridLabelCandidate{{
+					Text:      text,
+					SideOrder: []int{0, 1, 2, 3, 4, 5},
+				}},
+				Gap:       0.02,
+				Padding:   0.005,
+				ObjectGap: 0.006,
+			}},
 		}},
 	}
 	svg, err := Render(scene)
@@ -348,19 +379,22 @@ func TestRenderPlacesExternalLabelWithZeroGap(t *testing.T) {
 	options.LabelFontSize = 12
 	scene := Scene{
 		Options: options,
-		Components: []GridComponent{{
-			Position: GridPosition{},
-			Style:    ComponentStyleSingle,
-		}},
-		Labels: []GridLabelRequest{{
-			Component: GridPosition{},
-			Candidates: []GridLabelCandidate{{
-				Text:      "VCO",
-				SideOrder: []int{0, 1, 2, 3, 4, 5},
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{{
+				Position: GridPosition{},
+				Style:    ComponentStyleSingle,
 			}},
-			Gap:       0,
-			Padding:   0.005,
-			ObjectGap: 0.006,
+			Labels: []GridLabelRequest{{
+				Component: GridPosition{},
+				Candidates: []GridLabelCandidate{{
+					Text:      "VCO",
+					SideOrder: []int{0, 1, 2, 3, 4, 5},
+				}},
+				Gap:       0,
+				Padding:   0.005,
+				ObjectGap: 0.006,
+			}},
 		}},
 	}
 	svg, err := Render(scene)
@@ -377,19 +411,22 @@ func TestRenderPlacesExternalLabelWithZeroGap(t *testing.T) {
 func TestRenderPlacesLabelsWithDefaultOptions(t *testing.T) {
 	scene := Scene{
 		Options: DefaultOptions(),
-		Components: []GridComponent{{
-			Position: GridPosition{},
-			Style:    ComponentStyleSingle,
-		}},
-		Labels: []GridLabelRequest{{
-			Component: GridPosition{},
-			Candidates: []GridLabelCandidate{{
-				Text:      "VCO",
-				SideOrder: []int{0, 1, 2, 3, 4, 5},
+		Layers: []Layer{{
+			Name: "base",
+			Components: []GridComponent{{
+				Position: GridPosition{},
+				Style:    ComponentStyleSingle,
 			}},
-			Gap:       0.05,
-			Padding:   0.005,
-			ObjectGap: 0.006,
+			Labels: []GridLabelRequest{{
+				Component: GridPosition{},
+				Candidates: []GridLabelCandidate{{
+					Text:      "VCO",
+					SideOrder: []int{0, 1, 2, 3, 4, 5},
+				}},
+				Gap:       0.05,
+				Padding:   0.005,
+				ObjectGap: 0.006,
+			}},
 		}},
 	}
 	svg, err := Render(scene)
@@ -413,7 +450,7 @@ func TestGridColorOverridesOnlyBackgroundGrid(t *testing.T) {
 	options.Color = "#123456"
 	options.GridColor = "#abcdef"
 
-	scene := Scene{Options: options}
+	scene := Scene{Options: options, Layers: []Layer{{Name: "base"}}}
 	svg, err := Render(scene)
 	if err != nil {
 		t.Fatal(err)
@@ -422,7 +459,7 @@ func TestGridColorOverridesOnlyBackgroundGrid(t *testing.T) {
 		t.Fatalf("scene grid color = %q, want %q", scene.Options.GridColor, options.GridColor)
 	}
 	gridStart := strings.Index(svg, `id="background-grid"`)
-	componentsStart := strings.Index(svg, `id="components"`)
+	componentsStart := strings.Index(svg, `id="base-components"`)
 	if gridStart < 0 || componentsStart <= gridStart {
 		t.Fatalf("could not locate grid and component layers in SVG: %s", svg)
 	}
@@ -440,12 +477,12 @@ func TestGridColorFallsBackToSceneColor(t *testing.T) {
 	options.Height = 2
 	options.Color = "#123456"
 	options.Grid = geometry.Grid{Pitch: 0.5, Radius: 0.2, StrokeWidth: 0.01}
-	svg, err := Render(Scene{Options: options})
+	svg, err := Render(Scene{Options: options, Layers: []Layer{{Name: "base"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	gridStart := strings.Index(svg, `id="background-grid"`)
-	tracesStart := strings.Index(svg, `id="traces"`)
+	tracesStart := strings.Index(svg, `id="base-traces"`)
 	if gridStart < 0 || tracesStart <= gridStart {
 		t.Fatalf("could not locate background grid layer in SVG")
 	}
@@ -455,14 +492,10 @@ func TestGridColorFallsBackToSceneColor(t *testing.T) {
 }
 
 func TestGlowSettingsAreDisabledByDefault(t *testing.T) {
-	options := DefaultOptions()
-	if options.GlowEnabled {
-		t.Fatal("glow should be disabled by default")
+	if DefaultGlowBlurRadius <= 0 || DefaultGlowOpacity <= 0 {
+		t.Fatalf("default glow settings must be usable when enabled: radius=%v opacity=%v", DefaultGlowBlurRadius, DefaultGlowOpacity)
 	}
-	if options.GlowBlurRadius <= 0 || options.GlowOpacity <= 0 {
-		t.Fatalf("default glow settings must be usable when enabled: radius=%v opacity=%v", options.GlowBlurRadius, options.GlowOpacity)
-	}
-	svg, err := Render(Scene{Options: options})
+	svg, err := Render(Scene{Options: DefaultOptions(), Layers: []Layer{{Name: "base"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -472,16 +505,12 @@ func TestGlowSettingsAreDisabledByDefault(t *testing.T) {
 }
 
 func TestGlowRendersOnlyOnForegroundLayers(t *testing.T) {
-	options := DefaultOptions()
-	options.GlowEnabled = true
-	options.GlowBlurRadius = 0.06
-	options.GlowOpacity = 0.4
-
-	svg, err := Render(Scene{Options: options})
+	layer := Layer{Name: "base", GlowEnabled: true, GlowBlurRadius: 0.06, GlowOpacity: 0.4}
+	svg, err := Render(Scene{Options: DefaultOptions(), Layers: []Layer{layer}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(svg, `id="hexgrid-neon-glow"`) {
+	if !strings.Contains(svg, `id="base-hexgrid-neon-glow"`) {
 		t.Fatal("enabled glow did not emit its SVG filter")
 	}
 	groupTag := func(group string) string {
@@ -495,13 +524,13 @@ func TestGlowRendersOnlyOnForegroundLayers(t *testing.T) {
 		}
 		return svg[start : start+end+1]
 	}
-	for _, group := range []string{"traces", "components", "terminal-pads"} {
-		if tag := groupTag(group); !strings.Contains(tag, `filter="url(#hexgrid-neon-glow)"`) {
+	for _, group := range []string{"base-traces", "base-components", "base-terminal-pads"} {
+		if tag := groupTag(group); !strings.Contains(tag, `filter="url(#base-hexgrid-neon-glow)"`) {
 			t.Errorf("%s group is missing its glow filter: %s", group, tag)
 		}
 	}
-	for _, group := range []string{"background-grid", "component-labels"} {
-		if tag := groupTag(group); strings.Contains(tag, `filter="url(#hexgrid-neon-glow)"`) {
+	for _, group := range []string{"background-grid", "base-component-labels"} {
+		if tag := groupTag(group); strings.Contains(tag, `filter="url(#base-hexgrid-neon-glow)"`) {
 			t.Errorf("%s should remain crisp and should not use the glow filter", group)
 		}
 	}
@@ -513,23 +542,31 @@ func TestGlowRendersOnlyOnForegroundLayers(t *testing.T) {
 func TestRenderRejectsInvalidGlowSettings(t *testing.T) {
 	tests := []struct {
 		name string
-		edit func(*Options)
+		edit func(*Layer)
 	}{
-		{"negative blur radius", func(o *Options) { o.GlowBlurRadius = -0.01 }},
-		{"NaN blur radius", func(o *Options) { o.GlowBlurRadius = math.NaN() }},
-		{"opacity below zero", func(o *Options) { o.GlowOpacity = -0.1 }},
-		{"opacity above one", func(o *Options) { o.GlowOpacity = 1.1 }},
-		{"enabled glow with zero blur", func(o *Options) { o.GlowEnabled = true; o.GlowBlurRadius = 0 }},
-		{"enabled glow with zero opacity", func(o *Options) { o.GlowEnabled = true; o.GlowOpacity = 0 }},
+		{"negative blur radius", func(l *Layer) { l.GlowBlurRadius = -0.01 }},
+		{"NaN blur radius", func(l *Layer) { l.GlowBlurRadius = math.NaN() }},
+		{"opacity below zero", func(l *Layer) { l.GlowOpacity = -0.1 }},
+		{"opacity above one", func(l *Layer) { l.GlowOpacity = 1.1 }},
+		{"enabled glow with zero blur", func(l *Layer) { l.GlowEnabled = true; l.GlowBlurRadius = 0 }},
+		{"enabled glow with zero opacity", func(l *Layer) { l.GlowEnabled = true; l.GlowOpacity = 0 }},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			options := DefaultOptions()
-			test.edit(&options)
-			if _, err := buildGeometryScene(Scene{Options: options}); err == nil {
-				t.Fatal("expected invalid glow settings to be rejected")
+			layer := Layer{Name: "base", GlowBlurRadius: DefaultGlowBlurRadius, GlowOpacity: DefaultGlowOpacity}
+			test.edit(&layer)
+			_, err := buildGeometryScene(Scene{Options: DefaultOptions(), Layers: []Layer{layer}})
+			if _, ok := errors.AsType[*LayerError](err); !ok {
+				t.Fatalf("error = %v, want a *LayerError for the invalid glow settings", err)
 			}
 		})
+	}
+}
+
+func TestRenderRejectsSceneWithoutLayers(t *testing.T) {
+	_, err := Render(Scene{Options: DefaultOptions()})
+	if err == nil || !strings.Contains(err.Error(), "at least one layer") {
+		t.Fatalf("error = %v, want one that says that a scene needs at least one layer", err)
 	}
 }
 
@@ -547,9 +584,12 @@ func TestSceneRejectsPathThatReversesDirection(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := buildGeometryScene(Scene{
-				Options:    DefaultOptions(),
-				Components: []GridComponent{{Position: GridPosition{}, Style: ComponentStyleSingle}},
-				Traces:     []GridTrace{{Start: GridPosition{}, Path: tt.path, Lines: 1}},
+				Options: DefaultOptions(),
+				Layers: []Layer{{
+					Name:       "base",
+					Components: []GridComponent{{Position: GridPosition{}, Style: ComponentStyleSingle}},
+					Traces:     []GridTrace{{Start: GridPosition{}, Path: tt.path, Lines: 1}},
+				}},
 			})
 			if err == nil || !strings.Contains(err.Error(), "reverses direction") {
 				t.Fatalf("buildGeometryScene() error = %v, want an error about a reversed direction", err)
@@ -563,7 +603,7 @@ func TestRenderValidatesColorStrings(t *testing.T) {
 		name string
 		set  func(*Options, string)
 	}{
-		{"stroke color", func(o *Options, v string) { o.Color = v }},
+		{"color", func(o *Options, v string) { o.Color = v }},
 		{"grid color", func(o *Options, v string) { o.GridColor = v }},
 		{"background", func(o *Options, v string) { o.Background = v }},
 		{"label color", func(o *Options, v string) { o.LabelColor = v }},
@@ -579,7 +619,7 @@ func TestRenderValidatesColorStrings(t *testing.T) {
 			for _, value := range invalid {
 				options := DefaultOptions()
 				field.set(&options, value)
-				_, err := Render(Scene{Options: options})
+				_, err := Render(Scene{Options: options, Layers: []Layer{{Name: "base"}}})
 				if err == nil || !strings.Contains(err.Error(), field.name) {
 					t.Errorf("Render() with %s %q returned error %v, want an error about the %s", field.name, value, err, field.name)
 				}
@@ -587,7 +627,7 @@ func TestRenderValidatesColorStrings(t *testing.T) {
 			for _, value := range valid {
 				options := DefaultOptions()
 				field.set(&options, value)
-				svg, err := Render(Scene{Options: options})
+				svg, err := Render(Scene{Options: options, Layers: []Layer{{Name: "base"}}})
 				if err != nil {
 					t.Errorf("Render() with %s %q returned error %v", field.name, value, err)
 					continue
@@ -601,7 +641,7 @@ func TestRenderValidatesColorStrings(t *testing.T) {
 func TestRenderAllowsEmptyOptionalColors(t *testing.T) {
 	options := DefaultOptions()
 	options.GridColor, options.Background, options.LabelColor = "", "", ""
-	if _, err := Render(Scene{Options: options}); err != nil {
+	if _, err := Render(Scene{Options: options, Layers: []Layer{{Name: "base"}}}); err != nil {
 		t.Fatalf("Render() with empty optional colors returned error %v", err)
 	}
 }

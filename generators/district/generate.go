@@ -122,9 +122,6 @@ func mapScene(o Options, m cityMap, metadata string) hexgrid.Scene {
 	base.Color = o.BaseColor
 	base.GridColor = o.GridColor
 	base.Background = o.Background
-	base.GlowEnabled = o.BaseGlow
-	base.GlowBlurRadius = o.BaseGlowBlurRadius
-	base.GlowOpacity = o.BaseGlowOpacity
 	base.Grid.Pitch = o.Pitch
 	// A background hexagon with this radius leaves a small gap to each of its
 	// neighbors, whose centers are one pitch away.
@@ -143,13 +140,20 @@ func mapScene(o Options, m cityMap, metadata string) hexgrid.Scene {
 	base.NodeRadius = o.NodeRadius
 
 	scene := hexgrid.Scene{
-		Options:    base,
-		Components: m.Components,
-		Traces:     m.Traces,
-		Metadata:   metadata,
+		Options: base,
+		Layers: []hexgrid.Layer{{
+			Name:           "base",
+			Color:          o.BaseColor,
+			GlowEnabled:    o.BaseGlow,
+			GlowBlurRadius: o.BaseGlowBlurRadius,
+			GlowOpacity:    o.BaseGlowOpacity,
+			Components:     m.Components,
+			Traces:         m.Traces,
+		}},
+		Metadata: metadata,
 	}
 	if len(m.Borders) > 0 {
-		scene.Overlays = []hexgrid.GridOverlay{{
+		scene.Layers = append(scene.Layers, hexgrid.Layer{
 			Name:           "borders",
 			Color:          o.AccentColor,
 			GlowEnabled:    o.AccentGlow,
@@ -157,7 +161,7 @@ func mapScene(o Options, m cityMap, metadata string) hexgrid.Scene {
 			GlowOpacity:    o.AccentGlowOpacity,
 			Components:     m.Junctions,
 			Traces:         m.Borders,
-		}}
+		})
 	}
 	return scene
 }

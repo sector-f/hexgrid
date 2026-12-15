@@ -21,10 +21,13 @@ func TestStyleLengthsHaveUnits(t *testing.T) {
 		Color:                       "#ffffff",
 		ComponentStrokeWidth:        0.012,
 		ComponentMiddleHexagonScale: 0.6,
-		Components:                  []Component{{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: ComponentStyleDouble}},
-		Labels:                      []Label{{ComponentIndex: 0, Text: "H", X: 0.2, Y: 0.2, Anchor: "start"}},
 		LabelFontFamily:             "monospace",
 		LabelFontSize:               8,
+		Layers: []Layer{{
+			Name:       "base",
+			Components: []Component{{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: ComponentStyleDouble}},
+			Labels:     []Label{{ComponentIndex: 0, Text: "H", X: 0.2, Y: 0.2, Anchor: "start"}},
+		}},
 	}
 	svg := Render(scene)
 
@@ -251,10 +254,13 @@ func TestRenderDrawsFlatEndsWithButtCaps(t *testing.T) {
 	line := []Point{{X: 0.5, Y: 1}, {X: 1.5, Y: 1}}
 	scene := Scene{
 		Width: 2, Height: 2, Orientation: "pointy", Color: "#396CF8", TraceStrokeWidth: 0.008,
-		Traces: []Trace{
-			{Points: line, HideTerminal: true},
-			{Points: line, HideTerminal: true, FlatEnds: true},
-		},
+		Layers: []Layer{{
+			Name: "base",
+			Traces: []Trace{
+				{Points: line, HideTerminal: true},
+				{Points: line, HideTerminal: true, FlatEnds: true},
+			},
+		}},
 	}
 	svg := Render(scene)
 	polylines := regexp.MustCompile(`<polyline [^>]*>`).FindAllString(svg, -1)
@@ -276,10 +282,13 @@ func TestRenderFillsFilledComponents(t *testing.T) {
 	scene := Scene{
 		Width: 3, Height: 2, Orientation: "pointy", Color: "#396CF8",
 		ComponentStrokeWidth: 0.012, ComponentMiddleHexagonScale: 0.6, ComponentInnerHexagonScale: 0.34,
-		Components: []Component{
-			{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: ComponentStyleTriple},
-			{Index: 1, X: 2, Y: 1, Radius: 0.4, Style: ComponentStyleFilled},
-		},
+		Layers: []Layer{{
+			Name: "base",
+			Components: []Component{
+				{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: ComponentStyleTriple},
+				{Index: 1, X: 2, Y: 1, Radius: 0.4, Style: ComponentStyleFilled},
+			},
+		}},
 	}
 	svg := Render(scene)
 	polygons := regexp.MustCompile(`<polygon [^>]*>`).FindAllString(svg, -1)
@@ -305,7 +314,10 @@ func TestTryPlaceLabelRejectsInsideFilledComponent(t *testing.T) {
 	for _, style := range []ComponentStyle{ComponentStyleSingle, ComponentStyleFilled} {
 		scene := Scene{
 			Width: 2, Height: 2, Orientation: "pointy", ComponentStrokeWidth: 0.012,
-			Components: []Component{{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: style}},
+			Layers: []Layer{{
+				Name:       "base",
+				Components: []Component{{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: style}},
+			}},
 		}
 		_, err := TryPlaceLabel(scene, LabelRequest{
 			ComponentIndex: 0,

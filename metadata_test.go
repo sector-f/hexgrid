@@ -11,10 +11,15 @@ import (
 )
 
 func TestRenderEscapesMetadataAndWritesItFirst(t *testing.T) {
-	options := hexgrid.DefaultOptions()
-	options.GlowEnabled = true
+	glowing := hexgrid.Layer{
+		Name:           "base",
+		GlowEnabled:    true,
+		GlowBlurRadius: hexgrid.DefaultGlowBlurRadius,
+		GlowOpacity:    hexgrid.DefaultGlowOpacity,
+	}
 	svg, err := hexgrid.Render(hexgrid.Scene{
-		Options:  options,
+		Options:  hexgrid.DefaultOptions(),
+		Layers:   []hexgrid.Layer{glowing},
 		Metadata: `a < b && "c" > 'd' </metadata>`,
 	})
 	if err != nil {
@@ -33,7 +38,7 @@ func TestRenderEscapesMetadataAndWritesItFirst(t *testing.T) {
 }
 
 func TestRenderOmitsEmptyMetadata(t *testing.T) {
-	svg, err := hexgrid.Render(hexgrid.Scene{Options: hexgrid.DefaultOptions()})
+	svg, err := hexgrid.Render(hexgrid.Scene{Options: hexgrid.DefaultOptions(), Layers: []hexgrid.Layer{{Name: "base"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +58,11 @@ func TestReadGenerationMetadataRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svg, err := hexgrid.Render(hexgrid.Scene{Options: hexgrid.DefaultOptions(), Metadata: string(encoded)})
+	svg, err := hexgrid.Render(hexgrid.Scene{
+		Options:  hexgrid.DefaultOptions(),
+		Layers:   []hexgrid.Layer{{Name: "base"}},
+		Metadata: string(encoded),
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

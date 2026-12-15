@@ -24,19 +24,25 @@ func TestFilledDestinationLooksTheSameWithOrWithoutTerminal(t *testing.T) {
 		scene func(hideTerminal bool) Scene
 	}{
 		{"same layer", func(hideTerminal bool) Scene {
-			o := DefaultOptions()
-			o.GlowEnabled = true
 			return Scene{
-				Options:    o,
-				Components: filled,
-				Traces:     []GridTrace{{Start: source, Path: path(end), Lines: 2, HideTerminal: hideTerminal}},
+				Options: DefaultOptions(),
+				Layers: []Layer{{
+					Name:           "base",
+					GlowEnabled:    true,
+					GlowBlurRadius: DefaultGlowBlurRadius,
+					GlowOpacity:    DefaultGlowOpacity,
+					Components:     filled,
+					Traces:         []GridTrace{{Start: source, Path: path(end), Lines: 2, HideTerminal: hideTerminal}},
+				}},
 			}
 		}},
 		{"lower layer", func(hideTerminal bool) Scene {
 			return Scene{
-				Options:    DefaultOptions(),
-				Components: filled,
-				Overlays: []GridOverlay{{
+				Options: DefaultOptions(),
+				Layers: []Layer{{
+					Name:       "base",
+					Components: filled,
+				}, {
 					Name:       "power",
 					Color:      "#ff0000",
 					Components: hidden,
@@ -76,13 +82,16 @@ func TestRenderNeverPlacesLabelInsideFilledComponent(t *testing.T) {
 		// about 0.83 inch wide.
 		o.Width, o.Height = 0.86, 0.98
 		scene := Scene{
-			Options:    o,
-			Components: []GridComponent{{Style: style, RadiusScale: 1.2}},
-			Labels: []GridLabelRequest{{
-				Candidates:     []GridLabelCandidate{{Text: "WWWW"}},
-				InsideFallback: true,
-				Gap:            0.02,
-				ObjectGap:      0.02,
+			Options: o,
+			Layers: []Layer{{
+				Name:       "base",
+				Components: []GridComponent{{Style: style, RadiusScale: 1.2}},
+				Labels: []GridLabelRequest{{
+					Candidates:     []GridLabelCandidate{{Text: "WWWW"}},
+					InsideFallback: true,
+					Gap:            0.02,
+					ObjectGap:      0.02,
+				}},
 			}},
 		}
 		visual, err := BuildGeometry(scene)
@@ -93,10 +102,10 @@ func TestRenderNeverPlacesLabelInsideFilledComponent(t *testing.T) {
 		if style == ComponentStyleFilled {
 			wantLabels = 0
 		}
-		if got := len(visual.Labels); got != wantLabels {
+		if got := len(visual.Layers[0].Labels); got != wantLabels {
 			t.Errorf("style %d: %d labels, want %d", style, got, wantLabels)
 		}
-		if got := len(visual.Labels); got == 1 && !visual.Labels[0].Inside {
+		if got := len(visual.Layers[0].Labels); got == 1 && !visual.Layers[0].Labels[0].Inside {
 			t.Errorf("style %d: the label was placed outside the component", style)
 		}
 	}

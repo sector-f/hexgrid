@@ -20,22 +20,33 @@ var colorPattern = regexp.MustCompile(`^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-
 func sub(a, b geometry.Point) geometry.Point { return geometry.Point{X: a.X - b.X, Y: a.Y - b.Y} }
 func isFinite(value float64) bool            { return !math.IsNaN(value) && !math.IsInf(value, 0) }
 
-// overlayNamePattern matches the names that a GridOverlay may have. The renderer
-// uses the name as a prefix of SVG IDs.
-var overlayNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+// layerNamePattern matches the names that a Layer may have. The renderer uses
+// the name as a prefix of SVG IDs.
+var layerNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 
-// GridOverlay is an additional set of components and traces that is drawn above a
-// Scene's base layers with its own color and glow settings. It is validated like the
-// base scene, so a trace that hides its terminal must end at a component of the same
-// overlay. The other styling comes from the Scene's Options. Traces of different layers that share a side of a
+const (
+	// DefaultGlowBlurRadius is a useful value for Layer.GlowBlurRadius, in inches.
+	DefaultGlowBlurRadius = 0.05
+	// DefaultGlowOpacity is a useful value for Layer.GlowOpacity.
+	DefaultGlowOpacity = 0.55
+)
+
+// Layer is one set of components, traces, and labels that Render draws with its
+// own color and glow settings. Render validates each layer on its own, so a trace
+// that hides its terminal must end at a component of the same layer, and a label
+// request must name a component of the same layer. The other styling comes from
+// the Scene's Options. Traces of different layers that share a side of a
 // component form one bundle, as described for GridTrace.
-type GridOverlay struct {
-	// Name identifies the overlay and prefixes its SVG IDs. It must start with a
+type Layer struct {
+	// Name identifies the layer and prefixes its SVG IDs. It must start with a
 	// lowercase letter, contain only lowercase letters, digits, and hyphens, and be
 	// unique within the Scene.
-	Name  string
+	Name string
+	// Color is the color of the layer's components, traces, and terminal pads.
+	// If Color is empty, the layer uses Options.Color.
 	Color string
-	// GlowEnabled adds a soft neon bloom to this overlay.
+	// GlowEnabled adds a soft neon bloom to this layer. If GlowEnabled is true,
+	// GlowBlurRadius and GlowOpacity must be greater than zero.
 	GlowEnabled bool
 	// GlowBlurRadius is the Gaussian blur standard deviation, in inches.
 	GlowBlurRadius float64
@@ -43,6 +54,8 @@ type GridOverlay struct {
 	GlowOpacity float64
 	Components  []GridComponent
 	Traces      []GridTrace
+	// Labels asks Render to place labels beside or inside the layer's components.
+	Labels []GridLabelRequest
 }
 
 // GridLabelCandidate is one alternative text value for a label. Candidates are
@@ -54,11 +67,12 @@ type GridLabelCandidate struct {
 	SideOrder []int
 }
 
-// GridLabelRequest asks the renderer to place a label relative to a component.
-// Candidates are tried in order, and each candidate specifies its own side order.
-// Numbered appends a per-text 1-based count, incremented only after successful
-// placement. InsideFallback permits a centered label after all external candidates
-// fail. Distances are measured in inches.
+// GridLabelRequest asks the renderer to place a label relative to a component of
+// the layer that holds the request. Candidates are tried in order, and each
+// candidate specifies its own side order. Numbered appends a per-text 1-based
+// count, incremented only after successful placement. All layers share the count
+// for each text. InsideFallback permits a centered label after all external
+// candidates fail. Distances are measured in inches.
 type GridLabelRequest struct {
 	Component      GridPosition
 	Candidates     []GridLabelCandidate
@@ -130,16 +144,13 @@ type GridTrace struct {
 type Options struct {
 	Width, Height float64
 	Orientation   string
-	Color         string
-	GridColor     string
-	Background    string
-
-	// GlowEnabled adds a soft neon bloom to foreground traces, components, and terminal pads.
-	GlowEnabled bool
-	// GlowBlurRadius is the Gaussian blur standard deviation, in inches.
-	GlowBlurRadius float64
-	// GlowOpacity controls the opacity of the blurred glow (0-1).
-	GlowOpacity float64
+	// Color is the default color of the layers, the background grid, and the
+	// labels. It must not be empty.
+	Color string
+	// GridColor is the color of the background grid. If GridColor is empty, the
+	// grid uses Color.
+	GridColor  string
+	Background string
 
 	Grid geometry.Grid
 
@@ -153,6 +164,8 @@ type Options struct {
 	// NodeRadius is the radius of each terminal pad at a trace's destination.
 	NodeRadius float64
 
+	// LabelColor is the color of every label. If LabelColor is empty, each
+	// layer draws its labels in the layer's color.
 	LabelColor      string
 	LabelFontFamily string
 	// LabelFontSize is the label font size in physical points (1/72 inch).
@@ -169,8 +182,6 @@ func DefaultOptions() Options {
 		Orientation:                 "pointy",
 		Color:                       "#C7834A",
 		Background:                  "none",
-		GlowBlurRadius:              0.05,
-		GlowOpacity:                 0.55,
 		Grid:                        geometry.Grid{Pitch: 0.62, Radius: 0.33255, StrokeWidth: 0.004},
 		ComponentRadius:             0.40,
 		ComponentStrokeWidth:        0.012,
@@ -187,60 +198,65 @@ func DefaultOptions() Options {
 // Scene is the high-level, manually-authored representation of a hexagonal
 // illustration. Components, traces, and labels belong to the grid-oriented API.
 type Scene struct {
-	Options    Options
-	Components []GridComponent
-	Traces     []GridTrace
-	Labels     []GridLabelRequest
-	// Overlays are drawn above the base layers, in order.
-	Overlays []GridOverlay
+	Options Options
+	// Layers holds the scene's components, traces, and labels. Render draws the
+	// layers in order, so that each layer appears above the layers before it.
+	// Render returns an error if the scene has no layers.
+	Layers []Layer
 	// Metadata is text that Render stores in the SVG's <metadata> element. Render
 	// escapes the text, and omits the element if Metadata is empty. The generators
 	// store a JSON-encoded GenerationMetadata here.
 	Metadata string
 }
 
-// TraceError reports a problem with one trace of a Scene. Overlay is the name
-// of the overlay that holds the trace, or the empty string if the trace belongs
-// to the base layer. Trace is the index of the trace within that layer's
-// Traces. Err describes the problem without naming the trace.
+// TraceError reports a problem with one trace of a Scene. Layer is the name of
+// the layer that holds the trace, and Trace is the index of the trace within that
+// layer's Traces. Err describes the problem without naming the trace.
 type TraceError struct {
-	Overlay string
-	Trace   int
-	Err     error
+	Layer string
+	Trace int
+	Err   error
 }
 
 func (e *TraceError) Error() string {
-	if e.Overlay != "" {
-		return fmt.Sprintf("overlay %q: trace %d %v", e.Overlay, e.Trace, e.Err)
-	}
-	return fmt.Sprintf("trace %d %v", e.Trace, e.Err)
+	return fmt.Sprintf("layer %q: trace %d %v", e.Layer, e.Trace, e.Err)
 }
 
 func (e *TraceError) Unwrap() error { return e.Err }
 
-// traceErrorf returns a *TraceError for the trace with the given index in the
-// base layer. inLayer adds the overlay's name if the trace belongs to an
-// overlay.
+// traceErrorf returns a *TraceError for the trace with the given index. The
+// caller uses inLayer to add the name of the layer that holds the trace.
 func traceErrorf(trace int, format string, args ...any) error {
 	return &TraceError{Trace: trace, Err: fmt.Errorf(format, args...)}
 }
 
-// inLayer attributes an error to the overlay with the given name, or leaves it
-// unchanged if name is empty because the error belongs to the base layer.
-func inLayer(name string, err error) error {
-	if err == nil || name == "" {
-		return err
-	}
-	if traceErr, ok := errors.AsType[*TraceError](err); ok {
-		traceErr.Overlay = name
-		return traceErr
-	}
-	return fmt.Errorf("overlay %q: %w", name, err)
+// LayerError reports a problem with one layer of a Scene that does not concern a
+// single trace. Layer is the name of the layer, and Err describes the problem
+// without naming the layer.
+type LayerError struct {
+	Layer string
+	Err   error
 }
 
-// preparedLayer holds one validated set of components and traces: the base
-// layer of a Scene or one of its overlays. Name is the overlay's name, or the
-// empty string for the base layer.
+func (e *LayerError) Error() string { return fmt.Sprintf("layer %q: %v", e.Layer, e.Err) }
+
+func (e *LayerError) Unwrap() error { return e.Err }
+
+// inLayer attributes an error to the layer with the given name. It sets the
+// layer of a *TraceError, and it wraps any other error in a *LayerError.
+func inLayer(name string, err error) error {
+	if err == nil {
+		return nil
+	}
+	if traceErr, ok := errors.AsType[*TraceError](err); ok {
+		traceErr.Layer = name
+		return traceErr
+	}
+	return &LayerError{Layer: name, Err: err}
+}
+
+// preparedLayer holds the validated components and traces of one layer of a
+// Scene.
 type preparedLayer struct {
 	name string
 	// components holds every component of the layer, including the hidden
@@ -310,9 +326,6 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		Color:                       o.Color,
 		GridColor:                   o.GridColor,
 		Background:                  o.Background,
-		GlowEnabled:                 o.GlowEnabled,
-		GlowBlurRadius:              o.GlowBlurRadius,
-		GlowOpacity:                 o.GlowOpacity,
 		Grid:                        o.Grid,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
@@ -325,24 +338,18 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		Metadata:                    layout.Metadata,
 	}
 
-	base := layers[0]
-	visual.Components = base.visible
-	visual.Traces, visual.Terminals, err = drawLayer(o, base, plans[0])
-	if err != nil {
-		return geometry.Scene{}, err
-	}
-	for i, overlay := range layout.Overlays {
-		layer := layers[i+1]
-		traces, terminals, err := drawLayer(o, layer, plans[i+1])
+	for i, gridLayer := range layout.Layers {
+		layer := layers[i]
+		traces, terminals, err := drawLayer(o, layer, plans[i])
 		if err != nil {
 			return geometry.Scene{}, inLayer(layer.name, err)
 		}
-		visual.Overlays = append(visual.Overlays, geometry.Overlay{
-			Name:           overlay.Name,
-			Color:          overlay.Color,
-			GlowEnabled:    overlay.GlowEnabled,
-			GlowBlurRadius: overlay.GlowBlurRadius,
-			GlowOpacity:    overlay.GlowOpacity,
+		visual.Layers = append(visual.Layers, geometry.Layer{
+			Name:           gridLayer.Name,
+			Color:          gridLayer.Color,
+			GlowEnabled:    gridLayer.GlowEnabled,
+			GlowBlurRadius: gridLayer.GlowBlurRadius,
+			GlowOpacity:    gridLayer.GlowOpacity,
 			Components:     layer.visible,
 			Traces:         traces,
 			Terminals:      terminals,
@@ -354,39 +361,38 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 
 // planScene runs the first two stages of buildGeometryScene. It validates the
 // options and each layer of the scene, and it places the traces of all layers
-// within the bundles at the component sides. The first prepared layer is the
-// base layer, and the others are the overlays in order. plans holds one plan for
-// each trace, indexed in the same way.
+// within the bundles at the component sides. layers holds one prepared layer for
+// each layer of the scene, in the same order, and plans holds one plan for each
+// trace, indexed in the same way.
 func planScene(layout Scene) (layers []preparedLayer, plans [][]tracePlan, err error) {
 	o := layout.Options
 	if err := validateOptions(o); err != nil {
 		return nil, nil, err
 	}
-	base, err := prepareLayer(o, layout.Components, layout.Traces)
-	if err != nil {
-		return nil, nil, err
+	if len(layout.Layers) == 0 {
+		return nil, nil, fmt.Errorf("scene must contain at least one layer")
 	}
-	layers = []preparedLayer{base}
-	names := make(map[string]bool, len(layout.Overlays))
-	for i, overlay := range layout.Overlays {
-		if !overlayNamePattern.MatchString(overlay.Name) {
-			return nil, nil, fmt.Errorf("overlay %d name %q must start with a lowercase letter and contain only lowercase letters, digits, and hyphens", i, overlay.Name)
+	names := make(map[string]bool, len(layout.Layers))
+	for i, gridLayer := range layout.Layers {
+		if !layerNamePattern.MatchString(gridLayer.Name) {
+			return nil, nil, fmt.Errorf("layer %d name %q must start with a lowercase letter and contain only lowercase letters, digits, and hyphens", i, gridLayer.Name)
 		}
-		if names[overlay.Name] {
-			return nil, nil, fmt.Errorf("multiple overlays are named %q", overlay.Name)
+		if names[gridLayer.Name] {
+			return nil, nil, fmt.Errorf("multiple layers are named %q", gridLayer.Name)
 		}
-		names[overlay.Name] = true
-		if !isValidColor(overlay.Color) {
-			return nil, nil, inLayer(overlay.Name, fmt.Errorf("color %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", overlay.Color))
+		names[gridLayer.Name] = true
+		// An empty color selects Options.Color.
+		if gridLayer.Color != "" && !isValidColor(gridLayer.Color) {
+			return nil, nil, inLayer(gridLayer.Name, fmt.Errorf("color %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", gridLayer.Color))
 		}
-		if err := validateGlow(overlay.GlowEnabled, overlay.GlowBlurRadius, overlay.GlowOpacity); err != nil {
-			return nil, nil, inLayer(overlay.Name, err)
+		if err := validateGlow(gridLayer.GlowEnabled, gridLayer.GlowBlurRadius, gridLayer.GlowOpacity); err != nil {
+			return nil, nil, inLayer(gridLayer.Name, err)
 		}
-		layer, err := prepareLayer(o, overlay.Components, overlay.Traces)
+		layer, err := prepareLayer(o, gridLayer.Components, gridLayer.Traces)
 		if err != nil {
-			return nil, nil, inLayer(overlay.Name, err)
+			return nil, nil, inLayer(gridLayer.Name, err)
 		}
-		layer.name = overlay.Name
+		layer.name = gridLayer.Name
 		layers = append(layers, layer)
 	}
 
@@ -400,17 +406,10 @@ func planScene(layout Scene) (layers []preparedLayer, plans [][]tracePlan, err e
 	return layers, plans, nil
 }
 
-// Centerlines holds the paths that the centers of a scene's traces follow.
-// Base holds one path for each trace of Scene.Traces, in the same order, and
-// Overlays holds one list for each overlay of Scene.Overlays, with one path for
-// each of the overlay's traces.
-type Centerlines struct {
-	Base     [][]geometry.Point
-	Overlays [][][]geometry.Point
-}
-
 // TraceCenterlines returns the path that the center of each trace's lines
-// follows when Render draws scene. The lines of a trace run parallel to its
+// follows when Render draws scene. The result holds one list for each layer of
+// scene.Layers, in the same order, and each list holds one path for each of the
+// layer's traces, in the same order. The lines of a trace run parallel to its
 // path, Options.TraceSpacing apart. A trace that shares a component side with
 // other traces runs beside the lattice line rather than on it, so its path can
 // differ from the line through the centers of its cells.
@@ -420,21 +419,17 @@ type Centerlines struct {
 // the lines. TraceCenterlines returns the errors that Render reports while it
 // validates the scene and places its traces within their bundles. It does not
 // draw the lines, so it misses the few errors that Render finds only then.
-func TraceCenterlines(scene Scene) (Centerlines, error) {
+func TraceCenterlines(scene Scene) ([][][]geometry.Point, error) {
 	_, plans, err := planScene(scene)
 	if err != nil {
-		return Centerlines{}, err
+		return nil, err
 	}
-	paths := func(layer []tracePlan) [][]geometry.Point {
-		result := make([][]geometry.Point, len(layer))
+	centerlines := make([][][]geometry.Point, len(plans))
+	for l, layer := range plans {
+		centerlines[l] = make([][]geometry.Point, len(layer))
 		for i, plan := range layer {
-			result[i] = slices.Clone(plan.centerline)
+			centerlines[l][i] = slices.Clone(plan.centerline)
 		}
-		return result
-	}
-	centerlines := Centerlines{Base: paths(plans[0])}
-	for _, overlay := range plans[1:] {
-		centerlines.Overlays = append(centerlines.Overlays, paths(overlay))
 	}
 	return centerlines, nil
 }
@@ -655,21 +650,58 @@ func BuildGeometry(scene Scene) (geometry.Scene, error) {
 		return geometry.Scene{}, err
 	}
 
-	componentIndices := make(map[GridPosition]int, len(scene.Components))
-	for index, component := range scene.Components {
+	// Render places the labels one layer at a time, in the order of the layers.
+	var groups []geometry.LabelGroupRequest
+	for l, layer := range scene.Layers {
+		requests, err := labelGroupRequests(l, layer)
+		if err != nil {
+			return geometry.Scene{}, inLayer(layer.Name, err)
+		}
+		groups = append(groups, requests...)
+	}
+	if _, err := geometry.PlaceLabelGroups(&visual, groups); err != nil {
+		return geometry.Scene{}, err
+	}
+
+	// An internal label occupies the component's center. Suppress nested outlines
+	// beneath that label without requiring callers to know its eventual placement.
+	// The rendered components omit the hidden ones, so the label's component is
+	// found by its Index rather than by its position in the list.
+	for l := range visual.Layers {
+		layer := &visual.Layers[l]
+		for _, label := range layer.Labels {
+			if !label.Inside {
+				continue
+			}
+			for i := range layer.Components {
+				if layer.Components[i].Index == label.ComponentIndex {
+					layer.Components[i].Style = geometry.ComponentStyleSingle
+				}
+			}
+		}
+	}
+	return visual, nil
+}
+
+// labelGroupRequests converts the label requests of the layer with the given
+// index in Scene.Layers into requests for geometry.PlaceLabelGroups. It skips
+// requests that have no candidates.
+func labelGroupRequests(l int, layer Layer) ([]geometry.LabelGroupRequest, error) {
+	componentIndices := make(map[GridPosition]int, len(layer.Components))
+	for index, component := range layer.Components {
 		componentIndices[component.Position] = index
 	}
-	groups := make([]geometry.LabelGroupRequest, 0, len(scene.Labels))
-	for labelIndex, request := range scene.Labels {
+	groups := make([]geometry.LabelGroupRequest, 0, len(layer.Labels))
+	for labelIndex, request := range layer.Labels {
 		if len(request.Candidates) == 0 {
 			continue
 		}
 		componentIndex, exists := componentIndices[request.Component]
 		if !exists {
-			return geometry.Scene{}, fmt.Errorf("label %d refers to grid position (%d, %d), which has no component", labelIndex, request.Component.Q, request.Component.R)
+			return nil, fmt.Errorf("label %d refers to grid position (%d, %d), which has no component", labelIndex, request.Component.Q, request.Component.R)
 		}
-		if scene.Components[componentIndex].Hidden {
-			return geometry.Scene{}, fmt.Errorf("label %d refers to grid position (%d, %d), which has a hidden component", labelIndex, request.Component.Q, request.Component.R)
+		if layer.Components[componentIndex].Hidden {
+			return nil, fmt.Errorf("label %d refers to grid position (%d, %d), which has a hidden component", labelIndex, request.Component.Q, request.Component.R)
 		}
 		candidates := make([]geometry.LabelCandidate, len(request.Candidates))
 		for i, candidate := range request.Candidates {
@@ -679,6 +711,7 @@ func BuildGeometry(scene Scene) (geometry.Scene, error) {
 			}
 		}
 		groups = append(groups, geometry.LabelGroupRequest{
+			Layer:          l,
 			ComponentIndex: componentIndex,
 			Candidates:     candidates,
 			Numbered:       request.Numbered,
@@ -688,26 +721,7 @@ func BuildGeometry(scene Scene) (geometry.Scene, error) {
 			ObjectGap:      request.ObjectGap,
 		})
 	}
-
-	placedLabels, err := geometry.PlaceLabelGroups(&visual, groups)
-	if err != nil {
-		return geometry.Scene{}, err
-	}
-	// An internal label occupies the component's center. Suppress nested outlines
-	// beneath that label without requiring callers to know its eventual placement.
-	// The rendered components omit the hidden ones, so the label's component is
-	// found by its Index rather than by its position in the list.
-	for _, label := range placedLabels {
-		if !label.Inside {
-			continue
-		}
-		for i := range visual.Components {
-			if visual.Components[i].Index == label.ComponentIndex {
-				visual.Components[i].Style = geometry.ComponentStyleSingle
-			}
-		}
-	}
-	return visual, nil
+	return groups, nil
 }
 
 func geometryComponentStyle(style ComponentStyle) (geometry.ComponentStyle, bool) {
@@ -760,9 +774,6 @@ func validateOptions(o Options) error {
 	if !isFinite(o.Grid.StrokeWidth) || o.Grid.StrokeWidth < 0 {
 		return fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
 	}
-	if err := validateGlow(o.GlowEnabled, o.GlowBlurRadius, o.GlowOpacity); err != nil {
-		return err
-	}
 	if o.Orientation != "pointy" && o.Orientation != "flat" {
 		return fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")
 	}
@@ -775,19 +786,19 @@ func validateOptions(o Options) error {
 		return fmt.Errorf("component inner scales must satisfy 0 < inner-inner < inner < 1")
 	}
 	if o.Color == "" {
-		return fmt.Errorf("stroke color cannot be empty")
+		return fmt.Errorf("color cannot be empty")
 	}
 	colors := []struct {
 		name  string
 		value string
 	}{
-		{"stroke color", o.Color},
+		{"color", o.Color},
 		{"grid color", o.GridColor},
 		{"background", o.Background},
 		{"label color", o.LabelColor},
 	}
 	for _, color := range colors {
-		// The optional colors may be empty. An empty stroke color is rejected above.
+		// The optional colors may be empty. An empty Color is rejected above.
 		if color.value != "" && !isValidColor(color.value) {
 			return fmt.Errorf("%s %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", color.name, color.value)
 		}

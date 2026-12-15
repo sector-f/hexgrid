@@ -43,30 +43,34 @@ func TestEditorSceneSplitsTheLayers(t *testing.T) {
 	hiddenBase.Hidden = true
 	hiddenAccent.Hidden = true
 
-	if want := []hexgrid.GridComponent{base, hiddenAccent}; !reflect.DeepEqual(scene.Components, want) {
-		t.Errorf("base components = %+v, want %+v", scene.Components, want)
+	if want := []hexgrid.GridComponent{base, hiddenAccent}; !reflect.DeepEqual(scene.Layers[0].Components, want) {
+		t.Errorf("base components = %+v, want %+v", scene.Layers[0].Components, want)
 	}
 	wantBaseTraces := []hexgrid.GridTrace{{Start: base.Position, Path: []hexgrid.GridPosition{accent.Position}, Lines: 2, HideTerminal: true}}
-	if !reflect.DeepEqual(scene.Traces, wantBaseTraces) {
-		t.Errorf("base traces = %+v, want %+v", scene.Traces, wantBaseTraces)
+	if !reflect.DeepEqual(scene.Layers[0].Traces, wantBaseTraces) {
+		t.Errorf("base traces = %+v, want %+v", scene.Layers[0].Traces, wantBaseTraces)
 	}
-	if scene.Options.Color != request.Layers[0].Color || scene.Options.GlowEnabled != request.Layers[0].Glow {
-		t.Errorf("base color and glow = %q, %v, want the first layer's", scene.Options.Color, scene.Options.GlowEnabled)
+	if len(scene.Layers) != 2 {
+		t.Fatalf("got %d layers, want 2", len(scene.Layers))
+	}
+	first := scene.Layers[0]
+	if first.Name != "layer-1" || first.Color != request.Layers[0].Color || first.GlowEnabled != request.Layers[0].Glow {
+		t.Errorf("first layer = %q, %q, glow %v, want layer-1 with the first layer's color and glow", first.Name, first.Color, first.GlowEnabled)
+	}
+	if scene.Options.Color != request.Layers[0].Color {
+		t.Errorf("options color = %q, want the first layer's color", scene.Options.Color)
 	}
 
-	if len(scene.Overlays) != 1 {
-		t.Fatalf("got %d overlays, want 1", len(scene.Overlays))
-	}
-	overlay := scene.Overlays[0]
-	if overlay.Name != "layer-2" || overlay.Color != request.Layers[1].Color || !overlay.GlowEnabled {
-		t.Errorf("overlay = %q, %q, glow %v, want layer-2 with the second layer's color and glow", overlay.Name, overlay.Color, overlay.GlowEnabled)
+	second := scene.Layers[1]
+	if second.Name != "layer-2" || second.Color != request.Layers[1].Color || !second.GlowEnabled {
+		t.Errorf("second layer = %q, %q, glow %v, want layer-2 with the second layer's color and glow", second.Name, second.Color, second.GlowEnabled)
 	}
 	// The accent trace ends at an empty cell, which needs no component.
-	if want := []hexgrid.GridComponent{hiddenBase, accent}; !reflect.DeepEqual(overlay.Components, want) {
-		t.Errorf("overlay components = %+v, want %+v", overlay.Components, want)
+	if want := []hexgrid.GridComponent{hiddenBase, accent}; !reflect.DeepEqual(second.Components, want) {
+		t.Errorf("second layer components = %+v, want %+v", second.Components, want)
 	}
-	if len(overlay.Traces) != 1 || overlay.Traces[0].Start != accent.Position {
-		t.Errorf("overlay traces = %+v, want the accent trace", overlay.Traces)
+	if len(second.Traces) != 1 || second.Traces[0].Start != accent.Position {
+		t.Errorf("second layer traces = %+v, want the accent trace", second.Traces)
 	}
 
 	svg, err := hexgrid.Render(scene)
@@ -96,11 +100,11 @@ func TestEditorSceneLeavesOutHiddenLayers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(scene.Overlays) != 0 {
-		t.Errorf("got %d overlays, want none for a hidden layer", len(scene.Overlays))
+	if len(scene.Layers) != 1 {
+		t.Errorf("got %d layers, want only the first layer, because the second layer is hidden", len(scene.Layers))
 	}
-	if len(scene.Traces) != 1 {
-		t.Errorf("got %d base traces, want 1", len(scene.Traces))
+	if len(scene.Layers[0].Traces) != 1 {
+		t.Errorf("got %d base traces, want 1", len(scene.Layers[0].Traces))
 	}
 
 	request = twoLayerRequest()
@@ -109,16 +113,16 @@ func TestEditorSceneLeavesOutHiddenLayers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range scene.Components {
+	for _, c := range scene.Layers[0].Components {
 		if !c.Hidden {
 			t.Errorf("the hidden base layer draws the component at %+v", c.Position)
 		}
 	}
-	if len(scene.Traces) != 0 {
-		t.Errorf("the hidden base layer draws %d traces", len(scene.Traces))
+	if len(scene.Layers[0].Traces) != 0 {
+		t.Errorf("the hidden base layer draws %d traces", len(scene.Layers[0].Traces))
 	}
-	if len(scene.Overlays) != 1 {
-		t.Errorf("got %d overlays, want 1", len(scene.Overlays))
+	if len(scene.Layers) != 2 {
+		t.Errorf("got %d layers, want 2, because the scene keeps the hidden first layer", len(scene.Layers))
 	}
 	// The accent trace still starts at a component, although the hidden base
 	// layer does not draw the base component that the base trace uses.
@@ -149,11 +153,11 @@ func TestEditorSceneStacksComponentsOfDifferentLayers(t *testing.T) {
 		return found
 	}
 	base := hexgrid.GridComponent{Position: at, Style: hexgrid.ComponentStyleDouble, RadiusScale: 1}
-	if got := find(scene.Components); !reflect.DeepEqual(got, []hexgrid.GridComponent{base}) {
+	if got := find(scene.Layers[0].Components); !reflect.DeepEqual(got, []hexgrid.GridComponent{base}) {
 		t.Errorf("the base layer holds %+v at (-2, 0), want only the base component", got)
 	}
 	top := hexgrid.GridComponent{Position: at, Style: hexgrid.ComponentStyleSingle, RadiusScale: 0.5}
-	if got := find(scene.Overlays[0].Components); !reflect.DeepEqual(got, []hexgrid.GridComponent{top}) {
+	if got := find(scene.Layers[1].Components); !reflect.DeepEqual(got, []hexgrid.GridComponent{top}) {
 		t.Errorf("the accent layer holds %+v at (-2, 0), want only its own component", got)
 	}
 	// The accent trace starts at the accent layer's own small component.
@@ -358,7 +362,7 @@ func TestEditorSceneAcceptsFilledComponentsAndFreeStarts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := scene.Components[0].Style; got != hexgrid.ComponentStyleFilled {
+	if got := scene.Layers[0].Components[0].Style; got != hexgrid.ComponentStyleFilled {
 		t.Errorf("component style = %d, want %d", got, hexgrid.ComponentStyleFilled)
 	}
 	svg, err := hexgrid.Render(scene)

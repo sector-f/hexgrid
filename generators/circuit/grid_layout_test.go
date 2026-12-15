@@ -48,22 +48,22 @@ func TestGridSceneForRenderUsesAxialComponentsAndGridTraces(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gridSceneForRender() error = %v", err)
 	}
-	if len(layout.Components) != 2 {
-		t.Fatalf("got %d grid components, want 2", len(layout.Components))
+	if len(layout.Layers[0].Components) != 2 {
+		t.Fatalf("got %d grid components, want 2", len(layout.Layers[0].Components))
 	}
-	if got, want := layout.Components[0].Position, (hexgrid.GridPosition{Q: 0, R: 0}); got != want {
+	if got, want := layout.Layers[0].Components[0].Position, (hexgrid.GridPosition{Q: 0, R: 0}); got != want {
 		t.Errorf("source component position = %+v, want %+v", got, want)
 	}
-	if got, want := layout.Components[0].Style, hexgrid.ComponentStyleSingle; got != want {
+	if got, want := layout.Layers[0].Components[0].Style, hexgrid.ComponentStyleSingle; got != want {
 		t.Errorf("initial component style = %v, want %v", got, want)
 	}
-	if got, want := layout.Components[0].RadiusScale, 0.75; got != want {
+	if got, want := layout.Layers[0].Components[0].RadiusScale, 0.75; got != want {
 		t.Errorf("component radius scale = %v, want %v", got, want)
 	}
-	if len(layout.Traces) != 1 {
-		t.Fatalf("got %d grid traces, want 1", len(layout.Traces))
+	if len(layout.Layers[0].Traces) != 1 {
+		t.Fatalf("got %d grid traces, want 1", len(layout.Layers[0].Traces))
 	}
-	trace := layout.Traces[0]
+	trace := layout.Layers[0].Traces[0]
 	if got, want := trace.Start, (hexgrid.GridPosition{Q: 0, R: 0}); got != want {
 		t.Errorf("trace start = %+v, want %+v", got, want)
 	}
@@ -81,9 +81,9 @@ func TestGridSceneForRenderUsesAxialComponentsAndGridTraces(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render() returned an error for converted circuit scene: %v", err)
 	}
-	componentLayer := svgLayerContents(t, svg, "components")
-	traceLayer := svgLayerContents(t, svg, "traces")
-	terminalLayer := svgLayerContents(t, svg, "terminal-pads")
+	componentLayer := svgLayerContents(t, svg, "base-components")
+	traceLayer := svgLayerContents(t, svg, "base-traces")
+	terminalLayer := svgLayerContents(t, svg, "base-terminal-pads")
 	if got, want := strings.Count(componentLayer, "<polygon"), 2; got != want {
 		t.Errorf("rendered component count = %d, want %d", got, want)
 	}
@@ -106,15 +106,18 @@ func TestAssignComponentDetailsUsesTripleGridStyle(t *testing.T) {
 	}}
 	scene := hexgrid.Scene{
 		Options: hexgrid.Options{ComponentRadius: 0.4},
-		Components: []hexgrid.GridComponent{{
-			Position:    hexgrid.GridPosition{},
-			Style:       hexgrid.ComponentStyleSingle,
-			RadiusScale: 1,
+		Layers: []hexgrid.Layer{{
+			Name: "base",
+			Components: []hexgrid.GridComponent{{
+				Position:    hexgrid.GridPosition{},
+				Style:       hexgrid.ComponentStyleSingle,
+				RadiusScale: 1,
+			}},
 		}},
 	}
 
-	assignComponentDetails(options, components, &scene, 42)
-	if got, want := scene.Components[0].Style, hexgrid.ComponentStyleTriple; got != want {
+	assignComponentDetails(options, components, &scene.Layers[0], 42)
+	if got, want := scene.Layers[0].Components[0].Style, hexgrid.ComponentStyleTriple; got != want {
 		t.Errorf("component style after detail assignment = %v, want %v", got, want)
 	}
 }
@@ -171,7 +174,7 @@ func TestGridTraceGeometryMatchesRouterGeometry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render() error = %v", err)
 	}
-	traceLayer := svgLayerContents(t, svg, "traces")
+	traceLayer := svgLayerContents(t, svg, "base-traces")
 	for line, track := range legacyTracks {
 		rendered := trimTestTraceEndpoint(track, options.NodeRadius)
 		expected := expectedSVGPolyline(rendered)

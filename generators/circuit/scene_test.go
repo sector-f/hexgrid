@@ -71,15 +71,15 @@ func TestFinalSceneInvariants(t *testing.T) {
 					for _, connection := range accepted {
 						lines += connection.Lines
 					}
-					if len(visual.Traces) != lines || len(visual.Terminals) != lines {
-						t.Fatalf("scene has %d traces and %d terminals, want %d of each", len(visual.Traces), len(visual.Terminals), lines)
+					if len(visual.Layers[0].Traces) != lines || len(visual.Layers[0].Terminals) != lines {
+						t.Fatalf("scene has %d traces and %d terminals, want %d of each", len(visual.Layers[0].Traces), len(visual.Layers[0].Terminals), lines)
 					}
 
 					index := 0
 					for c, connection := range accepted {
 						for line := 0; line < connection.Lines; line++ {
-							track := visual.Traces[index].Points
-							for i, component := range visual.Components {
+							track := visual.Layers[0].Traces[index].Points
+							for i, component := range visual.Layers[0].Components {
 								if i == connection.Source || i == connection.Target {
 									continue
 								}
@@ -89,8 +89,8 @@ func TestFinalSceneInvariants(t *testing.T) {
 								}
 							}
 
-							terminal := visual.Terminals[index]
-							target := visual.Components[connection.Target]
+							terminal := visual.Layers[0].Terminals[index]
+							target := visual.Layers[0].Components[connection.Target]
 							if !geometry.PointInsideHexWithMargin(
 								geometry.Point{X: terminal.X, Y: terminal.Y},
 								geometry.Point{X: target.X, Y: target.Y},
@@ -102,9 +102,9 @@ func TestFinalSceneInvariants(t *testing.T) {
 						}
 					}
 
-					totalLabels += len(visual.Labels)
-					for i, a := range visual.Labels {
-						for _, b := range visual.Labels[i+1:] {
+					totalLabels += len(visual.Layers[0].Labels)
+					for i, a := range visual.Layers[0].Labels {
+						for _, b := range visual.Layers[0].Labels[i+1:] {
 							if a.Bounds.MinX < b.Bounds.MaxX && b.Bounds.MinX < a.Bounds.MaxX &&
 								a.Bounds.MinY < b.Bounds.MaxY && b.Bounds.MinY < a.Bounds.MaxY {
 								t.Errorf("labels %q and %q overlap", a.Text, b.Text)

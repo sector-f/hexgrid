@@ -49,7 +49,7 @@ The generator assigns the districts on a coarser copy of the lattice, whose line
 
 ### Borders and junctions
 
-A junction is a position where three or more districts meet or where a border reaches the edge of the canvas. The generator places a small component at each junction and draws each border between two junctions as a bundle of `BorderLines` traces. The borders and junctions form an overlay that the renderer draws above the districts in `AccentColor` with its own glow settings.
+A junction is a position where three or more districts meet or where a border reaches the edge of the canvas. The generator places a small component at each junction and draws each border between two junctions as a bundle of `BorderLines` traces. The borders and junctions form a separate layer that the renderer draws above the districts in `AccentColor` with its own glow settings.
 
 ### District styles
 
@@ -78,7 +78,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `AccentColor` | `"#E0399A"` | Color of the borders and junctions. |
 | `GridColor` | `""` | Color of the background grid. If it is empty, the grid uses `BaseColor`. |
 | `Background` | `"none"` | Canvas fill. |
-| `BaseGlow`, `AccentGlow` | `false` | Neon glow on the base layer and on the border overlay. |
+| `BaseGlow`, `AccentGlow` | `false` | Neon glow on the base layer and on the border layer. |
 | `BaseGlowBlurRadius`, `BaseGlowOpacity` | `0.03`, `0.55` | Settings of the base glow. |
 | `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.05`, `0.6` | Settings of the accent glow. |
 | `DistrictCount` | `9` | Number of districts. |

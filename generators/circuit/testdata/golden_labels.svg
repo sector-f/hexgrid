@@ -305,7 +305,7 @@
 <polygon points="9340,-628 9628,-462 9628,-129 9340,37 9052,-129 9052,-462" />
 <polygon points="9960,-628 10248,-462 10248,-129 9960,37 9672,-129 9672,-462" />
 </g>
-<g id="traces" fill="none" stroke="#C7834A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" >
+<g id="base-traces" fill="none" stroke="#C7834A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="2951,3673 3140,4000 3450,4537 3147,5062" />
 <polyline points="5700,7048 5910,6685 5600,6148 5920,5593 6560,5593 6880,6148 6572,6681" />
 <polyline points="5730,7065 5950,6685 5640,6148 5940,5628 6540,5628 6840,6148 6542,6664" />
@@ -345,7 +345,7 @@
 <polyline points="8516,4318 8700,4000 8400,3481 7800,3481 7502,3997" />
 <polyline points="8546,4336 8740,4000 8420,3446 7780,3446 7472,3979" />
 </g>
-<g id="components" fill="none" stroke="#C7834A" stroke-width="12" stroke-linejoin="round" >
+<g id="base-components" fill="none" stroke="#C7834A" stroke-width="12" stroke-linejoin="round" >
 <polygon points="5310,3101 5624,3282 5624,3644 5310,3825 4996,3644 4996,3282" />
 <polygon points="5310,3246 5498,3354 5498,3572 5310,3680 5122,3572 5122,3354" style="stroke-width:9px" />
 <polygon points="5310,3340 5417,3402 5417,3525 5310,3586 5203,3525 5203,3402" style="stroke-width:9px" />
@@ -377,7 +377,7 @@
 <polygon points="7480,3832 7625,3916 7625,4084 7480,4168 7335,4084 7335,3916" />
 <polygon points="5620,7002 5811,7112 5811,7332 5620,7442 5429,7332 5429,7112" />
 </g>
-<g id="component-labels" fill="#C7834A" stroke="none" >
+<g id="base-component-labels" fill="#C7834A" stroke="none" >
 <text x="5477" y="3163" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >CAPACITOR 1</text>
 <text x="837" y="6902" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >BGA 1</text>
 <text x="8895" y="7622" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >EG 1</text>
@@ -397,7 +397,7 @@
 <text x="7559" y="4234" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >LPF 1</text>
 <text x="5181" y="7496" style="font-family:&#39;DejaVu Sans Mono&#39;;font-size:111.11111111111111px;font-kerning:normal;font-variant-ligatures:none;text-anchor:start" >PGA 3</text>
 </g>
-<g id="terminal-pads" fill="none" stroke="#C7834A" stroke-width="8" >
+<g id="base-terminal-pads" fill="none" stroke="#C7834A" stroke-width="8" >
 <circle cx="3140" cy="5074" r="14" />
 <circle cx="6565" cy="6693" r="14" />
 <circle cx="6535" cy="6676" r="14" />
