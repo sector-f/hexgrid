@@ -126,8 +126,8 @@ func TestRingPathsOpenAtOpenPositions(t *testing.T) {
 	}
 }
 
-// TestLoopsFillTheSpaces checks that the loops are closed traces that start and
-// end at pads, that the open paths start and end beyond the canvas, that no two
+// TestLoopsFillTheSpaces checks that the loops are closed traces that end where
+// they start and add no components, that the open paths start and end beyond the canvas, that no two
 // traces share a cell, that no loop enters a cluster, that no trace runs along
 // an open edge of the canvas, and that more fill draws more loops without
 // changing the rest of the hive.
@@ -154,17 +154,14 @@ func testLoopsFillTheSpaces(t *testing.T, orientation string) {
 		}
 		counts[fill] = len(h.traces) - ribbons
 		edge := h.edgeCells(h.openCells())
-		pads := 0
 		seen := make(map[hexgrid.GridPosition]int)
 		for i, trace := range h.traces {
 			path := tracePath(trace)
 			if i >= ribbons {
 				start, end := path[0], path[len(path)-1]
 				if trace.HideTerminal {
-					pad := h.pads[pads].Position
-					pads++
-					if start != pad || end != pad {
-						t.Errorf("fill %g: loop %d runs from %v to %v, want from the pad %v back to it", fill, i, start, end, pad)
+					if start != end {
+						t.Errorf("fill %g: loop %d runs from %v to %v, want it to end where it starts", fill, i, start, end)
 					}
 					// The last cell of a loop is its first cell again.
 					path = path[:len(path)-1]
@@ -194,11 +191,14 @@ func testLoopsFillTheSpaces(t *testing.T, orientation string) {
 			}
 		}
 
-		if pads != len(h.pads) {
-			t.Errorf("fill %g: %d closed loops for %d pads", fill, pads, len(h.pads))
-		}
-		if _, err := hexgrid.BuildGeometry(h.scene("")); err != nil {
+		scene := h.scene("")
+		if _, err := hexgrid.BuildGeometry(scene); err != nil {
 			t.Fatalf("fill %g: %v", fill, err)
+		}
+		// Every component of the base layer draws a cluster cell, so the
+		// loops add no components.
+		if got, want := len(scene.Layers[0].Components), len(h.owner); got != want {
+			t.Errorf("fill %g: base layer has %d components, want %d for the cluster cells", fill, got, want)
 		}
 	}
 	if !(0 < counts[0.01] && counts[0.01] < counts[0.5] && counts[0.5] < counts[1]) {

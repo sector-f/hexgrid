@@ -356,42 +356,13 @@ func edgeLoops(cells []hexgrid.GridPosition, inside map[hexgrid.GridPosition]boo
 	return result
 }
 
-// addLoop adds a trace that runs once around cells and a pad where the trace
-// starts and ends. The pad is a cell outline of full size. addLoop prefers a
-// pad where the loop runs straight and that has no pad or cluster cell beside
-// it, and it chooses at random among the cells that qualify.
+// addLoop adds a closed trace that runs once around cells. The trace starts and
+// ends at the free cell cells[0], so the renderer joins its two ends like any
+// other corner, and the loop has no visible start.
 func (h *hive) addLoop(cells []hexgrid.GridPosition) {
-	n := len(cells)
-	var straight, clear []int
-	for i, p := range cells {
-		before, after := cells[(i+n-1)%n], cells[(i+1)%n]
-		if p.Sub(before) != after.Sub(p) {
-			continue
-		}
-		straight = append(straight, i)
-		if h.padHasRoom(p) {
-			clear = append(clear, i)
-		}
-	}
-	candidates := clear
-	if len(candidates) == 0 {
-		candidates = straight
-	}
-	start := 0
-	if len(candidates) > 0 {
-		start = candidates[h.rng.Intn(len(candidates))]
-	}
-
-	path := make([]hexgrid.GridPosition, 0, n+1)
-	path = append(path, cells[start:]...)
-	path = append(path, cells[:start]...)
-	path = append(path, cells[start])
-
-	pad := hexgrid.GridComponent{Position: cells[start], Style: hexgrid.ComponentStyleSingle, RadiusScale: 1}
-	h.pads = append(h.pads, pad)
-	h.isPad[pad.Position] = true
+	path := append(slices.Clone(cells), cells[0])
 	h.traces = append(h.traces, hexgrid.GridTrace{
-		Start:        pad.Position,
+		Start:        cells[0],
 		Path:         latticepath.CompressPath(path),
 		Lines:        h.o.LoopLines,
 		HideTerminal: true,
@@ -399,17 +370,6 @@ func (h *hive) addLoop(cells []hexgrid.GridPosition) {
 	for _, p := range cells {
 		h.used[p] = true
 	}
-}
-
-// padHasRoom reports whether no pad and no cluster cell lies beside p.
-func (h *hive) padHasRoom(p hexgrid.GridPosition) bool {
-	for _, d := range latticepath.Directions {
-		next := p.Add(d)
-		if _, owned := h.owner[next]; owned || h.isPad[next] {
-			return false
-		}
-	}
-	return true
 }
 
 // addOpenPath adds a trace along an open path whose two ends run straight off

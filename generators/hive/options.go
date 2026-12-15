@@ -119,7 +119,7 @@ type Options struct {
 	RibbonLines int
 
 	// LoopFill is the fraction of each empty space that loops fill (0-1). A
-	// loop is a closed trace that starts and ends at a cell outline. The
+	// loop is a closed trace whose two ends join without a pad. The
 	// first ring of loops runs along the edge of each space between the
 	// clusters, the ribbons, and the straight edges of the canvas, and each
 	// later ring runs one step inside the ring before it. The straight edges
@@ -312,9 +312,11 @@ func normalizeOptions(o Options) (Options, error) {
 	if bundleHalfWidth(o, o.RibbonLines) >= bundleFitScale*cellApothem(o) {
 		return o, fmt.Errorf("a ribbon trace of %d lines is too wide for the cells at pitch %g; reduce the trace spacing or the ribbon line count, or increase the pitch", o.RibbonLines, o.Pitch)
 	}
-	// A loop starts and ends at a pad of full size, so its lines must fit
-	// inside one. The check applies only if the hive has loops, so that the
-	// default LoopLines does not reject options that never draw a loop.
+	// Neighboring rings of loops run one pitch apart, and the first ring runs
+	// one pitch from the clusters, so the lines of a loop must fit inside one
+	// cell of full size to stay clear of them. The check applies only if the
+	// hive has loops, so that the default LoopLines does not reject options
+	// that never draw a loop.
 	if o.LoopFill > 0 && bundleHalfWidth(o, o.LoopLines) >= bundleFitScale*cellApothem(o) {
 		return o, fmt.Errorf("a loop of %d lines is too wide for the cells at pitch %g; reduce the trace spacing or the loop line count, or increase the pitch", o.LoopLines, o.Pitch)
 	}
