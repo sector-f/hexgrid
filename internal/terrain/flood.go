@@ -1,30 +1,31 @@
-package contour
+package terrain
 
 import (
 	"cmp"
 	"container/heap"
 )
 
-// floodQueue is the priority queue of a priority flood, which always spreads
-// next from the lowest place that it has reached. pop returns the value with
+// FloodQueue is the priority queue of a priority flood, which always spreads
+// next from the lowest place that it has reached. Pop returns the value with
 // the lowest level first. Among values with the same level, it returns the
-// value that was pushed first, so that the flood is deterministic.
-type floodQueue[T any] struct {
+// value that was pushed first, so that the flood is deterministic. The zero
+// value is an empty queue.
+type FloodQueue[T any] struct {
 	items  floodHeap[T]
 	pushed int
 }
 
-func (q *floodQueue[T]) push(value T, level float64) {
+func (q *FloodQueue[T]) Push(value T, level float64) {
 	heap.Push(&q.items, floodItem[T]{value: value, level: level, order: q.pushed})
 	q.pushed++
 }
 
-func (q *floodQueue[T]) pop() (value T, level float64) {
+func (q *FloodQueue[T]) Pop() (value T, level float64) {
 	item := heap.Pop(&q.items).(floodItem[T])
 	return item.value, item.level
 }
 
-func (q *floodQueue[T]) len() int { return len(q.items) }
+func (q *FloodQueue[T]) Len() int { return len(q.items) }
 
 type floodItem[T any] struct {
 	value T
@@ -32,7 +33,7 @@ type floodItem[T any] struct {
 	order int
 }
 
-// floodHeap implements heap.Interface for floodQueue.
+// floodHeap implements heap.Interface for FloodQueue.
 type floodHeap[T any] []floodItem[T]
 
 func (h floodHeap[T]) Len() int { return len(h) }

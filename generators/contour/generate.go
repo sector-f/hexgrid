@@ -11,9 +11,13 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/genutil"
+	"github.com/sector-f/hexgrid/internal/terrain"
 )
 
 const (
+	// pixelsPerInch is the resolution of the heightmap. It does not depend on
+	// the pitch, so the same seed gives the same landscape at every pitch.
+	pixelsPerInch = 20
 	// shallowFraction is the size of the dots of the shallowest water in the
 	// halftone water style, as a fraction of the range from the smallest dot
 	// to a full cell. It keeps the shallow water visible.
@@ -77,11 +81,20 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 // the traces must pass around them, and it draws the lines in the water before
 // the contour lines on land.
 func buildMap(ctx context.Context, o Options, rng *rand.Rand) (*drawing, error) {
-	terrain, err := newTerrain(ctx, o, rng)
+	ground, err := terrain.New(ctx, terrain.Options{
+		Width:         o.Width,
+		Height:        o.Height,
+		Resolution:    pixelsPerInch,
+		FeatureSize:   o.FeatureSize,
+		Mountains:     o.Mountains,
+		Warp:          o.Warp,
+		Erosion:       o.Erosion,
+		WaterFraction: o.WaterFraction,
+	}, rng)
 	if err != nil {
 		return nil, err
 	}
-	l := newLandscape(o, terrain)
+	l := newLandscape(o, ground)
 	if len(l.cells) == 0 {
 		return nil, errors.New("the canvas is too small to hold a lattice cell at this pitch")
 	}
@@ -197,7 +210,7 @@ func (d *drawing) addLandDots() {
 			}
 		case LandHillshade:
 			c := l.center[p]
-			fraction = l.terrain.shade(c[0], c[1], o.HillshadeRelief)
+			fraction = l.terrain.Shade(c[0], c[1], o.HillshadeRelief)
 		}
 		d.landDots = append(d.landDots, d.dot(p, fraction))
 	}

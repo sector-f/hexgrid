@@ -9,13 +9,14 @@ import (
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 	"github.com/sector-f/hexgrid/internal/ringtrace"
+	"github.com/sector-f/hexgrid/internal/terrain"
 )
 
 // landscape holds the terrain sampled at the lattice positions of the canvas,
 // and the water on it.
 type landscape struct {
 	o       Options
-	terrain *heightmap
+	terrain *terrain.Heightmap
 	// cells lists the lattice positions on the canvas, ordered by R and then
 	// by Q, so that every loop over them is deterministic.
 	cells    []hexgrid.GridPosition
@@ -36,10 +37,10 @@ type landscape struct {
 // newLandscape samples the terrain at the center of each cell of the canvas,
 // floods the lowest cells with the sea, and finds the lakes and the paths of
 // the water.
-func newLandscape(o Options, terrain *heightmap) *landscape {
+func newLandscape(o Options, ground *terrain.Heightmap) *landscape {
 	l := &landscape{
 		o:        o,
-		terrain:  terrain,
+		terrain:  ground,
 		onCanvas: make(map[hexgrid.GridPosition]bool),
 		center:   make(map[hexgrid.GridPosition][2]float64),
 		height:   make(map[hexgrid.GridPosition]float64),
@@ -51,7 +52,7 @@ func newLandscape(o Options, terrain *heightmap) *landscape {
 		l.cells = append(l.cells, p)
 		l.onCanvas[p] = true
 		l.center[p] = [2]float64{c.Center.X, c.Center.Y}
-		l.height[p] = terrain.heightAt(c.Center.X, c.Center.Y)
+		l.height[p] = ground.HeightAt(c.Center.X, c.Center.Y)
 	}
 	slices.SortFunc(l.cells, func(a, b hexgrid.GridPosition) int {
 		return cmp.Or(cmp.Compare(a.R, b.R), cmp.Compare(a.Q, b.Q))
@@ -127,16 +128,16 @@ func (l *landscape) fillSea() {
 func (l *landscape) flood() {
 	level := make(map[hexgrid.GridPosition]float64)
 	downstream := make(map[hexgrid.GridPosition]hexgrid.GridPosition)
-	var queue floodQueue[hexgrid.GridPosition]
+	var queue terrain.FloodQueue[hexgrid.GridPosition]
 	for _, p := range l.cells {
 		if l.wet(p) || l.onEdge(p) {
 			level[p] = l.height[p]
-			queue.push(p, l.height[p])
+			queue.Push(p, l.height[p])
 		}
 	}
 	var order []hexgrid.GridPosition
-	for queue.len() > 0 {
-		p, height := queue.pop()
+	for queue.Len() > 0 {
+		p, height := queue.Pop()
 		order = append(order, p)
 		for _, d := range latticepath.Directions {
 			next := p.Add(d)
@@ -145,7 +146,7 @@ func (l *landscape) flood() {
 			}
 			level[next] = max(l.height[next], height)
 			downstream[next] = p
-			queue.push(next, level[next])
+			queue.Push(next, level[next])
 		}
 	}
 

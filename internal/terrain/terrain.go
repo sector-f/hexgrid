@@ -1,4 +1,7 @@
-package contour
+// Package terrain builds landscapes for the generators that draw terrain. It
+// sums Perlin noise into hills and mountain ranges, lets rivers erode valleys
+// into them, and stores the result as a heightmap.
+package terrain
 
 import (
 	"context"
@@ -10,9 +13,6 @@ import (
 )
 
 const (
-	// pixelsPerInch is the resolution of the heightmap. It does not depend on
-	// the pitch, so the same seed gives the same landscape at every pitch.
-	pixelsPerInch = 20
 	// noiseOctaves is the number of octaves of the noise that shapes the
 	// hills and the mountain ranges.
 	noiseOctaves = 7
@@ -32,19 +32,46 @@ const (
 	hillslopeDiffusion = 0.1
 )
 
-// heightmap is a raster of heights with square pixels that covers the canvas.
-// The heights run from 0 to 1.
-type heightmap struct {
-	w, h int
-	v    []float64
+// Options contains the settings of the terrain. The lengths use whatever unit
+// the caller chooses, such as inches or kilometers.
+type Options struct {
+	// Width and Height are the size of the area that the terrain covers.
+	Width  float64
+	Height float64
+	// Resolution is the number of pixels of the heightmap per unit of
+	// length. The erosion works in pixels, so a caller that keeps
+	// FeatureSize*Resolution the same gets landforms of the same shape.
+	Resolution float64
+	// FeatureSize is the size of the largest hills and mountain ranges.
+	FeatureSize float64
+	// Mountains is the weight of the mountain ranges against the rolling
+	// hills. A value of 0 leaves only the hills.
+	Mountains float64
+	// Warp is how far the landforms bend, as a fraction of FeatureSize.
+	Warp float64
+	// Erosion is how deeply the rivers cut their valleys into the land. A
+	// value of 0 turns the erosion off.
+	Erosion float64
+	// WaterFraction is the fraction of the area that will lie under the sea.
+	// The erosion drains the water into this lowest part of the terrain.
+	WaterFraction float64
 }
 
-func (m *heightmap) at(x, y int) float64 { return m.v[y*m.w+x] }
+// Heightmap is a raster of heights with square pixels that covers the area of
+// the terrain. The heights run from 0 to 1.
+type Heightmap struct {
+	w, h int
+	v    []float64
+	// resolution is the number of pixels per unit of length.
+	resolution float64
+}
+
+func (m *Heightmap) at(x, y int) float64 { return m.v[y*m.w+x] }
 
 // sample returns the height at the pixel coordinates (px, py) by bilinear
 // interpolation, and the gradient of the bilinear patch there. It clamps the
 // coordinates to the raster.
-func (m *heightmap) sample(px, py float64) (height, gx, gy float64) {
+func (m *Heightmap) sample(px, py float64) (height, gx, gy float64) {
 	px = min(max(px, 0), float64(m.w-1)-1e-9)
 	py = min(max(py, 0), float64(m.h-1)-1e-9)
 	x, y := int(px), int(py)
@@ -57,28 +84,29 @@ func (m *heightmap) sample(px, py float64) (height, gx, gy float64) {
 	return height, gx, gy
 }
 
-// heightAt returns the height at a point of the canvas, in inches.
-func (m *heightmap) heightAt(x, y float64) float64 {
-	height, _, _ := m.sample(x*pixelsPerInch, y*pixelsPerInch)
+// HeightAt returns the height at the point (x, y), measured in the units of
+// Options from the top left corner of the area, with y growing downward.
+func (m *Heightmap) HeightAt(x, y float64) float64 {
+	height, _, _ := m.sample(x*m.resolution, y*m.resolution)
 	return height
 }
 
-// shade returns the brightness of the ground at a point of the canvas, in
-// inches, under a light from the northwest, 45 degrees above the horizon. The
-// brightness runs from 0 for a slope that faces away from the light to 1 for a
-// slope that faces it, and flat ground has a brightness of about 0.58. relief
+// Shade returns the brightness of the ground at the point (x, y) under a
+// light from the northwest, 45 degrees above the horizon. The brightness runs
+// from 0 for a slope that faces away from the light to 1 for a slope that
+// faces it, and flat ground has a brightness of about 0.58. relief
 // exaggerates the slopes.
-func (m *heightmap) shade(x, y, relief float64) float64 {
-	_, gx, gy := m.sample(x*pixelsPerInch, y*pixelsPerInch)
+func (m *Heightmap) Shade(x, y, relief float64) float64 {
+	_, gx, gy := m.sample(x*m.resolution, y*m.resolution)
 	nx, ny, nz := -gx*relief, -gy*relief, 1.0
 	// The light comes from the direction (-1, -1, 1), because y grows
-	// downward on the canvas.
+	// downward.
 	brightness := (-nx - ny + nz) / math.Sqrt(3) / math.Sqrt(nx*nx+ny*ny+nz*nz)
 	return max(brightness, 0)
 }
 
 // normalize scales the heights to run from 0 to 1.
-func (m *heightmap) normalize() {
+func (m *Heightmap) normalize() {
 	lo, hi := slices.Min(m.v), slices.Max(m.v)
 	for i := range m.v {
 		if hi > lo {
@@ -89,17 +117,19 @@ func (m *heightmap) normalize() {
 	}
 }
 
-// newTerrain builds the heightmap. It sums fractal noise for rolling hills
-// and ridged noise for mountain ranges, warps both with more noise so that the
+// New builds the heightmap. It sums fractal noise for rolling hills and
+// ridged noise for mountain ranges, warps both with more noise so that the
 // landforms bend and branch, and then lets rivers cut valleys into the result.
-func newTerrain(ctx context.Context, o Options, rng *rand.Rand) (*heightmap, error) {
-	m := &heightmap{w: int(o.Width*pixelsPerInch) + 2, h: int(o.Height*pixelsPerInch) + 2}
+// New stops if ctx is done, in which case it returns an error that wraps
+// ctx.Err().
+func New(ctx context.Context, o Options, rng *rand.Rand) (*Heightmap, error) {
+	m := &Heightmap{w: int(o.Width*o.Resolution) + 2, h: int(o.Height*o.Resolution) + 2, resolution: o.Resolution}
 	m.v = make([]float64, m.w*m.h)
 	hills, ridges, warpX, warpY, ranges := newPerlin(rng), newPerlin(rng), newPerlin(rng), newPerlin(rng), newPerlin(rng)
 	for y := range m.h {
 		for x := range m.w {
-			u := float64(x) / pixelsPerInch / o.FeatureSize
-			v := float64(y) / pixelsPerInch / o.FeatureSize
+			u := float64(x) / o.Resolution / o.FeatureSize
+			v := float64(y) / o.Resolution / o.FeatureSize
 			wu := u + o.Warp*warpX.fbm(u, v, 4)
 			wv := v + o.Warp*warpY.fbm(u, v, 4)
 			height := hills.fbm(wu, wv, noiseOctaves)
@@ -149,7 +179,7 @@ var pixelOffsets = [8]struct {
 // for any strength. The outlets are the edges of the raster and the lowest
 // waterFraction of it, which will lie under the sea. The outlets keep their
 // heights, except that the hillslope diffusion smooths the sea floor.
-func (m *heightmap) carve(ctx context.Context, waterFraction, strength float64) error {
+func (m *Heightmap) carve(ctx context.Context, waterFraction, strength float64) error {
 	n := m.w * m.h
 	sorted := slices.Sorted(slices.Values(m.v))
 	seaLevel := sorted[int(waterFraction*float64(n-1))]
@@ -190,7 +220,7 @@ func (m *heightmap) carve(ctx context.Context, waterFraction, strength float64) 
 
 // diffuse moves each pixel that is not on the edge of the raster toward the
 // average of its four neighbors.
-func (m *heightmap) diffuse() {
+func (m *Heightmap) diffuse() {
 	before := slices.Clone(m.v)
 	for y := 1; y < m.h-1; y++ {
 		for x := 1; x < m.w-1; x++ {
@@ -207,23 +237,23 @@ func (m *heightmap) diffuse() {
 // surface. In a basin, which has no slope down, it runs back along the path of
 // the flood toward the basin's outlet. Either way, every pixel drains into a
 // pixel that comes before it in the order.
-func (m *heightmap) drainage(outlet []bool) (order, receiver []int) {
+func (m *Heightmap) drainage(outlet []bool) (order, receiver []int) {
 	n := m.w * m.h
 	level := make([]float64, n)
 	reached := make([]bool, n)
 	receiver = make([]int, n)
-	var queue floodQueue[int]
+	var queue FloodQueue[int]
 	for i := range n {
 		receiver[i] = -1
 		if outlet[i] {
 			reached[i] = true
 			level[i] = m.v[i]
-			queue.push(i, m.v[i])
+			queue.Push(i, m.v[i])
 		}
 	}
 	order = make([]int, 0, n)
-	for queue.len() > 0 {
-		i, height := queue.pop()
+	for queue.Len() > 0 {
+		i, height := queue.Pop()
 		order = append(order, i)
 		x, y := i%m.w, i/m.w
 		for _, d := range pixelOffsets {
@@ -235,7 +265,7 @@ func (m *heightmap) drainage(outlet []bool) (order, receiver []int) {
 			reached[j] = true
 			receiver[j] = i
 			level[j] = max(m.v[j], height)
-			queue.push(j, level[j])
+			queue.Push(j, level[j])
 		}
 	}
 	for _, i := range order {
