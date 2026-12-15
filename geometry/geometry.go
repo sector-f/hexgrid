@@ -103,10 +103,16 @@ type Component struct {
 // half the stroke width past its end point. If FlatEnds is true, the renderer draws
 // the trace with flat (butt) line caps instead, so that both ends stop exactly at
 // their end points.
+//
+// If Closed is true, the last point of the trace equals its first point, and the
+// renderer draws the trace as a closed outline. The two ends of the trace then
+// join at that point in the same way as the segments join at any other corner,
+// and the renderer ignores HideTerminal and FlatEnds.
 type Trace struct {
 	Points       []Point
 	HideTerminal bool
 	FlatEnds     bool
+	Closed       bool
 }
 
 // Terminal is a hollow circular trace endpoint.
@@ -497,6 +503,11 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID, `stroke-linecap="round"`, `stroke-linejoin="round"`)...)
 	for _, trace := range traces {
 		points := trace.Points
+		if trace.Closed {
+			// A polygon repeats its first point implicitly.
+			drawPolygon(canvas, points[:len(points)-1], "")
+			continue
+		}
 		if !trace.HideTerminal {
 			points = TrimEndpoint(points, scene.NodeRadius)
 		}
@@ -683,6 +694,27 @@ func OffsetPolyline(points []Point, offset float64) []Point {
 	last := len(points) - 1
 	result = append(result, addPoint(points[last], scalePoint(normals[last-1], offset)))
 	return result
+}
+
+// OffsetClosedPolyline returns a copy of a closed polyline shifted sideways by
+// offset inches. The last point of a closed polyline equals its first point.
+// OffsetClosedPolyline forms a miter at every bend in the same way as
+// OffsetPolyline, and it also forms a miter at the closing point between the
+// last segment and the first segment, so that the result is closed as well.
+func OffsetClosedPolyline(points []Point, offset float64) []Point {
+	n := len(points)
+	if n < 3 {
+		return OffsetPolyline(points, offset)
+	}
+	// Surround the polyline with the segments that meet it at the closing
+	// point. OffsetPolyline then treats the closing point like any other bend
+	// at both ends of the polyline.
+	extended := make([]Point, 0, n+2)
+	extended = append(extended, points[n-2])
+	extended = append(extended, points...)
+	extended = append(extended, points[1])
+	shifted := OffsetPolyline(extended, offset)
+	return shifted[1 : len(shifted)-1]
 }
 
 func addPoint(a, b Point) Point { return Point{X: a.X + b.X, Y: a.Y + b.Y} }

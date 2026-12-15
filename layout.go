@@ -114,6 +114,21 @@ type GridComponent struct {
 // clips the tracks at its boundary whatever the value of HideTerminal, because the
 // fill would cover a terminal pad.
 //
+// A trace whose final position equals Start, at a free cell, is a closed loop.
+// HideTerminal must be true for a closed loop, and Render returns an error if it
+// is false. Render draws each line of a closed loop without terminal pads, and
+// it joins the line's last segment to its first segment at the start cell in
+// the same way as it joins two segments at any other turn. The last segment of
+// the loop must not point in the direction exactly opposite to the first
+// segment. A closed loop has no bundle at its start cell, and it stays centered
+// on the lattice line there. Render therefore returns an error if another trace
+// starts or ends at that free cell. Render also returns an error if the loop
+// joins a bundle where it passes the free end of another trace, and the loop
+// shares every cell between that bundle and its start cell with the other trace,
+// so that the loop has no room to move back to the center. A trace that starts
+// and ends at the same component is not a closed loop, because it leaves the
+// component and enters it again.
+//
 // Several traces, including traces of different layers, can leave or enter the
 // same side of a component. Their lines then form one bundle that is centered on
 // that side. The renderer orders the traces within the bundle by where they go:
@@ -298,6 +313,19 @@ func (layer preparedLayer) wallAt(position GridPosition) (wall geometry.Componen
 	return layer.components[position], false
 }
 
+// closes reports whether the trace with the given index is a closed loop. A
+// trace is a closed loop if it starts and ends at the same free cell, which holds
+// no component of the layer. A trace that starts and ends at the same component
+// is not a closed loop, because it leaves the component and enters it again.
+func (layer preparedLayer) closes(trace int) bool {
+	t := layer.traces[trace]
+	if t.Start != t.Path[len(t.Path)-1] {
+		return false
+	}
+	_, found := layer.components[t.Start]
+	return !found
+}
+
 // endsAtBorder reports whether the trace with the given index stops at the
 // boundary of its destination component instead of ending in a terminal pad. The
 // trace stops there if it hides its terminal, or if the component at whose wall
@@ -429,9 +457,11 @@ func planScene(layout Scene) (layers []preparedLayer, plans [][]tracePlan, err e
 //
 // Each path runs from the cell where its trace starts to the cell where it
 // ends, so a path reaches into the components at its ends, where Render clips
-// the lines. TraceCenterlines returns the errors that Render reports while it
-// validates the scene and places its traces within their bundles. It does not
-// draw the lines, so it misses the few errors that Render finds only then.
+// the lines. The path of a closed loop ends at the point where it starts, which
+// is the center of the loop's start cell. TraceCenterlines returns the errors
+// that Render reports while it validates the scene and places its traces within
+// their bundles. It does not draw the lines, so it misses the few errors that
+// Render finds only then.
 func TraceCenterlines(scene Scene) ([][][]geometry.Point, error) {
 	_, plans, err := planScene(scene)
 	if err != nil {
@@ -499,7 +529,11 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 			return preparedLayer{}, traceErrorf(traceIndex, "must contain at least one path position")
 		}
 		destination := trace.Path[len(trace.Path)-1]
-		if _, found := layer.components[destination]; trace.HideTerminal && !found {
+		closed := layer.closes(traceIndex)
+		if closed && !trace.HideTerminal {
+			return preparedLayer{}, traceErrorf(traceIndex, "starts and ends at the free grid position (%d, %d), which makes it a closed loop, but it does not hide its terminal", destination.Q, destination.R)
+		}
+		if _, found := layer.components[destination]; trace.HideTerminal && !found && !closed {
 			return preparedLayer{}, traceErrorf(traceIndex, "hides its terminal but ends at grid position (%d, %d), which has no component", destination.Q, destination.R)
 		}
 
@@ -513,6 +547,12 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 			if i > 1 && reversesDirection(positions[i-2], positions[i-1], positions[i]) {
 				return preparedLayer{}, traceErrorf(traceIndex, "reverses direction at path position %d", i-1)
 			}
+		}
+		// A closed loop also turns where it closes, from its last segment to its
+		// first segment.
+		last := len(positions) - 1
+		if closed && reversesDirection(positions[last-1], positions[0], positions[1]) {
+			return preparedLayer{}, traceErrorf(traceIndex, "is a closed loop that reverses direction where it closes")
 		}
 		layer.positions[traceIndex] = positions
 	}
@@ -578,6 +618,16 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 	var terminals []geometry.Terminal
 	for traceIndex, trace := range layer.traces {
 		plan := plans[traceIndex]
+		if layer.closes(traceIndex) {
+			// A closed loop has no ends to clip and no terminal pads. Each
+			// line closes at the corner where its offset lines meet.
+			for line := 0; line < trace.Lines; line++ {
+				offset := (float64(line) - float64(trace.Lines-1)/2) * o.TraceSpacing
+				track := geometry.OffsetClosedPolyline(plan.centerline, offset)
+				traces = append(traces, geometry.Trace{Points: track, Closed: true})
+			}
+			continue
+		}
 		end := trace.Path[len(trace.Path)-1]
 		_, sourceFound := layer.components[trace.Start]
 		destination, destinationFound := layer.components[end]

@@ -98,6 +98,23 @@ For example, a trace can move directly from `(0, 0)` to `(0, -2)` without listin
 
 `Lines` controls how many parallel tracks make up the trace bundle. A value of `1` draws a single track. Larger values draw parallel tracks separated by `Options.TraceSpacing`, measured perpendicular to the route centerline. The renderer checks that the bundle and its offsets fit within the source and destination components.
 
+### Closed loops
+
+A trace whose final `Path` position equals `Start` at a free cell is a closed loop. The renderer draws each line of a closed loop without terminal pads, and it joins the line's last segment to its first segment at the start cell in the same way that it joins two segments at any other turn. If the last segment continues in the direction of the first segment, the line runs straight through the start cell without a visible seam. `HideTerminal` must be `true` for a closed loop, and `Render` returns an error if it is `false`. The last segment of a loop must not point in the direction exactly opposite to the first segment.
+
+For example, this trace draws a triangle that closes at `(0, 0)`:
+
+```go
+hexgrid.GridTrace{
+	Start:        hexgrid.GridPosition{Q: 0, R: 0},
+	Path:         []hexgrid.GridPosition{{Q: 2, R: 0}, {Q: 0, R: 2}, {Q: 0, R: 0}},
+	Lines:        2,
+	HideTerminal: true,
+}
+```
+
+A closed loop stays centered on the lattice line at its start cell, and it belongs to no bundle there. `Render` therefore returns an error if another trace starts or ends at the free cell where a loop starts. A loop can still join a bundle where it passes the free end of another trace elsewhere on its path, but it must have room to move back to the center of the lattice line before it reaches its start cell. A trace that starts and ends at the same component is not a closed loop, because it leaves the component and enters it again.
+
 ### Traces that share a component side
 
 Several traces can leave or enter the same side of a component. This applies to traces of the same layer and to traces of different layers. The renderer combines the lines of all those traces into one bundle that is centered on that side, and it orders the traces within the bundle by where they go so that they do not cross:
@@ -118,7 +135,7 @@ By default, each track in a `GridTrace` ends in a hollow circular terminal pad. 
 
 A terminal can be placed at a grid position that does not contain a component. When the endpoint is a component position, the terminal pad is drawn inside that component.
 
-Set `GridTrace.HideTerminal` to `true` when the trace should end at a component boundary instead. In this mode, the final `Path` position must contain a component, the terminal pad is omitted, and every track is clipped at the outer boundary of that destination component. This is useful when the trace should visually connect directly to the component outline. If the destination component is filled, `Render` clips the tracks at its boundary even if `HideTerminal` is `false`.
+Set `GridTrace.HideTerminal` to `true` when the trace should end at a component boundary instead. In this mode, the final `Path` position must contain a component, the terminal pad is omitted, and every track is clipped at the outer boundary of that destination component. This is useful when the trace should visually connect directly to the component outline. If the destination component is filled, `Render` clips the tracks at its boundary even if `HideTerminal` is `false`. A [closed loop](#closed-loops) is the only trace that can hide its terminal without ending at a component.
 
 A trace that starts at a free cell also starts in a terminal pad, and each track is shortened so that it begins at the edge of the pad. `HideTerminal` affects only the end of a trace, so a trace that starts at a free cell has a terminal pad at its start even if it hides the terminal at its end.
 

@@ -140,6 +140,10 @@ type tracePlan struct {
 	passes      []passPlacement
 	crossings   []crossingPlacement
 	centerline  []geometry.Point
+	// closed is true if the trace is a closed loop. A closed loop belongs to
+	// no bundle at its start and end, so source and destination center it on
+	// the lattice line there.
+	closed bool
 }
 
 // layerTrace identifies one trace of a scene by the index of its layer and its
@@ -194,6 +198,15 @@ func planBundles(o Options, layers []preparedLayer) ([][]tracePlan, error) {
 		layer := layers[ref.layer]
 		cells[i] = expandCells(layer.positions[ref.trace])
 		lines[i] = layer.traces[ref.trace].Lines
+		if layer.closes(ref.trace) {
+			// A closed loop has no ends, so it joins no bundle at its start
+			// cell, and it stays centered on the lattice line there.
+			plan := &plans[ref.layer][ref.trace]
+			plan.closed = true
+			plan.source = endPlacement{totalLines: lines[i], sharedCells: 1}
+			plan.destination = plan.source
+			continue
+		}
 		_, sourceFound := layer.components[cells[i][0]]
 		_, destinationFound := layer.components[cells[i][len(cells[i])-1]]
 		freeStarts[i] = !sourceFound
@@ -210,6 +223,20 @@ func planBundles(o Options, layers []preparedLayer) ([][]tracePlan, error) {
 				startSides[i] = side
 			} else {
 				endSides[i] = side
+			}
+		}
+	}
+
+	// A closed loop does not move aside where it closes, so another trace
+	// cannot start or end at that cell.
+	for i, ref := range all {
+		if !plans[ref.layer][ref.trace].closed {
+			continue
+		}
+		closure := cells[i][0]
+		for _, side := range sides {
+			if side.position == closure && isFreeSide(groups[side], freeStarts, freeEnds) {
+				return nil, traceError(i, fmt.Errorf("is a closed loop that starts at grid position (%d, %d), where another trace starts or ends; start the loop at another cell of its path", closure.Q, closure.R))
 			}
 		}
 	}
@@ -618,9 +645,14 @@ func traceCenterline(o Options, positions, cells []GridPosition, plan tracePlan,
 		})
 	}
 	slices.SortFunc(middle, func(a, b station) int { return cmp.Compare(a.first, b.first) })
-	stations := []station{{first: 0, last: plan.source.sharedCells - 1, placement: plan.source, leaveAtTurn: true, name: "the bundle at its source side"}}
+	sourceName, destinationName := "the bundle at its source side", "the bundle at its destination side"
+	if plan.closed {
+		sourceName = "the center of the cell where the loop closes"
+		destinationName = sourceName
+	}
+	stations := []station{{first: 0, last: plan.source.sharedCells - 1, placement: plan.source, leaveAtTurn: true, name: sourceName}}
 	stations = append(stations, middle...)
-	stations = append(stations, station{first: last - (plan.destination.sharedCells - 1), last: last, placement: plan.destination, enterAtTurn: true, name: "the bundle at its destination side"})
+	stations = append(stations, station{first: last - (plan.destination.sharedCells - 1), last: last, placement: plan.destination, enterAtTurn: true, name: destinationName})
 
 	centered := !slices.ContainsFunc(stations, func(s station) bool { return s.placement.offset != 0 })
 	if centered {
