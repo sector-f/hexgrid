@@ -5,7 +5,7 @@
      width="960.000"
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;district&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:21,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;BaseColor&#34;:&#34;#2bd9e6&#34;,&#34;AccentColor&#34;:&#34;#ff3fb4&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.55,&#34;AccentGlow&#34;:false,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.6,&#34;DistrictCount&#34;:9,&#34;BorderLines&#34;:2,&#34;BorderStep&#34;:2,&#34;GridWeight&#34;:4,&#34;HubWeight&#34;:2,&#34;IndustrialWeight&#34;:2,&#34;ParkWeight&#34;:1,&#34;BuildingDensity&#34;:0.55,&#34;MinStreetSpacing&#34;:2,&#34;MaxStreetSpacing&#34;:4,&#34;Pitch&#34;:0.22,&#34;ComponentStrokeWidth&#34;:0.008,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.007,&#34;TraceSpacing&#34;:0.026,&#34;NodeRadius&#34;:0.012,&#34;ShowBackgroundGrid&#34;:false,&#34;GridStrokeWidth&#34;:0.003,&#34;Seed&#34;:21}}</metadata>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;district&#34;,&#34;algorithmVersion&#34;:2,&#34;seed&#34;:21,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;BaseColor&#34;:&#34;#2bd9e6&#34;,&#34;AccentColor&#34;:&#34;#ff3fb4&#34;,&#34;GridColor&#34;:&#34;&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.55,&#34;AccentGlow&#34;:false,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.6,&#34;DistrictCount&#34;:9,&#34;BorderLines&#34;:2,&#34;BorderStep&#34;:2,&#34;GridWeight&#34;:4,&#34;HubWeight&#34;:2,&#34;IndustrialWeight&#34;:2,&#34;ParkWeight&#34;:1,&#34;BuildingDensity&#34;:0.55,&#34;MinStreetSpacing&#34;:2,&#34;MaxStreetSpacing&#34;:4,&#34;Pitch&#34;:0.22,&#34;ComponentStrokeWidth&#34;:0.008,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.007,&#34;TraceSpacing&#34;:0.026,&#34;NodeRadius&#34;:0.012,&#34;ShowBackgroundGrid&#34;:false,&#34;GridStrokeWidth&#34;:0.003,&#34;Seed&#34;:21}}</metadata>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
@@ -176,6 +176,7 @@
 <polyline points="8933,3192 8636,2677" />
 <polyline points="8987,3284 9373,3954" />
 <polyline points="9427,4046 9614,4371" />
+<polyline points="9516,2677 9614,2846" />
 <polyline points="7602,3960 7305,3445" />
 <polyline points="7625,3947 7327,3432" />
 <polyline points="7678,4040 8065,4709" />
@@ -716,6 +717,8 @@
 <circle cx="9510" cy="5715" r="12" />
 <circle cx="8630" cy="2666" r="12" />
 <circle cx="9620" cy="4381" r="12" />
+<circle cx="9510" cy="2666" r="12" />
+<circle cx="9620" cy="2857" r="12" />
 <circle cx="7299" cy="3435" r="12" />
 <circle cx="7321" cy="3422" r="12" />
 <circle cx="8641" cy="5708" r="12" />
