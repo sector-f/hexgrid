@@ -1,0 +1,89 @@
+# Contour examples
+
+These images show the `contour` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the generator builds the terrain, finds the water, and draws the styles.
+
+## Default options
+
+`hexgrid contour --seed 1` uses the default colors and a transparent background. The land is a hillshade, whose dots are largest on the slopes that face the light from the northwest, and the water is a halftone, whose dots grow with the depth. Rivers of accent-colored dots run downhill into the sea and the lakes.
+
+![Default options](01-defaults.svg)
+
+## Dark background
+
+This image uses the same seed as the first image, on a dark background.
+
+![Dark background](02-dark.svg)
+
+## Contours
+
+With `--land-style contours --water-style contours`, the generator draws the same map as contour lines. Every fifth contour line on land is an index line with two lines, and the shore is an index line too. The contour lines end at the rivers, so they bend upstream into a V where they cross a valley.
+
+![Contours](03-contours.svg)
+
+## Contours with halftone water
+
+With `--land-style contours --water-style halftone`, the land has contour lines and the water has halftone dots.
+
+![Contours with halftone water](04-contours-halftone-water.svg)
+
+## Contours with rings
+
+With `--water-style rings`, the water has rings that follow the shore, like the water lines on an old chart, instead of depth contours.
+
+![Contours with rings](05-contours-rings.svg)
+
+## Halftone with rings
+
+With `--land-style halftone --water-style rings`, the dots on land grow with the height in eight steps, from the lowlands by the shore to the highest peaks.
+
+![Halftone with rings](06-halftone-rings.svg)
+
+## No rivers
+
+With `--river-area 0`, the map has no rivers, so the contour lines run unbroken across the valleys. This image uses the same seed as the contours image.
+
+![No rivers](07-no-rivers.svg)
+
+## Archipelago
+
+With `--water-fraction 0.55`, the sea covers more than half of the map and leaves islands and peninsulas.
+
+![Archipelago](08-archipelago.svg)
+
+## Alpine
+
+With `--mountains 2.5 --feature-size 6`, broad mountain ranges dominate the map, and the hillshade shows their ridges and valleys.
+
+![Alpine](09-alpine.svg)
+
+## Lowlands
+
+With `--mountains 0`, the map has only rolling hills. `--contour-levels 24` spaces the contour lines farther apart.
+
+![Lowlands](10-lowlands.svg)
+
+## Erosion
+
+These images use the same seed with an erosion of 0, 1, and 4. Without erosion, the terrain is the raw noise, and its slopes are rough and unorganized. With more erosion, the rivers cut deeper valleys, and the slopes between them form branching networks of ridges and gullies.
+
+![Erosion 0](11-erosion-0.svg)
+![Erosion 1](11-erosion-1.svg)
+![Erosion 4](11-erosion-4.svg)
+
+## Flat orientation
+
+With `--orientation flat`, the hexagons have flat tops, and the contour lines follow the axes of the flat lattice, which include vertical lines instead of horizontal ones.
+
+![Flat orientation](12-flat-orientation.svg)
+
+## Fine
+
+A pitch of 0.06 inch, with thinner outlines and traces, draws the same kind of landscape in more detail. The terrain does not depend on the pitch, so a finer pitch shows smaller valleys and ridges without changing the shape of the land.
+
+![Fine](13-fine.svg)
+
+## Blueprint
+
+This image uses the colors of the blueprint preset and turns off the glow of the water.
+
+![Blueprint](14-blueprint.svg)
