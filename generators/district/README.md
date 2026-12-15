@@ -57,7 +57,7 @@ The generator places buildings and streets only at positions whose six surroundi
 
 | Style | Weight option | Contents |
 | --- | --- | --- |
-| Grid | `GridWeight` | A regular street grid that follows two or three lattice directions, with a spacing between `MinStreetSpacing` and `MaxStreetSpacing` steps. A small component marks each intersection. A street that leaves the last intersection ends at a terminal pad. Buildings fill the blocks with a probability of `BuildingDensity`. |
+| Grid | `GridWeight` | A regular street grid that follows two or three lattice directions, with a spacing between `MinStreetSpacing` and `MaxStreetSpacing` steps. A small component marks each intersection. A street that leaves the last intersection ends at a terminal pad. If a street crosses the district without meeting another street, the generator draws it with a terminal pad at each end. Buildings fill the blocks with a probability of `BuildingDensity`. |
 | Hub | `HubWeight` | A large landmark near the district's seed. Three to six avenues of two or three traces radiate from the landmark, short side streets branch from the avenues, and scattered buildings fill some of the remaining space. |
 | Industrial | `IndustrialWeight` | A few large buildings that bundles of one to three traces connect. A router finds paths that prefer straight runs, and the connections form a spanning tree with occasionally one extra connection. |
 | Park | `ParkWeight` | A monument inside a hexagonal ring path, a few short winding trails, and sparse small buildings. |

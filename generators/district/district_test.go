@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -190,7 +191,7 @@ func checkMapInvariants(t *testing.T, o Options, seed int64) {
 		junctions[j.Position] = true
 	}
 
-	checkLayer(t, "street", m.Traces, baseComponents, interior)
+	checkLayer(t, "street", m.Traces, baseComponents, interior, true)
 	checkLayer(t, "border", m.Borders, junctions, func() map[hexgrid.GridPosition]bool {
 		// A border runs through the domain, but never through a district's
 		// interior.
@@ -199,7 +200,7 @@ func checkMapInvariants(t *testing.T, o Options, seed int64) {
 			allowed[cell] = !interior[cell]
 		}
 		return allowed
-	}())
+	}(), false)
 
 	if _, err := hexgrid.Render(mapScene(o, m, "")); err != nil {
 		t.Errorf("render: %v", err)
@@ -207,13 +208,14 @@ func checkMapInvariants(t *testing.T, o Options, seed int64) {
 }
 
 // checkLayer checks that each trace follows neighboring positions that are
-// allowed, starts at a component, and does not share a position with another
-// trace except at a component.
-func checkLayer(t *testing.T, kind string, traces []hexgrid.GridTrace, components, allowed map[hexgrid.GridPosition]bool) {
+// allowed and does not share a position with another trace except at a
+// component. If freeStarts is false, checkLayer also checks that each trace
+// starts at a component.
+func checkLayer(t *testing.T, kind string, traces []hexgrid.GridTrace, components, allowed map[hexgrid.GridPosition]bool, freeStarts bool) {
 	t.Helper()
 	owner := make(map[hexgrid.GridPosition]int)
 	for i, trace := range traces {
-		if !components[trace.Start] {
+		if !freeStarts && !components[trace.Start] {
 			t.Errorf("%s %d starts at %v, which has no component", kind, i, trace.Start)
 		}
 		path := expandPath(t, trace)
@@ -252,6 +254,33 @@ func expandPath(t *testing.T, trace hexgrid.GridTrace) []hexgrid.GridPosition {
 		}
 	}
 	return path
+}
+
+func TestAddStreetRunWithoutNodes(t *testing.T) {
+	noNodes := func(hexgrid.GridPosition) bool { return false }
+	run := []hexgrid.GridPosition{{Q: 0, R: 0}, {Q: 1, R: 0}, {Q: 2, R: 0}, {Q: 3, R: 0}}
+
+	b := newBuilder(DefaultOptions(), rand.New(rand.NewSource(1)))
+	b.addStreetRun(run, noNodes, 2)
+	if len(b.components) != 0 {
+		t.Errorf("addStreetRun placed %d components, want 0", len(b.components))
+	}
+	want := []hexgrid.GridTrace{{Start: run[0], Path: []hexgrid.GridPosition{run[3]}, Lines: 2}}
+	if !reflect.DeepEqual(b.traces, want) {
+		t.Errorf("traces = %+v, want %+v", b.traces, want)
+	}
+	for _, p := range run {
+		if !b.occupied[p] {
+			t.Errorf("position %v of the run is not occupied", p)
+		}
+	}
+
+	// A run of one position has no length, so it gets no trace.
+	b = newBuilder(DefaultOptions(), rand.New(rand.NewSource(1)))
+	b.addStreetRun(run[:1], noNodes, 1)
+	if len(b.traces) != 0 {
+		t.Errorf("a run of one position produced traces %+v, want none", b.traces)
+	}
 }
 
 func TestCoarseFaceCornersWithStepOneReturnsTheFace(t *testing.T) {
