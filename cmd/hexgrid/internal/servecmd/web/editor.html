@@ -223,7 +223,7 @@
         <div id="selectionFields" hidden>
           <span class="option"><label for="selectionLayer">Layer</label><select id="selectionLayer"></select></span>
           <div id="selectionComponent">
-            <span class="option"><label for="selectionStyle">Style</label><select id="selectionStyle"><option value="" hidden></option><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option></select></span>
+            <span class="option"><label for="selectionStyle">Style</label><select id="selectionStyle"><option value="" hidden></option><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option><option value="filled">Filled</option></select></span>
             <span class="option"><label for="selectionScale">Size</label><input id="selectionScale" type="number" min="0.1" max="10" step="0.05"></span>
           </div>
           <div id="selectionTrace">
@@ -240,6 +240,7 @@
             <button type="button" class="choice" data-style="single" title="Single outline" aria-label="Single outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/></svg></button>
             <button type="button" class="choice" data-style="double" title="Double outline" aria-label="Double outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.6l3.8 2.2v4.4L12 16.4l-3.8-2.2V9.8z"/></svg></button>
             <button type="button" class="choice" data-style="triple" title="Triple outline" aria-label="Triple outline"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 7.2l4.2 2.4v4.8L12 16.8l-4.2-2.4V9.6z"/><path d="M12 10.3l1.5.85v1.7l-1.5.85-1.5-.85v-1.7z"/></svg></button>
+            <button type="button" class="choice" data-style="filled" title="Filled" aria-label="Filled"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" fill="currentColor"/></svg></button>
           </span>
         </span>
         <span class="option"><label for="componentScale">Size</label><input id="componentScale" type="number" min="0.1" max="10" step="0.05" value="1"></span>

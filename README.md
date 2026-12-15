@@ -67,11 +67,14 @@ The same axial positions remain valid when changing the orientation. The orienta
 
 A `hexgrid.GridComponent` places a component at one grid position. Components are rendered as larger hexagons centered on their assigned cells. They are visual elements and connection anchors; the library does not assign them electrical meanings.
 
-`ComponentStyle` controls the number of concentric outlines:
+`ComponentStyle` controls the number of concentric outlines, or whether the component is filled:
 
 - `ComponentStyleSingle` draws one hexagon.
 - `ComponentStyleDouble` draws two concentric hexagons.
 - `ComponentStyleTriple` draws three concentric hexagons.
+- `ComponentStyleFilled` draws one hexagon that is filled with the layer's color. Its outer edge lies where the outer edge of a single outline would lie.
+
+A trace that ends at a filled component looks the same whether or not it hides its terminal, because `Render` stops the trace at the component's boundary in both cases instead of drawing a terminal pad that the fill would cover. `Render` never places a label inside a filled component, so a label request whose outside placements all fail places no label at a filled component, even if the request allows an inside fallback.
 
 `Options.ComponentRadius` sets the outer radius for components. A component's optional `RadiusScale` multiplies that base radius; a zero value uses a scale of `1`. Component outline width and the scales of the inner outlines are configurable through `Options`.
 
@@ -115,7 +118,7 @@ By default, each track in a `GridTrace` ends in a hollow circular terminal pad. 
 
 A terminal can be placed at a grid position that does not contain a component. When the endpoint is a component position, the terminal pad is drawn inside that component.
 
-Set `GridTrace.HideTerminal` to `true` when the trace should end at a component boundary instead. In this mode, the final `Path` position must contain a component, the terminal pad is omitted, and every track is clipped at the outer boundary of that destination component. This is useful when the trace should visually connect directly to the component outline.
+Set `GridTrace.HideTerminal` to `true` when the trace should end at a component boundary instead. In this mode, the final `Path` position must contain a component, the terminal pad is omitted, and every track is clipped at the outer boundary of that destination component. This is useful when the trace should visually connect directly to the component outline. If the destination component is filled, `Render` clips the tracks at its boundary even if `HideTerminal` is `false`.
 
 The lower-level geometry API represents terminals explicitly as `geometry.Terminal` values in `geometry.Scene`.
 

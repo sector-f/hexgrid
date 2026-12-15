@@ -964,7 +964,7 @@ function loadDrawing(layout) {
     layers,
     components: (Array.isArray(layout.components) ? layout.components : []).map(c => ({
       ...position(c),
-      style: ['single', 'double', 'triple'].includes(c.style) ? c.style : 'single',
+      style: ['single', 'double', 'triple', 'filled'].includes(c.style) ? c.style : 'single',
       scale: Number(c.scale) || 1,
       layer: layerIndex(c.layer)
     })),

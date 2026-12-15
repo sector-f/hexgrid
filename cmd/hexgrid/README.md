@@ -37,7 +37,7 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 Every generator draws with the same three elements, which the [library README](../../README.md) describes in detail:
 
-- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines.
+- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. The generators do not draw filled components, but the editor can.
 - A **trace** is a line that runs from cell to cell along the three axes of the lattice. Generators often draw a trace as a bundle of two or three parallel lines.
 - A **terminal pad** is the small hollow circle that ends a trace when the trace does not end at a component.
 
@@ -781,7 +781,7 @@ Choose a tool in the toolbar, either with the mouse or with the key in parenthes
 
 A component's size is a multiple of the Component radius setting, which is independent of the grid's pitch. A large component can therefore cover several cells of a fine grid.
 
-When a trace ends at a component, the trace tool's "End at a component" option decides how the trace ends. Pad ends the trace at a terminal pad inside the component, and Border stops every line of the trace at the component's border.
+When a trace ends at a component, the trace tool's "End at a component" option decides how the trace ends. Pad ends the trace at a terminal pad inside the component, and Border stops every line of the trace at the component's border. The option does not change a trace that ends at a filled component, because the library always stops such a trace at the component's border.
 
 Several traces can leave or enter the same side of a component, even if they belong to different layers. Their lines then form one bundle that is centered on that side. The traces in the bundle are ordered by where they go, so that they do not cross, and each trace moves to its place in the bundle at its other end at a turn, or with a short jog if it has no turn to use. Traces that end at the same empty cell and enter it from the same direction also form a bundle, so that their lines and terminal pads stay apart. The traces of a hidden layer do not take up room in the bundles.
 

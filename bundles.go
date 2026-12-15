@@ -176,7 +176,7 @@ func planBundles(o Options, layers []preparedLayer) ([][]tracePlan, error) {
 		}
 		if destinationFound {
 			margin := o.NodeRadius
-			if trace.HideTerminal {
+			if layer.endsAtBorder(ref.trace) {
 				margin = 0
 			}
 			offset := math.Abs(plan.destination.offset) + bundleHalfWidth(trace.Lines, o.TraceSpacing)

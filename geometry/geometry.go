@@ -56,20 +56,25 @@ type Grid struct {
 	OmitPartial bool
 }
 
-// ComponentStyle selects how many concentric hexagons make up a component.
+// ComponentStyle selects how many concentric hexagons make up a component, or
+// whether the component is a filled hexagon.
 type ComponentStyle uint8
 
 const (
 	ComponentStyleSingle ComponentStyle = iota + 1
 	ComponentStyleDouble
 	ComponentStyleTriple
+	// ComponentStyleFilled draws the outer hexagon filled with the stroke color
+	// instead of as an outline. Its outer edge lies where the outer edge of a
+	// single outline would lie.
+	ComponentStyleFilled
 )
 
-// HexagonCount reports the number of outlines rendered by the style. It returns
-// zero for an invalid style.
+// HexagonCount reports the number of hexagons rendered by the style. A filled
+// component counts as one hexagon. It returns zero for an invalid style.
 func (style ComponentStyle) HexagonCount() int {
 	switch style {
-	case ComponentStyleSingle:
+	case ComponentStyleSingle, ComponentStyleFilled:
 		return 1
 	case ComponentStyleDouble:
 		return 2
@@ -181,7 +186,8 @@ type Scene struct {
 
 // LabelRequest describes one attempt to place text beside a component or inside it.
 // Side is 0..5 for external placement; it is ignored when Inside is true. Metrics are
-// the measured glyph bounds relative to the text origin and baseline.
+// the measured glyph bounds relative to the text origin and baseline. A label cannot
+// be placed inside a filled component.
 type LabelRequest struct {
 	ComponentIndex int
 	Text           string
@@ -221,6 +227,9 @@ func TryPlaceLabel(scene Scene, request LabelRequest) (Label, error) {
 	}
 	if !request.Inside && (request.Side < 0 || request.Side >= hexSideCount) {
 		return Label{}, fmt.Errorf("label side %d is outside the valid range 0..5", request.Side)
+	}
+	if request.Inside && owner.Style == ComponentStyleFilled {
+		return Label{}, fmt.Errorf("label %q cannot be placed inside a filled component", request.Text)
 	}
 
 	width := request.Metrics.Width() + 2*request.Padding
@@ -491,10 +500,17 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 }
 
 // drawComponents draws one group of component outlines and their internal details.
+// It fills a filled component with the group's color and also strokes its outline,
+// so that its outer edge matches the outer edge of the other styles.
 func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, components []Component) {
 	canvas.Group(groupAttributes(id, color, scene.ComponentStrokeWidth, filterID, `stroke-linejoin="round"`)...)
 	for _, component := range components {
-		drawPolygon(canvas, HexVertices(component.X, component.Y, component.Radius, scene.Orientation), "")
+		outline := HexVertices(component.X, component.Y, component.Radius, scene.Orientation)
+		if component.Style == ComponentStyleFilled {
+			drawPolygon(canvas, outline, "fill:"+html.EscapeString(color))
+			continue
+		}
+		drawPolygon(canvas, outline, "")
 		for _, scale := range componentInnerScales(scene, component) {
 			inner := HexVertices(component.X, component.Y, component.Radius*scale, scene.Orientation)
 			drawPolygon(canvas, inner, fmt.Sprintf("stroke-width:%dpx", userUnits(scene.ComponentStrokeWidth*innerDetailStrokeScale)))

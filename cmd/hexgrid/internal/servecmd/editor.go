@@ -44,6 +44,7 @@ var editorComponentStyles = map[string]hexgrid.ComponentStyle{
 	"single": hexgrid.ComponentStyleSingle,
 	"double": hexgrid.ComponentStyleDouble,
 	"triple": hexgrid.ComponentStyleTriple,
+	"filled": hexgrid.ComponentStyleFilled,
 }
 
 // editorColorPresets is the color preset menu of the editor. The page
@@ -80,7 +81,7 @@ func (p editorPosition) grid() hexgrid.GridPosition {
 }
 
 // editorComponent is one component that the user placed on the grid. Style
-// is "single", "double", or "triple", Scale is the component's radius scale,
+// is "single", "double", "triple", or "filled", Scale is the component's radius scale,
 // and Layer is the index of the layer that draws the component.
 type editorComponent struct {
 	Q     int     `json:"q"`
@@ -264,7 +265,7 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 	for i, c := range r.Components {
 		style, ok := editorComponentStyles[c.Style]
 		if !ok {
-			return hexgrid.Scene{}, fmt.Errorf("component %d has the unknown style %q; use single, double, or triple", i, c.Style)
+			return hexgrid.Scene{}, fmt.Errorf("component %d has the unknown style %q; use single, double, triple, or filled", i, c.Style)
 		}
 		if c.Scale <= 0 || c.Scale > maxEditorRadiusScale {
 			return hexgrid.Scene{}, fmt.Errorf("component %d size must be greater than 0 and at most %d", i, maxEditorRadiusScale)

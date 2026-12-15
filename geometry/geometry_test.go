@@ -268,3 +268,57 @@ func TestRenderDrawsFlatEndsWithButtCaps(t *testing.T) {
 		t.Errorf("the trace with flat ends does not use butt caps: %s", polylines[1])
 	}
 }
+
+// TestRenderFillsFilledComponents checks that a filled component is drawn as one
+// hexagon that is filled and stroked with the group's color, with no inner
+// outlines, and that the other styles stay unfilled.
+func TestRenderFillsFilledComponents(t *testing.T) {
+	scene := Scene{
+		Width: 3, Height: 2, Orientation: "pointy", Color: "#396CF8",
+		ComponentStrokeWidth: 0.012, ComponentMiddleHexagonScale: 0.6, ComponentInnerHexagonScale: 0.34,
+		Components: []Component{
+			{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: ComponentStyleTriple},
+			{Index: 1, X: 2, Y: 1, Radius: 0.4, Style: ComponentStyleFilled},
+		},
+	}
+	svg := Render(scene)
+	polygons := regexp.MustCompile(`<polygon [^>]*>`).FindAllString(svg, -1)
+	if len(polygons) != 4 {
+		t.Fatalf("got %d polygons, want 3 for the triple component and 1 for the filled one: %s", len(polygons), svg)
+	}
+	for i, polygon := range polygons[:3] {
+		if strings.Contains(polygon, "fill:") {
+			t.Errorf("outline %d of the triple component is filled: %s", i, polygon)
+		}
+	}
+	if !strings.Contains(polygons[3], `style="fill:#396CF8"`) {
+		t.Errorf("the filled component is not filled with the group's color: %s", polygons[3])
+	}
+	if got := ComponentStyleFilled.HexagonCount(); got != 1 {
+		t.Errorf("ComponentStyleFilled.HexagonCount() = %d, want 1", got)
+	}
+}
+
+// TestTryPlaceLabelRejectsInsideFilledComponent checks that a label cannot be
+// placed inside a filled component, although it fits inside an outlined one.
+func TestTryPlaceLabelRejectsInsideFilledComponent(t *testing.T) {
+	for _, style := range []ComponentStyle{ComponentStyleSingle, ComponentStyleFilled} {
+		scene := Scene{
+			Width: 2, Height: 2, Orientation: "pointy", ComponentStrokeWidth: 0.012,
+			Components: []Component{{Index: 0, X: 1, Y: 1, Radius: 0.4, Style: style}},
+		}
+		_, err := TryPlaceLabel(scene, LabelRequest{
+			ComponentIndex: 0,
+			Text:           "A",
+			Metrics:        TextMetrics{MinX: 0, MinY: -0.08, MaxX: 0.06, MaxY: 0},
+			Inside:         true,
+			Gap:            0.01,
+		})
+		if style == ComponentStyleFilled && err == nil {
+			t.Error("TryPlaceLabel placed a label inside a filled component")
+		}
+		if style == ComponentStyleSingle && err != nil {
+			t.Errorf("TryPlaceLabel rejected a label inside a single component: %v", err)
+		}
+	}
+}

@@ -34,11 +34,17 @@ func abs(value int) int {
 	return value
 }
 
-// ComponentStyle selects how many concentric hexagon outlines make up a component.
+// ComponentStyle selects how many concentric hexagon outlines make up a component,
+// or whether the component is a filled hexagon.
 type ComponentStyle uint8
 
 const (
 	ComponentStyleSingle ComponentStyle = iota + 1
 	ComponentStyleDouble
 	ComponentStyleTriple
+	// ComponentStyleFilled draws a hexagon that is filled with the layer's color
+	// instead of an outline. A trace that ends at a filled component looks the
+	// same whether or not it hides its terminal, and a label is never placed
+	// inside a filled component.
+	ComponentStyleFilled
 )

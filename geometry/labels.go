@@ -24,7 +24,8 @@ type LabelCandidate struct {
 // LabelGroupRequest asks geometry to place at most one label for a component.
 // Candidates and their sides are tried in order. Numbered appends a per-text
 // 1-based counter, incremented only after a successful placement. InsideFallback
-// tries a centered placement after all external candidates fail.
+// tries a centered placement after all external candidates fail, unless the
+// component is filled.
 type LabelGroupRequest struct {
 	ComponentIndex int
 	Candidates     []LabelCandidate
