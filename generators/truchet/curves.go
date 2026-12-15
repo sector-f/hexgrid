@@ -103,6 +103,8 @@ type layer struct {
 
 // drawCurve splits a curve at randomly chosen vias and adds the vias and the
 // traces between them to l. The two ends of an open curve become terminal pads.
+// If an open curve has no vias, drawCurve draws it as one trace that starts at
+// a free cell, so the renderer draws a terminal pad at each end.
 func drawCurve(o Options, rng *rand.Rand, c curve, lines int, l *layer) {
 	vias := chooseVias(o, rng, c)
 	for _, i := range vias {
@@ -126,6 +128,10 @@ func drawCurve(o Options, rng *rand.Rand, c curve, lines int, l *layer) {
 		})
 	}
 
+	if !c.closed && len(vias) == 0 {
+		addTrace(c.points, false)
+		return
+	}
 	if !c.closed {
 		first, last := vias[0], vias[len(vias)-1]
 		toStart := slices.Clone(c.points[:first+1])
@@ -155,9 +161,12 @@ func drawCurve(o Options, rng *rand.Rand, c curve, lines int, l *layer) {
 // chooseVias returns, in increasing order, the indexes of the curve positions
 // that hold vias. Each position becomes a via with probability
 // o.ViaProbability, unless it is within minViaGap steps of an earlier via. The
-// ends of an open curve never hold vias, because they hold terminal pads. If
-// no position becomes a via, chooseVias picks one at random, so that the
-// curve's traces have a component to start at.
+// ends of an open curve never hold vias, because they hold terminal pads.
+//
+// An open curve can have no vias. A closed curve needs at least one via,
+// because a loop that started and ended at the same free cell would draw two
+// terminal pads there. If no position on a closed curve becomes a via,
+// chooseVias picks one at random.
 func chooseVias(o Options, rng *rand.Rand, c curve) []int {
 	low, high := 0, len(c.points)-1
 	if !c.closed {
@@ -178,7 +187,7 @@ func chooseVias(o Options, rng *rand.Rand, c curve) []int {
 			vias = append(vias, i)
 		}
 	}
-	if len(vias) == 0 {
+	if c.closed && len(vias) == 0 {
 		vias = append(vias, low+rng.Intn(high-low+1))
 	}
 	return vias

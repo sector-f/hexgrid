@@ -57,7 +57,7 @@ Where two outer arcs meet at a shared port, they can continue in a straight line
 
 Each port lies on one route of each of its two tiles, and every other position lies on at most one route. The routes therefore join into curves that never cross or touch. A curve is either a closed loop, or it ends where it leaves the canvas or reaches an empty tile. The generator drops every open curve that has fewer than four positions, because such a curve would appear as a stray stub.
 
-Each curve is a bundle of `MinLines` to `MaxLines` parallel traces. Small components, called vias, split each curve into traces. Each position on a curve becomes a via with probability `ViaProbability`, and every curve has at least one via. The ends of an open curve become terminal pads. A closed loop is drawn in `AccentColor` with probability `AccentLoopProbability`. The renderer draws those loops in a separate layer with its own glow settings.
+Each curve is a bundle of `MinLines` to `MaxLines` parallel traces. Small components, called vias, split each curve into traces. Each position on a curve becomes a via with probability `ViaProbability`. The ends of an open curve become terminal pads. If no position on an open curve becomes a via, the generator draws the curve as one trace that runs from one terminal pad to the other. Every closed loop has at least one via, because a loop that started and ended at the same empty position would draw two terminal pads there. If you set `ViaProbability` to 0, the open curves have no vias, and each closed loop has exactly one via. A closed loop is drawn in `AccentColor` with probability `AccentLoopProbability`. The renderer draws those loops in a separate layer with its own glow settings.
 
 ### Tile centers
 
