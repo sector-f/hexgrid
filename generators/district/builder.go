@@ -101,9 +101,9 @@ func (b *builder) addComponent(p hexgrid.GridPosition, style hexgrid.ComponentSt
 }
 
 // addTrace adds a trace that follows path, which is a sequence of neighboring
-// positions. The first position must hold a component. If hideTerminal is true,
-// the last position must also hold one. Otherwise, the trace ends at a terminal
-// pad.
+// positions. If the first position holds no component, the trace starts at a
+// terminal pad. If hideTerminal is true, the last position must hold a
+// component. Otherwise, the trace ends at a terminal pad.
 func (b *builder) addTrace(path []hexgrid.GridPosition, lines int, hideTerminal bool) {
 	for _, p := range path {
 		b.occupied[p] = true

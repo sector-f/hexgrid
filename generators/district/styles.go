@@ -144,8 +144,9 @@ func (b *builder) fillGrid(a area) {
 
 // addStreetRun draws one straight run of a street. The run is split at its
 // nodes, and the parts before the first node and after the last node become dead
-// ends with terminal pads. A run without nodes has no component to start at, so
-// addStreetRun skips it.
+// ends with terminal pads. If the run has no nodes, addStreetRun draws it as one
+// trace that starts at a free cell, so that the renderer draws a terminal pad at
+// each end. A run of a single position has no length, so addStreetRun skips it.
 func (b *builder) addStreetRun(run []hexgrid.GridPosition, isNode func(hexgrid.GridPosition) bool, lines int) {
 	var nodes []int
 	for i, p := range run {
@@ -154,6 +155,9 @@ func (b *builder) addStreetRun(run []hexgrid.GridPosition, isNode func(hexgrid.G
 		}
 	}
 	if len(nodes) == 0 {
+		if len(run) >= 2 {
+			b.addTrace(run, lines, false)
+		}
 		return
 	}
 	first, last := nodes[0], nodes[len(nodes)-1]
