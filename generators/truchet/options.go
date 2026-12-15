@@ -70,7 +70,9 @@ type Options struct {
 	// loop is drawn in AccentColor.
 	AccentLoopProbability float64
 	// ViaProbability is the probability, from 0 to 1, that a position on a
-	// curve holds a small component. Every curve has at least one.
+	// curve holds a small component. If ViaProbability is 0, open curves have
+	// no vias, and each closed loop has exactly one, because a loop needs a
+	// component to start and end at.
 	ViaProbability float64
 	// CenterProbability is the probability, from 0 to 1, that the free center
 	// of a tile holds a component. A center is free if no straight line passes

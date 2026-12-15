@@ -191,6 +191,7 @@ func TestPatternInvariants(t *testing.T) {
 		"straight":      func(o *Options) { o.StraightProbability = 1 },
 		"empty tiles":   func(o *Options) { o.EmptyTileProbability = 0.3 },
 		"many vias":     func(o *Options) { o.ViaProbability = 1 },
+		"no vias":       func(o *Options) { o.ViaProbability = 0 },
 		"accent only":   func(o *Options) { o.AccentLoopProbability = 1 },
 		"single traces": func(o *Options) { o.MinLines, o.MaxLines = 1, 1 },
 	}
@@ -221,8 +222,15 @@ func checkPatternInvariants(t *testing.T, o Options, seed int64) {
 	}
 
 	onCurve := make(map[hexgrid.GridPosition]bool)
+	// openEnds holds the ends of the open curves, which are the only free
+	// cells that a trace may start at.
+	openEnds := make(map[hexgrid.GridPosition]bool)
 	for i, c := range p.Curves {
 		n := len(c.points)
+		if !c.closed {
+			openEnds[c.points[0]] = true
+			openEnds[c.points[n-1]] = true
+		}
 		for j, point := range c.points {
 			if !tiling.inDomain[point] {
 				t.Errorf("curve %d leaves the canvas at %v", i, point)
@@ -248,8 +256,8 @@ func checkPatternInvariants(t *testing.T, o Options, seed int64) {
 			components[component.Position] = true
 		}
 		for i, trace := range l.traces {
-			if !components[trace.Start] {
-				t.Errorf("trace %d starts at %v, which has no component", i, trace.Start)
+			if !components[trace.Start] && !openEnds[trace.Start] {
+				t.Errorf("trace %d starts at %v, which has no component and is not the end of an open curve", i, trace.Start)
 			}
 			path := expandPath(t, trace)
 			for j, position := range path {
@@ -312,7 +320,42 @@ func TestChooseViasKeepsGapsAndAvoidsEnds(t *testing.T) {
 	}
 
 	o.ViaProbability = 0
-	if got := chooseVias(o, rng, curve{points: points[:4]}); len(got) != 1 || got[0] < 1 || got[0] > 2 {
-		t.Errorf("fallback via on an open curve = %v, want one index from 1 to 2", got)
+	if got := chooseVias(o, rng, curve{points: points}); len(got) != 0 {
+		t.Errorf("vias on an open curve with ViaProbability 0 = %v, want none", got)
+	}
+	if got := chooseVias(o, rng, curve{points: points, closed: true}); len(got) != 1 {
+		t.Errorf("vias on a closed curve with ViaProbability 0 = %v, want one fallback via", got)
+	}
+}
+
+// TestNoViasOnOpenCurves checks that, when ViaProbability is 0, each open
+// curve becomes one trace with no components on it and each closed curve keeps
+// exactly one via.
+func TestNoViasOnOpenCurves(t *testing.T) {
+	o := DefaultOptions()
+	o.ViaProbability = 0
+	o.CenterProbability = 0
+	p, err := buildPattern(t.Context(), o, rand.New(rand.NewSource(1)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	open, closed := 0, 0
+	for _, c := range p.Curves {
+		if c.closed {
+			closed++
+		} else {
+			open++
+		}
+	}
+	if open == 0 || closed == 0 {
+		t.Fatalf("pattern has %d open curves and %d closed curves, want some of each", open, closed)
+	}
+	components := len(p.Base.components) + len(p.Accent.components)
+	traces := len(p.Base.traces) + len(p.Accent.traces)
+	if components != closed {
+		t.Errorf("pattern has %d components, want one via for each of the %d closed curves", components, closed)
+	}
+	if traces != open+closed {
+		t.Errorf("pattern has %d traces, want one for each of the %d curves", traces, open+closed)
 	}
 }

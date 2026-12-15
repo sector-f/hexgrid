@@ -52,7 +52,7 @@ var generatorPages = []generatorPage{
 	{Name: "dendrite", Title: "Dendrite", Color: "#a66cff", Description: "Branching trees grow out from their roots and look like lightning, coral, roots, or nerve cells."},
 	{Name: "vault", Title: "Vault", Color: "#3ddc97", Description: "Hexagonal vaults with mazes between their walls and a highlighted route that shows how someone broke in."},
 	{Name: "sigil", Title: "Sigil", Color: "#f2c14e", Description: "Hexagons and traces form a symmetric emblem, like a seal or a patch. You can corrupt it if symmetry gets boring."},
-	{Name: "hive", Title: "Hive", Color: "#f2b035", Description: "Clusters of honeycomb grow across the canvas, ribbons of traces wire them together, and an infection spreads into one of them."},
+	{Name: "hive", Title: "Hive", Color: "#f2b035", Description: "Clusters of honeycomb grow across the canvas and ribbons of traces wire them together."},
 }
 
 // editorPage describes the editor. The landing page and the navigation bar

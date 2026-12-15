@@ -1,8 +1,10 @@
 package hexgrid
 
 import (
+	"cmp"
 	"errors"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -737,5 +739,227 @@ func TestZeroSpacingAtFreeStart(t *testing.T) {
 	want := "trace 0 starts at the same free cell as another trace but trace spacing is zero"
 	if err == nil || !strings.Contains(err.Error(), want) {
 		t.Errorf("error = %v, want one that contains %q", err, want)
+	}
+}
+
+// distanceToPolyline returns the shortest distance from p to any segment of the
+// polyline through points.
+func distanceToPolyline(p geometry.Point, points []geometry.Point) float64 {
+	shortest := math.Inf(1)
+	for i := 1; i < len(points); i++ {
+		a, b := points[i-1], points[i]
+		ab, ap := sub(b, a), sub(p, a)
+		t := (ap.X*ab.X + ap.Y*ab.Y) / (ab.X*ab.X + ab.Y*ab.Y)
+		t = max(0, min(1, t))
+		shortest = min(shortest, distance(p, add(a, scale(ab, t))))
+	}
+	return shortest
+}
+
+// TestPassingTraceMovesAsideForFreeEnd checks that a trace that passes through a
+// free cell where another trace ends or starts runs beside that trace instead of
+// on top of it. The two traces join the lattice line from different directions,
+// so they share no bundle at their other ends. The passing trace moves aside at
+// its turn, and it jogs back to the center of the lattice line after the shorter
+// trace has ended, or before the shorter trace has started.
+func TestPassingTraceMovesAsideForFreeEnd(t *testing.T) {
+	north, south := GridPosition{Q: 0, R: -1}, GridPosition{Q: -1, R: 1}
+	far, near := GridPosition{Q: 2}, GridPosition{Q: 1}
+	tests := []struct {
+		name       string
+		components []GridComponent
+		// Trace 0 is the longer trace, and trace 1 is the shorter trace.
+		traces             []GridTrace
+		wantStart, wantEnd [][]float64
+		// shortEnd is the free cell where the shorter trace stops or starts.
+		shortEnd GridPosition
+	}{
+		{
+			name:       "longer trace ends at a component",
+			components: components(north, south, far),
+			traces: []GridTrace{
+				{Start: north, Path: path(GridPosition{}, far), Lines: 1},
+				{Start: south, Path: path(GridPosition{}, near), Lines: 1},
+			},
+			wantStart: [][]float64{{0}, {0}},
+			wantEnd:   [][]float64{{0}, {0.5}},
+			shortEnd:  near,
+		},
+		{
+			name:       "longer trace ends at a free cell",
+			components: components(north, south),
+			traces: []GridTrace{
+				{Start: north, Path: path(GridPosition{}, far), Lines: 1},
+				{Start: south, Path: path(GridPosition{}, near), Lines: 1},
+			},
+			wantStart: [][]float64{{0}, {0}},
+			wantEnd:   [][]float64{{0}, {0.5}},
+			shortEnd:  near,
+		},
+		{
+			name:       "shorter trace starts at a free cell",
+			components: components(north, south),
+			traces: []GridTrace{
+				{Start: far, Path: path(GridPosition{}, north), Lines: 1},
+				{Start: near, Path: path(GridPosition{}, south), Lines: 1},
+			},
+			wantStart: [][]float64{{0}, {-0.5}},
+			wantEnd:   [][]float64{{0}, {0}},
+			shortEnd:  near,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			scene := Scene{
+				Options: DefaultOptions(),
+				Layers:  []Layer{{Name: "base", Components: tt.components, Traces: tt.traces}},
+			}
+			visual, err := BuildGeometry(scene)
+			if err != nil {
+				t.Fatal(err)
+			}
+			o := scene.Options
+			lines := linesOf(tt.traces, visual.Layers[0].Traces)
+			for i, trace := range tt.traces {
+				label := "trace " + string(rune('0'+i))
+				checkOffsets(t, label+" start", startOffsets(o, trace, lines[i]), tt.wantStart[i])
+				checkOffsets(t, label+" end", endOffsets(o, trace, lines[i]), tt.wantEnd[i])
+			}
+			for i, wantJogs := range []int{1, 0} {
+				if got := jogCount(o, lines[i][0]); got != wantJogs {
+					t.Errorf("trace %d has %d jogs, want %d", i, got, wantJogs)
+				}
+			}
+			// The longer trace stays one trace spacing away from the center
+			// of the terminal pad at the shorter trace's free end.
+			cell := pointAt(o, tt.shortEnd)
+			pad := slices.MinFunc(visual.Layers[0].Terminals, func(a, b geometry.Terminal) int {
+				return cmp.Compare(distance(geometry.Point{X: a.X, Y: a.Y}, cell), distance(geometry.Point{X: b.X, Y: b.Y}, cell))
+			})
+			padCenter := geometry.Point{X: pad.X, Y: pad.Y}
+			if got := distanceToPolyline(padCenter, lines[0][0].Points); got < o.TraceSpacing-1e-6 {
+				t.Errorf("the longer trace passes %g from the center of the shorter trace's terminal pad, want at least %g", got, o.TraceSpacing)
+			}
+		})
+	}
+
+	// If the trace spacing is zero, the traces cannot move apart, so they
+	// overlap as they did before traces moved aside for free ends.
+	scene := Scene{
+		Options: DefaultOptions(),
+		Layers:  []Layer{{Name: "base", Components: tests[0].components, Traces: tests[0].traces}},
+	}
+	scene.Options.TraceSpacing = 0
+	if _, err := BuildGeometry(scene); err != nil {
+		t.Errorf("zero spacing: %v", err)
+	}
+}
+
+// crossingScenes returns scenes in which trace 1 ends at the free cell (0, 0),
+// which trace 0 passes through along other grid axes. wantJogs is the number of
+// jogs that trace 0 needs to move aside and back.
+func crossingScenes() []struct {
+	name     string
+	scene    Scene
+	wantJogs int
+} {
+	north, east := GridPosition{Q: 0, R: -1}, GridPosition{Q: 2}
+	scene := func(components []GridComponent, traces ...GridTrace) Scene {
+		return Scene{
+			Options: DefaultOptions(),
+			Layers:  []Layer{{Name: "base", Components: components, Traces: traces}},
+		}
+	}
+	return []struct {
+		name     string
+		scene    Scene
+		wantJogs int
+	}{
+		{
+			// Trace 0 turns left at (0, 0), and trace 1 arrives from the
+			// outside of the turn. Trace 0 moves aside at its turn and jogs
+			// back afterward.
+			name: "outside of a turn",
+			scene: scene(components(north, GridPosition{Q: -2, R: 2}),
+				GridTrace{Start: north, Path: path(GridPosition{}, east), Lines: 1},
+				GridTrace{Start: GridPosition{Q: -2, R: 2}, Path: path(GridPosition{}), Lines: 1}),
+			wantJogs: 1,
+		},
+		{
+			// Trace 1 arrives from the inside of the turn, so trace 0 must
+			// hold its offset on both sides of the turn.
+			name: "inside of a turn",
+			scene: scene(components(north, GridPosition{Q: 2, R: -2}),
+				GridTrace{Start: north, Path: path(GridPosition{}, east), Lines: 1},
+				GridTrace{Start: GridPosition{Q: 2, R: -2}, Path: path(GridPosition{}), Lines: 1}),
+			wantJogs: 2,
+		},
+		{
+			name: "straight path",
+			scene: scene(components(GridPosition{Q: -2}, GridPosition{Q: 0, R: 2}),
+				GridTrace{Start: GridPosition{Q: -2}, Path: path(east), Lines: 1},
+				GridTrace{Start: GridPosition{Q: 0, R: 2}, Path: path(GridPosition{}), Lines: 1}),
+			wantJogs: 2,
+		},
+	}
+}
+
+// TestCrossingTraceMovesAsideForFreeEnd checks that a trace that passes through a
+// free cell where another trace ends, along grid axes that the other trace does
+// not use, moves aside so that it stays one trace spacing away from the other
+// trace's terminal pad. The passing trace still starts and ends at the centers
+// of its cells, and the other trace's pad stays at the center of its cell.
+func TestCrossingTraceMovesAsideForFreeEnd(t *testing.T) {
+	for _, tt := range crossingScenes() {
+		t.Run(tt.name, func(t *testing.T) {
+			visual, err := BuildGeometry(tt.scene)
+			if err != nil {
+				t.Fatal(err)
+			}
+			o := tt.scene.Options
+			traces := tt.scene.Layers[0].Traces
+			lines := linesOf(traces, visual.Layers[0].Traces)
+			checkOffsets(t, "trace 0 start", startOffsets(o, traces[0], lines[0]), []float64{0})
+			checkOffsets(t, "trace 0 end", endOffsets(o, traces[0], lines[0]), []float64{0})
+			checkOffsets(t, "trace 1 end", endOffsets(o, traces[1], lines[1]), []float64{0})
+			if got := jogCount(o, lines[0][0]); got != tt.wantJogs {
+				t.Errorf("trace 0 has %d jogs, want %d", got, tt.wantJogs)
+			}
+			pad := visual.Layers[0].Terminals[len(visual.Layers[0].Terminals)-1]
+			padCenter := geometry.Point{X: pad.X, Y: pad.Y}
+			if got := distance(padCenter, pointAt(o, GridPosition{})); got > 1e-9 {
+				t.Errorf("trace 1's terminal pad is %g from the center of its cell, want 0", got)
+			}
+			if got := distanceToPolyline(padCenter, lines[0][0].Points); got < o.TraceSpacing-1e-6 {
+				t.Errorf("trace 0 passes %g from the center of trace 1's terminal pad, want at least %g", got, o.TraceSpacing)
+			}
+		})
+	}
+}
+
+// TestCrossingTraceStaysPutBetweenFreeEnds checks that a trace stays on the
+// lattice line if free ends lie on both sides of it at the same cell, because it
+// cannot move away from both of them.
+func TestCrossingTraceStaysPutBetweenFreeEnds(t *testing.T) {
+	west, south, north := GridPosition{Q: -2}, GridPosition{Q: 0, R: 2}, GridPosition{Q: 0, R: -2}
+	scene := Scene{
+		Options: DefaultOptions(),
+		Layers: []Layer{{
+			Name:       "base",
+			Components: components(west, south, north),
+			Traces: []GridTrace{
+				{Start: west, Path: path(GridPosition{Q: 2}), Lines: 1},
+				{Start: south, Path: path(GridPosition{}), Lines: 1},
+				{Start: north, Path: path(GridPosition{}), Lines: 1},
+			},
+		}},
+	}
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := linesOf(scene.Layers[0].Traces, visual.Layers[0].Traces)
+	if got := jogCount(scene.Options, lines[0][0]); got != 0 {
+		t.Errorf("trace 0 has %d jogs, want 0", got)
 	}
 }
