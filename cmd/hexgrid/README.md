@@ -15,6 +15,7 @@
 | `hive` | Write an SVG of honeycomb clusters. |
 | `contour` | Write an SVG that resembles a topographic map. |
 | `landscape` | Write an SVG of a landscape in perspective, drawn as a halftone. |
+| `fault` | Write an SVG of fractures that break an ordered substrate. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -40,7 +41,7 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 Every generator draws with the same three elements, which the [library README](../../README.md) describes in detail:
 
-- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive, contour, and landscape generators draw filled components, and the editor can draw them too.
+- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive, contour, landscape, and fault generators draw filled components, and the editor can draw them too.
 - A **trace** is a line that runs from cell to cell along the three axes of the lattice. Generators often draw a trace as a bundle of two or three parallel lines.
 - A **terminal pad** is the small hollow circle that ends a trace when the trace does not end at a component.
 
@@ -50,7 +51,7 @@ Because the generators share these elements, many of their flags work the same w
 
 Every length is in inches, except the circuit generator's `--label-font-size`, which is in points. The canvas is 10 inches wide and 8 inches high unless you pass `-W` and `-H`. The sigil generator's default canvas is 10 inches square, and the landscape generator's default canvas is 10 inches wide and 6 inches high. The landscape generator also measures its world in kilometers and meters, and its camera and sun angles in degrees. Each subcommand writes to the file that its options table lists as the default of `-o`.
 
-`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, and landscape generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
+`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, and fault generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
 ### Colors and glow
 
@@ -72,7 +73,7 @@ The circuit and PCB generators can fail to lay out a design with a particular se
 
 ### Counts are targets
 
-Flags that request a number of connections, traces, vaults, or clusters set a target. A generator skips any connection, trace, vault, or cluster that it cannot fit within its geometric rules, so an image can contain fewer of them than you requested. The program does not treat a shortfall as an error.
+Flags that request a number of connections, traces, vaults, clusters, or impact points set a target. A generator skips any connection, trace, vault, cluster, or impact point that it cannot fit within its geometric rules, so an image can contain fewer of them than you requested. The program does not treat a shortfall as an error.
 
 ### Boolean flags
 
@@ -931,6 +932,62 @@ The [package README](../../generators/landscape/README.md#options) explains each
 | `--grout` | `0.01` | Width of the gap between the hexagons of neighboring cells. |
 | `--component-stroke-width` | `0.005` | Hexagon outline width. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new landscape on each run. |
+
+## `hexgrid fault`
+
+`hexgrid fault` draws fractures in an ordered substrate with [`generators/fault`](../../generators/fault/README.md). The generator covers the canvas with a regular lattice of small components that straight traces connect. It then grows branching fractures from a few impact points. The fractures cut the substrate traces that they cross into stubs that end in terminal pads, and the substrate components that they pass through buckle into larger components. The [examples](../../generators/fault/examples/README.md) show the range of images that the options produce.
+
+### Examples
+
+Generate fractures on a dark background:
+
+```sh
+./hexgrid fault \
+  --background '#0b0b16' \
+  --seed 1 \
+  -o fault.svg
+```
+
+Shatter the substrate with many short, often-forking fractures:
+
+```sh
+./hexgrid fault \
+  --background '#0b0b16' \
+  --impacts 8 --crack-length 70 --fork-probability 0.12 \
+  --seed 6 \
+  -o shattered.svg
+```
+
+### Options
+
+The [package README](../../generators/fault/README.md#options) explains each option in more detail. All probabilities range from 0 to 1.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `fault.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#2B7A8C`, `#FF4D6D` | Colors of the substrate and of the fractures and impact points. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false`, `true` | Neon glow on the substrate and on the fractures. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.6` | Settings of the accent glow. |
+| `--substrate-spacing` | `3` | Number of lattice steps between neighboring substrate components, from 3 to 6. |
+| `--substrate-axes` | `2` | Number of lattice axes along which the substrate traces run, from 1 to 3. |
+| `--impacts` | `3` | Number of impact points from which fractures grow, from 0 to 20. |
+| `--min-rays`, `--max-rays` | `3`, `5` | Range of the number of fractures that leave each impact point, from 1 to 6. |
+| `--crack-length` | `45` | Typical number of lattice steps that a fracture travels from its impact point, from 1 to 500. |
+| `--turn-probability` | `0.25` | Probability that a fracture turns 60 degrees away from or back to its heading at a step. |
+| `--bend-probability` | `0.2` | Probability that a fracture keeps its new direction as its heading instead of turning back. |
+| `--fork-probability` | `0.06` | Probability that a fracture forks at a step. |
+| `--trunk-lines` | `2` | Number of parallel traces in each fracture that leaves an impact point, from 1 to 3. Every branch has one trace. |
+| `--pitch` | `0.1` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
+| `--component-stroke-width` | `0.006` | Component outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.005`, `0.016` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.011` | Radius of the terminal pads at the cut ends of the substrate traces and at the tips of the fractures. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new image on each run. |
 
 ## `hexgrid serve`
 
