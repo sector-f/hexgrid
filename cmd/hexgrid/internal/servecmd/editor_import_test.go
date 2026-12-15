@@ -14,6 +14,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/dendrite"
 	"github.com/sector-f/hexgrid/generators/district"
 	"github.com/sector-f/hexgrid/generators/drainage"
+	"github.com/sector-f/hexgrid/generators/hive"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/truchet"
@@ -67,6 +68,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := sigil.DefaultOptions()
 			o.Seed = &seed
 			return sigil.GenerateScene(ctx, o)
+		},
+		"hive": func() (hexgrid.Scene, error) {
+			o := hive.DefaultOptions()
+			o.Seed = &seed
+			return hive.GenerateScene(ctx, o)
 		},
 	}
 }

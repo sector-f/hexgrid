@@ -1,0 +1,90 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Hive Generator{{end}}
+{{define "subtitle"}}Grow clusters of honeycomb, wire them together, and watch an infection spread.{{end}}
+{{define "accentColors"}}--accent: #f2b035;
+      --accent-hover: #f5c463;
+      --accent-border: #b98420;
+      --accent-ink: #231806;{{end}}
+{{define "newImageLabel"}}Generate new hive{{end}}
+{{define "seedHint"}}A fixed seed keeps the same clusters while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial hive…{{end}}
+{{define "emptyState"}}The generated hive will appear here.{{end}}
+{{define "previewAlt"}}Generated hive SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector hive currently shown in the preview.{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="baseColor">Cluster color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Infection color</label><input id="accentColor" name="AccentColor" type="color"></div>
+          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+        </div>
+        <div class="hint">Choosing a preset replaces the cluster, infection, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Clusters</div>
+        <div class="fields">
+          <div class="field"><label for="clusterCount">Clusters</label><input id="clusterCount" name="ClusterCount" type="number" min="1" max="16" step="1" required></div>
+          <div class="field"><label for="largeClusters">Large clusters</label><input id="largeClusters" name="LargeClusters" type="number" min="0" max="16" step="1" required></div>
+          <div class="field"><label for="minLargeClusterCells">Large cluster cells (min)</label><input id="minLargeClusterCells" name="MinLargeClusterCells" type="number" min="1" max="2000" step="1" required></div>
+          <div class="field"><label for="maxLargeClusterCells">Large cluster cells (max)</label><input id="maxLargeClusterCells" name="MaxLargeClusterCells" type="number" min="1" max="2000" step="1" required></div>
+          <div class="field"><label for="minClusterCells">Small cluster cells (min)</label><input id="minClusterCells" name="MinClusterCells" type="number" min="1" max="2000" step="1" required></div>
+          <div class="field"><label for="maxClusterCells">Small cluster cells (max)</label><input id="maxClusterCells" name="MaxClusterCells" type="number" min="1" max="2000" step="1" required></div>
+        </div>
+        <div class="hint">The number of clusters includes the large ones, and the other clusters are small satellites. Each cluster grows to a random size between the bounds for its kind, unless it runs out of room. The generator places fewer clusters if the canvas has no room for more.</div>
+
+        <div class="section-title">Cluster styles</div>
+        <div class="fields">
+          <div class="field"><label for="honeyWeight">Honey weight</label><input id="honeyWeight" name="HoneyWeight" type="number" min="0" max="100" step="1" required></div>
+          <div class="field"><label for="halftoneWeight">Halftone weight</label><input id="halftoneWeight" name="HalftoneWeight" type="number" min="0" max="100" step="1" required></div>
+          <div class="field"><label for="honeyFill">Honey fill</label><input id="honeyFill" name="HoneyFill" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="fringeRings">Fringe rings</label><input id="fringeRings" name="FringeRings" type="number" min="0" max="8" step="1" required></div>
+          <div class="field full"><label for="halftoneMinScale">Smallest cell size</label><input id="halftoneMinScale" name="HalftoneMinScale" type="number" min="0.1" max="1" step="0.05" required></div>
+        </div>
+        <div class="hint">The weights set how often each style appears. A honey cluster looks like a comb that is partly filled with honey: a few patches fill the honey fill fraction of its cells, and the other cells are outlines. Its fringe shrinks the cells in its outer rings, and 0 rings turns the fringe off. A halftone cluster fills every cell and shrinks the cells toward its edge. The smallest cell size applies to the edge of a halftone cluster and to the rim of a fringe, as a fraction of full size.</div>
+
+        <div class="section-title">Ribbons</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="traces" name="Traces" type="checkbox"><label for="traces">Connect neighboring clusters with ribbons</label></div>
+          <div class="field"><label for="ribbonTraces">Traces per ribbon (max)</label><input id="ribbonTraces" name="RibbonTraces" type="number" min="2" max="8" step="1" required></div>
+          <div class="field"><label for="ribbonLines">Lines per trace</label><input id="ribbonLines" name="RibbonLines" type="number" min="1" max="4" step="1" required></div>
+        </div>
+        <div class="hint">A ribbon is a row of parallel traces that bend together. The generator tries to connect every pair of neighboring clusters, and it skips a pair if no ribbon fits without crossing another ribbon or a cluster. A ribbon has fewer traces if the clusters have no room for more.</div>
+
+        <div class="section-title">Infection</div>
+        <div class="fields">
+          <div class="field"><label for="infectedClusters">Infected clusters</label><input id="infectedClusters" name="InfectedClusters" type="number" min="0" max="16" step="1" required></div>
+          <div class="field"><label for="infectionFraction">Infection fraction</label><input id="infectionFraction" name="InfectionFraction" type="number" min="0" max="1" step="0.05" required></div>
+        </div>
+        <div class="hint">The infection spreads into clusters where a ribbon ends, starting where the ribbon enters, and it covers the given fraction of each infected cluster's cells. Without ribbons, it starts at a random cell on a cluster's rim. A fraction of 0 turns the infection off.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          <div class="field"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="grout">Grout (in)</label><input id="grout" name="Grout" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentStrokeWidth">Cell outline width (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+        </div>
+        <div class="hint">The grout is the dark gap between neighboring cells, and the cells grow or shrink to keep it. If you reduce the pitch, reduce the trace spacing and widths as well, because each trace of a ribbon must fit inside a cell.</div>
+
+        <div class="section-title">Cluster glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the clusters and ribbons</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+
+        <div class="section-title">Infection glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the infected cells</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+        <div class="hint">Glow on filled cells is much stronger than glow on outlines, so the hive uses lower glow opacities than the other generators.</div>
+{{end}}
