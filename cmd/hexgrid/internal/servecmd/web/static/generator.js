@@ -20,6 +20,8 @@ import { zoomImage } from './zoom.js';
 //     disables the page's own inputs after each change. It receives an
 //     object with the functions value, number, and checked, each of which
 //     reads the input that has the given id.
+//   - editor is optional. A page whose designs the editor cannot open
+//     passes false, and the page then hides the Open in Editor button.
 //
 // The name of each option input is the name of a field of the
 // generator's request, which is the field's name in the generator's
@@ -52,6 +54,8 @@ export function createGeneratorPage(page) {
     number: id => Number(document.getElementById(id).value),
     checked: id => document.getElementById(id).checked
   };
+
+  openInEditorButton.hidden = page.editor === false;
 
   function syncControls() {
     seedInput.disabled = !seedSet.checked;

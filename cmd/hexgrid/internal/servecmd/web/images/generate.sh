@@ -65,4 +65,15 @@ dark='#0b0b16'
   --base-color '#f2b035' --accent-color '#3df2ff' \
   -o contour.svg
 
+# The landscape image uses a coarse pitch, because the default pitch draws
+# about 24,000 dots, which would make the image far larger than the other
+# cards. It shows a sunset, whose shaded foreground keeps the text of the card
+# readable.
+./hexgrid landscape --seed 3 -W 10 -H 6 --background "$dark" \
+  --pitch 0.25 --grout 0.035 --component-stroke-width 0.012 --samples 4 \
+  --island 1 --camera-y -13 --camera-height 400 \
+  --camera-heading 180 --camera-tilt -3 \
+  --sun-azimuth 190 --sun-elevation 5 \
+  -o landscape.svg
+
 rm hexgrid

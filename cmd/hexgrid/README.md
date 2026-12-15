@@ -952,7 +952,7 @@ The landing page links to a page for each generator and to the editor.
 
 A generator page has a control for every option of the generator, and it redraws the preview shortly after you change a setting. The page keeps the seed fixed by default, so the design stays the same while you adjust the other settings. To get a new design, click the button next to the seed.
 
-Save SVG downloads the image in the preview. Open in Editor opens the image in the [editor](#editor) in a new tab, where you can change the design by hand.
+Save SVG downloads the image in the preview. Open in Editor opens the image in the [editor](#editor) in a new tab, where you can change the design by hand. The landscape page has no Open in Editor button, because a landscape holds more dots and layers than the editor can hold.
 
 The Color preset menu fills in the page's color inputs from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Default colors preset restores the generator's own colors. Every page offers the same palettes.
 
@@ -1028,6 +1028,7 @@ The pages use the following routes. You can also call the APIs directly.
 | `GET /sigil` | The sigil generator page. |
 | `GET /hive` | The hive generator page. |
 | `GET /contour` | The contour map generator page. |
+| `GET /landscape` | The landscape generator page. |
 | `GET /editor` | The editor. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
@@ -1039,6 +1040,7 @@ The pages use the following routes. You can also call the APIs directly.
 | `POST /api/sigil/generate` | The sigil generation API. |
 | `POST /api/hive/generate` | The hive generation API. |
 | `POST /api/contour/generate` | The contour map generation API. |
+| `POST /api/landscape/generate` | The landscape generation API. |
 | `POST /api/editor/render` | The editor's rendering API. |
 | `POST /api/editor/import` | The API that converts a generator's SVG into an editor layout. |
 
@@ -1052,6 +1054,7 @@ The server limits how much work one request can cause. It rejects a request with
 
 - The request body is larger than 1 MiB.
 - The canvas is wider or taller than 100 inches, or a contour map's canvas covers more than 2,500 square inches. The contour generator builds its terrain at a fixed resolution, so its cost grows with the area of the canvas, whatever the pitch.
+- A landscape's world covers more than 6,400 square kilometers, or a landscape would cast more than 1,500,000 rays. The landscape generator builds its terrain at a fixed resolution, so its cost grows with the area of the world, and it casts the square of `Samples` rays through each lattice cell.
 - The canvas would hold more than about 250,000 lattice cells at the requested pitch, or building the lattice would require examining more than 4,000,000 positions. The second limit applies mainly to long, narrow canvases.
 - A count option, such as the number of components, clusters, connections, power sources, or districts, exceeds the server's limit for that option.
 - An editor layout has more than 8 layers, 10,000 components, or 10,000 traces, or it has a trace with more than 8 lines or a component larger than 10 times the component radius.
