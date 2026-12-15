@@ -343,3 +343,36 @@ func TestEditorRequestRejectsInvalidLayouts(t *testing.T) {
 		}
 	}
 }
+
+// TestEditorSceneAcceptsFilledComponentsAndFreeStarts checks that a layout can
+// hold a filled component and a trace that starts at an empty cell, and that
+// the import API's conversion keeps the filled style.
+func TestEditorSceneAcceptsFilledComponentsAndFreeStarts(t *testing.T) {
+	request := defaultEditorRequest()
+	request.Components = []editorComponent{{Q: 2, R: 0, Style: "filled", Scale: 1, Layer: 0}}
+	request.Traces = []editorTrace{
+		{Start: editorPosition{Q: -2, R: 0}, Path: []editorPosition{{Q: 2, R: 0}}, Lines: 2, Layer: 0},
+		{Start: editorPosition{Q: -2, R: 2}, Path: []editorPosition{{Q: 2, R: 2}}, Lines: 1, Layer: 1},
+	}
+	scene, err := request.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := scene.Components[0].Style; got != hexgrid.ComponentStyleFilled {
+		t.Errorf("component style = %d, want %d", got, hexgrid.ComponentStyleFilled)
+	}
+	svg, err := hexgrid.Render(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The base trace has a pad at the start of each line and none at the
+	// filled component, and the accent trace has a pad at each end.
+	if got := strings.Count(svg, "<circle"); got != 4 {
+		t.Errorf("the SVG has %d terminal pads, want 4", got)
+	}
+
+	layout, _ := layoutFromScene(scene)
+	if len(layout.Components) != 1 || layout.Components[0].Style != "filled" {
+		t.Errorf("imported components = %+v, want one filled component", layout.Components)
+	}
+}

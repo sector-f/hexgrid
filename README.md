@@ -78,13 +78,13 @@ A trace that ends at a filled component looks the same whether or not it hides i
 
 `Options.ComponentRadius` sets the outer radius for components. A component's optional `RadiusScale` multiplies that base radius; a zero value uses a scale of `1`. Component outline width and the scales of the inner outlines are configurable through `Options`.
 
-A component is identified in a grid layout by its `GridPosition`. A `GridTrace` must start at a position occupied by a component.
+A component is identified in a grid layout by its `GridPosition`.
 
 If a component's `Hidden` field is true, `Render` does not draw it, but the traces of the same layer can still start and end at it, and `Render` clips them at its outline. Use a hidden component when one layer connects traces to a component that another layer draws, such as a base-layer trace that ends at a component in an overlay. Only one layer then draws the component and its glow. Each layer draws its traces beneath its own components, so a component's wall normally covers the ends of the traces that meet it. An overlay trace that meets a component that only a lower layer draws would cover that component's wall, so `Render` stops the trace flush with the outside of the wall instead. It does so by ending the trace at the outside of the wall and drawing it with flat line caps. A label request cannot name a hidden component.
 
 ## Traces
 
-A `hexgrid.GridTrace` describes a connection that starts at a component and follows a series of grid-axis segments. Its `Path` contains one or more waypoints after `Start`.
+A `hexgrid.GridTrace` describes a connection that starts at `Start` and follows a series of grid-axis segments. Its `Path` contains one or more waypoints after `Start`. Each end of a trace can be a component of the trace's layer or a free cell, which is a cell that holds no component of that layer. `Render` clips the lines of a trace at the outline of a component at the trace's start, and it draws a terminal pad at a free start.
 
 Each segment must follow one of the three axial grid axes. A segment can span more than one cell, so intermediate cells do not need to be listed. A turn is introduced by adding another waypoint. For two successive positions `a` and `b`, the segment is axis-aligned when one of these conditions holds:
 
@@ -103,10 +103,10 @@ For example, a trace can move directly from `(0, 0)` to `(0, -2)` without listin
 Several traces can leave or enter the same side of a component. This applies to traces of the same layer and to traces of different layers. The renderer combines the lines of all those traces into one bundle that is centered on that side, and it orders the traces within the bundle by where they go so that they do not cross:
 
 - Where two traces separate, the trace that turns further left takes the lines on the left, as seen in the direction in which the traces leave the side.
-- A trace that ends at a free terminal before it separates from the others counts as continuing straight ahead.
+- A trace that ends before it separates from the others counts as continuing straight ahead.
 - Traces that never separate keep the order in which the scene lists them. The base layer's traces come first, followed by the traces of each overlay in order.
 
-A trace's position in the bundle at its start can differ from its position in the bundle at its end. The renderer moves the trace from one position to the other at a turn when the trace has a turn between the point where it leaves its source bundle and the point where it joins its destination bundle. Otherwise, the renderer inserts a short jog that runs 60 degrees away from the trace's direction of travel. Traces that enter the same free cell (a cell that holds no component) from the same direction also form a bundle there, so that their lines and terminal pads do not overlap. A trace that ends at a free cell where no other trace ends has no destination bundle, so it keeps its position from the source bundle for its whole length. A trace that shares no side with another trace stays centered on its grid path.
+A trace's position in the bundle at its start can differ from its position in the bundle at its end. The renderer moves the trace from one position to the other at a turn when the trace has a turn between the point where it leaves its source bundle and the point where it joins its destination bundle. Otherwise, the renderer inserts a short jog that runs 60 degrees away from the trace's direction of travel. Traces that start or end at the same free cell, and that leave or enter it in the same direction, also form a bundle there, so that their lines and terminal pads do not overlap. This rule applies to a trace that starts at a free cell together with a trace that ends there. If one end of a trace is a free cell that no other trace shares, the trace has no bundle at that end, so it keeps its position from the bundle at its other end for its whole length. A trace that shares no side with another trace stays centered on its grid path.
 
 `Render` returns an error if a combined bundle does not fit inside its component, if `Options.TraceSpacing` is zero, if a trace has to move but shares every cell of its path with other traces of its bundles, or if the stretch where a trace could jog is too short to hold the jog. Every error that concerns one trace is a `*hexgrid.TraceError`, which names the trace's overlay (or the empty string for the base layer) and the trace's index within that layer.
 
@@ -120,6 +120,8 @@ A terminal can be placed at a grid position that does not contain a component. W
 
 Set `GridTrace.HideTerminal` to `true` when the trace should end at a component boundary instead. In this mode, the final `Path` position must contain a component, the terminal pad is omitted, and every track is clipped at the outer boundary of that destination component. This is useful when the trace should visually connect directly to the component outline. If the destination component is filled, `Render` clips the tracks at its boundary even if `HideTerminal` is `false`.
 
+A trace that starts at a free cell also starts in a terminal pad, and each track is shortened so that it begins at the edge of the pad. `HideTerminal` affects only the end of a trace, so a trace that starts at a free cell has a terminal pad at its start even if it hides the terminal at its end.
+
 The lower-level geometry API represents terminals explicitly as `geometry.Terminal` values in `geometry.Scene`.
 
 ## Rendering a layout
@@ -128,12 +130,12 @@ For a manually authored composition, use `hexgrid.Scene` and `hexgrid.Render`:
 
 1. Start with `DefaultOptions` and set the canvas, grid, component, and trace styling.
 2. Add `GridComponent` values at the desired axial positions.
-3. Add `GridTrace` values that connect those components or end at free terminal positions.
+3. Add `GridTrace` values that connect those components or that start or end at free cells.
 4. Pass the scene to `Render` to receive an SVG string.
 
 The `Color`, `GridColor`, `Background`, and `LabelColor` options accept a `#RGB` or `#RRGGBB` hex color, or a color name of 1 to 32 ASCII letters, which includes `none` and `transparent`. `Render` does not check that a name is a real CSS color. `GridColor`, `Background`, and `LabelColor` may also be empty. `Render` returns an error for any other value, including `rgb()`, `hsl()`, `url()`, and 8-digit hex values.
 
-A `hexgrid.Scene` can also hold `Overlays`. A `GridOverlay` is an additional set of components and traces that is drawn above the base layers with its own color and glow settings. Each of its traces must start at a component of the same overlay. Like a base trace, an overlay trace can end at a free terminal position, unless it hides its terminal. Each overlay needs a unique `Name`, which prefixes its SVG IDs. `Render` places labels so that they avoid the overlays.
+A `hexgrid.Scene` can also hold `Overlays`. A `GridOverlay` is an additional set of components and traces that is drawn above the base layers with its own color and glow settings. Like a base trace, an overlay trace can start at a free cell, and it can end at one unless it hides its terminal. A free cell of an overlay is a cell that holds no component of that overlay. Each overlay needs a unique `Name`, which prefixes its SVG IDs. `Render` places labels so that they avoid the overlays.
 
 `hexgrid.Scene` is the public grid-oriented scene type. It supports grid-oriented label requests in `Scene.Labels`. Each request identifies a component by axial position and supplies ordered text candidates, preferred sides, spacing, and an optional inside-component fallback. `Render` measures the text, places labels without collisions, and renders them. Label font family, size, and color are configured through `Options`. `Options.LabelFontSize` is measured in physical points (1/72 inch), so an 8 pt label is about 0.11 inch tall regardless of the canvas size, and `DefaultOptions` sets it to 8.
 

@@ -34,7 +34,7 @@ const status = el('status');
 const toolHints = {
   select: 'Click a component or trace to select it, and Ctrl+click to add items to the selection or remove them. Press Delete to erase the selection.',
   component: 'Click a cell, or drag across cells, to place components on the current layer. A component replaces the one that the current layer already has on the cell.',
-  trace: 'Click a component to start a trace.',
+  trace: 'Click a component or an empty cell to start a trace.',
   eraser: 'Click a component or trace, or drag across them, to erase them.',
   fill: 'Click a component or trace to move it to the current layer.',
   pan: 'Drag to move the view. With any tool, you can also drag with the right or middle mouse button, or hold Space and drag.'
@@ -271,18 +271,25 @@ function itemOf(selected) {
 }
 
 // eraseItem erases one component or trace. If erasing a component
-// leaves its cell empty, it also erases the traces that start or end at
-// the cell, because the hexgrid package requires a trace to start at a
-// component.
+// leaves its cell empty, the traces that start or end at the cell stay in
+// the drawing, and they end in terminal pads there.
 function eraseItem(item) {
   if (item.kind === 'component') {
     const component = doc.components[item.index];
     doc.components.splice(item.index, 1);
-    if (!hasComponentAt(component)) {
-      doc.traces = doc.traces.filter(t => !sameCell(t.start, component) && !sameCell(traceEndCell(t), component));
-    }
+    if (!hasComponentAt(component)) padTracesEndingAt([component]);
   } else {
     doc.traces.splice(item.index, 1);
+  }
+}
+
+// padTracesEndingAt makes the traces that end at any of the given cells
+// end in terminal pads. A trace can stop at a component's border only if
+// it ends at a component, so the editor calls this function for cells
+// that it has just emptied.
+function padTracesEndingAt(cells) {
+  for (const trace of doc.traces) {
+    if (cells.some(cell => sameCell(traceEndCell(trace), cell))) trace.hideTerminal = false;
   }
 }
 
@@ -409,16 +416,16 @@ function moveLayer(offset) {
 }
 
 // deleteLayer deletes the current layer together with its components
-// and traces. It also erases the traces of other layers that start or
-// end at a cell that the deletion leaves empty.
+// and traces. The traces of other layers that end at a cell that the
+// deletion leaves empty end in terminal pads there.
 function deleteLayer() {
   if (doc.layers.length <= 1) return;
   const index = currentLayer;
   commit(() => {
     const removed = doc.components.filter(c => c.layer === index);
     doc.components = doc.components.filter(c => c.layer !== index);
-    const emptied = cell => removed.some(c => sameCell(c, cell)) && !hasComponentAt(cell);
-    doc.traces = doc.traces.filter(t => t.layer !== index && !emptied(t.start) && !emptied(traceEndCell(t)));
+    doc.traces = doc.traces.filter(t => t.layer !== index);
+    padTracesEndingAt(removed.filter(c => !hasComponentAt(c)));
     for (const item of [...doc.components, ...doc.traces]) {
       if (item.layer > index) item.layer--;
     }
@@ -569,15 +576,24 @@ function addWaypoint(cell) {
   }
 }
 
+// traceStartCell returns the cell where a trace starts if the user clicks
+// at a point: the cell of the component under the point, or else the cell
+// under the point. It returns null if that cell lies outside the canvas.
+function traceStartCell(point) {
+  const component = componentAtPoint(point);
+  if (component >= 0) {
+    const c = doc.components[component];
+    return { q: c.q, r: c.r };
+  }
+  const cell = cellAt(point);
+  return insideCanvas(cell) ? cell : null;
+}
+
 function traceClick(point) {
   if (!draft) {
-    const component = componentAtPoint(point);
-    if (component < 0) {
-      setStatus('Start a trace on a component.', true);
-      return;
-    }
-    const c = doc.components[component];
-    draft = { start: { q: c.q, r: c.r }, path: [] };
+    const start = traceStartCell(point);
+    if (!start) return;
+    draft = { start, path: [] };
   } else {
     const target = snapTarget(point);
     if (!target) return;
@@ -707,9 +723,9 @@ function editSelection(change) {
   if (selection.length) commit(() => selection.forEach(entry => change(entry.item)));
 }
 
-// eraseSelection erases every selected item as one undo step. Erasing a
-// component can also erase traces, so it finds each item's index again
-// and skips the items that are already gone.
+// eraseSelection erases every selected item as one undo step. Erasing an
+// item moves the items after it in its list, so it finds each item's
+// index again and skips the items that are already gone.
 function eraseSelection() {
   if (!selection.length) return;
   commit(() => {
@@ -864,8 +880,12 @@ function drawMarks() {
         fragment.append(svgElement('polygon', { class: 'mark ghost', stroke: color, points: hexPoints(toPoint(cell), geometry.componentRadius * scale) }));
       }
     } else if (tool === 'trace') {
+      // The mark shows where a click starts the trace: on the component
+      // under the pointer, or else on the empty cell under it.
       const component = componentAtPoint(hoverPoint);
+      const cell = cellAt(hoverPoint);
       if (component >= 0) fragment.append(componentMark(doc.components[component], 'hover'));
+      else if (insideCanvas(cell)) fragment.append(svgElement('polygon', { class: 'mark cell', points: hexPoints(toPoint(cell), cellRadius()) }));
     } else if (tool !== 'pan') {
       const item = itemAt(hoverPoint);
       if (item) fragment.append(itemMark(item, tool === 'eraser' ? 'danger' : 'hover'));

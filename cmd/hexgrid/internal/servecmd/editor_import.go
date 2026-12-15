@@ -20,6 +20,9 @@ import (
 
 // importedAnchorLayerName is the name of the hidden layer that holds the
 // imported components that no layer draws but that traces start or end at.
+// A trace stops at the border of such a component instead of ending in a
+// terminal pad, so the layer keeps the drawing the same as the generator's
+// image.
 const importedAnchorLayerName = "Hidden anchors"
 
 // sceneImporter regenerates the scene of an SVG that a generator made, from the

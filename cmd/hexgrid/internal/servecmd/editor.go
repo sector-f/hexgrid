@@ -91,10 +91,10 @@ type editorComponent struct {
 	Layer int     `json:"layer"`
 }
 
-// editorTrace is one trace that the user drew. It starts at a component and
-// follows Path, as a hexgrid.GridTrace does. Layer is the index of the layer
-// that draws the trace. The components at the two ends of the trace can belong
-// to any layer.
+// editorTrace is one trace that the user drew. It starts at Start and follows
+// Path, as a hexgrid.GridTrace does. Either end can be a component or an empty
+// cell. Layer is the index of the layer that draws the trace. The components at
+// the two ends of the trace can belong to any layer.
 type editorTrace struct {
 	Start        editorPosition   `json:"start"`
 	Path         []editorPosition `json:"path"`

@@ -514,3 +514,175 @@ func TestTraceCenterlinesIncludeOverlays(t *testing.T) {
 	}
 	checkOffsets(t, "overlay start", startOffsets(scene.Options, overlayTrace, []geometry.Trace{{Points: centerlines.Overlays[0][0]}}), []float64{0.5})
 }
+
+// TestTracesShareFreeStarts checks that two traces that leave the same free cell
+// in the same direction form a bundle there, ordered and spaced exactly as they
+// are when they leave the side of a component. Each trace draws a terminal pad
+// at its start, and the pads stay apart.
+func TestTracesShareFreeStarts(t *testing.T) {
+	start, straightEnd, turnEnd := GridPosition{Q: -3}, GridPosition{Q: 1}, GridPosition{Q: -1, R: 2}
+	traces := []GridTrace{
+		// Trace 0 goes straight, so it takes the left lines.
+		{Start: start, Path: path(straightEnd), Lines: 2, HideTerminal: true},
+		// Trace 1 turns right at (-1, 0), so it takes the right lines.
+		{Start: start, Path: path(GridPosition{Q: -1}, turnEnd), Lines: 1, HideTerminal: true},
+	}
+	wantStart := [][]float64{{-1, 0}, {1}}
+	wantEnd := [][]float64{{-0.5, 0.5}, {0}}
+	for _, startsAtComponent := range []bool{true, false} {
+		scene := Scene{
+			Options:    DefaultOptions(),
+			Components: components(straightEnd, turnEnd),
+			Traces:     traces,
+		}
+		name := "free cell"
+		if startsAtComponent {
+			scene.Components = components(start, straightEnd, turnEnd)
+			name = "component"
+		}
+		visual, err := BuildGeometry(scene)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		lines := linesOf(scene.Traces, visual.Traces)
+		for i, trace := range scene.Traces {
+			label := name + " trace " + string(rune('0'+i))
+			checkOffsets(t, label+" start", startOffsets(scene.Options, trace, lines[i]), wantStart[i])
+			checkOffsets(t, label+" end", endOffsets(scene.Options, trace, lines[i]), wantEnd[i])
+		}
+		// Trace 0 runs beside trace 1 until (-1, 0) and has no turn after
+		// that, so it jogs to the center of its destination side. Trace 1
+		// moves at its turn.
+		for i, wantJogs := range []int{1, 0} {
+			for j, line := range lines[i] {
+				if got := jogCount(scene.Options, line); got != wantJogs {
+					t.Errorf("%s: trace %d line %d has %d jogs, want %d", name, i, j, got, wantJogs)
+				}
+			}
+		}
+
+		if startsAtComponent {
+			if len(visual.Terminals) != 0 {
+				t.Errorf("%s: %d terminal pads, want none", name, len(visual.Terminals))
+			}
+			continue
+		}
+		// Each line starts in its own terminal pad at the start cell, which
+		// lies on the line's offset from the lattice line.
+		if len(visual.Terminals) != 3 {
+			t.Fatalf("%s: %d terminal pads, want 3", name, len(visual.Terminals))
+		}
+		center := pointAt(scene.Options, start)
+		east := pointAt(scene.Options, GridPosition{Q: -2})
+		var pads []float64
+		for _, pad := range visual.Terminals {
+			pads = append(pads, sideOffset(geometry.Point{X: pad.X, Y: pad.Y}, center, east)/scene.Options.TraceSpacing)
+			if along := distance(geometry.Point{X: pad.X, Y: pad.Y}, center); along > scene.Options.TraceSpacing*1.5 {
+				t.Errorf("%s: terminal pad (%g, %g) is not at the start cell", name, pad.X, pad.Y)
+			}
+		}
+		checkOffsets(t, name+" pads", pads, []float64{-1, 0, 1})
+		// The lines begin at the edges of their pads.
+		for i, line := range visual.Traces {
+			pad := visual.Terminals[i]
+			if got := distance(line.Points[0], geometry.Point{X: pad.X, Y: pad.Y}); math.Abs(got-scene.Options.NodeRadius) > 1e-9 {
+				t.Errorf("%s: line %d starts %g from the center of its pad, want %g", name, i, got, scene.Options.NodeRadius)
+			}
+		}
+	}
+}
+
+// TestFreeStartSharesBundleWithFreeEnd checks that a trace that starts at a free
+// cell and a trace that ends at the same cell form one bundle if they leave and
+// enter the cell along the same side, so that their lines and terminal pads stay
+// apart.
+func TestFreeStartSharesBundleWithFreeEnd(t *testing.T) {
+	cell, east, turnEnd := GridPosition{}, GridPosition{Q: 3}, GridPosition{Q: 2, R: 2}
+	scene := Scene{
+		Options:    DefaultOptions(),
+		Components: components(east, turnEnd),
+		Traces: []GridTrace{
+			// Trace 0 enters the cell from the east, and it continues
+			// straight on when it is followed away from the cell.
+			{Start: east, Path: path(cell), Lines: 1},
+			// Trace 1 leaves the cell to the east and turns right at (2, 0).
+			{Start: cell, Path: path(GridPosition{Q: 2}, turnEnd), Lines: 1, HideTerminal: true},
+		},
+	}
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := scene.Options
+	lines := linesOf(scene.Traces, visual.Traces)
+	// Seen from the cell looking east, trace 1 turns right, so it takes the
+	// south side and trace 0 takes the north side. Trace 0 travels west, so
+	// the north side lies on its right.
+	checkOffsets(t, "trace 0 end", endOffsets(o, scene.Traces[0], lines[0]), []float64{0.5})
+	checkOffsets(t, "trace 1 start", startOffsets(o, scene.Traces[1], lines[1]), []float64{0.5})
+	if len(visual.Terminals) != 2 {
+		t.Fatalf("%d terminal pads, want 2", len(visual.Terminals))
+	}
+	a, b := visual.Terminals[0], visual.Terminals[1]
+	if got, want := math.Hypot(a.X-b.X, a.Y-b.Y), o.TraceSpacing; math.Abs(got-want) > 1e-9 {
+		t.Errorf("the terminal pads are %g apart, want %g", got, want)
+	}
+}
+
+// TestLoneFreeStartKeepsDestinationOffset checks that a trace whose free start
+// no other trace shares has no bundle there. It starts at the offset of the
+// bundle at its destination, so it runs straight without a jog. A trace whose
+// two ends are both unshared free cells stays centered on the lattice line.
+func TestLoneFreeStartKeepsDestinationOffset(t *testing.T) {
+	start, joiner, end := GridPosition{Q: -3}, GridPosition{Q: 0, R: 2}, GridPosition{Q: 3}
+	scene := Scene{
+		Options:    DefaultOptions(),
+		Components: components(joiner, end),
+		Traces: []GridTrace{
+			{Start: start, Path: path(end), Lines: 1, HideTerminal: true},
+			// Trace 1 joins trace 0 at (0, 0) and enters the west side of
+			// the component at (3, 0) on the south.
+			{Start: joiner, Path: path(GridPosition{}, end), Lines: 1, HideTerminal: true},
+			// Trace 2 runs between two free cells.
+			{Start: GridPosition{Q: -3, R: -2}, Path: path(GridPosition{Q: 1, R: -2}), Lines: 2},
+		},
+	}
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := scene.Options
+	lines := linesOf(scene.Traces, visual.Traces)
+	checkOffsets(t, "trace 0 start", startOffsets(o, scene.Traces[0], lines[0]), []float64{-0.5})
+	checkOffsets(t, "trace 0 end", endOffsets(o, scene.Traces[0], lines[0]), []float64{-0.5})
+	if got := len(lines[0][0].Points); got != 2 {
+		t.Errorf("trace 0 has %d points, want 2", got)
+	}
+	checkOffsets(t, "trace 2 start", startOffsets(o, scene.Traces[2], lines[2]), []float64{-0.5, 0.5})
+	checkOffsets(t, "trace 2 end", endOffsets(o, scene.Traces[2], lines[2]), []float64{-0.5, 0.5})
+	// Trace 0 has a pad at its start, and trace 2 has a pad at each end of
+	// each line.
+	if got := len(visual.Terminals); got != 5 {
+		t.Errorf("%d terminal pads, want 5", got)
+	}
+}
+
+// TestZeroSpacingAtFreeStart checks the error for two traces that start at the
+// same free cell when the trace spacing is zero.
+func TestZeroSpacingAtFreeStart(t *testing.T) {
+	o := DefaultOptions()
+	o.TraceSpacing = 0
+	start := GridPosition{Q: -3}
+	scene := Scene{
+		Options: o,
+		Traces: []GridTrace{
+			{Start: start, Path: path(GridPosition{Q: 1}), Lines: 1},
+			{Start: start, Path: path(GridPosition{Q: -1}, GridPosition{Q: -1, R: 2}), Lines: 1},
+		},
+	}
+	_, err := BuildGeometry(scene)
+	want := "trace 0 starts at the same free cell as another trace but trace spacing is zero"
+	if err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("error = %v, want one that contains %q", err, want)
+	}
+}

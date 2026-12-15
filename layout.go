@@ -26,9 +26,8 @@ var overlayNamePattern = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
 
 // GridOverlay is an additional set of components and traces that is drawn above a
 // Scene's base layers with its own color and glow settings. It is validated like the
-// base scene, so each of its traces must start at a component of the same overlay,
-// and a trace that hides its terminal must also end at one. The other styling comes
-// from the Scene's Options. Traces of different layers that share a side of a
+// base scene, so a trace that hides its terminal must end at a component of the same
+// overlay. The other styling comes from the Scene's Options. Traces of different layers that share a side of a
 // component form one bundle, as described for GridTrace.
 type GridOverlay struct {
 	// Name identifies the overlay and prefixes its SVG IDs. It must start with a
@@ -87,15 +86,19 @@ type GridComponent struct {
 	Hidden      bool
 }
 
-// GridTrace describes a bundle that starts at a component and follows a sequence
-// of straight grid-axis segments. Path contains one or more waypoints after Start;
+// GridTrace describes a bundle that starts at Start and follows a sequence of
+// straight grid-axis segments. Path contains one or more waypoints after Start;
 // intermediate cells may be omitted when a segment continues along a single grid
-// axis. The final position may identify a component or a free terminal location.
-// HideTerminal requires the final position to contain a component and clips each
-// track at that component's outer boundary instead of drawing a terminal circle.
-// If the component at the final position is filled, Render clips the tracks at its
-// boundary whatever the value of HideTerminal, because the fill would cover a
-// terminal pad.
+// axis. Start and the final position may each identify a component of the trace's
+// layer or a free cell, which holds no component of that layer. Render clips each
+// track at the outer boundary of a component at the trace's start, and it draws a
+// terminal pad at a free start. Render also draws a terminal pad at the trace's
+// end, unless HideTerminal is true. HideTerminal requires the final position to
+// contain a component, and Render then clips each track at that component's outer
+// boundary instead of drawing a terminal pad. HideTerminal does not affect the
+// start of the trace. If the component at the final position is filled, Render
+// clips the tracks at its boundary whatever the value of HideTerminal, because the
+// fill would cover a terminal pad.
 //
 // Several traces, including traces of different layers, can leave or enter the
 // same side of a component. Their lines then form one bundle that is centered on
@@ -103,13 +106,16 @@ type GridComponent struct {
 // where two traces separate, the trace that turns further left takes the lines on
 // the left. A trace that ends at a free terminal before it separates from the
 // others counts as continuing straight ahead, and traces that never separate keep
-// the order in which the scene lists them. A trace's position in the bundle at its
-// start can differ from its position in the bundle at its end. The trace moves
-// between the two positions at a turn if it can, or with a short jog along a
-// neighboring grid axis if it cannot. Render returns an error if the trace has
-// no room to move because it shares every cell of its path with other traces of
-// those bundles. A trace that ends at a free terminal keeps its position from
-// the bundle at its start.
+// the order in which the scene lists them. Traces that start or end at the same
+// free cell, and that leave or enter it in the same direction, also form a bundle,
+// so that their lines and terminal pads stay apart. A trace's position in the
+// bundle at its start can differ from its position in the bundle at its end. The
+// trace moves between the two positions at a turn if it can, or with a short jog
+// along a neighboring grid axis if it cannot. Render returns an error if the trace
+// has no room to move because it shares every cell of its path with other traces
+// of those bundles. If one end of a trace is a free cell that no other trace
+// shares, the trace has no bundle at that end, so it keeps its position from the
+// bundle at its other end.
 type GridTrace struct {
 	Start        GridPosition
 	Path         []GridPosition
@@ -434,8 +440,8 @@ func TraceCenterlines(scene Scene) (Centerlines, error) {
 }
 
 // prepareLayer validates one set of components and traces and converts the
-// components to physical geometry. A trace must start at a component of the same
-// set, and a trace that hides its terminal must also end at one.
+// components to physical geometry. A trace that hides its terminal must end at a
+// component of the same set.
 func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTrace) (preparedLayer, error) {
 	layer := preparedLayer{
 		components: make(map[GridPosition]geometry.Component, len(gridComponents)),
@@ -483,9 +489,6 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 		}
 		if len(trace.Path) == 0 {
 			return preparedLayer{}, traceErrorf(traceIndex, "must contain at least one path position")
-		}
-		if _, found := layer.components[trace.Start]; !found {
-			return preparedLayer{}, traceErrorf(traceIndex, "starts at grid position (%d, %d), which has no component", trace.Start.Q, trace.Start.R)
 		}
 		destination := trace.Path[len(trace.Path)-1]
 		if _, found := layer.components[destination]; trace.HideTerminal && !found {
@@ -568,24 +571,36 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 	for traceIndex, trace := range layer.traces {
 		plan := plans[traceIndex]
 		end := trace.Path[len(trace.Path)-1]
+		_, sourceFound := layer.components[trace.Start]
 		destination, destinationFound := layer.components[end]
 		atBorder := layer.endsAtBorder(traceIndex)
 
 		for line := 0; line < trace.Lines; line++ {
 			offset := (float64(line) - float64(trace.Lines-1)/2) * o.TraceSpacing
 			track := geometry.OffsetPolyline(plan.centerline, offset)
-			// Clip the source end at the source boundary. The SVG stroke
-			// extends across that boundary by half its width, keeping the
-			// line connected.
-			sourceWall, sourceMargin, flatEnds := boundary(trace.Start)
-			track, err := clipTrackStartToComponent(track, sourceWall, baseAngle, sourceMargin)
-			if err != nil {
-				return nil, nil, traceErrorf(traceIndex, "line %d: %w", line+1, err)
+			flatEnds := false
+			if sourceFound {
+				// Clip the source end at the source boundary. The SVG stroke
+				// extends across that boundary by half its width, keeping the
+				// line connected.
+				sourceWall, sourceMargin, flatEnd := boundary(trace.Start)
+				flatEnds = flatEnd
+				var err error
+				track, err = clipTrackStartToComponent(track, sourceWall, baseAngle, sourceMargin)
+				if err != nil {
+					return nil, nil, traceErrorf(traceIndex, "line %d: %w", line+1, err)
+				}
+			} else {
+				// A line that starts at a free cell starts in a terminal pad,
+				// and it begins at the edge of the pad.
+				terminals = append(terminals, terminal(track[0]))
+				track = trimStart(track, o.NodeRadius)
 			}
 
 			if atBorder {
 				destinationWall, destinationMargin, flatEnd := boundary(end)
 				flatEnds = flatEnds || flatEnd
+				var err error
 				track, err = clipTrackEndToComponent(track, destinationWall, baseAngle, destinationMargin)
 				if err != nil {
 					return nil, nil, traceErrorf(traceIndex, "line %d: %w", line+1, err)
@@ -607,6 +622,18 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 		}
 	}
 	return traces, terminals, nil
+}
+
+// trimStart returns a copy of track that is shortened at its first point by
+// radius, so that the track meets the edge of a terminal pad there instead of
+// running beneath it. It is the counterpart of geometry.TrimEndpoint, which the
+// renderer applies to the last point of a track.
+func trimStart(track []geometry.Point, radius float64) []geometry.Point {
+	reversed := slices.Clone(track)
+	slices.Reverse(reversed)
+	trimmed := geometry.TrimEndpoint(reversed, radius)
+	slices.Reverse(trimmed)
+	return trimmed
 }
 
 // Render validates, converts, places grid-oriented labels, and renders a scene as SVG.

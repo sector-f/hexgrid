@@ -774,8 +774,8 @@ Choose a tool in the toolbar, either with the mouse or with the key in parenthes
 | --- | --- |
 | Select (S) | Click a component or trace to select it, or Ctrl+click (Command+click on a Mac) to add it to the selection or remove it from the selection. The toolbar then shows the options that the selected items share, and a change in the toolbar applies to every selected item. Press Delete to erase the selection. |
 | Component (C) | Click a cell, or drag across cells, to place components with the chosen style and size. A new component replaces any component that the current layer already has on the cell. |
-| Trace (T) | Click a component to start a trace, and then click to add each corner. Every segment of a trace follows one of the three grid axes, so the editor moves each corner to the nearest cell along an axis. To finish the trace, click a component, or double-click or press Enter to end the trace at a terminal pad. Press Backspace to remove the last corner, or press Escape to discard the trace. |
-| Eraser (E) | Click a component or trace, or drag across several, to erase them. When you erase the last component on a cell, the eraser also erases the traces that start or end at the cell, because every trace must start at a component. |
+| Trace (T) | Click a component or an empty cell to start a trace, and then click to add each corner. A trace that starts at an empty cell starts at a terminal pad. Every segment of a trace follows one of the three grid axes, so the editor moves each corner to the nearest cell along an axis. To finish the trace, click a component, or double-click or press Enter to end the trace at a terminal pad. Press Backspace to remove the last corner, or press Escape to discard the trace. |
+| Eraser (E) | Click a component or trace, or drag across several, to erase them. When you erase the last component on a cell, the traces that start or end at the cell stay in the drawing, and they end at terminal pads on that cell. |
 | Pan (H) | Drag to move a zoomed view. With any tool, you can also pan by dragging with the right or middle mouse button, or by dragging while you hold the space bar. |
 | Move to layer (F) | Click a component or trace to move it to the current layer. |
 
@@ -783,7 +783,7 @@ A component's size is a multiple of the Component radius setting, which is indep
 
 When a trace ends at a component, the trace tool's "End at a component" option decides how the trace ends. Pad ends the trace at a terminal pad inside the component, and Border stops every line of the trace at the component's border. The option does not change a trace that ends at a filled component, because the library always stops such a trace at the component's border.
 
-Several traces can leave or enter the same side of a component, even if they belong to different layers. Their lines then form one bundle that is centered on that side. The traces in the bundle are ordered by where they go, so that they do not cross, and each trace moves to its place in the bundle at its other end at a turn, or with a short jog if it has no turn to use. Traces that end at the same empty cell and enter it from the same direction also form a bundle, so that their lines and terminal pads stay apart. The traces of a hidden layer do not take up room in the bundles.
+Several traces can leave or enter the same side of a component, even if they belong to different layers. Their lines then form one bundle that is centered on that side. The traces in the bundle are ordered by where they go, so that they do not cross, and each trace moves to its place in the bundle at its other end at a turn, or with a short jog if it has no turn to use. Traces that start or end at the same empty cell, and that leave or enter it in the same direction, also form a bundle, so that their lines and terminal pads stay apart. The traces of a hidden layer do not take up room in the bundles.
 
 If the library rejects part of the drawing, for example because the lines of a trace do not fit inside a small component, the editor outlines the trace in red and shows the error. It keeps showing the last image that rendered until you fix the problem.
 
@@ -793,7 +793,7 @@ Layers let you draw in more than one color and stack components on top of each o
 
 The server renders the bottom layer as the scene's base layer and each layer above it as a `hexgrid.GridOverlay`. Each layer can hold its own component on a cell, so you can draw a small component on a higher layer inside a larger one on a lower layer, in the same way that the PCB generator draws its power cores inside its contacts. A trace attaches to a cell rather than to a particular component, so a trace on one layer can end at a component on another layer.
 
-The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components and traces, and it also erases the traces of other layers that end at its components.
+The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components and traces. If the deletion leaves a cell empty, the traces of other layers that end at that cell end at terminal pads there instead.
 
 #### Saving and opening designs
 
@@ -803,7 +803,7 @@ Open SVG can also open an image from any generator. A generator's SVG records th
 
 - If a different version of the generator made the SVG, the regenerated design can differ from the image. The editor still opens the design, and it shows a warning.
 - The editor does not support labels yet, so it leaves out the circuit generator's labels.
-- Some generators attach traces to cells where no layer draws a component. The editor puts invisible components on those cells in a hidden layer named "Hidden anchors," because every trace must start at a component.
+- Some generators attach traces to cells where no layer draws a component. The editor puts invisible components on those cells in a hidden layer named "Hidden anchors." The traces stop at the borders of those components, as they do in the generator's image. Without the components, the traces would start or end at terminal pads.
 
 Opening a design replaces the current drawing and its settings. Undo brings back the previous drawing, but it does not bring back the previous settings.
 

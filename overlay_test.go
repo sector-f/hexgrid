@@ -103,7 +103,10 @@ func TestRenderRejectsInvalidOverlays(t *testing.T) {
 		{"empty color", func(s *Scene) { s.Overlays[0].Color = "" }, `overlay "power": color`},
 		{"invalid color", func(s *Scene) { s.Overlays[0].Color = "url(#a)" }, `overlay "power": color`},
 		{"glow without blur", func(s *Scene) { s.Overlays[0].GlowEnabled = true }, `overlay "power": enabled glow`},
-		{"trace from a base component", func(s *Scene) { s.Overlays[0].Components = nil }, `overlay "power": trace 0 starts`},
+		{"hidden terminal at a base component", func(s *Scene) {
+			s.Overlays[0].Components = nil
+			s.Overlays[0].Traces = []GridTrace{{Start: GridPosition{Q: -2}, Path: []GridPosition{{Q: 2}}, Lines: 1, HideTerminal: true}}
+		}, `overlay "power": trace 0 hides its terminal`},
 		{"two components on one cell", func(s *Scene) {
 			s.Overlays[0].Components = append(slices.Clone(s.Overlays[0].Components), s.Overlays[0].Components[0])
 		}, `overlay "power": multiple components`},
