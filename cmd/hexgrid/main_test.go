@@ -101,7 +101,7 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"vault", "--walls=9"},
 		{"fault", "--width=-1"},
 		{"fault", "--trunk-lines=4"},
-		{"fault", "--component-damage=melt"},
+		{"fault", "--buckle-probability=2"},
 		{"sigil", "--width=-1"},
 		{"sigil", "--symmetry=d4"},
 		{"hive", "--width=-1"},

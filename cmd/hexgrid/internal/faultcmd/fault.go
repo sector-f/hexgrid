@@ -62,7 +62,7 @@ func bindFaultFlags(flags *pflag.FlagSet) *faultFlags {
 	flags.Float64Var(&opts.BendProbability, "bend-probability", opts.BendProbability, "Probability from 0 to 1 that a fracture keeps its new direction as its heading instead of turning back.")
 	flags.Float64Var(&opts.ForkProbability, "fork-probability", opts.ForkProbability, "Probability from 0 to 1 that a fracture forks at each step.")
 	flags.IntVar(&opts.TrunkLines, "trunk-lines", opts.TrunkLines, "Number of parallel traces in each fracture that leaves an impact point (1-3).")
-	flags.StringVar(&opts.ComponentDamage, "component-damage", opts.ComponentDamage, "What a fracture does to a substrate component that it passes through: 'remove' or 'buckle'.")
+	flags.Float64Var(&opts.BuckleProbability, "buckle-probability", opts.BuckleProbability, "Probability from 0 to 1 that a substrate component that a fracture passes through buckles instead of disappearing.")
 
 	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
 	flags.Float64Var(&opts.ComponentStrokeWidth, "component-stroke-width", opts.ComponentStrokeWidth, "Component outline width, in inches.")
@@ -98,7 +98,7 @@ func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "fault",
 		Short: "Generate a fractured-substrate SVG",
-		Long: "Generate fractures in an ordered substrate. The generator covers the canvas with a regular lattice of small components and straight traces, and then it grows branching fractures from a few impact points. The fractures cut the substrate traces that they cross, and they remove the substrate components that they pass through, or, with --component-damage buckle, make those components buckle into larger ones.\n\n" +
+		Long: "Generate fractures in an ordered substrate. The generator covers the canvas with a regular lattice of small components and straight traces, and then it grows branching fractures from a few impact points. The fractures cut the substrate traces that they cross, and each substrate component that a fracture passes through either disappears or buckles into a larger component.\n\n" +
 			"All dimension flags use inches.",
 		Args: cobra.NoArgs,
 	}
