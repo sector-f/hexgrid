@@ -52,6 +52,6 @@ This image uses flat hexagons, a glow on the substrate as well as on the fractur
 
 ## Buckled components
 
-This image uses the same seed as the second image. With `--component-damage buckle`, the substrate components that the fractures pass through stay in place instead of disappearing, and they buckle into larger double and triple components.
+This image uses the same seed as the second image. With `--buckle-probability 0.4`, each substrate component that a fracture passes through has a 40% chance to stay in place and buckle into a larger double or triple component. The other components that the fractures pass through disappear, as they do in the second image.
 
 ![Buckled components](09-buckled.svg)

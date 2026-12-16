@@ -3,26 +3,15 @@
 // lattice of small components that short, straight traces connect. It then
 // grows fracture trees from a few impact points along the lattice axes. Each
 // fracture cuts the substrate traces that it crosses into stubs that end in
-// terminal pads. A fracture also removes each substrate component that it
-// passes through, or, if Options.ComponentDamage asks for it, the component
-// buckles into a larger double or triple component.
+// terminal pads. Each substrate component that a fracture passes through either
+// disappears or buckles into a larger double or triple component, and
+// Options.BuckleProbability sets the chance that it buckles.
 package fault
 
 import (
 	"fmt"
 	"math"
 	"strings"
-)
-
-// The values that Options.ComponentDamage accepts.
-const (
-	// DamageRemove removes each substrate component that a fracture passes
-	// through, and it cuts the substrate traces that lead to the component.
-	DamageRemove = "remove"
-	// DamageBuckle keeps each substrate component that a fracture passes
-	// through, and it draws the component as a larger double or triple
-	// component.
-	DamageBuckle = "buckle"
 )
 
 // Options contains the settings used to generate a fault image. All dimensions
@@ -95,10 +84,13 @@ type Options struct {
 	// TrunkLines is the number of parallel traces (1-3) in each fracture that
 	// leaves an impact point. Every branch of a fracture has one trace.
 	TrunkLines int
-	// ComponentDamage selects what happens to a substrate component that a
-	// fracture passes through. It is DamageRemove or DamageBuckle, and an
-	// empty value means DamageRemove.
-	ComponentDamage string
+	// BuckleProbability is the probability, from 0 to 1, that a substrate
+	// component that a fracture passes through buckles into a larger double
+	// or triple component. Every other such component disappears, and the
+	// substrate traces that lead to it end in terminal pads beside the
+	// fracture. If BuckleProbability is 0, every such component disappears,
+	// and if it is 1, every such component buckles.
+	BuckleProbability float64
 
 	// Pitch is the center-to-center spacing of neighboring lattice positions.
 	// The sizes of the components scale with the pitch.
@@ -152,7 +144,6 @@ func DefaultOptions() Options {
 		BendProbability:             0.2,
 		ForkProbability:             0.06,
 		TrunkLines:                  2,
-		ComponentDamage:             DamageRemove,
 		Pitch:                       0.1,
 		ComponentStrokeWidth:        0.006,
 		ComponentMiddleHexagonScale: 0.60,
@@ -192,12 +183,6 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if o.Orientation != "pointy" && o.Orientation != "flat" {
 		return o, fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")
-	}
-	if o.ComponentDamage == "" {
-		o.ComponentDamage = DamageRemove
-	}
-	if o.ComponentDamage != DamageRemove && o.ComponentDamage != DamageBuckle {
-		return o, fmt.Errorf("component damage must be either %q or %q", DamageRemove, DamageBuckle)
 	}
 
 	for _, item := range []struct {
@@ -268,6 +253,7 @@ func normalizeOptions(o Options) (Options, error) {
 		{"turn probability", o.TurnProbability},
 		{"bend probability", o.BendProbability},
 		{"fork probability", o.ForkProbability},
+		{"buckle probability", o.BuckleProbability},
 	} {
 		if !isFinite(item.value) || item.value < 0 || item.value > 1 {
 			return o, fmt.Errorf("%s must be between 0 and 1", item.name)

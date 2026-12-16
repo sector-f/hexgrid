@@ -18,9 +18,9 @@ var substrateDirections = []int{0, 1, 5}
 type substrate struct {
 	spacing    int
 	directions []int
-	// removeCracked reports whether a fracture removes the components that it
-	// passes through instead of buckling them.
-	removeCracked bool
+	// buckled maps each component that buckled under a fracture to its new
+	// style. applyDamage fills it in.
+	buckled map[hexgrid.GridPosition]hexgrid.ComponentStyle
 	// positions lists the substrate components in a fixed order.
 	positions []hexgrid.GridPosition
 	isPresent map[hexgrid.GridPosition]bool
@@ -32,10 +32,10 @@ type substrate struct {
 // every lattice axis.
 func newSubstrate(o Options, cells []hexgrid.GridPosition) *substrate {
 	s := &substrate{
-		spacing:       o.SubstrateSpacing,
-		directions:    substrateDirections[:o.SubstrateAxes],
-		removeCracked: o.ComponentDamage == DamageRemove,
-		isPresent:     make(map[hexgrid.GridPosition]bool),
+		spacing:    o.SubstrateSpacing,
+		directions: substrateDirections[:o.SubstrateAxes],
+		isPresent:  make(map[hexgrid.GridPosition]bool),
+		buckled:    make(map[hexgrid.GridPosition]hexgrid.ComponentStyle),
 	}
 	for _, cell := range cells {
 		if mod(cell.Q, s.spacing) != 0 || mod(cell.R, s.spacing) != 0 {
@@ -47,17 +47,39 @@ func newSubstrate(o Options, cells []hexgrid.GridPosition) *substrate {
 	return s
 }
 
-// isDestroyed reports whether a crater or a fracture destroys the substrate
-// component at p.
-func (s *substrate) isDestroyed(f *fractures, p hexgrid.GridPosition) bool {
-	return f.inCrater(p) || (s.removeCracked && f.isCracked[p])
+// applyDamage decides the fate of each component that a fracture passes
+// through. With probability o.BuckleProbability, the component buckles into a
+// double or triple component, which applyDamage chooses at random. Otherwise,
+// the fracture destroys the component.
+func (s *substrate) applyDamage(o Options, rng *rand.Rand, f *fractures) {
+	for _, position := range s.positions {
+		if !f.isCracked[position] || f.inCrater(position) {
+			continue
+		}
+		if rng.Float64() >= o.BuckleProbability {
+			continue
+		}
+		style := hexgrid.ComponentStyleDouble
+		if rng.Intn(2) == 0 {
+			style = hexgrid.ComponentStyleTriple
+		}
+		s.buckled[position] = style
+	}
 }
 
-// components returns the substrate components. The impacts destroy the
-// components in their craters. A fracture also destroys each component that it
-// passes through, or, if s.removeCracked is false, the component buckles into a
-// larger double or triple component.
-func (s *substrate) components(rng *rand.Rand, f *fractures) []hexgrid.GridComponent {
+// isDestroyed reports whether a crater or a fracture destroys the substrate
+// component at p. The caller must call applyDamage first.
+func (s *substrate) isDestroyed(f *fractures, p hexgrid.GridPosition) bool {
+	if f.inCrater(p) {
+		return true
+	}
+	_, buckled := s.buckled[p]
+	return f.isCracked[p] && !buckled
+}
+
+// components returns the substrate components that survive, including the
+// buckled ones. The caller must call applyDamage first.
+func (s *substrate) components(f *fractures) []hexgrid.GridComponent {
 	var result []hexgrid.GridComponent
 	for _, position := range s.positions {
 		if s.isDestroyed(f, position) {
@@ -68,11 +90,8 @@ func (s *substrate) components(rng *rand.Rand, f *fractures) []hexgrid.GridCompo
 			Style:       hexgrid.ComponentStyleSingle,
 			RadiusScale: substrateScale,
 		}
-		if f.isCracked[position] {
-			component.Style = hexgrid.ComponentStyleDouble
-			if rng.Intn(2) == 0 {
-				component.Style = hexgrid.ComponentStyleTriple
-			}
+		if style, ok := s.buckled[position]; ok {
+			component.Style = style
 			component.RadiusScale = buckledScale
 		}
 		result = append(result, component)
@@ -83,7 +102,8 @@ func (s *substrate) components(rng *rand.Rand, f *fractures) []hexgrid.GridCompo
 // traces returns the substrate traces. Each trace connects a component to its
 // neighbor along one of the substrate's directions. If fractures or craters cut
 // the trace, traces returns the uncut stretches of the trace as separate stubs,
-// and each stub ends in a terminal pad where it was cut.
+// and each stub ends in a terminal pad where it was cut. The caller must call
+// applyDamage first.
 func (s *substrate) traces(f *fractures) []hexgrid.GridTrace {
 	var result []hexgrid.GridTrace
 	for _, from := range s.positions {

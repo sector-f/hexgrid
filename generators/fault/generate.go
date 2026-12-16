@@ -83,6 +83,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	s.applyDamage(o, rng, f)
 
 	return hexgrid.Scene{
 		Options: renderOptions(o),
@@ -93,7 +94,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 				GlowEnabled:    o.BaseGlow,
 				GlowBlurRadius: o.BaseGlowBlurRadius,
 				GlowOpacity:    o.BaseGlowOpacity,
-				Components:     s.components(rng, f),
+				Components:     s.components(f),
 				Traces:         s.traces(f),
 			},
 			{

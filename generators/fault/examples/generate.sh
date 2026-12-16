@@ -40,7 +40,7 @@ dark='#0b0b16'
   -o 08-neon.svg
 
 ./hexgrid fault --seed 1 --background "$dark" \
-  --component-damage buckle \
+  --buckle-probability 0.4 \
   -o 09-buckled.svg
 
 rm hexgrid
