@@ -41,6 +41,7 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.Emitters = 6
 			o.BaseLines = 2
 			o.AccentLines = 3
+			o.JunctionScale = 0.42
 			o.GapMargin = 0
 		}},
 		{"dense", func(o *Options) {
@@ -54,6 +55,7 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.MinRings, o.MaxRings = 1, 3
 			o.AccentRings = 4
 			o.GapMargin = 3
+			o.JunctionScale = 0.5
 		}},
 	}
 

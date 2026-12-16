@@ -42,9 +42,10 @@
 
         <div class="section-title">Interference</div>
         <div class="fields">
-          <div class="field full"><label for="gapMargin">Gap margin (cells)</label><input id="gapMargin" name="GapMargin" type="number" min="0" max="3" step="1" required></div>
+          <div class="field"><label for="gapMargin">Gap margin (cells)</label><input id="gapMargin" name="GapMargin" type="number" min="0" max="3" step="1" required></div>
+          <div class="field"><label for="junctionScale">Junction size</label><input id="junctionScale" name="JunctionScale" type="number" min="0.001" step="0.01" required></div>
         </div>
-        <div class="hint">Two rings meet in phase if their ring numbers are both even or both odd. Where rings meet in phase, the generator joins them at a small filled junction and bundles their traces wherever they run along the same cells. Where rings meet out of phase, the stronger ring wins and the weaker ring breaks, with terminal pads at the gap. The accent rings always win, and otherwise the ring that is closer to its emitter wins. The gap margin is the number of extra cells that a broken ring gives up on each side of the meeting point.</div>
+        <div class="hint">Two rings meet in phase if their ring numbers are both even or both odd. Where rings meet in phase, the generator joins them at a small filled junction and bundles their traces wherever they run along the same cells. Where rings meet out of phase, the stronger ring wins and the weaker ring breaks, with terminal pads at the gap. The accent rings always win, and otherwise the ring that is closer to its emitter wins. The gap margin is the number of extra cells that a broken ring gives up on each side of the meeting point. The junction size is the radius of each junction as a fraction of the grid pitch. A smaller junction holds fewer parallel traces, so more of the weaker rings break where several rings meet. Junctions larger than about 0.58 overlap their neighbors.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">

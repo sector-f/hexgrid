@@ -77,6 +77,12 @@ type Options struct {
 	// Pitch is the center-to-center spacing of neighboring lattice positions.
 	// The sizes of the components scale with the pitch.
 	Pitch float64
+	// JunctionScale is the radius of the filled junction components, as a
+	// fraction of the pitch. A smaller junction holds fewer parallel traces,
+	// so more of the weaker in-phase rings break where several rings meet.
+	// Junctions larger than about 0.58 overlap the junctions in neighboring
+	// cells.
+	JunctionScale float64
 	// ComponentStrokeWidth is the outline width of the emitter components.
 	ComponentStrokeWidth float64
 	// ComponentMiddleHexagonScale and ComponentInnerHexagonScale set the sizes
@@ -125,6 +131,7 @@ func DefaultOptions() Options {
 		AccentLines:                 2,
 		GapMargin:                   1,
 		Pitch:                       0.12,
+		JunctionScale:               0.3,
 		ComponentStrokeWidth:        0.006,
 		ComponentMiddleHexagonScale: 0.60,
 		ComponentInnerHexagonScale:  0.34,
@@ -228,11 +235,15 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, fmt.Errorf("ring counts must satisfy 1 <= minimum <= maximum <= 40")
 	}
 
+	if !isFinite(o.JunctionScale) || o.JunctionScale <= 0 {
+		return o, fmt.Errorf("junction scale must be finite and greater than zero")
+	}
+
 	// Where two rings run along the same cells, their traces form one bundle,
 	// and that bundle must fit inside the junction components at its ends.
 	// The generator breaks a third ring that does not fit.
 	if junctionLines(o) < 2*max(o.BaseLines, o.AccentLines) {
-		return o, fmt.Errorf("two rings of %d traces are too wide for the junction components at pitch %g; reduce the trace spacing or the line counts, or increase the pitch", max(o.BaseLines, o.AccentLines), o.Pitch)
+		return o, fmt.Errorf("two rings of %d traces are too wide for the junction components at pitch %g and junction scale %g; reduce the trace spacing or the line counts, or increase the junction scale or the pitch", max(o.BaseLines, o.AccentLines), o.Pitch, o.JunctionScale)
 	}
 	if o.NodeRadius+o.TraceStrokeWidth >= o.Pitch/4 {
 		return o, fmt.Errorf("node radius must be less than a quarter of the pitch")

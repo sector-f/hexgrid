@@ -55,9 +55,9 @@ A ring leaves out the positions within two steps of any other emitter, so that i
 At each lattice position that several rings pass through, the strongest of those rings wins. An accent ring is stronger than any base ring. Of two base rings, the ring that is closer to its emitter is stronger, and of two rings that are equally close to their emitters, the ring of the emitter that the generator placed first is stronger.
 
 - **Destructive interference.** Each ring that is out of phase with the winner breaks at that position. It also gives up `GapMargin` positions on each side, so that the gap is wide enough to see. The broken ends of the ring end in terminal pads, so a ring that crosses many stronger rings becomes a row of short stubs. The accent rings never break.
-- **Constructive interference.** The rings that are in phase with the winner keep the position. Where they cross at a single position, the generator places a small filled junction component there, and the rings end flush at the junction. Where they run along the same positions for a stretch, the generator places a junction at each end of the stretch, and the traces of the rings form one bundle between the two junctions. A junction belongs to the accent layer if an accent ring ends at it, and to the base layer otherwise.
+- **Constructive interference.** The rings that are in phase with the winner keep the position. Where they cross at a single position, the generator places a small filled junction component there, and the rings end flush at the junction. `JunctionScale` sets the radius of the junctions as a fraction of the pitch. Where they run along the same positions for a stretch, the generator places a junction at each end of the stretch, and the traces of the rings form one bundle between the two junctions. A junction belongs to the accent layer if an accent ring ends at it, and to the base layer otherwise.
 
-A junction can hold only so many parallel traces at one of its sides. Where the in-phase rings that meet at a position have more traces together than a junction can hold, the weakest of them break in the same way as a ring that is out of phase. With the default sizes, a junction holds 6 traces.
+A junction can hold only so many parallel traces at one of its sides. Where the in-phase rings that meet at a position have more traces together than a junction can hold, the weakest of them break in the same way as a ring that is out of phase. With the default sizes, a junction holds 4 traces, which is enough for an accent ring and two base rings. A smaller `JunctionScale` makes a junction hold fewer traces, so more of the weaker rings break.
 
 ## Options
 
@@ -83,6 +83,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `GapMargin` | `1` | Number of extra positions, from 0 to 3, that a broken ring gives up on each side of the position where it breaks. |
 | `Align` | `false` | Places every emitter so that the sides of all the rings lie on shared lattice lines. |
 | `Pitch` | `0.12` | Distance between neighboring lattice positions. |
+| `JunctionScale` | `0.3` | Radius of the filled junctions, as a fraction of the pitch. Junctions larger than about 0.58 overlap the junctions in neighboring cells. |
 | `ComponentStrokeWidth` | `0.006` | Outline width of the emitters. |
 | `ComponentMiddleHexagonScale`, `ComponentInnerHexagonScale` | `0.60`, `0.34` | Sizes of the inner outlines of the emitters, relative to the outer radius. |
 | `TraceStrokeWidth` | `0.005` | Width of each trace. |
@@ -92,4 +93,4 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `GridStrokeWidth` | `0.003` | Outline width of the background hexagons. |
 | `Seed` | `nil` | Seed for reproducible output. If it is nil, `Generate` chooses a new seed. |
 
-`Validate` rejects a combination of `Pitch`, `TraceSpacing`, `TraceStrokeWidth`, `BaseLines`, and `AccentLines` in which two of the widest rings do not fit inside a junction together. `Validate` also requires the terminal pads to stay smaller than a quarter of the pitch. If you reduce the pitch, reduce the trace spacing, the stroke widths, and the node radius as well.
+`Validate` rejects a combination of `Pitch`, `JunctionScale`, `TraceSpacing`, `TraceStrokeWidth`, `BaseLines`, and `AccentLines` in which two of the widest rings do not fit inside a junction together. With the default trace sizes and the default line counts, the smallest junction scale that `Validate` accepts is about 0.26. Rings of three traces need a junction scale of about 0.41 or more with the default trace sizes. `Validate` also requires the terminal pads to stay smaller than a quarter of the pitch. If you reduce the pitch, reduce the trace spacing, the stroke widths, and the node radius as well.

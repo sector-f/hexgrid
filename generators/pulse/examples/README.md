@@ -28,7 +28,7 @@ With `--ring-spacing 2 --min-rings 8 --max-rings 14 --accent-rings 18`, the ring
 
 ## Wide rings
 
-With `--emitters 2 --ring-spacing 4`, two base emitters and the accent emitter send widely spaced rings across the whole canvas. With `--base-lines 2 --accent-lines 3`, each base ring has two parallel traces and each accent ring has three.
+With `--emitters 2 --ring-spacing 4`, two base emitters and the accent emitter send widely spaced rings across the whole canvas. With `--base-lines 2 --accent-lines 3`, each base ring has two parallel traces and each accent ring has three. Such wide rings fit inside the junctions only if the junctions are larger than the default, so the image also uses `--junction-scale 0.42`.
 
 ![Wide rings](05-wide.svg)
 
@@ -49,3 +49,9 @@ This image uses flat hexagons. With `--gap-margin 0`, a broken ring gives up onl
 This image uses the same seed as the second image. With `--show-background-grid`, the generator draws the background hexagon grid in the base color.
 
 ![Background grid](08-grid.svg)
+
+## Large junctions
+
+This image uses the same seed as the second image. With `--junction-scale 0.5`, the filled junctions where rings meet in phase are two thirds wider than the default junctions, so the junctions stand out as a pattern of bright dots across the rings.
+
+![Large junctions](09-large-junctions.svg)

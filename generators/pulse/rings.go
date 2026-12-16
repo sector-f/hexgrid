@@ -2,6 +2,7 @@ package pulse
 
 import (
 	"context"
+	"math"
 	"slices"
 
 	"github.com/sector-f/hexgrid"
@@ -172,15 +173,22 @@ func (w *wavefronts) claims() map[hexgrid.GridPosition][]int {
 	return result
 }
 
+// maxJunctionLines is more lines than all the rings of the most emitters that
+// Validate allows can bring to one cell. junctionLines returns no more than
+// this number, so that a huge junction does not overflow an int.
+const maxJunctionLines = 1 << 20
+
 // junctionLines returns the greatest number of lines that a junction
-// component can hold at one of its sides.
+// component can hold at one of its sides. The renderer requires a bundle of n
+// lines to satisfy (n-1)*TraceSpacing/2 + TraceStrokeWidth/2 < apothem, so n-1
+// is the greatest integer below room, which is ceil(room)-1.
 func junctionLines(o Options) int {
-	apothem := junctionScale * o.Pitch * sqrt3 / 2
-	lines := 1
-	for float64(lines)*o.TraceSpacing/2+o.TraceStrokeWidth/2 < apothem {
-		lines++
+	apothem := o.JunctionScale * o.Pitch * sqrt3 / 2
+	room := (apothem - o.TraceStrokeWidth/2) / (o.TraceSpacing / 2)
+	if room <= 0 {
+		return 0
 	}
-	return lines
+	return int(math.Ceil(min(room, maxJunctionLines)))
 }
 
 // breakRings breaks the rings that lose a cell to a stronger ring. At each

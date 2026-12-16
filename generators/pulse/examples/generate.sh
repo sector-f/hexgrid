@@ -23,7 +23,7 @@ dark='#0b0b16'
 
 ./hexgrid pulse --seed 4 --background "$dark" \
   --emitters 2 --ring-spacing 4 --min-rings 10 --max-rings 14 --accent-rings 16 \
-  --base-lines 2 --accent-lines 3 \
+  --base-lines 2 --accent-lines 3 --junction-scale 0.42 \
   -o 05-wide.svg
 
 ./hexgrid pulse --seed 5 --background "$dark" \
@@ -39,5 +39,9 @@ dark='#0b0b16'
 ./hexgrid pulse --seed 1 --background "$dark" \
   --show-background-grid \
   -o 08-grid.svg
+
+./hexgrid pulse --seed 1 --background "$dark" \
+  --junction-scale 0.5 \
+  -o 09-large-junctions.svg
 
 rm hexgrid

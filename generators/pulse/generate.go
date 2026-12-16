@@ -14,16 +14,19 @@ import (
 const sqrt3 = 1.7320508075688772935
 
 // The radius scales below are fractions of the pitch, because the scene sets
-// Options.ComponentRadius to the pitch.
+// Options.ComponentRadius to the pitch. Options.JunctionScale sets the radius
+// scale of the junctions.
 const (
-	// junctionScale is the radius scale of the filled component where rings
-	// meet in phase.
-	junctionScale = 0.42
 	// maxBaseEmitterScale and maxAccentEmitterScale are the radius scales of
 	// the emitter components when the rings are far enough apart.
 	maxBaseEmitterScale   = 1.3
 	maxAccentEmitterScale = 1.6
 )
+
+// junctionOverlapScale is the junction scale at which two junctions in
+// neighboring cells touch. Their centers lie one pitch apart, and each
+// junction reaches its apothem, scale*sqrt3/2 pitches, toward the other.
+const junctionOverlapScale = 1 / sqrt3
 
 // emitterScales returns the radius scales of a base emitter and of the accent
 // emitter. An emitter shrinks with the ring spacing, so that it stays clear of
@@ -47,6 +50,13 @@ func GenerateContext(ctx context.Context, options Options) (string, error) {
 	}
 	svg, err := hexgrid.Render(scene)
 	if err != nil {
+		// Overlapping junctions are the usual reason why the renderer rejects
+		// a pulse scene, because the short traces between two neighboring
+		// junctions then have no room. The renderer's message names only the
+		// trace, so the hint names the option to change.
+		if options.JunctionScale > junctionOverlapScale {
+			return "", fmt.Errorf("render pulse image: %w (junctions with a scale above %.2f can overlap their neighbors, so try a smaller junction scale)", err, junctionOverlapScale)
+		}
 		return "", fmt.Errorf("render pulse image: %w", err)
 	}
 	return svg, nil
@@ -178,7 +188,7 @@ func (w *wavefronts) scene(metadata string) hexgrid.Scene {
 		}
 	}
 	for _, p := range w.junctionOrder {
-		component := hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleFilled, RadiusScale: junctionScale}
+		component := hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleFilled, RadiusScale: o.JunctionScale}
 		switch {
 		case usedByAccent[p]:
 			accent.Components = append(accent.Components, component)

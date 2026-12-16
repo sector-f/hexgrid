@@ -3,7 +3,9 @@ package pulse
 import (
 	"context"
 	"errors"
+	"math"
 	"math/rand"
+	"strings"
 	"testing"
 
 	"github.com/sector-f/hexgrid"
@@ -114,6 +116,9 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"negative gap margin", func(o *Options) { o.GapMargin = -1 }},
 		{"large gap margin", func(o *Options) { o.GapMargin = 4 }},
 		{"bundle too wide", func(o *Options) { o.AccentLines, o.TraceSpacing = 3, 0.03 }},
+		{"zero junction scale", func(o *Options) { o.JunctionScale = 0 }},
+		{"infinite junction scale", func(o *Options) { o.JunctionScale = math.Inf(1) }},
+		{"junctions too small for the rings", func(o *Options) { o.JunctionScale = 0.2 }},
 		{"large terminal pads", func(o *Options) { o.NodeRadius = 0.03 }},
 	}
 	if err := DefaultOptions().Validate(); err != nil {
@@ -175,6 +180,7 @@ func interferenceOptions() map[string]Options {
 	// some rings break because they do not fit.
 	crowded := aligned
 	crowded.BaseLines, crowded.AccentLines = 2, 3
+	crowded.JunctionScale = 0.42
 	return map[string]Options{"default": DefaultOptions(), "dense": dense, "aligned": aligned, "crowded": crowded}
 }
 
@@ -237,6 +243,65 @@ func TestFreeEndsBelongToOneRing(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestJunctionLinesMatchesTheRenderersFit(t *testing.T) {
+	for _, scale := range []float64{0.26, 0.3, 0.42, 0.6, 1, 2.5} {
+		opts := DefaultOptions()
+		opts.JunctionScale = scale
+		lines := junctionLines(opts)
+		apothem := scale * opts.Pitch * sqrt3 / 2
+		halfWidth := func(n int) float64 { return float64(n-1)*opts.TraceSpacing/2 + opts.TraceStrokeWidth/2 }
+		if halfWidth(lines) >= apothem {
+			t.Errorf("scale %g: %d lines do not fit, but junctionLines returned them", scale, lines)
+		}
+		if halfWidth(lines+1) < apothem {
+			t.Errorf("scale %g: %d lines fit, but junctionLines returned %d", scale, lines+1, lines)
+		}
+	}
+	opts := DefaultOptions()
+	opts.JunctionScale = 1e300
+	if got := junctionLines(opts); got != maxJunctionLines {
+		t.Errorf("lines for a huge junction = %d, want %d", got, maxJunctionLines)
+	}
+}
+
+func TestOverlappingJunctionsNameTheJunctionScale(t *testing.T) {
+	opts := DefaultOptions()
+	opts.JunctionScale = 0.8
+	opts.Seed = new(int64(1))
+	_, err := Generate(opts)
+	if err == nil {
+		t.Fatal("seed 1 places neighboring junctions, so junctions of scale 0.8 should overlap and fail to render")
+	}
+	if !strings.Contains(err.Error(), "junction scale") {
+		t.Errorf("error = %v, want a hint about the junction scale", err)
+	}
+}
+
+func TestJunctionsUseJunctionScale(t *testing.T) {
+	opts := DefaultOptions()
+	opts.JunctionScale = 0.42
+	opts.Seed = new(int64(1))
+	scene, err := GenerateScene(t.Context(), opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	junctions := 0
+	for _, layer := range scene.Layers {
+		for _, component := range layer.Components {
+			if component.Style != hexgrid.ComponentStyleFilled {
+				continue
+			}
+			junctions++
+			if component.RadiusScale != opts.JunctionScale {
+				t.Errorf("junction at %v has radius scale %g, want %g", component.Position, component.RadiusScale, opts.JunctionScale)
+			}
+		}
+	}
+	if junctions == 0 {
+		t.Fatal("the scene has no junctions, so the test checks nothing")
 	}
 }
 
