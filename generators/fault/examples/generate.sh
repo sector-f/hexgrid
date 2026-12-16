@@ -39,4 +39,8 @@ dark='#0b0b16'
   --base-color '#2bd9e6' --accent-color '#ff3fb4' \
   -o 08-neon.svg
 
+./hexgrid fault --seed 1 --background "$dark" \
+  --component-damage buckle \
+  -o 09-buckled.svg
+
 rm hexgrid

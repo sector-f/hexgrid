@@ -4,7 +4,7 @@ These images show the `fault` generator. `generate.sh` builds `hexgrid` and rege
 
 ## Default options
 
-`hexgrid fault --seed 1` uses the default colors and a transparent background. Three impact points each send three to five fractures through a substrate whose traces run along two lattice axes. The fractures cut the substrate traces that they cross, and the substrate components that they pass through buckle into larger double and triple components.
+`hexgrid fault --seed 1` uses the default colors and a transparent background. Three impact points each send three to five fractures through a substrate whose traces run along two lattice axes. The fractures cut the substrate traces that they cross, and they remove the substrate components that they pass through. Each cut trace ends in a terminal pad beside the fracture.
 
 ![Default options](01-defaults.svg)
 
@@ -49,3 +49,9 @@ With `--turn-probability 0`, the fractures never turn, so each fracture runs in 
 This image uses flat hexagons, a glow on the substrate as well as on the fractures, and three parallel traces in each fracture that leaves an impact point.
 
 ![Neon](08-neon.svg)
+
+## Buckled components
+
+This image uses the same seed as the second image. With `--component-damage buckle`, the substrate components that the fractures pass through stay in place instead of disappearing, and they buckle into larger double and triple components.
+
+![Buckled components](09-buckled.svg)

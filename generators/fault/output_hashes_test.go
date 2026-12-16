@@ -45,6 +45,7 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.BendProbability = 0.5
 			o.ForkProbability = 0.15
 			o.TrunkLines = 3
+			o.ComponentDamage = DamageBuckle
 		}},
 		{"shattered", func(o *Options) {
 			o.SubstrateAxes = 1

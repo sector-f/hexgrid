@@ -1,6 +1,6 @@
 # `generators/fault`
 
-The `fault` package generates artwork in which fractures propagate through an ordered substrate. The generator first covers the canvas with a regular lattice of small components that short, straight traces connect. It then grows branching fractures from a few impact points along the lattice axes. Each fracture cuts the substrate traces that it crosses, and each substrate component that a fracture passes through buckles into a larger component. The image contrasts the rigid, repeating substrate with the sharp, branching fractures, so it can read as a cracked screen, a chip after thermal shock, or a security system that shatters under an intrusion. The [examples](examples/README.md) show the range of images that the options produce.
+The `fault` package generates artwork in which fractures propagate through an ordered substrate. The generator first covers the canvas with a regular lattice of small components that short, straight traces connect. It then grows branching fractures from a few impact points along the lattice axes. Each fracture cuts the substrate traces that it crosses, and it removes each substrate component that it passes through, or, if you choose, makes the component buckle into a larger component. The image contrasts the rigid, repeating substrate with the sharp, branching fractures, so it can read as a cracked screen, a chip after thermal shock, or a security system that shatters under an intrusion. The [examples](examples/README.md) show the range of images that the options produce.
 
 The package uses `github.com/sector-f/hexgrid` to render the image, so the output uses the same components, trace bundles, terminal pads, glow, and background grid as the other generators.
 
@@ -61,7 +61,14 @@ The fractures that leave the impact points have `TrunkLines` parallel traces, an
 
 ### Damage
 
-Where a fracture crosses a substrate trace, the generator removes the part of the trace that lies in the fracture's path and keeps the rest of the trace as stubs. Each stub ends in a terminal pad beside the fracture, so the substrate looks physically severed. Where a fracture passes through a substrate component, the component survives, but it becomes a larger double or triple component, as if it buckled under the stress.
+Where a fracture crosses a substrate trace, the generator removes the part of the trace that lies in the fracture's path and keeps the rest of the trace as stubs. Each stub ends in a terminal pad beside the fracture, so the substrate looks physically severed.
+
+`ComponentDamage` selects what happens where a fracture passes through a substrate component:
+
+| Value | Effect |
+| --- | --- |
+| `"remove"` | The generator removes the component. The traces that led to the component end in terminal pads one step before the fracture, in the same way as any other trace that a fracture cuts. |
+| `"buckle"` | The component survives, but it becomes a larger double or triple component, as if it buckled under the stress. The traces that lead to the component still end at it, unless the fracture cuts them on the way. |
 
 ## Options
 
@@ -88,6 +95,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `BendProbability` | `0.2` | Probability that a tip keeps its new direction as its heading instead of turning back. |
 | `ForkProbability` | `0.06` | Probability that a fracture tip forks at a step. |
 | `TrunkLines` | `2` | Number of parallel traces in each fracture that leaves an impact point, from 1 to 3. |
+| `ComponentDamage` | `"remove"` | What happens to a substrate component that a fracture passes through, either `"remove"` or `"buckle"`. An empty value means `"remove"`. |
 | `Pitch` | `0.1` | Distance between neighboring lattice positions. |
 | `ComponentStrokeWidth` | `0.006` | Outline width of the components. |
 | `ComponentMiddleHexagonScale`, `ComponentInnerHexagonScale` | `0.60`, `0.34` | Sizes of the inner outlines of double and triple components, relative to the outer radius. |

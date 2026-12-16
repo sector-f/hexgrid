@@ -18,6 +18,9 @@ var substrateDirections = []int{0, 1, 5}
 type substrate struct {
 	spacing    int
 	directions []int
+	// removeCracked reports whether a fracture removes the components that it
+	// passes through instead of buckling them.
+	removeCracked bool
 	// positions lists the substrate components in a fixed order.
 	positions []hexgrid.GridPosition
 	isPresent map[hexgrid.GridPosition]bool
@@ -29,9 +32,10 @@ type substrate struct {
 // every lattice axis.
 func newSubstrate(o Options, cells []hexgrid.GridPosition) *substrate {
 	s := &substrate{
-		spacing:    o.SubstrateSpacing,
-		directions: substrateDirections[:o.SubstrateAxes],
-		isPresent:  make(map[hexgrid.GridPosition]bool),
+		spacing:       o.SubstrateSpacing,
+		directions:    substrateDirections[:o.SubstrateAxes],
+		removeCracked: o.ComponentDamage == DamageRemove,
+		isPresent:     make(map[hexgrid.GridPosition]bool),
 	}
 	for _, cell := range cells {
 		if mod(cell.Q, s.spacing) != 0 || mod(cell.R, s.spacing) != 0 {
@@ -43,13 +47,20 @@ func newSubstrate(o Options, cells []hexgrid.GridPosition) *substrate {
 	return s
 }
 
-// components returns the substrate components. A component that a fracture
-// passes through buckles into a larger double or triple component, and the
-// impacts destroy the components in their craters.
+// isDestroyed reports whether a crater or a fracture destroys the substrate
+// component at p.
+func (s *substrate) isDestroyed(f *fractures, p hexgrid.GridPosition) bool {
+	return f.inCrater(p) || (s.removeCracked && f.isCracked[p])
+}
+
+// components returns the substrate components. The impacts destroy the
+// components in their craters. A fracture also destroys each component that it
+// passes through, or, if s.removeCracked is false, the component buckles into a
+// larger double or triple component.
 func (s *substrate) components(rng *rand.Rand, f *fractures) []hexgrid.GridComponent {
 	var result []hexgrid.GridComponent
 	for _, position := range s.positions {
-		if f.inCrater(position) {
+		if s.isDestroyed(f, position) {
 			continue
 		}
 		component := hexgrid.GridComponent{
@@ -86,13 +97,17 @@ func (s *substrate) traces(f *fractures) []hexgrid.GridTrace {
 				continue
 			}
 			// A stub is a stretch of cells that no fracture or crater cuts.
-			// The components at both ends survive a fracture that passes
-			// through them, but not a crater.
+			// A component at either end cuts the trace only if the fracture
+			// or the crater destroys it.
 			var stub []hexgrid.GridPosition
 			cell := from
 			for i := 0; i <= s.spacing; i++ {
 				isComponent := i == 0 || i == s.spacing
-				if f.inCrater(cell) || (f.isCracked[cell] && !isComponent) {
+				cut := f.inCrater(cell) || f.isCracked[cell]
+				if isComponent {
+					cut = s.isDestroyed(f, cell)
+				}
+				if cut {
 					result = appendStub(result, stub, false)
 					stub = nil
 				} else {

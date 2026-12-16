@@ -3,7 +3,8 @@
 // lattice of small components that short, straight traces connect. It then
 // grows fracture trees from a few impact points along the lattice axes. Each
 // fracture cuts the substrate traces that it crosses into stubs that end in
-// terminal pads, and each substrate component that a fracture passes through
+// terminal pads. A fracture also removes each substrate component that it
+// passes through, or, if Options.ComponentDamage asks for it, the component
 // buckles into a larger double or triple component.
 package fault
 
@@ -11,6 +12,17 @@ import (
 	"fmt"
 	"math"
 	"strings"
+)
+
+// The values that Options.ComponentDamage accepts.
+const (
+	// DamageRemove removes each substrate component that a fracture passes
+	// through, and it cuts the substrate traces that lead to the component.
+	DamageRemove = "remove"
+	// DamageBuckle keeps each substrate component that a fracture passes
+	// through, and it draws the component as a larger double or triple
+	// component.
+	DamageBuckle = "buckle"
 )
 
 // Options contains the settings used to generate a fault image. All dimensions
@@ -83,6 +95,10 @@ type Options struct {
 	// TrunkLines is the number of parallel traces (1-3) in each fracture that
 	// leaves an impact point. Every branch of a fracture has one trace.
 	TrunkLines int
+	// ComponentDamage selects what happens to a substrate component that a
+	// fracture passes through. It is DamageRemove or DamageBuckle, and an
+	// empty value means DamageRemove.
+	ComponentDamage string
 
 	// Pitch is the center-to-center spacing of neighboring lattice positions.
 	// The sizes of the components scale with the pitch.
@@ -136,6 +152,7 @@ func DefaultOptions() Options {
 		BendProbability:             0.2,
 		ForkProbability:             0.06,
 		TrunkLines:                  2,
+		ComponentDamage:             DamageRemove,
 		Pitch:                       0.1,
 		ComponentStrokeWidth:        0.006,
 		ComponentMiddleHexagonScale: 0.60,
@@ -175,6 +192,12 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if o.Orientation != "pointy" && o.Orientation != "flat" {
 		return o, fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")
+	}
+	if o.ComponentDamage == "" {
+		o.ComponentDamage = DamageRemove
+	}
+	if o.ComponentDamage != DamageRemove && o.ComponentDamage != DamageBuckle {
+		return o, fmt.Errorf("component damage must be either %q or %q", DamageRemove, DamageBuckle)
 	}
 
 	for _, item := range []struct {

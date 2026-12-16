@@ -129,6 +129,7 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"empty base color", func(o *Options) { o.BaseColor = " " }},
 		{"empty accent color", func(o *Options) { o.AccentColor = "" }},
 		{"unknown orientation", func(o *Options) { o.Orientation = "round" }},
+		{"unknown component damage", func(o *Options) { o.ComponentDamage = "melt" }},
 		{"zero width", func(o *Options) { o.Width = 0 }},
 		{"negative pitch", func(o *Options) { o.Pitch = -1 }},
 		{"negative grid stroke", func(o *Options) { o.GridStrokeWidth = -0.1 }},
@@ -231,26 +232,68 @@ func TestImpactsKeepApart(t *testing.T) {
 }
 
 func TestSubstrateStubsAvoidFractures(t *testing.T) {
-	opts := DefaultOptions()
-	opts.SubstrateAxes = 3
-	opts.SubstrateSpacing = 5
-	opts.Seed = new(int64(4))
-	scene, err := GenerateScene(t.Context(), opts)
-	if err != nil {
-		t.Fatal(err)
-	}
-	f := buildFractures(t, opts, 4)
-	for _, trace := range scene.Layers[0].Traces {
-		end := trace.Path[len(trace.Path)-1]
-		if len(trace.Path) != 1 {
-			t.Fatalf("substrate trace from %v has %d waypoints, want 1", trace.Start, len(trace.Path))
-		}
-		step := unitStep(trace.Start, end)
-		for cell := trace.Start.Add(step); cell != end; cell = cell.Add(step) {
-			if f.isCracked[cell] || f.inCrater(cell) {
-				t.Errorf("substrate trace from %v to %v crosses a fracture at %v", trace.Start, end, cell)
+	for _, damage := range []string{DamageRemove, DamageBuckle} {
+		t.Run(damage, func(t *testing.T) {
+			opts := DefaultOptions()
+			opts.SubstrateAxes = 3
+			opts.SubstrateSpacing = 5
+			opts.ComponentDamage = damage
+			opts.Seed = new(int64(4))
+			scene, err := GenerateScene(t.Context(), opts)
+			if err != nil {
+				t.Fatal(err)
 			}
-		}
+			f := buildFractures(t, opts, 4)
+			for _, trace := range scene.Layers[0].Traces {
+				if len(trace.Path) != 1 {
+					t.Fatalf("substrate trace from %v has %d waypoints, want 1", trace.Start, len(trace.Path))
+				}
+				end := trace.Path[0]
+				step := unitStep(trace.Start, end)
+				for cell := trace.Start.Add(step); cell != end; cell = cell.Add(step) {
+					if f.isCracked[cell] || f.inCrater(cell) {
+						t.Errorf("substrate trace from %v to %v crosses a fracture at %v", trace.Start, end, cell)
+					}
+				}
+				// If fractures remove the components that they pass through, no
+				// trace can start or end at a cracked cell.
+				if damage == DamageRemove && (f.isCracked[trace.Start] || f.isCracked[end]) {
+					t.Errorf("substrate trace from %v to %v ends at a fracture", trace.Start, end)
+				}
+			}
+		})
+	}
+}
+
+func TestComponentDamage(t *testing.T) {
+	for _, damage := range []string{DamageRemove, DamageBuckle} {
+		t.Run(damage, func(t *testing.T) {
+			opts := DefaultOptions()
+			opts.ComponentDamage = damage
+			opts.Seed = new(int64(2))
+			scene, err := GenerateScene(t.Context(), opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f := buildFractures(t, opts, 2)
+			buckled := 0
+			for _, component := range scene.Layers[0].Components {
+				cracked := f.isCracked[component.Position]
+				if damage == DamageRemove && cracked {
+					t.Errorf("the fracture at %v did not remove the component there", component.Position)
+				}
+				isBuckled := component.Style != hexgrid.ComponentStyleSingle
+				if isBuckled != cracked {
+					t.Errorf("component at %v has style %d, but cracked = %v", component.Position, component.Style, cracked)
+				}
+				if isBuckled {
+					buckled++
+				}
+			}
+			if damage == DamageBuckle && buckled == 0 {
+				t.Error("no fracture passes through a substrate component, so the test checks nothing")
+			}
+		})
 	}
 }
 
