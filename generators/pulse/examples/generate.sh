@@ -1,0 +1,43 @@
+#!/bin/sh
+# Regenerates the example pulse images in the directory that holds this script.
+# You can run the script from any directory.
+set -eu
+
+cd "$(dirname "$0")"
+go build -o hexgrid ../../../cmd/hexgrid
+
+dark='#0b0b16'
+
+./hexgrid pulse --seed 1 -o 01-defaults.svg
+
+./hexgrid pulse --seed 1 --background "$dark" \
+  -o 02-dark.svg
+
+./hexgrid pulse --seed 2 --background "$dark" \
+  --align \
+  -o 03-aligned.svg
+
+./hexgrid pulse --seed 3 --background "$dark" \
+  --ring-spacing 2 --min-rings 8 --max-rings 14 --accent-rings 18 \
+  -o 04-dense.svg
+
+./hexgrid pulse --seed 4 --background "$dark" \
+  --emitters 2 --ring-spacing 4 --min-rings 10 --max-rings 14 --accent-rings 16 \
+  --base-lines 2 --accent-lines 3 \
+  -o 05-wide.svg
+
+./hexgrid pulse --seed 5 --background "$dark" \
+  --align --emitters 5 --base-glow \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' \
+  -o 06-neon.svg
+
+./hexgrid pulse --seed 6 --background "$dark" \
+  --orientation flat --gap-margin 0 \
+  --base-color '#8fa8ff' --accent-color '#ffd23f' \
+  -o 07-flat.svg
+
+./hexgrid pulse --seed 1 --background "$dark" \
+  --show-background-grid \
+  -o 08-grid.svg
+
+rm hexgrid
