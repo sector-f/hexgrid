@@ -30,7 +30,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		status int
 		want   []string
 	}{
-		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/district"`, `href="/truchet"`, `href="/drainage"`, `href="/dendrite"`, `href="/vault"`, `href="/sigil"`, `href="/hive"`, `href="/contour"`, `href="/landscape"`, `href="/fault"`, `href="/editor"`, "/images/circuit.svg"}},
+		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/district"`, `href="/truchet"`, `href="/drainage"`, `href="/dendrite"`, `href="/vault"`, `href="/sigil"`, `href="/hive"`, `href="/contour"`, `href="/landscape"`, `href="/fault"`, `href="/pulse"`, `href="/editor"`, "/images/circuit.svg"}},
 		{http.MethodGet, "/images/circuit.svg", "", http.StatusOK, []string{"<svg"}},
 		{http.MethodGet, "/images/missing.svg", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/generate.sh", "", http.StatusNotFound, nil},
@@ -48,6 +48,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodGet, "/contour", "", http.StatusOK, []string{"Contour Generator", `src="/static/contour.js"`}},
 		{http.MethodGet, "/landscape", "", http.StatusOK, []string{"Landscape Generator", `src="/static/landscape.js"`}},
 		{http.MethodGet, "/fault", "", http.StatusOK, []string{"Fault Generator", `src="/static/fault.js"`}},
+		{http.MethodGet, "/pulse", "", http.StatusOK, []string{"Pulse Generator", `src="/static/pulse.js"`}},
 		{http.MethodGet, "/editor", "", http.StatusOK, []string{"Editor", `src="/static/editor.js"`, `"layers":[{"name":"Base"`}},
 		{http.MethodGet, "/static/truchet.js", "", http.StatusOK, []string{"'/api/truchet/generate'"}},
 		{http.MethodGet, "/static/editor.js", "", http.StatusOK, []string{"'/api/editor/render'"}},
@@ -65,6 +66,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		// server's timeout under the race detector, so this request is small.
 		{http.MethodPost, "/api/landscape/generate", `{"Width":3,"Height":2,"Pitch":0.1,"WorldWidth":12,"WorldHeight":12}`, http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/fault/generate", "{}", http.StatusOK, []string{`"svg"`}},
+		{http.MethodPost, "/api/pulse/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/editor/render", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/editor/import", "{}", http.StatusBadRequest, []string{"cannot import"}},
 		{http.MethodGet, "/unknown", "", http.StatusNotFound, nil},
@@ -136,7 +138,7 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 
 func TestGenerateHandlersRejectOversizedBodies(t *testing.T) {
 	body := `{"seed":"` + strings.Repeat("1", maxRequestBody) + `"}`
-	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/district/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate", "/api/hive/generate", "/api/contour/generate", "/api/landscape/generate", "/api/fault/generate", "/api/editor/render", "/api/editor/import"} {
+	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/district/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate", "/api/hive/generate", "/api/contour/generate", "/api/landscape/generate", "/api/fault/generate", "/api/pulse/generate", "/api/editor/render", "/api/editor/import"} {
 		request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 		response := httptest.NewRecorder()
 
@@ -181,6 +183,7 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 		{"/contour", defaultContourRequest()},
 		{"/landscape", defaultLandscapeRequest()},
 		{"/fault", defaultFaultRequest()},
+		{"/pulse", defaultPulseRequest()},
 	} {
 		t.Run(test.path, func(t *testing.T) {
 			response := httptest.NewRecorder()

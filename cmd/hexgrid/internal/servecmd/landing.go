@@ -56,6 +56,7 @@ var generatorPages = []generatorPage{
 	{Name: "contour", Title: "Contour", Color: "#3df2ff", Description: "Rivers carve valleys into a random landscape, and the map shows its land and sea as contour lines or halftone dots."},
 	{Name: "landscape", Title: "Landscape", Color: "#8c7bff", Description: "A camera looks across mountains, lakes, and sea, and the view comes out as a halftone print with haze and a setting sun."},
 	{Name: "fault", Title: "Fault", Color: "#ff4d6d", Description: "Fractures burst from impact points and tear through a perfectly regular substrate, severing every trace in their way."},
+	{Name: "pulse", Title: "Pulse", Color: "#ff4d6d", Description: "Hexagonal ripples spread from several emitters, merge where they meet in phase, and tear apart where they meet out of phase."},
 }
 
 // editorPage describes the editor. The landing page and the navigation bar

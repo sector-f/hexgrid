@@ -1,0 +1,81 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Pulse Generator{{end}}
+{{define "subtitle"}}Send hexagonal wavefronts across the canvas and watch them reinforce and cancel where they meet.{{end}}
+{{define "accentColors"}}--accent: #ff4d6d;
+      --accent-hover: #ff7a90;
+      --accent-border: #d93453;
+      --accent-ink: #2a0a10;{{end}}
+{{define "newImageLabel"}}Generate new wavefronts{{end}}
+{{define "seedHint"}}A fixed seed keeps the same emitters and rings while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial wavefronts…{{end}}
+{{define "emptyState"}}The generated wavefronts will appear here.{{end}}
+{{define "previewAlt"}}Generated pulse SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector image currently shown in the preview.{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="baseColor">Base color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Accent color</label><input id="accentColor" name="AccentColor" type="color"></div>
+          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+        </div>
+        <div class="hint">The base color draws the base emitters and their rings, and the accent color draws the accent emitter and its rings. Choosing a preset replaces the base, accent, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Emitters and rings</div>
+        <div class="fields">
+          <div class="field"><label for="emitters">Base emitters</label><input id="emitters" name="Emitters" type="number" min="0" max="12" step="1" required></div>
+          <div class="field"><label for="ringSpacing">Ring spacing (steps)</label><input id="ringSpacing" name="RingSpacing" type="number" min="2" max="6" step="1" required></div>
+          <div class="field"><label for="minRings">Minimum base rings</label><input id="minRings" name="MinRings" type="number" min="1" max="40" step="1" required></div>
+          <div class="field"><label for="maxRings">Maximum base rings</label><input id="maxRings" name="MaxRings" type="number" min="1" max="40" step="1" required></div>
+          <div class="field full"><label for="accentRings">Accent rings</label><input id="accentRings" name="AccentRings" type="number" min="1" max="40" step="1" required></div>
+          <div class="field"><label for="baseLines">Traces per base ring</label><input id="baseLines" name="BaseLines" type="number" min="1" max="3" step="1" required></div>
+          <div class="field"><label for="accentLines">Traces per accent ring</label><input id="accentLines" name="AccentLines" type="number" min="1" max="3" step="1" required></div>
+          <div class="field full check-field"><input id="align" name="Align" type="checkbox"><label for="align">Align the emitters to a shared lattice</label></div>
+        </div>
+        <div class="hint">The generator always places one accent emitter, and it places fewer base emitters if the canvas has no room for more. Each emitter sends out concentric hexagonal rings. If you align the emitters, the sides of all the rings lie on shared lattice lines, so rings of different emitters run together over long stretches.</div>
+
+        <div class="section-title">Interference</div>
+        <div class="fields">
+          <div class="field full"><label for="gapMargin">Gap margin (cells)</label><input id="gapMargin" name="GapMargin" type="number" min="0" max="3" step="1" required></div>
+        </div>
+        <div class="hint">Two rings meet in phase if their ring numbers are both even or both odd. Where rings meet in phase, the generator joins them at a small filled junction and bundles their traces wherever they run along the same cells. Where rings meet out of phase, the stronger ring wins and the weaker ring breaks, with terminal pads at the gap. The accent rings always win, and otherwise the ring that is closer to its emitter wins. The gap margin is the number of extra cells that a broken ring gives up on each side of the meeting point.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
+        </div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing, the widths, and the terminal radius as well, because two rings that run together must fit inside the junctions at the ends of their shared stretch.</div>
+
+        <div class="section-title">Base glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the base emitters and rings</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+
+        <div class="section-title">Accent glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the accent emitter and rings</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
+        </div>
+{{end}}

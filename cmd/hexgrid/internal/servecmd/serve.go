@@ -63,7 +63,7 @@ func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web interfaces of the generators",
-		Long:  "Serve the web interfaces of the circuit, pcb, district, truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, and fault generators over HTTP, together with the editor, where you draw your own components and traces.",
+		Long:  "Serve the web interfaces of the circuit, pcb, district, truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, and pulse generators over HTTP, together with the editor, where you draw your own components and traces.",
 		Args:  cobra.NoArgs,
 		RunE: func(*cobra.Command, []string) error {
 			server := &http.Server{
@@ -105,6 +105,7 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("GET /contour", handleContourPage)
 	mux.HandleFunc("GET /landscape", handleLandscapePage)
 	mux.HandleFunc("GET /fault", handleFaultPage)
+	mux.HandleFunc("GET /pulse", handlePulsePage)
 	mux.HandleFunc("GET /editor", handleEditorPage)
 	mux.HandleFunc("POST /api/circuit/generate", handleCircuitGenerate)
 	mux.HandleFunc("POST /api/pcb/generate", handlePCBGenerate)
@@ -118,6 +119,7 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("POST /api/contour/generate", handleContourGenerate)
 	mux.HandleFunc("POST /api/landscape/generate", handleLandscapeGenerate)
 	mux.HandleFunc("POST /api/fault/generate", handleFaultGenerate)
+	mux.HandleFunc("POST /api/pulse/generate", handlePulseGenerate)
 	mux.HandleFunc("POST /api/editor/render", handleEditorRender)
 	mux.HandleFunc("POST /api/editor/import", handleEditorImport)
 	return mux

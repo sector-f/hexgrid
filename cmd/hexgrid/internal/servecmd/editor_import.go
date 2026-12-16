@@ -16,6 +16,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/fault"
 	"github.com/sector-f/hexgrid/generators/hive"
 	"github.com/sector-f/hexgrid/generators/pcb"
+	"github.com/sector-f/hexgrid/generators/pulse"
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/truchet"
 	"github.com/sector-f/hexgrid/generators/vault"
@@ -54,6 +55,7 @@ var sceneImporters = map[string]sceneImporter{
 	"hive":     importerFor("hive", hive.OptionsFromMetadata, hive.ErrAlgorithmVersionMismatch, checkHiveLimits, hive.GenerateScene),
 	"contour":  importerFor("contour", contour.OptionsFromMetadata, contour.ErrAlgorithmVersionMismatch, checkContourLimits, contour.GenerateScene),
 	"fault":    importerFor("fault", fault.OptionsFromMetadata, fault.ErrAlgorithmVersionMismatch, checkFaultLimits, fault.GenerateScene),
+	"pulse":    importerFor("pulse", pulse.OptionsFromMetadata, pulse.ErrAlgorithmVersionMismatch, checkPulseLimits, pulse.GenerateScene),
 }
 
 // importerFor returns the importer of one generator. The importer reads the

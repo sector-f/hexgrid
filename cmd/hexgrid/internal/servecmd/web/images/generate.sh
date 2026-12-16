@@ -84,4 +84,7 @@ dark='#0b0b16'
   --node-radius 0.016 --component-stroke-width 0.008 --crack-length 30 \
   -o fault.svg
 
+./hexgrid pulse --seed 3 -W 10 -H 6 --background "$dark" \
+  -o pulse.svg
+
 rm hexgrid

@@ -18,6 +18,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/fault"
 	"github.com/sector-f/hexgrid/generators/hive"
 	"github.com/sector-f/hexgrid/generators/pcb"
+	"github.com/sector-f/hexgrid/generators/pulse"
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/truchet"
 	"github.com/sector-f/hexgrid/generators/vault"
@@ -85,6 +86,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := fault.DefaultOptions()
 			o.Seed = &seed
 			return fault.GenerateScene(ctx, o)
+		},
+		"pulse": func() (hexgrid.Scene, error) {
+			o := pulse.DefaultOptions()
+			o.Seed = &seed
+			return pulse.GenerateScene(ctx, o)
 		},
 	}
 }
