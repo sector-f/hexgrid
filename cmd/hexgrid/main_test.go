@@ -106,6 +106,7 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"pulse", "--width=-1"},
 		{"pulse", "--ring-spacing=1"},
 		{"pulse", "--accent-lines=4"},
+		{"pulse", "--junction-scale=0"},
 		{"sigil", "--width=-1"},
 		{"sigil", "--symmetry=d4"},
 		{"hive", "--width=-1"},

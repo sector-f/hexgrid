@@ -1038,6 +1038,7 @@ The [package README](../../generators/pulse/README.md#options) explains each opt
 | `--gap-margin` | `1` | Number of extra cells, from 0 to 3, that a broken ring gives up on each side of the cell where it breaks. |
 | `--align` | `false` | Places every emitter so that the sides of all the rings lie on shared lattice lines. |
 | `--pitch` | `0.12` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
+| `--junction-scale` | `0.3` | Radius of the filled junctions where rings meet in phase, as a fraction of the pitch. A smaller junction holds fewer parallel traces, so more of the weaker rings break where several rings meet. Junctions larger than about 0.58 overlap the junctions in neighboring cells. |
 | `--component-stroke-width` | `0.006` | Component outline width. |
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
 | `--trace-stroke-width`, `--trace-spacing` | `0.005`, `0.016` | Trace width and the distance between parallel traces. |

@@ -49,6 +49,7 @@ func TestPulseOptionsSupportsEveryOption(t *testing.T) {
 		"--gap-margin=2",
 		"--align",
 		"--pitch=0.2",
+		"--junction-scale=0.42",
 		"--show-background-grid",
 		"--grid-color=#123456",
 		"--seed=42",
@@ -68,6 +69,9 @@ func TestPulseOptionsSupportsEveryOption(t *testing.T) {
 	}
 	if g.Pitch != 0.2 || !g.ShowBackgroundGrid || g.GridColor != "#123456" {
 		t.Errorf("grid options = (%g, %v, %q), want (0.2, true, #123456)", g.Pitch, g.ShowBackgroundGrid, g.GridColor)
+	}
+	if g.JunctionScale != 0.42 {
+		t.Errorf("junction scale = %g, want 0.42", g.JunctionScale)
 	}
 	if g.Seed == nil || *g.Seed != 42 {
 		t.Errorf("seed = %v, want a pointer to 42", g.Seed)

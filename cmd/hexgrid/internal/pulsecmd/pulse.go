@@ -63,6 +63,7 @@ func bindPulseFlags(flags *pflag.FlagSet) *pulseFlags {
 	flags.BoolVar(&opts.Align, "align", opts.Align, "Place the emitters so that the sides of all rings lie on shared lattice lines.")
 
 	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
+	flags.Float64Var(&opts.JunctionScale, "junction-scale", opts.JunctionScale, "Radius of the filled junctions where rings meet in phase, as a fraction of the pitch.")
 	flags.Float64Var(&opts.ComponentStrokeWidth, "component-stroke-width", opts.ComponentStrokeWidth, "Component outline width, in inches.")
 	flags.Float64Var(&opts.ComponentMiddleHexagonScale, "component-middle-hexagon-scale", opts.ComponentMiddleHexagonScale, "Middle component hexagon size as a fraction of the outer radius.")
 	flags.Float64Var(&opts.ComponentInnerHexagonScale, "component-inner-hexagon-scale", opts.ComponentInnerHexagonScale, "Inner component hexagon size as a fraction of the outer radius.")
