@@ -935,7 +935,7 @@ The [package README](../../generators/landscape/README.md#options) explains each
 
 ## `hexgrid fault`
 
-`hexgrid fault` draws fractures in an ordered substrate with [`generators/fault`](../../generators/fault/README.md). The generator covers the canvas with a regular lattice of small components that straight traces connect. It then grows branching fractures from a few impact points. The fractures cut the substrate traces that they cross into stubs that end in terminal pads, and the substrate components that they pass through buckle into larger components. The [examples](../../generators/fault/examples/README.md) show the range of images that the options produce.
+`hexgrid fault` draws fractures in an ordered substrate with [`generators/fault`](../../generators/fault/README.md). The generator covers the canvas with a regular lattice of small components that straight traces connect. It then grows branching fractures from a few impact points. The fractures cut the substrate traces that they cross into stubs that end in terminal pads, and they remove the substrate components that they pass through, or, with `--component-damage buckle`, make those components buckle into larger ones. The [examples](../../generators/fault/examples/README.md) show the range of images that the options produce.
 
 ### Examples
 
@@ -981,6 +981,7 @@ The [package README](../../generators/fault/README.md#options) explains each opt
 | `--bend-probability` | `0.2` | Probability that a fracture keeps its new direction as its heading instead of turning back. |
 | `--fork-probability` | `0.06` | Probability that a fracture forks at a step. |
 | `--trunk-lines` | `2` | Number of parallel traces in each fracture that leaves an impact point, from 1 to 3. Every branch has one trace. |
+| `--component-damage` | `remove` | What a fracture does to a substrate component that it passes through. `remove` removes the component and cuts the traces that led to it, and `buckle` makes it a larger double or triple component. |
 | `--pitch` | `0.1` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
 | `--component-stroke-width` | `0.006` | Component outline width. |
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |

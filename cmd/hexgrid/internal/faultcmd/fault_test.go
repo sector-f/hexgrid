@@ -49,6 +49,7 @@ func TestFaultOptionsSupportsEveryOption(t *testing.T) {
 		"--bend-probability=0.3",
 		"--fork-probability=0.1",
 		"--trunk-lines=3",
+		"--component-damage=buckle",
 		"--pitch=0.2",
 		"--show-background-grid",
 		"--seed=42",
@@ -65,6 +66,9 @@ func TestFaultOptionsSupportsEveryOption(t *testing.T) {
 	}
 	if g.Impacts != 7 || g.MinRays != 2 || g.MaxRays != 6 || g.CrackLength != 90 || g.TrunkLines != 3 {
 		t.Errorf("fracture counts = (%d, %d, %d, %d, %d), want (7, 2, 6, 90, 3)", g.Impacts, g.MinRays, g.MaxRays, g.CrackLength, g.TrunkLines)
+	}
+	if g.ComponentDamage != fault.DamageBuckle {
+		t.Errorf("component damage = %q, want %q", g.ComponentDamage, fault.DamageBuckle)
 	}
 	if g.TurnProbability != 0.4 || g.BendProbability != 0.3 || g.ForkProbability != 0.1 {
 		t.Errorf("fracture probabilities = (%g, %g, %g), want (0.4, 0.3, 0.1)", g.TurnProbability, g.BendProbability, g.ForkProbability)
