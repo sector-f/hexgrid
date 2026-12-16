@@ -16,6 +16,7 @@
 | `contour` | Write an SVG that resembles a topographic map. |
 | `landscape` | Write an SVG of a landscape in perspective, drawn as a halftone. |
 | `fault` | Write an SVG of fractures that break an ordered substrate. |
+| `pulse` | Write an SVG of hexagonal wavefronts that interfere. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -41,7 +42,7 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 Every generator draws with the same three elements, which the [library README](../../README.md) describes in detail:
 
-- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive, contour, landscape, and fault generators draw filled components, and the editor can draw them too.
+- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive, contour, landscape, fault, and pulse generators draw filled components, and the editor can draw them too.
 - A **trace** is a line that runs from cell to cell along the three axes of the lattice. Generators often draw a trace as a bundle of two or three parallel lines.
 - A **terminal pad** is the small hollow circle that ends a trace when the trace does not end at a component.
 
@@ -51,7 +52,7 @@ Because the generators share these elements, many of their flags work the same w
 
 Every length is in inches, except the circuit generator's `--label-font-size`, which is in points. The canvas is 10 inches wide and 8 inches high unless you pass `-W` and `-H`. The sigil generator's default canvas is 10 inches square, and the landscape generator's default canvas is 10 inches wide and 6 inches high. The landscape generator also measures its world in kilometers and meters, and its camera and sun angles in degrees. Each subcommand writes to the file that its options table lists as the default of `-o`.
 
-`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, and fault generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
+`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, and pulse generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
 ### Colors and glow
 
@@ -987,6 +988,60 @@ The [package README](../../generators/fault/README.md#options) explains each opt
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
 | `--trace-stroke-width`, `--trace-spacing` | `0.005`, `0.016` | Trace width and the distance between parallel traces. |
 | `--node-radius` | `0.011` | Radius of the terminal pads at the cut ends of the substrate traces and at the tips of the fractures. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new image on each run. |
+
+## `hexgrid pulse`
+
+`hexgrid pulse` draws interfering hexagonal wavefronts with [`generators/pulse`](../../generators/pulse/README.md). One accent emitter and several base emitters send out concentric hexagonal rings. Where two rings meet in phase, the generator joins them at a small filled junction and bundles their traces wherever they run along the same cells. Where two rings meet out of phase, the generator breaks the weaker ring and leaves terminal pads at the gap. The [examples](../../generators/pulse/examples/README.md) show the range of images that the options produce.
+
+### Examples
+
+Generate wavefronts on a dark background:
+
+```sh
+./hexgrid pulse \
+  --background '#0b0b16' \
+  --seed 1 \
+  -o pulse.svg
+```
+
+Align the emitters, so that rings of different emitters run together along shared lattice lines:
+
+```sh
+./hexgrid pulse \
+  --background '#0b0b16' \
+  --align \
+  --seed 2 \
+  -o aligned.svg
+```
+
+### Options
+
+The [package README](../../generators/pulse/README.md#options) explains each option in more detail.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `pulse.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#2B7A8C`, `#FF4D6D` | Colors of the base emitters and their rings and of the accent emitter and its rings. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false`, `true` | Neon glow on the base rings and on the accent rings. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.55` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.05`, `0.6` | Settings of the accent glow. |
+| `--emitters` | `4` | Number of base emitters, from 0 to 12. The generator always places one accent emitter as well, and it places fewer base emitters if the canvas has no room for more. |
+| `--ring-spacing` | `3` | Number of lattice steps between neighboring rings of one emitter, from 2 to 6. |
+| `--min-rings`, `--max-rings` | `5`, `10` | Range of the number of rings of each base emitter, from 1 to 40. |
+| `--accent-rings` | `12` | Number of rings of the accent emitter, from 1 to 40. |
+| `--base-lines`, `--accent-lines` | `1`, `2` | Number of parallel traces in each base ring and in each accent ring, from 1 to 3. |
+| `--gap-margin` | `1` | Number of extra cells, from 0 to 3, that a broken ring gives up on each side of the cell where it breaks. |
+| `--align` | `false` | Places every emitter so that the sides of all the rings lie on shared lattice lines. |
+| `--pitch` | `0.12` | Distance between neighboring lattice positions. The component sizes scale with the pitch. |
+| `--component-stroke-width` | `0.006` | Component outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.005`, `0.016` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.011` | Radius of the terminal pads at the ends of the broken rings. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new image on each run. |
 
