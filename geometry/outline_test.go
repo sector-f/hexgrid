@@ -85,6 +85,44 @@ func TestOutlineContains(t *testing.T) {
 	}
 }
 
+func TestOutlineEdgeDistances(t *testing.T) {
+	// The left side of the wider-top outline runs from (0, 0) to (2, 8), so a
+	// point at (2, 4) lies 1*8/sqrt(68) inches from it.
+	slanted := 8 / math.Sqrt(68)
+	for _, test := range []struct {
+		name                     string
+		outline                  Outline
+		point                    Point
+		top, right, bottom, left float64
+	}{
+		{"rectangle", Outline{}, Point{X: 3, Y: 2}, 2, 7, 6, 3},
+		{"wider top", Outline{BottomWidth: 6}, Point{X: 2, Y: 4}, 4, 7 * slanted, 4, slanted},
+		{"wider top, outside the left side", Outline{BottomWidth: 6}, Point{X: 0, Y: 4}, 4, 9 * slanted, 4, -slanted},
+	} {
+		top, right, bottom, left := test.outline.EdgeDistances(test.point, 10, 8)
+		got := []float64{top, right, bottom, left}
+		want := []float64{test.top, test.right, test.bottom, test.left}
+		for i := range want {
+			if math.Abs(got[i]-want[i]) > 1e-12 {
+				t.Errorf("%s: EdgeDistances(%v) = %v, want %v", test.name, test.point, got, want)
+				break
+			}
+		}
+	}
+}
+
+func TestOutlineCenterRadius(t *testing.T) {
+	if got := (Outline{}).CenterRadius(10, 8); got != 4 {
+		t.Errorf("CenterRadius of a 10 by 8 rectangle = %v, want 4", got)
+	}
+	// At the height of the center, the outline is 8 inches wide, and its
+	// sides lean 2 inches over the 8-inch height.
+	want := 4 * 8 / math.Sqrt(68)
+	if got := (Outline{BottomWidth: 6}).CenterRadius(10, 8); math.Abs(got-want) > 1e-12 {
+		t.Errorf("CenterRadius with a 6-inch bottom = %v, want %v", got, want)
+	}
+}
+
 // outlineTestScene returns a scene with a background, a visible grid that
 // omits partial hexagons, and a layer whose trace crosses the whole canvas.
 func outlineTestScene(outline Outline) Scene {
