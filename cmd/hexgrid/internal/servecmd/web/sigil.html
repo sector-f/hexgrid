@@ -12,18 +12,17 @@
 {{define "emptyState"}}The generated sigil will appear here.{{end}}
 {{define "previewAlt"}}Generated sigil SVG preview{{end}}
 {{define "footerNote"}}Save SVG downloads the vector sigil currently shown in the preview.{{end}}
+{{define "baseColorLabel"}}Base color{{end}}
+{{define "accentColorLabel"}}Accent color{{end}}
+{{define "baseGlowLabel"}}Enable glow on the base traces and components{{end}}
+{{define "accentGlowLabel"}}Enable glow on the accent traces and components{{end}}
 
 {{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
-          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
-          {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Base color</label><input id="baseColor" name="BaseColor" type="color"></div>
-          <div class="field"><label for="accentColor">Accent color</label><input id="accentColor" name="AccentColor" type="color"></div>
-          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
-          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+          {{template "canvasFields"}}
+          {{template "paletteColorFields" .}}
+          {{template "backgroundFields" "#0b0b16"}}
         </div>
         <div class="hint">Choosing a preset replaces the base, accent, grid, and background colors. You can adjust each color afterward.</div>
 
@@ -66,28 +65,18 @@
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
-          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
-          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
-          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
-          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
+          {{template "latticeFields"}}
         </div>
         <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must fit inside the smallest component. For a printed patch, increase the pitch and every width together.</div>
 
         <div class="section-title">Base glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the base traces and components</label></div>
-          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+          {{template "baseGlowFields"}}
         </div>
 
         <div class="section-title">Accent glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the accent traces and components</label></div>
-          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+          {{template "accentGlowFields"}}
         </div>
 
         <div class="section-title">Breach glow</div>
@@ -99,8 +88,6 @@
 
         <div class="section-title">Background grid</div>
         <div class="fields">
-          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
-          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
-          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
+          {{template "backgroundGridFields"}}
         </div>
 {{end}}
