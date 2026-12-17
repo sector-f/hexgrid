@@ -92,6 +92,7 @@ Generation takes a few seconds with the default options. The erosion takes most 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `6` | Canvas size, in inches. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `LandColor` | `"#F2B035"` | Hex color of the land. |
 | `WaterColor` | `"#3DF2FF"` | Hex color of the water. |

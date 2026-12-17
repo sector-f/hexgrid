@@ -30,6 +30,9 @@ var truchetColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type truchetRequest struct {
 	truchet.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -39,7 +42,8 @@ type truchetRequest struct {
 // defaultTruchetRequest returns the request that describes
 // truchet.DefaultOptions.
 func defaultTruchetRequest() truchetRequest {
-	return truchetRequest{Options: truchet.DefaultOptions()}
+	o := truchet.DefaultOptions()
+	return truchetRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
 }
 
 // decodeTruchetRequest reads one JSON request object from body. The fields that
@@ -80,6 +84,7 @@ func handleTruchetGenerate(w http.ResponseWriter, r *http.Request) {
 // the other checks to truchet.Options.Validate.
 func (r truchetRequest) options() (truchet.Options, error) {
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	if err := checkPalette(options.Palette); err != nil {
 		return truchet.Options{}, err
 	}

@@ -17,6 +17,7 @@
         <div class="section-title">Canvas and colors</div>
         <div class="fields">
           {{template "canvasFields"}}
+          {{template "outlineFields"}}
           {{template "colorPresetField" .}}
           <div class="field"><label for="landColor">Land color</label><input id="landColor" name="LandColor" type="color"></div>
           <div class="field"><label for="waterColor">Water color</label><input id="waterColor" name="WaterColor" type="color"></div>
@@ -24,7 +25,7 @@
           <div class="field"><label for="sunColor">Sun color</label><input id="sunColor" name="SunColor" type="color"></div>
           {{template "backgroundFields" "#0b0b16"}}
         </div>
-        <div class="hint">Choosing a preset replaces the land, water, and background colors, and it leaves the sky and sun colors as they are. The haze mixes the colors of distant land and water into the sky color.</div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the land, water, and background colors, and it leaves the sky and sun colors as they are. The haze mixes the colors of distant land and water into the sky color.</div>
 
         <div class="section-title">Camera</div>
         <div class="fields">

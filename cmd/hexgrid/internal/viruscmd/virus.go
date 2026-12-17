@@ -41,6 +41,7 @@ func bindVirusFlags(flags *pflag.FlagSet) *virusFlags {
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
 	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the network: the devices and the links that the virus has not used.", "Color of the virus; a hex color also yields lighter recent and darker old infections.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)

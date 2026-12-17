@@ -117,6 +117,7 @@ All dimensions are in inches. The sizes of the devices are fractions of `Pitch`,
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#1C71D8"` | Color of the network: the devices and the links that the virus has not used. |
 | `AccentColor` | `"#E01B24"` | Color of the virus. If `Heat` is true and the color is a hex color, the generator derives the hot and cold colors from it. |

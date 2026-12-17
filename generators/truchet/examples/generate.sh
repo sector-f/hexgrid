@@ -61,4 +61,9 @@ for probability in 0 0.35 0.7 1; do
     -o "11-outer-arcs-$probability.svg"
 done
 
+./hexgrid truchet --seed 17 --background "$dark" \
+  --base-color '#20c4b0' --accent-color '#f2a541' --accent-glow \
+  --bottom-width 6 \
+  -o 12-narrow-bottom.svg
+
 rm hexgrid

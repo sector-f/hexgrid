@@ -71,3 +71,9 @@ These three images use the same seed with `--straightness` set to 0, 0.5, and 1.
 ![Straightness 0.5](11-straightness-0.5.svg)
 
 ![Straightness 1](11-straightness-1.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the map to 6 inches, so the map fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid. The image draws three vaults: two across the wide top and one in the narrower bottom.
+
+![Narrower bottom](12-narrow-bottom.svg)

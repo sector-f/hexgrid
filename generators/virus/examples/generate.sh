@@ -59,4 +59,8 @@ font='DejaVu Sans Mono'
   --base-glow --base-color '#2bd9e6' --accent-color '#ff3fb4' \
   -o 12-neon.svg
 
+./hexgrid virus --label-font "$font" --seed 1 --background "$dark" \
+  --bottom-width 6 \
+  -o 13-narrow-bottom.svg
+
 rm hexgrid

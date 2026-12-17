@@ -75,6 +75,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#396CF8"` | Color of the buildings and streets. |
 | `AccentColor` | `"#E0399A"` | Color of the borders and junctions. |

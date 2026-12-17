@@ -57,4 +57,9 @@ done
   --pitch 0.32 --trace-spacing 0.036 --district-count 6 \
   -o 10-large-pitch.svg
 
+./hexgrid district --seed 8 --background "$dark" \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' --accent-glow \
+  --bottom-width 6 \
+  -o 11-narrow-bottom.svg
+
 rm hexgrid

@@ -55,6 +55,8 @@ Every length is in inches, except the circuit generator's `--label-font-size`, w
 
 `--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, pulse, and virus generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
+`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. The district, Truchet, vault, landscape, and virus generators have these flags so far.
+
 ### Colors and glow
 
 Most generators draw in two colors. The base color draws most of the design, and the accent color highlights one feature, such as the power feeds of a PCB or the main stems of a drainage network. Each subcommand's options table says what its accent color highlights. The circuit generator draws in one color, which you set with `--color`. The landscape generator draws in four colors, one each for the land, the water, the sky, and the sun.
@@ -412,6 +414,7 @@ The [package README](../../generators/district/README.md#options) explains each 
 | --- | ---: | --- |
 | `-o, --output` | `district.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#396CF8`, `#E0399A` | Colors of the districts' contents and of the borders. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
@@ -466,6 +469,7 @@ The [package README](../../generators/truchet/README.md#options) explains each o
 | --- | ---: | --- |
 | `-o, --output` | `truchet.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#20C4B0`, `#F2A541` | Colors of most curves and of the highlighted loops. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
@@ -635,6 +639,7 @@ The [package README](../../generators/vault/README.md#options) explains each opt
 | --- | ---: | --- |
 | `-o, --output` | `vault.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#3DDC97`, `#FF2E63` | Colors of the walls and trunk lines, and of the intrusion routes. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
@@ -901,6 +906,7 @@ The [package README](../../generators/landscape/README.md#options) explains each
 | --- | ---: | --- |
 | `-o, --output` | `landscape.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `6` | Canvas size, in inches. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--land-color`, `--water-color` | `#F2B035`, `#3DF2FF` | Hex colors of the land and the water. |
 | `--sky-color`, `--sun-color` | `#8C7BFF`, `#FFF4D6` | Hex colors of the sky and the sun. The haze mixes the colors of distant land and water into the sky color. |
@@ -1081,6 +1087,7 @@ The [package README](../../generators/virus/README.md#options) explains each opt
 | --- | ---: | --- |
 | `-o, --output` | `virus.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#1C71D8`, `#E01B24` | Colors of the network and of the virus. If the accent color is a hex color, the generator derives a lighter color for recent infections and a darker color for old infections from it. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |

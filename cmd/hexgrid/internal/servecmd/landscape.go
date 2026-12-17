@@ -46,6 +46,9 @@ var landscapeColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type landscapeRequest struct {
 	landscape.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -55,7 +58,8 @@ type landscapeRequest struct {
 // defaultLandscapeRequest returns the request that describes
 // landscape.DefaultOptions.
 func defaultLandscapeRequest() landscapeRequest {
-	return landscapeRequest{Options: landscape.DefaultOptions()}
+	o := landscape.DefaultOptions()
+	return landscapeRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
 }
 
 // decodeLandscapeRequest reads one JSON request object from body. The fields
@@ -113,6 +117,7 @@ func (r landscapeRequest) options() (landscape.Options, error) {
 	}
 
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.

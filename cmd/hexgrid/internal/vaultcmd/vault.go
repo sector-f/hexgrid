@@ -40,6 +40,7 @@ func bindVaultFlags(flags *pflag.FlagSet) *vaultFlags {
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
 	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the vault walls, the maze walls, and the trunk lines.", "Color of the intrusion routes.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)

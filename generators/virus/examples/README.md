@@ -69,3 +69,9 @@ With `--virulence 3 --steps 15`, every device is three times as likely to catch 
 This image uses flat hexagons, cyan and magenta, a glow on the network, and a dim background grid.
 
 ![Neon](12-neon.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the network to 6 inches, so the network fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid.
+
+![Narrower bottom](13-narrow-bottom.svg)

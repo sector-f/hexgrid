@@ -67,3 +67,9 @@ These four images use `--border-step` values of 1, 2, 3, and 4. A larger step ma
 A larger `--pitch` enlarges every component and street, so the map shows fewer, larger features.
 
 ![Larger pitch](10-large-pitch.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the map to 6 inches, so the map fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid.
+
+![Narrower bottom](11-narrow-bottom.svg)

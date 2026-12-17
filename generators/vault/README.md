@@ -91,6 +91,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#3DDC97"` | Color of the vault walls, the maze walls, and the trunk lines. |
 | `AccentColor` | `"#FF2E63"` | Color of the intrusion routes. |

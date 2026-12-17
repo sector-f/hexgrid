@@ -71,3 +71,9 @@ These four images use the same seed and `--outer-arc-probability` values of 0, 0
 | ![Outer-arc probability 0](11-outer-arcs-0.svg) | ![Outer-arc probability 0.35](11-outer-arcs-0.35.svg) |
 | **0.7** | **1** |
 | ![Outer-arc probability 0.7](11-outer-arcs-0.7.svg) | ![Outer-arc probability 1](11-outer-arcs-1.svg) |
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the pattern to 6 inches, so the pattern fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid.
+
+![Narrower bottom](12-narrow-bottom.svg)

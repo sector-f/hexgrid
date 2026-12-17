@@ -63,4 +63,9 @@ for straightness in 0 0.5 1; do
     -o "11-straightness-$straightness.svg"
 done
 
+./hexgrid vault --seed 17 --background "$dark" \
+  --base-color '#3ddc97' --accent-color '#ff2e63' --accent-glow \
+  --vault-count 3 --bottom-width 6 \
+  -o 12-narrow-bottom.svg
+
 rm hexgrid

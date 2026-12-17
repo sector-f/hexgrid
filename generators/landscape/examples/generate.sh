@@ -40,4 +40,10 @@ dark='#0b0b16'
   --sun-azimuth 150 --sun-elevation 8 \
   -o 07-synthwave.svg
 
+./hexgrid landscape --seed 4 --background '#120824' \
+  --land-color '#ff6ad5' --water-color '#2bd9e6' \
+  --sky-color '#b967ff' --sun-color '#f7e65c' \
+  --bottom-width 6 \
+  -o 08-narrow-bottom.svg
+
 rm hexgrid

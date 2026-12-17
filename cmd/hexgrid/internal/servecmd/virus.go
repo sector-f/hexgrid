@@ -30,6 +30,9 @@ var virusColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type virusRequest struct {
 	virus.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -39,7 +42,8 @@ type virusRequest struct {
 // defaultVirusRequest returns the request that describes
 // virus.DefaultOptions.
 func defaultVirusRequest() virusRequest {
-	return virusRequest{Options: virus.DefaultOptions()}
+	o := virus.DefaultOptions()
+	return virusRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
 }
 
 // decodeVirusRequest reads one JSON request object from body. The fields that
@@ -80,6 +84,7 @@ func handleVirusGenerate(w http.ResponseWriter, r *http.Request) {
 // the other checks to virus.Options.Validate.
 func (r virusRequest) options() (virus.Options, error) {
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	if err := checkPalette(options.Palette); err != nil {
 		return virus.Options{}, err
 	}

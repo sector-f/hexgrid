@@ -45,3 +45,9 @@ With `--haze-distance 0`, the generator draws no haze, so the distant ridges kee
 This image sets the land, water, sky, sun, and background colors to the synthwave palette of the web interface. The camera stands on the coast of an island and looks out to sea toward a low sun.
 
 ![Synthwave colors](07-synthwave.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the image fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid.
+
+![Narrower bottom](08-narrow-bottom.svg)

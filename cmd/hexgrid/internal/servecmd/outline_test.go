@@ -1,0 +1,65 @@
+package servecmd
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid/generators/genopts"
+)
+
+// TestOutlineWidthsReachTheGenerators checks that the pages whose generators
+// support an outline pass the outline widths of a request to the generator.
+func TestOutlineWidthsReachTheGenerators(t *testing.T) {
+	const body = `{"TopWidth": 9, "BottomWidth": 6, "Seed": "1", "SeedSet": true}`
+	for name, canvas := range map[string]func() (genopts.Canvas, error){
+		"truchet": func() (genopts.Canvas, error) {
+			r, err := decodeTruchetRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"district": func() (genopts.Canvas, error) {
+			r, err := decodeDistrictRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"vault": func() (genopts.Canvas, error) {
+			r, err := decodeVaultRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"virus": func() (genopts.Canvas, error) {
+			r, err := decodeVirusRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"landscape": func() (genopts.Canvas, error) {
+			r, err := decodeLandscapeRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+	} {
+		c, err := canvas()
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if c.TopWidth != 9 || c.BottomWidth != 6 {
+			t.Errorf("%s: outline widths = (%g, %g), want (9, 6)", name, c.TopWidth, c.BottomWidth)
+		}
+	}
+}

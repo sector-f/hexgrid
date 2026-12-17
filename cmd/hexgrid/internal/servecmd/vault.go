@@ -30,6 +30,9 @@ var vaultColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type vaultRequest struct {
 	vault.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -39,7 +42,8 @@ type vaultRequest struct {
 // defaultVaultRequest returns the request that describes
 // vault.DefaultOptions.
 func defaultVaultRequest() vaultRequest {
-	return vaultRequest{Options: vault.DefaultOptions()}
+	o := vault.DefaultOptions()
+	return vaultRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
 }
 
 // decodeVaultRequest reads one JSON request object from body. The fields that
@@ -80,6 +84,7 @@ func handleVaultGenerate(w http.ResponseWriter, r *http.Request) {
 // the other checks to vault.Options.Validate.
 func (r vaultRequest) options() (vault.Options, error) {
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	if err := checkPalette(options.Palette); err != nil {
 		return vault.Options{}, err
 	}
