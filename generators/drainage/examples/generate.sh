@@ -64,4 +64,9 @@ for threshold in 2 6 16; do
     -o "11-channel-threshold-$threshold.svg"
 done
 
+./hexgrid drainage --seed 42 --background "$dark" \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' --accent-glow \
+  --bottom-width 6 \
+  -o 12-narrow-bottom.svg
+
 rm hexgrid
