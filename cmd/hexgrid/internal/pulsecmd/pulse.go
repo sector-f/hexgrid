@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/pulse"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -38,19 +39,10 @@ func bindPulseFlags(flags *pflag.FlagSet) *pulseFlags {
 	opts := &f.cli.Generator
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
-	flags.Float64VarP(&opts.Width, "width", "W", opts.Width, "Canvas width in inches.")
-	flags.Float64VarP(&opts.Height, "height", "H", opts.Height, "Canvas height in inches.")
-	flags.StringVar(&opts.Orientation, "orientation", opts.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
-	flags.StringVar(&opts.BaseColor, "base-color", opts.BaseColor, "Color of the base emitters and their rings.")
-	flags.StringVar(&opts.AccentColor, "accent-color", opts.AccentColor, "Color of the accent emitter and its rings.")
-	flags.StringVar(&opts.GridColor, "grid-color", opts.GridColor, "Background hexagon grid color; defaults to --base-color.")
-	flags.StringVar(&opts.Background, "background", opts.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
-	flags.BoolVar(&opts.BaseGlow, "base-glow", opts.BaseGlow, "Enable neon glow on the base emitters and their rings.")
-	flags.Float64Var(&opts.BaseGlowBlurRadius, "base-glow-blur-radius", opts.BaseGlowBlurRadius, "Base-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.BaseGlowOpacity, "base-glow-opacity", opts.BaseGlowOpacity, "Base-color neon glow opacity from 0 to 1.")
-	flags.BoolVar(&opts.AccentGlow, "accent-glow", opts.AccentGlow, "Enable neon glow on the accent emitter and its rings.")
-	flags.Float64Var(&opts.AccentGlowBlurRadius, "accent-glow-blur-radius", opts.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.AccentGlowOpacity, "accent-glow-opacity", opts.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
+	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindPalette(flags, &opts.Palette, "Color of the base emitters and their rings.", "Color of the accent emitter and its rings.")
+	optflags.BindLattice(flags, &opts.Lattice)
+	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
 
 	flags.IntVar(&opts.Emitters, "emitters", opts.Emitters, "Number of base emitters (0-12); the generator always adds one accent emitter.")
 	flags.IntVar(&opts.RingSpacing, "ring-spacing", opts.RingSpacing, "Number of lattice steps between neighboring rings of one emitter (2-6).")
@@ -62,16 +54,7 @@ func bindPulseFlags(flags *pflag.FlagSet) *pulseFlags {
 	flags.IntVar(&opts.GapMargin, "gap-margin", opts.GapMargin, "Number of extra cells (0-3) that a broken ring gives up on each side of the cells where it loses to a stronger ring.")
 	flags.BoolVar(&opts.Align, "align", opts.Align, "Place the emitters so that the sides of all rings lie on shared lattice lines.")
 
-	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
 	flags.Float64Var(&opts.JunctionScale, "junction-scale", opts.JunctionScale, "Radius of the filled junctions where rings meet in phase, as a fraction of the pitch.")
-	flags.Float64Var(&opts.ComponentStrokeWidth, "component-stroke-width", opts.ComponentStrokeWidth, "Component outline width, in inches.")
-	flags.Float64Var(&opts.ComponentMiddleHexagonScale, "component-middle-hexagon-scale", opts.ComponentMiddleHexagonScale, "Middle component hexagon size as a fraction of the outer radius.")
-	flags.Float64Var(&opts.ComponentInnerHexagonScale, "component-inner-hexagon-scale", opts.ComponentInnerHexagonScale, "Inner component hexagon size as a fraction of the outer radius.")
-	flags.Float64Var(&opts.TraceStrokeWidth, "trace-stroke-width", opts.TraceStrokeWidth, "Trace width, in inches.")
-	flags.Float64Var(&opts.TraceSpacing, "trace-spacing", opts.TraceSpacing, "Perpendicular centerline spacing between parallel traces, in inches.")
-	flags.Float64Var(&opts.NodeRadius, "node-radius", opts.NodeRadius, "Radius of the hollow terminal pads at the ends of broken rings, in inches.")
-	flags.BoolVar(&opts.ShowBackgroundGrid, "show-background-grid", opts.ShowBackgroundGrid, "Draw the background hexagonal grid.")
-	flags.Float64Var(&opts.GridStrokeWidth, "grid-stroke-width", opts.GridStrokeWidth, "Background grid outline width, in inches.")
 
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different image each run.")
 	return f
