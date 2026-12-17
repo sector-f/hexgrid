@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"net/netip"
 	"regexp"
 	"slices"
 	"strings"
@@ -241,86 +242,166 @@ func addressingNetworks(t *testing.T) map[string]*network {
 	return networks
 }
 
+// rangeOf returns the address range of device d: the whole range for the
+// core, the range that a router routes, or the /24 that a firewall guards. It
+// reports false for every other device.
+func rangeOf(n *network, d int) (netip.Prefix, bool) {
+	if d == coreDevice {
+		return netip.MustParsePrefix("10.0.0.0/8"), true
+	}
+	for _, sub := range n.subnets {
+		switch d {
+		case sub.router:
+			return sub.block, true
+		case sub.firewall:
+			return sub.lan, true
+		}
+	}
+	return netip.Prefix{}, false
+}
+
+// holds reports whether range outer contains range inner and is larger.
+func holds(outer, inner netip.Prefix) bool {
+	return outer.Bits() < inner.Bits() && outer.Contains(inner.Addr())
+}
+
+func linked(n *network, a, b int) bool {
+	return slices.ContainsFunc(n.links, func(l link) bool { return l.a == a && l.b == b || l.a == b && l.b == a })
+}
+
 func TestAddressesFollowTheBackbone(t *testing.T) {
-	behind := 0
+	routers := 0
 	for name, n := range addressingNetworks(t) {
-		lans := map[int][]int{}
 		for s, sub := range n.subnets {
-			lans[sub.branch] = append(lans[sub.branch], sub.lan)
+			if !sub.lan.IsValid() || sub.lan.Bits() != 24 {
+				t.Fatalf("%s: subnet %d has the LAN %v, want a /24", name, s, sub.lan)
+			}
+			hasSubnetsBehind := slices.ContainsFunc(n.subnets, func(c subnet) bool { return c.parent == s })
+			if hasSubnetsBehind != (sub.router >= 0) || hasSubnetsBehind != sub.block.IsValid() {
+				t.Errorf("%s: subnet %d has router %d with range %v, but subnets behind it: %v", name, s, sub.router, sub.block, hasSubnetsBehind)
+				continue
+			}
+			top := sub.lan
+			if sub.router >= 0 {
+				routers++
+				top = sub.block
+				if !holds(sub.block, sub.lan) || !linked(n, sub.router, sub.firewall) {
+					t.Errorf("%s: subnet %d has the router %v and the LAN %v", name, s, sub.block, sub.lan)
+				}
+			}
 			if sub.parent == outside {
-				if sub.lan != 1 {
-					t.Errorf("%s: subnet %d starts branch %d but has LAN %d, want 1", name, s, sub.branch, sub.lan)
+				want := 24
+				if sub.router >= 0 {
+					want = 16
+				}
+				if top.Bits() != want || top.Addr().As4()[2] != 0 || !linked(n, coreDevice, n.gate(s)) {
+					t.Errorf("%s: subnet %d starts a branch with %v, want a /%d linked to the core", name, s, top, want)
 				}
 				continue
 			}
-			behind++
 			parent := n.subnets[sub.parent]
-			if sub.branch != parent.branch {
-				t.Errorf("%s: subnet %d lies in branch %d behind subnet %d of branch %d", name, s, sub.branch, sub.parent, parent.branch)
-			}
-			if !slices.ContainsFunc(n.links, func(l link) bool {
-				return l.a == parent.firewall && l.b == sub.firewall || l.b == parent.firewall && l.a == sub.firewall
-			}) {
-				t.Errorf("%s: no backbone link joins subnet %d to its parent %d", name, s, sub.parent)
+			if !holds(parent.block, top) || !linked(n, parent.router, n.gate(s)) {
+				t.Errorf("%s: subnet %d with %v lies behind the router %v", name, s, top, parent.block)
 			}
 		}
-		for branch := 1; branch <= len(lans); branch++ {
-			got := slices.Sorted(slices.Values(lans[branch]))
-			for i, lan := range got {
-				if lan != i+1 {
-					t.Errorf("%s: branch %d numbers its LANs %v, want 1 to %d", name, branch, got, len(got))
-					break
+		// No two LANs overlap, and the range of a router holds only the LANs
+		// of its own subnet and of the subnets behind it.
+		for a, subA := range n.subnets {
+			for b, subB := range n.subnets {
+				if a == b {
+					continue
+				}
+				if subA.lan.Overlaps(subB.lan) {
+					t.Errorf("%s: subnets %d and %d share addresses: %v and %v", name, a, b, subA.lan, subB.lan)
+				}
+				if subA.block.IsValid() && !n.behind(b, a) && subA.block.Overlaps(subB.lan) {
+					t.Errorf("%s: the router %v of subnet %d holds the LAN %v of subnet %d", name, subA.block, a, subB.lan, b)
 				}
 			}
 		}
 	}
-	if behind == 0 {
+	if routers == 0 {
 		t.Error("no subnet lies behind another subnet, so the test checks nothing")
 	}
 }
 
-func TestLinksBetweenSubnetsStayInOneBranch(t *testing.T) {
+func TestLinksBetweenSubnetsFollowTheHierarchy(t *testing.T) {
 	for name, n := range addressingNetworks(t) {
 		for _, l := range n.links {
-			a, b := n.devices[l.a], n.devices[l.b]
-			if a.kind != firewall || b.kind != firewall {
-				continue
-			}
-			if branchA, branchB := n.subnets[a.subnet].branch, n.subnets[b.subnet].branch; branchA != branchB {
-				t.Errorf("%s: a link joins the firewalls of branches %d and %d", name, branchA, branchB)
+			a, okA := rangeOf(n, l.a)
+			b, okB := rangeOf(n, l.b)
+			if okA && okB && !holds(a, b) && !holds(b, a) {
+				t.Errorf("%s: a link joins %v and %v, and neither range contains the other", name, a, b)
 			}
 		}
 	}
 }
 
-func TestSubnetLabelsNestInsideTheirParents(t *testing.T) {
-	for name, n := range addressingNetworks(t) {
-		for s, sub := range n.subnets {
-			long, short, ok := n.addressRange(s)
-			if !ok {
-				t.Fatalf("%s: subnet %d has no address range", name, s)
-			}
-			if sub.parent == outside {
-				if want := fmt.Sprintf("10.%d.0.0/16", sub.branch); long != want {
-					t.Errorf("%s: subnet %d starts a branch and is labeled %s, want %s", name, s, long, want)
-				}
-				continue
-			}
-			parentLong, _, _ := n.addressRange(sub.parent)
-			parentPrefix := strings.TrimSuffix(strings.TrimSuffix(parentLong, "0.0/16"), fmt.Sprintf("%d.0/24", n.subnets[sub.parent].lan))
-			if !strings.HasPrefix(long, parentPrefix) || !strings.HasSuffix(long, ".0/24") || !strings.HasSuffix(short, "/24") {
-				t.Errorf("%s: subnet %d is labeled %s behind %s", name, s, long, parentLong)
-			}
+func TestAddressLabels(t *testing.T) {
+	for _, want := range []struct{ long, short string }{
+		{"10.5.0.0/16", "10.5/16"},
+		{"10.5.4.0/22", "10.5.4/22"},
+		{"10.5.7.0/24", "10.5.7/24"},
+	} {
+		long, short := rangeLabels(netip.MustParsePrefix(want.long))
+		if long != want.long || short != want.short {
+			t.Errorf("rangeLabels(%s) = %q, %q, want %q, %q", want.long, long, short, want.long, want.short)
 		}
+	}
+	n := &network{subnets: []subnet{{lan: netip.MustParsePrefix("10.5.4.0/24")}, {}}}
+	if got, ok := n.hostPrefix(0); got != "5.4" || !ok {
+		t.Errorf("hostPrefix of 10.5.4.0/24 = %q, %v, want 5.4, true", got, ok)
+	}
+	if got, ok := n.hostPrefix(1); ok {
+		t.Errorf("hostPrefix of a subnet without a LAN = %q, %v, want false", got, ok)
 	}
 }
 
-func TestAddressRangesStopAt255(t *testing.T) {
-	n := &network{subnets: []subnet{{parent: outside, branch: 256, lan: 1}, {parent: 0, branch: 3, lan: 256}, {parent: 0, branch: 3, lan: 255}}}
-	for s, want := range []bool{false, false, true} {
-		if _, _, ok := n.addressRange(s); ok != want {
-			t.Errorf("subnet %d: ok = %v, want %v", s, ok, want)
+func TestBranchesThatDoNotFitHaveNoAddresses(t *testing.T) {
+	// The network has two chains of subnets that start at the core. Each
+	// router in a chain needs twice the range of the router behind it, so a
+	// chain of 9 subnets fills a /16, and a chain of 10 subnets does not fit.
+	// All the subnets share one firewall position, so the branches follow
+	// the order of the subnets.
+	n := &network{o: DefaultOptions(), devices: []device{{position: cell{Q: 1}, kind: firewall}}}
+	addChain := func(length int) (first int) {
+		first = len(n.subnets)
+		for i := range length {
+			parent := outside
+			if i > 0 {
+				parent = len(n.subnets) - 1
+			}
+			n.subnets = append(n.subnets, subnet{parent: parent, router: -1})
 		}
+		return first
+	}
+	tooLong := addChain(10)
+	full := addChain(9)
+	n.assignAddresses()
+
+	for s := tooLong; s < full; s++ {
+		if n.subnets[s].lan.IsValid() || n.subnets[s].block.IsValid() {
+			t.Errorf("subnet %d of the chain that does not fit has the ranges %v and %v", s, n.subnets[s].lan, n.subnets[s].block)
+		}
+	}
+	if got, want := n.subnets[full].block, netip.MustParsePrefix("10.2.0.0/16"); got != want {
+		t.Errorf("the chain that fills a /16 starts with %v, want %v", got, want)
+	}
+	if got, want := n.subnets[len(n.subnets)-1].lan, netip.MustParsePrefix("10.2.1.0/24"); got != want {
+		t.Errorf("the chain that fills a /16 ends with %v, want %v", got, want)
+	}
+
+	// Only 255 branches fit into 10.0.0.0/8 with a /16 each.
+	n = &network{o: DefaultOptions(), devices: []device{{position: cell{Q: 1}, kind: firewall}}}
+	for range 256 {
+		n.subnets = append(n.subnets, subnet{parent: outside, router: -1})
+	}
+	n.assignAddresses()
+	if got, want := n.subnets[254].lan, netip.MustParsePrefix("10.255.0.0/24"); got != want {
+		t.Errorf("branch 255 has the LAN %v, want %v", got, want)
+	}
+	if n.subnets[255].lan.IsValid() {
+		t.Errorf("branch 256 has the LAN %v", n.subnets[255].lan)
 	}
 }
 
@@ -464,9 +545,9 @@ func TestDevicesKeepTheirDistance(t *testing.T) {
 	n, _ := buildOutbreak(t, opts, 1)
 	for i, a := range n.devices {
 		for _, b := range n.devices[i+1:] {
-			// The firewalls and the hubs are placed by the partition, before
+			// The gates and the hubs are placed by the partition, before
 			// the spacing applies.
-			if a.kind == firewall || b.kind == firewall || a.kind == distribution || b.kind == distribution || i == coreDevice {
+			if a.kind == firewall || b.kind == firewall || a.kind == router || b.kind == router || a.kind == distribution || b.kind == distribution || i == coreDevice {
 				continue
 			}
 			if d := a.position.DistanceTo(b.position); d < n.minDistance(a.kind, b.kind, n.o.DeviceSpacing) {

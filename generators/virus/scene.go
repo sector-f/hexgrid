@@ -284,38 +284,53 @@ func (d *drawing) labelOrigin() {
 	d.network.Labels = append(d.network.Labels, label(d.n.devices[d.ob.patientZero].position, d.o.OriginLabel))
 }
 
-// labelSubnets labels the core with the whole address range and each
-// firewall with its subnet's address range, which assignAddresses derives
-// from the backbone.
+// labelSubnets labels the core with the whole address range, each router
+// with the range that it routes, and each firewall with its subnet's own
+// /24. assignAddresses derives these ranges from the backbone. The routers
+// come before the firewalls, so their labels win where both do not fit.
 func (d *drawing) labelSubnets() {
 	d.network.Labels = append(d.network.Labels, label(d.n.devices[coreDevice].position, "10.0.0.0/8", "10/8"))
-	for s, sub := range d.n.subnets {
-		long, short, ok := d.n.addressRange(s)
-		if sub.firewall < 0 || !ok {
-			continue
+	for _, sub := range d.n.subnets {
+		if sub.router >= 0 && sub.block.IsValid() {
+			long, short := rangeLabels(sub.block)
+			d.network.Labels = append(d.network.Labels, label(d.n.devices[sub.router].position, long, short))
 		}
-		d.network.Labels = append(d.network.Labels, label(d.n.devices[sub.firewall].position, long, short))
+	}
+	for _, sub := range d.n.subnets {
+		if sub.firewall >= 0 && sub.lan.IsValid() {
+			long, short := rangeLabels(sub.lan)
+			d.network.Labels = append(d.network.Labels, label(d.n.devices[sub.firewall].position, long, short))
+		}
 	}
 }
 
-// labelHosts names the switches and the databases after their subnet's /24.
-// In 10.5.2.0/24, the hub is SW-5.2, and the access switches and the databases
-// are SW-5.2.1, DB-5.2.1, and so on. The renderer places these labels after
-// the subnet labels, so the subnet labels win where both do not fit.
+// labelHosts names the switches and the databases after their subnet's own
+// /24. In 10.5.2.0/24, the hub is SW-5.2, and the access switches and the
+// databases are SW-5.2.1, DB-5.2.1, and so on. labelHosts leaves the devices
+// of a subnet without an address range unlabeled. The renderer places these
+// labels after the subnet labels, so the subnet labels win where both do not
+// fit.
 func (d *drawing) labelHosts() {
 	switches := make([]int, len(d.n.subnets))
 	databases := make([]int, len(d.n.subnets))
 	for i, dev := range d.n.devices {
+		if dev.subnet == outside {
+			continue
+		}
+		prefix, ok := d.n.hostPrefix(dev.subnet)
+		if !ok {
+			continue
+		}
 		var text string
 		switch dev.kind {
 		case distribution:
-			text = "SW-" + d.n.hostPrefix(dev.subnet)
+			text = "SW-" + prefix
 		case access:
 			switches[dev.subnet]++
-			text = fmt.Sprintf("SW-%s.%d", d.n.hostPrefix(dev.subnet), switches[dev.subnet])
+			text = fmt.Sprintf("SW-%s.%d", prefix, switches[dev.subnet])
 		case database:
 			databases[dev.subnet]++
-			text = fmt.Sprintf("DB-%s.%d", d.n.hostPrefix(dev.subnet), databases[dev.subnet])
+			text = fmt.Sprintf("DB-%s.%d", prefix, databases[dev.subnet])
 		default:
 			continue
 		}

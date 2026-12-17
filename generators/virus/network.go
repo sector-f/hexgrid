@@ -3,6 +3,7 @@ package virus
 import (
 	"context"
 	"math/rand"
+	"net/netip"
 	"slices"
 
 	"github.com/sector-f/hexgrid"
@@ -64,12 +65,17 @@ type link struct {
 
 // subnet is a region of the canvas that holds one hierarchy of devices. Its
 // firewall sits at the edge of the region, nearest to the core, and its
-// distribution switch, the hub, sits at the cell farthest from the edge.
+// distribution switch, the hub, sits at the cell farthest from the edge. If
+// other subnets lie behind the subnet, a router takes the firewall's place at
+// the edge, and the firewall moves inward, between the router and the hub.
 type subnet struct {
 	center   cell
 	radius   int // the edge distance of the center
 	firewall int
 	hub      int
+	// router is the device that joins the subnet to the subnets behind it,
+	// or -1 if no subnet lies behind it.
+	router int
 	// sparseness is the fraction of the cells that the last fill pass skips,
 	// so that some subnets are denser than others.
 	sparseness float64
@@ -80,11 +86,14 @@ type subnet struct {
 	// a cluster of that kind, and the last fill pass draws its devices from
 	// it, so that each subnet has a character of its own.
 	mix []kind
-	// parent is the subnet whose firewall the backbone links this subnet's
-	// firewall to, or outside if it links to the core or to nothing. branch
-	// and lan number the subnet's address range, 10.branch.lan.0/24, which
-	// assignAddresses assigns.
-	parent, branch, lan int
+	// parent is the subnet whose router the backbone links this subnet to,
+	// or outside if the subnet links to the core or to nothing.
+	parent int
+	// lan is the subnet's own /24, which its firewall guards. block is the
+	// range of the subnet's router, which holds lan and the ranges of the
+	// subnets behind it. assignAddresses assigns both. Each is the zero
+	// Prefix if the subnet has no such range.
+	lan, block netip.Prefix
 	// spacing is the extra clearance between the devices of the subnet. It
 	// is at least Options.DeviceSpacing, and it is larger if the subnet has
 	// more room than its devices need.
@@ -178,12 +187,22 @@ func (n *network) addDevice(p cell, k kind, subnet int) int {
 	n.devices = append(n.devices, device{position: p, kind: k, subnet: subnet})
 	n.degree = append(n.degree, 0)
 	n.deviceAt[p] = i
-	for d := 1; float64(d)*n.o.Pitch*sqrt3/2 < n.outline(k)+n.clearance; d++ {
+	for d := 1; d <= n.guardRadius(k); d++ {
 		for _, q := range ringCells(p, d) {
 			n.reserved[q] = append(n.reserved[q], i)
 		}
 	}
 	return i
+}
+
+// guardRadius returns the largest lattice distance from a device of kind k at
+// which an unrelated trace would touch the device's outline.
+func (n *network) guardRadius(k kind) int {
+	d := 0
+	for float64(d+1)*n.o.Pitch*sqrt3/2 < n.outline(k)+n.clearance {
+		d++
+	}
+	return d
 }
 
 // fits reports whether a device of kind k at p keeps the extra spacing from
@@ -192,6 +211,12 @@ func (n *network) fits(p cell, k kind, spacing float64) bool {
 	if _, taken := n.deviceAt[p]; taken || n.wire[p] {
 		return false
 	}
+	return n.spacedFromDevices(p, k, spacing)
+}
+
+// spacedFromDevices reports whether a device of kind k at p keeps the extra
+// spacing from every other device.
+func (n *network) spacedFromDevices(p cell, k kind, spacing float64) bool {
 	// No two devices need to lie farther apart than two cores.
 	reach := n.minDistance(core, core, spacing)
 	for q := -reach; q <= reach; q++ {
@@ -383,45 +408,53 @@ func (n *network) nearest(devices []int, p cell) []int {
 	return sorted
 }
 
-// connectFirewalls links every firewall to the core with the backbone. It
-// links each firewall, from the nearest to the farthest, to the core or to the
-// nearest firewall that already has a path to the core. The backbone follows
-// the gaps between the subnets, because a link that crosses a subnet cuts off
-// the devices on its far side. The first passes accept only direct routes,
-// and they repeat while they link another firewall, because a new firewall
-// can serve as a hub for the others. The last pass accepts any route, and it
-// lets a route cross the subnets if no route through the gaps exists. The
-// tree of these links decides the address ranges, which assignAddresses
-// assigns next. Last, connectFirewalls adds redundant links between nearby
-// firewalls of the same branch, so that the virus can take more than one path
-// through a branch. It never links two branches directly, so every link
-// between two subnets stays inside one /16.
+// connectFirewalls links every subnet to the core with the backbone. It
+// links the gate of each subnet, from the nearest to the farthest, to the
+// core or to the nearest gate that already has a path to the core. The gate
+// of a subnet is the device at its edge nearest to the core. It starts as the
+// subnet's firewall, and it becomes the subnet's router when the first other
+// subnet links to it, which addRouter arranges. The backbone follows the gaps
+// between the subnets, because a link that crosses a subnet cuts off the
+// devices on its far side. The first passes accept only direct routes, and
+// they repeat while they link another subnet, because a new gate can serve as
+// a hub for the others. The last pass accepts any route, and it lets a route
+// cross the subnets if no route through the gaps exists. The tree of these
+// links decides the address ranges, which assignAddresses assigns next. Last,
+// connectFirewalls adds redundant links between some nearby gates, so that
+// the virus can take more than one path through a branch. It links a gate
+// only to the router of a subnet in front of the gate's subnet, so the range
+// of the router always contains the range of the other end of the link.
 func (n *network) connectFirewalls() {
-	firewalls := make([]int, len(n.subnets))
+	gates := make([]int, len(n.subnets))
+	subnetAt := map[int]int{coreDevice: outside}
 	for s := range n.subnets {
-		firewalls[s] = n.subnets[s].firewall
+		gates[s] = n.subnets[s].firewall
+		subnetAt[gates[s]] = s
 	}
-	slices.SortStableFunc(firewalls, func(a, b int) int {
+	slices.SortStableFunc(gates, func(a, b int) int {
 		return n.devices[a].position.DistanceTo(cell{}) - n.devices[b].position.DistanceTo(cell{})
 	})
 	connected := []int{coreDevice}
 	for _, direct := range []bool{true, true, true, false} {
-		for _, f := range firewalls {
-			if slices.Contains(connected, f) {
+		for _, g := range gates {
+			if slices.Contains(connected, g) {
 				continue
 			}
-			for _, hub := range n.nearest(connected, n.devices[f].position) {
-				cells := n.routeWith(hub, f, outside, backboneTurnCost)
+			for _, hub := range n.nearest(connected, n.devices[g].position) {
+				cells := n.routeWith(hub, g, outside, backboneTurnCost)
 				if cells == nil && !direct {
-					cells = n.routeWith(hub, f, anyRegion, backboneTurnCost)
+					cells = n.routeWith(hub, g, anyRegion, backboneTurnCost)
 				}
-				distance := n.devices[hub].position.DistanceTo(n.devices[f].position)
+				distance := n.devices[hub].position.DistanceTo(n.devices[g].position)
 				if cells == nil || direct && float64(len(cells)-1) > 1.6*float64(distance)+4 {
 					continue
 				}
-				n.commit(hub, f, cells, 2)
-				n.subnets[n.devices[f].subnet].parent = n.devices[hub].subnet
-				connected = append(connected, f)
+				if s := subnetAt[hub]; s != outside && n.subnets[s].router < 0 && !n.addRouter(s, cells) {
+					continue
+				}
+				n.commit(hub, g, cells, 2)
+				n.subnets[subnetAt[g]].parent = subnetAt[hub]
+				connected = append(connected, g)
 				break
 			}
 		}
@@ -429,9 +462,10 @@ func (n *network) connectFirewalls() {
 
 	n.assignAddresses()
 
-	for i, a := range firewalls {
-		for _, b := range firewalls[i+1:] {
-			if n.subnets[n.devices[a].subnet].branch != n.subnets[n.devices[b].subnet].branch {
+	for i, a := range gates {
+		for _, b := range gates[i+1:] {
+			sa, sb := subnetAt[a], subnetAt[b]
+			if !n.behind(sa, sb) && !n.behind(sb, sa) {
 				continue
 			}
 			distance := n.devices[a].position.DistanceTo(n.devices[b].position)
@@ -444,6 +478,62 @@ func (n *network) connectFirewalls() {
 			}
 		}
 	}
+}
+
+// addRouter turns the firewall at the gate of subnet s into the subnet's
+// router, so that other subnets can link to the subnet. It adds a new
+// firewall on the link from the router to the hub, at the first cell that
+// keeps Options.DeviceSpacing from every device and that no other link
+// passes too close to. The new firewall splits that link in two. addRouter
+// also rejects a cell that lies too close to the cells of route, the backbone
+// link that the caller is about to add. addRouter reports false, and it
+// changes nothing, if no cell of the link qualifies.
+func (n *network) addRouter(s int, route []cell) bool {
+	gate, hub := n.subnets[s].firewall, n.subnets[s].hub
+	l := slices.IndexFunc(n.links, func(l link) bool { return l.a == gate && l.b == hub })
+	if l < 0 {
+		return false
+	}
+	cells := n.links[l].cells
+	guard := n.guardRadius(firewall)
+	// tooClose reports whether a link other than the one from the router to
+	// the hub passes within the guard radius of p.
+	tooClose := func(p cell) bool {
+		if slices.ContainsFunc(route, func(q cell) bool { return q.DistanceTo(p) <= guard }) {
+			return true
+		}
+		for d := 1; d <= guard; d++ {
+			for _, q := range ringCells(p, d) {
+				if n.wire[q] && !slices.Contains(cells, q) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	// The gate becomes a router before the search, so that the search
+	// measures the distance to the gate with the router's outline.
+	n.devices[gate].kind = router
+	for i := 1; i < len(cells)-1; i++ {
+		p := cells[i]
+		if !n.spacedFromDevices(p, firewall, n.o.DeviceSpacing) || tooClose(p) {
+			continue
+		}
+		// The router no longer counts as a device of the subnet, and the
+		// new firewall takes its place.
+		n.devices[gate].subnet = outside
+		n.subnets[s].linked--
+		delete(n.wire, p)
+		f := n.addDevice(p, firewall, s)
+		n.commit(gate, f, cells[:i+1], 2)
+		n.links[l].a, n.links[l].cells = f, cells[i:]
+		n.degree[gate]--
+		n.degree[f]++
+		n.subnets[s].firewall, n.subnets[s].router = f, gate
+		return true
+	}
+	n.devices[gate].kind = firewall
+	return false
 }
 
 // dropUnlinked removes the devices that no link reaches, such as a leaf that
@@ -471,6 +561,9 @@ func (n *network) dropUnlinked() {
 	for i := range n.subnets {
 		n.subnets[i].firewall = index[n.subnets[i].firewall]
 		n.subnets[i].hub = index[n.subnets[i].hub]
+		if n.subnets[i].router >= 0 {
+			n.subnets[i].router = index[n.subnets[i].router]
+		}
 	}
 }
 

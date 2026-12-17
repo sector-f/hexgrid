@@ -107,12 +107,13 @@ type Options struct {
 	// the outbreak stands out.
 	Heat bool
 
-	// SubnetLabels labels the core with 10.0.0.0/8 and each subnet's firewall
-	// with an address range that follows the backbone: the firewall that
-	// links directly to the core shows the /16 of its branch, such as
-	// 10.5.0.0/16, and each subnet behind it shows a /24 inside that /16, such
-	// as 10.5.2.0/24. Each label is best effort: the generator leaves out any
-	// label that does not fit.
+	// SubnetLabels labels the core with 10.0.0.0/8, each router with the
+	// address range that it holds, and each firewall with its subnet's own
+	// /24. The ranges follow the backbone: a router that links directly to
+	// the core holds the /16 of its branch, such as 10.5.0.0/16, and every
+	// other router holds a range inside the range of the router in front of
+	// it, such as 10.5.4.0/22. Each label is best effort: the generator
+	// leaves out any label that does not fit.
 	SubnetLabels bool
 	// OriginLabel is the text of the label beside patient zero, the device
 	// where the outbreak started. If OriginLabel is empty or holds only
@@ -121,8 +122,8 @@ type Options struct {
 	// host labels, so it wins where they compete for the same space.
 	OriginLabel string
 	// HostLabels labels the switches and the databases with host names that
-	// follow their subnet's /24, such as SW-5.2, SW-5.2.1, or DB-5.2.1. Each
-	// label is best effort.
+	// follow their subnet's own /24, such as SW-5.4, SW-5.4.1, or DB-5.4.1 in
+	// 10.5.4.0/24. Each label is best effort.
 	HostLabels bool
 	// LabelFontSize is the size of the label text, in points (1/72 inch).
 	LabelFontSize float64

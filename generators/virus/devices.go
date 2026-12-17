@@ -14,6 +14,10 @@ type kind int
 const (
 	core kind = iota
 	firewall
+	// router joins a subnet to the subnets behind it. It routes an address
+	// range that holds the subnet's own /24 and the ranges of the subnets
+	// behind it.
+	router
 	distribution
 	access
 	server
@@ -38,6 +42,7 @@ type kindInfo struct {
 var kinds = map[kind]kindInfo{
 	core:         {hexgrid.ComponentStyleTriple, 1.4, 0.3},
 	firewall:     {hexgrid.ComponentStyleDouble, 0.65, 0.15},
+	router:       {hexgrid.ComponentStyleTriple, 0.65, 0.15},
 	distribution: {hexgrid.ComponentStyleDouble, 0.9, 0.35},
 	access:       {hexgrid.ComponentStyleDouble, 0.55, 0.4},
 	server:       {hexgrid.ComponentStyleSingle, 0.55, 0.4},

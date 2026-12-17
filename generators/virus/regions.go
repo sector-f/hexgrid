@@ -82,7 +82,7 @@ func (n *network) partition() {
 	number := make([]int, regions)
 	for s := range regions {
 		number[s] = outside
-		sub := subnet{sparseness: 0.15 + 0.4*n.rng.Float64(), target: plans[s].target, mix: plans[s].mix, spacing: n.o.DeviceSpacing, parent: outside}
+		sub := subnet{sparseness: 0.15 + 0.4*n.rng.Float64(), target: plans[s].target, mix: plans[s].mix, spacing: n.o.DeviceSpacing, parent: outside, router: -1}
 		var gate cell
 		hasGate := false
 		for _, p := range n.subnetCellsBefore(s) {

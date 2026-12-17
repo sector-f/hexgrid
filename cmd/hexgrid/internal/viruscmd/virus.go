@@ -65,9 +65,9 @@ func bindVirusFlags(flags *pflag.FlagSet) *virusFlags {
 	flags.BoolVar(&opts.FlowLines, "flow-lines", opts.FlowLines, "Draw the links that carried the virus with more traces where they infected more devices.")
 	flags.BoolVar(&opts.Packets, "packets", opts.Packets, "Draw a stub beside each link that is carrying the virus toward a clean device.")
 	flags.BoolVar(&opts.Heat, "heat", opts.Heat, "Draw recent infections brighter and old infections darker.")
-	flags.BoolVar(&opts.SubnetLabels, "subnet-labels", opts.SubnetLabels, "Label the firewalls and the core with address ranges that follow the backbone, where the labels fit.")
+	flags.BoolVar(&opts.SubnetLabels, "subnet-labels", opts.SubnetLabels, "Label the core, the routers, and the firewalls with address ranges that follow the backbone, where the labels fit.")
 	flags.StringVar(&opts.OriginLabel, "origin-label", opts.OriginLabel, "Text of the label beside the device where the outbreak started, where the label fits; an empty text leaves the device unlabeled.")
-	flags.BoolVar(&opts.HostLabels, "host-labels", opts.HostLabels, "Label the switches and the databases with host names after their subnet's /24, where the labels fit.")
+	flags.BoolVar(&opts.HostLabels, "host-labels", opts.HostLabels, "Label the switches and the databases with host names after their subnet's own /24, where the labels fit.")
 	flags.Float64Var(&opts.LabelFontSize, "label-font-size", opts.LabelFontSize, "Label font size in points.")
 
 	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
