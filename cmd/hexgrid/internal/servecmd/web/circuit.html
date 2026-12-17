@@ -17,11 +17,12 @@
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
           {{template "canvasFields"}}
+          {{template "outlineFields"}}
           {{template "colorPresetField" .}}
           <div class="field"><label for="color">Stroke color</label><input id="color" name="Color" type="color"></div>
           {{template "backgroundFields" "#17191b"}}
         </div>
-        <div class="hint">Choosing a preset replaces the stroke, grid, font, and background colors. You can adjust each color afterward. Labels use the font color only if you select "Use a custom font color."</div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the stroke, grid, font, and background colors. You can adjust each color afterward. Labels use the font color only if you select "Use a custom font color."</div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">

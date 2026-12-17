@@ -163,9 +163,6 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
 		return o, err
 	}
-	if err := o.RejectOutline(generatorName); err != nil {
-		return o, err
-	}
 
 	// These measurements must be finite and positive; zero-width strokes/radii would
 	// produce degenerate geometry and negative dimensions are never meaningful here.

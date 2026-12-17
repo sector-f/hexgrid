@@ -55,7 +55,7 @@ Every length is in inches, except the circuit generator's `--label-font-size`, w
 
 `--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, pulse, and virus generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
-`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. The PCB, district, Truchet, vault, landscape, virus, dendrite, fault, drainage, and sigil generators have these flags so far.
+`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. The PCB, district, Truchet, vault, landscape, virus, dendrite, fault, drainage, sigil, and circuit generators have these flags so far.
 
 ### Colors and glow
 
@@ -112,6 +112,18 @@ Use a dark background and a blue stroke:
   -o blue-circuit.svg
 ```
 
+Narrow the bottom edge of the board to 6 inches, so the board fills a trapezoid:
+
+```sh
+./hexgrid circuit \
+  --background '#141314' \
+  --color '#396cf8' \
+  --grid-color '#263b70' \
+  --bottom-width 6 \
+  --seed 42 \
+  -o narrow-bottom-circuit.svg
+```
+
 Use flat-top hexagons and omit partially clipped background cells:
 
 ```sh
@@ -140,6 +152,7 @@ Enable component labels:
 | `-o`, `--output` | `circuit_motif.svg` | Destination SVG filename. |
 | `-W`, `--width` | `10` | Canvas width in inches. |
 | `-H`, `--height` | `8` | Canvas height in inches. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the board. A width of 0 uses the full canvas width. |
 | `--background` | `none` | Canvas fill. `none` or `transparent` leaves the background transparent. |
 | `--color` | `#C7834A` | Stroke color for components, traces, and terminal pads. |
 | `--grid-color` | (same as `--color`) | Background hexagon grid color. |

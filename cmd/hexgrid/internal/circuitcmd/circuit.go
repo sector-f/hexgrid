@@ -48,6 +48,7 @@ func bindCircuitFlags(flags *pflag.FlagSet) *circuitFlags {
 
 	flags.StringVarP(&opts.Output, "output", "o", opts.Output, "Output SVG filename.")
 	optflags.BindCanvas(flags, &opts.Generator.Canvas)
+	optflags.BindOutline(flags, &opts.Generator.Canvas)
 
 	flags.StringVar(&opts.Generator.Color, "color", opts.Generator.Color, "Stroke color for components and traces.")
 	flags.StringVar(&opts.Generator.GridColor, "grid-color", opts.Generator.GridColor, "Background hexagon grid color; defaults to --color.")
