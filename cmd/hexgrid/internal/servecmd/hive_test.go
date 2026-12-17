@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/hive"
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
@@ -22,18 +23,22 @@ func validHiveRequest() hiveRequest {
 
 func TestHiveRequestMapsToOptions(t *testing.T) {
 	options := hive.Options{
-		Width:                12,
-		Height:               9,
-		Orientation:          "flat",
-		BaseColor:            "#123456",
-		AccentColor:          "#abcdef",
-		Background:           "#0b0b16",
-		BaseGlow:             true,
-		BaseGlowBlurRadius:   0.04,
-		BaseGlowOpacity:      0.3,
-		AccentGlow:           true,
-		AccentGlowBlurRadius: 0.07,
-		AccentGlowOpacity:    0.8,
+		Canvas: genopts.Canvas{
+			Width:       12,
+			Height:      9,
+			Orientation: "flat",
+			Background:  "#0b0b16",
+		},
+		Palette: genopts.Palette{
+			BaseColor:            "#123456",
+			AccentColor:          "#abcdef",
+			BaseGlow:             true,
+			BaseGlowBlurRadius:   0.04,
+			BaseGlowOpacity:      0.3,
+			AccentGlow:           true,
+			AccentGlowBlurRadius: 0.07,
+			AccentGlowOpacity:    0.8,
+		},
 		ClusterCount:         10,
 		LargeClusters:        3,
 		MinLargeClusterCells: 100,

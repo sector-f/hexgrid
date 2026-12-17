@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/hive"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -38,18 +39,8 @@ func bindHiveFlags(flags *pflag.FlagSet) *hiveFlags {
 	opts := &f.cli.Generator
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
-	flags.Float64VarP(&opts.Width, "width", "W", opts.Width, "Canvas width in inches.")
-	flags.Float64VarP(&opts.Height, "height", "H", opts.Height, "Canvas height in inches.")
-	flags.StringVar(&opts.Orientation, "orientation", opts.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
-	flags.StringVar(&opts.BaseColor, "base-color", opts.BaseColor, "Color of the clusters and the ribbons.")
-	flags.StringVar(&opts.AccentColor, "accent-color", opts.AccentColor, "Color of the infected cells.")
-	flags.StringVar(&opts.Background, "background", opts.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
-	flags.BoolVar(&opts.BaseGlow, "base-glow", opts.BaseGlow, "Enable neon glow on the clusters and the ribbons.")
-	flags.Float64Var(&opts.BaseGlowBlurRadius, "base-glow-blur-radius", opts.BaseGlowBlurRadius, "Base-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.BaseGlowOpacity, "base-glow-opacity", opts.BaseGlowOpacity, "Base-color neon glow opacity from 0 to 1.")
-	flags.BoolVar(&opts.AccentGlow, "accent-glow", opts.AccentGlow, "Enable neon glow on the infected cells. Pass --accent-glow=false to turn it off.")
-	flags.Float64Var(&opts.AccentGlowBlurRadius, "accent-glow-blur-radius", opts.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.AccentGlowOpacity, "accent-glow-opacity", opts.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
+	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindPalette(flags, &opts.Palette, "Color of the clusters and the ribbons.", "Color of the infected cells.")
 
 	flags.IntVar(&opts.ClusterCount, "cluster-count", opts.ClusterCount, "Number of clusters, including the large ones (1-16). The generator places fewer if the canvas has no room for more.")
 	flags.IntVar(&opts.LargeClusters, "large-clusters", opts.LargeClusters, "Number of large clusters (0-16); the other clusters are small satellites.")
