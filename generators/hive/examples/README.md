@@ -98,7 +98,7 @@ These images use the seed of the defaults with a loop fill of 0.25, 0.5, and 1. 
 
 ## Narrower bottom
 
-`--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the hive fills a trapezoid, such as the shape of the back panel of a jacket. Both images fill the empty space with loops. In the pointy orientation, the slanted sides are open edges, so the loops run off them. In the flat orientation, the slanted sides are straight edges, so the loops follow them in a staircase.
+`--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the hive fills a trapezoid, such as the shape of the back panel of a jacket. Both images fill the empty space with loops. The slanted sides are open edges in both orientations, so the loops run off them. In the flat orientation, the top and bottom edges are open as well, so the loops run off all four edges.
 
 ![Narrower bottom](16-narrow-bottom.svg)
 

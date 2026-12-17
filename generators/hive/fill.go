@@ -106,13 +106,16 @@ func (h *hive) addLoops(ctx context.Context) error {
 // open edge meets a straight edge is not open, because the straight edge
 // still bounds the rings there.
 //
-// In the pointy orientation, the left and right sides of the outline are the
-// open edges, even if they slant. In the flat orientation, the sides are the
-// straight edges, and the rings that follow a slanted side form a staircase
-// along it.
+// The left and right sides of the outline are open edges in the pointy
+// orientation. They are also open in the flat orientation if they slant,
+// because a ring that followed a slanted side would form a staircase along
+// it. The outline then has no straight edge, and the rings run off all four
+// edges.
 func (h *hive) openCells() map[hexgrid.GridPosition]bool {
 	o := h.o
 	outline := o.Outline()
+	corners := outline.Polygon(o.Width, o.Height)
+	slanted := corners[0].X != corners[3].X
 	open := make(map[hexgrid.GridPosition]bool)
 	for _, p := range h.cells {
 		for _, d := range latticepath.Directions {
@@ -129,7 +132,8 @@ func (h *hive) openCells() map[hexgrid.GridPosition]bool {
 			sides, ends := min(left, right), min(top, bottom)
 			pastOpenEdge, pastStraightEdge := sides < o.Pitch, ends < o.Pitch
 			if o.Orientation == "flat" {
-				pastOpenEdge, pastStraightEdge = ends < o.Pitch, sides < o.Pitch
+				pastOpenEdge = ends < o.Pitch || slanted && sides < o.Pitch
+				pastStraightEdge = !slanted && sides < o.Pitch
 			}
 			if pastOpenEdge && !pastStraightEdge {
 				open[next] = true
