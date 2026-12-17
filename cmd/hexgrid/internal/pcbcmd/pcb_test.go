@@ -135,3 +135,9 @@ func TestPCBOptionsAllowsExplicitZeroPowerSourceRow(t *testing.T) {
 		t.Fatalf("source counts = %d top, %d bottom, want 0 and 10", opts.Generator.TopPowerSourceCount, opts.Generator.BottomPowerSourceCount)
 	}
 }
+
+func TestPCBOptionsHasNoOrientationFlag(t *testing.T) {
+	if _, err := parsePCBArgs([]string{"--orientation=pointy"}); err == nil {
+		t.Error("expected --orientation to be an unknown flag, because the generator draws only pointy hexagons")
+	}
+}

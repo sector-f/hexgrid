@@ -114,6 +114,8 @@ The sigil has three layers, from the bottom to the top: the base layer in `BaseC
 
 All dimensions are in inches. The component radii are multiples of `Pitch`, so changing the pitch scales the whole sigil.
 
+`Options` embeds the shared option types of [`generators/genopts`](../genopts/genopts.go): `genopts.Canvas`, `genopts.Palette`, `genopts.Lattice`, and `genopts.BackgroundGrid`. You read and assign their fields directly, as in `options.Pitch = 0.2`, but a composite literal must name the embedded type, as in `sigil.Options{Lattice: genopts.Lattice{Pitch: 0.2}}`. Start from `DefaultOptions` and change the fields that you need, because a literal leaves every field that it omits at zero.
+
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `10` | Canvas size. The sigil fits inside a circle whose diameter is the smaller of the two, less two pitches. |

@@ -221,6 +221,11 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 			if test.path == "/circuit" {
 				delete(fields, "LabelWordList")
 			}
+			// The PCB generator draws only pointy hexagons, so its page has no
+			// orientation input.
+			if test.path == "/pcb" {
+				delete(fields, "Orientation")
+			}
 
 			for field := range fields {
 				if !named[field] {

@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/sector-f/hexgrid/generators/pulse"
-	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
 //go:embed web/pulse.html
@@ -21,7 +20,7 @@ var pulseTemplate = newPageTemplate("pulse", pulseHTML)
 // pulseColorPresets is the color preset menu of the pulse page.
 var pulseColorPresets = func() []colorPreset {
 	o := pulse.DefaultOptions()
-	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
+	return sharedColorPresetsFor(o.Canvas, o.Palette, o.BackgroundGrid)
 }()
 
 // pulseRequest is the JSON request of the pulse page. The page names each
@@ -80,15 +79,17 @@ func handlePulseGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to pulse.Options.Validate.
 func (r pulseRequest) options() (pulse.Options, error) {
-	gridColor := strings.TrimSpace(r.GridColor)
-	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
-		return pulse.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
+	options := r.Options
+	if err := checkPalette(options.Palette); err != nil {
+		return pulse.Options{}, err
 	}
-	if gridColor != "" && !paintPattern.MatchString(gridColor) {
-		return pulse.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
+	grid, err := trimGridColor(options.BackgroundGrid)
+	if err != nil {
+		return pulse.Options{}, err
 	}
-	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
-		return pulse.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	options.BackgroundGrid = grid
+	if err := checkBackground(options.Canvas); err != nil {
+		return pulse.Options{}, err
 	}
 
 	var seed *int64
@@ -103,8 +104,6 @@ func (r pulseRequest) options() (pulse.Options, error) {
 		seed = &parsedSeed
 	}
 
-	options := r.Options
-	options.GridColor = gridColor
 	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
@@ -124,11 +123,5 @@ func (r pulseRequest) options() (pulse.Options, error) {
 // grows with the number of lattice cells. The number of rings is bounded by
 // Validate, so it needs no limit here.
 func checkPulseLimits(o pulse.Options) error {
-	if o.Width > 100 || o.Height > 100 {
-		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
-		return err
-	}
-	return nil
+	return checkCanvasLimits(o.Canvas, o.Pitch)
 }

@@ -15,9 +15,15 @@ import (
 // BindCanvas defines --width (-W), --height (-H), --orientation, and
 // --background, which write into c.
 func BindCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
+	BindPointyCanvas(flags, c)
+	flags.StringVar(&c.Orientation, "orientation", c.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
+}
+
+// BindPointyCanvas defines the flags of BindCanvas except --orientation, for a
+// generator that draws only pointy hexagons.
+func BindPointyCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
 	flags.Float64VarP(&c.Width, "width", "W", c.Width, "Canvas width in inches.")
 	flags.Float64VarP(&c.Height, "height", "H", c.Height, "Canvas height in inches.")
-	flags.StringVar(&c.Orientation, "orientation", c.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
 	flags.StringVar(&c.Background, "background", c.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
 }
 

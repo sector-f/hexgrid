@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/sector-f/hexgrid/generators/dendrite"
-	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
 //go:embed web/dendrite.html
@@ -21,7 +20,7 @@ var dendriteTemplate = newPageTemplate("dendrite", dendriteHTML)
 // dendriteColorPresets is the color preset menu of the dendrite page.
 var dendriteColorPresets = func() []colorPreset {
 	o := dendrite.DefaultOptions()
-	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
+	return sharedColorPresetsFor(o.Canvas, o.Palette, o.BackgroundGrid)
 }()
 
 // dendriteRequest is the JSON request of the dendrite page. The page names each
@@ -80,15 +79,17 @@ func handleDendriteGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to dendrite.Options.Validate.
 func (r dendriteRequest) options() (dendrite.Options, error) {
-	gridColor := strings.TrimSpace(r.GridColor)
-	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
-		return dendrite.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
+	options := r.Options
+	if err := checkPalette(options.Palette); err != nil {
+		return dendrite.Options{}, err
 	}
-	if gridColor != "" && !paintPattern.MatchString(gridColor) {
-		return dendrite.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
+	grid, err := trimGridColor(options.BackgroundGrid)
+	if err != nil {
+		return dendrite.Options{}, err
 	}
-	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
-		return dendrite.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	options.BackgroundGrid = grid
+	if err := checkBackground(options.Canvas); err != nil {
+		return dendrite.Options{}, err
 	}
 
 	var seed *int64
@@ -103,8 +104,6 @@ func (r dendriteRequest) options() (dendrite.Options, error) {
 		seed = &parsedSeed
 	}
 
-	options := r.Options
-	options.GridColor = gridColor
 	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.
@@ -123,11 +122,5 @@ func (r dendriteRequest) options() (dendrite.Options, error) {
 // apply it before Options.Validate, because the cost of validation and of
 // generation grows with the number of lattice cells.
 func checkDendriteLimits(o dendrite.Options) error {
-	if o.Width > 100 || o.Height > 100 {
-		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
-		return err
-	}
-	return nil
+	return checkCanvasLimits(o.Canvas, o.Pitch)
 }

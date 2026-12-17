@@ -60,13 +60,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y fontconfig fonts-dejavu-core
 
       - name: Run the generate scripts
-        run: |
-          shopt -s globstar
-          cmd/hexgrid/internal/servecmd/web/images/generate.sh
-          for script in generators/**/examples/generate.sh; do
-            echo "Running $script"
-            "$script"
-          done
+        run: make images
 
       - name: Check for changed images
         run: |

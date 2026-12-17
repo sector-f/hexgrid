@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/sector-f/hexgrid/generators/sigil"
-	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
 //go:embed web/sigil.html
@@ -21,7 +20,7 @@ var sigilTemplate = newPageTemplate("sigil", sigilHTML)
 // sigilColorPresets is the color preset menu of the sigil page.
 var sigilColorPresets = func() []colorPreset {
 	o := sigil.DefaultOptions()
-	return pageColorPresets(colorPreset{Base: o.BaseColor, Accent: o.AccentColor, Grid: o.GridColor, Background: o.Background})
+	return sharedColorPresetsFor(o.Canvas, o.Palette, o.BackgroundGrid)
 }()
 
 // sigilRequest is the JSON request of the sigil page. The page names each
@@ -88,15 +87,20 @@ func handleSigilGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to sigil.Options.Validate.
 func (r sigilRequest) options() (sigil.Options, error) {
-	gridColor := strings.TrimSpace(r.GridColor)
-	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) || !paintPattern.MatchString(r.BreachColor) {
-		return sigil.Options{}, fmt.Errorf("base, accent, and breach colors must be hex colors or CSS color names")
+	options := r.Options
+	if err := checkPalette(options.Palette); err != nil {
+		return sigil.Options{}, err
 	}
-	if gridColor != "" && !paintPattern.MatchString(gridColor) {
-		return sigil.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
+	if !paintPattern.MatchString(options.BreachColor) {
+		return sigil.Options{}, fmt.Errorf("breach color must be a hex color or a CSS color name")
 	}
-	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
-		return sigil.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	grid, err := trimGridColor(options.BackgroundGrid)
+	if err != nil {
+		return sigil.Options{}, err
+	}
+	options.BackgroundGrid = grid
+	if err := checkBackground(options.Canvas); err != nil {
+		return sigil.Options{}, err
 	}
 
 	var seed *int64
@@ -111,8 +115,6 @@ func (r sigilRequest) options() (sigil.Options, error) {
 		seed = &parsedSeed
 	}
 
-	options := r.Options
-	options.GridColor = gridColor
 	options.Seed = seed
 	options.ComponentBranchGroups = r.ComponentBranchGroups
 	options.PadBranchGroups = r.PadBranchGroups
@@ -134,11 +136,5 @@ func (r sigilRequest) options() (sigil.Options, error) {
 // apply it before Options.Validate, because the cost of validation and of
 // generation grows with the number of lattice cells.
 func checkSigilLimits(o sigil.Options) error {
-	if o.Width > 100 || o.Height > 100 {
-		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
-		return err
-	}
-	return nil
+	return checkCanvasLimits(o.Canvas, o.Pitch)
 }

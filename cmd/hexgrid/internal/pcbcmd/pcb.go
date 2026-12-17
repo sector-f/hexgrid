@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -46,18 +47,10 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 	opts := &f.cli
 
 	flags.StringVarP(&opts.Output, "output", "o", opts.Output, "Output SVG filename.")
-	flags.Float64VarP(&opts.Generator.Width, "width", "W", opts.Generator.Width, "Canvas width in inches.")
-	flags.Float64VarP(&opts.Generator.Height, "height", "H", opts.Generator.Height, "Canvas height in inches.")
-	flags.StringVar(&opts.Generator.BaseColor, "base-color", opts.Generator.BaseColor, "Color for ordinary components, source contacts, and signal traces.")
-	flags.StringVar(&opts.Generator.GridColor, "grid-color", opts.Generator.GridColor, "Background hexagon grid color; defaults to --base-color.")
-	flags.StringVar(&opts.Generator.AccentColor, "accent-color", opts.Generator.AccentColor, "Color exclusively for power feeds and connected power-entry cores.")
-	flags.StringVar(&opts.Generator.Background, "background", opts.Generator.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
-	flags.BoolVar(&opts.Generator.BaseGlow, "base-glow", opts.Generator.BaseGlow, "Enable neon glow on base-color components and signal traces.")
-	flags.Float64Var(&opts.Generator.BaseGlowBlurRadius, "base-glow-blur-radius", opts.Generator.BaseGlowBlurRadius, "Base-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.Generator.BaseGlowOpacity, "base-glow-opacity", opts.Generator.BaseGlowOpacity, "Base-color neon glow opacity from 0 to 1.")
-	flags.BoolVar(&opts.Generator.AccentGlow, "accent-glow", opts.Generator.AccentGlow, "Enable neon glow on accent-color power and inter-cluster traces.")
-	flags.Float64Var(&opts.Generator.AccentGlowBlurRadius, "accent-glow-blur-radius", opts.Generator.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.Generator.AccentGlowOpacity, "accent-glow-opacity", opts.Generator.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
+	optflags.BindPointyCanvas(flags, &opts.Generator.Canvas)
+	optflags.BindPalette(flags, &opts.Generator.Palette, "Color for ordinary components, source contacts, and signal traces.", "Color exclusively for power feeds and connected power-entry cores.")
+	optflags.BindLattice(flags, &opts.Generator.Lattice)
+	optflags.BindBackgroundGrid(flags, &opts.Generator.BackgroundGrid)
 
 	flags.IntVar(&opts.Generator.ComponentCount, "component-count", opts.Generator.ComponentCount, "Number of ordinary components placed in clusters, excluding power-source contacts.")
 	flags.IntVar(&opts.Generator.ClusterCount, "cluster-count", opts.Generator.ClusterCount, "Number of major component clusters.")
@@ -76,23 +69,13 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 	flags.IntVar(&opts.Generator.RouteAttempts, "route-attempts", opts.Generator.RouteAttempts, "Randomized power-feed routing passes per placement.")
 	flags.IntVar(&opts.Generator.GenerationAttempts, "generation-attempts", opts.Generator.GenerationAttempts, "Complete board-generation attempts using deterministic fallback seeds (includes the first seed).")
 
-	flags.Float64Var(&opts.Generator.Pitch, "pitch", opts.Generator.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
 	flags.Float64Var(&opts.Generator.ComponentRadius, "component-radius", opts.Generator.ComponentRadius, "Base cluster-component circumradius and fallback for cluster radius bounds, in inches.")
 	flags.Float64Var(&opts.Generator.PowerSourceComponentRadius, "power-source-component-radius", opts.Generator.PowerSourceComponentRadius, "Fixed circumradius for physical power-source contacts, in inches.")
 	flags.Float64Var(&opts.Generator.ComponentMinRadius, "component-min-radius", opts.Generator.ComponentMinRadius, "Minimum randomized cluster-component circumradius, in inches; zero falls back to --component-radius.")
 	flags.Float64Var(&opts.Generator.ComponentMaxRadius, "component-max-radius", opts.Generator.ComponentMaxRadius, "Maximum randomized cluster-component circumradius, in inches; zero falls back to --component-radius.")
-	flags.Float64Var(&opts.Generator.ComponentStrokeWidth, "component-stroke-width", opts.Generator.ComponentStrokeWidth, "Component outline width, in inches.")
-	flags.Float64Var(&opts.Generator.ComponentMiddleHexagonScale, "component-middle-hexagon-scale", opts.Generator.ComponentMiddleHexagonScale, "Middle component hexagon size as a fraction of the outer radius.")
-	flags.Float64Var(&opts.Generator.ComponentInnerHexagonScale, "component-inner-hexagon-scale", opts.Generator.ComponentInnerHexagonScale, "Inner component hexagon size as a fraction of the outer radius.")
 
-	flags.Float64Var(&opts.Generator.TraceStrokeWidth, "trace-stroke-width", opts.Generator.TraceStrokeWidth, "Signal trace width, in inches.")
-	flags.Float64Var(&opts.Generator.TraceSpacing, "trace-spacing", opts.Generator.TraceSpacing, "Perpendicular centerline spacing between parallel traces, in inches.")
-	flags.Float64Var(&opts.Generator.NodeRadius, "node-radius", opts.Generator.NodeRadius, "Radius of hollow terminal pads, in inches.")
-
-	flags.BoolVar(&opts.Generator.ShowBackgroundGrid, "show-background-grid", opts.Generator.ShowBackgroundGrid, "Draw the background hexagonal grid.")
 	flags.BoolVar(&opts.Generator.OmitPartialGridHexagons, "omit-partial-grid-hexagons", opts.Generator.OmitPartialGridHexagons, "Omit background hexagons whose outlines would be clipped by the canvas edge.")
 	flags.Float64Var(&opts.Generator.GridRadius, "grid-radius", opts.Generator.GridRadius, "Circumradius of background grid hexagons, in inches.")
-	flags.Float64Var(&opts.Generator.GridStrokeWidth, "grid-stroke-width", opts.Generator.GridStrokeWidth, "Background grid outline width, in inches; zero disables grid outlines.")
 
 	flags.IntVar(&opts.Generator.TopPowerSourceCount, "top-power-source-count", opts.Generator.TopPowerSourceCount, "Number of potential power-source positions along the top edge.")
 	flags.IntVar(&opts.Generator.BottomPowerSourceCount, "bottom-power-source-count", opts.Generator.BottomPowerSourceCount, "Number of potential power-source positions along the bottom edge.")

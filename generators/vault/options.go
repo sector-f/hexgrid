@@ -10,46 +10,25 @@ package vault
 import (
 	"fmt"
 	"math"
-	"strings"
+
+	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
 // Options contains the settings used to generate a vault map. All dimensions
 // are expressed in inches.
 type Options struct {
-	// Width and Height are the physical dimensions of the SVG canvas.
-	Width  float64
-	Height float64
-	// Orientation is "pointy" or "flat", and it selects the orientation of the
-	// hexagons.
-	Orientation string
-
-	// BaseColor is the color of the vault walls, the maze walls, and the trunk
-	// lines.
-	BaseColor string
-	// AccentColor is the color of the intrusion routes.
-	AccentColor string
-	// GridColor is the color of the background grid. If it is empty, the
-	// background grid uses BaseColor.
-	GridColor string
-	// Background is the canvas fill. The values "none" and "transparent" leave
-	// the canvas transparent.
-	Background string
-
-	// BaseGlow adds a neon bloom to the base-color walls, trunk lines, and
-	// components.
-	BaseGlow bool
-	// BaseGlowBlurRadius is the Gaussian blur standard deviation of the base
-	// glow, in inches.
-	BaseGlowBlurRadius float64
-	// BaseGlowOpacity is the opacity of the base glow, from 0 to 1.
-	BaseGlowOpacity float64
-	// AccentGlow adds a neon bloom to the intrusion routes.
-	AccentGlow bool
-	// AccentGlowBlurRadius is the Gaussian blur standard deviation of the
-	// accent glow, in inches.
-	AccentGlowBlurRadius float64
-	// AccentGlowOpacity is the opacity of the accent glow, from 0 to 1.
-	AccentGlowOpacity float64
+	// Canvas holds the canvas size, the hexagon orientation, and the
+	// background.
+	genopts.Canvas
+	// Palette holds the colors and their glow settings. BaseColor draws the
+	// vault walls, the maze walls, and the trunk lines, and AccentColor draws
+	// the intrusion routes.
+	genopts.Palette
+	// Lattice holds the pitch and the sizes of the components and traces. The
+	// sizes of the components scale with the pitch.
+	genopts.Lattice
+	// BackgroundGrid controls the background hexagon grid.
+	genopts.BackgroundGrid
 
 	// VaultCount is the number of vaults (1-8). The generator places fewer
 	// vaults if the canvas has no room for more.
@@ -93,29 +72,6 @@ type Options struct {
 	// TrunkLines is the number of parallel traces in each trunk line (1-3).
 	TrunkLines int
 
-	// Pitch is the center-to-center spacing of neighboring lattice positions.
-	// The sizes of the components scale with the pitch.
-	Pitch float64
-	// ComponentStrokeWidth is the outline width of the components.
-	ComponentStrokeWidth float64
-	// ComponentMiddleHexagonScale and ComponentInnerHexagonScale set the sizes
-	// of the inner outlines relative to each component's outer radius.
-	ComponentMiddleHexagonScale float64
-	ComponentInnerHexagonScale  float64
-	// TraceStrokeWidth is the width of each trace.
-	TraceStrokeWidth float64
-	// TraceSpacing is the perpendicular distance between the centerlines of
-	// parallel traces in a wall or a trunk line.
-	TraceSpacing float64
-	// NodeRadius is the radius of the hollow terminal pads at the free ends of
-	// the maze walls.
-	NodeRadius float64
-
-	// ShowBackgroundGrid draws the background hexagon grid.
-	ShowBackgroundGrid bool
-	// GridStrokeWidth is the outline width of the background hexagons.
-	GridStrokeWidth float64
-
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
 	// new seed for each generation.
 	Seed *int64
@@ -124,33 +80,41 @@ type Options struct {
 // DefaultOptions returns the default settings for SVG generation.
 func DefaultOptions() Options {
 	return Options{
-		Width:                       10,
-		Height:                      8,
-		Orientation:                 "pointy",
-		BaseColor:                   "#3DDC97",
-		AccentColor:                 "#FF2E63",
-		Background:                  "none",
-		BaseGlowBlurRadius:          0.03,
-		BaseGlowOpacity:             0.55,
-		AccentGlowBlurRadius:        0.05,
-		AccentGlowOpacity:           0.7,
-		VaultCount:                  1,
-		Walls:                       4,
-		GatesPerWall:                2,
-		WallLines:                   3,
-		CorridorStep:                2,
-		Straightness:                0.6,
-		IntrusionRoutes:             1,
-		TrunksPerVault:              2,
-		TrunkLines:                  2,
-		Pitch:                       0.16,
-		ComponentStrokeWidth:        0.007,
-		ComponentMiddleHexagonScale: 0.60,
-		ComponentInnerHexagonScale:  0.34,
-		TraceStrokeWidth:            0.006,
-		TraceSpacing:                0.02,
-		NodeRadius:                  0.009,
-		GridStrokeWidth:             0.003,
+		Canvas: genopts.Canvas{
+			Width:       10,
+			Height:      8,
+			Orientation: "pointy",
+			Background:  "none",
+		},
+		Palette: genopts.Palette{
+			BaseColor:            "#3DDC97",
+			AccentColor:          "#FF2E63",
+			BaseGlowBlurRadius:   0.03,
+			BaseGlowOpacity:      0.55,
+			AccentGlowBlurRadius: 0.05,
+			AccentGlowOpacity:    0.7,
+		},
+		Lattice: genopts.Lattice{
+			Pitch:                       0.16,
+			ComponentStrokeWidth:        0.007,
+			ComponentMiddleHexagonScale: 0.60,
+			ComponentInnerHexagonScale:  0.34,
+			TraceStrokeWidth:            0.006,
+			TraceSpacing:                0.02,
+			NodeRadius:                  0.009,
+		},
+		BackgroundGrid: genopts.BackgroundGrid{
+			GridStrokeWidth: 0.003,
+		},
+		VaultCount:      1,
+		Walls:           4,
+		GatesPerWall:    2,
+		WallLines:       3,
+		CorridorStep:    2,
+		Straightness:    0.6,
+		IntrusionRoutes: 1,
+		TrunksPerVault:  2,
+		TrunkLines:      2,
 	}
 }
 
@@ -161,70 +125,21 @@ func (o Options) Validate() error {
 	return err
 }
 
-// normalizeOptions trims the color strings, fills in the defaults for empty
-// strings, and checks every value.
+// normalizeOptions normalizes the shared options, as the Normalize method of
+// each genopts type describes, and it checks the options of this generator.
 func normalizeOptions(o Options) (Options, error) {
-	o.BaseColor = strings.TrimSpace(o.BaseColor)
-	o.AccentColor = strings.TrimSpace(o.AccentColor)
-	o.GridColor = strings.TrimSpace(o.GridColor)
-	o.Background = strings.TrimSpace(o.Background)
-	if o.BaseColor == "" {
-		return o, fmt.Errorf("base color cannot be empty")
+	var err error
+	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
+		return o, err
 	}
-	if o.AccentColor == "" {
-		return o, fmt.Errorf("accent color cannot be empty")
+	if o.Palette, err = o.Palette.Normalize(); err != nil {
+		return o, err
 	}
-	if o.Background == "" {
-		o.Background = "none"
+	if o.Lattice, err = o.Lattice.Normalize(); err != nil {
+		return o, err
 	}
-	if o.Orientation == "" {
-		o.Orientation = "pointy"
-	}
-	if o.Orientation != "pointy" && o.Orientation != "flat" {
-		return o, fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")
-	}
-
-	for _, item := range []struct {
-		name  string
-		value float64
-	}{
-		{"width", o.Width},
-		{"height", o.Height},
-		{"pitch", o.Pitch},
-		{"component stroke width", o.ComponentStrokeWidth},
-		{"trace stroke width", o.TraceStrokeWidth},
-		{"trace spacing", o.TraceSpacing},
-		{"node radius", o.NodeRadius},
-	} {
-		if !isFinite(item.value) || item.value <= 0 {
-			return o, fmt.Errorf("%s must be finite and greater than zero", item.name)
-		}
-	}
-	if !isFinite(o.GridStrokeWidth) || o.GridStrokeWidth < 0 {
-		return o, fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
-	}
-	for _, glow := range []struct {
-		name    string
-		enabled bool
-		radius  float64
-		opacity float64
-	}{
-		{"base", o.BaseGlow, o.BaseGlowBlurRadius, o.BaseGlowOpacity},
-		{"accent", o.AccentGlow, o.AccentGlowBlurRadius, o.AccentGlowOpacity},
-	} {
-		if !isFinite(glow.radius) || glow.radius < 0 {
-			return o, fmt.Errorf("%s glow blur radius must be finite and greater than or equal to zero", glow.name)
-		}
-		if !isFinite(glow.opacity) || glow.opacity < 0 || glow.opacity > 1 {
-			return o, fmt.Errorf("%s glow opacity must be between 0 and 1", glow.name)
-		}
-		if glow.enabled && (glow.radius == 0 || glow.opacity == 0) {
-			return o, fmt.Errorf("enabled %s glow requires a positive blur radius and opacity", glow.name)
-		}
-	}
-	if !validScale(o.ComponentMiddleHexagonScale) || !validScale(o.ComponentInnerHexagonScale) ||
-		o.ComponentInnerHexagonScale >= o.ComponentMiddleHexagonScale {
-		return o, fmt.Errorf("component inner scales must satisfy 0 < inner < middle < 1")
+	if o.BackgroundGrid, err = o.BackgroundGrid.Normalize(); err != nil {
+		return o, err
 	}
 
 	for _, item := range []struct {
@@ -262,10 +177,6 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, fmt.Errorf("node radius must be less than a quarter of the pitch")
 	}
 	return o, nil
-}
-
-func validScale(value float64) bool {
-	return isFinite(value) && value > 0 && value < 1
 }
 
 func isFinite(value float64) bool {
