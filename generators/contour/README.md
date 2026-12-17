@@ -84,6 +84,8 @@ A lake is flat, so a contour line below the surface of a lake runs around the la
 
 All lengths are in inches, and all areas are in square inches.
 
+`Options` embeds the shared option types of [`generators/genopts`](../genopts/genopts.go): `genopts.Canvas` and `genopts.Palette`. You read and assign their fields directly, as in `options.Width = 12`, but a composite literal must name the embedded type, as in `contour.Options{Canvas: genopts.Canvas{Width: 12}}`. Start from `DefaultOptions` and change the fields that you need, because a literal leaves every field that it omits at zero.
+
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |

@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/sector-f/hexgrid/generators/contour"
-	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
 //go:embed web/contour.html
@@ -88,11 +87,11 @@ func handleContourGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to contour.Options.Validate.
 func (r contourRequest) options() (contour.Options, error) {
-	if !paintPattern.MatchString(r.BaseColor) || !paintPattern.MatchString(r.AccentColor) {
-		return contour.Options{}, fmt.Errorf("base and accent colors must be hex colors or CSS color names")
+	if err := checkPalette(r.Palette); err != nil {
+		return contour.Options{}, err
 	}
-	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
-		return contour.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	if err := checkBackground(r.Canvas); err != nil {
+		return contour.Options{}, err
 	}
 
 	var seed *int64
@@ -126,14 +125,11 @@ func (r contourRequest) options() (contour.Options, error) {
 // Callers apply it before Options.Validate, because the cost of validation
 // and of generation grows with the number of lattice cells.
 func checkContourLimits(o contour.Options) error {
-	if o.Width > 100 || o.Height > 100 {
-		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	if err := checkCanvasLimits(o.Canvas, o.Pitch); err != nil {
+		return err
 	}
 	if o.Width*o.Height > maxContourArea {
 		return fmt.Errorf("the canvas area cannot exceed %d square inches, because the terrain takes longer to build on a larger canvas", maxContourArea)
-	}
-	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
-		return err
 	}
 	return nil
 }

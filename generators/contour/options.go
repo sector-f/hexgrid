@@ -15,7 +15,8 @@ import (
 	"fmt"
 	"math"
 	"slices"
-	"strings"
+
+	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
 // The land styles.
@@ -49,37 +50,12 @@ var (
 // Options contains the settings used to generate a map. All lengths are
 // expressed in inches and all areas in square inches.
 type Options struct {
-	// Width and Height are the physical dimensions of the SVG canvas.
-	Width  float64
-	Height float64
-	// Orientation is "pointy" or "flat", and it selects the orientation of the
-	// hexagons.
-	Orientation string
-
-	// BaseColor is the color of the land.
-	BaseColor string
-	// AccentColor is the color of the water and the rivers.
-	AccentColor string
-	// Background is the canvas fill. The values "none" and "transparent" leave
-	// the canvas transparent.
-	Background string
-
-	// BaseGlow adds a neon bloom to the land.
-	BaseGlow bool
-	// BaseGlowBlurRadius is the Gaussian blur standard deviation of the base
-	// glow, in inches.
-	BaseGlowBlurRadius float64
-	// BaseGlowOpacity is the opacity of the base glow, from 0 to 1. Glow on
-	// filled hexagons is much stronger than glow on lines, so the default is
-	// lower than in the generators that draw only lines.
-	BaseGlowOpacity float64
-	// AccentGlow adds a neon bloom to the water and the rivers.
-	AccentGlow bool
-	// AccentGlowBlurRadius is the Gaussian blur standard deviation of the
-	// accent glow, in inches.
-	AccentGlowBlurRadius float64
-	// AccentGlowOpacity is the opacity of the accent glow, from 0 to 1.
-	AccentGlowOpacity float64
+	// Canvas holds the canvas size, the hexagon orientation, and the
+	// background.
+	genopts.Canvas
+	// Palette holds the colors and their glow settings. BaseColor draws the
+	// land, and AccentColor draws the water and the rivers.
+	genopts.Palette
 
 	// FeatureSize is the size of the largest hills and mountain ranges
 	// (0.5-100). A larger feature size makes broader landforms.
@@ -168,17 +144,21 @@ type Options struct {
 // DefaultOptions returns the default settings for SVG generation.
 func DefaultOptions() Options {
 	return Options{
-		Width:                10,
-		Height:               8,
-		Orientation:          "pointy",
-		BaseColor:            "#F2B035",
-		AccentColor:          "#3DF2FF",
-		Background:           "none",
-		BaseGlowBlurRadius:   0.03,
-		BaseGlowOpacity:      0.3,
-		AccentGlow:           true,
-		AccentGlowBlurRadius: 0.04,
-		AccentGlowOpacity:    0.35,
+		Canvas: genopts.Canvas{
+			Width:       10,
+			Height:      8,
+			Orientation: "pointy",
+			Background:  "none",
+		},
+		Palette: genopts.Palette{
+			BaseColor:            "#F2B035",
+			AccentColor:          "#3DF2FF",
+			BaseGlowBlurRadius:   0.03,
+			BaseGlowOpacity:      0.3,
+			AccentGlow:           true,
+			AccentGlowBlurRadius: 0.04,
+			AccentGlowOpacity:    0.35,
+		},
 		FeatureSize:          4,
 		Mountains:            0.9,
 		Warp:                 0.4,
@@ -212,27 +192,17 @@ func (o Options) Validate() error {
 	return err
 }
 
-// normalizeOptions trims the color strings, fills in the defaults for empty
-// strings, and checks every value.
+// normalizeOptions normalizes the shared options, as the Normalize method of
+// each genopts type describes, and it checks the options of this generator.
 func normalizeOptions(o Options) (Options, error) {
-	o.BaseColor = strings.TrimSpace(o.BaseColor)
-	o.AccentColor = strings.TrimSpace(o.AccentColor)
-	o.Background = strings.TrimSpace(o.Background)
-	if o.BaseColor == "" {
-		return o, fmt.Errorf("base color cannot be empty")
+	var err error
+	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
+		return o, err
 	}
-	if o.AccentColor == "" {
-		return o, fmt.Errorf("accent color cannot be empty")
+	if o.Palette, err = o.Palette.Normalize(); err != nil {
+		return o, err
 	}
-	if o.Background == "" {
-		o.Background = "none"
-	}
-	if o.Orientation == "" {
-		o.Orientation = "pointy"
-	}
-	if o.Orientation != "pointy" && o.Orientation != "flat" {
-		return o, fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")
-	}
+
 	if !slices.Contains(landStyles, o.LandStyle) {
 		return o, fmt.Errorf("land style must be %q, %q, or %q", LandContours, LandHalftone, LandHillshade)
 	}
@@ -244,8 +214,6 @@ func normalizeOptions(o Options) (Options, error) {
 		name  string
 		value float64
 	}{
-		{"width", o.Width},
-		{"height", o.Height},
 		{"pitch", o.Pitch},
 		{"grout", o.Grout},
 		{"component stroke width", o.ComponentStrokeWidth},
@@ -254,25 +222,6 @@ func normalizeOptions(o Options) (Options, error) {
 	} {
 		if !isFinite(item.value) || item.value <= 0 {
 			return o, fmt.Errorf("%s must be finite and greater than zero", item.name)
-		}
-	}
-	for _, glow := range []struct {
-		name    string
-		enabled bool
-		radius  float64
-		opacity float64
-	}{
-		{"base", o.BaseGlow, o.BaseGlowBlurRadius, o.BaseGlowOpacity},
-		{"accent", o.AccentGlow, o.AccentGlowBlurRadius, o.AccentGlowOpacity},
-	} {
-		if !isFinite(glow.radius) || glow.radius < 0 {
-			return o, fmt.Errorf("%s glow blur radius must be finite and greater than or equal to zero", glow.name)
-		}
-		if !isFinite(glow.opacity) || glow.opacity < 0 || glow.opacity > 1 {
-			return o, fmt.Errorf("%s glow opacity must be between 0 and 1", glow.name)
-		}
-		if glow.enabled && (glow.radius == 0 || glow.opacity == 0) {
-			return o, fmt.Errorf("enabled %s glow requires a positive blur radius and opacity", glow.name)
 		}
 	}
 

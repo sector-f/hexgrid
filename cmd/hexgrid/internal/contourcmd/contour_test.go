@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/contour"
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/spf13/pflag"
 )
 
@@ -74,18 +75,22 @@ func TestContourOptionsSupportsEveryOption(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := contour.Options{
-		Width:                10,
-		Height:               8,
-		Orientation:          "flat",
-		BaseColor:            "#00ff00",
-		AccentColor:          "#ff00ff",
-		Background:           "#000000",
-		BaseGlow:             true,
-		BaseGlowBlurRadius:   0.05,
-		BaseGlowOpacity:      0.4,
-		AccentGlow:           false,
-		AccentGlowBlurRadius: 0.06,
-		AccentGlowOpacity:    0.5,
+		Canvas: genopts.Canvas{
+			Width:       10,
+			Height:      8,
+			Orientation: "flat",
+			Background:  "#000000",
+		},
+		Palette: genopts.Palette{
+			BaseColor:            "#00ff00",
+			AccentColor:          "#ff00ff",
+			BaseGlow:             true,
+			BaseGlowBlurRadius:   0.05,
+			BaseGlowOpacity:      0.4,
+			AccentGlow:           false,
+			AccentGlowBlurRadius: 0.06,
+			AccentGlowOpacity:    0.5,
+		},
 		FeatureSize:          6,
 		Mountains:            2,
 		Warp:                 0.8,
