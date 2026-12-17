@@ -12,7 +12,6 @@ import (
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/generators/circuit"
-	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
 //go:embed web/circuit.html
@@ -105,8 +104,8 @@ func (r circuitRequest) options() (circuit.Options, error) {
 	if gridColor != "" && !paintPattern.MatchString(gridColor) {
 		return circuit.Options{}, fmt.Errorf("grid color must be a hex color or a CSS color name")
 	}
-	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
-		return circuit.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	if err := checkBackground(r.Canvas); err != nil {
+		return circuit.Options{}, err
 	}
 	if r.FontColorSpecified && !paintPattern.MatchString(r.FontColor) {
 		return circuit.Options{}, fmt.Errorf("font color must be a hex color or a CSS color name")
@@ -159,10 +158,7 @@ func (r circuitRequest) options() (circuit.Options, error) {
 // apply it before Options.Validate, because the cost of validation and of
 // generation grows with the number of lattice cells.
 func checkCircuitLimits(o circuit.Options) error {
-	if o.Width > 100 || o.Height > 100 {
-		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
-	}
-	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.RoutingPitch); err != nil {
+	if err := checkCanvasLimits(o.Canvas, o.RoutingPitch); err != nil {
 		return err
 	}
 	if o.ComponentCount > 500 {

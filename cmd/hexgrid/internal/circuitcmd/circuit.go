@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/circuit"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -46,12 +47,10 @@ func bindCircuitFlags(flags *pflag.FlagSet) *circuitFlags {
 	opts := &f.cli
 
 	flags.StringVarP(&opts.Output, "output", "o", opts.Output, "Output SVG filename.")
-	flags.Float64VarP(&opts.Generator.Width, "width", "W", opts.Generator.Width, "Canvas width in inches.")
-	flags.Float64VarP(&opts.Generator.Height, "height", "H", opts.Generator.Height, "Canvas height in inches.")
+	optflags.BindCanvas(flags, &opts.Generator.Canvas)
+
 	flags.StringVar(&opts.Generator.Color, "color", opts.Generator.Color, "Stroke color for components and traces.")
 	flags.StringVar(&opts.Generator.GridColor, "grid-color", opts.Generator.GridColor, "Background hexagon grid color; defaults to --color.")
-	flags.StringVar(&opts.Generator.Background, "background", opts.Generator.Background, "Background fill; use 'none' for transparency.")
-	flags.StringVar(&opts.Generator.Orientation, "orientation", opts.Generator.Orientation, "Hexagon orientation: pointy or flat.")
 	flags.IntVar(&opts.Generator.ComponentCount, "component-count", opts.Generator.ComponentCount, "Number of hexagonal components.")
 	flags.Float64Var(&opts.Generator.ComponentRadius, "component-radius", opts.Generator.ComponentRadius, "Maximum component radius in inches.")
 	flags.Float64Var(&opts.Generator.RoutingPitch, "routing-pitch", opts.Generator.RoutingPitch, "Distance between routing lattice points in inches; must accommodate --grid-radius and its gap.")

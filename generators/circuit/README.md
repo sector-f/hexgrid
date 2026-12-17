@@ -120,6 +120,8 @@ Labels are optional. Set `ShowLabels` to enable them. The generator chooses labe
 
 Use `DefaultOptions` and modify only the values that need to change. The primary option groups are:
 
+`Options` embeds the shared option type `genopts.Canvas` of [`generators/genopts`](../genopts/genopts.go). You read and assign its fields directly, as in `options.Width = 12`, but a composite literal must name the embedded type, as in `circuit.Options{Canvas: genopts.Canvas{Width: 12}}`. Start from `DefaultOptions` and change the fields that you need, because a literal leaves every field that it omits at zero.
+
 | Group | Options | Purpose |
 | --- | --- | --- |
 | Canvas and styling | `Width`, `Height`, `Color`, `GridColor`, `Background`, `Orientation` | SVG dimensions, component/trace color, independent background-grid color, and pointy/flat orientation. An empty `GridColor` falls back to `Color`. |

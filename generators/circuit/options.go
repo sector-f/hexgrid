@@ -5,25 +5,22 @@ import (
 	"fmt"
 	"math"
 	"strings"
+
+	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
 const maxGenerationAttempts = 20
 
 // Options contains the configuration needed to generate the SVG. All dimensions are in inches.
 type Options struct {
-	// Width is the physical width of the SVG canvas, in inches.
-	Width float64
-	// Height is the physical height of the SVG canvas, in inches.
-	Height float64
+	// Canvas holds the canvas size, the hexagon orientation, and the
+	// background.
+	genopts.Canvas
+
 	// Color is the stroke color used for components, traces, and terminal pads.
 	Color string
 	// GridColor is the background hexagon grid color. An empty value falls back to Color.
 	GridColor string
-	// Background is the canvas fill color; "none" or "transparent" leaves it transparent.
-	Background string
-	// Orientation sets the hexagon layout: "pointy" has a vertex at the top,
-	// while "flat" has a vertex at the right.
-	Orientation string
 
 	// ComponentCount is the target number of circuit-component hexagons to place.
 	ComponentCount int
@@ -108,11 +105,13 @@ type Options struct {
 // DefaultOptions returns the default settings for SVG generation.
 func DefaultOptions() Options {
 	return Options{
-		Width:                   10.0,
-		Height:                  8.0,
+		Canvas: genopts.Canvas{
+			Width:       10.0,
+			Height:      8.0,
+			Orientation: "pointy",
+			Background:  "none",
+		},
 		Color:                   "#C7834A",
-		Background:              "none",
-		Orientation:             "pointy",
 		ComponentCount:          18,
 		ComponentRadius:         0.40,
 		RoutingPitch:            0.62,
@@ -155,17 +154,22 @@ func (o Options) Validate() error {
 	return err
 }
 
-// normalizeOptions validates all generation options and, when enabled, raises the
-// routing pitch enough to fit the background grid.
+// normalizeOptions normalizes the shared options, as the Normalize method of
+// genopts.Canvas describes, and it checks the options of this generator. When
+// AutoRoutingPitch is true, it raises the routing pitch enough to fit the
+// background grid.
 func normalizeOptions(o Options) (Options, error) {
+	var err error
+	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
+		return o, err
+	}
+
 	// These measurements must be finite and positive; zero-width strokes/radii would
 	// produce degenerate geometry and negative dimensions are never meaningful here.
 	positive := []struct {
 		name  string
 		value float64
 	}{
-		{"width", o.Width},
-		{"height", o.Height},
 		{"component radius", o.ComponentRadius},
 		{"routing pitch", o.RoutingPitch},
 		{"grid radius", o.GridRadius},
@@ -245,9 +249,6 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, errors.New("stroke color cannot be empty")
 	}
 	o.GridColor = strings.TrimSpace(o.GridColor)
-	if o.Orientation != "pointy" && o.Orientation != "flat" {
-		return o, errors.New("orientation must be either pointy or flat")
-	}
 	// Neighboring lattice centers must be far enough apart to fit the grid hexagons,
 	// their visible gap, and their stroke. Auto-adjust only when AutoRoutingPitch is true.
 	minimumPitch := sqrt3*o.GridRadius + o.GridGap + o.GridWidth
