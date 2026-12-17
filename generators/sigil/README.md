@@ -54,7 +54,7 @@ Until the corruption, the breaches, and the overgrowth, which break the symmetry
 
 ### Components
 
-The sigil fits inside the largest circle around the canvas center that keeps one pitch from every canvas edge. The circle is symmetric under every transform, unlike the rectangular canvas.
+The sigil fits inside the largest circle around the canvas center that keeps one pitch from every edge of the outline. The circle is symmetric under every transform, unlike the canvas. If the outline has a narrower top or bottom, the sigil stays at the canvas center, and the slanted sides of the outline shrink the circle.
 
 If `CenterRadius` is positive, a component of that radius sits at the center. The generator then draws `ComponentGroups` radii between `MinComponentRadius` and `MaxComponentRadius` and places one group of components for each radius, largest first. For each group, it draws a random distance from the center, which is uniform so that the inner rings receive as many components as the outer rings, and a random position at that distance. With probability 0.35, the position lies on a symmetry axis, which gives a smaller group that straight spokes can connect to the center. The group places a component at every image of the position. If a component would leave the circle or crowd another component, the generator tries another position, up to 80 times, and otherwise omits the group.
 
@@ -119,6 +119,7 @@ All dimensions are in inches. The component radii are multiples of `Pitch`, so c
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `10` | Canvas size. The sigil fits inside a circle whose diameter is the smaller of the two, less two pitches. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#F2C14E"` | Color of most traces and components. |
 | `AccentColor` | `"#B15EFF"` | Color of the accented traces and of the center. |

@@ -123,3 +123,9 @@ This image uses the same seed and options as the [mirror](#mirror) image, with `
 This image uses the same seed and options as the [breaches](#breaches) image, with symmetric branches and `--overgrowth 0.5`. Overgrowth comes after the breaches, and a branch that grows from a breach route has the breach color, so the breaches spread into the sigil.
 
 ![Overgrown breaches](19-overgrown-breaches.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the image fills a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the neon image. The sigil stays at the canvas center, and the slanted sides of the trapezoid shrink the circle that holds the sigil, so this sigil is smaller than the neon sigil.
+
+![Narrower bottom](20-narrow-bottom.svg)

@@ -112,4 +112,9 @@ done
   --component-branch-groups 4 --pad-branch-groups 4 --overgrowth 0.5 \
   -o 19-overgrown-breaches.svg
 
+./hexgrid sigil --seed 42 --background "$dark" \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' --accent-glow \
+  --bottom-width 6 \
+  -o 20-narrow-bottom.svg
+
 rm hexgrid

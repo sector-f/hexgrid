@@ -126,8 +126,8 @@ type connection struct {
 }
 
 // newBuilder finds the positions inside the largest circle around the canvas
-// center that keeps one pitch from every edge. The circle is symmetric under
-// every rotation and mirror image of the lattice.
+// center that keeps one pitch from every edge of the outline. The circle is
+// symmetric under every rotation and mirror image of the lattice.
 func newBuilder(o Options, rng *rand.Rand) *builder {
 	b := &builder{
 		o:        o,
@@ -140,7 +140,7 @@ func newBuilder(o Options, rng *rand.Rand) *builder {
 		dropped:  make(map[int]bool),
 		removed:  make(map[int]bool),
 	}
-	radius := (min(o.Width, o.Height)/2 - o.Pitch) / o.Pitch
+	radius := (o.Outline().CenterRadius(o.Width, o.Height) - o.Pitch) / o.Pitch
 	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, o.Outline()) {
 		p := hexgrid.GridPosition{Q: cell.Q, R: cell.R}
 		// q*q + q*r + r*r is the squared distance from the center in
