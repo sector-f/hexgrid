@@ -58,18 +58,27 @@ type Options struct {
 	Subnets int
 	// GrowFromCenter grows the subnets outward from the core, one after
 	// another, instead of spreading them over the whole canvas. Each subnet
-	// then has about the size that a subnet has when twelve subnets fill the
-	// default canvas, so fewer subnets leave empty space around the network.
+	// then claims as much room as its devices need at DeviceSpacing, so fewer
+	// subnets or fewer devices leave empty space around the network.
 	GrowFromCenter bool
+	// MinDevices and MaxDevices bound the number of devices in each subnet,
+	// including its firewall and its distribution switch. Each subnet holds a
+	// random number of devices in that range, or fewer if its devices do not
+	// fit into its room at DeviceSpacing.
+	MinDevices int
+	MaxDevices int
 	// IoTReduction is the fraction, from 0 to 1, of the printers, cameras,
 	// and sensors that the generator replaces with workstations, servers, and
 	// other devices. These devices are the small filled hexagons. Zero keeps
 	// them, and 1 removes them.
 	IoTReduction float64
-	// DeviceSpacing is the extra clearance that the generator keeps between
-	// the outlines of any two devices. Zero packs the devices as tightly as
-	// their sizes allow. The generator rounds the clearance up to whole
-	// lattice steps, so a small value spreads out only the smallest devices.
+	// DeviceSpacing is the smallest extra clearance between the outlines of
+	// any two devices. Zero packs the devices as tightly as their sizes
+	// allow. If GrowFromCenter is true, a larger spacing makes each subnet
+	// larger, and its devices move farther apart. Otherwise, the canvas fixes
+	// the room of each subnet: the devices of a subnet spread out to fill
+	// their room, and a spacing that is too large for the room leaves fewer
+	// devices. The generator rounds the clearance up to whole lattice steps.
 	DeviceSpacing float64
 
 	// Steps is the number of simulation steps since the virus infected its
@@ -152,6 +161,8 @@ func DefaultOptions() Options {
 		AccentGlowBlurRadius:        0.025,
 		AccentGlowOpacity:           0.5,
 		Subnets:                     12,
+		MinDevices:                  30,
+		MaxDevices:                  55,
 		IoTReduction:                0.7,
 		DeviceSpacing:               0.08,
 		Steps:                       40,
@@ -232,6 +243,9 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if o.Subnets < 1 {
 		return o, fmt.Errorf("subnet count must be at least 1")
+	}
+	if o.MinDevices < 2 || o.MaxDevices < o.MinDevices {
+		return o, fmt.Errorf("devices per subnet must satisfy 2 <= minimum <= maximum, because every subnet has a firewall and a distribution switch")
 	}
 	if o.Steps < 0 {
 		return o, fmt.Errorf("step count must be greater than or equal to zero")

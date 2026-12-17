@@ -38,16 +38,21 @@ dark='#0b0b16'
   -o 08-sparse.svg
 
 ./hexgrid virus --seed 3 --background "$dark" \
-  --subnets 6 --device-spacing 0.2 --steps 50 --grow-from-center \
+  --grow-from-center --subnets 6 --min-devices 15 --max-devices 25 \
+  --device-spacing 0.1 --steps 50 \
   -o 09-grown.svg
+
+./hexgrid virus --seed 1 --background "$dark" \
+  --min-devices 10 --max-devices 15 \
+  -o 10-few-devices.svg
 
 ./hexgrid virus --seed 4 --background "$dark" \
   --virulence 3 --steps 15 \
-  -o 10-virulent.svg
+  -o 11-virulent.svg
 
 ./hexgrid virus --seed 6 --background "$dark" \
   --orientation flat --steps 55 --show-background-grid --grid-color '#141b30' \
   --base-glow --base-color '#2bd9e6' --accent-color '#ff3fb4' \
-  -o 11-neon.svg
+  -o 12-neon.svg
 
 rm hexgrid

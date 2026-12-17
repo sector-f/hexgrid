@@ -86,9 +86,40 @@ func lineCapacity(o Options, k kind) int {
 // trace through a cell at lattice distance d from a device passes at least
 // d*pitch*sqrt3/2 from the device's center, which is also the smallest
 // distance between the centers of two devices that lie d steps apart.
-func (n *network) minDistance(a, b kind) int {
-	reach := n.outline(a) + n.outline(b) + n.clearance + n.o.DeviceSpacing
+func (n *network) minDistance(a, b kind, spacing float64) int {
+	reach := n.outline(a) + n.outline(b) + n.clearance + spacing
 	return max(1, int(math.Ceil(reach/(n.o.Pitch*sqrt3/2))))
+}
+
+// footprint returns the average number of cells that a device of mix keeps
+// free of other devices with the given extra spacing. A device of kind k keeps
+// every other device of its kind minDistance(k, k, spacing) = d steps away, so
+// it claims the hexagon of cells within d-1 steps of itself, which holds
+// 3d^2-3d+1 cells. Options.IoTReduction replaces some printers, cameras, and
+// sensors, mostly with workstations, so footprint counts that share of them
+// as workstations.
+func (n *network) footprint(mix []kind, spacing float64) float64 {
+	area := func(k kind) float64 {
+		d := float64(n.minDistance(k, k, spacing))
+		return 3*d*d - 3*d + 1
+	}
+	total := 0.0
+	for _, k := range mix {
+		if isIoT(k) {
+			total += (1-n.o.IoTReduction)*area(k) + n.o.IoTReduction*area(workstation)
+		} else {
+			total += area(k)
+		}
+	}
+	return total / float64(len(mix))
+}
+
+// typicalSteps returns the typical lattice distance between two devices of
+// mix with the given extra spacing: the distance d whose hexagon of
+// 3d^2-3d+1 cells matches the footprint.
+func (n *network) typicalSteps(mix []kind, spacing float64) int {
+	f := n.footprint(mix, spacing)
+	return max(1, int(math.Round((3+math.Sqrt(12*f-3))/6)))
 }
 
 // outline returns the outer radius of a device of kind k, in inches.

@@ -73,15 +73,23 @@ type subnet struct {
 	// sparseness is the fraction of the cells that the last fill pass skips,
 	// so that some subnets are denser than others.
 	sparseness float64
+	// target is the number of devices that the subnet tries to hold, and
+	// linked is the number of its devices that have a link so far.
+	target, linked int
+	// mix is the subnet's primary cluster. Most of its access switches serve
+	// a cluster of that kind, and the last fill pass draws its devices from
+	// it, so that each subnet has a character of its own.
+	mix []kind
+	// spacing is the extra clearance between the devices of the subnet. It
+	// is at least Options.DeviceSpacing, and it is larger if the subnet has
+	// more room than its devices need.
+	spacing float64
 }
 
 type network struct {
 	o         Options
 	rng       *rand.Rand
 	clearance float64
-	// maxReach is the largest distance that minDistance can return, so that
-	// fits needs to look no farther for neighboring devices.
-	maxReach int
 
 	cells    []cell // the canvas cells, in a fixed order
 	onCanvas map[cell]bool
@@ -123,7 +131,6 @@ func buildNetwork(ctx context.Context, o Options, rng *rand.Rand) (*network, err
 		void:      map[cell]bool{},
 		interior:  map[cell]int{},
 	}
-	n.maxReach = n.minDistance(core, core)
 	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, marginScale*o.Pitch) {
 		p := cell{Q: c.Q, R: c.R}
 		n.cells = append(n.cells, p)
@@ -174,16 +181,18 @@ func (n *network) addDevice(p cell, k kind, subnet int) int {
 	return i
 }
 
-// fits reports whether a device of kind k at p keeps its distance from every
-// other device and from every link.
-func (n *network) fits(p cell, k kind) bool {
+// fits reports whether a device of kind k at p keeps the extra spacing from
+// every other device, and whether p is free of links.
+func (n *network) fits(p cell, k kind, spacing float64) bool {
 	if _, taken := n.deviceAt[p]; taken || n.wire[p] {
 		return false
 	}
-	for q := -n.maxReach; q <= n.maxReach; q++ {
-		for r := -n.maxReach; r <= n.maxReach; r++ {
+	// No two devices need to lie farther apart than two cores.
+	reach := n.minDistance(core, core, spacing)
+	for q := -reach; q <= reach; q++ {
+		for r := -reach; r <= reach; r++ {
 			other, found := n.deviceAt[p.Add(cell{Q: q, R: r})]
-			if found && n.devices[other].position.DistanceTo(p) < n.minDistance(n.devices[other].kind, k) {
+			if found && n.devices[other].position.DistanceTo(p) < n.minDistance(n.devices[other].kind, k, spacing) {
 				return false
 			}
 		}
@@ -214,19 +223,29 @@ func (n *network) cellsOf(s int) []cell {
 }
 
 // fillSubnet builds a two-level hierarchy inside subnet s. Access switches
-// sit around the hub, and each access switch serves a cluster of leaf
-// devices. Repeated fill passes then add devices until no more fit.
+// sit around the hub, about one for every nine devices, and each access
+// switch serves a cluster of leaf devices. Repeated fill passes then add
+// devices until the subnet holds its target number of devices or until no
+// more fit. The distances between the access switches, the reach of the
+// clusters, and the reach of the fill passes grow with the subnet's spacing,
+// so that the hierarchy keeps its shape when the devices lie far apart.
 func (n *network) fillSubnet(s int) {
 	sub := n.subnets[s]
 	hub := sub.hub
+	steps := n.typicalSteps(sub.mix, sub.spacing)
+	full := func() bool { return n.subnets[s].linked >= sub.target }
 
 	var switches []int
+	wanted := max(1, (sub.target+2)/9)
 	for _, p := range n.cellsOf(s) {
+		if full() || len(switches) >= wanted {
+			break
+		}
 		d := p.DistanceTo(sub.center)
-		if len(switches) >= sub.radius/2+1 || d < 3 || n.edge[p] < 2 || !n.fits(p, access) {
+		if d < max(3, steps+1) || n.edge[p] < 2 || !n.fits(p, access, sub.spacing) {
 			continue
 		}
-		if slices.ContainsFunc(switches, func(a int) bool { return n.devices[a].position.DistanceTo(p) < 5 }) {
+		if slices.ContainsFunc(switches, func(a int) bool { return n.devices[a].position.DistanceTo(p) < max(5, 2*steps+1) }) {
 			continue
 		}
 		a := n.addDevice(p, access, s)
@@ -237,27 +256,31 @@ func (n *network) fillSubnet(s int) {
 		}
 	}
 
-	primary := clusters[n.rng.Intn(len(clusters))]
+	primary := sub.mix
 	for _, a := range switches {
 		recipe := primary
 		if n.rng.Float64() < 0.3 {
 			recipe = clusters[n.rng.Intn(len(clusters))]
 		}
-		n.fillCluster(s, a, recipe, 3)
+		n.fillCluster(s, a, recipe, max(3, 2*steps-1))
 	}
 	// The hub serves a few devices of its own.
-	n.fillCluster(s, hub, clusters[n.rng.Intn(len(clusters))][:3], 3)
+	n.fillCluster(s, hub, clusters[n.rng.Intn(len(clusters))][:3], max(3, 2*steps-1))
 
+	reach := max(fillReach, 2*steps+1)
 	for range fillPasses {
 		placed := 0
 		for _, p := range n.cellsOf(s) {
+			if full() {
+				return
+			}
 			k := n.pickKind(primary)
 			// Skip some cells, so that the small devices do not fill the
 			// lattice in regular rows.
-			if n.rng.Float64() < sub.sparseness || !n.fits(p, k) {
+			if n.rng.Float64() < sub.sparseness || !n.fits(p, k, sub.spacing) {
 				continue
 			}
-			hubs := n.linkedDevicesNear(p, s)
+			hubs := n.linkedDevicesNear(p, s, reach)
 			if len(hubs) == 0 {
 				continue
 			}
@@ -273,13 +296,13 @@ func (n *network) fillSubnet(s int) {
 }
 
 // linkedDevicesNear returns the devices of subnet s, other than its firewall,
-// that already have a link and lie within fillReach of p.
-func (n *network) linkedDevicesNear(p cell, s int) []int {
+// that already have a link and lie within reach of p.
+func (n *network) linkedDevicesNear(p cell, s, reach int) []int {
 	var found []int
-	for q := -fillReach; q <= fillReach; q++ {
-		for r := -fillReach; r <= fillReach; r++ {
+	for q := -reach; q <= reach; q++ {
+		for r := -reach; r <= reach; r++ {
 			i, ok := n.deviceAt[p.Add(cell{Q: q, R: r})]
-			if !ok || n.devices[i].position.DistanceTo(p) > fillReach {
+			if !ok || n.devices[i].position.DistanceTo(p) > reach {
 				continue
 			}
 			if d := n.devices[i]; d.subnet == s && d.kind != firewall && n.degree[i] > 0 {
@@ -292,7 +315,8 @@ func (n *network) linkedDevicesNear(p cell, s int) []int {
 }
 
 // fillCluster places the devices of recipe within reach of hub and links each
-// one to the nearest device of the cluster that already has a link to hub.
+// one to the nearest device of the cluster that already has a link to hub. It
+// stops when the subnet holds its target number of devices.
 func (n *network) fillCluster(s, hub int, recipe []kind, reach int) {
 	hubPosition := n.devices[hub].position
 	var cells []cell
@@ -307,8 +331,11 @@ func (n *network) fillCluster(s, hub int, recipe []kind, reach int) {
 
 	linked := []int{hub}
 	for _, k := range n.reduceIoT(recipe) {
+		if n.subnets[s].linked >= n.subnets[s].target {
+			return
+		}
 		for i, p := range cells {
-			if !n.fits(p, k) {
+			if !n.fits(p, k, n.subnets[s].spacing) {
 				continue
 			}
 			leaf := n.addDevice(p, k, s)
@@ -447,6 +474,10 @@ func (n *network) commit(from, to int, cells []cell, lines int) {
 		n.wire[p] = true
 	}
 	n.links = append(n.links, link{a: from, b: to, cells: cells, lines: lines})
-	n.degree[from]++
-	n.degree[to]++
+	for _, d := range []int{from, to} {
+		if s := n.devices[d].subnet; n.degree[d] == 0 && s != outside {
+			n.subnets[s].linked++
+		}
+		n.degree[d]++
+	}
 }

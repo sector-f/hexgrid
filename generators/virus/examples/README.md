@@ -42,24 +42,30 @@ With `--iot-reduction 0 --device-spacing 0`, the generator keeps every printer, 
 
 ## Sparse network
 
-With `--subnets 6 --device-spacing 0.2`, the canvas holds fewer and larger subnets, and the devices keep more room between them.
+With `--subnets 6 --device-spacing 0.2`, the canvas holds fewer and larger subnets, and the devices keep more room between them. The subnets cannot grow beyond their share of the canvas, so the wider spacing leaves each subnet with fewer devices than its target.
 
 ![Sparse network](08-sparse.svg)
 
 ## Grown from the center
 
-This image uses the same seed and options as the sparse network, with `--grow-from-center`. The six subnets grow outward from the core and keep their usual size, so the network forms a blob in the middle of the canvas, and the edges stay empty.
+With `--grow-from-center --subnets 6 --min-devices 15 --max-devices 25 --device-spacing 0.1`, the six subnets grow outward from the core, and each subnet claims only the room that its 15 to 25 devices need. The network forms a blob in the middle of the canvas, and the edges stay empty. A larger spacing would make each subnet larger and keep its devices.
 
 ![Grown from the center](09-grown.svg)
+
+## Few devices
+
+With `--min-devices 10 --max-devices 15`, each subnet holds only 10 to 15 devices. The subnets still fill the canvas, so their devices spread out over the whole subnet instead of crowding around the distribution switch.
+
+![Few devices](10-few-devices.svg)
 
 ## Virulent outbreak
 
 With `--virulence 3 --steps 15`, every device is three times as likely to catch the virus in each step, so the virus crosses most of the network in 15 steps.
 
-![Virulent outbreak](10-virulent.svg)
+![Virulent outbreak](11-virulent.svg)
 
 ## Neon
 
 This image uses flat hexagons, cyan and magenta, a glow on the network, and a dim background grid.
 
-![Neon](11-neon.svg)
+![Neon](12-neon.svg)

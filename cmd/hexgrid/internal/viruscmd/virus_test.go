@@ -41,6 +41,8 @@ func TestVirusOptionsSupportsEveryOption(t *testing.T) {
 		"--base-glow",
 		"--subnets=7",
 		"--grow-from-center",
+		"--min-devices=12",
+		"--max-devices=24",
 		"--iot-reduction=0.25",
 		"--device-spacing=0.12",
 		"--steps=65",
@@ -66,6 +68,9 @@ func TestVirusOptionsSupportsEveryOption(t *testing.T) {
 	}
 	if g.Subnets != 7 || !g.GrowFromCenter || g.IoTReduction != 0.25 || g.DeviceSpacing != 0.12 {
 		t.Errorf("network options = (%d, %v, %g, %g), want (7, true, 0.25, 0.12)", g.Subnets, g.GrowFromCenter, g.IoTReduction, g.DeviceSpacing)
+	}
+	if g.MinDevices != 12 || g.MaxDevices != 24 {
+		t.Errorf("device counts = (%d, %d), want (12, 24)", g.MinDevices, g.MaxDevices)
 	}
 	if g.Steps != 65 || g.Virulence != 1.5 {
 		t.Errorf("outbreak options = (%d, %g), want (65, 1.5)", g.Steps, g.Virulence)

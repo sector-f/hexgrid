@@ -13,11 +13,11 @@ const (
 	// regionNoise is the largest random extra cost of claiming a cell, which
 	// makes the borders between the subnets wander.
 	regionNoise = 0.3
-	// grownSubnetCells is the average number of cells that a subnet claims
-	// if Options.GrowFromCenter is true. It is about the size of a subnet
-	// when twelve subnets fill the default canvas, so that the default number
-	// of subnets covers about as much of the default canvas in both layouts.
-	grownSubnetCells = 240
+	// cellsPerDevice is the number of cells that a subnet needs for each of
+	// its devices, as a multiple of the device's footprint. A random fill
+	// leaves gaps between the footprints, and the links take up cells of
+	// their own, so a subnet needs more cells than the footprints cover.
+	cellsPerDevice = 1.3
 	// seedJitter is the largest random amount, in lattice steps, that the
 	// generator adds to the distance from the core of each candidate seed if
 	// Options.GrowFromCenter is true, so that the subnets do not grow around
@@ -39,12 +39,13 @@ type regionClaim struct {
 // cell nearest to the core that lies next to a gap or to the plaza.
 func (n *network) partition() {
 	var owner map[cell]int
-	var regions int
+	var plans []subnetPlan
 	if n.o.GrowFromCenter {
-		owner, regions = n.growFromCenter()
+		owner, plans = n.growFromCenter()
 	} else {
-		owner, regions = n.fillCanvas()
+		owner, plans = n.fillCanvas()
 	}
+	regions := len(plans)
 	for _, p := range n.cells {
 		if _, claimed := owner[p]; !claimed && !inPlaza(p) {
 			n.void[p] = true
@@ -81,21 +82,30 @@ func (n *network) partition() {
 	number := make([]int, regions)
 	for s := range regions {
 		number[s] = outside
-		sub := subnet{sparseness: 0.15 + 0.4*n.rng.Float64()}
+		sub := subnet{sparseness: 0.15 + 0.4*n.rng.Float64(), target: plans[s].target, mix: plans[s].mix, spacing: n.o.DeviceSpacing}
 		var gate cell
 		hasGate := false
-		for _, p := range n.cells {
-			if o, inside := n.interior[p]; !inside || o != s {
-				continue
-			}
-			if n.edge[p] > sub.radius {
-				sub.center, sub.radius = p, n.edge[p]
-			}
+		for _, p := range n.subnetCellsBefore(s) {
 			if n.edge[p] == 1 && n.touchesGap(p) && (!hasGate || p.DistanceTo(cell{}) < gate.DistanceTo(cell{})) {
 				gate, hasGate = p, true
 			}
 		}
 		if !hasGate {
+			continue
+		}
+		// The gaps can split a region, and the hub and the devices can link
+		// to the firewall only from the part that holds the firewall, so the
+		// other parts become gaps.
+		n.keepPartWith(s, gate)
+		// The hub must keep its distance from the firewall, so a sliver of a
+		// subnet with no room for both becomes no subnet.
+		hasCenter := false
+		for _, p := range n.subnetCellsBefore(s) {
+			if p.DistanceTo(gate) >= n.minDistance(firewall, distribution, 0) && n.edge[p] > sub.radius {
+				sub.center, sub.radius, hasCenter = p, n.edge[p], true
+			}
+		}
+		if !hasCenter {
 			continue
 		}
 		number[s] = len(n.subnets)
@@ -113,6 +123,81 @@ func (n *network) partition() {
 	for _, p := range n.cells {
 		if s, inside := n.interior[p]; inside {
 			n.subnetCells[s] = append(n.subnetCells[s], p)
+		}
+	}
+
+	// A subnet that fills a part of the canvas has a fixed size, so its
+	// devices spread out until they fill it: the spacing grows one lattice
+	// step at a time while the subnet still has room for its devices. A
+	// subnet that grows from the center already has the size that its
+	// devices need.
+	if !n.o.GrowFromCenter {
+		step := n.o.Pitch * sqrt3 / 2
+		for s := range n.subnets {
+			sub := &n.subnets[s]
+			room := float64(len(n.subnetCells[s]))
+			for n.cellsFor(sub.mix, sub.target, sub.spacing+step) <= room {
+				sub.spacing += step
+			}
+		}
+	}
+}
+
+// subnetPlan holds what the generator decides about a subnet before the
+// subnet claims its cells.
+type subnetPlan struct {
+	target int
+	mix    []kind
+}
+
+// drawPlan returns a random number of devices for a subnet, from
+// Options.MinDevices to Options.MaxDevices, and a random primary cluster.
+func (n *network) drawPlan() subnetPlan {
+	return subnetPlan{
+		target: n.o.MinDevices + n.rng.Intn(n.o.MaxDevices-n.o.MinDevices+1),
+		mix:    clusters[n.rng.Intn(len(clusters))],
+	}
+}
+
+// cellsFor returns the number of cells that a subnet needs to hold the
+// given number of devices of mix with the given extra spacing.
+func (n *network) cellsFor(mix []kind, devices int, spacing float64) float64 {
+	return cellsPerDevice * n.footprint(mix, spacing) * float64(devices)
+}
+
+// subnetCellsBefore returns the interior cells of region s, in the order of
+// cells, while partition still numbers the regions in the order of their
+// plans.
+func (n *network) subnetCellsBefore(s int) []cell {
+	var cells []cell
+	for _, p := range n.cells {
+		if o, inside := n.interior[p]; inside && o == s {
+			cells = append(cells, p)
+		}
+	}
+	return cells
+}
+
+// keepPartWith removes from region s every interior cell that no path of
+// interior cells of s connects to the cell from.
+func (n *network) keepPartWith(s int, from cell) {
+	connected := map[cell]bool{from: true}
+	frontier := []cell{from}
+	for len(frontier) > 0 {
+		p := frontier[len(frontier)-1]
+		frontier = frontier[:len(frontier)-1]
+		for _, d := range directions {
+			next := p.Add(d)
+			if o, inside := n.interior[next]; inside && o == s && !connected[next] {
+				connected[next] = true
+				frontier = append(frontier, next)
+			}
+		}
+	}
+	for _, p := range n.subnetCellsBefore(s) {
+		if !connected[p] {
+			delete(n.interior, p)
+			delete(n.edge, p)
 		}
 	}
 }
@@ -137,9 +222,9 @@ func (n *network) touchesGap(p cell) bool {
 // fillCanvas places a seed for each subnet with placeSeeds, and each seed
 // claims cells outward from itself. The cheapest claim wins each cell, as in
 // a Voronoi diagram with noisy distances, so the subnets cover the whole
-// canvas. It returns the subnet that claimed each cell and the number of
-// subnets.
-func (n *network) fillCanvas() (map[cell]int, int) {
+// canvas. It returns the subnet that claimed each cell and the plan of each
+// subnet.
+func (n *network) fillCanvas() (map[cell]int, []subnetPlan) {
 	seeds := n.placeSeeds()
 	noise := n.regionNoise()
 	owner := map[cell]int{}
@@ -161,20 +246,25 @@ func (n *network) fillCanvas() (map[cell]int, int) {
 			q.push(cost+1+noise[next], regionClaim{next, c.subnet})
 		}
 	}
-	return owner, len(seeds)
+	plans := make([]subnetPlan, len(seeds))
+	for s := range plans {
+		plans[s] = n.drawPlan()
+	}
+	return owner, plans
 }
 
 // growFromCenter grows up to Options.Subnets subnets outward from the core,
-// one after another. Each subnet starts at the unclaimed cell next to the
-// claimed area, or next to the plaza, that lies nearest to the core after
-// a random jitter of up to seedJitter steps. It then claims the cheapest
-// cells around its start, with the same noisy costs as fillCanvas, until it
-// holds a random number of cells from 70% to 130% of grownSubnetCells, or
-// until no unclaimed cell is left within its reach. The network therefore
-// forms one organic blob around the core, and the cells beyond it stay empty.
-// growFromCenter stops early if no unclaimed cell touches the claimed area.
-// It returns the subnet that claimed each cell and the number of subnets.
-func (n *network) growFromCenter() (map[cell]int, int) {
+// one after another. Each subnet draws its plan first.
+// It starts at the unclaimed cell next to the claimed area, or next to the
+// plaza, that lies nearest to the core after a random jitter of up to
+// seedJitter steps. It then claims the cheapest cells around its start, with
+// the same noisy costs as fillCanvas, until it holds the cells that its
+// devices need at Options.DeviceSpacing, or until no unclaimed cell is left
+// within its reach. The network therefore forms one organic blob around the
+// core, and the cells beyond it stay empty. growFromCenter stops early if no
+// unclaimed cell touches the claimed area. It returns the subnet that claimed
+// each cell and the plan of each subnet.
+func (n *network) growFromCenter() (map[cell]int, []subnetPlan) {
 	noise := n.regionNoise()
 	owner := map[cell]int{}
 	claimed := func(p cell) bool {
@@ -190,8 +280,8 @@ func (n *network) growFromCenter() (map[cell]int, int) {
 		return false
 	}
 
-	regions := 0
-	for regions < n.o.Subnets {
+	var plans []subnetPlan
+	for len(plans) < n.o.Subnets {
 		var seed cell
 		bestScore, found := 0.0, false
 		for _, p := range n.cells {
@@ -207,7 +297,10 @@ func (n *network) growFromCenter() (map[cell]int, int) {
 			break
 		}
 
-		size := int(grownSubnetCells * (0.7 + 0.6*n.rng.Float64()))
+		regions := len(plans)
+		plan := n.drawPlan()
+		plans = append(plans, plan)
+		size := int(min(float64(len(n.cells)), n.cellsFor(plan.mix, plan.target, n.o.DeviceSpacing)))
 		var q queue[cell]
 		q.push(0, seed)
 		for claimedCells := 0; q.Len() > 0 && claimedCells < size; {
@@ -223,9 +316,8 @@ func (n *network) growFromCenter() (map[cell]int, int) {
 				}
 			}
 		}
-		regions++
 	}
-	return owner, regions
+	return owner, plans
 }
 
 // regionNoise draws the random extra cost of claiming each cell.

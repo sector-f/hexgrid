@@ -110,6 +110,8 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"negative IoT reduction", func(o *Options) { o.IoTReduction = -0.1 }},
 		{"IoT reduction above 1", func(o *Options) { o.IoTReduction = 1.1 }},
 		{"negative device spacing", func(o *Options) { o.DeviceSpacing = -0.01 }},
+		{"one device per subnet", func(o *Options) { o.MinDevices = 1 }},
+		{"inverted device counts", func(o *Options) { o.MinDevices, o.MaxDevices = 20, 19 }},
 		{"infinite device spacing", func(o *Options) { o.DeviceSpacing = math.Inf(1) }},
 		{"negative steps", func(o *Options) { o.Steps = -1 }},
 		{"zero virulence", func(o *Options) { o.Virulence = 0 }},
@@ -188,6 +190,7 @@ func TestGrowFromCenterLeavesTheEdgesEmpty(t *testing.T) {
 	opts := DefaultOptions()
 	opts.GrowFromCenter = true
 	opts.Subnets = 4
+	opts.MinDevices, opts.MaxDevices = 15, 25
 	for seed := range int64(3) {
 		n, _ := buildOutbreak(t, opts, seed)
 		farthest := n.cells[0]
@@ -302,7 +305,7 @@ func TestIoTReductionRemovesSmallDevices(t *testing.T) {
 	}
 }
 
-func TestDeviceSpacingReducesTheDeviceCount(t *testing.T) {
+func TestDeviceSpacingThinsOutSubnetsThatFillTheCanvas(t *testing.T) {
 	count := func(spacing float64) int {
 		opts := DefaultOptions()
 		opts.DeviceSpacing = spacing
@@ -311,6 +314,46 @@ func TestDeviceSpacingReducesTheDeviceCount(t *testing.T) {
 	}
 	if tight, loose := count(0), count(0.2); loose >= tight {
 		t.Errorf("spacing 0.2 places %d devices and spacing 0 places %d, want fewer with more spacing", loose, tight)
+	}
+}
+
+func TestGrownSubnetsKeepTheirDeviceCount(t *testing.T) {
+	grow := func(spacing float64) (devices, cells int) {
+		opts := DefaultOptions()
+		opts.GrowFromCenter = true
+		opts.Subnets = 1
+		opts.MinDevices, opts.MaxDevices = 40, 40
+		opts.DeviceSpacing = spacing
+		n, _ := buildOutbreak(t, opts, 4)
+		return n.subnets[0].linked, len(n.subnetCells[0])
+	}
+	tightDevices, tightCells := grow(0.05)
+	looseDevices, looseCells := grow(0.25)
+	if tightDevices != 40 || looseDevices != 40 {
+		t.Errorf("one subnet holds %d devices at spacing 0.05 and %d at spacing 0.25, want 40 for both", tightDevices, looseDevices)
+	}
+	if looseCells <= tightCells {
+		t.Errorf("one subnet covers %d cells at spacing 0.25 and %d at spacing 0.05, want more with more spacing", looseCells, tightCells)
+	}
+}
+
+func TestSubnetsHoldAtMostMaxDevices(t *testing.T) {
+	for _, grow := range []bool{false, true} {
+		opts := DefaultOptions()
+		opts.GrowFromCenter = grow
+		opts.MinDevices, opts.MaxDevices = 8, 12
+		n, _ := buildOutbreak(t, opts, 5)
+		count := make([]int, len(n.subnets))
+		for _, d := range n.devices {
+			if d.subnet != outside {
+				count[d.subnet]++
+			}
+		}
+		for s, c := range count {
+			if c > opts.MaxDevices {
+				t.Errorf("grow %v: subnet %d holds %d devices, want at most %d", grow, s, c, opts.MaxDevices)
+			}
+		}
 	}
 }
 
@@ -326,8 +369,8 @@ func TestDevicesKeepTheirDistance(t *testing.T) {
 			if a.kind == firewall || b.kind == firewall || a.kind == distribution || b.kind == distribution || i == coreDevice {
 				continue
 			}
-			if d := a.position.DistanceTo(b.position); d < n.minDistance(a.kind, b.kind) {
-				t.Errorf("devices at %v and %v lie %d steps apart, want at least %d", a.position, b.position, d, n.minDistance(a.kind, b.kind))
+			if d := a.position.DistanceTo(b.position); d < n.minDistance(a.kind, b.kind, n.o.DeviceSpacing) {
+				t.Errorf("devices at %v and %v lie %d steps apart, want at least %d", a.position, b.position, d, n.minDistance(a.kind, b.kind, n.o.DeviceSpacing))
 			}
 		}
 	}

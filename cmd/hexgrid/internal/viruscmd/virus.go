@@ -55,8 +55,10 @@ func bindVirusFlags(flags *pflag.FlagSet) *virusFlags {
 
 	flags.IntVar(&opts.Subnets, "subnets", opts.Subnets, "Number of subnets to place; fewer if the canvas has no room for more.")
 	flags.BoolVar(&opts.GrowFromCenter, "grow-from-center", opts.GrowFromCenter, "Grow the subnets outward from the core instead of spreading them over the whole canvas.")
+	flags.IntVar(&opts.MinDevices, "min-devices", opts.MinDevices, "Minimum number of devices in each subnet, including its firewall and distribution switch (at least 2).")
+	flags.IntVar(&opts.MaxDevices, "max-devices", opts.MaxDevices, "Maximum number of devices in each subnet; each subnet holds a random number in the range, as far as they fit.")
 	flags.Float64Var(&opts.IoTReduction, "iot-reduction", opts.IoTReduction, "Fraction (0-1) of the printers, cameras, and sensors to replace with other devices.")
-	flags.Float64Var(&opts.DeviceSpacing, "device-spacing", opts.DeviceSpacing, "Extra clearance between the outlines of any two devices, in inches.")
+	flags.Float64Var(&opts.DeviceSpacing, "device-spacing", opts.DeviceSpacing, "Smallest extra clearance between the outlines of any two devices, in inches.")
 	flags.IntVar(&opts.Steps, "steps", opts.Steps, "Number of simulation steps since the first infection.")
 	flags.Float64Var(&opts.Virulence, "virulence", opts.Virulence, "Factor for the chance that an infected device infects a neighbor in each step.")
 	flags.BoolVar(&opts.AgeRings, "age-rings", opts.AgeRings, "Draw larger overlays with more rings inside the devices that the virus infected earlier.")

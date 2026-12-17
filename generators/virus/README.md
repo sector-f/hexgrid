@@ -42,7 +42,9 @@ The core router sits at the center of the canvas, and no subnet claims the plaza
 
 Each seed then claims cells outward from itself, and the cheapest claim wins each cell, as in a Voronoi diagram. Each step of a claim costs one unit plus a small random amount, so the borders between the subnets wander instead of running straight. Wherever two subnets meet, the generator leaves a gap of one cell between them. The subnets reach the edges of the canvas, so the network fills the whole image.
 
-If `GrowFromCenter` is true, the generator grows the subnets outward from the core instead, one after another. Each subnet starts at the unclaimed cell next to the plaza or next to the subnets before it that lies nearest to the core, after a random jitter of up to four lattice steps. It then claims the cheapest cells around its start, with the same noisy costs, until it holds 70% to 130% of 240 cells, which is about the size of a subnet when twelve subnets fill the default canvas. The network then forms one organic blob around the core, and the cells beyond it stay empty: no device sits in them, and no link passes through them. With the default `Subnets`, the blob fills about the default canvas, and fewer subnets leave a wider empty margin. The generator stops early if the subnets have claimed every cell that they can reach.
+If `GrowFromCenter` is true, the generator grows the subnets outward from the core instead, one after another. Each subnet starts at the unclaimed cell next to the plaza or next to the subnets before it that lies nearest to the core, after a random jitter of up to four lattice steps. It then claims the cheapest cells around its start, with the same noisy costs, until it holds as many cells as its devices need at `DeviceSpacing`, as the next section describes. The network then forms one organic blob around the core, and the cells beyond it stay empty: no device sits in them, and no link passes through them. Fewer subnets, fewer devices, or a smaller spacing leave a wider empty margin. The generator stops early if the subnets have claimed every cell that they can reach.
+
+The gaps can split a subnet into parts. The generator keeps only the part that holds the subnet's firewall, and the other parts become gaps. A subnet that has no room for both a firewall and a distribution switch becomes no subnet.
 
 The distribution switch of each subnet sits at the cell that lies farthest from the subnet's edge. The firewall sits at the cell of the subnet's edge that lies nearest to the core and next to a gap or to the plaza, and a link with two traces connects the firewall to the distribution switch.
 
@@ -52,9 +54,16 @@ The backbone links every firewall to the core. The generator links the firewalls
 
 ### Devices
 
-Each subnet holds a two-level hierarchy. Access switches sit a few steps away from the distribution switch, and each access switch serves a cluster of leaf devices. A cluster is an office (workstations and a printer), a server room (servers and a database), a camera network (cameras and sensors), or a lab (sensors and workstations). Each subnet has a primary cluster type, which most of its access switches use. After the clusters, the generator fills the rest of the subnet with devices of the primary type, until no more devices fit. Each device links to a nearby device that already has a path to the distribution switch. Each subnet skips a random fraction of its cells during this fill, so some subnets are denser than others.
+Each subnet draws a target number of devices from `MinDevices` to `MaxDevices`. The target counts every device of the subnet, including its firewall and its distribution switch. Each subnet also draws a primary cluster type. A cluster is an office (workstations and a printer), a server room (servers and a database), a camera network (cameras and sensors), or a lab (sensors and workstations).
 
-Every link runs along the lattice axes, and no two links share a cell, so the links never cross. The generator keeps every device at a distance from every other device and from every unrelated link, so the outlines never touch. `DeviceSpacing` adds to that distance, so a larger value places fewer devices further apart.
+Each subnet holds a two-level hierarchy. About one access switch for every nine devices sits a few steps away from the distribution switch, and each access switch serves a cluster of leaf devices, most of them of the primary type. After the clusters, the generator fills the rest of the subnet with devices of the primary type. Each device links to a nearby device that already has a path to the distribution switch. The fill stops when the subnet holds its target number of devices, or when no more devices fit, so the target is best effort. Each subnet skips a random fraction of its cells during this fill, so some subnets are denser than others.
+
+Every link runs along the lattice axes, and no two links share a cell, so the links never cross. The generator keeps every device at a distance from every other device and from every unrelated link, so the outlines never touch, and `DeviceSpacing` adds to that distance. A device keeps every other device of its kind a whole number of lattice steps, *d*, away, so it claims the hexagon of 3*d*² − 3*d* + 1 cells around itself. A random fill leaves gaps between those hexagons, and the links take up cells, so the generator expects each device to need 1.3 times its hexagon. The way the subnets get their sizes decides what the spacing does:
+
+- If `GrowFromCenter` is true, each subnet claims the cells that its target number of devices of its primary type needs at `DeviceSpacing`. A larger spacing therefore makes the subnet larger, and its devices move farther apart, while their number stays the same. If the canvas has no room for that many cells, the subnet holds fewer devices.
+- Otherwise, the canvas fixes the size of each subnet. If a subnet has more room than its devices need, the generator widens the subnet's spacing, one lattice step at a time, for as long as its devices still fit, so that the devices spread out over the whole subnet. If the subnet has less room than its devices need at `DeviceSpacing`, it holds fewer devices.
+
+The distance between the access switches, the reach of the clusters, and the reach of the fill grow with the spacing, so that the hierarchy keeps its shape when the devices lie far apart.
 
 The kind of a device sets its outline and its size:
 
@@ -112,9 +121,10 @@ All dimensions are in inches. The sizes of the devices are fractions of `Pitch`,
 | `AccentGlow` | `true` | Neon glow on the virus. |
 | `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.025`, `0.5` | Settings of the accent glow. |
 | `Subnets` | `12` | Number of subnets that the generator tries to place. It places fewer if the canvas has no room for more. |
-| `GrowFromCenter` | `false` | Grows the subnets outward from the core instead of spreading them over the whole canvas, so that fewer subnets leave empty space around the network. |
+| `GrowFromCenter` | `false` | Grows the subnets outward from the core instead of spreading them over the whole canvas. Each subnet then claims the room that its devices need, so the network leaves empty space around itself. |
+| `MinDevices`, `MaxDevices` | `30`, `55` | Range of the number of devices in each subnet, including its firewall and its distribution switch. `MinDevices` must be at least 2. A subnet holds fewer devices if they do not fit into its room. |
 | `IoTReduction` | `0.7` | Fraction, from 0 to 1, of the printers, cameras, and sensors that the generator replaces with other devices. Zero keeps all of them, and 1 removes all of them. |
-| `DeviceSpacing` | `0.08` | Extra clearance between the outlines of any two devices. The generator rounds the clearance up to whole lattice steps, so a small value spreads out only the smallest devices. |
+| `DeviceSpacing` | `0.08` | Smallest extra clearance between the outlines of any two devices. With `GrowFromCenter`, a larger value makes the subnets larger and keeps their device counts. Without it, the devices of a subnet spread out to fill the subnet, and a value that is too large for the subnet leaves fewer devices. The generator rounds the clearance up to whole lattice steps. |
 | `Steps` | `40` | Number of simulation steps since the virus infected patient zero. |
 | `Virulence` | `1` | Factor for every device's chance of infection. |
 | `AgeRings` | `true` | Sizes the overlay of each infected device by the age of the infection. |
