@@ -233,6 +233,9 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
 		return o, err
 	}
+	if err := o.RejectOutline(generatorName); err != nil {
+		return o, err
+	}
 	if o.Orientation != "pointy" {
 		return o, fmt.Errorf("the pcb generator supports only the %q orientation", "pointy")
 	}

@@ -7,7 +7,6 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
-	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 )
@@ -63,7 +62,7 @@ func newLattice(o Options) lattice {
 		inDomain:     make(map[hexgrid.GridPosition]bool),
 		edgeDistance: make(map[hexgrid.GridPosition]int),
 	}
-	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{}) {
+	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, o.Outline()) {
 		if cell.Q%o.CorridorStep != 0 || cell.R%o.CorridorStep != 0 {
 			continue
 		}

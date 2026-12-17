@@ -27,6 +27,13 @@ func BindPointyCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
 	flags.StringVar(&c.Background, "background", c.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
 }
 
+// BindOutline defines --top-width and --bottom-width, which write into c. A
+// subcommand calls it only if its generator supports an outline.
+func BindOutline(flags *pflag.FlagSet, c *genopts.Canvas) {
+	flags.Float64Var(&c.TopWidth, "top-width", c.TopWidth, "Width of the top edge of the design, in inches; 0 uses the full canvas width.")
+	flags.Float64Var(&c.BottomWidth, "bottom-width", c.BottomWidth, "Width of the bottom edge of the design, in inches; 0 uses the full canvas width.")
+}
+
 // BindPalette defines --base-color, --accent-color, and the flags of the base
 // and accent glows, which write into p. The two colors mean something
 // different in each generator, so the caller passes the help text of

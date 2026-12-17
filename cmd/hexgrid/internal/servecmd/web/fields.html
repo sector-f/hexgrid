@@ -10,6 +10,9 @@ type, and the color inputs have the ids that a page passes as presetInputs.
     orientation of genopts.Canvas.
   - canvasSizeFields renders only the width and the height, for a page
     whose generator has a fixed orientation.
+  - outlineFields renders the top and bottom widths of genopts.Canvas. A
+    page includes them only if its generator supports an outline, and its
+    request embeds outlineWidths.
   - backgroundFields renders the background menu and the custom background
     color of genopts.Canvas. Its argument is the color that the custom
     background input shows until the user or a preset changes it.
@@ -31,6 +34,9 @@ accentGlowLabel, which label the checkbox that enables the glow.
 
 {{define "canvasFields"}}{{template "canvasSizeFields"}}
           <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>{{end}}
+
+{{define "outlineFields"}}<div class="field"><label for="topWidth">Top width (in)</label><input id="topWidth" name="TopWidth" type="number" min="0" max="100" step="0.1" required></div>
+          <div class="field"><label for="bottomWidth">Bottom width (in)</label><input id="bottomWidth" name="BottomWidth" type="number" min="0" max="100" step="0.1" required></div>{{end}}
 
 {{define "backgroundFields"}}<div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
           <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="{{.}}"></div>{{end}}

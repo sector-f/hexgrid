@@ -19,6 +19,8 @@ import (
 	"fmt"
 	"math"
 	"strings"
+
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 // Canvas describes the size, the hexagon orientation, and the background of the
@@ -33,10 +35,31 @@ type Canvas struct {
 	// Background is the canvas fill. The values "none" and "transparent" leave
 	// the canvas transparent. If it is empty, Normalize sets it to "none".
 	Background string
+	// TopWidth and BottomWidth are the widths of the top and bottom edges of
+	// the outline that the design fills, as geometry.Outline describes. A
+	// width of zero means the full canvas width. JSON leaves out a zero width,
+	// so the metadata of an SVG without an outline does not change.
+	TopWidth    float64 `json:",omitempty"`
+	BottomWidth float64 `json:",omitempty"`
+}
+
+// Outline returns the outline that TopWidth and BottomWidth describe.
+func (c Canvas) Outline() geometry.Outline {
+	return geometry.Outline{TopWidth: c.TopWidth, BottomWidth: c.BottomWidth}
+}
+
+// RejectOutline returns an error if the outline is narrower than the canvas.
+// A generator that does not support an outline yet calls it, and generator
+// names the generator in the error.
+func (c Canvas) RejectOutline(generator string) error {
+	if !c.Outline().IsRectangle(c.Width) {
+		return fmt.Errorf("the %s generator does not support a top or bottom width yet", generator)
+	}
+	return nil
 }
 
 // Normalize trims Background, fills in the defaults for an empty Background or
-// Orientation, and checks every field.
+// Orientation, and checks every field, including the outline widths.
 func (c Canvas) Normalize() (Canvas, error) {
 	c.Background = strings.TrimSpace(c.Background)
 	if c.Background == "" {
@@ -52,6 +75,9 @@ func (c Canvas) Normalize() (Canvas, error) {
 		return c, err
 	}
 	if err := checkPositive("height", c.Height); err != nil {
+		return c, err
+	}
+	if err := c.Outline().Validate(c.Width); err != nil {
 		return c, err
 	}
 	return c, nil

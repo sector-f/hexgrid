@@ -5,7 +5,6 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
-	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 	"github.com/sector-f/hexgrid/internal/ringtrace"
@@ -200,7 +199,7 @@ func (d *drawing) lead(end, previous, beyond hexgrid.GridPosition, anchored bool
 		return !d.used[p] && (!d.l.onCanvas[p] || d.edge[p] && d.free(p))
 	}
 	offCanvas := func(p hexgrid.GridPosition) bool {
-		return ringtrace.BeyondCanvas(p, o.Width, o.Height, o.Pitch, o.Orientation, geometry.Outline{})
+		return ringtrace.BeyondCanvas(p, o.Width, o.Height, o.Pitch, o.Orientation, o.Outline())
 	}
 	return ringtrace.Extension(end, previous, beyond, passable, offCanvas)
 }

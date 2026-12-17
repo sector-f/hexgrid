@@ -97,6 +97,7 @@ func (h *hive) scene(metadata string) hexgrid.Scene {
 	options.Orientation = o.Orientation
 	options.Color = o.BaseColor
 	options.Background = o.Background
+	options.Outline = o.Outline()
 	// The generator never draws the background grid. The grid then appears
 	// only as the gaps between the cells of the clusters.
 	options.Grid.Pitch = o.Pitch

@@ -357,6 +357,7 @@ func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 	base.Color = o.BaseColor
 	base.GridColor = o.GridColor
 	base.Background = o.Background
+	base.Outline = o.Outline()
 	base.Grid.Pitch = o.Pitch
 	base.Grid.Radius = o.GridRadius
 	base.Grid.StrokeWidth = 0

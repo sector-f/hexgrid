@@ -8,7 +8,6 @@ import (
 	"sort"
 
 	"github.com/sector-f/hexgrid"
-	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -49,7 +48,7 @@ func powerSourcePositions(o Options) (top, bottom []hexgrid.GridPosition, err er
 		return nil, nil, nil
 	}
 	margin := math.Max(o.PowerSourceComponentRadius+o.ComponentStrokeWidth/2, o.ConnectorInset)
-	cells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", margin, geometry.Outline{})
+	cells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", margin, o.Outline())
 	if len(cells) == 0 {
 		return nil, nil, fmt.Errorf("canvas does not contain any power-source grid positions")
 	}
@@ -196,7 +195,7 @@ func placeClusters(
 		o.Pitch,
 		"pointy",
 		maximumLayoutComponentRadius(o)+o.ComponentStrokeWidth/2,
-		geometry.Outline{},
+		o.Outline(),
 	)
 	var topY, bottomY float64
 	if len(topSources) > 0 {

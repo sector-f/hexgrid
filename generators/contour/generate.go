@@ -311,6 +311,7 @@ func (d *drawing) scene(metadata string) hexgrid.Scene {
 	options.Orientation = o.Orientation
 	options.Color = o.BaseColor
 	options.Background = o.Background
+	options.Outline = o.Outline()
 	// The generator never draws the background grid.
 	options.Grid.Pitch = o.Pitch
 	options.Grid.Radius = cellRadius(o)

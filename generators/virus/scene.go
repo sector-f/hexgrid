@@ -406,6 +406,7 @@ func renderOptions(o Options) hexgrid.Options {
 	r.Color = o.BaseColor
 	r.GridColor = o.GridColor
 	r.Background = o.Background
+	r.Outline = o.Outline()
 	r.Grid.Pitch = o.Pitch
 	// A background hexagon with this radius leaves a small gap to each of its
 	// neighbors, whose centers are one pitch away.

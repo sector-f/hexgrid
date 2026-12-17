@@ -6,7 +6,6 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
-	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 	"github.com/sector-f/hexgrid/internal/ringtrace"
@@ -48,7 +47,7 @@ func newLandscape(o Options, ground *terrain.Heightmap) *landscape {
 		surface:  make(map[hexgrid.GridPosition]float64),
 		flow:     make(map[hexgrid.GridPosition]int),
 	}
-	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{}) {
+	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, o.Outline()) {
 		p := hexgrid.GridPosition{Q: c.Q, R: c.R}
 		l.cells = append(l.cells, p)
 		l.onCanvas[p] = true

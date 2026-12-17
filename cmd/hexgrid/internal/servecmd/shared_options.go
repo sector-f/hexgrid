@@ -58,6 +58,29 @@ func trimGridColor(g genopts.BackgroundGrid) (genopts.BackgroundGrid, error) {
 	return g, nil
 }
 
+// outlineWidths holds the outline widths of a request whose page includes the
+// outlineFields template. The TopWidth and BottomWidth fields of genopts.Canvas
+// leave themselves out of JSON when they are zero, but the page fills its
+// inputs from the JSON form of the defaults. A request embeds outlineWidths,
+// whose fields take the place of the Canvas fields in JSON, and its options
+// method copies them into the Canvas with apply.
+type outlineWidths struct {
+	TopWidth    float64
+	BottomWidth float64
+}
+
+// apply returns c with the outline widths of w.
+func (w outlineWidths) apply(c genopts.Canvas) genopts.Canvas {
+	c.TopWidth, c.BottomWidth = w.TopWidth, w.BottomWidth
+	return c
+}
+
+// outlineWidthsOf returns the outline widths of c, for the default request of
+// a page.
+func outlineWidthsOf(c genopts.Canvas) outlineWidths {
+	return outlineWidths{TopWidth: c.TopWidth, BottomWidth: c.BottomWidth}
+}
+
 // sharedColorPresetsFor returns the color preset menu of a generator page whose
 // default colors come from the shared options of the generator's
 // DefaultOptions.

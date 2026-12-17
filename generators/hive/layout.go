@@ -94,7 +94,7 @@ func newHive(o Options, rng *rand.Rand) *hive {
 		infected: make(map[hexgrid.GridPosition]bool),
 		used:     make(map[hexgrid.GridPosition]bool),
 	}
-	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{}) {
+	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, o.Outline()) {
 		h.cells = append(h.cells, hexgrid.GridPosition{Q: c.Q, R: c.R})
 	}
 	slices.SortFunc(h.cells, func(a, b hexgrid.GridPosition) int {

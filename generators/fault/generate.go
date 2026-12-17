@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/sector-f/hexgrid"
-	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -119,7 +118,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 func latticeCells(o Options) (map[hexgrid.GridPosition]bool, []hexgrid.GridPosition) {
 	domain := make(map[hexgrid.GridPosition]bool)
 	var cells []hexgrid.GridPosition
-	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{}) {
+	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, o.Outline()) {
 		position := hexgrid.GridPosition{Q: cell.Q, R: cell.R}
 		domain[position] = true
 		cells = append(cells, position)
@@ -151,6 +150,7 @@ func renderOptions(o Options) hexgrid.Options {
 	r.Color = o.BaseColor
 	r.GridColor = o.GridColor
 	r.Background = o.Background
+	r.Outline = o.Outline()
 	r.Grid.Pitch = o.Pitch
 	// A background hexagon with this radius leaves a small gap to each of its
 	// neighbors, whose centers are one pitch away.

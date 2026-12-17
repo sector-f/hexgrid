@@ -381,7 +381,7 @@ func faceMidpoint(component placedComponent, side int, baseAngle float64) geomet
 // It returns an error if ctx is done before every component is placed.
 func chooseComponents(ctx context.Context, o Options, rng *rand.Rand) ([]placedComponent, [][2]int, error) {
 	margin := o.ComponentRadius + o.TraceWidth + o.NodeRadius
-	candidates := gridgeom.Cells(o.Width, o.Height, o.RoutingPitch, o.Orientation, margin, geometry.Outline{})
+	candidates := gridgeom.Cells(o.Width, o.Height, o.RoutingPitch, o.Orientation, margin, o.Outline())
 	if len(candidates) < o.ComponentCount {
 		return nil, nil, fmt.Errorf("only %d candidate positions fit within the canvas for %d requested components; increase the canvas dimensions, reduce the component count, or reduce the routing pitch", len(candidates), o.ComponentCount)
 	}
@@ -1235,6 +1235,7 @@ func gridSceneForRender(
 	gridOptions.Color = o.Color
 	gridOptions.GridColor = o.GridColor
 	gridOptions.Background = o.Background
+	gridOptions.Outline = o.Outline()
 	gridOptions.Grid.Pitch = o.RoutingPitch
 	gridOptions.Grid.Radius = o.GridRadius
 	gridOptions.Grid.StrokeWidth = o.GridWidth

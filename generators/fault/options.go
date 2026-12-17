@@ -134,6 +134,9 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
 		return o, err
 	}
+	if err := o.RejectOutline(generatorName); err != nil {
+		return o, err
+	}
 	if o.Palette, err = o.Palette.Normalize(); err != nil {
 		return o, err
 	}

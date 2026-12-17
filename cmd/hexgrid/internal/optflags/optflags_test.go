@@ -64,3 +64,15 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 		t.Errorf("background grid = %+v, want %+v", grid, want)
 	}
 }
+
+func TestOutlineFlagsWriteIntoTheCanvas(t *testing.T) {
+	canvas := genopts.Canvas{Width: 10, Height: 8}
+	flags := pflag.NewFlagSet("test", pflag.ContinueOnError)
+	BindOutline(flags, &canvas)
+	if err := flags.Parse([]string{"--top-width=9", "--bottom-width=6.5"}); err != nil {
+		t.Fatal(err)
+	}
+	if canvas.TopWidth != 9 || canvas.BottomWidth != 6.5 {
+		t.Errorf("outline widths = (%g, %g), want (9, 6.5)", canvas.TopWidth, canvas.BottomWidth)
+	}
+}

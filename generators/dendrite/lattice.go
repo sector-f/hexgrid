@@ -52,7 +52,7 @@ func newLattice(o Options) lattice {
 	l := lattice{o: o, index: make(map[hexgrid.GridPosition]int)}
 	// The margin of one pitch leaves room for the components at the roots,
 	// whose radius is at most one pitch.
-	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{}) {
+	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, o.Outline()) {
 		if cell.Q%o.GrowthStep == 0 && cell.R%o.GrowthStep == 0 {
 			l.cells = append(l.cells, hexgrid.GridPosition{Q: cell.Q, R: cell.R})
 		}

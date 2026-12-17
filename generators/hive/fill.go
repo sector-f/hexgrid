@@ -6,7 +6,6 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
-	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
@@ -200,7 +199,7 @@ func (h *hive) extension(end, previous, beyond hexgrid.GridPosition, edge map[he
 		return !h.used[p] && (!h.onCanvas[p] || edge[p] && h.free(p))
 	}
 	offCanvas := func(p hexgrid.GridPosition) bool {
-		return ringtrace.BeyondCanvas(p, o.Width, o.Height, o.Pitch, o.Orientation, geometry.Outline{})
+		return ringtrace.BeyondCanvas(p, o.Width, o.Height, o.Pitch, o.Orientation, o.Outline())
 	}
 	return ringtrace.Extension(end, previous, beyond, passable, offCanvas)
 }
