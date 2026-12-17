@@ -1,0 +1,49 @@
+#!/bin/sh
+# Regenerates the example virus images in the directory that holds this script.
+# You can run the script from any directory.
+set -eu
+
+cd "$(dirname "$0")"
+go build -o hexgrid ../../../cmd/hexgrid
+
+dark='#0b0b16'
+
+./hexgrid virus --seed 1 -o 01-defaults.svg
+
+./hexgrid virus --seed 1 --background "$dark" \
+  -o 02-dark.svg
+
+./hexgrid virus --seed 1 --background "$dark" \
+  --steps 30 \
+  -o 03-early.svg
+
+./hexgrid virus --seed 1 --background "$dark" \
+  --steps 70 \
+  -o 04-late.svg
+
+./hexgrid virus --seed 1 --background "$dark" \
+  --host-labels \
+  -o 05-host-labels.svg
+
+./hexgrid virus --seed 1 --background "$dark" \
+  --age-rings=false --flow-lines=false --packets=false --heat=false \
+  -o 06-plain.svg
+
+./hexgrid virus --seed 2 --background "$dark" \
+  --iot-reduction 0 --device-spacing 0 --steps 50 \
+  -o 07-dense.svg
+
+./hexgrid virus --seed 3 --background "$dark" \
+  --subnets 6 --device-spacing 0.2 --steps 50 \
+  -o 08-sparse.svg
+
+./hexgrid virus --seed 4 --background "$dark" \
+  --virulence 3 --steps 15 \
+  -o 09-virulent.svg
+
+./hexgrid virus --seed 6 --background "$dark" \
+  --orientation flat --steps 55 --show-background-grid --grid-color '#141b30' \
+  --base-glow --base-color '#2bd9e6' --accent-color '#ff3fb4' \
+  -o 10-neon.svg
+
+rm hexgrid

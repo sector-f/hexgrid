@@ -1,0 +1,132 @@
+# `generators/virus`
+
+The `virus` package generates artwork that shows a computer virus spreading through a network. The generator builds a network in memory: it divides the canvas into subnets, fills each subnet with a hierarchy of switches, servers, workstations, and smaller devices, and links the subnets to a core router at the center of the canvas. It then infects one workstation and simulates the spread of the virus for a number of steps. The image shows how long ago the virus infected each device, which links carried the virus, and the payloads that are still on their way to clean devices. The [examples](examples/README.md) show the range of images that the options produce.
+
+The package uses `github.com/sector-f/hexgrid` to render the image, so the output uses the same components, trace bundles, terminal pads, glow, labels, and background grid as the other generators.
+
+## Usage
+
+```go
+package main
+
+import (
+	"log"
+	"os"
+
+	"github.com/sector-f/hexgrid/generators/virus"
+)
+
+func main() {
+	options := virus.DefaultOptions()
+	options.Background = "#0b0b16"
+	options.Steps = 60
+	options.Seed = new(int64(42))
+
+	svg, err := virus.Generate(options)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.WriteFile("virus.svg", []byte(svg), 0o644); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+`GenerateContext` works like `Generate`, but it stops and returns an error that wraps `ctx.Err()` if the context ends during generation. `GenerateScene` builds the `hexgrid.Scene` that `GenerateContext` would render and returns it without rendering it, so that a program can change the scene or combine it with its own components before it calls `hexgrid.Render`. `Options.Validate` reports the error that `Generate` would return for invalid options. The SVG records its options and seed in a metadata element, and `OptionsFromMetadata` recovers them. The [top-level README](../../README.md#generation-metadata) describes the metadata.
+
+## Generation model
+
+### Subnets
+
+The core router sits at the center of the canvas, and no subnet claims the plaza of cells within three lattice steps of it. The generator places a seed for each of `Subnets` subnets with Mitchell's best-candidate algorithm: for each seed, it draws 20 random cells and keeps the cell that lies farthest from the core and from the seeds that it has already placed. The seeds therefore spread evenly over the canvas. The generator stops early if the best candidate lies closer than six lattice steps to the core or to another seed, so a small canvas holds fewer subnets than `Subnets`.
+
+Each seed then claims cells outward from itself, and the cheapest claim wins each cell, as in a Voronoi diagram. Each step of a claim costs one unit plus a small random amount, so the borders between the subnets wander instead of running straight. Wherever two subnets meet, the generator leaves a gap of one cell between them. The subnets reach the edges of the canvas, so the network fills the whole image.
+
+The distribution switch of each subnet sits at the cell that lies farthest from the subnet's edge. The firewall sits at the cell of the subnet's edge that lies nearest to the core, and a link with two traces connects the firewall to the distribution switch.
+
+### Backbone
+
+The backbone links every firewall to the core. The generator links the firewalls from the nearest to the farthest, and it links each firewall to the core or to the nearest firewall that already has a path to the core. The backbone links run through the gaps between the subnets, so they trace the borders of the subnets instead of cutting through them. A backbone link that cut through a subnet would separate the devices on its far side from the rest of the subnet. If no route through the gaps reaches a firewall, the generator lets the link cross the subnets. The router charges a high cost for each turn of a backbone link, so the long links bend a few times instead of zigzagging across the lattice. The generator also adds a single-trace link between some pairs of nearby firewalls, so that the virus can bypass the core.
+
+### Devices
+
+Each subnet holds a two-level hierarchy. Access switches sit a few steps away from the distribution switch, and each access switch serves a cluster of leaf devices. A cluster is an office (workstations and a printer), a server room (servers and a database), a camera network (cameras and sensors), or a lab (sensors and workstations). Each subnet has a primary cluster type, which most of its access switches use. After the clusters, the generator fills the rest of the subnet with devices of the primary type, until no more devices fit. Each device links to a nearby device that already has a path to the distribution switch. Each subnet skips a random fraction of its cells during this fill, so some subnets are denser than others.
+
+Every link runs along the lattice axes, and no two links share a cell, so the links never cross. The generator keeps every device at a distance from every other device and from every unrelated link, so the outlines never touch. `DeviceSpacing` adds to that distance, so a larger value places fewer devices further apart.
+
+The kind of a device sets its outline and its size:
+
+| Device | Outline | Radius | Chance of infection |
+| --- | --- | ---: | ---: |
+| Core router | triple | 1.4 | 0.3 |
+| Distribution switch | double | 0.9 | 0.35 |
+| Firewall | double | 0.65 | 0.15 |
+| Database | triple | 0.7 | 0.25 |
+| Access switch | double | 0.55 | 0.4 |
+| Server | single | 0.55 | 0.4 |
+| Workstation | single | 0.4 | 0.5 |
+| Printer | filled | 0.25 | 0.6 |
+| Camera | filled | 0.2 | 0.7 |
+| Sensor | filled | 0.15 | 0.7 |
+
+The radius is a fraction of the pitch, and the chance of infection is the chance per step that an infected neighbor infects the device. Printers, cameras, and sensors are too small to show an outline with room inside it, so the generator draws them as filled hexagons. `IoTReduction` replaces that fraction of them with workstations, servers, and the other devices of their cluster.
+
+### Outbreak
+
+The generator infects one workstation in the subnet whose distribution switch lies farthest from the core, so that the virus has the whole network to cross. In each step of the simulation, every infected device infects each of its neighbors with the neighbor's chance of infection, multiplied by `Virulence` and capped at 1.
+
+Instead of flipping a coin for every link in every step, the generator draws, for each link and each direction, the number of steps until the first success, from the geometric distribution. The virus then reaches each device at the device's shortest-path distance from patient zero, measured in those numbers of steps. This method is called first-passage percolation, and it gives the same infection times as the step-by-step simulation would. The generator draws the network and the outbreak from separate random sources, so `Steps` and `Virulence` never change the network. Because the delays do not depend on `Steps`, a larger `Steps` shows the same outbreak later on, and the generator can show any moment of the outbreak without simulating the steps before it.
+
+### Drawing the outbreak
+
+The network appears in `BaseColor`, and the virus appears in `AccentColor`. Each infected device gets an overlay inside its outline, and patient zero is filled.
+
+- **`AgeRings`** sizes each overlay by the age of the infection. A device that the virus infected in the last fifth of the steps gets a small filled dot, and older infections get a single, double, or triple outline that grows with the age. If `AgeRings` is false, every infected device gets the same double outline. Printers, cameras, and sensors are always filled.
+- **`FlowLines`** draws each link that carried the virus with one trace if the virus infected fewer than 5 devices through it, two traces for 5 to 19 devices, and three traces for 20 or more. The busiest links then form a trunk that leads back to patient zero. The generator never draws more traces than the devices at both ends of a link can hold. If `FlowLines` is false, each such link keeps its own number of traces.
+- **`Packets`** draws a stub of one trace beside each link that is carrying the virus toward a clean device. The stub starts at the infected device and covers the part of the link that the payload has crossed, which is the number of steps since the infection divided by the link's delay. A small hollow hexagon at the tip of the stub marks the payload. The generator leaves out a stub that would end too close to a turn or to the device at the far end of the link, because the link would have no room to return to the center of its lane.
+- **`Heat`** grades the infections by their age. An infection in the last 15% of the steps is hot: it uses a color between `AccentColor` and white, and its glow is 1.6 times as wide and 1.9 times as strong as the accent glow, up to full opacity. An infection older than half of the steps is cold: it uses a color between `AccentColor` and black, and it does not glow. The other infections use `AccentColor` itself. The packets are always hot, and patient zero is always hot, because it keeps sending out the virus. The front of the outbreak therefore glows, and the part of the network where the outbreak started burns out. If `AccentColor` is a color name instead of a hex color, all three heats use that color, and only the glow differs.
+
+### Labels
+
+The labels are best effort. The renderer places each label beside its device only where the label touches no other device, trace, or label, and it leaves out a label that does not fit.
+
+- **`SubnetLabels`** labels the core with the whole address range, `10.0.0.0/8`, and each firewall with its subnet's address range, such as `10.3.0.0/16`. The label of the subnet where the outbreak started also reads `PATIENT ZERO`. If a label does not fit, the renderer tries a shorter form, such as `10.3/16`.
+- **`HostLabels`** names the switches and the databases. In subnet 3, the distribution switch is `SW-3`, the access switches are `SW-3.1`, `SW-3.2`, and so on, and the databases are `DB-3.1`, `DB-3.2`, and so on. The renderer places the host labels after the subnet labels, so a subnet label wins when the two compete for the same space.
+
+## Options
+
+All dimensions are in inches. The sizes of the devices are fractions of `Pitch`, so changing the pitch scales the whole image.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `Width`, `Height` | `10`, `8` | Canvas size. |
+| `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
+| `BaseColor` | `"#1C71D8"` | Color of the network: the devices and the links that the virus has not used. |
+| `AccentColor` | `"#E01B24"` | Color of the virus. If `Heat` is true and the color is a hex color, the generator derives the hot and cold colors from it. |
+| `GridColor` | `""` | Color of the background grid. If it is empty, the grid uses `BaseColor`. |
+| `Background` | `"none"` | Canvas fill. |
+| `BaseGlow` | `false` | Neon glow on the network. |
+| `BaseGlowBlurRadius`, `BaseGlowOpacity` | `0.03`, `0.5` | Settings of the base glow. |
+| `AccentGlow` | `true` | Neon glow on the virus. |
+| `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.025`, `0.5` | Settings of the accent glow. |
+| `Subnets` | `12` | Number of subnets that the generator tries to place. It places fewer if the canvas has no room for more. |
+| `IoTReduction` | `0.7` | Fraction, from 0 to 1, of the printers, cameras, and sensors that the generator replaces with other devices. Zero keeps all of them, and 1 removes all of them. |
+| `DeviceSpacing` | `0.08` | Extra clearance between the outlines of any two devices. The generator rounds the clearance up to whole lattice steps, so a small value spreads out only the smallest devices. |
+| `Steps` | `40` | Number of simulation steps since the virus infected patient zero. |
+| `Virulence` | `1` | Factor for every device's chance of infection. |
+| `AgeRings` | `true` | Sizes the overlay of each infected device by the age of the infection. |
+| `FlowLines` | `true` | Draws the links that carried the virus with more traces where the virus infected more devices through them. |
+| `Packets` | `true` | Draws a stub beside each link that is carrying the virus toward a clean device. |
+| `Heat` | `true` | Draws recent infections brighter, with a stronger glow, and old infections darker, without glow. |
+| `SubnetLabels` | `true` | Labels the core and the firewalls with address ranges and marks the subnet of patient zero. |
+| `HostLabels` | `false` | Labels the switches and the databases with host names. |
+| `LabelFontSize` | `5` | Size of the label text, in points. |
+| `Pitch` | `0.18` | Distance between neighboring lattice positions. |
+| `ComponentStrokeWidth` | `0.005` | Outline width of the devices. |
+| `ComponentMiddleHexagonScale`, `ComponentInnerHexagonScale` | `0.60`, `0.34` | Sizes of the inner outlines of the devices, relative to the outer radius. |
+| `TraceStrokeWidth` | `0.004` | Width of each trace. It must be small enough to fit inside the sensors, the smallest devices. |
+| `TraceSpacing` | `0.014` | Distance between the centerlines of parallel traces. |
+| `NodeRadius` | `0.009` | Radius of the terminal pads at the tips of the packet stubs. |
+| `ShowBackgroundGrid` | `false` | Draws the background hexagon grid. |
+| `GridStrokeWidth` | `0.003` | Outline width of the background hexagons. |
+| `Seed` | `nil` | Seed for reproducible output. If it is nil, `Generate` chooses a new seed. |

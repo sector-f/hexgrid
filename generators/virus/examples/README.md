@@ -1,0 +1,59 @@
+# Virus examples
+
+These images show the `virus` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the generator builds the network and simulates the outbreak.
+
+## Default options
+
+`hexgrid virus --seed 1` uses the default colors and a transparent background. Patient zero is the filled hexagon in the top-right corner. After 40 steps, the virus has spread across the top half of the network, and the links that carried it form a trunk that leads back to patient zero.
+
+![Default options](01-defaults.svg)
+
+## Dark background
+
+This image uses the same seed as the first image, on a dark background. The front of the outbreak glows, and the subnet where it started has burned out to a dark red.
+
+![Dark background](02-dark.svg)
+
+## Early and late
+
+These images use the same seed and options as the second image, with `--steps 30` and `--steps 70`. Because the generator draws the network and the outbreak from separate random sources, the network stays the same, and a larger step count shows the same outbreak later on. After 30 steps, the virus has just reached the core through the backbone, and the packet stubs show the payloads on their way to the neighboring subnets. After 70 steps, most of the network has burned out, and the front has moved to the far corner.
+
+![After 30 steps](03-early.svg)
+
+![After 70 steps](04-late.svg)
+
+## Host labels
+
+With `--host-labels`, the generator also names the switches and the databases, such as `SW-3.1` or `DB-3.1`, where the names fit.
+
+![Host labels](05-host-labels.svg)
+
+## Plain outbreak
+
+With `--age-rings=false --flow-lines=false --packets=false --heat=false`, every infected device gets the same overlay, every link that carried the virus keeps its own number of traces, and every infection uses the accent color. The image then shows only which devices the virus has reached.
+
+![Plain outbreak](06-plain.svg)
+
+## Dense network
+
+With `--iot-reduction 0 --device-spacing 0`, the generator keeps every printer, camera, and sensor and packs the devices as tightly as their sizes allow. The camera networks and labs then appear as fields of small filled hexagons.
+
+![Dense network](07-dense.svg)
+
+## Sparse network
+
+With `--subnets 6 --device-spacing 0.2`, the canvas holds fewer and larger subnets, and the devices keep more room between them.
+
+![Sparse network](08-sparse.svg)
+
+## Virulent outbreak
+
+With `--virulence 3 --steps 15`, every device is three times as likely to catch the virus in each step, so the virus crosses most of the network in 15 steps.
+
+![Virulent outbreak](09-virulent.svg)
+
+## Neon
+
+This image uses flat hexagons, cyan and magenta, a glow on the network, and a dim background grid.
+
+![Neon](10-neon.svg)
