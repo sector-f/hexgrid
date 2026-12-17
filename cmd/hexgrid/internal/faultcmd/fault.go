@@ -40,6 +40,7 @@ func bindFaultFlags(flags *pflag.FlagSet) *faultFlags {
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
 	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the substrate.", "Color of the fractures and the impact points.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)

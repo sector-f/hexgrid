@@ -43,4 +43,9 @@ dark='#0b0b16'
   --buckle-probability 0.4 \
   -o 09-buckled.svg
 
+./hexgrid fault --seed 9 --background "$dark" \
+  --orientation flat --base-glow --trunk-lines 3 --bottom-width 6 \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' \
+  -o 10-narrow-bottom.svg
+
 rm hexgrid

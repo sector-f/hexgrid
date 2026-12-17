@@ -55,3 +55,9 @@ This image uses flat hexagons, a glow on the substrate as well as on the fractur
 This image uses the same seed as the second image. With `--buckle-probability 0.4`, each substrate component that a fracture passes through has a 40% chance to stay in place and buckle into a larger double or triple component. The other components that the fractures pass through disappear, as they do in the second image.
 
 ![Buckled components](09-buckled.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the substrate fills a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the neon image. The generator places the substrate and the impact points inside the trapezoid, and the background fills only the trapezoid.
+
+![Narrower bottom](10-narrow-bottom.svg)

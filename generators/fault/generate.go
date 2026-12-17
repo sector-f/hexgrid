@@ -172,10 +172,11 @@ func renderOptions(o Options) hexgrid.Options {
 
 // chooseImpacts returns the cells where fractures start, in a random order. The
 // impact points keep at least 15% of the shorter side of the canvas, and at
-// least six steps, away from its edges, so that their fractures have room to
-// spread. They also keep apart from each other by a quarter of the shorter side
-// of the canvas, or by minImpactSeparation steps if that is more. chooseImpacts
-// returns fewer than o.Impacts cells if the canvas has no room for more.
+// least six steps, away from the edges of the outline, so that their fractures
+// have room to spread. They also keep apart from each other by a quarter of the
+// shorter side of the canvas, or by minImpactSeparation steps if that is more.
+// chooseImpacts returns fewer than o.Impacts cells if the canvas has no room
+// for more.
 func chooseImpacts(o Options, rng *rand.Rand, cells []hexgrid.GridPosition) []hexgrid.GridPosition {
 	margin := max(6*o.Pitch, 0.15*min(o.Width, o.Height))
 	var candidates []hexgrid.GridPosition
@@ -208,10 +209,10 @@ func chooseImpacts(o Options, rng *rand.Rand, cells []hexgrid.GridPosition) []he
 }
 
 // insideMargin reports whether the center of the cell at p lies at least margin
-// inches inside every edge of the canvas.
+// inches inside every edge of the outline.
 func insideMargin(o Options, p hexgrid.GridPosition, margin float64) bool {
 	point := gridgeom.PositionToPoint(p.Q, p.R, o.Width, o.Height, o.Pitch, o.Orientation)
-	return point.X >= margin && point.X <= o.Width-margin && point.Y >= margin && point.Y <= o.Height-margin
+	return o.Outline().Contains(point, o.Width, o.Height, margin)
 }
 
 // mod returns the remainder of a divided by b, which is never negative.

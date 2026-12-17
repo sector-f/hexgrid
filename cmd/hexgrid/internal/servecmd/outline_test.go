@@ -70,6 +70,14 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"fault": func() (genopts.Canvas, error) {
+			r, err := decodeFaultRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 	} {
 		c, err := canvas()
 		if err != nil {
