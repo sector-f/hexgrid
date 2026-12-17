@@ -15,6 +15,8 @@ import (
 	"math"
 	"regexp"
 	"strings"
+
+	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
 // Options contains the settings used to generate a landscape. The canvas and
@@ -26,12 +28,9 @@ import (
 // grows toward the east, and Y grows toward the north. A compass heading of 0
 // points north, and a heading of 90 points east.
 type Options struct {
-	// Width and Height are the physical dimensions of the SVG canvas.
-	Width  float64
-	Height float64
-	// Orientation is "pointy" or "flat", and it selects the orientation of the
-	// hexagons.
-	Orientation string
+	// Canvas holds the canvas size, the hexagon orientation, and the
+	// background.
+	genopts.Canvas
 
 	// LandColor, WaterColor, SkyColor, and SunColor are the colors of the
 	// land, the water, the sky, and the sun. Each is a #RGB or #RRGGBB hex
@@ -41,9 +40,6 @@ type Options struct {
 	WaterColor string
 	SkyColor   string
 	SunColor   string
-	// Background is the canvas fill. The values "none" and "transparent" leave
-	// the canvas transparent.
-	Background string
 
 	// LandGlow, WaterGlow, SkyGlow, and SunGlow add a neon bloom to the land,
 	// the water, the sky, and the sun.
@@ -160,14 +156,16 @@ type Options struct {
 // DefaultOptions returns the default settings for SVG generation.
 func DefaultOptions() Options {
 	return Options{
-		Width:                10,
-		Height:               6,
-		Orientation:          "pointy",
+		Canvas: genopts.Canvas{
+			Width:       10,
+			Height:      6,
+			Orientation: "pointy",
+			Background:  "none",
+		},
 		LandColor:            "#F2B035",
 		WaterColor:           "#3DF2FF",
 		SkyColor:             "#8C7BFF",
 		SunColor:             "#FFF4D6",
-		Background:           "none",
 		SunGlow:              true,
 		GlowBlurRadius:       0.03,
 		GlowOpacity:          0.35,
@@ -209,9 +207,14 @@ func (o Options) Validate() error {
 // hexColorPattern matches a #RGB or #RRGGBB hex color.
 var hexColorPattern = regexp.MustCompile(`^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$`)
 
-// normalizeOptions trims the color strings, fills in the defaults for empty
-// strings, and checks every value.
+// normalizeOptions normalizes the shared options, as the Normalize method of
+// each genopts type describes, and it checks the options of this generator.
 func normalizeOptions(o Options) (Options, error) {
+	var err error
+	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
+		return o, err
+	}
+
 	for _, color := range []struct {
 		name  string
 		value *string
@@ -226,23 +229,11 @@ func normalizeOptions(o Options) (Options, error) {
 			return o, fmt.Errorf("%s %q must be a #RGB or #RRGGBB hex color", color.name, *color.value)
 		}
 	}
-	o.Background = strings.TrimSpace(o.Background)
-	if o.Background == "" {
-		o.Background = "none"
-	}
-	if o.Orientation == "" {
-		o.Orientation = "pointy"
-	}
-	if o.Orientation != "pointy" && o.Orientation != "flat" {
-		return o, fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")
-	}
 
 	for _, item := range []struct {
 		name  string
 		value float64
 	}{
-		{"width", o.Width},
-		{"height", o.Height},
 		{"pitch", o.Pitch},
 		{"grout", o.Grout},
 		{"component stroke width", o.ComponentStrokeWidth},

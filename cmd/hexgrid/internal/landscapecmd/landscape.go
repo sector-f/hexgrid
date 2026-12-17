@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/landscape"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -39,14 +40,12 @@ func bindLandscapeFlags(flags *pflag.FlagSet) *landscapeFlags {
 	opts := &f.cli.Generator
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
-	flags.Float64VarP(&opts.Width, "width", "W", opts.Width, "Canvas width in inches.")
-	flags.Float64VarP(&opts.Height, "height", "H", opts.Height, "Canvas height in inches.")
-	flags.StringVar(&opts.Orientation, "orientation", opts.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
+	optflags.BindCanvas(flags, &opts.Canvas)
+
 	flags.StringVar(&opts.LandColor, "land-color", opts.LandColor, "Hex color of the land.")
 	flags.StringVar(&opts.WaterColor, "water-color", opts.WaterColor, "Hex color of the water.")
 	flags.StringVar(&opts.SkyColor, "sky-color", opts.SkyColor, "Hex color of the sky. The haze mixes the colors of distant land and water into this color.")
 	flags.StringVar(&opts.SunColor, "sun-color", opts.SunColor, "Hex color of the sun.")
-	flags.StringVar(&opts.Background, "background", opts.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
 	flags.BoolVar(&opts.LandGlow, "land-glow", opts.LandGlow, "Enable neon glow on the land.")
 	flags.BoolVar(&opts.WaterGlow, "water-glow", opts.WaterGlow, "Enable neon glow on the water.")
 	flags.BoolVar(&opts.SkyGlow, "sky-glow", opts.SkyGlow, "Enable neon glow on the sky.")

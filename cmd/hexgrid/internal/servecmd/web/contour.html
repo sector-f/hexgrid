@@ -12,18 +12,17 @@
 {{define "emptyState"}}The generated map will appear here.{{end}}
 {{define "previewAlt"}}Generated contour map SVG preview{{end}}
 {{define "footerNote"}}Save SVG downloads the vector map currently shown in the preview.{{end}}
+{{define "baseColorLabel"}}Land color{{end}}
+{{define "accentColorLabel"}}Water color{{end}}
+{{define "baseGlowLabel"}}Enable glow on the land{{end}}
+{{define "accentGlowLabel"}}Enable glow on the water and the rivers{{end}}
 
 {{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
-          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
-          {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Land color</label><input id="baseColor" name="BaseColor" type="color"></div>
-          <div class="field"><label for="accentColor">Water color</label><input id="accentColor" name="AccentColor" type="color"></div>
-          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
-          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+          {{template "canvasFields"}}
+          {{template "paletteColorFields" .}}
+          {{template "backgroundFields" "#0b0b16"}}
         </div>
         <div class="hint">Choosing a preset replaces the land, water, and background colors. You can adjust each color afterward. The canvas area cannot exceed 2,500 square inches, because the terrain takes longer to build on a larger canvas.</div>
 
@@ -82,16 +81,12 @@
 
         <div class="section-title">Land glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the land</label></div>
-          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+          {{template "baseGlowFields"}}
         </div>
 
         <div class="section-title">Water glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the water and the rivers</label></div>
-          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+          {{template "accentGlowFields"}}
         </div>
         <div class="hint">Glow on filled dots is much stronger than glow on lines, so the default glow opacities are low.</div>
 {{end}}

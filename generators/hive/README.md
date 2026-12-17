@@ -87,6 +87,8 @@ The generator adds the loops after it spreads the infection, so a hive with loop
 
 All dimensions are in inches.
 
+`Options` embeds the shared option types of [`generators/genopts`](../genopts/genopts.go): `genopts.Canvas` and `genopts.Palette`. You read and assign their fields directly, as in `options.Width = 12`, but a composite literal must name the embedded type, as in `hive.Options{Canvas: genopts.Canvas{Width: 12}}`. Start from `DefaultOptions` and change the fields that you need, because a literal leaves every field that it omits at zero.
+
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |

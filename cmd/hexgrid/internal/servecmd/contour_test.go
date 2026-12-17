@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/contour"
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
@@ -25,18 +26,22 @@ func validContourRequest() contourRequest {
 
 func TestContourRequestMapsToOptions(t *testing.T) {
 	options := contour.Options{
-		Width:                12,
-		Height:               9,
-		Orientation:          "flat",
-		BaseColor:            "#123456",
-		AccentColor:          "#abcdef",
-		Background:           "#0b0b16",
-		BaseGlow:             true,
-		BaseGlowBlurRadius:   0.04,
-		BaseGlowOpacity:      0.3,
-		AccentGlow:           true,
-		AccentGlowBlurRadius: 0.07,
-		AccentGlowOpacity:    0.8,
+		Canvas: genopts.Canvas{
+			Width:       12,
+			Height:      9,
+			Orientation: "flat",
+			Background:  "#0b0b16",
+		},
+		Palette: genopts.Palette{
+			BaseColor:            "#123456",
+			AccentColor:          "#abcdef",
+			BaseGlow:             true,
+			BaseGlowBlurRadius:   0.04,
+			BaseGlowOpacity:      0.3,
+			AccentGlow:           true,
+			AccentGlowBlurRadius: 0.07,
+			AccentGlowOpacity:    0.8,
+		},
 		FeatureSize:          6,
 		Mountains:            2,
 		Warp:                 0.8,

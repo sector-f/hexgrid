@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/contour"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -38,18 +39,8 @@ func bindContourFlags(flags *pflag.FlagSet) *contourFlags {
 	opts := &f.cli.Generator
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
-	flags.Float64VarP(&opts.Width, "width", "W", opts.Width, "Canvas width in inches.")
-	flags.Float64VarP(&opts.Height, "height", "H", opts.Height, "Canvas height in inches.")
-	flags.StringVar(&opts.Orientation, "orientation", opts.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
-	flags.StringVar(&opts.BaseColor, "base-color", opts.BaseColor, "Color of the land.")
-	flags.StringVar(&opts.AccentColor, "accent-color", opts.AccentColor, "Color of the water and the rivers.")
-	flags.StringVar(&opts.Background, "background", opts.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
-	flags.BoolVar(&opts.BaseGlow, "base-glow", opts.BaseGlow, "Enable neon glow on the land.")
-	flags.Float64Var(&opts.BaseGlowBlurRadius, "base-glow-blur-radius", opts.BaseGlowBlurRadius, "Base-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.BaseGlowOpacity, "base-glow-opacity", opts.BaseGlowOpacity, "Base-color neon glow opacity from 0 to 1.")
-	flags.BoolVar(&opts.AccentGlow, "accent-glow", opts.AccentGlow, "Enable neon glow on the water and the rivers. Pass --accent-glow=false to turn it off.")
-	flags.Float64Var(&opts.AccentGlowBlurRadius, "accent-glow-blur-radius", opts.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.AccentGlowOpacity, "accent-glow-opacity", opts.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
+	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindPalette(flags, &opts.Palette, "Color of the land.", "Color of the water and the rivers.")
 
 	flags.Float64Var(&opts.FeatureSize, "feature-size", opts.FeatureSize, "Size of the largest hills and mountain ranges, in inches (0.5-100).")
 	flags.Float64Var(&opts.Mountains, "mountains", opts.Mountains, "Weight of the mountain ranges against the rolling hills (0-4). Pass 0 to leave only the hills.")

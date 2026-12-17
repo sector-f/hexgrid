@@ -87,6 +87,8 @@ Generation takes a few seconds with the default options. The erosion takes most 
 
 ## Options
 
+`Options` embeds the shared option type `genopts.Canvas` of [`generators/genopts`](../genopts/genopts.go). You read and assign its fields directly, as in `options.Width = 12`, but a composite literal must name the embedded type, as in `landscape.Options{Canvas: genopts.Canvas{Width: 12}}`. Start from `DefaultOptions` and change the fields that you need, because a literal leaves every field that it omits at zero.
+
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `6` | Canvas size, in inches. |
