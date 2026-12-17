@@ -1287,4 +1287,6 @@ The cards on the landing page show example images, which are SVG files in [`web/
 cmd/hexgrid/internal/servecmd/web/images/generate.sh
 ```
 
+Run `make images` in the repository root to regenerate these images together with the example images of every generator.
+
 The script does not regenerate `editor.svg`, because no generator draws that image. It is a drawing that was saved from the editor. To change it, open it in the editor with Open SVG, edit it, and save it back to `editor.svg`.
