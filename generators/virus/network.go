@@ -97,6 +97,9 @@ type network struct {
 	reserved map[cell][]int
 	wire     map[cell]bool // cells that a link passes through
 	interior map[cell]int  // cells inside a subnet, mapped to the subnet
+	// subnetCells lists the interior cells of each subnet, in the order of
+	// cells.
+	subnetCells [][]cell
 	// edge maps each interior cell to its distance from the nearest cell
 	// outside its subnet.
 	edge map[cell]int
@@ -200,12 +203,7 @@ func scaled(d cell, k int) cell { return cell{Q: d.Q * k, R: d.R * k} }
 
 // cellsOf returns the interior cells of subnet s in a random order.
 func (n *network) cellsOf(s int) []cell {
-	var cells []cell
-	for _, p := range n.cells {
-		if owner, inside := n.interior[p]; inside && owner == s {
-			cells = append(cells, p)
-		}
-	}
+	cells := slices.Clone(n.subnetCells[s])
 	n.rng.Shuffle(len(cells), func(i, j int) { cells[i], cells[j] = cells[j], cells[i] })
 	return cells
 }

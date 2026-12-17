@@ -110,6 +110,12 @@ func (n *network) partition() {
 			delete(n.edge, p)
 		}
 	}
+	n.subnetCells = make([][]cell, len(n.subnets))
+	for _, p := range n.cells {
+		if s, inside := n.interior[p]; inside {
+			n.subnetCells[s] = append(n.subnetCells[s], p)
+		}
+	}
 }
 
 // placeSeeds places up to Options.Subnets seeds with Mitchell's best-candidate
