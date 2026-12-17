@@ -118,7 +118,7 @@ All dimensions are in inches. The component radii are multiples of `Pitch`, so c
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `Width`, `Height` | `10`, `10` | Canvas size. The sigil fits inside a circle whose diameter is the smaller of the two, less two pitches. |
+| `Width`, `Height` | `10`, `10` | Canvas size. The sigil fits inside the largest circle around the canvas center that keeps one pitch from every edge of the outline. |
 | `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#F2C14E"` | Color of most traces and components. |
