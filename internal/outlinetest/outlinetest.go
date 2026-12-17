@@ -19,13 +19,15 @@ func CheckInside(t testing.TB, scene hexgrid.Scene) {
 
 // CheckWithin is like CheckInside, but it accepts the positions that lie up to
 // beyond inches outside the outline. It checks a generator whose lines run
-// past the edges of the outline, which the renderer then crops.
+// past the edges of the outline, which the renderer then crops. CheckWithin
+// allows a tolerance of one nanoinch for the rounding error of a position
+// that lies exactly beyond inches outside the outline.
 func CheckWithin(t testing.TB, scene hexgrid.Scene, beyond float64) {
 	t.Helper()
 	o := scene.Options
 	inside := func(p hexgrid.GridPosition) bool {
 		center := gridgeom.PositionToPoint(p.Q, p.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
-		return o.Outline.Contains(center, o.Width, o.Height, -beyond)
+		return o.Outline.Contains(center, o.Width, o.Height, -beyond-1e-9)
 	}
 	for _, layer := range scene.Layers {
 		for _, component := range layer.Components {

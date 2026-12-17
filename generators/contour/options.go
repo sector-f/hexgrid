@@ -71,8 +71,8 @@ type Options struct {
 	// (0-10). A value of 0 turns the erosion off.
 	Erosion float64
 
-	// WaterFraction is the fraction of the canvas that lies under the sea
-	// (0.01-0.9). The sea always covers at least one cell, so the map always
+	// WaterFraction is the fraction of the cells inside the outline that lie
+	// under the sea (0.01-0.9). The sea always covers at least one cell, so the map always
 	// shows water.
 	WaterFraction float64
 	// MinLakeArea is the area of the smallest lake (0-100). The generator
@@ -197,9 +197,6 @@ func (o Options) Validate() error {
 func normalizeOptions(o Options) (Options, error) {
 	var err error
 	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
-		return o, err
-	}
-	if err := o.RejectOutline(generatorName); err != nil {
 		return o, err
 	}
 	if o.Palette, err = o.Palette.Normalize(); err != nil {

@@ -40,6 +40,7 @@ func bindContourFlags(flags *pflag.FlagSet) *contourFlags {
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
 	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the land.", "Color of the water and the rivers.")
 
 	flags.Float64Var(&opts.FeatureSize, "feature-size", opts.FeatureSize, "Size of the largest hills and mountain ranges, in inches (0.5-100).")

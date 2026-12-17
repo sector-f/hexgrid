@@ -36,6 +36,7 @@ func TestOutputHashesGolden(t *testing.T) {
 		configure func(*Options)
 	}{
 		{"default", func(*Options) {}},
+		{"narrow-bottom", func(o *Options) { o.BottomWidth = 0.6 * o.Width }},
 		{"contours", func(o *Options) {
 			o.LandStyle = LandContours
 			o.WaterStyle = WaterContours

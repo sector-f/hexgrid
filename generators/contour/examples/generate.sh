@@ -64,4 +64,8 @@ done
   --land-style contours --water-style rings \
   -o 14-blueprint.svg
 
+./hexgrid contour --seed 1 --background "$dark" \
+  --land-style contours --water-style rings --bottom-width 6 \
+  -o 15-narrow-bottom.svg
+
 rm hexgrid

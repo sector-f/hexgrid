@@ -87,3 +87,9 @@ A pitch of 0.06 inch, with thinner outlines and traces, draws the same kind of l
 This image uses the colors of the blueprint preset and turns off the glow of the water.
 
 ![Blueprint](14-blueprint.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the map to 6 inches, so the map fills a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the image with contours and rings. The contour lines run past the slanted sides, the renderer crops them there, and the background fills only the trapezoid.
+
+![Narrower bottom](15-narrow-bottom.svg)
