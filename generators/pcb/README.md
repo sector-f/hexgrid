@@ -60,6 +60,8 @@ func main() {
 
 All physical dimensions are in inches.
 
+`Options` embeds the shared option types of [`generators/genopts`](../genopts/genopts.go): `genopts.Canvas`, `genopts.Palette`, `genopts.Lattice`, and `genopts.BackgroundGrid`. You read and assign their fields directly, as in `options.Pitch = 0.2`, but a composite literal must name the embedded type, as in `pcb.Options{Lattice: genopts.Lattice{Pitch: 0.2}}`. Start from `DefaultOptions` and change the fields that you need, because a literal leaves every field that it omits at zero.
+
 | Option | Meaning |
 |---|---|
 | `Width`, `Height` | SVG canvas dimensions |

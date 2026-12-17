@@ -12,17 +12,17 @@
 {{define "emptyState"}}The generated PCB layout will appear here.{{end}}
 {{define "previewAlt"}}Generated PCB layout SVG preview{{end}}
 {{define "footerNote"}}Save SVG downloads the vector layout currently shown in the preview.{{end}}
+{{define "baseColorLabel"}}Base color{{end}}
+{{define "accentColorLabel"}}Power color{{end}}
+{{define "baseGlowLabel"}}Enable glow on base-color components and signal traces{{end}}
+{{define "accentGlowLabel"}}Enable glow on accent-color power and inter-cluster traces{{end}}
 
 {{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
-          {{template "colorPresetField" .}}
-          <div class="field"><label for="baseColor">Base color</label><input id="baseColor" name="BaseColor" type="color"></div>
-          <div class="field"><label for="accentColor">Power color</label><input id="accentColor" name="AccentColor" type="color"></div>
-          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
-          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#141314"></div>
+          {{template "canvasSizeFields"}}
+          {{template "paletteColorFields" .}}
+          {{template "backgroundFields" "#141314"}}
         </div>
         <div class="hint">Choosing a preset replaces the base, power, grid, and background colors. You can adjust each color afterward.</div>
 
@@ -37,11 +37,8 @@
           <div class="field"><label for="powerSourceComponentRadius">Power-source component radius (in)</label><input id="powerSourceComponentRadius" name="PowerSourceComponentRadius" type="number" min="0.001" step="0.01" required></div>
           <div class="field"><label for="componentMinRadius">Minimum cluster radius (in)</label><input id="componentMinRadius" name="ComponentMinRadius" type="number" min="0" step="0.01" required></div>
           <div class="field"><label for="componentMaxRadius">Maximum cluster radius (in)</label><input id="componentMaxRadius" name="ComponentMaxRadius" type="number" min="0" step="0.01" required></div>
-          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
-          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
         </div>
-        <div class="hint">The inner hex scale must be smaller than the middle hex scale. If you set either cluster radius bound, the generator gives every cluster component a random radius between the bounds and uses the cluster base radius for a bound that is 0. If both bounds are 0, the center of each cluster has the full base radius and the other components get random sizes. The power-source contacts use their own radius and do not count toward the component count. Each cluster gets a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
+        <div class="hint">If you set either cluster radius bound, the generator gives every cluster component a random radius between the bounds and uses the cluster base radius for a bound that is 0. If both bounds are 0, the center of each cluster has the full base radius and the other components get random sizes. The power-source contacts use their own radius and do not count toward the component count. Each cluster gets a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
 
         <div class="section-title">Power-source rows</div>
         <div class="fields">
@@ -60,9 +57,8 @@
         </div>
         <div class="hint">The trapezoid connects the outermost contacts of the top and bottom rows, so it requires contacts in both rows. The generator keeps every component and route inside the trapezoid.</div>
 
-        <div class="section-title">Grid and traces</div>
+        <div class="section-title">Routing</div>
         <div class="fields">
-          <div class="field"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
           <div class="field"><label for="connections">Extra intra-cluster connections</label><input id="connections" name="Connections" type="number" min="0" max="1000" step="1" required></div>
           <div class="field"><label for="routeAttempts">Power-route attempts</label><input id="routeAttempts" name="RouteAttempts" type="number" min="1" max="1000" step="1" required></div>
           <div class="hint">The number of times the generator tries to route every power feed for one component placement. Each attempt routes the feeds in a new random order.</div>
@@ -80,32 +76,29 @@
           <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. Each bundle starts at a leaf component of a cluster, finds the nearest power, inter-cluster, or earlier decorative route within two grid steps, and runs parallel to that route one cell away. The length range and the maximum bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off decorative traces.</div>
           <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" name="MaxParallel" type="number" min="1" max="3" step="1" required></div>
           <div class="hint">A power feed uses fewer tracks than this maximum if its source or destination core is too small to hold them all. The generator prefers large cluster components as feed destinations.</div>
-          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
         </div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          {{template "latticeFields"}}
+        </div>
+        <div class="hint">The inner hex scale must be smaller than the middle hex scale.</div>
 
         <div class="section-title">Base-color glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on base-color components and signal traces</label></div>
-          <div class="field"><label for="baseGlowBlurRadius">Base glow blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="baseGlowOpacity">Base glow opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+          {{template "baseGlowFields"}}
         </div>
 
         <div class="section-title">Accent-color glow</div>
         <div class="fields">
-          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on accent-color power and inter-cluster traces</label></div>
-          <div class="field"><label for="accentGlowBlurRadius">Accent glow blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="accentGlowOpacity">Accent glow opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+          {{template "accentGlowFields"}}
         </div>
         <div class="hint">The base layer and the accent layer have separate glow settings. The glow does not affect the background grid.</div>
 
         <div class="section-title">Background grid</div>
         <div class="fields">
-          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
-          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          {{template "backgroundGridFields"}}
           <div class="field"><label for="gridRadius">Grid radius (in)</label><input id="gridRadius" name="GridRadius" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
           <div class="field full check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Omit partial grid hexagons at canvas edges</label></div>
         </div>
 {{end}}

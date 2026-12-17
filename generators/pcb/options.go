@@ -4,7 +4,8 @@ package pcb
 import (
 	"fmt"
 	"math"
-	"strings"
+
+	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
 const (
@@ -51,32 +52,20 @@ const (
 // All dimensions are expressed in inches. ComponentCount excludes power-source
 // row contacts; Generate reports all configured physical source contacts.
 type Options struct {
-	// Width and Height are the physical dimensions of the SVG canvas.
-	Width  float64
-	Height float64
-
-	// BaseColor is used for ordinary components, all source-contact outlines, and signal traces.
-	// GridColor is used for the background hexagon grid; an empty value falls back to BaseColor.
-	// AccentColor is reserved for power feeds, their connected terminals, and optional inter-cluster traces.
-	BaseColor   string
-	GridColor   string
-	AccentColor string
-
-	// BaseGlow adds a neon bloom to components and signal traces rendered in BaseColor.
-	BaseGlow bool
-	// BaseGlowBlurRadius is the base-color glow's Gaussian blur standard deviation, in inches.
-	BaseGlowBlurRadius float64
-	// BaseGlowOpacity controls the base-color glow opacity (0-1).
-	BaseGlowOpacity float64
-	// AccentGlow adds a neon bloom to power and inter-cluster traces rendered in AccentColor.
-	AccentGlow bool
-	// AccentGlowBlurRadius is the accent-color glow's Gaussian blur standard deviation, in inches.
-	AccentGlowBlurRadius float64
-	// AccentGlowOpacity controls the accent-color glow opacity (0-1).
-	AccentGlowOpacity float64
-
-	// Background is the canvas fill; "none" or "transparent" leaves it transparent.
-	Background string
+	// Canvas holds the canvas size, the hexagon orientation, and the
+	// background.
+	genopts.Canvas
+	// Palette holds the colors and their glow settings. BaseColor draws
+	// ordinary components, all source-contact outlines, and signal traces, and
+	// AccentColor draws the power feeds, their connected terminals, and the
+	// optional inter-cluster traces.
+	genopts.Palette
+	// Lattice holds the pitch and the outline widths, trace sizes, and terminal
+	// pad size. ComponentRadius and the other radius options set the component
+	// sizes.
+	genopts.Lattice
+	// BackgroundGrid controls the background hexagon grid.
+	genopts.BackgroundGrid
 
 	// ComponentCount is the number of components placed in clusters, excluding power-source contacts.
 	ComponentCount int
@@ -125,8 +114,6 @@ type Options struct {
 	// uses the configured seed; later attempts use seeds deterministically derived from it.
 	GenerationAttempts int
 
-	// Pitch is the center-to-center spacing of neighboring axial grid positions.
-	Pitch float64
 	// ComponentRadius is the base circumradius for cluster components and the
 	// fallback for either cluster-component radius bound.
 	ComponentRadius float64
@@ -136,27 +123,11 @@ type Options struct {
 	// circumradii. A zero bound falls back to ComponentRadius.
 	ComponentMinRadius float64
 	ComponentMaxRadius float64
-	// ComponentStrokeWidth is the outline width of component hexagons, in inches.
-	ComponentStrokeWidth float64
-	// ComponentMiddleHexagonScale and ComponentInnerHexagonScale set the sizes
-	// of the inner outlines relative to each component's outer radius.
-	ComponentMiddleHexagonScale float64
-	ComponentInnerHexagonScale  float64
-	// TraceStrokeWidth is the width of each trace, in inches.
-	TraceStrokeWidth float64
-	// TraceSpacing is the perpendicular centerline spacing of parallel traces.
-	TraceSpacing float64
-	// NodeRadius is the radius of each hollow terminal pad, in inches.
-	NodeRadius float64
 
-	// ShowBackgroundGrid enables the low-contrast hexagonal field. It is off by default.
-	ShowBackgroundGrid bool
 	// OmitPartialGridHexagons omits background hexagons that extend beyond the canvas.
 	OmitPartialGridHexagons bool
 	// GridRadius is the circumradius of background hexagons, in inches.
 	GridRadius float64
-	// GridStrokeWidth is the outline width of background hexagons, in inches.
-	GridStrokeWidth float64
 
 	// TopPowerSourceCount and BottomPowerSourceCount are the numbers of physical
 	// contact positions in the top and bottom power-source rows. Active contacts
@@ -189,15 +160,33 @@ type Options struct {
 // DefaultOptions returns the default settings for SVG generation.
 func DefaultOptions() Options {
 	return Options{
-		Width:                                 defaultWidth,
-		Height:                                defaultHeight,
-		BaseColor:                             "#396CF8",
-		AccentColor:                           "#FF6A00",
-		BaseGlowBlurRadius:                    0.05,
-		BaseGlowOpacity:                       0.55,
-		AccentGlowBlurRadius:                  0.05,
-		AccentGlowOpacity:                     0.55,
-		Background:                            "none",
+		Canvas: genopts.Canvas{
+			Width:       defaultWidth,
+			Height:      defaultHeight,
+			Orientation: "pointy",
+			Background:  "none",
+		},
+		Palette: genopts.Palette{
+			BaseColor:            "#396CF8",
+			AccentColor:          "#FF6A00",
+			BaseGlowBlurRadius:   0.05,
+			BaseGlowOpacity:      0.55,
+			AccentGlowBlurRadius: 0.05,
+			AccentGlowOpacity:    0.55,
+		},
+		Lattice: genopts.Lattice{
+			Pitch:                       0.50,
+			ComponentStrokeWidth:        0.012,
+			ComponentMiddleHexagonScale: 0.60,
+			ComponentInnerHexagonScale:  0.34,
+			TraceStrokeWidth:            0.009,
+			TraceSpacing:                0.032,
+			NodeRadius:                  0.014,
+		},
+		BackgroundGrid: genopts.BackgroundGrid{
+			ShowBackgroundGrid: false,
+			GridStrokeWidth:    0.0035,
+		},
 		ComponentCount:                        38,
 		ClusterCount:                          6,
 		MinComponentsPerCluster:               1,
@@ -212,19 +201,10 @@ func DefaultOptions() Options {
 		MaxParallel:                           3,
 		RouteAttempts:                         12,
 		GenerationAttempts:                    4,
-		Pitch:                                 0.50,
 		ComponentRadius:                       0.26,
 		PowerSourceComponentRadius:            0.26,
-		ComponentStrokeWidth:                  0.012,
-		ComponentMiddleHexagonScale:           0.60,
-		ComponentInnerHexagonScale:            0.34,
-		TraceStrokeWidth:                      0.009,
-		TraceSpacing:                          0.032,
-		NodeRadius:                            0.014,
-		ShowBackgroundGrid:                    false,
 		OmitPartialGridHexagons:               false,
 		GridRadius:                            0.26,
-		GridStrokeWidth:                       0.0035,
 		TopPowerSourceCount:                   10,
 		BottomPowerSourceCount:                defaultBottomPowerSourceCount,
 		PowerSourceSpacing:                    PowerSourceSpacingSeparated,
@@ -244,19 +224,28 @@ func (o Options) Validate() error {
 	return err
 }
 
+// normalizeOptions normalizes the shared options, as the Normalize method of
+// each genopts type describes, and it checks the options of this generator.
+// The generator draws only pointy hexagons, so it rejects the flat
+// orientation.
 func normalizeOptions(o Options) (Options, error) {
-	if strings.TrimSpace(o.BaseColor) == "" {
-		return o, fmt.Errorf("base color cannot be empty")
+	var err error
+	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
+		return o, err
 	}
-	if strings.TrimSpace(o.AccentColor) == "" {
-		return o, fmt.Errorf("accent color cannot be empty")
+	if o.Orientation != "pointy" {
+		return o, fmt.Errorf("the pcb generator supports only the %q orientation", "pointy")
 	}
-	o.BaseColor = strings.TrimSpace(o.BaseColor)
-	o.GridColor = strings.TrimSpace(o.GridColor)
-	o.AccentColor = strings.TrimSpace(o.AccentColor)
-	if strings.TrimSpace(o.Background) == "" {
-		o.Background = "none"
+	if o.Palette, err = o.Palette.Normalize(); err != nil {
+		return o, err
 	}
+	if o.Lattice, err = o.Lattice.Normalize(); err != nil {
+		return o, err
+	}
+	if o.BackgroundGrid, err = o.BackgroundGrid.Normalize(); err != nil {
+		return o, err
+	}
+
 	if o.PowerSourceComponentRadius == 0 {
 		o.PowerSourceComponentRadius = o.ComponentRadius
 	}
@@ -271,14 +260,8 @@ func normalizeOptions(o Options) (Options, error) {
 		name  string
 		value float64
 	}{
-		{"width", o.Width},
-		{"height", o.Height},
-		{"pitch", o.Pitch},
 		{"component radius", o.ComponentRadius},
 		{"power-source component radius", o.PowerSourceComponentRadius},
-		{"component stroke width", o.ComponentStrokeWidth},
-		{"trace stroke width", o.TraceStrokeWidth},
-		{"node radius", o.NodeRadius},
 		{"grid radius", o.GridRadius},
 		{"connector inset", o.ConnectorInset},
 	}
@@ -286,35 +269,6 @@ func normalizeOptions(o Options) (Options, error) {
 		if !isFinite(item.value) || item.value <= 0 {
 			return o, fmt.Errorf("%s must be finite and greater than zero", item.name)
 		}
-	}
-	if !isFinite(o.GridStrokeWidth) || o.GridStrokeWidth < 0 {
-		return o, fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
-	}
-	for _, glow := range []struct {
-		name    string
-		enabled bool
-		radius  float64
-		opacity float64
-	}{
-		{"base", o.BaseGlow, o.BaseGlowBlurRadius, o.BaseGlowOpacity},
-		{"accent", o.AccentGlow, o.AccentGlowBlurRadius, o.AccentGlowOpacity},
-	} {
-		if !isFinite(glow.radius) || glow.radius < 0 {
-			return o, fmt.Errorf("%s glow blur radius must be finite and greater than or equal to zero", glow.name)
-		}
-		if !isFinite(glow.opacity) || glow.opacity < 0 || glow.opacity > 1 {
-			return o, fmt.Errorf("%s glow opacity must be between 0 and 1", glow.name)
-		}
-		if glow.enabled && (glow.radius == 0 || glow.opacity == 0) {
-			return o, fmt.Errorf("enabled %s glow requires a positive blur radius and opacity", glow.name)
-		}
-	}
-	if !isFinite(o.TraceSpacing) || o.TraceSpacing <= 0 {
-		return o, fmt.Errorf("trace spacing must be finite and greater than zero")
-	}
-	if !validScale(o.ComponentMiddleHexagonScale) || !validScale(o.ComponentInnerHexagonScale) ||
-		o.ComponentInnerHexagonScale >= o.ComponentMiddleHexagonScale {
-		return o, fmt.Errorf("component inner scales must satisfy 0 < inner < middle < 1")
 	}
 	for _, item := range []struct {
 		name  string
@@ -528,10 +482,6 @@ func maximumLayoutComponentRadius(o Options) float64 {
 // to the cluster renderer's ComponentRadius-relative scale.
 func powerSourceComponentRadiusScale(o Options) float64 {
 	return o.PowerSourceComponentRadius / o.ComponentRadius
-}
-
-func validScale(value float64) bool {
-	return isFinite(value) && value > 0 && value < 1
 }
 
 func isFinite(value float64) bool {
