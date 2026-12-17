@@ -27,7 +27,7 @@ type lattice struct {
 // from every canvas edge.
 func newLattice(o Options) lattice {
 	l := lattice{o: o, inDomain: make(map[hexgrid.GridPosition]bool)}
-	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch/2) {
+	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch/2, geometry.Outline{}) {
 		position := hexgrid.GridPosition{Q: cell.Q, R: cell.R}
 		l.cells = append(l.cells, position)
 		l.inDomain[position] = true

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -83,7 +84,7 @@ type dot struct {
 // that most of its rays meet, and the dot's size grows with the average
 // brightness of all of its rays.
 func renderDots(ctx context.Context, o Options, w *world) ([]dot, error) {
-	cells := gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch)
+	cells := gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{})
 	if len(cells) == 0 {
 		return nil, errors.New("the canvas is too small to hold a lattice cell at this pitch")
 	}

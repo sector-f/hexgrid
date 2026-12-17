@@ -39,7 +39,12 @@ func SearchSize(width, height, pitch float64) (limit, candidates float64) {
 	return limit, side * side
 }
 
-func Cells(width, height, pitch float64, orientation string, margin float64) []Cell {
+// Cells returns the lattice cells of a canvas of the given size whose centers
+// lie inside outline and at least margin away from each of its edges, as
+// geometry.Outline.Contains measures the margin. A negative margin also
+// returns cells whose centers lie up to -margin outside the outline. The zero
+// outline is the whole canvas. All lengths are in inches.
+func Cells(width, height, pitch float64, orientation string, margin float64, outline geometry.Outline) []Cell {
 	if pitch <= 0 || math.IsNaN(pitch) || math.IsInf(pitch, 0) ||
 		width < 0 || height < 0 || math.IsNaN(width) || math.IsNaN(height) ||
 		math.IsInf(width, 0) || math.IsInf(height, 0) {
@@ -55,7 +60,7 @@ func Cells(width, height, pitch float64, orientation string, margin float64) []C
 				positionQ, positionR = q+r, -q
 			}
 			center := PositionToPoint(positionQ, positionR, width, height, pitch, orientation)
-			if margin <= center.X && center.X <= width-margin && margin <= center.Y && center.Y <= height-margin {
+			if outline.Contains(center, width, height, margin) {
 				result = append(result, Cell{Q: positionQ, R: positionR, Center: center})
 			}
 		}

@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -49,7 +50,7 @@ func (q *routePriorityQueue) Pop() any {
 
 func routingCells(o Options) map[hexgrid.GridPosition]bool {
 	margin := math.Max(o.ComponentRadius+o.ComponentStrokeWidth/2, o.ConnectorInset)
-	cells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", margin)
+	cells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", margin, geometry.Outline{})
 	allowed := make(map[hexgrid.GridPosition]bool, len(cells))
 	for _, cell := range cells {
 		allowed[hexgrid.GridPosition{Q: cell.Q, R: cell.R}] = true

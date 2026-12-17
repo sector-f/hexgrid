@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 )
@@ -95,7 +96,7 @@ func newTiling(o Options, rng *rand.Rand) tiling {
 		inDomain: make(map[hexgrid.GridPosition]bool),
 		links:    make(map[hexgrid.GridPosition][]hexgrid.GridPosition),
 	}
-	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch/2) {
+	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch/2, geometry.Outline{}) {
 		position := hexgrid.GridPosition{Q: cell.Q, R: cell.R}
 		t.cells = append(t.cells, position)
 		t.inDomain[position] = true

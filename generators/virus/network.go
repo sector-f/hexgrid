@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -145,7 +146,7 @@ func buildNetwork(ctx context.Context, o Options, rng *rand.Rand) (*network, err
 		void:      map[cell]bool{},
 		interior:  map[cell]int{},
 	}
-	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, marginScale*o.Pitch) {
+	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, marginScale*o.Pitch, geometry.Outline{}) {
 		p := cell{Q: c.Q, R: c.R}
 		n.cells = append(n.cells, p)
 		n.onCanvas[p] = true
