@@ -27,9 +27,6 @@ const (
 	// infections. Cold infections do not glow.
 	hotGlowBlur    = 1.6
 	hotGlowOpacity = 1.9
-	// packetScale is the radius of the hollow hexagon at the tip of a packet
-	// stub, as a fraction of the pitch.
-	packetScale = 0.22
 )
 
 // Gaps, padding, and clearances of the labels, in inches.
@@ -141,10 +138,11 @@ func (d *drawing) drawLinks() {
 }
 
 // drawPacket draws a stub that leaves the infected end of link l beside the
-// link and covers the part of the link that the payload has crossed. A small
-// hollow hexagon, the packet, sits at the tip of the stub. The stub ends in a
-// terminal pad at a free cell, so that the renderer bundles it beside the
-// link, and the packet surrounds the pad.
+// link and covers the part of the link that the payload has crossed. The stub
+// ends in a terminal pad, which marks the payload, at a free cell, so that
+// the renderer bundles the stub beside the link. A component at the tip would
+// keep the renderer from bundling the stub with the link, and the editor adds
+// a hidden copy of every component to every layer.
 func (d *drawing) drawPacket(l int) {
 	link := d.n.links[l]
 	from, cells, delay := link.a, link.cells, d.ob.delay[l][0]
@@ -174,8 +172,6 @@ func (d *drawing) drawPacket(l int) {
 		return
 	}
 	h := d.heatOf(0)
-	packet := hexgrid.GridComponent{Position: cells[tip], Style: hexgrid.ComponentStyleSingle, RadiusScale: packetScale}
-	d.marks[h].Components = append(d.marks[h].Components, packet)
 	d.wires[h].Traces = append(d.wires[h].Traces, wire(cells[:tip+1], 1, false))
 }
 

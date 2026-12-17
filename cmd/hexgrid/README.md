@@ -1103,7 +1103,7 @@ The [package README](../../generators/virus/README.md#options) explains each opt
 | `--component-stroke-width` | `0.005` | Device outline width. |
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
 | `--trace-stroke-width`, `--trace-spacing` | `0.004`, `0.014` | Trace width and the distance between parallel traces. |
-| `--node-radius` | `0.009` | Radius of the terminal pads at the tips of the packet stubs. |
+| `--node-radius` | `0.018` | Radius of the terminal pads at the tips of the packet stubs, which mark the payloads. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new image on each run. |
 

@@ -5,7 +5,7 @@
      width="960.000"
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;virus&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:6,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;flat&#34;,&#34;BaseColor&#34;:&#34;#2bd9e6&#34;,&#34;AccentColor&#34;:&#34;#ff3fb4&#34;,&#34;GridColor&#34;:&#34;#141b30&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseGlow&#34;:true,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.5,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.025,&#34;AccentGlowOpacity&#34;:0.5,&#34;Subnets&#34;:12,&#34;IoTReduction&#34;:0.7,&#34;DeviceSpacing&#34;:0.08,&#34;Steps&#34;:55,&#34;Virulence&#34;:1,&#34;AgeRings&#34;:true,&#34;FlowLines&#34;:true,&#34;Packets&#34;:true,&#34;Heat&#34;:true,&#34;SubnetLabels&#34;:true,&#34;HostLabels&#34;:false,&#34;LabelFontSize&#34;:5,&#34;Pitch&#34;:0.18,&#34;ComponentStrokeWidth&#34;:0.005,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.004,&#34;TraceSpacing&#34;:0.014,&#34;NodeRadius&#34;:0.009,&#34;ShowBackgroundGrid&#34;:true,&#34;GridStrokeWidth&#34;:0.003,&#34;Seed&#34;:6}}</metadata><defs><filter id="network-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="8240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="warm-wires-hexgrid-neon-glow" x="-100.000" y="-100.000" width="10200.000" height="8200.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="25.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="warm-marks-hexgrid-neon-glow" x="-100.000" y="-100.000" width="10200.000" height="8200.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="25.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hot-wires-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.950"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hot-marks-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.950"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;virus&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:6,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;flat&#34;,&#34;BaseColor&#34;:&#34;#2bd9e6&#34;,&#34;AccentColor&#34;:&#34;#ff3fb4&#34;,&#34;GridColor&#34;:&#34;#141b30&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseGlow&#34;:true,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.5,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.025,&#34;AccentGlowOpacity&#34;:0.5,&#34;Subnets&#34;:12,&#34;IoTReduction&#34;:0.7,&#34;DeviceSpacing&#34;:0.08,&#34;Steps&#34;:55,&#34;Virulence&#34;:1,&#34;AgeRings&#34;:true,&#34;FlowLines&#34;:true,&#34;Packets&#34;:true,&#34;Heat&#34;:true,&#34;SubnetLabels&#34;:true,&#34;HostLabels&#34;:false,&#34;LabelFontSize&#34;:5,&#34;Pitch&#34;:0.18,&#34;ComponentStrokeWidth&#34;:0.005,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.004,&#34;TraceSpacing&#34;:0.014,&#34;NodeRadius&#34;:0.018,&#34;ShowBackgroundGrid&#34;:true,&#34;GridStrokeWidth&#34;:0.003,&#34;Seed&#34;:6}}</metadata><defs><filter id="network-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="8240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="warm-wires-hexgrid-neon-glow" x="-100.000" y="-100.000" width="10200.000" height="8200.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="25.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="warm-marks-hexgrid-neon-glow" x="-100.000" y="-100.000" width="10200.000" height="8200.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="25.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hot-wires-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.950"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hot-marks-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.950"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
@@ -4198,16 +4198,16 @@
 <g id="warm-marks-terminal-pads" fill="none" stroke="#ff3fb4" stroke-width="4" filter="url(#warm-marks-hexgrid-neon-glow)" >
 </g>
 <g id="hot-wires-traces" fill="none" stroke="#FF79CB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#hot-wires-hexgrid-neon-glow)" >
-<polyline points="4282,2701 3754,2397" />
+<polyline points="4282,2701 3762,2401" />
 <polyline points="4539,4731 4539,5714 4034,6006" />
 <polyline points="4525,4731 4525,5706 4027,5994" />
-<polyline points="4140,3613 3768,3828" />
+<polyline points="4140,3613 3776,3823" />
 <polyline points="4955,4882 4837,4814 4837,4634 4688,4548 4624,4585" style="stroke-linecap:butt" />
 <polyline points="4962,4870 4851,4806 4851,4626 4688,4532 4617,4573" style="stroke-linecap:butt" />
 <polyline points="4913,3950 4308,3601" style="stroke-linecap:butt" />
 <polyline points="4958,3124 4844,3190 4376,2920 4376,2841" style="stroke-linecap:butt" />
-<polyline points="4235,3449 4235,3362 3144,2732" />
-<polyline points="4452,4567 4376,4524 2974,5334 2818,5244 2507,5423" />
+<polyline points="4235,3449 4235,3362 3152,2737" />
+<polyline points="4452,4567 4376,4524 2974,5334 2818,5244 2514,5419" />
 <polyline points="8926,653 9053,580 9053,486" style="stroke-linecap:butt" />
 <polyline points="8550,649 8328,521" style="stroke-linecap:butt" />
 <polyline points="9030,953 8897,1030 8795,971" style="stroke-linecap:butt" />
@@ -4267,18 +4267,14 @@
 <g id="hot-wires-component-labels" fill="#FF79CB" stroke="none" >
 </g>
 <g id="hot-wires-terminal-pads" fill="none" stroke="#FF79CB" stroke-width="4" filter="url(#hot-wires-hexgrid-neon-glow)" >
-<circle cx="3746" cy="2392" r="9" />
-<circle cx="3760" cy="3832" r="9" />
-<circle cx="3136" cy="2728" r="9" />
-<circle cx="2499" cy="5428" r="9" />
+<circle cx="3746" cy="2392" r="18" />
+<circle cx="3760" cy="3832" r="18" />
+<circle cx="3136" cy="2728" r="18" />
+<circle cx="2499" cy="5428" r="18" />
 </g>
 <g id="hot-marks-traces" fill="none" stroke="#FF79CB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#hot-marks-hexgrid-neon-glow)" >
 </g>
 <g id="hot-marks-components" fill="none" stroke="#FF79CB" stroke-width="5" stroke-linejoin="round" filter="url(#hot-marks-hexgrid-neon-glow)" >
-<polygon points="3793,2380 3773,2414 3733,2414 3713,2380 3733,2346 3773,2346" />
-<polygon points="3793,3820 3773,3854 3733,3854 3713,3820 3733,3786 3773,3786" />
-<polygon points="3169,2740 3149,2774 3110,2774 3090,2740 3110,2706 3149,2706" />
-<polygon points="2545,5440 2526,5474 2486,5474 2466,5440 2486,5406 2526,5406" />
 <polygon points="4409,2740 4393,2768 4360,2768 4344,2740 4360,2712 4393,2712" style="fill:#FF79CB" />
 <polygon points="4565,4630 4549,4658 4516,4658 4500,4630 4516,4602 4549,4602" style="fill:#FF79CB" />
 <polygon points="4253,3550 4237,3578 4204,3578 4188,3550 4204,3522 4237,3522" style="fill:#FF79CB" />

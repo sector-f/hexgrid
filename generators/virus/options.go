@@ -84,8 +84,9 @@ type Options struct {
 	// traces.
 	FlowLines bool
 	// Packets draws a short stub beside each link that is carrying the virus
-	// toward a clean device, with a small hollow hexagon at its tip. The
-	// length of the stub shows how far the payload has traveled.
+	// toward a clean device. The terminal pad at the tip of the stub marks the
+	// payload, and the length of the stub shows how far the payload has
+	// traveled.
 	Packets bool
 	// Heat draws recent infections in a brighter color with a stronger glow,
 	// and old infections in a darker color without glow, so that the front of
@@ -118,7 +119,7 @@ type Options struct {
 	// parallel traces.
 	TraceSpacing float64
 	// NodeRadius is the radius of the terminal pads at the tips of the
-	// packet stubs.
+	// packet stubs, which mark the payloads.
 	NodeRadius float64
 
 	// ShowBackgroundGrid draws the background hexagon grid.
@@ -162,7 +163,7 @@ func DefaultOptions() Options {
 		ComponentInnerHexagonScale:  0.34,
 		TraceStrokeWidth:            0.004,
 		TraceSpacing:                0.014,
-		NodeRadius:                  0.009,
+		NodeRadius:                  0.018,
 		GridStrokeWidth:             0.003,
 	}
 }
