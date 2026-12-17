@@ -287,7 +287,9 @@ func (d *drawing) labelOrigin() {
 // labelSubnets labels the core with the whole address range, each router
 // with the range that it routes, and each firewall with its subnet's own
 // /24. assignAddresses derives these ranges from the backbone. The routers
-// come before the firewalls, so their labels win where both do not fit.
+// come before the firewalls, so their labels win where both do not fit. A
+// router that is also its subnet's firewall gets only the router's label,
+// because the range that it routes holds the subnet's /24.
 func (d *drawing) labelSubnets() {
 	d.network.Labels = append(d.network.Labels, label(d.n.devices[coreDevice].position, "10.0.0.0/8", "10/8"))
 	for _, sub := range d.n.subnets {
@@ -297,7 +299,7 @@ func (d *drawing) labelSubnets() {
 		}
 	}
 	for _, sub := range d.n.subnets {
-		if sub.firewall >= 0 && sub.lan.IsValid() {
+		if sub.firewall >= 0 && sub.firewall != sub.router && sub.lan.IsValid() {
 			long, short := rangeLabels(sub.lan)
 			d.network.Labels = append(d.network.Labels, label(d.n.devices[sub.firewall].position, long, short))
 		}

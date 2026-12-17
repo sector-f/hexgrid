@@ -86,12 +86,27 @@ func geometric(u, p float64) int {
 }
 
 // pickPatientZero returns a workstation in the subnet whose hub lies farthest
-// from the core, so that the virus has the whole network to cross. If that
-// subnet has no workstation, it returns another leaf device of the subnet, or
-// failing that, any leaf device of the network, or the core.
+// from the core, so that the virus has the whole network to cross. It
+// considers only the subnets whose hubs a path of links joins to the core,
+// because the virus could not leave any other subnet, unless no subnet is
+// joined to the core. If the chosen subnet has no workstation, it returns
+// another leaf device of the subnet, or failing that, any leaf device of the
+// network, or the core.
 func pickPatientZero(n *network) int {
-	far := 0
-	for s := range n.subnets {
+	reached := n.reachedFromCore()
+	candidates := make([]int, 0, len(n.subnets))
+	for s, sub := range n.subnets {
+		if reached[sub.hub] {
+			candidates = append(candidates, s)
+		}
+	}
+	if len(candidates) == 0 {
+		for s := range n.subnets {
+			candidates = append(candidates, s)
+		}
+	}
+	far := candidates[0]
+	for _, s := range candidates {
 		if n.subnets[s].center.DistanceTo(cell{}) > n.subnets[far].center.DistanceTo(cell{}) {
 			far = s
 		}

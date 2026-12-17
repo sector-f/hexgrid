@@ -68,6 +68,9 @@ type link struct {
 // distribution switch, the hub, sits at the cell farthest from the edge. If
 // other subnets lie behind the subnet, a router takes the firewall's place at
 // the edge, and the firewall moves inward, between the router and the hub.
+// If the link from the edge to the hub has no room for the firewall, the
+// router stays the subnet's firewall as well, so router and firewall are the
+// same device.
 type subnet struct {
 	center   cell
 	radius   int // the edge distance of the center
@@ -132,7 +135,9 @@ type network struct {
 }
 
 // buildNetwork divides the canvas into subnets, routes the backbone, and fills
-// the subnets with devices.
+// the subnets with devices. It returns a *genutil.RetryableError that wraps
+// errIsolatedSubnet if no path of links joins some subnet to the core, because
+// another seed may avoid that.
 func buildNetwork(ctx context.Context, o Options, rng *rand.Rand) (*network, error) {
 	n := &network{
 		o:         o,
@@ -177,6 +182,12 @@ func buildNetwork(ctx context.Context, o Options, rng *rand.Rand) (*network, err
 		n.fillSubnet(s)
 	}
 	n.dropUnlinked()
+	reached := n.reachedFromCore()
+	for _, sub := range n.subnets {
+		if !reached[sub.hub] {
+			return nil, &genutil.RetryableError{Err: errIsolatedSubnet}
+		}
+	}
 	return n, nil
 }
 
@@ -417,8 +428,14 @@ func (n *network) nearest(devices []int, p cell) []int {
 // between the subnets, because a link that crosses a subnet cuts off the
 // devices on its far side. The first passes accept only direct routes, and
 // they repeat while they link another subnet, because a new gate can serve as
-// a hub for the others. The last pass accepts any route, and it lets a route
-// cross the subnets if no route through the gaps exists. The tree of these
+// a hub for the others. The next pass accepts any route, and it lets a route
+// cross the subnets if no route through the gaps exists.
+//
+// A gate can still be left without a link: the core has only six sides, and
+// a gate can become a router only if the link from the gate to its hub has
+// room for a new firewall. The last pass therefore lets a gate become a
+// router that also guards its subnet, as combineRouter describes, so that the
+// backbone reaches every subnet that any route reaches. The tree of these
 // links decides the address ranges, which assignAddresses assigns next. Last,
 // connectFirewalls adds redundant links between some nearby gates, so that
 // the virus can take more than one path through a branch. It links a gate
@@ -435,7 +452,12 @@ func (n *network) connectFirewalls() {
 		return n.devices[a].position.DistanceTo(cell{}) - n.devices[b].position.DistanceTo(cell{})
 	})
 	connected := []int{coreDevice}
-	for _, direct := range []bool{true, true, true, false} {
+	// linkGates makes one pass over the gates that are not connected yet,
+	// and it reports whether it connected any. If direct is true, it accepts
+	// only direct routes through the gaps. If combine is true, it lets a gate
+	// become a router that also guards its subnet.
+	linkGates := func(direct, combine bool) bool {
+		linked := false
 		for _, g := range gates {
 			if slices.Contains(connected, g) {
 				continue
@@ -450,16 +472,29 @@ func (n *network) connectFirewalls() {
 					continue
 				}
 				if s := subnetAt[hub]; s != outside && n.subnets[s].router < 0 && !n.addRouter(s, cells) {
-					continue
+					if !combine {
+						continue
+					}
+					n.combineRouter(s)
 				}
 				n.commit(hub, g, cells, 2)
 				n.subnets[subnetAt[g]].parent = subnetAt[hub]
 				connected = append(connected, g)
+				linked = true
 				break
 			}
 		}
+		return linked
 	}
-
+	for range 3 {
+		linkGates(true, false)
+	}
+	linkGates(false, false)
+	// A gate that this pass connects can serve as a hub for a gate that the
+	// pass has already passed over, so the pass repeats until it connects no
+	// more gates.
+	for linkGates(false, true) {
+	}
 	n.assignAddresses()
 
 	for i, a := range gates {
@@ -534,6 +569,45 @@ func (n *network) addRouter(s int, route []cell) bool {
 	}
 	n.devices[gate].kind = firewall
 	return false
+}
+
+// combineRouter turns the firewall at the gate of subnet s into the subnet's
+// router, so that other subnets can link to the subnet, without the new
+// firewall that addRouter adds. The router keeps guarding the subnet, so it
+// is the subnet's firewall as well. Like every router, it no longer counts as
+// a device of the subnet. connectFirewalls calls combineRouter only if
+// addRouter finds no room for a new firewall on the link from the gate to the
+// hub.
+func (n *network) combineRouter(s int) {
+	gate := n.subnets[s].firewall
+	n.devices[gate].kind = router
+	n.devices[gate].subnet = outside
+	n.subnets[s].linked--
+	n.subnets[s].router = gate
+}
+
+// reachedFromCore reports, for each device, whether a path of links joins it
+// to the core.
+func (n *network) reachedFromCore() []bool {
+	neighbors := make([][]int, len(n.devices))
+	for _, l := range n.links {
+		neighbors[l.a] = append(neighbors[l.a], l.b)
+		neighbors[l.b] = append(neighbors[l.b], l.a)
+	}
+	reached := make([]bool, len(n.devices))
+	reached[coreDevice] = true
+	queue := []int{coreDevice}
+	for len(queue) > 0 {
+		d := queue[0]
+		queue = queue[1:]
+		for _, next := range neighbors[d] {
+			if !reached[next] {
+				reached[next] = true
+				queue = append(queue, next)
+			}
+		}
+	}
+	return reached
 }
 
 // dropUnlinked removes the devices that no link reaches, such as a leaf that
