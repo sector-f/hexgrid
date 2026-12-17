@@ -50,6 +50,7 @@ func TestVirusRequestMapsToOptions(t *testing.T) {
 			Heat:                        false,
 			SubnetLabels:                false,
 			HostLabels:                  true,
+			OriginLabel:                 "PATIENT ZERO",
 			LabelFontSize:               6.5,
 			Pitch:                       0.2,
 			ComponentStrokeWidth:        0.01,

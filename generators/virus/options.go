@@ -111,10 +111,15 @@ type Options struct {
 	// with an address range that follows the backbone: the firewall that
 	// links directly to the core shows the /16 of its branch, such as
 	// 10.5.0.0/16, and each subnet behind it shows a /24 inside that /16, such
-	// as 10.5.2.0/24. It also names the subnet where the outbreak started.
-	// Each label is best effort: the generator leaves out any label that does
-	// not fit.
+	// as 10.5.2.0/24. Each label is best effort: the generator leaves out any
+	// label that does not fit.
 	SubnetLabels bool
+	// OriginLabel is the text of the label beside patient zero, the device
+	// where the outbreak started. If OriginLabel is empty or holds only
+	// spaces, the generator does not label patient zero. The label is best
+	// effort, but the generator places it before the subnet labels and the
+	// host labels, so it wins where they compete for the same space.
+	OriginLabel string
 	// HostLabels labels the switches and the databases with host names that
 	// follow their subnet's /24, such as SW-5.2, SW-5.2.1, or DB-5.2.1. Each
 	// label is best effort.
@@ -176,6 +181,7 @@ func DefaultOptions() Options {
 		Packets:                     true,
 		Heat:                        true,
 		SubnetLabels:                true,
+		OriginLabel:                 "ORIGIN",
 		LabelFontSize:               5,
 		Pitch:                       0.18,
 		ComponentStrokeWidth:        0.005,

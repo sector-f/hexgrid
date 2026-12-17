@@ -53,6 +53,7 @@ func TestVirusOptionsSupportsEveryOption(t *testing.T) {
 		"--heat=false",
 		"--subnet-labels=false",
 		"--host-labels",
+		"--origin-label=PATIENT ZERO",
 		"--label-font-size=6.5",
 		"--pitch=0.2",
 		"--show-background-grid",
@@ -78,8 +79,8 @@ func TestVirusOptionsSupportsEveryOption(t *testing.T) {
 	if g.AgeRings || g.FlowLines || g.Packets || g.Heat {
 		t.Errorf("drawing options = (%v, %v, %v, %v), want all false", g.AgeRings, g.FlowLines, g.Packets, g.Heat)
 	}
-	if g.SubnetLabels || !g.HostLabels || g.LabelFontSize != 6.5 {
-		t.Errorf("label options = (%v, %v, %g), want (false, true, 6.5)", g.SubnetLabels, g.HostLabels, g.LabelFontSize)
+	if g.SubnetLabels || !g.HostLabels || g.OriginLabel != "PATIENT ZERO" || g.LabelFontSize != 6.5 {
+		t.Errorf("label options = (%v, %v, %q, %g), want (false, true, PATIENT ZERO, 6.5)", g.SubnetLabels, g.HostLabels, g.OriginLabel, g.LabelFontSize)
 	}
 	if g.Pitch != 0.2 || !g.ShowBackgroundGrid || g.GridColor != "#123456" {
 		t.Errorf("grid options = (%g, %v, %q), want (0.2, true, #123456)", g.Pitch, g.ShowBackgroundGrid, g.GridColor)

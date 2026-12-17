@@ -96,7 +96,7 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 		"virus": func() (hexgrid.Scene, error) {
 			o := virus.DefaultOptions()
 			// The editor cannot show labels, so it would warn about them.
-			o.SubnetLabels = false
+			o.SubnetLabels, o.OriginLabel = false, ""
 			o.Seed = &seed
 			return virus.GenerateScene(ctx, o)
 		},

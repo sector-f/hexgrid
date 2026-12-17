@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/sector-f/hexgrid"
 )
@@ -86,6 +87,9 @@ func draw(n *network, o Options, ob outbreak) *drawing {
 	}
 	d.drawLinks()
 	d.drawInfections()
+	if strings.TrimSpace(o.OriginLabel) != "" {
+		d.labelOrigin()
+	}
 	if o.SubnetLabels {
 		d.labelSubnets()
 	}
@@ -273,23 +277,24 @@ func flowLines(count int) int {
 	}
 }
 
+// labelOrigin labels patient zero with Options.OriginLabel. The renderer
+// places the labels in the order of their requests, so the origin label comes
+// first and wins over the subnet labels and the host labels.
+func (d *drawing) labelOrigin() {
+	d.network.Labels = append(d.network.Labels, label(d.n.devices[d.ob.patientZero].position, d.o.OriginLabel))
+}
+
 // labelSubnets labels the core with the whole address range and each
 // firewall with its subnet's address range, which assignAddresses derives
-// from the backbone. The label of the subnet where the outbreak started also
-// says so, if it fits.
+// from the backbone.
 func (d *drawing) labelSubnets() {
 	d.network.Labels = append(d.network.Labels, label(d.n.devices[coreDevice].position, "10.0.0.0/8", "10/8"))
-	origin := d.n.devices[d.ob.patientZero].subnet
 	for s, sub := range d.n.subnets {
 		long, short, ok := d.n.addressRange(s)
 		if sub.firewall < 0 || !ok {
 			continue
 		}
-		texts := []string{long, short}
-		if s == origin {
-			texts = []string{long + " / PATIENT ZERO", "PATIENT ZERO", long, short}
-		}
-		d.network.Labels = append(d.network.Labels, label(d.n.devices[sub.firewall].position, texts...))
+		d.network.Labels = append(d.network.Labels, label(d.n.devices[sub.firewall].position, long, short))
 	}
 }
 

@@ -103,7 +103,8 @@ The labels are best effort. The renderer places each label beside its device onl
 
 The address ranges follow the backbone. The core holds the whole range, `10.0.0.0/8`. Each subnet whose firewall links directly to the core starts a branch of the backbone, and the branches get the ranges `10.1.0.0/16`, `10.2.0.0/16`, and so on, clockwise around the core, starting at the top. Every subnet of a branch is one LAN with a `/24` inside the branch's `/16`. The subnet that starts branch 5 holds `10.5.1.0/24`, and the subnets behind it hold `10.5.2.0/24`, `10.5.3.0/24`, and so on, numbered outward from the start of the branch. A subnet's range therefore always lies inside the range of the subnet in front of it. The generator leaves out the label of a subnet whose address would need a part larger than 255, which happens only with more than 255 branches or more than 255 subnets in one branch.
 
-- **`SubnetLabels`** labels the core with `10.0.0.0/8`, the firewall that starts each branch with the branch's `/16`, such as `10.5.0.0/16`, because that firewall routes the whole branch, and every other firewall with its subnet's `/24`, such as `10.5.2.0/24`. The label of the subnet where the outbreak started also reads `PATIENT ZERO`. If a label does not fit, the renderer tries a shorter form, such as `10.5/16` or `10.5.2/24`.
+- **`OriginLabel`** is the text of the label beside patient zero, the device where the outbreak started. It is `ORIGIN` by default. If `OriginLabel` is empty or holds only spaces, the generator does not label patient zero. The renderer places the origin label before the other labels, so the origin label wins when it competes with them for the same space.
+- **`SubnetLabels`** labels the core with `10.0.0.0/8`, the firewall that starts each branch with the branch's `/16`, such as `10.5.0.0/16`, because that firewall routes the whole branch, and every other firewall with its subnet's `/24`, such as `10.5.2.0/24`. If a label does not fit, the renderer tries a shorter form, such as `10.5/16` or `10.5.2/24`.
 - **`HostLabels`** names the switches and the databases after their subnet's `/24`. In `10.5.2.0/24`, the distribution switch is `SW-5.2`, the access switches are `SW-5.2.1`, `SW-5.2.2`, and so on, and the databases are `DB-5.2.1`, `DB-5.2.2`, and so on. The renderer places the host labels after the subnet labels, so a subnet label wins when the two compete for the same space.
 
 ## Options
@@ -133,7 +134,8 @@ All dimensions are in inches. The sizes of the devices are fractions of `Pitch`,
 | `FlowLines` | `true` | Draws the links that carried the virus with more traces where the virus infected more devices through them. |
 | `Packets` | `true` | Draws a stub beside each link that is carrying the virus toward a clean device. |
 | `Heat` | `true` | Draws recent infections brighter, with a stronger glow, and old infections darker, without glow. |
-| `SubnetLabels` | `true` | Labels the core and the firewalls with address ranges and marks the subnet of patient zero. |
+| `SubnetLabels` | `true` | Labels the core and the firewalls with address ranges. |
+| `OriginLabel` | `"ORIGIN"` | Text of the label beside patient zero. If it is empty, the generator does not label patient zero. |
 | `HostLabels` | `false` | Labels the switches and the databases with host names. |
 | `LabelFontSize` | `5` | Size of the label text, in points. |
 | `Pitch` | `0.18` | Distance between neighboring lattice positions. |

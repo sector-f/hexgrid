@@ -520,6 +520,7 @@ func TestLabelTogglesAreIndependent(t *testing.T) {
 	generate := func(subnets, hosts bool) []string {
 		opts := DefaultOptions()
 		opts.Seed = new(int64(2))
+		opts.OriginLabel = ""
 		opts.SubnetLabels, opts.HostLabels = subnets, hosts
 		svg, err := Generate(opts)
 		if err != nil {
@@ -527,7 +528,7 @@ func TestLabelTogglesAreIndependent(t *testing.T) {
 		}
 		return labelTexts(svg)
 	}
-	isAddress := func(text string) bool { return strings.HasPrefix(text, "10.") || text == "PATIENT ZERO" }
+	isAddress := func(text string) bool { return strings.HasPrefix(text, "10.") }
 	isHost := func(text string) bool { return strings.HasPrefix(text, "SW-") || strings.HasPrefix(text, "DB-") }
 
 	if texts := generate(false, false); len(texts) != 0 {
@@ -540,6 +541,47 @@ func TestLabelTogglesAreIndependent(t *testing.T) {
 	hosts := generate(false, true)
 	if len(hosts) == 0 || !slices.ContainsFunc(hosts, isHost) || slices.ContainsFunc(hosts, isAddress) {
 		t.Errorf("labels with only host labels: %q", hosts)
+	}
+}
+
+func TestOriginLabelMarksPatientZero(t *testing.T) {
+	opts := DefaultOptions()
+	opts.Seed = new(int64(2))
+	opts.SubnetLabels = false
+	n, err := buildNetwork(t.Context(), opts, rand.New(rand.NewSource(*opts.Seed)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ob := simulate(n, opts, rand.New(rand.NewSource(*opts.Seed+1)))
+	d := draw(n, opts, ob)
+	if len(d.network.Labels) != 1 {
+		t.Fatalf("got %d labels, want only the origin label", len(d.network.Labels))
+	}
+	got := d.network.Labels[0]
+	if got.Component != n.devices[ob.patientZero].position || len(got.Candidates) != 1 || got.Candidates[0].Text != "ORIGIN" {
+		t.Errorf("origin label = %+v, want ORIGIN at patient zero, %v", got, n.devices[ob.patientZero].position)
+	}
+
+	for _, text := range []string{"", "  "} {
+		opts.OriginLabel = text
+		if labels := draw(n, opts, ob).network.Labels; len(labels) != 0 {
+			t.Errorf("origin label %q: got labels %+v, want none", text, labels)
+		}
+	}
+}
+
+func TestSubnetLabelsShowOnlyAddresses(t *testing.T) {
+	opts := DefaultOptions()
+	opts.Seed = new(int64(2))
+	opts.OriginLabel = ""
+	svg, err := Generate(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range labelTexts(svg) {
+		if !strings.HasPrefix(text, "10.") {
+			t.Errorf("subnet label %q is not an address range", text)
+		}
 	}
 }
 
