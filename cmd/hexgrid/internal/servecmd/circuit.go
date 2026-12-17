@@ -35,6 +35,9 @@ var circuitColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type circuitRequest struct {
 	circuit.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -56,7 +59,7 @@ func defaultCircuitRequest() circuitRequest {
 	for i, weight := range o.TrackCountWeights {
 		weights[i] = strconv.FormatFloat(weight, 'g', -1, 64)
 	}
-	return circuitRequest{Options: o, TrackCountWeights: strings.Join(weights, ",")}
+	return circuitRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), TrackCountWeights: strings.Join(weights, ",")}
 }
 
 // decodeCircuitRequest reads one JSON request object from body. The fields that the
@@ -133,6 +136,7 @@ func (r circuitRequest) options() (circuit.Options, error) {
 	}
 
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.GridColor = gridColor
 	options.TrackCountWeights = weights
 	// The color input on the page always holds a value, so the checkbox decides

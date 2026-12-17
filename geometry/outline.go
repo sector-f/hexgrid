@@ -77,16 +77,35 @@ func (o Outline) Contains(p Point, width, height, margin float64) bool {
 	if o.IsRectangle(width) {
 		return margin <= p.X && p.X <= width-margin && margin <= p.Y && p.Y <= height-margin
 	}
+	top, right, bottom, left := o.EdgeDistances(p, width, height)
+	return min(top, right, bottom, left) >= margin
+}
+
+// EdgeDistances returns the distances from p to the top, right, bottom, and
+// left edges of the outline on a canvas of the given size. It measures each
+// distance perpendicular to the edge, so the right and left distances follow
+// the slanted sides. A distance is negative if p lies outside that edge.
+func (o Outline) EdgeDistances(p Point, width, height float64) (top, right, bottom, left float64) {
+	if o.IsRectangle(width) {
+		return p.Y, width - p.X, height - p.Y, p.X
+	}
 	// The corners run clockwise on the screen, where Y grows downward, so the
 	// cross product is positive for a point on the inner side of each edge.
 	corners := o.Polygon(width, height)
+	var distances [4]float64
 	for i, a := range corners {
 		edge := sub(corners[(i+1)%len(corners)], a)
-		if cross(edge, sub(p, a))/math.Hypot(edge.X, edge.Y) < margin {
-			return false
-		}
+		distances[i] = cross(edge, sub(p, a)) / math.Hypot(edge.X, edge.Y)
 	}
-	return true
+	return distances[0], distances[1], distances[2], distances[3]
+}
+
+// CenterRadius returns the radius of the largest circle around the center of
+// a canvas of the given size that lies inside the outline. For a rectangle,
+// the radius is half the shorter side of the canvas.
+func (o Outline) CenterRadius(width, height float64) float64 {
+	top, right, bottom, left := o.EdgeDistances(Point{X: width / 2, Y: height / 2}, width, height)
+	return min(top, right, bottom, left)
 }
 
 // outlineDefinitions returns one <defs> element, which holds the <clipPath>

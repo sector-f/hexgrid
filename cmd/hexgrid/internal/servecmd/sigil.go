@@ -30,6 +30,9 @@ var sigilColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type sigilRequest struct {
 	sigil.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -47,7 +50,8 @@ type sigilRequest struct {
 // defaultSigilRequest returns the request that describes
 // sigil.DefaultOptions.
 func defaultSigilRequest() sigilRequest {
-	return sigilRequest{Options: sigil.DefaultOptions()}
+	o := sigil.DefaultOptions()
+	return sigilRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
 }
 
 // decodeSigilRequest reads one JSON request object from body. The fields that
@@ -88,6 +92,7 @@ func handleSigilGenerate(w http.ResponseWriter, r *http.Request) {
 // the other checks to sigil.Options.Validate.
 func (r sigilRequest) options() (sigil.Options, error) {
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	if err := checkPalette(options.Palette); err != nil {
 		return sigil.Options{}, err
 	}

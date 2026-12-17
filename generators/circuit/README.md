@@ -124,7 +124,7 @@ Use `DefaultOptions` and modify only the values that need to change. The primary
 
 | Group | Options | Purpose |
 | --- | --- | --- |
-| Canvas and styling | `Width`, `Height`, `Color`, `GridColor`, `Background`, `Orientation` | SVG dimensions, component/trace color, independent background-grid color, and pointy/flat orientation. An empty `GridColor` falls back to `Color`. |
+| Canvas and styling | `Width`, `Height`, `TopWidth`, `BottomWidth`, `Color`, `GridColor`, `Background`, `Orientation` | SVG dimensions, widths of the top and bottom edges of the board, component/trace color, independent background-grid color, and pointy/flat orientation. A top or bottom width of 0 uses the full canvas width, and the [top-level README](../../README.md#outline) describes the outline. An empty `GridColor` falls back to `Color`. |
 | Grid geometry | `GridRadius`, `GridGap`, `GridWidth`, `RoutingPitch`, `AutoRoutingPitch`, `OmitPartialGridHexagons` | Background hexagon geometry and lattice spacing. |
 | Components | `ComponentCount`, `ComponentRadius`, `StrokeWidth`, `DetailProb` | Component population, size, outline, and internal details. |
 | Connections | `Connections`, `MaxParallel`, `TrackCountWeights`, `ParallelSpacing` | Target bundle count and distribution of bundle sizes. |

@@ -41,18 +41,18 @@ func main() {
 
 The generator models the terrain on drainage cells, which are the lattice positions whose two coordinates are both multiples of `ChannelStep`. Two drainage cells are neighbors if they lie `ChannelStep` positions apart on a lattice line, so the channel between them is a straight run of `ChannelStep` steps. Channels can therefore turn or branch only at drainage cells. A larger step draws longer straight runs and leaves more space between neighboring channels.
 
-The generator keeps the drainage cells at least one pitch from every canvas edge, which leaves room for the components at the outlets.
+The generator keeps the drainage cells at least one pitch from every edge of the outline, which leaves room for the components at the outlets.
 
 ### Outlets
 
-A drainage cell lies on the canvas edge if one of its six neighbors is off the canvas. The generator chooses `OutletCount` outlets among the edge cells that are nearest to the edge that `OutletEdge` selects, or among all edge cells if `OutletEdge` is `"any"`. It uses Mitchell's best-candidate algorithm, which keeps the outlets well separated. If the selected edge has fewer cells than `OutletCount`, the generator uses every cell on that edge.
+A drainage cell lies on the edge if one of its six neighbors lies outside the outline. The generator chooses `OutletCount` outlets among the edge cells that are nearest to the edge that `OutletEdge` selects, or among all edge cells if `OutletEdge` is `"any"`. It uses Mitchell's best-candidate algorithm, which keeps the outlets well separated. If the selected edge has fewer cells than `OutletCount`, the generator uses every cell on that edge. The left and right edges are the sides of the outline, which slant if the top and bottom widths differ.
 
 ### Terrain
 
 Each drainage cell receives a height from 0 to 1 that mixes three parts:
 
 - A slope that rises with the number of steps to the nearest outlet, so that each outlet drains the area around it.
-- Twelve bell-shaped hills with random positions, sizes, and heights. The channels flow around the hills, so the hills bend the large channels and collect the flow between them. The terrain has no hollows, because a hollow far from an outlet lets one outlet capture the area around it and leaves the other outlets with tiny basins.
+- Twelve bell-shaped hills with random positions inside the outline, and with random sizes and heights. The channels flow around the hills, so the hills bend the large channels and collect the flow between them. The terrain has no hollows, because a hollow far from an outlet lets one outlet capture the area around it and leaves the other outlets with tiny basins.
 - Random noise for each cell.
 
 `Roughness` is the weight of the noise, and the slope and the hills share the rest of the weight in the ratio 7:3. Smooth terrain gives straight channels that run directly to the outlets. Rough terrain gives winding channels and more unequal basins.
@@ -90,6 +90,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#4C9BE8"` | Color of most channels and of their components. |
 | `AccentColor` | `"#E8E04C"` | Color of the main stems. |
@@ -99,7 +100,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | `BaseGlowBlurRadius`, `BaseGlowOpacity` | `0.03`, `0.55` | Settings of the base glow. |
 | `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.05`, `0.6` | Settings of the accent glow. |
 | `OutletCount` | `3` | Number of outlets, from 1 to 12. |
-| `OutletEdge` | `"any"` | Canvas edge that holds the outlets: `"any"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
+| `OutletEdge` | `"any"` | Edge of the outline that holds the outlets: `"any"`, `"top"`, `"bottom"`, `"left"`, or `"right"`. |
 | `ChannelStep` | `2` | Number of lattice steps between two places where a channel can turn or branch, from 1 to 4. |
 | `ChannelThreshold` | `4` | Smallest flow, in drainage cells, that a channel cell carries, from 1 to 1000. |
 | `Roughness` | `0.5` | Weight of the random noise in the terrain, from 0 to 1. |

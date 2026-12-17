@@ -62,6 +62,46 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"dendrite": func() (genopts.Canvas, error) {
+			r, err := decodeDendriteRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"fault": func() (genopts.Canvas, error) {
+			r, err := decodeFaultRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"drainage": func() (genopts.Canvas, error) {
+			r, err := decodeDrainageRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"sigil": func() (genopts.Canvas, error) {
+			r, err := decodeSigilRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"circuit": func() (genopts.Canvas, error) {
+			r, err := decodeCircuitRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 	} {
 		c, err := canvas()
 		if err != nil {

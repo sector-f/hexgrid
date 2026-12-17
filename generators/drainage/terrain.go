@@ -118,18 +118,19 @@ func (t *terrain) point(p hexgrid.GridPosition) geometry.Point {
 	return gridgeom.PositionToPoint(p.Q, p.R, t.o.Width, t.o.Height, t.o.Pitch, t.o.Orientation)
 }
 
-// nearestEdge returns the canvas edge that is closest to cell, as one of the
-// OutletEdge constants.
+// nearestEdge returns the edge of the outline that is closest to cell, as one
+// of the OutletEdge constants. The left and right edges are the sides of the
+// outline, which slant if the top and bottom widths differ.
 func (t *terrain) nearestEdge(cell hexgrid.GridPosition) string {
-	p := t.point(cell)
-	edge, distance := OutletEdgeLeft, p.X
+	top, right, bottom, left := t.o.Outline().EdgeDistances(t.point(cell), t.o.Width, t.o.Height)
+	edge, distance := OutletEdgeLeft, left
 	for _, candidate := range []struct {
 		edge     string
 		distance float64
 	}{
-		{OutletEdgeRight, t.o.Width - p.X},
-		{OutletEdgeTop, p.Y},
-		{OutletEdgeBottom, t.o.Height - p.Y},
+		{OutletEdgeRight, right},
+		{OutletEdgeTop, top},
+		{OutletEdgeBottom, bottom},
 	} {
 		if candidate.distance < distance {
 			edge, distance = candidate.edge, candidate.distance
@@ -216,10 +217,20 @@ func (t *terrain) hills(rng *rand.Rand) map[hexgrid.GridPosition]float64 {
 		amplitude float64
 	}
 	size := math.Sqrt(t.o.Width * t.o.Height)
+	outline := t.o.Outline()
 	hills := make([]hill, hillCount)
 	for i := range hills {
+		// The center is drawn again until it lies inside the outline. Every
+		// center lies inside a rectangle, so a rectangle needs one draw.
+		var center geometry.Point
+		for {
+			center = geometry.Point{X: rng.Float64() * t.o.Width, Y: rng.Float64() * t.o.Height}
+			if outline.Contains(center, t.o.Width, t.o.Height, 0) {
+				break
+			}
+		}
 		hills[i] = hill{
-			center:    geometry.Point{X: rng.Float64() * t.o.Width, Y: rng.Float64() * t.o.Height},
+			center:    center,
 			radius:    size * (minHillRadius + rng.Float64()*(maxHillRadius-minHillRadius)),
 			amplitude: rng.Float64(),
 		}

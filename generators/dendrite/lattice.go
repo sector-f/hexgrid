@@ -20,7 +20,8 @@ const (
 	rootCandidates = 12
 	// centerRadiusScale is the radius of the area around the canvas center
 	// that holds the roots for RootPlacementCenter, as a fraction of the
-	// shorter canvas side.
+	// diameter of the largest circle around the center that fits inside the
+	// outline. For a rectangle, that diameter is the shorter canvas side.
 	centerRadiusScale = 0.2
 )
 
@@ -89,18 +90,19 @@ func (l *lattice) distance(a, b int) int {
 	return l.cells[a].DistanceTo(l.cells[b]) / l.o.GrowthStep
 }
 
-// nearestEdge returns the canvas edge that is closest to cell, as one of the
-// RootPlacement constants for the edges.
+// nearestEdge returns the edge of the outline that is closest to cell, as one
+// of the RootPlacement constants for the edges. The left and right edges are
+// the sides of the outline, which slant if the top and bottom widths differ.
 func (l *lattice) nearestEdge(cell int) string {
-	p := l.points[cell]
-	edge, distance := RootPlacementLeft, p.X
+	top, right, bottom, left := l.o.Outline().EdgeDistances(l.points[cell], l.o.Width, l.o.Height)
+	edge, distance := RootPlacementLeft, left
 	for _, candidate := range []struct {
 		edge     string
 		distance float64
 	}{
-		{RootPlacementRight, l.o.Width - p.X},
-		{RootPlacementTop, p.Y},
-		{RootPlacementBottom, l.o.Height - p.Y},
+		{RootPlacementRight, right},
+		{RootPlacementTop, top},
+		{RootPlacementBottom, bottom},
 	} {
 		if candidate.distance < distance {
 			edge, distance = candidate.edge, candidate.distance
@@ -133,7 +135,7 @@ func (l *lattice) rootCandidates() []int {
 			}
 		}
 		candidates = append(candidates, nearest)
-		radius := centerRadiusScale * min(l.o.Width, l.o.Height)
+		radius := centerRadiusScale * 2 * l.o.Outline().CenterRadius(l.o.Width, l.o.Height)
 		for cell := range l.cells {
 			if cell != nearest && distanceToCenter(cell) <= radius {
 				candidates = append(candidates, cell)

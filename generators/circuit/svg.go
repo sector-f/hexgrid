@@ -749,10 +749,13 @@ func tracksCollide(candidateTracks, existingTracks [][]geometry.Point, clearance
 	return false
 }
 
-// trackInsideCanvas requires every polyline vertex to remain within the inset canvas.
-func trackInsideCanvas(track []geometry.Point, width, height, margin float64) bool {
+// trackInsideOutline reports whether every vertex of track lies at least margin
+// inside every edge of the outline. The outline is convex, so the whole track
+// then lies inside the outline.
+func trackInsideOutline(o Options, track []geometry.Point, margin float64) bool {
+	outline := o.Outline()
 	for _, point := range track {
-		if point.X < margin || point.X > width-margin || point.Y < margin || point.Y > height-margin {
+		if !outline.Contains(point, o.Width, o.Height, margin) {
 			return false
 		}
 	}
@@ -870,13 +873,13 @@ func (rt *router) buildTracks(src placedComponent, path []hexgrid.GridPosition, 
 	return tracks
 }
 
-// tracksInsideCanvas reports whether every track stays far enough from the canvas
-// edge for its whole stroke to be visible.
+// tracksInsideCanvas reports whether every track stays far enough from the edge
+// of the outline for its whole stroke to be visible.
 func (rt *router) tracksInsideCanvas(tracks [][]geometry.Point) bool {
 	o := rt.options
 	margin := o.TraceWidth/2.0 + routeCanvasSafetyMargin
 	for _, track := range tracks {
-		if !trackInsideCanvas(track, o.Width, o.Height, margin) {
+		if !trackInsideOutline(o, track, margin) {
 			return false
 		}
 	}
@@ -1002,7 +1005,7 @@ func (rt *router) nextRouteCost(currentCost float64, turned bool) float64 {
 // findRouteForSide searches for a route whose first step leaves src through
 // firstDirection. It scores each move with nextRouteCost, and it randomizes both
 // the exploration order and the queue tie-breaking. Other components and points
-// too near the canvas edge are blocked, and a valid route must turn at least once
+// too near the edge of the outline are blocked, and a valid route must turn at least once
 // and contain minLatticeMoves moves. It returns nil on failure.
 func (rt *router) findRouteForSide(src, dst placedComponent, firstDirection int) []hexgrid.GridPosition {
 	components := rt.components
@@ -1019,10 +1022,10 @@ func (rt *router) findRouteForSide(src, dst placedComponent, firstDirection int)
 	}
 	step := rt.axialSteps[firstDirection]
 	firstCoord := hexgrid.GridPosition{Q: src.Q + step.Q, R: src.R + step.R}
+	outline := rt.options.Outline()
 	withinCanvas := func(coord hexgrid.GridPosition) bool {
 		p := gridgeom.PositionToPoint(coord.Q, coord.R, width, height, pitch, rt.options.Orientation)
-		return routeCanvasInset <= p.X && p.X <= width-routeCanvasInset &&
-			routeCanvasInset <= p.Y && p.Y <= height-routeCanvasInset
+		return outline.Contains(p, width, height, routeCanvasInset)
 	}
 	if blocked[firstCoord] || !withinCanvas(firstCoord) {
 		return nil

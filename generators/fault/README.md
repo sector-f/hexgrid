@@ -43,7 +43,7 @@ The generator places a substrate component at each lattice position whose two ax
 
 ### Impact points
 
-The generator places up to `Impacts` impact points at random. Each impact point keeps at least 15% of the shorter side of the canvas away from the edges of the canvas, so that its fractures have room to spread. The impact points also keep at least a quarter of the shorter side of the canvas, and at least six lattice steps, away from each other. If the canvas has no room for more impact points, the generator places fewer of them.
+The generator places up to `Impacts` impact points at random. Each impact point keeps at least 15% of the shorter side of the canvas away from the edges of the outline, so that its fractures have room to spread. The impact points also keep at least a quarter of the shorter side of the canvas, and at least six lattice steps, away from each other. If the canvas has no room for more impact points, the generator places fewer of them.
 
 Each impact point is a large triple component in `AccentColor`, and it destroys the substrate within two steps of its position. The generator removes the substrate components inside this crater and cuts the substrate traces at its edge.
 
@@ -79,6 +79,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#2B7A8C"` | Color of the substrate. |
 | `AccentColor` | `"#FF4D6D"` | Color of the fractures and the impact points. |

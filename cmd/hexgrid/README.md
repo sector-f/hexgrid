@@ -55,7 +55,7 @@ Every length is in inches, except the circuit generator's `--label-font-size`, w
 
 `--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, pulse, and virus generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
-`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. The PCB, district, Truchet, vault, landscape, and virus generators have these flags so far.
+`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. The PCB, district, Truchet, vault, landscape, virus, dendrite, fault, drainage, sigil, and circuit generators have these flags so far.
 
 ### Colors and glow
 
@@ -112,6 +112,18 @@ Use a dark background and a blue stroke:
   -o blue-circuit.svg
 ```
 
+Narrow the bottom edge of the board to 6 inches, so the board fills a trapezoid:
+
+```sh
+./hexgrid circuit \
+  --background '#141314' \
+  --color '#396cf8' \
+  --grid-color '#263b70' \
+  --bottom-width 6 \
+  --seed 42 \
+  -o narrow-bottom-circuit.svg
+```
+
 Use flat-top hexagons and omit partially clipped background cells:
 
 ```sh
@@ -140,6 +152,7 @@ Enable component labels:
 | `-o`, `--output` | `circuit_motif.svg` | Destination SVG filename. |
 | `-W`, `--width` | `10` | Canvas width in inches. |
 | `-H`, `--height` | `8` | Canvas height in inches. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the board. A width of 0 uses the full canvas width. |
 | `--background` | `none` | Canvas fill. `none` or `transparent` leaves the background transparent. |
 | `--color` | `#C7834A` | Stroke color for components, traces, and terminal pads. |
 | `--grid-color` | (same as `--color`) | Background hexagon grid color. |
@@ -525,6 +538,7 @@ The [package README](../../generators/drainage/README.md#options) explains each 
 | --- | ---: | --- |
 | `-o, --output` | `drainage.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#4C9BE8`, `#E8E04C` | Colors of most channels and of the main stems. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
@@ -581,6 +595,7 @@ The [package README](../../generators/dendrite/README.md#options) explains each 
 | --- | ---: | --- |
 | `-o, --output` | `dendrite.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#A66CFF`, `#7DF9FF` | Colors of most branches and of the main branches. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
@@ -716,7 +731,8 @@ The [package README](../../generators/sigil/README.md#options) explains each opt
 | Flag | Default | Description |
 | --- | ---: | --- |
 | `-o, --output` | `sigil.svg` | SVG file to write. |
-| `-W, --width`, `-H, --height` | `10`, `10` | Canvas size. The sigil fits inside a circle whose diameter is the smaller of the two, less two pitches. |
+| `-W, --width`, `-H, --height` | `10`, `10` | Canvas size. The sigil fits inside the largest circle around the canvas center that keeps one pitch from every edge of the outline. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#F2C14E`, `#B15EFF` | Colors of most traces and components, and of the accented traces and the center. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
@@ -974,6 +990,7 @@ The [package README](../../generators/fault/README.md#options) explains each opt
 | --- | ---: | --- |
 | `-o, --output` | `fault.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#2B7A8C`, `#FF4D6D` | Colors of the substrate and of the fractures and impact points. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
