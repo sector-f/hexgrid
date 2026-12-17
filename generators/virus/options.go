@@ -107,13 +107,17 @@ type Options struct {
 	// the outbreak stands out.
 	Heat bool
 
-	// SubnetLabels labels each subnet's firewall with the subnet's address
-	// range, labels the core with the whole address range, and names the
-	// subnet where the outbreak started. Each label is best effort: the
-	// generator leaves out any label that does not fit.
+	// SubnetLabels labels the core with 10.0.0.0/8 and each subnet's firewall
+	// with an address range that follows the backbone: the firewall that
+	// links directly to the core shows the /16 of its branch, such as
+	// 10.5.0.0/16, and each subnet behind it shows a /24 inside that /16, such
+	// as 10.5.2.0/24. It also names the subnet where the outbreak started.
+	// Each label is best effort: the generator leaves out any label that does
+	// not fit.
 	SubnetLabels bool
-	// HostLabels labels the switches and the databases with host names, such
-	// as SW-3 or DB-3.1. Each label is best effort.
+	// HostLabels labels the switches and the databases with host names that
+	// follow their subnet's /24, such as SW-5.2, SW-5.2.1, or DB-5.2.1. Each
+	// label is best effort.
 	HostLabels bool
 	// LabelFontSize is the size of the label text, in points (1/72 inch).
 	LabelFontSize float64

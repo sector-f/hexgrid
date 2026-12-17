@@ -274,16 +274,17 @@ func flowLines(count int) int {
 }
 
 // labelSubnets labels the core with the whole address range and each
-// firewall with its subnet's address range. The label of the subnet where the
-// outbreak started also says so, if it fits.
+// firewall with its subnet's address range, which assignAddresses derives
+// from the backbone. The label of the subnet where the outbreak started also
+// says so, if it fits.
 func (d *drawing) labelSubnets() {
 	d.network.Labels = append(d.network.Labels, label(d.n.devices[coreDevice].position, "10.0.0.0/8", "10/8"))
 	origin := d.n.devices[d.ob.patientZero].subnet
 	for s, sub := range d.n.subnets {
-		if sub.firewall < 0 {
+		long, short, ok := d.n.addressRange(s)
+		if sub.firewall < 0 || !ok {
 			continue
 		}
-		long, short := fmt.Sprintf("10.%d.0.0/16", s+1), fmt.Sprintf("10.%d/16", s+1)
 		texts := []string{long, short}
 		if s == origin {
 			texts = []string{long + " / PATIENT ZERO", "PATIENT ZERO", long, short}
@@ -292,10 +293,10 @@ func (d *drawing) labelSubnets() {
 	}
 }
 
-// labelHosts names the switches and the databases. The hub of subnet 3 is
-// SW-3, and its access switches and databases are SW-3.1, DB-3.1, and so on.
-// The renderer places these labels after the subnet labels, so the subnet
-// labels win where both do not fit.
+// labelHosts names the switches and the databases after their subnet's /24.
+// In 10.5.2.0/24, the hub is SW-5.2, and the access switches and the databases
+// are SW-5.2.1, DB-5.2.1, and so on. The renderer places these labels after
+// the subnet labels, so the subnet labels win where both do not fit.
 func (d *drawing) labelHosts() {
 	switches := make([]int, len(d.n.subnets))
 	databases := make([]int, len(d.n.subnets))
@@ -303,13 +304,13 @@ func (d *drawing) labelHosts() {
 		var text string
 		switch dev.kind {
 		case distribution:
-			text = fmt.Sprintf("SW-%d", dev.subnet+1)
+			text = "SW-" + d.n.hostPrefix(dev.subnet)
 		case access:
 			switches[dev.subnet]++
-			text = fmt.Sprintf("SW-%d.%d", dev.subnet+1, switches[dev.subnet])
+			text = fmt.Sprintf("SW-%s.%d", d.n.hostPrefix(dev.subnet), switches[dev.subnet])
 		case database:
 			databases[dev.subnet]++
-			text = fmt.Sprintf("DB-%d.%d", dev.subnet+1, databases[dev.subnet])
+			text = fmt.Sprintf("DB-%s.%d", d.n.hostPrefix(dev.subnet), databases[dev.subnet])
 		default:
 			continue
 		}

@@ -80,6 +80,11 @@ type subnet struct {
 	// a cluster of that kind, and the last fill pass draws its devices from
 	// it, so that each subnet has a character of its own.
 	mix []kind
+	// parent is the subnet whose firewall the backbone links this subnet's
+	// firewall to, or outside if it links to the core or to nothing. branch
+	// and lan number the subnet's address range, 10.branch.lan.0/24, which
+	// assignAddresses assigns.
+	parent, branch, lan int
 	// spacing is the extra clearance between the devices of the subnet. It
 	// is at least Options.DeviceSpacing, and it is larger if the subnet has
 	// more room than its devices need.
@@ -385,9 +390,12 @@ func (n *network) nearest(devices []int, p cell) []int {
 // the devices on its far side. The first passes accept only direct routes,
 // and they repeat while they link another firewall, because a new firewall
 // can serve as a hub for the others. The last pass accepts any route, and it
-// lets a route cross the subnets if no route through the gaps exists. Last,
-// connectFirewalls adds redundant links between nearby firewalls, so that the
-// virus can bypass the core.
+// lets a route cross the subnets if no route through the gaps exists. The
+// tree of these links decides the address ranges, which assignAddresses
+// assigns next. Last, connectFirewalls adds redundant links between nearby
+// firewalls of the same branch, so that the virus can take more than one path
+// through a branch. It never links two branches directly, so every link
+// between two subnets stays inside one /16.
 func (n *network) connectFirewalls() {
 	firewalls := make([]int, len(n.subnets))
 	for s := range n.subnets {
@@ -412,14 +420,20 @@ func (n *network) connectFirewalls() {
 					continue
 				}
 				n.commit(hub, f, cells, 2)
+				n.subnets[n.devices[f].subnet].parent = n.devices[hub].subnet
 				connected = append(connected, f)
 				break
 			}
 		}
 	}
 
+	n.assignAddresses()
+
 	for i, a := range firewalls {
 		for _, b := range firewalls[i+1:] {
+			if n.subnets[n.devices[a].subnet].branch != n.subnets[n.devices[b].subnet].branch {
+				continue
+			}
 			distance := n.devices[a].position.DistanceTo(n.devices[b].position)
 			if distance > 24 || n.rng.Float64() > 0.6 {
 				continue

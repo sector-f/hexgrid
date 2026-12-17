@@ -1098,8 +1098,8 @@ The [package README](../../generators/virus/README.md#options) explains each opt
 | `--flow-lines` | `true` | Draws the links that carried the virus with more traces where the virus infected more devices through them. |
 | `--packets` | `true` | Draws a stub beside each link that is carrying the virus toward a clean device. |
 | `--heat` | `true` | Draws recent infections brighter, with a stronger glow, and old infections darker, without glow. |
-| `--subnet-labels` | `true` | Labels the core and the firewalls with address ranges, and marks the subnet where the outbreak started. |
-| `--host-labels` | `false` | Labels the switches and the databases with host names. |
+| `--subnet-labels` | `true` | Labels the core and the firewalls with address ranges that follow the backbone, such as `10.5.0.0/16` for a firewall that links to the core and `10.5.2.0/24` for a subnet behind it, and marks the subnet where the outbreak started. |
+| `--host-labels` | `false` | Labels the switches and the databases with host names that follow their subnet's `/24`, such as `SW-5.2.1` or `DB-5.2.1`. |
 | `--label-font-size` | `5` | Label font size, in points. |
 | `--pitch` | `0.18` | Distance between neighboring lattice positions. The device sizes scale with the pitch. |
 | `--component-stroke-width` | `0.005` | Device outline width. |

@@ -16,7 +16,7 @@ This image uses the same seed as the first image, on a dark background. The fron
 
 ## Early and late
 
-These images use the same seed and options as the second image, with `--steps 30` and `--steps 70`. Because the generator draws the network and the outbreak from separate random sources, the network stays the same, and a larger step count shows the same outbreak later on. After 30 steps, the virus has just reached the core through the backbone, and the packet stubs show the payloads on their way to the neighboring subnets. After 70 steps, most of the network has burned out, and the front has moved to the far corner.
+These images use the same seed and options as the second image, with `--steps 30` and `--steps 70`. Because the generator draws the network and the outbreak from separate random sources, the network stays the same, and a larger step count shows the same outbreak later on. After 30 steps, the virus has worked its way back up its branch of the backbone to the firewall next to the core, and the packet stubs show the payloads on their way to the core and to the neighboring subnets. After 70 steps, most of the network has burned out, and the front has moved to the far corner.
 
 ![After 30 steps](03-early.svg)
 
@@ -24,7 +24,7 @@ These images use the same seed and options as the second image, with `--steps 30
 
 ## Host labels
 
-With `--host-labels`, the generator also names the switches and the databases, such as `SW-3.1` or `DB-3.1`, where the names fit.
+With `--host-labels`, the generator also names the switches and the databases after their subnet's address range, where the names fit. In `10.1.2.0/24`, for example, the distribution switch is `SW-1.2`, and an access switch is `SW-1.2.1`.
 
 ![Host labels](05-host-labels.svg)
 

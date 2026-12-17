@@ -224,6 +224,106 @@ func TestFillCanvasLeavesNoCellEmpty(t *testing.T) {
 	}
 }
 
+// addressingNetworks returns networks of both layouts, which have several
+// branches and subnets behind other subnets.
+func addressingNetworks(t *testing.T) map[string]*network {
+	t.Helper()
+	networks := map[string]*network{}
+	for _, grow := range []bool{false, true} {
+		for seed := range int64(3) {
+			opts := DefaultOptions()
+			opts.GrowFromCenter = grow
+			opts.Subnets = 16
+			n, _ := buildOutbreak(t, opts, seed)
+			networks[fmt.Sprintf("grow %v, seed %d", grow, seed)] = n
+		}
+	}
+	return networks
+}
+
+func TestAddressesFollowTheBackbone(t *testing.T) {
+	behind := 0
+	for name, n := range addressingNetworks(t) {
+		lans := map[int][]int{}
+		for s, sub := range n.subnets {
+			lans[sub.branch] = append(lans[sub.branch], sub.lan)
+			if sub.parent == outside {
+				if sub.lan != 1 {
+					t.Errorf("%s: subnet %d starts branch %d but has LAN %d, want 1", name, s, sub.branch, sub.lan)
+				}
+				continue
+			}
+			behind++
+			parent := n.subnets[sub.parent]
+			if sub.branch != parent.branch {
+				t.Errorf("%s: subnet %d lies in branch %d behind subnet %d of branch %d", name, s, sub.branch, sub.parent, parent.branch)
+			}
+			if !slices.ContainsFunc(n.links, func(l link) bool {
+				return l.a == parent.firewall && l.b == sub.firewall || l.b == parent.firewall && l.a == sub.firewall
+			}) {
+				t.Errorf("%s: no backbone link joins subnet %d to its parent %d", name, s, sub.parent)
+			}
+		}
+		for branch := 1; branch <= len(lans); branch++ {
+			got := slices.Sorted(slices.Values(lans[branch]))
+			for i, lan := range got {
+				if lan != i+1 {
+					t.Errorf("%s: branch %d numbers its LANs %v, want 1 to %d", name, branch, got, len(got))
+					break
+				}
+			}
+		}
+	}
+	if behind == 0 {
+		t.Error("no subnet lies behind another subnet, so the test checks nothing")
+	}
+}
+
+func TestLinksBetweenSubnetsStayInOneBranch(t *testing.T) {
+	for name, n := range addressingNetworks(t) {
+		for _, l := range n.links {
+			a, b := n.devices[l.a], n.devices[l.b]
+			if a.kind != firewall || b.kind != firewall {
+				continue
+			}
+			if branchA, branchB := n.subnets[a.subnet].branch, n.subnets[b.subnet].branch; branchA != branchB {
+				t.Errorf("%s: a link joins the firewalls of branches %d and %d", name, branchA, branchB)
+			}
+		}
+	}
+}
+
+func TestSubnetLabelsNestInsideTheirParents(t *testing.T) {
+	for name, n := range addressingNetworks(t) {
+		for s, sub := range n.subnets {
+			long, short, ok := n.addressRange(s)
+			if !ok {
+				t.Fatalf("%s: subnet %d has no address range", name, s)
+			}
+			if sub.parent == outside {
+				if want := fmt.Sprintf("10.%d.0.0/16", sub.branch); long != want {
+					t.Errorf("%s: subnet %d starts a branch and is labeled %s, want %s", name, s, long, want)
+				}
+				continue
+			}
+			parentLong, _, _ := n.addressRange(sub.parent)
+			parentPrefix := strings.TrimSuffix(strings.TrimSuffix(parentLong, "0.0/16"), fmt.Sprintf("%d.0/24", n.subnets[sub.parent].lan))
+			if !strings.HasPrefix(long, parentPrefix) || !strings.HasSuffix(long, ".0/24") || !strings.HasSuffix(short, "/24") {
+				t.Errorf("%s: subnet %d is labeled %s behind %s", name, s, long, parentLong)
+			}
+		}
+	}
+}
+
+func TestAddressRangesStopAt255(t *testing.T) {
+	n := &network{subnets: []subnet{{parent: outside, branch: 256, lan: 1}, {parent: 0, branch: 3, lan: 256}, {parent: 0, branch: 3, lan: 255}}}
+	for s, want := range []bool{false, false, true} {
+		if _, _, ok := n.addressRange(s); ok != want {
+			t.Errorf("subnet %d: ok = %v, want %v", s, ok, want)
+		}
+	}
+}
+
 func TestMoreStepsExtendTheSameOutbreak(t *testing.T) {
 	_, ob := buildOutbreak(t, DefaultOptions(), 3)
 	earlier, later := ob.infected(20), ob.infected(60)

@@ -60,7 +60,7 @@
           <div class="field full check-field"><input id="hostLabels" name="HostLabels" type="checkbox"><label for="hostLabels">Label the switches and databases</label></div>
           <div class="field full"><label for="labelFontSize">Label font size (pt)</label><input id="labelFontSize" name="LabelFontSize" type="number" min="0.5" step="0.5" required></div>
         </div>
-        <div class="hint">The subnet labels name each firewall's address range and mark the subnet where the outbreak started. The host labels name the switches and databases, such as SW-3.1 or DB-3.1. The generator leaves out any label that would overlap something, so a larger device spacing leaves room for more labels.</div>
+        <div class="hint">The subnet labels name each firewall's address range and mark the subnet where the outbreak started. The ranges follow the backbone: each firewall that links directly to the core routes a /16, such as 10.5.0.0/16, and each subnet behind it holds a /24 inside that /16, such as 10.5.2.0/24. The host labels name the switches and databases after their subnet's /24, such as SW-5.2.1 or DB-5.2.1. The generator leaves out any label that would overlap something, so a larger device spacing leaves room for more labels.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
