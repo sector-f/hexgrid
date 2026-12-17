@@ -30,6 +30,9 @@ var pulseColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type pulseRequest struct {
 	pulse.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -39,7 +42,8 @@ type pulseRequest struct {
 // defaultPulseRequest returns the request that describes
 // pulse.DefaultOptions.
 func defaultPulseRequest() pulseRequest {
-	return pulseRequest{Options: pulse.DefaultOptions()}
+	o := pulse.DefaultOptions()
+	return pulseRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
 }
 
 // decodePulseRequest reads one JSON request object from body. The fields that
@@ -80,6 +84,7 @@ func handlePulseGenerate(w http.ResponseWriter, r *http.Request) {
 // the other checks to pulse.Options.Validate.
 func (r pulseRequest) options() (pulse.Options, error) {
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	if err := checkPalette(options.Palette); err != nil {
 		return pulse.Options{}, err
 	}

@@ -14,10 +14,18 @@ import (
 // whole trace lies inside the outline if its positions do.
 func CheckInside(t testing.TB, scene hexgrid.Scene) {
 	t.Helper()
+	CheckWithin(t, scene, 0)
+}
+
+// CheckWithin is like CheckInside, but it accepts the positions that lie up to
+// beyond inches outside the outline. It checks a generator whose lines run
+// past the edges of the outline, which the renderer then crops.
+func CheckWithin(t testing.TB, scene hexgrid.Scene, beyond float64) {
+	t.Helper()
 	o := scene.Options
 	inside := func(p hexgrid.GridPosition) bool {
 		center := gridgeom.PositionToPoint(p.Q, p.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
-		return o.Outline.Contains(center, o.Width, o.Height, 0)
+		return o.Outline.Contains(center, o.Width, o.Height, -beyond)
 	}
 	for _, layer := range scene.Layers {
 		for _, component := range layer.Components {

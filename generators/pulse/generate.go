@@ -92,12 +92,12 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 
 // placeEmitters returns the emitters. The accent emitter comes first, and the
 // base emitters follow it. Every emitter keeps 8% of the shorter side of the
-// canvas away from its edges. The emitters also keep a quarter of the shorter
+// canvas away from the edges of the outline. The emitters also keep a quarter of the shorter
 // side of the canvas, and at least 2*RingSpacing+2 steps, away from each
 // other, so that each emitter's first ring has room around it. placeEmitters
 // returns fewer base emitters if the canvas has no room for more. It always
 // places the accent emitter, because the cell at the center of the canvas
-// meets every condition.
+// meets every condition, even inside an outline with a narrower top or bottom.
 func placeEmitters(o Options, rng *rand.Rand) []emitter {
 	margin := 0.08 * min(o.Width, o.Height)
 	var candidates []hexgrid.GridPosition

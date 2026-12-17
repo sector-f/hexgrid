@@ -55,3 +55,9 @@ This image uses the same seed as the second image. With `--show-background-grid`
 This image uses the same seed as the second image. With `--junction-scale 0.5`, the filled junctions where rings meet in phase are two thirds wider than the default junctions, so the junctions stand out as a pattern of bright dots across the rings.
 
 ![Large junctions](09-large-junctions.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the image fills a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the neon image. The generator places the emitters inside the trapezoid, the renderer crops the rings at the slanted sides, and the background fills only the trapezoid.
+
+![Narrower bottom](10-narrow-bottom.svg)
