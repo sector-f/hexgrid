@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/sector-f/hexgrid/generators/landscape"
-	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
 //go:embed web/landscape.html
@@ -97,8 +96,8 @@ func handleLandscapeGenerate(w http.ResponseWriter, r *http.Request) {
 // resource limits and the checks that apply only to web requests, and it leaves
 // the other checks to landscape.Options.Validate.
 func (r landscapeRequest) options() (landscape.Options, error) {
-	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
-		return landscape.Options{}, fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
+	if err := checkBackground(r.Canvas); err != nil {
+		return landscape.Options{}, err
 	}
 
 	var seed *int64
@@ -130,14 +129,11 @@ func (r landscapeRequest) options() (landscape.Options, error) {
 // options. It applies before Options.Validate, because the cost of validation
 // and of generation grows with the number of lattice cells.
 func checkLandscapeLimits(o landscape.Options) error {
-	if o.Width > 100 || o.Height > 100 {
-		return fmt.Errorf("canvas width and height cannot exceed 100 inches")
+	if err := checkCanvasLimits(o.Canvas, o.Pitch); err != nil {
+		return err
 	}
 	if o.WorldWidth*o.WorldHeight > maxLandscapeWorldArea {
 		return fmt.Errorf("the world area cannot exceed %d square kilometers, because the terrain takes longer to build in a larger world", maxLandscapeWorldArea)
-	}
-	if err := weblimit.CheckLatticeCells(o.Width, o.Height, o.Pitch); err != nil {
-		return err
 	}
 	// A cell of the lattice covers sqrt(3)/2 times the pitch squared.
 	cells := o.Width * o.Height / (math.Sqrt(3) / 2 * o.Pitch * o.Pitch)

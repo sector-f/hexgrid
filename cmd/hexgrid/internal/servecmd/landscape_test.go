@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/landscape"
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
@@ -28,14 +29,16 @@ func validLandscapeRequest() landscapeRequest {
 
 func TestLandscapeRequestMapsToOptions(t *testing.T) {
 	options := landscape.Options{
-		Width:                8,
-		Height:               5,
-		Orientation:          "flat",
+		Canvas: genopts.Canvas{
+			Width:       8,
+			Height:      5,
+			Orientation: "flat",
+			Background:  "#0b0b16",
+		},
 		LandColor:            "#123456",
 		WaterColor:           "#abcdef",
 		SkyColor:             "#654321",
 		SunColor:             "#fedcba",
-		Background:           "#0b0b16",
 		LandGlow:             true,
 		WaterGlow:            true,
 		SkyGlow:              true,

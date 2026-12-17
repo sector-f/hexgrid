@@ -3,6 +3,7 @@ package landscapecmd
 import (
 	"testing"
 
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/landscape"
 	"github.com/spf13/pflag"
 )
@@ -85,14 +86,16 @@ func TestLandscapeOptionsSupportsEveryOption(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := landscape.Options{
-		Width:                8,
-		Height:               5,
-		Orientation:          "flat",
+		Canvas: genopts.Canvas{
+			Width:       8,
+			Height:      5,
+			Orientation: "flat",
+			Background:  "#000000",
+		},
 		LandColor:            "#00ff00",
 		WaterColor:           "#0000ff",
 		SkyColor:             "#ff00ff",
 		SunColor:             "#ffff00",
-		Background:           "#000000",
 		LandGlow:             true,
 		WaterGlow:            true,
 		SkyGlow:              true,

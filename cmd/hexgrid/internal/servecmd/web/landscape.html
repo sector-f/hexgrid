@@ -16,16 +16,13 @@
 {{define "settings"}}
         <div class="section-title">Canvas and colors</div>
         <div class="fields">
-          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
-          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "canvasFields"}}
           {{template "colorPresetField" .}}
           <div class="field"><label for="landColor">Land color</label><input id="landColor" name="LandColor" type="color"></div>
           <div class="field"><label for="waterColor">Water color</label><input id="waterColor" name="WaterColor" type="color"></div>
           <div class="field"><label for="skyColor">Sky color</label><input id="skyColor" name="SkyColor" type="color"></div>
           <div class="field"><label for="sunColor">Sun color</label><input id="sunColor" name="SunColor" type="color"></div>
-          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
-          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+          {{template "backgroundFields" "#0b0b16"}}
         </div>
         <div class="hint">Choosing a preset replaces the land, water, and background colors, and it leaves the sky and sun colors as they are. The haze mixes the colors of distant land and water into the sky color.</div>
 
