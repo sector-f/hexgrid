@@ -19,6 +19,9 @@ var pageStyleHTML string
 //go:embed web/layout.html
 var generatorLayoutHTML string
 
+//go:embed web/fields.html
+var sharedFieldsHTML string
+
 // colorPreset is a named palette in the color preset menu of the generator
 // pages. The page script reads each preset in its JSON form.
 type colorPreset struct {
@@ -80,8 +83,9 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 // page includes. The template in page.html holds the style that every page
 // shares, the templates in presets.html render the color preset menu and send
 // the presets to the page's script, the templates in nav.html render the
-// navigation bar, and the template in layout.html holds the markup that the
-// generator pages share. The pages' scripts are in web/static, and
+// navigation bar, the template in layout.html holds the markup that the
+// generator pages share, and the templates in fields.html render the form
+// fields of the options in the genopts package. The pages' scripts are in web/static, and
 // handleStatic serves them.
 func newPageTemplate(name, page string) *template.Template {
 	t := template.Must(template.New(name).Parse(page))
@@ -89,5 +93,6 @@ func newPageTemplate(name, page string) *template.Template {
 	template.Must(t.New("colorPresets").Parse(colorPresetsHTML))
 	template.Must(t.New("generatorNav").Parse(generatorNavHTML))
 	template.Must(t.New("generatorLayout").Parse(generatorLayoutHTML))
+	template.Must(t.New("sharedFields").Parse(sharedFieldsHTML))
 	return t
 }

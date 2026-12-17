@@ -1,0 +1,66 @@
+package optflags
+
+import (
+	"testing"
+
+	"github.com/sector-f/hexgrid/generators/genopts"
+	"github.com/spf13/pflag"
+)
+
+func TestFlagsWriteIntoSharedOptions(t *testing.T) {
+	var (
+		canvas  = genopts.Canvas{Width: 10, Height: 8}
+		palette genopts.Palette
+		lattice genopts.Lattice
+		grid    genopts.BackgroundGrid
+	)
+	flags := pflag.NewFlagSet("test", pflag.ContinueOnError)
+	BindCanvas(flags, &canvas)
+	BindPalette(flags, &palette, "base usage", "accent usage")
+	BindLattice(flags, &lattice)
+	BindBackgroundGrid(flags, &grid)
+
+	if got := flags.Lookup("width").DefValue; got != "10" {
+		t.Errorf("--width default = %q, want the current value 10", got)
+	}
+	if got := flags.Lookup("base-color").Usage; got != "base usage" {
+		t.Errorf("--base-color usage = %q, want the caller's text", got)
+	}
+
+	err := flags.Parse([]string{
+		"-W", "4", "-H", "3", "--orientation=flat", "--background=#000",
+		"--base-color=#111", "--accent-color=#222",
+		"--base-glow", "--base-glow-blur-radius=0.1", "--base-glow-opacity=0.2",
+		"--accent-glow", "--accent-glow-blur-radius=0.3", "--accent-glow-opacity=0.4",
+		"--pitch=0.5", "--component-stroke-width=0.01",
+		"--component-middle-hexagon-scale=0.7", "--component-inner-hexagon-scale=0.2",
+		"--trace-stroke-width=0.02", "--trace-spacing=0.03", "--node-radius=0.04",
+		"--show-background-grid", "--grid-color=#333", "--grid-stroke-width=0.005",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if want := (genopts.Canvas{Width: 4, Height: 3, Orientation: "flat", Background: "#000"}); canvas != want {
+		t.Errorf("canvas = %+v, want %+v", canvas, want)
+	}
+	wantPalette := genopts.Palette{
+		BaseColor: "#111", AccentColor: "#222",
+		BaseGlow: true, BaseGlowBlurRadius: 0.1, BaseGlowOpacity: 0.2,
+		AccentGlow: true, AccentGlowBlurRadius: 0.3, AccentGlowOpacity: 0.4,
+	}
+	if palette != wantPalette {
+		t.Errorf("palette = %+v, want %+v", palette, wantPalette)
+	}
+	wantLattice := genopts.Lattice{
+		Pitch: 0.5, ComponentStrokeWidth: 0.01,
+		ComponentMiddleHexagonScale: 0.7, ComponentInnerHexagonScale: 0.2,
+		TraceStrokeWidth: 0.02, TraceSpacing: 0.03, NodeRadius: 0.04,
+	}
+	if lattice != wantLattice {
+		t.Errorf("lattice = %+v, want %+v", lattice, wantLattice)
+	}
+	if want := (genopts.BackgroundGrid{ShowBackgroundGrid: true, GridColor: "#333", GridStrokeWidth: 0.005}); grid != want {
+		t.Errorf("background grid = %+v, want %+v", grid, want)
+	}
+}

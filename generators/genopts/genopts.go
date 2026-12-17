@@ -1,0 +1,209 @@
+// Package genopts holds the options that most generators share. A generator's
+// Options type embeds the types of this package whose fields it uses, so that
+// the fields keep the same names, meanings, and checks in every generator.
+//
+// Go promotes the fields of an embedded struct, so callers read and assign the
+// shared fields directly, as in options.Width = 12. A composite literal must
+// name the embedded type, as in Options{Canvas: genopts.Canvas{Width: 12}}.
+// encoding/json also flattens the fields of an embedded struct into the
+// enclosing JSON object, so the JSON form of a generator's options, which the
+// generators store in the metadata of their SVGs, uses the same flat field
+// names as before the generators shared these types.
+//
+// Each type has a Normalize method, which trims the color strings, fills in the
+// defaults for empty strings, and checks every field. Each generator chooses
+// its own default values in its DefaultOptions function.
+package genopts
+
+import (
+	"fmt"
+	"math"
+	"strings"
+)
+
+// Canvas describes the size, the hexagon orientation, and the background of the
+// SVG canvas. All dimensions are in inches.
+type Canvas struct {
+	// Width and Height are the physical dimensions of the SVG canvas.
+	Width  float64
+	Height float64
+	// Orientation is "pointy" or "flat", and it selects the orientation of the
+	// hexagons. If it is empty, Normalize sets it to "pointy".
+	Orientation string
+	// Background is the canvas fill. The values "none" and "transparent" leave
+	// the canvas transparent. If it is empty, Normalize sets it to "none".
+	Background string
+}
+
+// Normalize trims Background, fills in the defaults for an empty Background or
+// Orientation, and checks every field.
+func (c Canvas) Normalize() (Canvas, error) {
+	c.Background = strings.TrimSpace(c.Background)
+	if c.Background == "" {
+		c.Background = "none"
+	}
+	if c.Orientation == "" {
+		c.Orientation = "pointy"
+	}
+	if c.Orientation != "pointy" && c.Orientation != "flat" {
+		return c, fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")
+	}
+	if err := checkPositive("width", c.Width); err != nil {
+		return c, err
+	}
+	if err := checkPositive("height", c.Height); err != nil {
+		return c, err
+	}
+	return c, nil
+}
+
+// Palette holds the two colors that most generators draw with and the glow
+// settings of each color. The base color draws most of the design, and the
+// accent color highlights one feature of it. Each generator documents what its
+// accent color highlights.
+type Palette struct {
+	// BaseColor is the color of most of the design. It must not be empty.
+	BaseColor string
+	// AccentColor is the color of the feature that the generator highlights.
+	// It must not be empty.
+	AccentColor string
+
+	// BaseGlow adds a neon bloom to the parts that BaseColor draws.
+	BaseGlow bool
+	// BaseGlowBlurRadius is the Gaussian blur standard deviation of the base
+	// glow, in inches.
+	BaseGlowBlurRadius float64
+	// BaseGlowOpacity is the opacity of the base glow, from 0 to 1.
+	BaseGlowOpacity float64
+	// AccentGlow adds a neon bloom to the parts that AccentColor draws.
+	AccentGlow bool
+	// AccentGlowBlurRadius is the Gaussian blur standard deviation of the
+	// accent glow, in inches.
+	AccentGlowBlurRadius float64
+	// AccentGlowOpacity is the opacity of the accent glow, from 0 to 1.
+	AccentGlowOpacity float64
+}
+
+// Normalize trims the two colors and checks every field.
+func (p Palette) Normalize() (Palette, error) {
+	p.BaseColor = strings.TrimSpace(p.BaseColor)
+	p.AccentColor = strings.TrimSpace(p.AccentColor)
+	if p.BaseColor == "" {
+		return p, fmt.Errorf("base color cannot be empty")
+	}
+	if p.AccentColor == "" {
+		return p, fmt.Errorf("accent color cannot be empty")
+	}
+	if err := ValidateGlow("base", p.BaseGlow, p.BaseGlowBlurRadius, p.BaseGlowOpacity); err != nil {
+		return p, err
+	}
+	if err := ValidateGlow("accent", p.AccentGlow, p.AccentGlowBlurRadius, p.AccentGlowOpacity); err != nil {
+		return p, err
+	}
+	return p, nil
+}
+
+// ValidateGlow checks the settings of one glow. The name identifies the glow in
+// the error message, as in "base glow opacity must be between 0 and 1". The blur
+// radius and the opacity must be valid even if the glow is disabled, and both
+// must be greater than zero if it is enabled.
+func ValidateGlow(name string, enabled bool, blurRadius, opacity float64) error {
+	if !isFinite(blurRadius) || blurRadius < 0 {
+		return fmt.Errorf("%s glow blur radius must be finite and greater than or equal to zero", name)
+	}
+	if !isFinite(opacity) || opacity < 0 || opacity > 1 {
+		return fmt.Errorf("%s glow opacity must be between 0 and 1", name)
+	}
+	if enabled && (blurRadius == 0 || opacity == 0) {
+		return fmt.Errorf("enabled %s glow requires a positive blur radius and opacity", name)
+	}
+	return nil
+}
+
+// BackgroundGrid controls the faint hexagon grid that a generator can draw
+// behind its design.
+type BackgroundGrid struct {
+	// ShowBackgroundGrid draws the background hexagon grid.
+	ShowBackgroundGrid bool
+	// GridColor is the color of the background grid. If it is empty, the
+	// background grid uses the generator's base color.
+	GridColor string
+	// GridStrokeWidth is the outline width of the background hexagons, in
+	// inches.
+	GridStrokeWidth float64
+}
+
+// Normalize trims GridColor and checks GridStrokeWidth.
+func (g BackgroundGrid) Normalize() (BackgroundGrid, error) {
+	g.GridColor = strings.TrimSpace(g.GridColor)
+	if !isFinite(g.GridStrokeWidth) || g.GridStrokeWidth < 0 {
+		return g, fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
+	}
+	return g, nil
+}
+
+// Lattice holds the spacing of the lattice and the sizes of the components,
+// traces, and terminal pads that a generator draws on it. All dimensions are in
+// inches, and the hexagon scales are unitless.
+type Lattice struct {
+	// Pitch is the center-to-center spacing of neighboring lattice positions.
+	Pitch float64
+	// ComponentStrokeWidth is the outline width of the components.
+	ComponentStrokeWidth float64
+	// ComponentMiddleHexagonScale and ComponentInnerHexagonScale set the sizes
+	// of the inner outlines of double and triple components, relative to each
+	// component's outer radius. They must satisfy 0 < inner < middle < 1.
+	ComponentMiddleHexagonScale float64
+	ComponentInnerHexagonScale  float64
+	// TraceStrokeWidth is the width of each trace.
+	TraceStrokeWidth float64
+	// TraceSpacing is the perpendicular distance between the centerlines of
+	// the parallel traces in a bundle.
+	TraceSpacing float64
+	// NodeRadius is the radius of the hollow terminal pads where traces end.
+	NodeRadius float64
+}
+
+// Normalize checks every field. It checks each field on its own and the order of
+// the two hexagon scales. A generator checks the combinations that depend on
+// how it uses the lattice, such as whether its widest bundle fits inside its
+// components.
+func (l Lattice) Normalize() (Lattice, error) {
+	for _, item := range []struct {
+		name  string
+		value float64
+	}{
+		{"pitch", l.Pitch},
+		{"component stroke width", l.ComponentStrokeWidth},
+		{"trace stroke width", l.TraceStrokeWidth},
+		{"trace spacing", l.TraceSpacing},
+		{"node radius", l.NodeRadius},
+	} {
+		if err := checkPositive(item.name, item.value); err != nil {
+			return l, err
+		}
+	}
+	if !isScale(l.ComponentMiddleHexagonScale) || !isScale(l.ComponentInnerHexagonScale) ||
+		l.ComponentInnerHexagonScale >= l.ComponentMiddleHexagonScale {
+		return l, fmt.Errorf("component inner scales must satisfy 0 < inner < middle < 1")
+	}
+	return l, nil
+}
+
+// checkPositive returns an error that names the value if the value is not
+// finite or not greater than zero.
+func checkPositive(name string, value float64) error {
+	if !isFinite(value) || value <= 0 {
+		return fmt.Errorf("%s must be finite and greater than zero", name)
+	}
+	return nil
+}
+
+// isScale reports whether value is finite and lies strictly between 0 and 1.
+func isScale(value float64) bool {
+	return isFinite(value) && value > 0 && value < 1
+}
+
+func isFinite(value float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0)
+}

@@ -1,0 +1,58 @@
+// Package optflags defines the command-line flags of the options that the
+// generators share through the genopts package. Each subcommand calls the
+// functions for the genopts types that its generator's Options embeds, so that
+// the shared flags have the same names and help text in every subcommand. The
+// current value of each field becomes the flag's default, so a subcommand
+// passes a pointer into the options that its generator's DefaultOptions
+// returns.
+package optflags
+
+import (
+	"github.com/sector-f/hexgrid/generators/genopts"
+	"github.com/spf13/pflag"
+)
+
+// BindCanvas defines --width (-W), --height (-H), --orientation, and
+// --background, which write into c.
+func BindCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
+	flags.Float64VarP(&c.Width, "width", "W", c.Width, "Canvas width in inches.")
+	flags.Float64VarP(&c.Height, "height", "H", c.Height, "Canvas height in inches.")
+	flags.StringVar(&c.Orientation, "orientation", c.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
+	flags.StringVar(&c.Background, "background", c.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
+}
+
+// BindPalette defines --base-color, --accent-color, and the flags of the base
+// and accent glows, which write into p. The two colors mean something
+// different in each generator, so the caller passes the help text of
+// --base-color as baseUsage and the help text of --accent-color as
+// accentUsage.
+func BindPalette(flags *pflag.FlagSet, p *genopts.Palette, baseUsage, accentUsage string) {
+	flags.StringVar(&p.BaseColor, "base-color", p.BaseColor, baseUsage)
+	flags.StringVar(&p.AccentColor, "accent-color", p.AccentColor, accentUsage)
+	flags.BoolVar(&p.BaseGlow, "base-glow", p.BaseGlow, "Enable neon glow on the parts drawn in the base color.")
+	flags.Float64Var(&p.BaseGlowBlurRadius, "base-glow-blur-radius", p.BaseGlowBlurRadius, "Base-color neon glow Gaussian blur radius, in inches.")
+	flags.Float64Var(&p.BaseGlowOpacity, "base-glow-opacity", p.BaseGlowOpacity, "Base-color neon glow opacity from 0 to 1.")
+	flags.BoolVar(&p.AccentGlow, "accent-glow", p.AccentGlow, "Enable neon glow on the parts drawn in the accent color.")
+	flags.Float64Var(&p.AccentGlowBlurRadius, "accent-glow-blur-radius", p.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
+	flags.Float64Var(&p.AccentGlowOpacity, "accent-glow-opacity", p.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
+}
+
+// BindLattice defines --pitch and the flags that size the components, traces,
+// and terminal pads, which write into l.
+func BindLattice(flags *pflag.FlagSet, l *genopts.Lattice) {
+	flags.Float64Var(&l.Pitch, "pitch", l.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
+	flags.Float64Var(&l.ComponentStrokeWidth, "component-stroke-width", l.ComponentStrokeWidth, "Component outline width, in inches.")
+	flags.Float64Var(&l.ComponentMiddleHexagonScale, "component-middle-hexagon-scale", l.ComponentMiddleHexagonScale, "Middle component hexagon size as a fraction of the outer radius.")
+	flags.Float64Var(&l.ComponentInnerHexagonScale, "component-inner-hexagon-scale", l.ComponentInnerHexagonScale, "Inner component hexagon size as a fraction of the outer radius.")
+	flags.Float64Var(&l.TraceStrokeWidth, "trace-stroke-width", l.TraceStrokeWidth, "Trace width, in inches.")
+	flags.Float64Var(&l.TraceSpacing, "trace-spacing", l.TraceSpacing, "Perpendicular centerline spacing between parallel traces, in inches.")
+	flags.Float64Var(&l.NodeRadius, "node-radius", l.NodeRadius, "Radius of the hollow terminal pads where traces end, in inches.")
+}
+
+// BindBackgroundGrid defines --show-background-grid, --grid-color, and
+// --grid-stroke-width, which write into g.
+func BindBackgroundGrid(flags *pflag.FlagSet, g *genopts.BackgroundGrid) {
+	flags.BoolVar(&g.ShowBackgroundGrid, "show-background-grid", g.ShowBackgroundGrid, "Draw the background hexagonal grid.")
+	flags.StringVar(&g.GridColor, "grid-color", g.GridColor, "Background hexagon grid color; defaults to --base-color.")
+	flags.Float64Var(&g.GridStrokeWidth, "grid-stroke-width", g.GridStrokeWidth, "Background grid outline width, in inches.")
+}
