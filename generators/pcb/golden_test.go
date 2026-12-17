@@ -4,6 +4,11 @@
 //	go test ./generators/pcb -run Golden -update
 //
 // Review the resulting diff before committing it.
+//
+// The tests pass each SVG through goldentest.CanonicalSVG before they compare
+// it with a golden file. CanonicalSVG sorts the keys of the JSON in the SVG's
+// metadata, so that reordering the fields of Options does not change the
+// golden files.
 
 package pcb
 
@@ -55,7 +60,7 @@ func TestDefaultGolden(t *testing.T) {
 	}
 
 	svgtest.CheckWellFormed(t, got)
-	goldentest.Assert(t, filename, []byte(got))
+	goldentest.Assert(t, filename, goldentest.CanonicalSVG(t, got))
 }
 
 func TestOptionsGolden(t *testing.T) {
@@ -71,7 +76,7 @@ func TestOptionsGolden(t *testing.T) {
 	}
 
 	svgtest.CheckWellFormed(t, got)
-	goldentest.Assert(t, filename, []byte(got))
+	goldentest.Assert(t, filename, goldentest.CanonicalSVG(t, got))
 }
 
 func TestAllFeaturesAreWellFormed(t *testing.T) {
