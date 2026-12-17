@@ -8,6 +8,10 @@
 // one run. Every option set uses a canvas of 4 by 2.5 inches at a pitch of 0.1
 // inches and a world of 16 by 16 kilometers, because the terrain and the rays
 // take longer on a larger canvas or in a larger world.
+//
+// The test passes each SVG through goldentest.CanonicalSVG before it hashes
+// the SVG. CanonicalSVG sorts the keys of the JSON in the SVG's metadata, so
+// that reordering the fields of Options does not change the hashes.
 
 package landscape
 
@@ -108,7 +112,7 @@ func TestOutputHashesGolden(t *testing.T) {
 					fmt.Fprintf(&lines, "seed=%d error=%v\n", seed, err)
 					continue
 				}
-				fmt.Fprintf(&lines, "seed=%d sha256=%x\n", seed, sha256.Sum256([]byte(svg)))
+				fmt.Fprintf(&lines, "seed=%d sha256=%x\n", seed, sha256.Sum256(goldentest.CanonicalSVG(t, svg)))
 			}
 
 			goldentest.Assert(t, "testdata/output_hashes/"+set.name+".txt", []byte(lines.String()))

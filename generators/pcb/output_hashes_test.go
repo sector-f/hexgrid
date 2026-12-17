@@ -7,6 +7,10 @@
 //
 // Each file is named after an option set, and each line in it names the seed of
 // one run.
+//
+// The test passes each SVG through goldentest.CanonicalSVG before it hashes
+// the SVG. CanonicalSVG sorts the keys of the JSON in the SVG's metadata, so
+// that reordering the fields of Options does not change the hashes.
 
 package pcb
 
@@ -62,7 +66,7 @@ func TestOutputHashesGolden(t *testing.T) {
 					continue
 				}
 				fmt.Fprintf(&lines, "seed=%d accepted=%d attempts=%d sha256=%x\n",
-					seed, accepted, attempts, sha256.Sum256([]byte(svg)))
+					seed, accepted, attempts, sha256.Sum256(goldentest.CanonicalSVG(t, svg)))
 			}
 
 			goldentest.Assert(t, "testdata/output_hashes/"+set.name+".txt", []byte(lines.String()))

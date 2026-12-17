@@ -1,0 +1,145 @@
+package genopts
+
+import (
+	"encoding/json"
+	"math"
+	"strings"
+	"testing"
+)
+
+func TestCanvasNormalizeFillsDefaults(t *testing.T) {
+	got, err := Canvas{Width: 4, Height: 3, Background: "  "}.Normalize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Canvas{Width: 4, Height: 3, Orientation: "pointy", Background: "none"}
+	if got != want {
+		t.Errorf("Normalize() = %+v, want %+v", got, want)
+	}
+}
+
+func TestCanvasNormalizeRejectsInvalidFields(t *testing.T) {
+	valid := Canvas{Width: 4, Height: 3, Orientation: "flat", Background: "#000"}
+	tests := []struct {
+		name string
+		edit func(*Canvas)
+		want string
+	}{
+		{"orientation", func(c *Canvas) { c.Orientation = "sideways" }, "orientation must be"},
+		{"zero width", func(c *Canvas) { c.Width = 0 }, "width must be finite"},
+		{"infinite height", func(c *Canvas) { c.Height = math.Inf(1) }, "height must be finite"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			c := valid
+			test.edit(&c)
+			if _, err := c.Normalize(); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Errorf("Normalize() error = %v, want an error containing %q", err, test.want)
+			}
+		})
+	}
+}
+
+func TestPaletteNormalize(t *testing.T) {
+	got, err := Palette{BaseColor: " #123 ", AccentColor: "red", BaseGlowBlurRadius: 0.1, BaseGlowOpacity: 0.5}.Normalize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.BaseColor != "#123" {
+		t.Errorf("BaseColor = %q, want the trimmed color #123", got.BaseColor)
+	}
+
+	tests := []struct {
+		name    string
+		palette Palette
+		want    string
+	}{
+		{"empty base color", Palette{AccentColor: "red"}, "base color cannot be empty"},
+		{"empty accent color", Palette{BaseColor: "red"}, "accent color cannot be empty"},
+		{"enabled glow without blur", Palette{BaseColor: "red", AccentColor: "red", AccentGlow: true, AccentGlowOpacity: 1}, "enabled accent glow"},
+		{"opacity above one", Palette{BaseColor: "red", AccentColor: "red", BaseGlowOpacity: 2}, "base glow opacity"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := test.palette.Normalize(); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Errorf("Normalize() error = %v, want an error containing %q", err, test.want)
+			}
+		})
+	}
+}
+
+func TestBackgroundGridNormalize(t *testing.T) {
+	got, err := BackgroundGrid{GridColor: " #abc ", GridStrokeWidth: 0}.Normalize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.GridColor != "#abc" {
+		t.Errorf("GridColor = %q, want the trimmed color #abc", got.GridColor)
+	}
+	if _, err := (BackgroundGrid{GridStrokeWidth: -1}).Normalize(); err == nil {
+		t.Error("Normalize accepted a negative grid stroke width")
+	}
+}
+
+func TestLatticeNormalize(t *testing.T) {
+	valid := Lattice{
+		Pitch:                       0.2,
+		ComponentStrokeWidth:        0.01,
+		ComponentMiddleHexagonScale: 0.6,
+		ComponentInnerHexagonScale:  0.3,
+		TraceStrokeWidth:            0.01,
+		TraceSpacing:                0.02,
+		NodeRadius:                  0.01,
+	}
+	if _, err := valid.Normalize(); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name string
+		edit func(*Lattice)
+		want string
+	}{
+		{"zero pitch", func(l *Lattice) { l.Pitch = 0 }, "pitch must be finite"},
+		{"NaN trace spacing", func(l *Lattice) { l.TraceSpacing = math.NaN() }, "trace spacing must be finite"},
+		{"inner scale above middle", func(l *Lattice) { l.ComponentInnerHexagonScale = 0.7 }, "0 < inner < middle < 1"},
+		{"middle scale of one", func(l *Lattice) { l.ComponentMiddleHexagonScale = 1 }, "0 < inner < middle < 1"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			l := valid
+			test.edit(&l)
+			if _, err := l.Normalize(); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Errorf("Normalize() error = %v, want an error containing %q", err, test.want)
+			}
+		})
+	}
+}
+
+// TestEmbeddedFieldsUseFlatJSONNames checks that a struct that embeds the
+// shared types encodes their fields at the top level of its JSON object, which
+// keeps the field names of the generators' stored metadata and web requests.
+func TestEmbeddedFieldsUseFlatJSONNames(t *testing.T) {
+	type options struct {
+		Canvas
+		Palette
+		Lattice
+		BackgroundGrid
+		Extra int
+	}
+	encoded, err := json.Marshal(options{Canvas: Canvas{Width: 4}, Extra: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]any
+	if err := json.Unmarshal(encoded, &fields); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Width", "BaseColor", "Pitch", "GridColor", "Extra"} {
+		if _, found := fields[name]; !found {
+			t.Errorf("JSON object %s has no top-level field %q", encoded, name)
+		}
+	}
+	if _, found := fields["Canvas"]; found {
+		t.Errorf("JSON object %s nests the Canvas fields", encoded)
+	}
+}

@@ -7,6 +7,10 @@
 // Each file is named after an option set, and each line in it names the seed of
 // one run. Every option set uses a canvas of 6 by 5 inches, because the
 // terrain takes longer to build on a larger canvas.
+//
+// The test passes each SVG through goldentest.CanonicalSVG before it hashes
+// the SVG. CanonicalSVG sorts the keys of the JSON in the SVG's metadata, so
+// that reordering the fields of Options does not change the hashes.
 
 package contour
 
@@ -78,7 +82,7 @@ func TestOutputHashesGolden(t *testing.T) {
 					fmt.Fprintf(&lines, "seed=%d error=%v\n", seed, err)
 					continue
 				}
-				fmt.Fprintf(&lines, "seed=%d sha256=%x\n", seed, sha256.Sum256([]byte(svg)))
+				fmt.Fprintf(&lines, "seed=%d sha256=%x\n", seed, sha256.Sum256(goldentest.CanonicalSVG(t, svg)))
 			}
 
 			goldentest.Assert(t, "testdata/output_hashes/"+set.name+".txt", []byte(lines.String()))
