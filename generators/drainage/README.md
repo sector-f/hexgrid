@@ -85,6 +85,8 @@ The reaches share only their nodes, and no reach passes through a node, so the t
 
 All dimensions are in inches. The sizes of the components are fractions of `Pitch`, so changing the pitch scales the whole network.
 
+`Options` embeds the shared option types of [`generators/genopts`](../genopts/genopts.go): `genopts.Canvas`, `genopts.Palette`, `genopts.Lattice`, and `genopts.BackgroundGrid`. You read and assign their fields directly, as in `options.Pitch = 0.2`, but a composite literal must name the embedded type, as in `drainage.Options{Lattice: genopts.Lattice{Pitch: 0.2}}`. Start from `DefaultOptions` and change the fields that you need, because a literal leaves every field that it omits at zero.
+
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
