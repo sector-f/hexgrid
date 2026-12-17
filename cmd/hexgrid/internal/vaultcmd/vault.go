@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/vault"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -38,19 +39,10 @@ func bindVaultFlags(flags *pflag.FlagSet) *vaultFlags {
 	opts := &f.cli.Generator
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
-	flags.Float64VarP(&opts.Width, "width", "W", opts.Width, "Canvas width in inches.")
-	flags.Float64VarP(&opts.Height, "height", "H", opts.Height, "Canvas height in inches.")
-	flags.StringVar(&opts.Orientation, "orientation", opts.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
-	flags.StringVar(&opts.BaseColor, "base-color", opts.BaseColor, "Color of the vault walls, the maze walls, and the trunk lines.")
-	flags.StringVar(&opts.AccentColor, "accent-color", opts.AccentColor, "Color of the intrusion routes.")
-	flags.StringVar(&opts.GridColor, "grid-color", opts.GridColor, "Background hexagon grid color; defaults to --base-color.")
-	flags.StringVar(&opts.Background, "background", opts.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
-	flags.BoolVar(&opts.BaseGlow, "base-glow", opts.BaseGlow, "Enable neon glow on the base-color walls, trunk lines, and components.")
-	flags.Float64Var(&opts.BaseGlowBlurRadius, "base-glow-blur-radius", opts.BaseGlowBlurRadius, "Base-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.BaseGlowOpacity, "base-glow-opacity", opts.BaseGlowOpacity, "Base-color neon glow opacity from 0 to 1.")
-	flags.BoolVar(&opts.AccentGlow, "accent-glow", opts.AccentGlow, "Enable neon glow on the intrusion routes.")
-	flags.Float64Var(&opts.AccentGlowBlurRadius, "accent-glow-blur-radius", opts.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.AccentGlowOpacity, "accent-glow-opacity", opts.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
+	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindPalette(flags, &opts.Palette, "Color of the vault walls, the maze walls, and the trunk lines.", "Color of the intrusion routes.")
+	optflags.BindLattice(flags, &opts.Lattice)
+	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
 
 	flags.IntVar(&opts.VaultCount, "vault-count", opts.VaultCount, "Number of vaults (1-8). The generator places fewer if the canvas has no room for more.")
 	flags.IntVar(&opts.Walls, "walls", opts.Walls, "Number of concentric walls around each core (1-8).")
@@ -61,16 +53,6 @@ func bindVaultFlags(flags *pflag.FlagSet) *vaultFlags {
 	flags.IntVar(&opts.IntrusionRoutes, "intrusion-routes", opts.IntrusionRoutes, "Number of vaults (0-8) that get an intrusion route from the canvas edge through the maze to the core. Pass 0 to leave ordinary mazes.")
 	flags.IntVar(&opts.TrunksPerVault, "trunks-per-vault", opts.TrunksPerVault, "Best-effort number of trunk lines (0-6) that end at each vault. Pass 0 to omit the trunk lines.")
 	flags.IntVar(&opts.TrunkLines, "trunk-lines", opts.TrunkLines, "Number of parallel traces in each trunk line (1-3).")
-
-	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
-	flags.Float64Var(&opts.ComponentStrokeWidth, "component-stroke-width", opts.ComponentStrokeWidth, "Component outline width, in inches.")
-	flags.Float64Var(&opts.ComponentMiddleHexagonScale, "component-middle-hexagon-scale", opts.ComponentMiddleHexagonScale, "Middle component hexagon size as a fraction of the outer radius.")
-	flags.Float64Var(&opts.ComponentInnerHexagonScale, "component-inner-hexagon-scale", opts.ComponentInnerHexagonScale, "Inner component hexagon size as a fraction of the outer radius.")
-	flags.Float64Var(&opts.TraceStrokeWidth, "trace-stroke-width", opts.TraceStrokeWidth, "Trace width, in inches.")
-	flags.Float64Var(&opts.TraceSpacing, "trace-spacing", opts.TraceSpacing, "Perpendicular centerline spacing between parallel traces, in inches.")
-	flags.Float64Var(&opts.NodeRadius, "node-radius", opts.NodeRadius, "Radius of the hollow terminal pads at the free ends of the maze walls, in inches.")
-	flags.BoolVar(&opts.ShowBackgroundGrid, "show-background-grid", opts.ShowBackgroundGrid, "Draw the background hexagonal grid.")
-	flags.Float64Var(&opts.GridStrokeWidth, "grid-stroke-width", opts.GridStrokeWidth, "Background grid outline width, in inches.")
 
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different map each run.")
 	return f
