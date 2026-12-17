@@ -48,16 +48,6 @@ func (c Canvas) Outline() geometry.Outline {
 	return geometry.Outline{TopWidth: c.TopWidth, BottomWidth: c.BottomWidth}
 }
 
-// RejectOutline returns an error if the outline is narrower than the canvas.
-// A generator that does not support an outline yet calls it, and generator
-// names the generator in the error.
-func (c Canvas) RejectOutline(generator string) error {
-	if !c.Outline().IsRectangle(c.Width) {
-		return fmt.Errorf("the %s generator does not support a top or bottom width yet", generator)
-	}
-	return nil
-}
-
 // Normalize trims Background, fills in the defaults for an empty Background or
 // Orientation, and checks every field, including the outline widths.
 func (c Canvas) Normalize() (Canvas, error) {

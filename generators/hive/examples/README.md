@@ -95,3 +95,11 @@ These images use the seed of the defaults with a loop fill of 0.25, 0.5, and 1. 
 ![Loop fill 0.25](15-loops-0.25.svg)
 ![Loop fill 0.5](15-loops-0.5.svg)
 ![Loop fill 1](15-loops-1.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the hive fills a trapezoid, such as the shape of the back panel of a jacket. Both images fill the empty space with loops. In the pointy orientation, the slanted sides are open edges, so the loops run off them. In the flat orientation, the slanted sides are straight edges, so the loops follow them in a staircase.
+
+![Narrower bottom](16-narrow-bottom.svg)
+
+![Narrower bottom, flat orientation](16-narrow-bottom-flat.svg)

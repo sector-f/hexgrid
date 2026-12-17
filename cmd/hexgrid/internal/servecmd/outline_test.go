@@ -118,6 +118,14 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"hive": func() (genopts.Canvas, error) {
+			r, err := decodeHiveRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 	} {
 		c, err := canvas()
 		if err != nil {
