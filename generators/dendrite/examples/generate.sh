@@ -76,4 +76,9 @@ for reach in 3 6 12; do
     -o "13-reach-$reach.svg"
 done
 
+./hexgrid dendrite --seed 4 --background "$dark" \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' --accent-glow \
+  --root-count 4 --root-placement edge --accent-trees 4 --bottom-width 6 \
+  -o 14-narrow-bottom.svg
+
 rm hexgrid

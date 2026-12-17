@@ -40,6 +40,7 @@ func bindDendriteFlags(flags *pflag.FlagSet) *dendriteFlags {
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
 	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of most branches and of their components.", "Color of the main branches.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)

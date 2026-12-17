@@ -35,6 +35,7 @@ func TestOutputHashesGolden(t *testing.T) {
 		configure func(*Options)
 	}{
 		{"default", func(*Options) {}},
+		{"narrow-bottom", func(o *Options) { o.BottomWidth = 0.6 * o.Width }},
 		{"colonization", func(o *Options) {
 			o.Growth = GrowthColonization
 			o.Density = 0.1

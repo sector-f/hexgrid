@@ -41,7 +41,7 @@ func main() {
 
 The trees grow on growth cells, which are the lattice positions whose two coordinates are both multiples of `GrowthStep`. Two growth cells are neighbors if they lie `GrowthStep` positions apart on a lattice line, so the branch between them is a straight run of `GrowthStep` steps. Branches can therefore turn or fork only at growth cells. A larger step draws longer straight runs and leaves more space between neighboring branches.
 
-The generator keeps the growth cells at least one pitch from every canvas edge, which leaves room for the components at the roots.
+The generator keeps the growth cells at least one pitch from every edge of the outline, which leaves room for the components at the roots.
 
 Each growth cell belongs to at most one tree, and each cell in a tree, except the root, has one parent among its neighbors. The trees therefore never touch except where a branch passes next to another branch, and no two traces cross.
 
@@ -51,10 +51,10 @@ Each growth cell belongs to at most one tree, and each cell in a tree, except th
 
 | Placement | Cells |
 | --- | --- |
-| `"center"` | The cells within a fifth of the shorter canvas side from the center. The first root is always the cell nearest the center, so a single root sits at the center. |
+| `"center"` | The cells within a fifth of the shorter canvas side from the center. If the outline has a narrower top or bottom, the generator uses the diameter of the largest circle around the center that fits inside the outline in place of the shorter side. The first root is always the cell nearest the center, so a single root sits at the center. |
 | `"scattered"` | Every cell. |
-| `"edge"` | Every cell on the canvas edge. A cell lies on the edge if one of its six neighbors is off the canvas. |
-| `"top"`, `"bottom"`, `"left"`, `"right"` | The edge cells that are nearest to the named edge. |
+| `"edge"` | Every cell on the edge of the outline. A cell lies on the edge if one of its six neighbors lies outside the outline. |
+| `"top"`, `"bottom"`, `"left"`, `"right"` | The edge cells that are nearest to the named edge. The left and right edges are the sides of the outline, which slant if the top and bottom widths differ. |
 
 The generator chooses `RootCount` roots among those cells with Mitchell's best-candidate algorithm, which keeps the roots well separated. If fewer cells qualify than `RootCount`, the generator uses every cell that qualifies.
 
@@ -103,6 +103,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#A66CFF"` | Color of most branches and of their components. |
 | `AccentColor` | `"#7DF9FF"` | Color of the main branches. |

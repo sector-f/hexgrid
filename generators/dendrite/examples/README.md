@@ -91,3 +91,9 @@ These three images use space colonization with the same seed and attractors, wit
 ![Reach 6](13-reach-6.svg)
 
 ![Reach 12](13-reach-12.svg)
+
+## Narrower bottom
+
+`--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the trees fill a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the four-root image. The generator places the roots on the edge of the trapezoid, including its slanted sides, and the background fills only the trapezoid.
+
+![Narrower bottom](14-narrow-bottom.svg)

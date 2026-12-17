@@ -62,6 +62,14 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"dendrite": func() (genopts.Canvas, error) {
+			r, err := decodeDendriteRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 	} {
 		c, err := canvas()
 		if err != nil {
