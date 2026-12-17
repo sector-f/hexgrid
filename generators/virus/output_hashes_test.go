@@ -10,6 +10,12 @@
 // The test passes each SVG through goldentest.CanonicalSVG before it hashes
 // the SVG. CanonicalSVG sorts the keys of the JSON in the SVG's metadata, so
 // that reordering the fields of Options does not change the hashes.
+//
+// The hashes depend on the label font, because the font's metrics decide where
+// the labels go. Every option set therefore draws the labels in DejaVu Sans
+// Mono, which the CI workflow installs, instead of the default family,
+// "monospace". Fontconfig resolves "monospace" to a different font on each
+// machine.
 
 package virus
 
@@ -24,6 +30,9 @@ import (
 
 // hashSeeds is the number of seeds that each option set generates.
 const hashSeeds = 10
+
+// hashLabelFont is the font family of the labels in the hashed SVGs.
+const hashLabelFont = "DejaVu Sans Mono"
 
 func TestOutputHashesGolden(t *testing.T) {
 	if goldentest.RaceEnabled {
@@ -76,6 +85,7 @@ func TestOutputHashesGolden(t *testing.T) {
 			for seed := range int64(hashSeeds) {
 				opts := DefaultOptions()
 				set.configure(&opts)
+				opts.LabelFont = hashLabelFont
 				opts.Seed = new(seed)
 
 				// An error is recorded instead of failing the test, so that a

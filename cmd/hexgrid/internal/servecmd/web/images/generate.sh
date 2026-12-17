@@ -88,9 +88,11 @@ dark='#0b0b16'
   -o pulse.svg
 
 # The virus card uses a larger pitch than the default, so that its devices
-# are large enough to read on a small card.
+# are large enough to read on a small card. Its labels name a specific font,
+# because Fontconfig resolves the default family, monospace, to a different
+# font on each machine. The CI workflow installs DejaVu Sans Mono.
 ./hexgrid virus --seed 1 -W 10 -H 6 --background "$dark" \
-  --pitch 0.24 --steps 35 \
+  --pitch 0.24 --steps 35 --label-font 'DejaVu Sans Mono' \
   -o virus.svg
 
 rm hexgrid

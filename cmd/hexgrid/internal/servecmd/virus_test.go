@@ -51,6 +51,7 @@ func TestVirusRequestMapsToOptions(t *testing.T) {
 			SubnetLabels:                false,
 			HostLabels:                  true,
 			OriginLabel:                 "PATIENT ZERO",
+			LabelFont:                   "DejaVu Sans Mono",
 			LabelFontSize:               6.5,
 			Pitch:                       0.2,
 			ComponentStrokeWidth:        0.01,

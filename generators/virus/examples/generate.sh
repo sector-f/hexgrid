@@ -7,50 +7,54 @@ cd "$(dirname "$0")"
 go build -o hexgrid ../../../cmd/hexgrid
 
 dark='#0b0b16'
+# The labels name a specific font, because Fontconfig resolves the default
+# family, monospace, to a different font on each machine, and the font decides
+# where the labels go. The CI workflow installs DejaVu Sans Mono.
+font='DejaVu Sans Mono'
 
-./hexgrid virus --seed 1 -o 01-defaults.svg
+./hexgrid virus --label-font "$font" --seed 1 -o 01-defaults.svg
 
-./hexgrid virus --seed 1 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 1 --background "$dark" \
   -o 02-dark.svg
 
-./hexgrid virus --seed 1 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 1 --background "$dark" \
   --steps 30 \
   -o 03-early.svg
 
-./hexgrid virus --seed 1 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 1 --background "$dark" \
   --steps 70 \
   -o 04-late.svg
 
-./hexgrid virus --seed 1 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 1 --background "$dark" \
   --host-labels \
   -o 05-host-labels.svg
 
-./hexgrid virus --seed 1 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 1 --background "$dark" \
   --age-rings=false --flow-lines=false --packets=false --heat=false \
   -o 06-plain.svg
 
-./hexgrid virus --seed 2 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 2 --background "$dark" \
   --iot-reduction 0 --device-spacing 0 --steps 50 \
   -o 07-dense.svg
 
-./hexgrid virus --seed 3 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 3 --background "$dark" \
   --subnets 6 --device-spacing 0.2 --steps 50 \
   -o 08-sparse.svg
 
-./hexgrid virus --seed 3 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 3 --background "$dark" \
   --grow-from-center --subnets 6 --min-devices 15 --max-devices 25 \
   --device-spacing 0.1 --steps 50 \
   -o 09-grown.svg
 
-./hexgrid virus --seed 1 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 1 --background "$dark" \
   --min-devices 10 --max-devices 15 \
   -o 10-few-devices.svg
 
-./hexgrid virus --seed 4 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 4 --background "$dark" \
   --virulence 3 --steps 15 \
   -o 11-virulent.svg
 
-./hexgrid virus --seed 6 --background "$dark" \
+./hexgrid virus --label-font "$font" --seed 6 --background "$dark" \
   --orientation flat --steps 55 --show-background-grid --grid-color '#141b30' \
   --base-glow --base-color '#2bd9e6' --accent-color '#ff3fb4' \
   -o 12-neon.svg

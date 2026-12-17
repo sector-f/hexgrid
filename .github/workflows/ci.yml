@@ -54,6 +54,11 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # The virus images name DejaVu Sans Mono as their label font, and
+      # measuring their labels needs Fontconfig and that font.
+      - name: Install fonts
+        run: sudo apt-get update && sudo apt-get install -y fontconfig fonts-dejavu-core
+
       - name: Run the generate scripts
         run: |
           shopt -s globstar
