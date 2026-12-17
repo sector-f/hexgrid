@@ -17,6 +17,7 @@
 | `landscape` | Write an SVG of a landscape in perspective, drawn as a halftone. |
 | `fault` | Write an SVG of fractures that break an ordered substrate. |
 | `pulse` | Write an SVG of hexagonal wavefronts that interfere. |
+| `virus` | Write an SVG of a virus spreading through a computer network. |
 | `serve` | Serve the web interfaces of the generators. |
 
 ## Build and run
@@ -42,7 +43,7 @@ To see the flags of a subcommand and their current defaults, run `hexgrid help <
 
 Every generator draws with the same three elements, which the [library README](../../README.md) describes in detail:
 
-- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive, contour, landscape, fault, and pulse generators draw filled components, and the editor can draw them too.
+- A **component** is a hexagon that sits on one cell of a hexagonal lattice. It has one, two, or three concentric outlines, or it is a filled hexagon. Of the generators, only the hive, contour, landscape, fault, pulse, and virus generators draw filled components, and the editor can draw them too.
 - A **trace** is a line that runs from cell to cell along the three axes of the lattice. Generators often draw a trace as a bundle of two or three parallel lines.
 - A **terminal pad** is the small hollow circle that ends a trace when the trace does not end at a component.
 
@@ -52,7 +53,7 @@ Because the generators share these elements, many of their flags work the same w
 
 Every length is in inches, except the circuit generator's `--label-font-size`, which is in points. The canvas is 10 inches wide and 8 inches high unless you pass `-W` and `-H`. The sigil generator's default canvas is 10 inches square, and the landscape generator's default canvas is 10 inches wide and 6 inches high. The landscape generator also measures its world in kilometers and meters, and its camera and sun angles in degrees. Each subcommand writes to the file that its options table lists as the default of `-o`.
 
-`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, and pulse generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
+`--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, pulse, and virus generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
 ### Colors and glow
 
@@ -1045,6 +1046,68 @@ The [package README](../../generators/pulse/README.md#options) explains each opt
 | `--node-radius` | `0.011` | Radius of the terminal pads at the ends of the broken rings. |
 | `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
 | `--seed` | `random` | Integer seed for reproducible output, or `random` for a new image on each run. |
+
+## `hexgrid virus`
+
+`hexgrid virus` simulates a computer virus spreading through a network with [`generators/virus`](../../generators/virus/README.md). The generator divides the canvas into subnets, fills each subnet with switches, servers, workstations, and smaller devices, and links the subnets to a core router with a backbone. It then infects one workstation and lets the virus spread for `--steps` steps. The image shows how long ago the virus infected each device, which links carried the virus, and the payloads that are still on their way. The [examples](../../generators/virus/examples/README.md) show the range of images that the options produce.
+
+### Examples
+
+Generate an outbreak on a dark background:
+
+```sh
+./hexgrid virus \
+  --background '#0b0b16' \
+  --seed 1 \
+  -o virus.svg
+```
+
+Show the same outbreak 30 steps later, with the switches and databases labeled:
+
+```sh
+./hexgrid virus \
+  --background '#0b0b16' \
+  --steps 70 \
+  --host-labels \
+  --seed 1 \
+  -o later.svg
+```
+
+### Options
+
+The [package README](../../generators/virus/README.md#options) explains each option in more detail.
+
+| Flag | Default | Description |
+| --- | ---: | --- |
+| `-o, --output` | `virus.svg` | SVG file to write. |
+| `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
+| `--base-color`, `--accent-color` | `#1C71D8`, `#E01B24` | Colors of the network and of the virus. If the accent color is a hex color, the generator derives a lighter color for recent infections and a darker color for old infections from it. |
+| `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |
+| `--base-glow`, `--accent-glow` | `false`, `true` | Neon glow on the network and on the virus. |
+| `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.5` | Settings of the base glow. |
+| `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.025`, `0.5` | Settings of the accent glow. |
+| `--subnets` | `12` | Number of subnets to place. The generator places fewer if the canvas has no room for more. |
+| `--iot-reduction` | `0.7` | Fraction, from 0 to 1, of the printers, cameras, and sensors that the generator replaces with other devices. These devices are the small filled hexagons. |
+| `--device-spacing` | `0.08` | Extra clearance between the outlines of any two devices. A larger value places fewer devices further apart. |
+| `--steps` | `40` | Number of simulation steps since the virus infected its first device. With the same seed, a larger value shows the same outbreak later on. |
+| `--virulence` | `1` | Factor for every device's chance of infection in each step. |
+| `--age-rings` | `true` | Sizes the overlay of each infected device by the age of the infection. |
+| `--flow-lines` | `true` | Draws the links that carried the virus with more traces where the virus infected more devices through them. |
+| `--packets` | `true` | Draws a stub beside each link that is carrying the virus toward a clean device. |
+| `--heat` | `true` | Draws recent infections brighter, with a stronger glow, and old infections darker, without glow. |
+| `--subnet-labels` | `true` | Labels the core and the firewalls with address ranges, and marks the subnet where the outbreak started. |
+| `--host-labels` | `false` | Labels the switches and the databases with host names. |
+| `--label-font-size` | `5` | Label font size, in points. |
+| `--pitch` | `0.18` | Distance between neighboring lattice positions. The device sizes scale with the pitch. |
+| `--component-stroke-width` | `0.005` | Device outline width. |
+| `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines, relative to the outer radius. |
+| `--trace-stroke-width`, `--trace-spacing` | `0.004`, `0.014` | Trace width and the distance between parallel traces. |
+| `--node-radius` | `0.009` | Radius of the terminal pads at the tips of the packet stubs. |
+| `--show-background-grid`, `--grid-stroke-width` | `false`, `0.003` | Background hexagon grid. |
+| `--seed` | `random` | Integer seed for reproducible output, or `random` for a new image on each run. |
+
+The labels are best effort. The generator leaves out any label that would overlap a device, a trace, or another label.
 
 ## `hexgrid serve`
 
