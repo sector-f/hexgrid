@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/fault"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -38,19 +39,10 @@ func bindFaultFlags(flags *pflag.FlagSet) *faultFlags {
 	opts := &f.cli.Generator
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
-	flags.Float64VarP(&opts.Width, "width", "W", opts.Width, "Canvas width in inches.")
-	flags.Float64VarP(&opts.Height, "height", "H", opts.Height, "Canvas height in inches.")
-	flags.StringVar(&opts.Orientation, "orientation", opts.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
-	flags.StringVar(&opts.BaseColor, "base-color", opts.BaseColor, "Color of the substrate.")
-	flags.StringVar(&opts.AccentColor, "accent-color", opts.AccentColor, "Color of the fractures and the impact points.")
-	flags.StringVar(&opts.GridColor, "grid-color", opts.GridColor, "Background hexagon grid color; defaults to --base-color.")
-	flags.StringVar(&opts.Background, "background", opts.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
-	flags.BoolVar(&opts.BaseGlow, "base-glow", opts.BaseGlow, "Enable neon glow on the substrate.")
-	flags.Float64Var(&opts.BaseGlowBlurRadius, "base-glow-blur-radius", opts.BaseGlowBlurRadius, "Base-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.BaseGlowOpacity, "base-glow-opacity", opts.BaseGlowOpacity, "Base-color neon glow opacity from 0 to 1.")
-	flags.BoolVar(&opts.AccentGlow, "accent-glow", opts.AccentGlow, "Enable neon glow on the fractures and the impact points.")
-	flags.Float64Var(&opts.AccentGlowBlurRadius, "accent-glow-blur-radius", opts.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
-	flags.Float64Var(&opts.AccentGlowOpacity, "accent-glow-opacity", opts.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
+	optflags.BindCanvas(flags, &opts.Canvas)
+	optflags.BindPalette(flags, &opts.Palette, "Color of the substrate.", "Color of the fractures and the impact points.")
+	optflags.BindLattice(flags, &opts.Lattice)
+	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
 
 	flags.IntVar(&opts.SubstrateSpacing, "substrate-spacing", opts.SubstrateSpacing, "Number of lattice steps between neighboring substrate components (3-6).")
 	flags.IntVar(&opts.SubstrateAxes, "substrate-axes", opts.SubstrateAxes, "Number of lattice axes along which substrate traces connect the components (1-3).")
@@ -63,16 +55,6 @@ func bindFaultFlags(flags *pflag.FlagSet) *faultFlags {
 	flags.Float64Var(&opts.ForkProbability, "fork-probability", opts.ForkProbability, "Probability from 0 to 1 that a fracture forks at each step.")
 	flags.IntVar(&opts.TrunkLines, "trunk-lines", opts.TrunkLines, "Number of parallel traces in each fracture that leaves an impact point (1-3).")
 	flags.Float64Var(&opts.BuckleProbability, "buckle-probability", opts.BuckleProbability, "Probability from 0 to 1 that a substrate component that a fracture passes through buckles instead of disappearing.")
-
-	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")
-	flags.Float64Var(&opts.ComponentStrokeWidth, "component-stroke-width", opts.ComponentStrokeWidth, "Component outline width, in inches.")
-	flags.Float64Var(&opts.ComponentMiddleHexagonScale, "component-middle-hexagon-scale", opts.ComponentMiddleHexagonScale, "Middle component hexagon size as a fraction of the outer radius.")
-	flags.Float64Var(&opts.ComponentInnerHexagonScale, "component-inner-hexagon-scale", opts.ComponentInnerHexagonScale, "Inner component hexagon size as a fraction of the outer radius.")
-	flags.Float64Var(&opts.TraceStrokeWidth, "trace-stroke-width", opts.TraceStrokeWidth, "Trace width, in inches.")
-	flags.Float64Var(&opts.TraceSpacing, "trace-spacing", opts.TraceSpacing, "Perpendicular centerline spacing between parallel traces, in inches.")
-	flags.Float64Var(&opts.NodeRadius, "node-radius", opts.NodeRadius, "Radius of the hollow terminal pads at cut traces and fracture tips, in inches.")
-	flags.BoolVar(&opts.ShowBackgroundGrid, "show-background-grid", opts.ShowBackgroundGrid, "Draw the background hexagonal grid.")
-	flags.Float64Var(&opts.GridStrokeWidth, "grid-stroke-width", opts.GridStrokeWidth, "Background grid outline width, in inches.")
 
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different image each run.")
 	return f
