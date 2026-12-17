@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -101,7 +102,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 func placeEmitters(o Options, rng *rand.Rand) []emitter {
 	margin := 0.08 * min(o.Width, o.Height)
 	var candidates []hexgrid.GridPosition
-	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, margin) {
+	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, margin, geometry.Outline{}) {
 		p := hexgrid.GridPosition{Q: c.Q, R: c.R}
 		if o.Align && (mod(p.Q, o.RingSpacing) != 0 || mod(p.R, o.RingSpacing) != 0) {
 			continue

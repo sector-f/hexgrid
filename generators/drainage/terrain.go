@@ -76,7 +76,7 @@ func newTerrain(o Options, rng *rand.Rand) terrain {
 	}
 	// The margin of one pitch leaves room for the components at the outlets,
 	// whose radius is at most one pitch.
-	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch) {
+	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{}) {
 		if cell.Q%o.ChannelStep != 0 || cell.R%o.ChannelStep != 0 {
 			continue
 		}

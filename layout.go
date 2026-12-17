@@ -178,6 +178,12 @@ type Options struct {
 	// grid uses Color.
 	GridColor  string
 	Background string
+	// Outline is the area that the design fills: a trapezoid that spans the
+	// full height of the canvas and is centered horizontally. Its zero value
+	// is the whole canvas. If the outline is narrower than the canvas, Render
+	// fills only the outline with Background, it clips the grid and the layers
+	// to the outline, and it places labels only inside the outline.
+	Outline geometry.Outline
 
 	Grid geometry.Grid
 
@@ -366,6 +372,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		Color:                       o.Color,
 		GridColor:                   o.GridColor,
 		Background:                  o.Background,
+		Outline:                     o.Outline,
 		Grid:                        o.Grid,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
@@ -839,6 +846,9 @@ func validateOptions(o Options) error {
 	}
 	if o.Orientation != "pointy" && o.Orientation != "flat" {
 		return fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")
+	}
+	if err := o.Outline.Validate(o.Width); err != nil {
+		return err
 	}
 	if o.TraceSpacing < 0 || !isFinite(o.TraceSpacing) {
 		return fmt.Errorf("trace spacing must be finite and greater than or equal to zero")

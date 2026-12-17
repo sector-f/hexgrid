@@ -115,7 +115,7 @@ func TestGridPositionToPointUsesFlatTopAxialBasis(t *testing.T) {
 }
 func TestGridCellsRetainPhysicalCentersWithConventionalCoordinates(t *testing.T) {
 	const width, height, pitch = 6.0, 4.0, 0.5
-	cells := gridgeom.Cells(width, height, pitch, "pointy", 0)
+	cells := gridgeom.Cells(width, height, pitch, "pointy", 0, geometry.Outline{})
 	if len(cells) == 0 {
 		t.Fatal("gridgeom.Cells() returned no cells")
 	}

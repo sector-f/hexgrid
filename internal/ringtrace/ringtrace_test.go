@@ -1,9 +1,12 @@
 package ringtrace
 
 import (
+	"math"
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 )
 
@@ -162,5 +165,36 @@ func TestExtensionLeavesTheCanvas(t *testing.T) {
 	none := func(hexgrid.GridPosition) bool { return false }
 	if got := Extension(end, previous, beyond, none, offCanvas); got != nil {
 		t.Errorf("extension = %v, want nil when no position is passable", got)
+	}
+}
+
+func TestBeyondCanvasFollowsTheOutline(t *testing.T) {
+	const width, height, pitch = 10.0, 8.0, 0.5
+	// nearest returns the lattice position whose center is closest to (x, y).
+	nearest := func(x, y float64) hexgrid.GridPosition {
+		best, bestDistance := hexgrid.GridPosition{}, math.Inf(1)
+		for q := -40; q <= 40; q++ {
+			for r := -40; r <= 40; r++ {
+				c := gridgeom.PositionToPoint(q, r, width, height, pitch, "pointy")
+				if d := math.Hypot(c.X-x, c.Y-y); d < bestDistance {
+					best, bestDistance = hexgrid.GridPosition{Q: q, R: r}, d
+				}
+			}
+		}
+		return best
+	}
+	// The left side of the trapezoid runs from (0, 0) to (3, 8), so the bottom
+	// left corner of the canvas lies more than two inches outside it.
+	trapezoid := geometry.Outline{BottomWidth: 4}
+	corner := nearest(0.5, 7.5)
+	center := nearest(width/2, height/2)
+	if !BeyondCanvas(corner, width, height, pitch, "pointy", trapezoid) {
+		t.Error("a position in a cut corner of the trapezoid is not beyond the canvas")
+	}
+	if BeyondCanvas(corner, width, height, pitch, "pointy", geometry.Outline{}) {
+		t.Error("a position in a corner of the canvas is beyond the canvas without an outline")
+	}
+	if BeyondCanvas(center, width, height, pitch, "pointy", trapezoid) {
+		t.Error("the center of the canvas is beyond the canvas")
 	}
 }

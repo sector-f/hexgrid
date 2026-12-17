@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math"
 	"testing"
+
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 func TestPositionToPoint(t *testing.T) {
@@ -51,7 +53,7 @@ func TestCellsRespectMarginAndAreUnique(t *testing.T) {
 	for _, orientation := range []string{"pointy", "flat"} {
 		for _, margin := range []float64{0, 0.3, 1, -0.3} {
 			t.Run(fmt.Sprintf("%s margin %v", orientation, margin), func(t *testing.T) {
-				cells := Cells(width, height, pitch, orientation, margin)
+				cells := Cells(width, height, pitch, orientation, margin, geometry.Outline{})
 				seen := make(map[[2]int]bool, len(cells))
 				for _, cell := range cells {
 					position := [2]int{cell.Q, cell.R}
@@ -88,7 +90,7 @@ func TestCellsRespectMarginAndAreUnique(t *testing.T) {
 
 func TestCellsRejectsInvalidInput(t *testing.T) {
 	for _, pitch := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		if cells := Cells(10, 8, pitch, "pointy", 0); len(cells) != 0 {
+		if cells := Cells(10, 8, pitch, "pointy", 0, geometry.Outline{}); len(cells) != 0 {
 			t.Errorf("Cells() with pitch %v returned %d cells, want none", pitch, len(cells))
 		}
 	}
@@ -98,5 +100,56 @@ func TestSearchSize(t *testing.T) {
 	limit, candidates := SearchSize(10, 8, 0.5)
 	if limit != 39 || candidates != 79*79 {
 		t.Errorf("SearchSize(10, 8, 0.5) = (%g, %g), want (39, %d)", limit, candidates, 79*79)
+	}
+}
+
+func TestCellsDropsCellsOutsideTheOutline(t *testing.T) {
+	const (
+		width, height = 10.0, 8.0
+		pitch, margin = 0.5, 0.25
+	)
+	outline := geometry.Outline{BottomWidth: 4}
+	full := Cells(width, height, pitch, "pointy", margin, geometry.Outline{})
+	narrow := Cells(width, height, pitch, "pointy", margin, outline)
+	if len(narrow) == 0 || len(narrow) >= len(full) {
+		t.Fatalf("the trapezoid keeps %d of %d cells, want some but not all", len(narrow), len(full))
+	}
+
+	kept := map[[2]int]bool{}
+	for _, cell := range narrow {
+		kept[[2]int{cell.Q, cell.R}] = true
+		if !outline.Contains(cell.Center, width, height, margin) {
+			t.Errorf("cell (%d, %d) at %v lies outside the outline", cell.Q, cell.R, cell.Center)
+		}
+	}
+	dropped := 0
+	for _, cell := range full {
+		if kept[[2]int{cell.Q, cell.R}] {
+			continue
+		}
+		dropped++
+		if outline.Contains(cell.Center, width, height, margin) {
+			t.Errorf("cell (%d, %d) at %v lies inside the outline, but Cells dropped it", cell.Q, cell.R, cell.Center)
+		}
+	}
+	if dropped+len(narrow) != len(full) {
+		t.Errorf("the trapezoid keeps %d cells and drops %d, which do not add up to the %d cells of the canvas", len(narrow), dropped, len(full))
+	}
+
+	// The bottom corners of the canvas lie outside the trapezoid, and its top
+	// corners lie inside it.
+	cornerCell := func(x, y float64) bool {
+		for _, cell := range narrow {
+			if math.Abs(cell.Center.X-x) < pitch && math.Abs(cell.Center.Y-y) < pitch {
+				return true
+			}
+		}
+		return false
+	}
+	if cornerCell(margin, height-margin) || cornerCell(width-margin, height-margin) {
+		t.Error("the trapezoid keeps a cell at a bottom corner of the canvas")
+	}
+	if !cornerCell(margin, margin) || !cornerCell(width-margin, margin) {
+		t.Error("the trapezoid drops the cells at the top corners of the canvas")
 	}
 }

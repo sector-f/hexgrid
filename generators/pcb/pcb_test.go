@@ -1193,7 +1193,7 @@ func TestPowerSourceTrapezoidConstrainsLayoutAndRoutes(t *testing.T) {
 			}
 		}
 	}
-	cells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", math.Max(o.PowerSourceComponentRadius+o.ComponentStrokeWidth/2, o.ConnectorInset))
+	cells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", math.Max(o.PowerSourceComponentRadius+o.ComponentStrokeWidth/2, o.ConnectorInset), geometry.Outline{})
 	globalLeft, globalRight := math.Min(bounds.topLeft, bounds.bottomLeft), math.Max(bounds.topRight, bounds.bottomRight)
 	foundOutsideCorner := false
 	for _, cell := range cells {

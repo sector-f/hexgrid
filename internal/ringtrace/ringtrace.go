@@ -9,6 +9,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 )
@@ -255,13 +256,13 @@ func Extension(end, previous, beyond hexgrid.GridPosition, passable, offCanvas f
 }
 
 // BeyondCanvas reports whether the center of p lies more than half a pitch
-// beyond an edge of a canvas of the given size. A terminal pad at such a
-// position lies wholly outside the canvas, so the image crops it. The
-// dimensions are in inches.
-func BeyondCanvas(p hexgrid.GridPosition, width, height, pitch float64, orientation string) bool {
+// beyond an edge of outline on a canvas of the given size. A terminal pad at
+// such a position lies wholly outside the outline, so the image crops it. The
+// zero outline is the whole canvas. The dimensions are in inches.
+func BeyondCanvas(p hexgrid.GridPosition, width, height, pitch float64, orientation string, outline geometry.Outline) bool {
 	// The terminal pad and the lines that meet it lie within half a pitch of
 	// the position's center.
 	clearance := pitch / 2
 	c := gridgeom.PositionToPoint(p.Q, p.R, width, height, pitch, orientation)
-	return c.X < -clearance || c.X > width+clearance || c.Y < -clearance || c.Y > height+clearance
+	return !outline.Contains(c, width, height, -clearance)
 }

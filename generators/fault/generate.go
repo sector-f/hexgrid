@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -118,7 +119,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 func latticeCells(o Options) (map[hexgrid.GridPosition]bool, []hexgrid.GridPosition) {
 	domain := make(map[hexgrid.GridPosition]bool)
 	var cells []hexgrid.GridPosition
-	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch) {
+	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{}) {
 		position := hexgrid.GridPosition{Q: cell.Q, R: cell.R}
 		domain[position] = true
 		cells = append(cells, position)

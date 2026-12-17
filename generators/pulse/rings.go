@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
@@ -71,7 +72,7 @@ type wavefronts struct {
 
 // onCanvas reports whether a terminal pad at p would show on the canvas.
 func (w *wavefronts) onCanvas(p hexgrid.GridPosition) bool {
-	return !ringtrace.BeyondCanvas(p, w.o.Width, w.o.Height, w.o.Pitch, w.o.Orientation)
+	return !ringtrace.BeyondCanvas(p, w.o.Width, w.o.Height, w.o.Pitch, w.o.Orientation, geometry.Outline{})
 }
 
 // interfere builds the rings of the emitters and lets them interfere. Where
@@ -95,7 +96,7 @@ func interfere(ctx context.Context, o Options, emitters []emitter) (*wavefronts,
 // canvas ends at a terminal pad that lies wholly outside the image.
 func domain(o Options) map[hexgrid.GridPosition]bool {
 	result := make(map[hexgrid.GridPosition]bool)
-	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, -1.5*o.Pitch) {
+	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, -1.5*o.Pitch, geometry.Outline{}) {
 		result[hexgrid.GridPosition{Q: c.Q, R: c.R}] = true
 	}
 	return result

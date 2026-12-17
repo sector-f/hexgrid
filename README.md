@@ -32,7 +32,7 @@ The `geometry.Grid` type describes this lattice:
 | `Pitch` | Center-to-center distance between neighboring cells, in inches. |
 | `Radius` | Distance from a hexagon's center to one of its vertices, in inches. |
 | `StrokeWidth` | Width of the background hexagon outlines, in inches. A width of zero omits the grid from the SVG. |
-| `OmitPartial` | When true, omit background hexagons whose stroked outlines would extend beyond the canvas. |
+| `OmitPartial` | When true, omit background hexagons whose stroked outlines would extend beyond the canvas, or beyond `Options.Outline` if the outline is narrower than the canvas. |
 
 Grid pitch and hexagon radius are independent. The pitch determines the spacing of the coordinate lattice; the radius determines the size of the visible background hexagons. The radius, pitch, and stroke width should be chosen so neighboring outlines do not overlap unless that appearance is intentional.
 
@@ -160,6 +160,12 @@ Each layer needs a unique `Name`, which must start with a lowercase letter and c
 If a layer's `Color` is empty, the layer uses `Options.Color`. To make a layer glow, set its `GlowEnabled` field to `true`, and set its `GlowBlurRadius` and `GlowOpacity` fields to values greater than zero. The constants `DefaultGlowBlurRadius` and `DefaultGlowOpacity` hold useful starting values.
 
 The `Color`, `GridColor`, `Background`, and `LabelColor` options and the `Color` of each layer accept a `#RGB` or `#RRGGBB` hex color, or a color name of 1 to 32 ASCII letters, which includes `none` and `transparent`. `Render` does not check that a name is a real CSS color. `GridColor`, `Background`, `LabelColor`, and the color of a layer may also be empty. `Render` returns an error for any other value, including `rgb()`, `hsl()`, `url()`, and 8-digit hex values.
+
+### Outline
+
+`Options.Outline` narrows the top or the bottom of the area that the design fills, for example to fit the back panel of a jacket. The outline is a trapezoid that spans the full height of the canvas and is centered horizontally. Its `TopWidth` and `BottomWidth` fields are the widths of its top and bottom edges, in inches, and a width of zero means the full width of the canvas. The zero `geometry.Outline` therefore covers the whole canvas, and `Render` draws the scene exactly as it would without an outline. `Render` returns an error if either width is negative or greater than the canvas width.
+
+If the outline is narrower than the canvas, `Render` fills only the outline with `Background`, and it clips the background grid and every layer to the outline. A trace that runs past a slanted side therefore ends at that side, in the same way that the canvas edge crops a trace that runs past it. `Render` places labels only inside the outline, and `Grid.OmitPartial` omits the background hexagons that extend beyond the outline. `Render` does not move components or traces into the outline, so a scene that should fill the outline must place them inside it.
 
 ### Labels
 

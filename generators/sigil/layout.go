@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
@@ -141,7 +142,7 @@ func newBuilder(o Options, rng *rand.Rand) *builder {
 		removed:  make(map[int]bool),
 	}
 	radius := (min(o.Width, o.Height)/2 - o.Pitch) / o.Pitch
-	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch) {
+	for _, cell := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, geometry.Outline{}) {
 		p := hexgrid.GridPosition{Q: cell.Q, R: cell.R}
 		// q*q + q*r + r*r is the squared distance from the center in
 		// pitches. Integer arithmetic keeps the circle exactly symmetric.

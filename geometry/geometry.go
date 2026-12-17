@@ -166,12 +166,19 @@ type Layer struct {
 // layers in order, so that each layer appears above the layers before it. Within
 // a layer, it draws the traces, the components, the labels, and then the
 // terminal pads.
+//
+// If Outline does not cover the whole canvas, the renderer fills only the
+// outline with the background color, and it clips the grid and the layers to
+// the outline, so that lines that run past a slanted side end at that side.
 type Scene struct {
 	Width, Height float64
 	Orientation   string
 	Color         string
 	GridColor     string
 	Background    string
+	// Outline is the area that the design fills. Its zero value is the whole
+	// canvas.
+	Outline Outline
 
 	Grid   Grid
 	Layers []Layer
@@ -334,6 +341,12 @@ func labelFits(scene Scene, ownerLayer int, owner Component, candidate Label, re
 		bounds.MaxX > scene.Width-request.ObjectGap || bounds.MaxY > scene.Height-request.ObjectGap {
 		return fmt.Errorf("label extends beyond the canvas")
 	}
+	// The outline is convex, so the label lies inside it if its corners do.
+	for _, corner := range rectCorners(bounds) {
+		if !scene.Outline.Contains(corner, scene.Width, scene.Height, request.ObjectGap) {
+			return fmt.Errorf("label extends beyond the outline")
+		}
+	}
 
 	baseAngle := OrientationBaseAngle(scene.Orientation)
 	if candidate.Inside {
@@ -413,16 +426,24 @@ func Render(scene Scene) string {
 		fmt.Sprintf(`height="%.3f"`, scene.Height*cssPixelsPerInch),
 	)
 
+	outlined := !scene.Outline.IsRectangle(scene.Width)
 	if bg := strings.ToLower(strings.TrimSpace(scene.Background)); bg != "none" &&
 		bg != "transparent" && bg != "" {
+		fill := fmt.Sprintf("fill:%s;stroke:none", html.EscapeString(scene.Background))
 		canvas.Group(`id="background-fill"`)
-		canvas.Rect(
-			0, 0,
-			int(math.Round(viewWidth)),
-			int(math.Round(viewHeight)),
-			fmt.Sprintf("fill:%s;stroke:none", html.EscapeString(scene.Background)),
-		)
+		if outlined {
+			drawPolygon(canvas, scene.Outline.Polygon(scene.Width, scene.Height), fill)
+		} else {
+			canvas.Rect(0, 0, int(math.Round(viewWidth)), int(math.Round(viewHeight)), fill)
+		}
 		canvas.Gend()
+	}
+
+	// The viewport crops whatever runs past the edges of the canvas. If the
+	// outline is narrower than the canvas, a clip path crops whatever runs past
+	// the outline in the same way.
+	if outlined {
+		canvas.Group(fmt.Sprintf(`clip-path="url(#%s)"`, outlineClipPathID))
 	}
 
 	// Layer 1: continue grid hexagons beyond the canvas edge unless configured otherwise.
@@ -434,8 +455,11 @@ func Render(scene Scene) string {
 		drawLayer(canvas, scene, layer)
 	}
 
+	if outlined {
+		canvas.Gend()
+	}
 	canvas.End()
-	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene))
+	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene)+outlineDefinitions(scene))
 }
 
 // layerColor returns the color in which the renderer draws the layer's traces,
@@ -565,9 +589,14 @@ func drawBackgroundGrid(canvas *svgo.SVG, scene Scene) {
 		`stroke-linejoin="round"`,
 	)
 	for _, center := range gridCellCenters(scene.Width, scene.Height, scene.Grid.Pitch, scene.Orientation, -scene.Grid.Radius) {
-		if scene.Grid.OmitPartial && !hexagonFullyInsideCanvas(
+		// The clip path hides a hexagon that lies wholly outside the outline,
+		// so the renderer leaves it out.
+		if !scene.Outline.Contains(center, scene.Width, scene.Height, -scene.Grid.Radius) {
+			continue
+		}
+		if scene.Grid.OmitPartial && !hexagonFullyInsideOutline(
 			center.X, center.Y, scene.Grid.Radius, scene.Grid.StrokeWidth,
-			scene.Width, scene.Height, scene.Orientation,
+			scene.Width, scene.Height, scene.Orientation, scene.Outline,
 		) {
 			continue
 		}
@@ -842,10 +871,12 @@ func gridCellCenters(width, height, pitch float64, orientation string, margin fl
 	return result
 }
 
-func hexagonFullyInsideCanvas(cx, cy, radius, strokeWidth, width, height float64, orientation string) bool {
+// hexagonFullyInsideOutline reports whether the stroked outline of a hexagon
+// lies wholly inside the outline of a canvas of the given size.
+func hexagonFullyInsideOutline(cx, cy, radius, strokeWidth, width, height float64, orientation string, outline Outline) bool {
 	margin := strokeWidth / 2
 	for _, vertex := range HexVertices(cx, cy, radius, orientation) {
-		if vertex.X < margin || vertex.X > width-margin || vertex.Y < margin || vertex.Y > height-margin {
+		if !outline.Contains(vertex, width, height, margin) {
 			return false
 		}
 	}
