@@ -1,6 +1,6 @@
 # Virus examples
 
-These images show the `virus` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the generator builds the network and simulates the outbreak.
+These images show the `virus` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. Every command also passes `--label-font 'DejaVu Sans Mono'`, so that the labels land in the same places on every machine, and the descriptions below leave that flag out. The [generator's README](../README.md) explains how the generator builds the network and simulates the outbreak.
 
 ## Default options
 

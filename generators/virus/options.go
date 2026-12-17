@@ -125,6 +125,14 @@ type Options struct {
 	// follow their subnet's own /24, such as SW-5.4, SW-5.4.1, or DB-5.4.1 in
 	// 10.5.4.0/24. Each label is best effort.
 	HostLabels bool
+	// LabelFont is the font family of the labels. The generator asks
+	// Fontconfig for the font to measure the labels, and the SVG names the
+	// family without embedding the font, so the SVG viewer looks the family
+	// up on its own system. The family "monospace" selects a different font
+	// on each machine, so name a specific family, such as "DejaVu Sans
+	// Mono", to place the labels the same way on every machine. If LabelFont
+	// is empty or holds only spaces, the generator uses "monospace".
+	LabelFont string
 	// LabelFontSize is the size of the label text, in points (1/72 inch).
 	LabelFontSize float64
 
@@ -183,6 +191,7 @@ func DefaultOptions() Options {
 		Heat:                        true,
 		SubnetLabels:                true,
 		OriginLabel:                 "ORIGIN",
+		LabelFont:                   "monospace",
 		LabelFontSize:               5,
 		Pitch:                       0.18,
 		ComponentStrokeWidth:        0.005,
@@ -217,6 +226,10 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if o.Background == "" {
 		o.Background = "none"
+	}
+	o.LabelFont = strings.TrimSpace(o.LabelFont)
+	if o.LabelFont == "" {
+		o.LabelFont = "monospace"
 	}
 	if o.Orientation == "" {
 		o.Orientation = "pointy"

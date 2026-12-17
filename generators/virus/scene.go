@@ -422,6 +422,7 @@ func renderOptions(o Options) hexgrid.Options {
 	r.TraceStrokeWidth = o.TraceStrokeWidth
 	r.TraceSpacing = o.TraceSpacing
 	r.NodeRadius = o.NodeRadius
+	r.LabelFontFamily = o.LabelFont
 	r.LabelFontSize = o.LabelFontSize
 	return r
 }

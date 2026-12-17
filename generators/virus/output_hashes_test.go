@@ -12,21 +12,19 @@
 // that reordering the fields of Options does not change the hashes.
 //
 // The hashes depend on the label font, because the font's metrics decide where
-// the labels go. The test therefore draws the labels in DejaVu Sans Mono, which
-// the CI workflow installs, instead of the renderer's default family,
+// the labels go. Every option set therefore draws the labels in DejaVu Sans
+// Mono, which the CI workflow installs, instead of the default family,
 // "monospace". Fontconfig resolves "monospace" to a different font on each
 // machine.
 
 package virus
 
 import (
-	"context"
 	"crypto/sha256"
 	"fmt"
 	"strings"
 	"testing"
 
-	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/goldentest"
 )
 
@@ -35,22 +33,6 @@ const hashSeeds = 10
 
 // hashLabelFont is the font family of the labels in the hashed SVGs.
 const hashLabelFont = "DejaVu Sans Mono"
-
-// generateWithHashFont is like Generate, but it draws the labels in
-// hashLabelFont, so that the SVG does not depend on the machine's default
-// monospace font.
-func generateWithHashFont(opts Options) (string, error) {
-	scene, err := GenerateScene(context.Background(), opts)
-	if err != nil {
-		return "", err
-	}
-	scene.Options.LabelFontFamily = hashLabelFont
-	svg, err := hexgrid.Render(scene)
-	if err != nil {
-		return "", fmt.Errorf("render virus image: %w", err)
-	}
-	return svg, nil
-}
 
 func TestOutputHashesGolden(t *testing.T) {
 	if goldentest.RaceEnabled {
@@ -103,11 +85,12 @@ func TestOutputHashesGolden(t *testing.T) {
 			for seed := range int64(hashSeeds) {
 				opts := DefaultOptions()
 				set.configure(&opts)
+				opts.LabelFont = hashLabelFont
 				opts.Seed = new(seed)
 
 				// An error is recorded instead of failing the test, so that a
 				// change that adds or removes an error appears in the diff.
-				svg, err := generateWithHashFont(opts)
+				svg, err := Generate(opts)
 				if err != nil {
 					fmt.Fprintf(&lines, "seed=%d error=%v\n", seed, err)
 					continue

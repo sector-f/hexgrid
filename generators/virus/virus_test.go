@@ -651,6 +651,30 @@ func TestOriginLabelMarksPatientZero(t *testing.T) {
 	}
 }
 
+func TestLabelFontSelectsTheFontFamily(t *testing.T) {
+	opts := DefaultOptions()
+	opts.Seed = new(int64(2))
+	opts.LabelFont = " DejaVu Sans Mono "
+	scene, err := GenerateScene(t.Context(), opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := scene.Options.LabelFontFamily; got != "DejaVu Sans Mono" {
+		t.Errorf("label font family = %q, want the trimmed family DejaVu Sans Mono", got)
+	}
+
+	for _, font := range []string{"", "  "} {
+		opts.LabelFont = font
+		o, err := normalizeOptions(opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if o.LabelFont != "monospace" {
+			t.Errorf("label font %q normalizes to %q, want monospace", font, o.LabelFont)
+		}
+	}
+}
+
 func TestSubnetLabelsShowOnlyAddresses(t *testing.T) {
 	opts := DefaultOptions()
 	opts.Seed = new(int64(2))
