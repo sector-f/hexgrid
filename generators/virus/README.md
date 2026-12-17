@@ -138,7 +138,7 @@ All dimensions are in inches. The sizes of the devices are fractions of `Pitch`,
 | `SubnetLabels` | `true` | Labels the core, the routers, and the firewalls with address ranges. |
 | `OriginLabel` | `"ORIGIN"` | Text of the label beside patient zero. If it is empty, the generator does not label patient zero. |
 | `HostLabels` | `false` | Labels the switches and the databases with host names. |
-| `LabelFont` | `"monospace"` | Font family of the labels. The SVG names the family without embedding the font. Fontconfig resolves `"monospace"` to a different font on each machine, so name a specific family, such as `"DejaVu Sans Mono"`, to place the labels the same way everywhere. |
+| `LabelFont` | `"monospace"` | Font family of the labels. |
 | `LabelFontSize` | `5` | Size of the label text, in points. |
 | `Pitch` | `0.18` | Distance between neighboring lattice positions. |
 | `ComponentStrokeWidth` | `0.005` | Outline width of the devices. |

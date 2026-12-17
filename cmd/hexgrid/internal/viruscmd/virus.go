@@ -68,7 +68,7 @@ func bindVirusFlags(flags *pflag.FlagSet) *virusFlags {
 	flags.BoolVar(&opts.SubnetLabels, "subnet-labels", opts.SubnetLabels, "Label the core, the routers, and the firewalls with address ranges that follow the backbone, where the labels fit.")
 	flags.StringVar(&opts.OriginLabel, "origin-label", opts.OriginLabel, "Text of the label beside the device where the outbreak started, where the label fits; an empty text leaves the device unlabeled.")
 	flags.BoolVar(&opts.HostLabels, "host-labels", opts.HostLabels, "Label the switches and the databases with host names after their subnet's own /24, where the labels fit.")
-	flags.StringVar(&opts.LabelFont, "label-font", opts.LabelFont, "Label font family; name a specific family, such as 'DejaVu Sans Mono', to place the labels the same way on every machine.")
+	flags.StringVar(&opts.LabelFont, "label-font", opts.LabelFont, "Label font family.")
 	flags.Float64Var(&opts.LabelFontSize, "label-font-size", opts.LabelFontSize, "Label font size in points.")
 
 	flags.Float64Var(&opts.Pitch, "pitch", opts.Pitch, "Center-to-center spacing of neighboring grid positions, in inches.")

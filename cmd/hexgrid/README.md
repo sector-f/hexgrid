@@ -1101,7 +1101,7 @@ The [package README](../../generators/virus/README.md#options) explains each opt
 | `--subnet-labels` | `true` | Labels the core, the routers, and the firewalls with address ranges that follow the backbone. Each firewall shows its subnet's own `/24`, such as `10.5.3.0/24`. A router joins subnets behind it and shows a range that contains their ranges, such as `10.5.0.0/16` for a router that links to the core or `10.5.2.0/23` for a router that joins `10.5.2.0/24` and `10.5.3.0/24`. |
 | `--origin-label` | `ORIGIN` | Text of the label beside the device where the outbreak started. Pass `--origin-label ""` to leave that device unlabeled. |
 | `--host-labels` | `false` | Labels the switches and the databases with host names that follow their subnet's own `/24`, such as `SW-5.4.1` or `DB-5.4.1` in `10.5.4.0/24`. |
-| `--label-font` | `monospace` | Label font family. Name a specific family, such as `'DejaVu Sans Mono'`, to place the labels the same way on every machine. |
+| `--label-font` | `monospace` | Label font family. |
 | `--label-font-size` | `5` | Label font size, in points. |
 | `--pitch` | `0.18` | Distance between neighboring lattice positions. The device sizes scale with the pitch. |
 | `--component-stroke-width` | `0.005` | Device outline width. |
