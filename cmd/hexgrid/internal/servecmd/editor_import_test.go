@@ -22,6 +22,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/truchet"
 	"github.com/sector-f/hexgrid/generators/vault"
+	"github.com/sector-f/hexgrid/generators/virus"
 )
 
 // defaultScenes returns a function for each generator that builds the scene
@@ -91,6 +92,13 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := pulse.DefaultOptions()
 			o.Seed = &seed
 			return pulse.GenerateScene(ctx, o)
+		},
+		"virus": func() (hexgrid.Scene, error) {
+			o := virus.DefaultOptions()
+			// The editor cannot show labels, so it would warn about them.
+			o.SubnetLabels = false
+			o.Seed = &seed
+			return virus.GenerateScene(ctx, o)
 		},
 	}
 }

@@ -1,0 +1,95 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Virus Generator{{end}}
+{{define "subtitle"}}Release a virus into a simulated network and watch it spread from device to device.{{end}}
+{{define "accentColors"}}--accent: #e01b24;
+      --accent-hover: #ff4f57;
+      --accent-border: #b8141c;
+      --accent-ink: #2a0507;{{end}}
+{{define "newImageLabel"}}Generate a new network{{end}}
+{{define "seedHint"}}A fixed seed keeps the same network and the same outbreak while you change colors and drawing settings. With a fixed seed, a larger step count shows the same outbreak later on. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating the initial outbreak…{{end}}
+{{define "emptyState"}}The generated outbreak will appear here.{{end}}
+{{define "previewAlt"}}Generated virus SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector image currently shown in the preview.{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          <div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>
+          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="baseColor">Network color</label><input id="baseColor" name="BaseColor" type="color"></div>
+          <div class="field"><label for="accentColor">Virus color</label><input id="accentColor" name="AccentColor" type="color"></div>
+          <div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="#0b0b16"></div>
+        </div>
+        <div class="hint">The network color draws the devices and the links that the virus has not used, and the virus color draws everything that the virus has reached. The generator also derives a brighter color for recent infections and a darker color for old infections from the virus color. Choosing a preset replaces the network, virus, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Network</div>
+        <div class="fields">
+          <div class="field full"><label for="subnets">Subnets</label><input id="subnets" name="Subnets" type="number" min="1" step="1" required></div>
+          <div class="field"><label for="iotReduction">IoT reduction</label><input id="iotReduction" name="IoTReduction" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="deviceSpacing">Device spacing (in)</label><input id="deviceSpacing" name="DeviceSpacing" type="number" min="0" step="0.01" required></div>
+        </div>
+        <div class="hint">The generator divides the canvas into subnets, and it places fewer subnets if the canvas has no room for more. Each subnet holds switches, servers, workstations, and smaller devices, and a backbone links the subnets to the core router at the center. The printers, cameras, and sensors are the small filled hexagons. The IoT reduction, from 0 to 1, is the fraction of them that the generator replaces with other devices. The device spacing is the extra room between any two devices, so a larger spacing places fewer devices.</div>
+
+        <div class="section-title">Outbreak</div>
+        <div class="fields">
+          <div class="field"><label for="steps">Steps</label><input id="steps" name="Steps" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="virulence">Virulence</label><input id="virulence" name="Virulence" type="number" min="0.01" step="0.1" required></div>
+        </div>
+        <div class="hint">The virus starts at one workstation in the subnet farthest from the core. In each step, every infected device infects each of its neighbors with a chance that depends on the neighbor's kind. The virulence multiplies every one of those chances.</div>
+
+        <div class="section-title">Drawing the outbreak</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="ageRings" name="AgeRings" type="checkbox"><label for="ageRings">Show the age of each infection</label></div>
+          <div class="field full check-field"><input id="flowLines" name="FlowLines" type="checkbox"><label for="flowLines">Widen the links that carried the virus farther</label></div>
+          <div class="field full check-field"><input id="packets" name="Packets" type="checkbox"><label for="packets">Show the payloads in transit</label></div>
+          <div class="field full check-field"><input id="heat" name="Heat" type="checkbox"><label for="heat">Make recent infections glow</label></div>
+        </div>
+        <div class="hint">With the age shown, a device that the virus infected earlier gets a larger overlay with more rings. A link that carried the virus to many devices gets up to three traces. A payload in transit is a short stub beside a link, with a terminal pad at its tip, and its length shows how far the payload has traveled. The terminal radius below sets the size of the pad. With glowing recent infections, the front of the outbreak glows and old infections fade to a dark color.</div>
+
+        <div class="section-title">Labels</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="subnetLabels" name="SubnetLabels" type="checkbox"><label for="subnetLabels">Label the subnets with address ranges</label></div>
+          <div class="field full check-field"><input id="hostLabels" name="HostLabels" type="checkbox"><label for="hostLabels">Label the switches and databases</label></div>
+          <div class="field full"><label for="labelFontSize">Label font size (pt)</label><input id="labelFontSize" name="LabelFontSize" type="number" min="0.5" step="0.5" required></div>
+        </div>
+        <div class="hint">The subnet labels name each firewall's address range and mark the subnet where the outbreak started. The host labels name the switches and databases, such as SW-3.1 or DB-3.1. The generator leaves out any label that would overlap something, so a larger device spacing leaves room for more labels.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          <div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentStrokeWidth">Device stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
+          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
+        </div>
+        <div class="hint">Device sizes scale with the pitch. A smaller pitch fits more devices on the same canvas. The generator draws a link that carried the virus with fewer traces wherever the devices at its ends are too small to hold all of them.</div>
+
+        <div class="section-title">Network glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable glow on the network</label></div>
+          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+
+        <div class="section-title">Virus glow</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable glow on the virus</label></div>
+          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
+          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+        </div>
+        <div class="hint">If recent infections glow, their glow is wider and stronger than these settings, and old infections do not glow.</div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          <div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
+        </div>
+{{end}}

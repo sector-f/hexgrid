@@ -57,6 +57,7 @@ var generatorPages = []generatorPage{
 	{Name: "landscape", Title: "Landscape", Color: "#8c7bff", Description: "A camera looks across mountains, lakes, and sea, and the view comes out as a halftone print with haze and a setting sun."},
 	{Name: "fault", Title: "Fault", Color: "#ff4d6d", Description: "Fractures burst from impact points and tear through a perfectly regular substrate, severing every trace in their way."},
 	{Name: "pulse", Title: "Pulse", Color: "#ff4d6d", Description: "Hexagonal ripples spread from several emitters, merge where they meet in phase, and tear apart where they meet out of phase."},
+	{Name: "virus", Title: "Virus", Color: "#e01b24", Description: "A virus escapes from one workstation and spreads through a simulated network, and its front glows as it moves from subnet to subnet."},
 }
 
 // editorPage describes the editor. The landing page and the navigation bar

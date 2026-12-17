@@ -87,4 +87,10 @@ dark='#0b0b16'
 ./hexgrid pulse --seed 3 -W 10 -H 6 --background "$dark" \
   -o pulse.svg
 
+# The virus card uses a larger pitch than the default, so that its devices
+# are large enough to read on a small card.
+./hexgrid virus --seed 1 -W 10 -H 6 --background "$dark" \
+  --pitch 0.24 --steps 35 \
+  -o virus.svg
+
 rm hexgrid

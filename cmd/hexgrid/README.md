@@ -1208,6 +1208,7 @@ The pages use the following routes. You can also call the APIs directly.
 | `GET /landscape` | The landscape generator page. |
 | `GET /fault` | The fault generator page. |
 | `GET /pulse` | The pulse generator page. |
+| `GET /virus` | The virus generator page. |
 | `GET /editor` | The editor. |
 | `POST /api/circuit/generate` | The circuit generation API. |
 | `POST /api/pcb/generate` | The PCB generation API. |
@@ -1222,6 +1223,7 @@ The pages use the following routes. You can also call the APIs directly.
 | `POST /api/landscape/generate` | The landscape generation API. |
 | `POST /api/fault/generate` | The fault generation API. |
 | `POST /api/pulse/generate` | The pulse generation API. |
+| `POST /api/virus/generate` | The virus generation API. |
 | `POST /api/editor/render` | The editor's rendering API. |
 | `POST /api/editor/import` | The API that converts a generator's SVG into an editor layout. |
 
