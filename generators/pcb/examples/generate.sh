@@ -30,4 +30,8 @@ dark='#0b0b16'
   --component-branch-count 8 --pad-branch-count 8 \
   -o 04-all-trace-kinds.svg
 
+./hexgrid pcb --seed 7 --background "$dark" --accent-glow \
+  --bottom-width 6 --bottom-power-source-count 5 \
+  -o 05-narrow-bottom.svg
+
 rm hexgrid

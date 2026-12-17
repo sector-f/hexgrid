@@ -55,7 +55,7 @@ Every length is in inches, except the circuit generator's `--label-font-size`, w
 
 `--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, pulse, and virus generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
-`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. The district, Truchet, vault, landscape, and virus generators have these flags so far.
+`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. The PCB, district, Truchet, vault, landscape, and virus generators have these flags so far.
 
 ### Colors and glow
 
@@ -290,6 +290,7 @@ Change the signal and power colors:
 | `-o, --output` | `pcb.svg` | SVG file to write. |
 | `-W, --width` | `10` | Canvas width. |
 | `-H, --height` | `8` | Canvas height. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the board. A width of 0 uses the full canvas width. |
 | `--base-color` | `#396CF8` | Color for ordinary components and signal traces. |
 | `--accent-color` | `#FF6A00` | Color for power feeds, connected power-entry cores, and optional inter-cluster traces. |
 | `--background` | `none` | Canvas fill. Use `none` or `transparent` for no fill. |
@@ -310,7 +311,6 @@ Change the signal and power colors:
 | `--min-power-sources-per-cluster` | `1` | Minimum active power feeds per cluster; 0 permits unpowered clusters. |
 | `--max-power-sources-per-cluster` | `1` | Maximum active power feeds per cluster; values up to 6 are supported. |
 | `--constrain-components-to-power-source-span` | `false` | Restrict components and all routes to the horizontal span between the leftmost and rightmost active power contacts. |
-| `--constrain-layout-to-power-source-trapezoid` | `false` | Restrict components and all routes to the trapezoid connecting the left/right extents of the top and bottom source rows. Requires both rows. |
 | `--pitch` | `0.50` | Center-to-center spacing of neighboring grid positions. |
 | `--component-radius` | `0.26` | Base cluster-component circumradius and fallback for either unset cluster-radius bound. |
 | `--power-source-component-radius` | `0.26` | Fixed circumradius for physical power-source contacts. |
@@ -324,7 +324,7 @@ By default, the first component of each cluster has the full `--component-radius
 
 The inner and middle scales must satisfy `0 < inner < middle < 1`. The component count must be at least `--cluster-count` × `--min-components-per-cluster`.
 
-The two constraint flags keep the components and all of their traces away from the sides of the board. `--constrain-components-to-power-source-span` keeps them between the leftmost and rightmost contacts that receive a feed. `--constrain-layout-to-power-source-trapezoid` keeps them inside the trapezoid whose corners are the ends of the top row and the ends of the bottom row, so it requires both rows. If you enable both flags, the generator uses only the area that both of them allow. If that area is too small to hold the requested components, the generator reports an error instead of placing components outside it.
+`--constrain-components-to-power-source-span` keeps the components and all of their traces between the leftmost and rightmost contacts that receive a feed. If that area is too small to hold the requested components, the generator reports an error instead of placing components outside it. To narrow the board itself, use `--top-width` or `--bottom-width`. The contact rows must then fit inside the narrower edge, so you may need fewer contacts in that row.
 
 #### Traces and terminal pads
 

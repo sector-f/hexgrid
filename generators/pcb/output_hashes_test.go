@@ -36,6 +36,7 @@ func TestOutputHashesGolden(t *testing.T) {
 		configure func(*Options)
 	}{
 		{"default", func(*Options) {}},
+		{"narrow-bottom", func(o *Options) { o.BottomWidth, o.BottomPowerSourceCount = 6, 5 }},
 		{"options", configureOptionsGolden},
 		{"all-features", configureAllFeatures},
 		{"radius-bounds", func(o *Options) {

@@ -30,7 +30,7 @@ func TestPCBOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
 		"--power-source-component-radius=0.21",
 		"--component-max-radius=0.23",
 		"--constrain-components-to-power-source-span",
-		"--constrain-layout-to-power-source-trapezoid",
+		"--bottom-width=7",
 		"--inter-cluster-traces",
 		"--route-attempts=7",
 		"--generation-attempts=6",
@@ -87,8 +87,8 @@ func TestPCBOptionsSupportsPowerSourceAndPlacementOptions(t *testing.T) {
 	if !opts.Generator.ConstrainComponentsToPowerSourceSpan {
 		t.Error("component-span constraint was not enabled")
 	}
-	if !opts.Generator.ConstrainLayoutToPowerSourceTrapezoid {
-		t.Error("power-source trapezoid constraint was not enabled")
+	if opts.Generator.BottomWidth != 7 {
+		t.Errorf("bottom width = %g, want 7", opts.Generator.BottomWidth)
 	}
 	if !opts.Generator.InterClusterTraces {
 		t.Error("inter-cluster traces were not enabled")

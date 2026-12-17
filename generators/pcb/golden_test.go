@@ -25,7 +25,6 @@ func configureOptionsGolden(o *Options) {
 	o.Background = "#111111"
 	o.ClusterCount = 10
 	o.ComponentCount = 50
-	o.ConstrainLayoutToPowerSourceTrapezoid = true
 	o.BaseGlow = true
 	o.AccentGlow = true
 	o.InterClusterTraces = true

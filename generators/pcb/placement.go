@@ -142,8 +142,8 @@ func selectPowerSourceRow(rows map[int][]gridgeom.Cell, count int, top bool, spa
 		}
 	}
 	if outermost < 0 {
-		return nil, fmt.Errorf("%s power-source row does not fit: need %d contacts spanning %d grid cells at %q spacing, but the widest available grid row has %d cells",
-			rowName, count, requiredSpan, spacing, widestRow)
+		return nil, fmt.Errorf("%s power-source row does not fit: need %d contacts spanning %d grid cells at %q spacing, but the widest available grid row has %d cells; reduce the %s power-source count, use adjacent spacing, or widen the canvas or its %s width",
+			rowName, count, requiredSpan, spacing, widestRow, rowName, rowName)
 	}
 
 	selected := candidates[outermost]
@@ -209,14 +209,6 @@ func placeClusters(
 	// clearance keeps components away from the row; this explicit check prevents
 	// regressions if the clearance changes later.
 	sourceRows := powerSourceRowIDs(topSources, bottomSources)
-	var trapezoid *powerSourceTrapezoid
-	if o.ConstrainLayoutToPowerSourceTrapezoid {
-		bounds, err := newPowerSourceTrapezoid(topSources, bottomSources, o)
-		if err != nil {
-			return nil, nil, err
-		}
-		trapezoid = &bounds
-	}
 	candidates := make([]hexgrid.GridPosition, 0, len(allCells))
 	for _, cell := range allCells {
 		if sourceRows[cell.R] {
@@ -228,11 +220,7 @@ func placeClusters(
 		if len(bottomSources) > 0 && cell.Center.Y > bottomY-1.6*o.Pitch {
 			continue
 		}
-		position := hexgrid.GridPosition{Q: cell.Q, R: cell.R}
-		if trapezoid != nil && !trapezoid.contains(position, o) {
-			continue
-		}
-		candidates = append(candidates, position)
+		candidates = append(candidates, hexgrid.GridPosition{Q: cell.Q, R: cell.R})
 	}
 	sort.Slice(candidates, func(i, j int) bool {
 		if candidates[i].Q != candidates[j].Q {
@@ -285,14 +273,6 @@ func placeClusters(
 		if o.ConstrainComponentsToPowerSourceSpan {
 			attemptCandidates = candidatesWithinPowerSourceSpan(attemptCandidates, spanSources, o)
 			attemptAllowedRoutes = routingCellsWithinPowerSourceSpan(attemptAllowedRoutes, spanSources, o)
-			if len(attemptCandidates) < o.ComponentCount {
-				constrainedCandidatesFailed = true
-				continue
-			}
-		}
-		if trapezoid != nil {
-			attemptCandidates = candidatesWithinPowerSourceTrapezoid(attemptCandidates, *trapezoid, o)
-			attemptAllowedRoutes = routingCellsWithinPowerSourceTrapezoid(attemptAllowedRoutes, *trapezoid, o)
 			if len(attemptCandidates) < o.ComponentCount {
 				constrainedCandidatesFailed = true
 				continue
@@ -570,56 +550,6 @@ func candidatesWithinPowerSourceSpan(
 	for _, candidate := range candidates {
 		x := gridgeom.PositionToPoint(candidate.Q, candidate.R, o.Width, o.Height, o.Pitch, "pointy").X
 		if x >= minimumX-epsilon && x <= maximumX+epsilon {
-			filtered = append(filtered, candidate)
-		}
-	}
-	return filtered
-}
-
-type powerSourceTrapezoid struct {
-	topY, bottomY           float64
-	topLeft, topRight       float64
-	bottomLeft, bottomRight float64
-}
-
-func newPowerSourceTrapezoid(topSources, bottomSources []hexgrid.GridPosition, o Options) (powerSourceTrapezoid, error) {
-	if len(topSources) == 0 || len(bottomSources) == 0 {
-		return powerSourceTrapezoid{}, fmt.Errorf("power-source trapezoid requires both top and bottom source rows")
-	}
-	topLeft := gridgeom.PositionToPoint(topSources[0].Q, topSources[0].R, o.Width, o.Height, o.Pitch, "pointy")
-	topRight := gridgeom.PositionToPoint(topSources[len(topSources)-1].Q, topSources[len(topSources)-1].R, o.Width, o.Height, o.Pitch, "pointy")
-	bottomLeft := gridgeom.PositionToPoint(bottomSources[0].Q, bottomSources[0].R, o.Width, o.Height, o.Pitch, "pointy")
-	bottomRight := gridgeom.PositionToPoint(bottomSources[len(bottomSources)-1].Q, bottomSources[len(bottomSources)-1].R, o.Width, o.Height, o.Pitch, "pointy")
-	if bottomLeft.Y <= topLeft.Y {
-		return powerSourceTrapezoid{}, fmt.Errorf("cannot construct power-source trapezoid: bottom row must be below the top row")
-	}
-	return powerSourceTrapezoid{
-		topY: topLeft.Y, bottomY: bottomLeft.Y,
-		topLeft: topLeft.X, topRight: topRight.X,
-		bottomLeft: bottomLeft.X, bottomRight: bottomRight.X,
-	}, nil
-}
-
-func (b powerSourceTrapezoid) contains(position hexgrid.GridPosition, o Options) bool {
-	point := gridgeom.PositionToPoint(position.Q, position.R, o.Width, o.Height, o.Pitch, "pointy")
-	const epsilon = 1e-9
-	if point.Y < b.topY-epsilon || point.Y > b.bottomY+epsilon {
-		return false
-	}
-	t := (point.Y - b.topY) / (b.bottomY - b.topY)
-	left := b.topLeft + (b.bottomLeft-b.topLeft)*t
-	right := b.topRight + (b.bottomRight-b.topRight)*t
-	return point.X >= left-epsilon && point.X <= right+epsilon
-}
-
-func candidatesWithinPowerSourceTrapezoid(
-	candidates []hexgrid.GridPosition,
-	bounds powerSourceTrapezoid,
-	o Options,
-) []hexgrid.GridPosition {
-	filtered := make([]hexgrid.GridPosition, 0, len(candidates))
-	for _, candidate := range candidates {
-		if bounds.contains(candidate, o) {
 			filtered = append(filtered, candidate)
 		}
 	}

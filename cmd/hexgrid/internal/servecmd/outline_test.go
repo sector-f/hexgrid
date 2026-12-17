@@ -44,6 +44,16 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"pcb": func() (genopts.Canvas, error) {
+			// The default contact rows are wider than the narrower edges.
+			pcbBody := strings.Replace(body, "{", `{"TopPowerSourceCount": 4, "BottomPowerSourceCount": 4, `, 1)
+			r, err := decodePCBRequest(strings.NewReader(pcbBody))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 		"landscape": func() (genopts.Canvas, error) {
 			r, err := decodeLandscapeRequest(strings.NewReader(body))
 			if err != nil {

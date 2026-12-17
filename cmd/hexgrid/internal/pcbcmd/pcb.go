@@ -48,6 +48,7 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 
 	flags.StringVarP(&opts.Output, "output", "o", opts.Output, "Output SVG filename.")
 	optflags.BindPointyCanvas(flags, &opts.Generator.Canvas)
+	optflags.BindOutline(flags, &opts.Generator.Canvas)
 	optflags.BindPalette(flags, &opts.Generator.Palette, "Color for ordinary components, source contacts, and signal traces.", "Color exclusively for power feeds and connected power-entry cores.")
 	optflags.BindLattice(flags, &opts.Generator.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.Generator.BackgroundGrid)
@@ -84,7 +85,6 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 	f.powerSourceStyle = string(opts.Generator.PowerSourceStyle)
 	flags.StringVar(&f.powerSourceStyle, "power-source-style", f.powerSourceStyle, "Base-layer style for rendered power contacts: 'single' or 'double'.")
 	flags.BoolVar(&opts.Generator.ConstrainComponentsToPowerSourceSpan, "constrain-components-to-power-source-span", opts.Generator.ConstrainComponentsToPowerSourceSpan, "Keep ordinary components and their traces horizontally between the leftmost and rightmost active power sources.")
-	flags.BoolVar(&opts.Generator.ConstrainLayoutToPowerSourceTrapezoid, "constrain-layout-to-power-source-trapezoid", opts.Generator.ConstrainLayoutToPowerSourceTrapezoid, "Keep components and all routes inside the trapezoid bounded by the top and bottom power-source rows.")
 	flags.Float64Var(&opts.Generator.ConnectorInset, "connector-inset", opts.Generator.ConnectorInset, "Requested gap between each enabled power-source row and its nearest canvas edge, in inches.")
 
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different pattern each run.")

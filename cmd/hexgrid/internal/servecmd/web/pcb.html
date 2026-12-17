@@ -21,10 +21,11 @@
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
           {{template "canvasSizeFields"}}
+          {{template "outlineFields"}}
           {{template "paletteColorFields" .}}
           {{template "backgroundFields" "#141314"}}
         </div>
-        <div class="hint">Choosing a preset replaces the base, power, grid, and background colors. You can adjust each color afterward.</div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. The contact rows fit inside the top and bottom widths. Choosing a preset replaces the base, power, grid, and background colors. You can adjust each color afterward.</div>
 
         <div class="section-title">Component clusters</div>
         <div class="fields">
@@ -53,9 +54,8 @@
         <div class="section-title">Placement constraints</div>
         <div class="fields">
           <div class="field full check-field"><input id="constrainComponentsToPowerSourceSpan" name="ConstrainComponentsToPowerSourceSpan" type="checkbox"><label for="constrainComponentsToPowerSourceSpan">Constrain components and routes to active-source horizontal span</label></div>
-          <div class="field full check-field"><input id="constrainLayoutToPowerSourceTrapezoid" name="ConstrainLayoutToPowerSourceTrapezoid" type="checkbox"><label for="constrainLayoutToPowerSourceTrapezoid">Constrain layout to power-source trapezoid</label></div>
         </div>
-        <div class="hint">The trapezoid connects the outermost contacts of the top and bottom rows, so it requires contacts in both rows. The generator keeps every component and route inside the trapezoid.</div>
+        <div class="hint">The span runs between the leftmost and the rightmost active contacts. The generator keeps every component and route inside it.</div>
 
         <div class="section-title">Routing</div>
         <div class="fields">

@@ -135,20 +135,6 @@ func routingCellsWithinPowerSourceSpan(
 	return filtered
 }
 
-func routingCellsWithinPowerSourceTrapezoid(
-	allowed map[hexgrid.GridPosition]bool,
-	bounds powerSourceTrapezoid,
-	o Options,
-) map[hexgrid.GridPosition]bool {
-	filtered := make(map[hexgrid.GridPosition]bool, len(allowed))
-	for position := range allowed {
-		if bounds.contains(position, o) {
-			filtered[position] = true
-		}
-	}
-	return filtered
-}
-
 // findRoute performs A* on the axial lattice. A route reserves every lattice
 // vertex it visits, so subsequent power routes cannot share a vertex or cross
 // an existing route. The sourceSide argument restricts the first step so a top

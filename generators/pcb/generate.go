@@ -301,13 +301,6 @@ func signalRoutingCells(
 		spanSources := powerSourceSpanAssignments(activeSources, toPowerSources(topSources, powerSideTop), toPowerSources(bottomSources, powerSideBottom))
 		cells = routingCellsWithinPowerSourceSpan(cells, spanSources, o)
 	}
-	if o.ConstrainLayoutToPowerSourceTrapezoid {
-		bounds, err := newPowerSourceTrapezoid(topSources, bottomSources, o)
-		if err != nil {
-			return nil, err
-		}
-		cells = routingCellsWithinPowerSourceTrapezoid(cells, bounds, o)
-	}
 	return cells, nil
 }
 

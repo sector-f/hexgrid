@@ -58,7 +58,7 @@ func TestPCBRequestMapsToOptions(t *testing.T) {
 	req.PowerSourceSpacing = "adjacent"
 	req.PowerSourceStyle = "double"
 	req.ConstrainComponentsToPowerSourceSpan = true
-	req.ConstrainLayoutToPowerSourceTrapezoid = true
+	req.BottomWidth = 7
 	req.InterClusterTraces = true
 	req.DecorativeTraceCount = 5
 	req.ComponentBranchCount = 3
@@ -109,8 +109,8 @@ func TestPCBRequestMapsToOptions(t *testing.T) {
 	if got.PowerSourceSpacing != pcb.PowerSourceSpacingAdjacent || got.PowerSourceStyle != pcb.PowerSourceStyleDouble {
 		t.Fatalf("power-source enums = (%q, %q), want adjacent/double", got.PowerSourceSpacing, got.PowerSourceStyle)
 	}
-	if !got.ConstrainComponentsToPowerSourceSpan || !got.ConstrainLayoutToPowerSourceTrapezoid {
-		t.Fatal("layout constraints were not mapped")
+	if !got.ConstrainComponentsToPowerSourceSpan || got.BottomWidth != 7 {
+		t.Fatal("the span constraint or the bottom width was not mapped")
 	}
 	if !got.InterClusterTraces {
 		t.Fatal("inter-cluster trace option was not mapped")
@@ -222,7 +222,7 @@ func TestPCBRequestRejectsInvalidOptions(t *testing.T) {
 		{"too many extra connections", func(r *pcbRequest) { r.Connections = 1001 }},
 		{"too many top contacts", func(r *pcbRequest) { r.TopPowerSourceCount = 101 }},
 		{"too many power feeds", func(r *pcbRequest) { r.MaxPowerSourcesPerCluster = 7 }},
-		{"trapezoid without both rows", func(r *pcbRequest) { r.ConstrainLayoutToPowerSourceTrapezoid = true; r.TopPowerSourceCount = 0 }},
+		{"bottom wider than the canvas", func(r *pcbRequest) { r.BottomWidth = 11 }},
 		{"invalid component scales", func(r *pcbRequest) { r.ComponentInnerHexagonScale = 0.8 }},
 		{"negative power-source component radius", func(r *pcbRequest) { r.PowerSourceComponentRadius = -0.1 }},
 		{"negative minimum component radius", func(r *pcbRequest) { r.ComponentMinRadius = -0.1 }},
@@ -269,7 +269,7 @@ func TestHandlePCBPageRendersInterface(t *testing.T) {
 	if got := response.Header().Get("Content-Type"); got != "text/html; charset=utf-8" {
 		t.Fatalf("content type = %q, want HTML", got)
 	}
-	for _, want := range []string{"PCB Layout Generator", "constrainLayoutToPowerSourceTrapezoid", "powerSourceSpacing", "minPowerSourcesPerCluster", "maxPowerSourcesPerCluster", "interClusterTraces", "decorativeTraceCount", "decorativeTraceMinLength", "decorativeTraceMaxLength", "decorativeTraceMaxBends", "gridColor", "routeAttempts", "generationAttempts", "componentMinRadius", "componentMaxRadius", "powerSourceComponentRadius", "baseGlowEnabled", "baseGlowBlurRadius", "baseGlowOpacity", "accentGlowEnabled", "accentGlowBlurRadius", "accentGlowOpacity"} {
+	for _, want := range []string{"PCB Layout Generator", "bottomWidth", "powerSourceSpacing", "minPowerSourcesPerCluster", "maxPowerSourcesPerCluster", "interClusterTraces", "decorativeTraceCount", "decorativeTraceMinLength", "decorativeTraceMaxLength", "decorativeTraceMaxBends", "gridColor", "routeAttempts", "generationAttempts", "componentMinRadius", "componentMaxRadius", "powerSourceComponentRadius", "baseGlowEnabled", "baseGlowBlurRadius", "baseGlowOpacity", "accentGlowEnabled", "accentGlowBlurRadius", "accentGlowOpacity"} {
 		if !bytes.Contains(response.Body.Bytes(), []byte(want)) {
 			t.Errorf("rendered HTML is missing %q", want)
 		}

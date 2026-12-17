@@ -12,7 +12,7 @@ import (
 // whenever a code change causes the same options and seed to produce a different
 // SVG. A difference between installed fonts can also change labelled output, and
 // such a difference does not require a version increase.
-const AlgorithmVersion = 2
+const AlgorithmVersion = 3
 
 // generatorName identifies this generator in the metadata of its SVGs.
 const generatorName = "pcb"

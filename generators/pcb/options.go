@@ -144,10 +144,6 @@ type Options struct {
 	// the horizontal interval between the leftmost and rightmost active power sources.
 	// If no feeds are active, configured physical contacts define the span.
 	ConstrainComponentsToPowerSourceSpan bool
-	// ConstrainLayoutToPowerSourceTrapezoid restricts components and all routes to
-	// the trapezoid bounded by the leftmost/rightmost contacts on the top and bottom rows.
-	// Both power-source rows must be enabled when this option is true.
-	ConstrainLayoutToPowerSourceTrapezoid bool
 	// ConnectorInset is the requested gap between each power-source row and its
 	// nearest canvas edge. Lattice snapping and component clearance may leave a larger gap.
 	ConnectorInset float64
@@ -187,31 +183,30 @@ func DefaultOptions() Options {
 			ShowBackgroundGrid: false,
 			GridStrokeWidth:    0.0035,
 		},
-		ComponentCount:                        38,
-		ClusterCount:                          6,
-		MinComponentsPerCluster:               1,
-		MinPowerSourcesPerCluster:             1,
-		MaxPowerSourcesPerCluster:             1,
-		Connections:                           18,
-		DecorativeTraceCount:                  0,
-		DecorativeTraceMinLength:              4,
-		DecorativeTraceMaxLength:              10,
-		DecorativeTraceMaxBends:               3,
-		InterClusterTraces:                    false,
-		MaxParallel:                           3,
-		RouteAttempts:                         12,
-		GenerationAttempts:                    4,
-		ComponentRadius:                       0.26,
-		PowerSourceComponentRadius:            0.26,
-		OmitPartialGridHexagons:               false,
-		GridRadius:                            0.26,
-		TopPowerSourceCount:                   10,
-		BottomPowerSourceCount:                defaultBottomPowerSourceCount,
-		PowerSourceSpacing:                    PowerSourceSpacingSeparated,
-		PowerSourceStyle:                      PowerSourceStyleSingle,
-		ConstrainComponentsToPowerSourceSpan:  false,
-		ConstrainLayoutToPowerSourceTrapezoid: false,
-		ConnectorInset:                        0.25,
+		ComponentCount:                       38,
+		ClusterCount:                         6,
+		MinComponentsPerCluster:              1,
+		MinPowerSourcesPerCluster:            1,
+		MaxPowerSourcesPerCluster:            1,
+		Connections:                          18,
+		DecorativeTraceCount:                 0,
+		DecorativeTraceMinLength:             4,
+		DecorativeTraceMaxLength:             10,
+		DecorativeTraceMaxBends:              3,
+		InterClusterTraces:                   false,
+		MaxParallel:                          3,
+		RouteAttempts:                        12,
+		GenerationAttempts:                   4,
+		ComponentRadius:                      0.26,
+		PowerSourceComponentRadius:           0.26,
+		OmitPartialGridHexagons:              false,
+		GridRadius:                           0.26,
+		TopPowerSourceCount:                  10,
+		BottomPowerSourceCount:               defaultBottomPowerSourceCount,
+		PowerSourceSpacing:                   PowerSourceSpacingSeparated,
+		PowerSourceStyle:                     PowerSourceStyleSingle,
+		ConstrainComponentsToPowerSourceSpan: false,
+		ConnectorInset:                       0.25,
 	}
 }
 
@@ -231,9 +226,6 @@ func (o Options) Validate() error {
 func normalizeOptions(o Options) (Options, error) {
 	var err error
 	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
-		return o, err
-	}
-	if err := o.RejectOutline(generatorName); err != nil {
 		return o, err
 	}
 	if o.Orientation != "pointy" {
@@ -376,20 +368,11 @@ func normalizeOptions(o Options) (Options, error) {
 			return o, fmt.Errorf("a single track does not fit inside even the largest cluster power core; increase the maximum component radius or reduce trace spacing, node radius, or trace stroke width")
 		}
 	}
-	topSources, bottomSources, err := powerSourcePositions(o)
-	if err != nil {
+	if _, _, err := powerSourcePositions(o); err != nil {
 		return o, err
 	}
 	if o.ConstrainComponentsToPowerSourceSpan && availablePowerSources == 0 {
 		return o, fmt.Errorf("power-source span constraint requires at least one configured power-source contact")
-	}
-	if o.ConstrainLayoutToPowerSourceTrapezoid {
-		if len(topSources) == 0 || len(bottomSources) == 0 {
-			return o, fmt.Errorf("trapezoid layout constraint requires both top and bottom power-source rows")
-		}
-		if _, err := newPowerSourceTrapezoid(topSources, bottomSources, o); err != nil {
-			return o, err
-		}
 	}
 	return o, nil
 }

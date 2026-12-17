@@ -29,7 +29,6 @@ func main() {
 	options.PowerSourceSpacing = pcb.PowerSourceSpacingSeparated
 	options.PowerSourceStyle = pcb.PowerSourceStyleSingle
 	options.ConstrainComponentsToPowerSourceSpan = true
-	options.ConstrainLayoutToPowerSourceTrapezoid = true
 	options.Seed = new(int64(1234))
 
 	svg, componentCount, traceCount, err := pcb.Generate(options)
@@ -85,7 +84,7 @@ All physical dimensions are in inches.
 | `PowerSourceSpacing` | `PowerSourceSpacingSeparated` places physical contacts two lattice cells apart; `PowerSourceSpacingAdjacent` places them in neighboring cells |
 | `PowerSourceStyle` | `PowerSourceStyleSingle` or `PowerSourceStyleDouble` base-layer hexagons for rendered source contacts |
 | `ConstrainComponentsToPowerSourceSpan` | Restricts ordinary components and every route to the horizontal span between the leftmost and rightmost active power-source contacts; disabled by default |
-| `ConstrainLayoutToPowerSourceTrapezoid` | Restricts ordinary components and every route to the trapezoid connecting the left/right extents of the top and bottom power-source rows; disabled by default and requires both rows |
+| `TopWidth`, `BottomWidth` | Widths of the top and bottom edges of the board, in inches. A width of 0 uses the full canvas width. The contact rows, the components, and every route stay inside the outline. |
 | `MaxParallel` | Maximum requested parallel tracks per bundle (`1`–`3`); bundles automatically use fewer when an endpoint component or core is too small |
 | `RouteAttempts` | Randomized complete power-feed routing passes per component placement; defaults to `12` |
 | `GenerationAttempts` | Complete board-generation attempts with deterministic fallback seeds; defaults to `4` total attempts including the original seed |
@@ -131,6 +130,10 @@ Every configured physical contact is rendered in both modes. In separated mode, 
 
 `ConstrainComponentsToPowerSourceSpan` uses the leftmost and rightmost **active** sources, not unselected contacts. When enabled, components and their signal/power routes stay within that horizontal span. If the selected source span is too narrow to fit the requested connected clusters, generation returns an error. Disabling the option allows the regular full-width component placement region.
 
-`ConstrainLayoutToPowerSourceTrapezoid` is an independent, opt-in constraint. It uses the leftmost and rightmost configured physical contacts on each source row, then linearly interpolates the left and right boundaries between those rows. It requires both the top and bottom source rows. Components, cluster growth, signal traces, and power feeds are restricted to the resulting trapezoid. When both layout constraints are enabled, their allowed regions are intersected.
+`TopWidth` and `BottomWidth` narrow the top or the bottom of the board to a trapezoid, as the [top-level README](../../README.md#outline) describes. The contact rows, the components, the cluster growth, and every trace stay inside the trapezoid. A contact row must fit inside its edge, so a narrower edge may need a smaller `TopPowerSourceCount` or `BottomPowerSourceCount`, or adjacent spacing. `ConstrainComponentsToPowerSourceSpan` applies inside the outline as well.
+
+The board below narrows its bottom edge to 6 inches with `BottomWidth`. The bottom row holds five contacts, because the default row of ten separated contacts is wider than that edge. The example was made with [`examples/generate.sh`](examples/generate.sh).
+
+![A board with a narrower bottom](examples/05-narrow-bottom.svg)
 
 `MinComponentsPerCluster` must be at least one, and the requested ordinary component count must be sufficient to satisfy that minimum across all clusters. Power-source limits must satisfy `0 <= MinPowerSourcesPerCluster <= MaxPowerSourcesPerCluster <= 6`. The current option limit is six feeds per cluster. Component density and route clearance may make lower practical maxima necessary.
