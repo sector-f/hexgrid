@@ -92,7 +92,7 @@ func (n *network) passable(p cell, from, to, region int) bool {
 	if p == n.devices[to].position {
 		return true
 	}
-	if !n.onCanvas[p] || n.wire[p] {
+	if !n.onCanvas[p] || n.wire[p] || n.void[p] {
 		return false
 	}
 	if _, taken := n.deviceAt[p]; taken {

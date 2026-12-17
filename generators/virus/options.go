@@ -56,6 +56,11 @@ type Options struct {
 	// Subnets is the number of subnets that the generator tries to place. It
 	// places fewer if the canvas has no room for more.
 	Subnets int
+	// GrowFromCenter grows the subnets outward from the core, one after
+	// another, instead of spreading them over the whole canvas. Each subnet
+	// then has about the size that a subnet has when twelve subnets fill the
+	// default canvas, so fewer subnets leave empty space around the network.
+	GrowFromCenter bool
 	// IoTReduction is the fraction, from 0 to 1, of the printers, cameras,
 	// and sensors that the generator replaces with workstations, servers, and
 	// other devices. These devices are the small filled hexagons. Zero keeps

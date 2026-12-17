@@ -40,6 +40,7 @@ func TestVirusOptionsSupportsEveryOption(t *testing.T) {
 		"--accent-glow=false",
 		"--base-glow",
 		"--subnets=7",
+		"--grow-from-center",
 		"--iot-reduction=0.25",
 		"--device-spacing=0.12",
 		"--steps=65",
@@ -63,8 +64,8 @@ func TestVirusOptionsSupportsEveryOption(t *testing.T) {
 	if g.Orientation != "flat" || g.AccentColor != "#ff00ff" || g.AccentGlow || !g.BaseGlow {
 		t.Errorf("style options = (%q, %q, %v, %v), want (flat, #ff00ff, false, true)", g.Orientation, g.AccentColor, g.AccentGlow, g.BaseGlow)
 	}
-	if g.Subnets != 7 || g.IoTReduction != 0.25 || g.DeviceSpacing != 0.12 {
-		t.Errorf("network options = (%d, %g, %g), want (7, 0.25, 0.12)", g.Subnets, g.IoTReduction, g.DeviceSpacing)
+	if g.Subnets != 7 || !g.GrowFromCenter || g.IoTReduction != 0.25 || g.DeviceSpacing != 0.12 {
+		t.Errorf("network options = (%d, %v, %g, %g), want (7, true, 0.25, 0.12)", g.Subnets, g.GrowFromCenter, g.IoTReduction, g.DeviceSpacing)
 	}
 	if g.Steps != 65 || g.Virulence != 1.5 {
 		t.Errorf("outbreak options = (%d, %g), want (65, 1.5)", g.Steps, g.Virulence)

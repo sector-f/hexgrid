@@ -37,6 +37,7 @@ func TestVirusRequestMapsToOptions(t *testing.T) {
 			AccentGlowBlurRadius:        0.07,
 			AccentGlowOpacity:           0.8,
 			Subnets:                     7,
+			GrowFromCenter:              true,
 			IoTReduction:                0.25,
 			DeviceSpacing:               0.12,
 			Steps:                       65,

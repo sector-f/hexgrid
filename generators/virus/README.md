@@ -42,7 +42,9 @@ The core router sits at the center of the canvas, and no subnet claims the plaza
 
 Each seed then claims cells outward from itself, and the cheapest claim wins each cell, as in a Voronoi diagram. Each step of a claim costs one unit plus a small random amount, so the borders between the subnets wander instead of running straight. Wherever two subnets meet, the generator leaves a gap of one cell between them. The subnets reach the edges of the canvas, so the network fills the whole image.
 
-The distribution switch of each subnet sits at the cell that lies farthest from the subnet's edge. The firewall sits at the cell of the subnet's edge that lies nearest to the core, and a link with two traces connects the firewall to the distribution switch.
+If `GrowFromCenter` is true, the generator grows the subnets outward from the core instead, one after another. Each subnet starts at the unclaimed cell next to the plaza or next to the subnets before it that lies nearest to the core, after a random jitter of up to four lattice steps. It then claims the cheapest cells around its start, with the same noisy costs, until it holds 70% to 130% of 240 cells, which is about the size of a subnet when twelve subnets fill the default canvas. The network then forms one organic blob around the core, and the cells beyond it stay empty: no device sits in them, and no link passes through them. With the default `Subnets`, the blob fills about the default canvas, and fewer subnets leave a wider empty margin. The generator stops early if the subnets have claimed every cell that they can reach.
+
+The distribution switch of each subnet sits at the cell that lies farthest from the subnet's edge. The firewall sits at the cell of the subnet's edge that lies nearest to the core and next to a gap or to the plaza, and a link with two traces connects the firewall to the distribution switch.
 
 ### Backbone
 
@@ -110,6 +112,7 @@ All dimensions are in inches. The sizes of the devices are fractions of `Pitch`,
 | `AccentGlow` | `true` | Neon glow on the virus. |
 | `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.025`, `0.5` | Settings of the accent glow. |
 | `Subnets` | `12` | Number of subnets that the generator tries to place. It places fewer if the canvas has no room for more. |
+| `GrowFromCenter` | `false` | Grows the subnets outward from the core instead of spreading them over the whole canvas, so that fewer subnets leave empty space around the network. |
 | `IoTReduction` | `0.7` | Fraction, from 0 to 1, of the printers, cameras, and sensors that the generator replaces with other devices. Zero keeps all of them, and 1 removes all of them. |
 | `DeviceSpacing` | `0.08` | Extra clearance between the outlines of any two devices. The generator rounds the clearance up to whole lattice steps, so a small value spreads out only the smallest devices. |
 | `Steps` | `40` | Number of simulation steps since the virus infected patient zero. |

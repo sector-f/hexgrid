@@ -1088,6 +1088,7 @@ The [package README](../../generators/virus/README.md#options) explains each opt
 | `--base-glow-blur-radius`, `--base-glow-opacity` | `0.03`, `0.5` | Settings of the base glow. |
 | `--accent-glow-blur-radius`, `--accent-glow-opacity` | `0.025`, `0.5` | Settings of the accent glow. |
 | `--subnets` | `12` | Number of subnets to place. The generator places fewer if the canvas has no room for more. |
+| `--grow-from-center` | `false` | Grows the subnets outward from the core instead of spreading them over the whole canvas. Each subnet then has a fixed average size, so fewer subnets leave empty space around the network. |
 | `--iot-reduction` | `0.7` | Fraction, from 0 to 1, of the printers, cameras, and sensors that the generator replaces with other devices. These devices are the small filled hexagons. |
 | `--device-spacing` | `0.08` | Extra clearance between the outlines of any two devices. A larger value places fewer devices further apart. |
 | `--steps` | `40` | Number of simulation steps since the virus infected its first device. With the same seed, a larger value shows the same outbreak later on. |

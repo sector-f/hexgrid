@@ -37,13 +37,17 @@ dark='#0b0b16'
   --subnets 6 --device-spacing 0.2 --steps 50 \
   -o 08-sparse.svg
 
+./hexgrid virus --seed 3 --background "$dark" \
+  --subnets 6 --device-spacing 0.2 --steps 50 --grow-from-center \
+  -o 09-grown.svg
+
 ./hexgrid virus --seed 4 --background "$dark" \
   --virulence 3 --steps 15 \
-  -o 09-virulent.svg
+  -o 10-virulent.svg
 
 ./hexgrid virus --seed 6 --background "$dark" \
   --orientation flat --steps 55 --show-background-grid --grid-color '#141b30' \
   --base-glow --base-color '#2bd9e6' --accent-color '#ff3fb4' \
-  -o 10-neon.svg
+  -o 11-neon.svg
 
 rm hexgrid

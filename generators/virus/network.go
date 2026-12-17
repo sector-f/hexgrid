@@ -96,7 +96,11 @@ type network struct {
 	// near, because only their own links may pass through it.
 	reserved map[cell][]int
 	wire     map[cell]bool // cells that a link passes through
-	interior map[cell]int  // cells inside a subnet, mapped to the subnet
+	// void holds the cells that no subnet claims, apart from the plaza. Only
+	// Options.GrowFromCenter leaves such cells, and no link passes through
+	// them, so that they stay empty.
+	void     map[cell]bool
+	interior map[cell]int // cells inside a subnet, mapped to the subnet
 	// subnetCells lists the interior cells of each subnet, in the order of
 	// cells.
 	subnetCells [][]cell
@@ -116,6 +120,7 @@ func buildNetwork(ctx context.Context, o Options, rng *rand.Rand) (*network, err
 		deviceAt:  map[cell]int{},
 		reserved:  map[cell][]int{},
 		wire:      map[cell]bool{},
+		void:      map[cell]bool{},
 		interior:  map[cell]int{},
 	}
 	n.maxReach = n.minDistance(core, core)

@@ -54,6 +54,7 @@ func bindVirusFlags(flags *pflag.FlagSet) *virusFlags {
 	flags.Float64Var(&opts.AccentGlowOpacity, "accent-glow-opacity", opts.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
 
 	flags.IntVar(&opts.Subnets, "subnets", opts.Subnets, "Number of subnets to place; fewer if the canvas has no room for more.")
+	flags.BoolVar(&opts.GrowFromCenter, "grow-from-center", opts.GrowFromCenter, "Grow the subnets outward from the core instead of spreading them over the whole canvas.")
 	flags.Float64Var(&opts.IoTReduction, "iot-reduction", opts.IoTReduction, "Fraction (0-1) of the printers, cameras, and sensors to replace with other devices.")
 	flags.Float64Var(&opts.DeviceSpacing, "device-spacing", opts.DeviceSpacing, "Extra clearance between the outlines of any two devices, in inches.")
 	flags.IntVar(&opts.Steps, "steps", opts.Steps, "Number of simulation steps since the first infection.")

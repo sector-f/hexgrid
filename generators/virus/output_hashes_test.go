@@ -45,6 +45,12 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.DeviceSpacing = 0
 			o.Subnets = 20
 		}},
+		{"grown", func(o *Options) {
+			o.GrowFromCenter = true
+			o.Subnets = 6
+			o.Orientation = "flat"
+			o.DeviceSpacing = 0.12
+		}},
 		{"sparse", func(o *Options) {
 			o.Subnets = 4
 			o.IoTReduction = 1

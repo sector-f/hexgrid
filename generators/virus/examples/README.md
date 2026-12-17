@@ -46,14 +46,20 @@ With `--subnets 6 --device-spacing 0.2`, the canvas holds fewer and larger subne
 
 ![Sparse network](08-sparse.svg)
 
+## Grown from the center
+
+This image uses the same seed and options as the sparse network, with `--grow-from-center`. The six subnets grow outward from the core and keep their usual size, so the network forms a blob in the middle of the canvas, and the edges stay empty.
+
+![Grown from the center](09-grown.svg)
+
 ## Virulent outbreak
 
 With `--virulence 3 --steps 15`, every device is three times as likely to catch the virus in each step, so the virus crosses most of the network in 15 steps.
 
-![Virulent outbreak](09-virulent.svg)
+![Virulent outbreak](10-virulent.svg)
 
 ## Neon
 
 This image uses flat hexagons, cyan and magenta, a glow on the network, and a dim background grid.
 
-![Neon](10-neon.svg)
+![Neon](11-neon.svg)

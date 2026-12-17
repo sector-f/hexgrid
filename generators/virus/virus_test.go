@@ -3,6 +3,7 @@ package virus
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"math/rand"
 	"regexp"
@@ -151,9 +152,15 @@ func buildOutbreak(t *testing.T, o Options, seed int64) (*network, outbreak) {
 }
 
 func TestEveryDeviceIsReachableFromTheCore(t *testing.T) {
-	for _, orientation := range []string{"pointy", "flat"} {
+	for _, layout := range []struct {
+		orientation    string
+		growFromCenter bool
+	}{{"pointy", false}, {"flat", false}, {"pointy", true}, {"flat", true}} {
 		opts := DefaultOptions()
-		opts.Orientation = orientation
+		opts.Orientation = layout.orientation
+		opts.GrowFromCenter = layout.growFromCenter
+		opts.Subnets = 6
+		orientation := fmt.Sprintf("%s, grow %v", layout.orientation, layout.growFromCenter)
 		for seed := range int64(3) {
 			n, _ := buildOutbreak(t, opts, seed)
 			reached := map[int]bool{coreDevice: true}
@@ -174,6 +181,43 @@ func TestEveryDeviceIsReachableFromTheCore(t *testing.T) {
 				t.Errorf("%s, seed %d: the core reaches %d of %d devices", orientation, seed, len(reached), len(n.devices))
 			}
 		}
+	}
+}
+
+func TestGrowFromCenterLeavesTheEdgesEmpty(t *testing.T) {
+	opts := DefaultOptions()
+	opts.GrowFromCenter = true
+	opts.Subnets = 4
+	for seed := range int64(3) {
+		n, _ := buildOutbreak(t, opts, seed)
+		farthest := n.cells[0]
+		for _, p := range n.cells {
+			if p.DistanceTo(cell{}) > farthest.DistanceTo(cell{}) {
+				farthest = p
+			}
+		}
+		if !n.void[farthest] {
+			t.Errorf("seed %d: four subnets that grow from the center reach the farthest cell %v", seed, farthest)
+		}
+		for _, d := range n.devices {
+			if n.void[d.position] {
+				t.Errorf("seed %d: a device lies in the empty cell %v", seed, d.position)
+			}
+		}
+		for _, l := range n.links {
+			for _, p := range l.cells {
+				if n.void[p] {
+					t.Errorf("seed %d: a link passes through the empty cell %v", seed, p)
+				}
+			}
+		}
+	}
+}
+
+func TestFillCanvasLeavesNoCellEmpty(t *testing.T) {
+	n, _ := buildOutbreak(t, DefaultOptions(), 1)
+	if len(n.void) != 0 {
+		t.Errorf("the default layout leaves %d cells empty, want 0", len(n.void))
 	}
 }
 
