@@ -30,9 +30,9 @@
         <div class="fields">
           <div class="field"><label for="componentCount">Component count</label><input id="componentCount" name="ComponentCount" type="number" min="1" max="500" step="1" required></div>
           <div class="field"><label for="clusterCount">Cluster count</label><input id="clusterCount" name="ClusterCount" type="number" min="1" max="50" step="1" required></div>
-          <div class="field"><label for="minComponentsPerCluster">Minimum components</label><input id="minComponentsPerCluster" name="MinComponentsPerCluster" type="number" min="1" max="500" step="1" required></div>
           <div class="field"><label for="minPowerSourcesPerCluster">Minimum power feeds</label><input id="minPowerSourcesPerCluster" name="MinPowerSourcesPerCluster" type="number" min="0" max="6" step="1" required></div>
           <div class="field"><label for="maxPowerSourcesPerCluster">Maximum power feeds</label><input id="maxPowerSourcesPerCluster" name="MaxPowerSourcesPerCluster" type="number" min="0" max="6" step="1" required></div>
+          <div class="field full"><label for="minComponentsPerCluster">Minimum components</label><input id="minComponentsPerCluster" name="MinComponentsPerCluster" type="number" min="1" max="500" step="1" required></div>
           <div class="field"><label for="componentRadius">Cluster base radius (in)</label><input id="componentRadius" name="ComponentRadius" type="number" min="0.001" step="0.01" required></div>
           <div class="field"><label for="powerSourceComponentRadius">Power-source component radius (in)</label><input id="powerSourceComponentRadius" name="PowerSourceComponentRadius" type="number" min="0.001" step="0.01" required></div>
           <div class="field"><label for="componentMinRadius">Minimum cluster radius (in)</label><input id="componentMinRadius" name="ComponentMinRadius" type="number" min="0" step="0.01" required></div>
@@ -60,23 +60,28 @@
         <div class="section-title">Routing</div>
         <div class="fields">
           <div class="field"><label for="connections">Extra intra-cluster connections</label><input id="connections" name="Connections" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" name="MaxParallel" type="number" min="1" max="3" step="1" required></div>
           <div class="field"><label for="routeAttempts">Power-route attempts</label><input id="routeAttempts" name="RouteAttempts" type="number" min="1" max="1000" step="1" required></div>
-          <div class="hint">The number of times the generator tries to route every power feed for one component placement. Each attempt routes the feeds in a new random order.</div>
           <div class="field"><label for="generationAttempts">Generation seed attempts</label><input id="generationAttempts" name="GenerationAttempts" type="number" min="1" max="20" step="1" required></div>
-          <div class="hint">The number of times the generator tries to build a complete board. If placement or routing fails, the generator tries again with a seed that it derives from the current seed.</div>
+        </div>
+        <div class="hint">The power-route attempts are the number of times that the generator tries to route every power feed for one component placement. Each attempt routes the feeds in a new random order. The generation seed attempts are the number of times that the generator tries to build a complete board. If placement or routing fails, the generator tries again with a seed that it derives from the current seed. A power feed uses fewer tracks than the maximum number of parallel tracks if its source or destination core is too small to hold them all. The generator prefers large cluster components as feed destinations.</div>
+
+        <div class="section-title">Inter-cluster traces and branches</div>
+        <div class="fields">
           <div class="field full check-field"><input id="interClusterTraces" name="InterClusterTraces" type="checkbox"><label for="interClusterTraces">Generate occasional inter-cluster traces (accent color)</label></div>
-          <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace, so a board can end up with no inter-cluster traces.</div>
           <div class="field"><label for="componentBranchCount">Branches to components</label><input id="componentBranchCount" name="ComponentBranchCount" type="number" min="0" max="1000" step="1" required></div>
           <div class="field"><label for="padBranchCount">Branches to pads</label><input id="padBranchCount" name="PadBranchCount" type="number" min="0" max="1000" step="1" required></div>
-          <div class="hint">The generator tries to add this many branch traces after it routes everything except the decorative traces. A branch leaves a cluster component through the same side as an extra connection or an inter-cluster trace, and it runs beside that trace as part of one bundle. Branches never start at power contacts. At one of the trace's bends, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. A branch has the color of the trace that it splits from. The generator skips a branch if it finds no room for it. Set a count to 0 to turn off that kind of branch.</div>
+        </div>
+        <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace, so a board can end up with no inter-cluster traces. The generator tries to add the requested numbers of branch traces after it routes everything except the decorative traces. A branch leaves a cluster component through the same side as an extra connection or an inter-cluster trace, and it runs beside that trace as part of one bundle. Branches never start at power contacts. At one of the trace's bends, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. A branch has the color of the trace that it splits from. The generator skips a branch if it finds no room for it. Set a count to 0 to turn off that kind of branch.</div>
+
+        <div class="section-title">Decorative traces</div>
+        <div class="fields">
           <div class="field"><label for="decorativeTraceCount">Decorative traces</label><input id="decorativeTraceCount" name="DecorativeTraceCount" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="decorativeTraceMaxBends">Maximum bends</label><input id="decorativeTraceMaxBends" name="DecorativeTraceMaxBends" type="number" min="1" max="10" step="1" required></div>
           <div class="field"><label for="decorativeTraceMinLength">Minimum length (cells)</label><input id="decorativeTraceMinLength" name="DecorativeTraceMinLength" type="number" min="3" max="100" step="1" required></div>
           <div class="field"><label for="decorativeTraceMaxLength">Maximum length (cells)</label><input id="decorativeTraceMaxLength" name="DecorativeTraceMaxLength" type="number" min="3" max="100" step="1" required></div>
-          <div class="field"><label for="decorativeTraceMaxBends">Maximum bends</label><input id="decorativeTraceMaxBends" name="DecorativeTraceMaxBends" type="number" min="1" max="10" step="1" required></div>
-          <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. Each bundle starts at a leaf component of a cluster, finds the nearest power, inter-cluster, or earlier decorative route within two grid steps, and runs parallel to that route one cell away. The length range and the maximum bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off decorative traces.</div>
-          <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" name="MaxParallel" type="number" min="1" max="3" step="1" required></div>
-          <div class="hint">A power feed uses fewer tracks than this maximum if its source or destination core is too small to hold them all. The generator prefers large cluster components as feed destinations.</div>
         </div>
+        <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. Each bundle starts at a leaf component of a cluster, finds the nearest power, inter-cluster, or earlier decorative route within two grid steps, and runs parallel to that route one cell away. The length range and the maximum bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off decorative traces.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
