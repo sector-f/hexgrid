@@ -34,7 +34,7 @@ With `--max-power-sources-per-cluster 2`, each cluster receives one or two power
 
 ## Large contacts and small components
 
-This board uses `--pitch 0.32` with components that are about half the default size, five large contacts on each edge, and 18 to 28 components in each cluster. The generator spaces the contacts far enough apart for their size, and it keeps every trace clear of them.
+This board uses a finer grid, with `--pitch 0.32 --grid-radius 0.17`, so every component is smaller. It also has contacts 2.4 times the grid radius, five contacts on each edge, and 18 to 28 components in each cluster. The generator spaces the contacts far enough apart for their size, and it keeps every trace clear of them.
 
 ![Large contacts and small components](06-large-contacts.svg)
 
@@ -62,7 +62,7 @@ These images use a sparse board, with `--cluster-count 4` and 4 to 8 components 
 
 ![A sparse board](10-sparse.svg)
 
-With `--filler-density 1`, the generator fills the empty space with filler traces. Each filler trace runs between two small vias and connects no components. The filler traces have one to three lines and run in all three directions of the grid. The generator adds the filler last, so the rest of the board matches the previous image.
+With `--filler-density 1`, the generator fills the empty space with filler traces. Each filler trace runs between two small vias and connects no components. The filler traces have one to three lines, run in all three directions of the grid, and bend up to four times. The generator adds the filler last, so the rest of the board matches the previous image.
 
 ![Filler](11-filler.svg)
 

@@ -153,21 +153,21 @@ Draws a circuit board whose clusters of components cover the whole board. See th
 | --- | --- | --- |
 | `--cluster-count` | `6` | Number of clusters. |
 | `--min-components-per-cluster`, `--max-components-per-cluster` | `8`, `14` | Range of the number of components in each cluster. |
-| `--component-min-radius`, `--component-max-radius` | `0.19`, `0.245` | Range of the random radius of each component. |
+| `--component-min-size`, `--component-max-size` | `0.75`, `0.95` | Range of the random size of each component, as multiples of `--grid-radius`. |
 | `--cluster-hue-variation` | `12` | Largest hue rotation of a cluster's color from the base color, in degrees. |
 | `--top-power-source-count`, `--bottom-power-source-count` | `10`, `10` | Number of contacts along the top and bottom edges. |
 | `--min-power-sources-per-cluster`, `--max-power-sources-per-cluster` | `1`, `1` | Range of the number of power feeds that each cluster receives. |
-| `--power-source-radius` | `0.26` | Radius of the contacts. |
+| `--power-source-size` | `1` | Size of the contacts, as a multiple of `--grid-radius`. |
 | `--separate-power-sources` | `true` | Leaves at least one empty cell between neighboring contacts. |
 | `--connections` | `12` | Target number of extra signal traces inside the clusters. |
 | `--inter-cluster-traces` | `0` | Target number of accent-colored traces between neighboring clusters. |
 | `--max-parallel` | `3` | Largest number of lines in a trace. |
 | `--filler-density` | `0` | Share, from 0 to 1, of the filler traces that fit to add. |
 | `--filler-max-lines` | `3` | Largest number of lines in a filler trace. |
-| `--filler-via-radius` | `0.09` | Radius of the vias at the ends of the filler traces. |
+| `--filler-via-size` | `0.35` | Size of the vias at the ends of the filler traces, as a multiple of `--grid-radius`. |
 | `--filler-color` | `--base-color` | Color of the filler before its hue variation. |
 | `--filler-hue-variation` | `12` | Largest hue rotation of the filler color, in degrees. All the filler shares one rotation. |
-| `--grid-radius` | `0.26` | Radius of the background hexagons. |
+| `--grid-radius` | `0.26` | Radius of the background hexagons. The component, contact, and via sizes are multiples of it. |
 
 ### `hexgrid district`
 

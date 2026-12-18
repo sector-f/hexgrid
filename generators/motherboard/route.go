@@ -102,7 +102,7 @@ func (b *board) stepConflicts(e edge) []position {
 	}
 	o := b.o
 	// The widest bundle fits inside the largest component or contact.
-	widest := b.fittingLines(max(o.ComponentMaxRadius, o.PowerSourceRadius)*sqrt3/2, o.TraceStrokeWidth/2)
+	widest := b.fittingLines(max(o.componentMaxRadius(), o.powerSourceRadius())*sqrt3/2, o.TraceStrokeWidth/2)
 	reach := float64(widest-1)*o.TraceSpacing/2 + o.TraceStrokeWidth/2 + o.ComponentStrokeWidth/2
 	a, c := b.point(e.from), b.point(e.from.Add(directions[e.direction]))
 	var conflicts []position

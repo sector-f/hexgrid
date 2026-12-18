@@ -50,14 +50,14 @@ func TestMotherboardOptionsSupportsEveryOption(t *testing.T) {
 		"--connections=20",
 		"--inter-cluster-traces=6",
 		"--max-parallel=2",
-		"--component-min-radius=0.12",
-		"--component-max-radius=0.18",
-		"--power-source-radius=0.4",
+		"--component-min-size=0.5",
+		"--component-max-size=0.7",
+		"--power-source-size=1.4",
 		"--cluster-hue-variation=25",
 		"--grid-radius=0.3",
 		"--filler-density=0.6",
 		"--filler-max-lines=2",
-		"--filler-via-radius=0.07",
+		"--filler-via-size=0.3",
 		"--filler-color=#00ff88",
 		"--filler-hue-variation=20",
 		"--seed=42",
@@ -78,14 +78,14 @@ func TestMotherboardOptionsSupportsEveryOption(t *testing.T) {
 	if g.Connections != 20 || g.InterClusterTraces != 6 || g.MaxParallel != 2 {
 		t.Errorf("trace options = (%d, %d, %d), want (20, 6, 2)", g.Connections, g.InterClusterTraces, g.MaxParallel)
 	}
-	if g.ComponentMinRadius != 0.12 || g.ComponentMaxRadius != 0.18 || g.PowerSourceRadius != 0.4 || g.GridRadius != 0.3 {
-		t.Errorf("radii = (%g, %g, %g, %g), want (0.12, 0.18, 0.4, 0.3)", g.ComponentMinRadius, g.ComponentMaxRadius, g.PowerSourceRadius, g.GridRadius)
+	if g.ComponentMinSize != 0.5 || g.ComponentMaxSize != 0.7 || g.PowerSourceSize != 1.4 || g.GridRadius != 0.3 {
+		t.Errorf("sizes = (%g, %g, %g, %g), want (0.5, 0.7, 1.4, 0.3)", g.ComponentMinSize, g.ComponentMaxSize, g.PowerSourceSize, g.GridRadius)
 	}
 	if g.ClusterHueVariation != 25 {
 		t.Errorf("cluster hue variation = %g, want 25", g.ClusterHueVariation)
 	}
-	if g.FillerDensity != 0.6 || g.FillerMaxLines != 2 || g.FillerViaRadius != 0.07 || g.FillerColor != "#00ff88" || g.FillerHueVariation != 20 {
-		t.Errorf("filler options = (%g, %d, %g, %q, %g), want (0.6, 2, 0.07, #00ff88, 20)", g.FillerDensity, g.FillerMaxLines, g.FillerViaRadius, g.FillerColor, g.FillerHueVariation)
+	if g.FillerDensity != 0.6 || g.FillerMaxLines != 2 || g.FillerViaSize != 0.3 || g.FillerColor != "#00ff88" || g.FillerHueVariation != 20 {
+		t.Errorf("filler options = (%g, %d, %g, %q, %g), want (0.6, 2, 0.3, #00ff88, 20)", g.FillerDensity, g.FillerMaxLines, g.FillerViaSize, g.FillerColor, g.FillerHueVariation)
 	}
 	if g.Seed == nil || *g.Seed != 42 {
 		t.Errorf("seed = %v, want a pointer to 42", g.Seed)

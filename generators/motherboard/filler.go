@@ -13,24 +13,25 @@ import (
 const (
 	// fillerMinLength and fillerMaxLength bound the number of cells of a
 	// filler trace, including the vias at its ends.
-	fillerMinLength = 3
-	fillerMaxLength = 12
+	fillerMinLength = 4
+	fillerMaxLength = 14
 	// fillerMaxBends is the largest number of bends in a filler trace.
-	fillerMaxBends = 3
-	// fillerMinSegment is the shortest straight run of a filler trace between
-	// two bends, so that no zigzags form. A run is planned to be up to
-	// fillerSegmentRange-1 cells longer.
-	fillerMinSegment   = 3
-	fillerSegmentRange = 3
+	fillerMaxBends = 4
+	// fillerMinRun is the smallest number of steps of a straight run of a
+	// filler trace between two bends. A run is planned to be up to
+	// fillerRunRange-1 steps longer.
+	fillerMinRun   = 2
+	fillerRunRange = 3
 	// fillerMinFreeNeighbors is the smallest number of free neighbors of the
 	// cell where a filler trace starts.
 	fillerMinFreeNeighbors = 2
 	// fillerCandidates is the number of free cells that the generator
 	// compares when it chooses where a filler trace starts, and
 	// fillerPicks is the number of random cells that it examines to find
-	// them.
+	// them. It grows traces through the fillerStarts most open of them.
 	fillerCandidates = 12
 	fillerPicks      = 200
+	fillerStarts     = 4
 	// fillerFailures is the number of failed filler traces in a row after
 	// which the generator stops adding filler.
 	fillerFailures = 40
@@ -51,17 +52,18 @@ type filler struct {
 }
 
 // addFiller adds filler traces to the empty space of the board. A filler
-// trace connects no components: it runs from a via to a via, straight for 3
-// to 5 cells at a time, with up to fillerMaxBends bends of 60 degrees.
+// trace connects no components: it runs from a via to a via, straight for 2
+// to 4 steps at a time, with up to fillerMaxBends bends of 60 degrees.
 //
-// The generator first fills the board as far as the traces fit. It starts
-// each trace at the most open of several random free cells, and it tries the
-// lattice axis that the filler uses least first, so that the traces run in
-// every direction. A filler trace may not run beside another filler trace,
-// so that the filler does not form stripes. The generator then keeps the
-// first Options.FillerDensity of the traces, which are the ones in the most
-// open places. Changing the density therefore adds or removes traces without
-// moving the others.
+// The generator first fills the board as far as the traces fit. For each
+// trace, it picks the most open of several random free cells, grows two arms
+// out of each of them, and keeps the trace whose length lies nearest to a
+// random target. It tries the lattice axis that the filler uses least first,
+// so that the traces run in every direction. A filler trace may not run
+// beside another filler trace, so that the filler does not form stripes. The
+// generator then keeps the first Options.FillerDensity of the traces, which
+// are the ones in the most open places. Changing the density therefore adds
+// or removes traces without moving the others.
 func (b *board) addFiller(ctx context.Context) error {
 	o := b.o
 	if o.FillerDensity == 0 {
@@ -78,12 +80,7 @@ func (b *board) addFiller(ctx context.Context) error {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return err
 		}
-		start, ok := b.fillerStart(&f)
-		if !ok {
-			failures++
-			continue
-		}
-		path := b.growFiller(&f, start)
+		path := b.growFiller(&f, b.fillerStarts(&f))
 		// The number of lines comes from one random number for every trace,
 		// so that Options.FillerMaxLines does not change the paths.
 		share := b.rng.Float64()
@@ -93,7 +90,7 @@ func (b *board) addFiller(ctx context.Context) error {
 		}
 		failures = 0
 		lines := 1 + int(share*float64(o.FillerMaxLines))
-		lines = min(lines, o.FillerMaxLines, b.fittingLines(o.FillerViaRadius*sqrt3/2, o.TraceStrokeWidth/2))
+		lines = min(lines, o.FillerMaxLines, b.fittingLines(o.fillerViaRadius()*sqrt3/2, o.TraceStrokeWidth/2))
 		f.add(path, lines)
 	}
 
@@ -104,7 +101,7 @@ func (b *board) addFiller(ctx context.Context) error {
 		}
 		for _, p := range []position{path[0], path[len(path)-1]} {
 			b.vias = append(b.vias, p)
-			b.radius[p] = o.FillerViaRadius
+			b.radius[p] = o.fillerViaRadius()
 		}
 		b.filler = append(b.filler, hexgrid.GridTrace{
 			Start:        path[0],
@@ -135,17 +132,21 @@ func (f *filler) add(path []position, lines int) {
 	f.lines = append(f.lines, lines)
 }
 
-// fillerStart returns the free cell with the most free neighbors among
-// fillerCandidates random free cells. It reports false if it finds no free
-// cell with at least fillerMinFreeNeighbors free neighbors.
-func (b *board) fillerStart(f *filler) (position, bool) {
-	best, bestFree, found := position{}, 0, 0
+// fillerStarts returns the fillerStarts cells with the most free neighbors
+// among fillerCandidates random free cells. It leaves out the cells with
+// fewer than fillerMinFreeNeighbors free neighbors.
+func (b *board) fillerStarts(f *filler) []position {
+	type candidate struct {
+		p    position
+		free int
+	}
+	var candidates []candidate
 	for range fillerPicks {
-		if found == fillerCandidates {
+		if len(candidates) == fillerCandidates {
 			break
 		}
 		p := b.cells[b.rng.Intn(len(b.cells))]
-		if !b.fillerCellFree(f, p) || !b.viaFits(f, p) {
+		if !b.fillerCellFree(f, p) {
 			continue
 		}
 		free := 0
@@ -154,15 +155,16 @@ func (b *board) fillerStart(f *filler) (position, bool) {
 				free++
 			}
 		}
-		if free < fillerMinFreeNeighbors {
-			continue
-		}
-		found++
-		if free > bestFree {
-			best, bestFree = p, free
+		if free >= fillerMinFreeNeighbors {
+			candidates = append(candidates, candidate{p, free})
 		}
 	}
-	return best, found > 0
+	slices.SortStableFunc(candidates, func(x, y candidate) int { return y.free - x.free })
+	var starts []position
+	for _, c := range candidates[:min(fillerStarts, len(candidates))] {
+		starts = append(starts, c.p)
+	}
+	return starts
 }
 
 // fillerCellFree reports whether no component, contact, or trace uses p.
@@ -174,7 +176,7 @@ func (b *board) fillerCellFree(f *filler, p position) bool {
 // viaFits reports whether a via at p keeps its distance from every
 // component, contact, and other via.
 func (b *board) viaFits(f *filler, p position) bool {
-	r := b.o.FillerViaRadius
+	r := b.o.fillerViaRadius()
 	for q, rq := range b.radius {
 		if hexagonSeparation(b.point(p), b.point(q)) < (r+rq)*sqrt3/2+b.outlineGap() {
 			return false
@@ -188,61 +190,127 @@ func (b *board) viaFits(f *filler, p position) bool {
 	return true
 }
 
-// growFiller grows a filler trace from start. It tries the directions along
-// the axis that the filler uses least first, and it returns the first path
-// that is long enough, or nil.
-func (b *board) growFiller(f *filler, start position) []position {
+// growFiller grows filler traces through each of the starts. It draws a
+// target length, and for each start and each of the six directions, it grows
+// a first arm from the start in that direction and a second arm from the
+// start in one of the three directions that leave the first arm straight or
+// at 60 degrees. It returns the trace whose length lies nearest to the target
+// and, among those, the one with the most bends, or nil if no trace is long
+// enough. The directions along the axis that the filler uses least come
+// first, so that they win ties.
+func (b *board) growFiller(f *filler, starts []position) []position {
+	target := fillerMinLength + b.rng.Intn(fillerMaxLength-fillerMinLength+1)
 	order := b.rng.Perm(6)
 	slices.SortStableFunc(order, func(x, y int) int { return f.axes[x%3] - f.axes[y%3] })
-	for _, d := range order {
-		if path := b.growFillerFrom(f, start, d); path != nil {
-			return path
+	var best []position
+	for _, start := range starts {
+		for _, d := range order {
+			first := b.growArm(f, []position{start}, d, target, fillerMaxBends)
+			slices.Reverse(first)
+			for _, turn := range []int{3, 2, 4} {
+				path := b.growArm(f, slices.Clone(first), (d+turn)%6, target, fillerMaxBends-bends(first))
+				path = b.trimFiller(f, path)
+				if path == nil {
+					continue
+				}
+				if best == nil || abs(len(path)-target) < abs(len(best)-target) ||
+					abs(len(path)-target) == abs(len(best)-target) && bends(path) > bends(best) {
+					best = path
+				}
+			}
 		}
 	}
-	return nil
+	return best
 }
 
-// growFillerFrom grows a filler trace from start in direction d. The trace
-// runs straight for a planned 3 to 5 cells and then turns by 60 degrees to
-// either side, as long as it may still bend. It also turns early if its way
-// is blocked. It returns nil if the trace ends up shorter than
-// fillerMinLength, if its last run is a short stub after a bend, or if no
-// via fits at its end.
-func (b *board) growFillerFrom(f *filler, start position, d int) []position {
-	length := fillerMinLength + b.rng.Intn(fillerMaxLength-fillerMinLength+1)
-	path := []position{start}
-	bends, run := 0, 0
-	planned := fillerMinSegment + b.rng.Intn(fillerSegmentRange)
-	turn := func(at position) bool {
-		for _, side := range b.rng.Perm(2) {
-			next := (d + []int{1, 5}[side]) % 6
+// growArm extends path, which ends at the cell where the arm starts, by up to
+// length cells in all, starting in direction d. The arm runs straight for a
+// planned 2 to 4 steps and then turns by 60 degrees, as long as it has bends
+// left. It turns to the same side as its previous turn if it can, so that its
+// bends form arcs instead of zigzags. It also turns early if its way is
+// blocked. The first step counts as a bend if it changes the direction of
+// path.
+func (b *board) growArm(f *filler, path []position, d, length, bendsLeft int) []position {
+	if n := len(path); n > 1 && path[n-1].Sub(path[n-2]) != directions[d] {
+		if bendsLeft == 0 {
+			return path
+		}
+		bendsLeft--
+	}
+	run, side := 0, b.rng.Intn(2)
+	planned := fillerMinRun + b.rng.Intn(fillerRunRange)
+	turn := func() bool {
+		if bendsLeft == 0 || run < fillerMinRun {
+			return false
+		}
+		for _, s := range []int{side, 1 - side} {
+			next := (d + []int{1, 5}[s]) % 6
 			if b.fillerStepFree(f, path, next) {
-				d = next
-				bends++
+				d, side = next, s
+				bendsLeft--
 				run = 0
-				planned = fillerMinSegment + b.rng.Intn(fillerSegmentRange)
+				planned = fillerMinRun + b.rng.Intn(fillerRunRange)
 				return true
 			}
 		}
 		return false
 	}
 	for len(path) < length {
-		at := path[len(path)-1]
-		if run >= planned && bends < fillerMaxBends && !turn(at) {
-			planned = run + fillerMinSegment
+		if run >= planned && !turn() {
+			planned = run + fillerMinRun
 		}
-		if !b.fillerStepFree(f, path, d) {
-			if run < fillerMinSegment || bends >= fillerMaxBends || !turn(at) {
-				break
-			}
+		if !b.fillerStepFree(f, path, d) && !turn() {
+			break
 		}
-		path = append(path, at.Add(directions[d]))
+		path = append(path, path[len(path)-1].Add(directions[d]))
 		run++
 	}
-	if bends > 0 && run < 2 || len(path) < fillerMinLength || !b.viaFits(f, path[len(path)-1]) {
-		return nil
+	return path
+}
+
+// trimFiller drops cells from both ends of path until a via fits at each end
+// and, unless the path is straight, each end run is at least fillerMinRun
+// steps long. It returns nil if fewer than fillerMinLength cells remain.
+func (b *board) trimFiller(f *filler, path []position) []position {
+	for range 2 {
+		for len(path) >= fillerMinLength {
+			run := lastRun(path)
+			if b.viaFits(f, path[len(path)-1]) && (run >= fillerMinRun || run == len(path)-1) {
+				break
+			}
+			path = path[:len(path)-1]
+		}
+		if len(path) < fillerMinLength {
+			return nil
+		}
+		slices.Reverse(path)
 	}
 	return path
+}
+
+// lastRun returns the number of steps of the straight run at the end of path.
+func lastRun(path []position) int {
+	n := len(path) - 1
+	run := 1
+	for run < n && path[n-run].Sub(path[n-run-1]) == path[n].Sub(path[n-1]) {
+		run++
+	}
+	return run
+}
+
+// bends returns the number of bends of path.
+func bends(path []position) int {
+	count := 0
+	for i := 2; i < len(path); i++ {
+		if path[i].Sub(path[i-1]) != path[i-1].Sub(path[i-2]) {
+			count++
+		}
+	}
+	return count
+}
+
+func abs(x int) int {
+	return max(x, -x)
 }
 
 // fillerStepFree reports whether a filler trace that has followed path may

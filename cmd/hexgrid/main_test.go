@@ -94,7 +94,7 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"pcb", "--width=-1"},
 		{"motherboard", "--width=-1"},
 		{"motherboard", "--cluster-count=0"},
-		{"motherboard", "--component-min-radius=0"},
+		{"motherboard", "--component-min-size=0"},
 		{"district", "--width=-1"},
 		{"district", "--seed=abc"},
 		{"truchet", "--width=-1"},

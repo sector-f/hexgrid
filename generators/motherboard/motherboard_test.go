@@ -35,7 +35,7 @@ func TestValidateRejectsBadOptions(t *testing.T) {
 		{"negative contacts", func(o *Options) { o.TopPowerSourceCount = -1 }, "power-source counts"},
 		{"too many contacts", func(o *Options) { o.TopPowerSourceCount = 40 }, "top row has room"},
 		{"huge contact count", func(o *Options) { o.BottomPowerSourceCount = math.MaxInt }, "bottom row has room"},
-		{"contacts too large", func(o *Options) { o.PowerSourceRadius = 0.6 }, "top row has room"},
+		{"contacts too large", func(o *Options) { o.PowerSourceSize = 2.3 }, "top row has room"},
 		{"too few contacts", func(o *Options) {
 			o.TopPowerSourceCount = 2
 			o.BottomPowerSourceCount = 2
@@ -49,19 +49,20 @@ func TestValidateRejectsBadOptions(t *testing.T) {
 		{"negative connections", func(o *Options) { o.Connections = -1 }, "connection count"},
 		{"negative inter-cluster traces", func(o *Options) { o.InterClusterTraces = -1 }, "inter-cluster"},
 		{"no lines", func(o *Options) { o.MaxParallel = 0 }, "parallel"},
-		{"zero radius", func(o *Options) { o.ComponentMinRadius = 0 }, "minimum component radius"},
-		{"radius range", func(o *Options) { o.ComponentMaxRadius = 0.1 }, "maximum component radius"},
-		{"NaN power-source radius", func(o *Options) { o.PowerSourceRadius = math.NaN() }, "power-source radius"},
+		{"zero size", func(o *Options) { o.ComponentMinSize = 0 }, "minimum component size"},
+		{"size range", func(o *Options) { o.ComponentMaxSize = 0.5 }, "maximum component size"},
+		{"NaN power-source size", func(o *Options) { o.PowerSourceSize = math.NaN() }, "power-source size"},
+		{"zero grid radius", func(o *Options) { o.GridRadius = 0 }, "grid radius"},
 		{"negative hue variation", func(o *Options) { o.ClusterHueVariation = -1 }, "hue variation"},
 		{"wide trace", func(o *Options) { o.TraceStrokeWidth = 0.4 }, "trace does not fit"},
 		{"large terminal", func(o *Options) { o.NodeRadius = 0.1 }, "accent core"},
 		{"negative filler density", func(o *Options) { o.FillerDensity = -0.1 }, "filler density"},
 		{"filler density above 1", func(o *Options) { o.FillerDensity = 1.5 }, "filler density"},
 		{"no filler lines", func(o *Options) { o.FillerMaxLines = 0 }, "filler lines"},
-		{"zero via radius", func(o *Options) { o.FillerViaRadius = 0 }, "via radius"},
+		{"zero via size", func(o *Options) { o.FillerViaSize = 0 }, "via size"},
 		{"via too small", func(o *Options) {
 			o.FillerDensity = 0.5
-			o.FillerViaRadius = 0.004
+			o.FillerViaSize = 0.015
 		}, "filler via"},
 		{"negative filler hue variation", func(o *Options) { o.FillerHueVariation = -1 }, "filler hue"},
 	} {
@@ -84,11 +85,11 @@ var boardOptionSets = []struct {
 	{"default", func(*Options) {}},
 	{"inter-cluster traces", func(o *Options) { o.InterClusterTraces = 12 }},
 	{"large contacts", func(o *Options) {
-		o.PowerSourceRadius = 0.42
+		o.PowerSourceSize = 1.6
 		o.TopPowerSourceCount = 6
 		o.BottomPowerSourceCount = 6
-		o.ComponentMinRadius = 0.14
-		o.ComponentMaxRadius = 0.2
+		o.ComponentMinSize = 0.55
+		o.ComponentMaxSize = 0.75
 		o.InterClusterTraces = 6
 	}},
 	{"narrow bottom", func(o *Options) {
@@ -105,9 +106,10 @@ var boardOptionSets = []struct {
 	}},
 	{"dense with filler", func(o *Options) {
 		o.Pitch = 0.32
-		o.ComponentMinRadius = 0.1
-		o.ComponentMaxRadius = 0.14
-		o.PowerSourceRadius = 0.4
+		o.GridRadius = 0.17
+		o.ComponentMinSize = 0.6
+		o.ComponentMaxSize = 0.8
+		o.PowerSourceSize = 2.4
 		o.TopPowerSourceCount = 5
 		o.BottomPowerSourceCount = 5
 		o.FillerDensity = 1

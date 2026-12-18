@@ -116,7 +116,7 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 
 	// The contacts sit in the outermost rows of the cells that have room for a
 	// whole contact.
-	contactCells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", o.PowerSourceRadius+o.ComponentStrokeWidth/2, o.Outline())
+	contactCells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", o.powerSourceRadius()+o.ComponentStrokeWidth/2, o.Outline())
 	topY, bottomY := math.Inf(-1), math.Inf(1)
 	if o.TopPowerSourceCount > 0 || o.BottomPowerSourceCount > 0 {
 		rows := map[int][]gridgeom.Cell{}
@@ -151,12 +151,12 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 		}
 	}
 	for _, p := range b.contacts() {
-		b.radius[p] = o.PowerSourceRadius
+		b.radius[p] = o.powerSourceRadius()
 	}
 
 	// Components and traces use the cells between the rows of contacts that
 	// have room for the largest component.
-	margin := o.ComponentMaxRadius + o.ComponentStrokeWidth/2
+	margin := o.componentMaxRadius() + o.ComponentStrokeWidth/2
 	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", margin, o.Outline()) {
 		if c.Center.Y <= topY+1e-9 || c.Center.Y >= bottomY-1e-9 {
 			continue
@@ -181,7 +181,7 @@ func (b *board) contacts() []position {
 // contacts of a row, so that the contacts do not touch.
 func (b *board) contactStep() int {
 	o := b.o
-	step := int(math.Ceil((sqrt3*o.PowerSourceRadius + b.outlineGap()) / o.Pitch))
+	step := int(math.Ceil((sqrt3*o.powerSourceRadius() + b.outlineGap()) / o.Pitch))
 	if o.SeparatePowerSources {
 		step = max(step, 2)
 	}
@@ -385,7 +385,7 @@ func (b *board) placeComponents() {
 			if len(c.components) >= c.target {
 				continue
 			}
-			radius := o.ComponentMinRadius + (o.ComponentMaxRadius-o.ComponentMinRadius)*b.rng.Float64()
+			radius := o.componentMinRadius() + (o.componentMaxRadius()-o.componentMinRadius())*b.rng.Float64()
 			var free []position
 			for _, p := range c.cells {
 				if b.roomFor(p, radius) {

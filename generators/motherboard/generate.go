@@ -490,7 +490,7 @@ func (b *board) scene() hexgrid.Scene {
 	if o.ShowBackgroundGrid {
 		base.Grid.StrokeWidth = o.GridStrokeWidth
 	}
-	base.ComponentRadius = o.ComponentMaxRadius
+	base.ComponentRadius = o.componentMaxRadius()
 	base.ComponentStrokeWidth = o.ComponentStrokeWidth
 	base.ComponentMiddleHexagonScale = o.ComponentMiddleHexagonScale
 	base.ComponentInnerHexagonScale = o.ComponentInnerHexagonScale
@@ -498,7 +498,7 @@ func (b *board) scene() hexgrid.Scene {
 	base.TraceSpacing = o.TraceSpacing
 	base.NodeRadius = o.NodeRadius
 
-	scale := func(p position) float64 { return b.radius[p] / o.ComponentMaxRadius }
+	scale := func(p position) float64 { return b.radius[p] / o.componentMaxRadius() }
 	baseLayer := func(name, color string) hexgrid.Layer {
 		return hexgrid.Layer{
 			Name:           name,
