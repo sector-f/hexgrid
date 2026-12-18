@@ -68,4 +68,8 @@ done
   --land-style contours --water-style rings --bottom-width 6 \
   -o 15-narrow-bottom.svg
 
+./hexgrid contour --seed 8 --background "$dark" \
+  --land-style contours --water-style rings --river-style traces \
+  -o 16-river-traces.svg
+
 rm hexgrid

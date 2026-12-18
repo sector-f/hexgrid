@@ -54,6 +54,7 @@ func bindContourFlags(flags *pflag.FlagSet) *contourFlags {
 
 	flags.StringVar(&opts.LandStyle, "land-style", opts.LandStyle, "Style of the land: 'contours', 'halftone', or 'hillshade'.")
 	flags.StringVar(&opts.WaterStyle, "water-style", opts.WaterStyle, "Style of the water: 'contours', 'rings', or 'halftone'.")
+	flags.StringVar(&opts.RiverStyle, "river-style", opts.RiverStyle, "Style of the rivers: 'dots' or 'traces'.")
 	flags.IntVar(&opts.ContourLevels, "contour-levels", opts.ContourLevels, "Number of contour intervals between the sea and the highest point (2-200).")
 	flags.IntVar(&opts.IndexEvery, "index-every", opts.IndexEvery, "Make every nth contour line an index line (0-50). Pass 0 to draw no index lines.")
 	flags.IntVar(&opts.ContourLines, "contour-lines", opts.ContourLines, "Number of parallel lines in each contour line (1-4).")
@@ -94,7 +95,7 @@ func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "contour",
 		Short: "Generate an SVG of a topographic map",
-		Long: "Generate a randomized topographic map. The generator builds a landscape of hills and mountain ranges, lets rivers cut valleys into it, and floods its lowest part with a sea. It draws the land as contour lines, as a halftone of the height, or as a hillshade halftone, and it draws the water in the accent color as depth contours, as rings along the shore, or as a halftone of the depth. Rivers run downhill into the water as rows of accent-colored dots.\n\n" +
+		Long: "Generate a randomized topographic map. The generator builds a landscape of hills and mountain ranges, lets rivers cut valleys into it, and floods its lowest part with a sea. It draws the land as contour lines, as a halftone of the height, or as a hillshade halftone, and it draws the water in the accent color as depth contours, as rings along the shore, or as a halftone of the depth. Rivers run downhill into the water in the accent color, either as rows of dots or as lines that follow the water's course.\n\n" +
 			"All dimension flags use inches, and all area flags use square inches.",
 		Args: cobra.NoArgs,
 	}

@@ -45,6 +45,12 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.LandStyle = LandHalftone
 			o.WaterStyle = WaterRings
 		}},
+		{"river-traces", func(o *Options) {
+			o.LandStyle = LandContours
+			o.WaterStyle = WaterContours
+			o.RiverStyle = RiverTraces
+			o.RiverArea = 0.5
+		}},
 		{"all-features", func(o *Options) {
 			o.Orientation = "flat"
 			o.Background = "#0b0b16"

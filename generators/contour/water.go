@@ -32,6 +32,10 @@ type landscape struct {
 	// flow maps each cell to the number of cells whose water drains through
 	// it, including the cell itself.
 	flow map[hexgrid.GridPosition]int
+	// downstream maps each cell to the neighbor that its water drains into. A
+	// cell that drains off the canvas, and the lowest cell of the sea, have no
+	// entry.
+	downstream map[hexgrid.GridPosition]hexgrid.GridPosition
 }
 
 // newLandscape samples the terrain at the center of each cell of the canvas,
@@ -39,13 +43,14 @@ type landscape struct {
 // the water.
 func newLandscape(o Options, ground *terrain.Heightmap) *landscape {
 	l := &landscape{
-		o:        o,
-		terrain:  ground,
-		onCanvas: make(map[hexgrid.GridPosition]bool),
-		center:   make(map[hexgrid.GridPosition][2]float64),
-		height:   make(map[hexgrid.GridPosition]float64),
-		surface:  make(map[hexgrid.GridPosition]float64),
-		flow:     make(map[hexgrid.GridPosition]int),
+		o:          o,
+		terrain:    ground,
+		onCanvas:   make(map[hexgrid.GridPosition]bool),
+		center:     make(map[hexgrid.GridPosition][2]float64),
+		height:     make(map[hexgrid.GridPosition]float64),
+		surface:    make(map[hexgrid.GridPosition]float64),
+		flow:       make(map[hexgrid.GridPosition]int),
+		downstream: make(map[hexgrid.GridPosition]hexgrid.GridPosition),
 	}
 	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, o.Pitch, o.Outline()) {
 		p := hexgrid.GridPosition{Q: c.Q, R: c.R}
@@ -127,7 +132,7 @@ func (l *landscape) fillSea() {
 // lines around them.
 func (l *landscape) flood() {
 	level := make(map[hexgrid.GridPosition]float64)
-	downstream := make(map[hexgrid.GridPosition]hexgrid.GridPosition)
+	downstream := l.downstream
 	var queue terrain.FloodQueue[hexgrid.GridPosition]
 	for _, p := range l.cells {
 		if l.wet(p) || l.onEdge(p) {

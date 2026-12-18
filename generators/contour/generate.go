@@ -77,9 +77,9 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 }
 
 // buildMap builds the terrain, finds the water on it, and draws the land and
-// the water in the styles that o selects. It draws the dots first, because
-// the traces must pass around them, and it draws the lines in the water before
-// the contour lines on land.
+// the water in the styles that o selects. It draws the rivers and the dots
+// first, because the contour lines must pass around the dots, and it draws the
+// lines in the water before the contour lines on land.
 func buildMap(ctx context.Context, o Options, rng *rand.Rand) (*drawing, error) {
 	ground, err := terrain.New(ctx, terrain.Options{
 		Width:         o.Width,
@@ -99,7 +99,11 @@ func buildMap(ctx context.Context, o Options, rng *rand.Rand) (*drawing, error) 
 		return nil, errors.New("the canvas is too small to hold a lattice cell at this pitch")
 	}
 	d := newDrawing(l)
-	d.addRivers()
+	if o.RiverStyle == RiverTraces {
+		d.addRiverTraces()
+	} else {
+		d.addRivers()
+	}
 	if o.WaterStyle == WaterHalftone {
 		d.addWaterDots()
 	}
@@ -256,15 +260,33 @@ func (d *drawing) addWaterLines(ctx context.Context) error {
 
 // addLandContours draws the land as contour lines. The line of level k runs
 // around the land that lies more than k contour intervals above the sea. A
-// contour line that reaches a river or a dot of the water halftone ends at
-// it. The base layer holds a hidden copy of each of those dots, so that the
-// renderer stops the line at the dot's outline.
+// contour line that reaches a river or a dot of the water halftone ends at it.
+// The base layer holds a hidden full-size hexagon at each of those cells, so
+// that the renderer stops the line at its outline.
 func (d *drawing) addLandContours(ctx context.Context) error {
 	l := d.l
+	// The cells where a contour line ends are the dots of the accent layer
+	// and, when the rivers are drawn as traces rather than dots, every river
+	// cell as well.
+	anchor := make(map[hexgrid.GridPosition]bool)
 	for _, c := range d.waterDots {
-		d.anchors[c.Position] = true
+		anchor[c.Position] = true
+	}
+	if l.o.RiverStyle == RiverTraces {
+		for _, p := range l.cells {
+			if l.river(p) {
+				anchor[p] = true
+			}
+		}
+	}
+	for _, p := range l.cells {
+		if !anchor[p] {
+			continue
+		}
+		d.anchors[p] = true
+		d.blocked[p] = true
 		d.landDots = append(d.landDots, hexgrid.GridComponent{
-			Position:    c.Position,
+			Position:    p,
 			Style:       hexgrid.ComponentStyleFilled,
 			RadiusScale: 1,
 			Hidden:      true,

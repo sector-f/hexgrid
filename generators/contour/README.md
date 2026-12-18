@@ -30,7 +30,12 @@ Second, it draws that landscape on the grid. `--land-style` chooses how the land
 - **`contours`** draws lines of equal depth.
 - **`rings`** draws lines that follow the shore, like the water lines on an old chart.
 
-The rivers are always rows of dots. These two maps show the same landscape in the default styles and in contour lines:
+`--river-style` chooses how the rivers look:
+
+- **`dots`** (the default) draws each cell of a river as a dot that grows with the area draining through it.
+- **`traces`** draws each river as a line that follows the water down its course and joins its tributaries where they meet.
+
+These two maps show the same landscape in the default styles and in contour lines:
 
 | Default styles | `--land-style contours --water-style contours` |
 | --- | --- |
@@ -42,7 +47,7 @@ The generator builds the landscape at a fixed resolution, so the same seed and c
 
 | Flag | Default | Effect |
 | --- | --- | --- |
-| `--land-style`, `--water-style` | `hillshade`, `halftone` | Choose the styles that the previous section describes. |
+| `--land-style`, `--water-style`, `--river-style` | `hillshade`, `halftone`, `dots` | Choose the styles that the previous section describes. |
 | `--water-fraction` | `0.2` | Sets the share of the map that lies under the sea. A value such as 0.55 gives an archipelago. |
 | `--mountains` | `0.9` | Sets how strongly mountain ranges stand out from the rolling hills. A value of 0 leaves only hills. |
 | `--feature-size` | `4` | Sets the size of the largest hills and ranges, in inches. |
