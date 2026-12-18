@@ -46,7 +46,7 @@
     .tools { display: flex; gap: 4px; }
     /* The options of a tool sit in one row, and each option has its label
        before its control. */
-    .tool-options, .tool-options [data-options], #selectionFields, #selectionComponent, #selectionTrace {
+    .tool-options, .tool-options [data-options], #selectionFields, #selectionComponent, #selectionTrace, #selectionLabel {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -124,7 +124,7 @@
 
     #canvas { padding: 12px; }
     #editor { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
-    #editor[data-tool="select"], #editor[data-tool="fill"] { cursor: pointer; }
+    #editor[data-tool="select"], #editor[data-tool="fill"], #editor[data-tool="label"] { cursor: pointer; }
     #editor[data-tool="pan"], #editor[data-space-pan="true"] { cursor: grab; }
     #editor[data-panning="true"] { cursor: grabbing; }
     #pageOutline { fill: none; stroke: #ffffff30; stroke-width: 1px; vector-effect: non-scaling-stroke; }
@@ -145,6 +145,23 @@
     .mark.draft { fill: none; stroke-width: 2px; stroke-linejoin: round; }
     .mark.draft.next { stroke-dasharray: 5 4; opacity: .8; }
     .mark.dot { stroke-width: 2px; }
+    /* The label tool marks the sextant of the component where a click puts
+       the label, or the center of the component for a label inside it. */
+    .mark.wedge { stroke-linejoin: round; fill-opacity: .3; }
+    .mark.wedge.danger { fill: var(--danger); stroke: var(--danger); }
+    .mark.label { stroke-width: 1.5px; }
+    /* The label tool types a label's text in this box, which floats over
+       the canvas next to the label's place. */
+    #labelEditor {
+      position: fixed;
+      z-index: 10;
+      width: 16ch;
+      min-height: 0;
+      height: 28px;
+      padding: 3px 7px;
+      font-size: 12px;
+      box-shadow: 0 4px 16px #0008;
+    }
     /* The notice lists the warnings of an import until the user dismisses it. */
     .notice {
       display: flex;
@@ -205,6 +222,9 @@
       <button type="button" class="tool" data-tool="trace" title="Trace (T)" aria-label="Trace">
         <svg viewBox="0 0 24 24"><path d="M3 18.5h6.5L15 9h3.6"/><circle cx="20.4" cy="9" r="1.8"/><circle cx="3" cy="18.5" r=".6"/></svg>
       </button>
+      <button type="button" class="tool" data-tool="label" title="Label (L)" aria-label="Label">
+        <svg viewBox="0 0 24 24"><path d="M3.5 4.5h8.2l8.8 8.8-7.2 7.2-8.8-8.8z"/><circle cx="8" cy="9" r="1.5"/></svg>
+      </button>
       <button type="button" class="tool" data-tool="eraser" title="Eraser (E)" aria-label="Eraser">
         <svg viewBox="0 0 24 24"><path d="M3.8 15.2l9.4-9.4 6.8 6.8-6.6 6.6H8.6z"/><path d="M8.6 10.4l6.8 6.8"/><path d="M13.4 19.2h7"/></svg>
       </button>
@@ -219,9 +239,9 @@
     <div class="tool-options" id="toolOptions">
       <span class="options-title" id="toolOptionsTitle">Options</span>
       <div data-options="select">
-        <span class="hint" id="selectionEmpty">Click a component or trace to select it. Ctrl+click selects more.</span>
+        <span class="hint" id="selectionEmpty">Click a component, trace, or label to select it. Ctrl+click selects more.</span>
         <div id="selectionFields" hidden>
-          <span class="option"><label for="selectionLayer">Layer</label><select id="selectionLayer"></select></span>
+          <span class="option" id="selectionLayerOption"><label for="selectionLayer">Layer</label><select id="selectionLayer"></select></span>
           <div id="selectionComponent">
             <span class="option"><label for="selectionStyle">Style</label><select id="selectionStyle"><option value="" hidden></option><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option><option value="filled">Filled</option></select></span>
             <span class="option"><label for="selectionScale">Size</label><input id="selectionScale" type="number" min="0.1" max="10" step="0.05"></span>
@@ -229,6 +249,9 @@
           <div id="selectionTrace">
             <span class="option"><label for="selectionLines">Lines</label><input id="selectionLines" type="number" min="1" max="8" step="1"></span>
             <span class="option"><label for="selectionEnd">End</label><select id="selectionEnd"><option value="" hidden></option><option value="pad">Terminal pad</option><option value="border">Component border</option></select></span>
+          </div>
+          <div id="selectionLabel">
+            <span class="option"><label for="selectionText">Text</label><input id="selectionText" type="text" spellcheck="false" maxlength="256"></span>
           </div>
           <button id="deleteSelection" type="button" class="secondary small">Delete</button>
         </div>
@@ -259,7 +282,8 @@
           <button id="cancelTrace" type="button" class="secondary small">Cancel</button>
         </span>
       </div>
-      <div data-options="eraser"><span class="hint">If erasing a component leaves its cell empty, the traces of the cell end in terminal pads there.</span></div>
+      <div data-options="label"><span class="hint">Click the side of a component where the label goes, or its center to put the label inside it.</span></div>
+      <div data-options="eraser"><span class="hint">Erasing a component also erases its label. If it leaves the cell empty, the traces of the cell end in terminal pads there.</span></div>
       <div data-options="fill"><span class="hint">Click a component or trace to move it to the current layer.</span></div>
       <div data-options="pan"><span class="hint">Drag to move the view.</span></div>
     </div>
@@ -330,6 +354,18 @@
           <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" type="number" min="0.001" step="0.001" required></div>
         </div>
         <div class="hint">Each component's size multiplies the component radius. The trace spacing is the distance between the lines of a trace with more than one line, and every line of a trace must fit inside the components at its ends. Traces that leave or enter the same side of a component form one bundle, which must fit inside that component.</div>
+
+        <div class="section-title">Labels</div>
+        <div class="fields">
+          <div class="field full"><label for="labelFontFamily">Font family</label><input id="labelFontFamily" type="text" spellcheck="false"><div class="hint">The SVG viewer looks up this font family on its own system, because the SVG does not embed the font.</div></div>
+          <div class="field"><label for="labelFontSize">Font size (pt)</label><input id="labelFontSize" type="number" min="0.001" step="0.5" required></div>
+          <div class="field"><label for="labelGap">Label distance (in)</label><input id="labelGap" type="number" min="0" step="0.005" required></div>
+          <div class="field"><label for="labelPadding">Label padding (in)</label><input id="labelPadding" type="number" min="0" step="0.001" required></div>
+          <div class="field"><label for="labelObjectGap">Label clearance (in)</label><input id="labelObjectGap" type="number" min="0" step="0.001" required></div>
+          <div class="field full check-field"><input id="labelColorEnabled" type="checkbox"><label for="labelColorEnabled">Use one color for every label</label></div>
+          <div class="field"><label for="labelColor">Label color</label><input id="labelColor" type="color"></div>
+        </div>
+        <div class="hint">The label distance is the gap between a component and a label beside it. The renderer leaves out a label that comes closer than the clearance to a component, trace, or other label, or that crosses the canvas edge, and the editor then marks the label's place in red. The padding adds space around the text of each label before that check. If you do not use one color for every label, each label uses the color of its layer.</div>
       </form>
     </aside>
 
@@ -345,6 +381,7 @@
           <path id="guides"/>
           <g id="marks"></g>
         </svg>
+        <input id="labelEditor" type="text" spellcheck="false" maxlength="256" aria-label="Label text" hidden>
       </div>
       <div class="statusbar">
         <span id="cursorCell">—</span>

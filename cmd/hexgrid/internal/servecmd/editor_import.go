@@ -121,7 +121,10 @@ func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return editorImportResponse{}, err
 		}
-		layout, conversionWarnings := layoutFromScene(scene)
+		layout, conversionWarnings, err := layoutFromScene(scene)
+		if err != nil {
+			return editorImportResponse{}, fmt.Errorf("the editor cannot edit this drawing: %w", err)
+		}
 		// The page renders the layout next, so check now that the render
 		// endpoint accepts it.
 		if _, err := layout.scene(); err != nil {
@@ -142,7 +145,11 @@ func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 // endpoint adds them again. If no layer draws a component at a position but a
 // trace starts or ends there, the layout keeps one of the position's hidden
 // components in an extra hidden layer.
-func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string) {
+//
+// The labels of the layout are the labels that the renderer places for the
+// scene, with the text and on the side where the renderer placed them. The
+// layout leaves out the label requests that the renderer could not place.
+func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string, error) {
 	o := scene.Options
 	layout := defaultEditorRequest()
 	layout.Width = o.Width
@@ -169,6 +176,9 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string) {
 	layout.TraceStrokeWidth = o.TraceStrokeWidth
 	layout.TraceSpacing = o.TraceSpacing
 	layout.NodeRadius = o.NodeRadius
+	layout.LabelFontFamily = o.LabelFontFamily
+	layout.LabelFontSize = o.LabelFontSize
+	layout.LabelColor = o.LabelColor
 
 	layout.Layers = nil
 	for _, l := range scene.Layers {
@@ -247,15 +257,55 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string) {
 		layout.Components = append(layout.Components, editorComponentFrom(c, anchorLayer))
 	}
 
-	var warnings []string
-	labels := 0
+	labels, err := placedLabels(scene)
+	if err != nil {
+		return editorRequest{}, nil, err
+	}
+	layout.Labels = labels
+	// The generators give every label request the same spacing.
 	for _, l := range scene.Layers {
-		labels += len(l.Labels)
+		if len(l.Labels) > 0 {
+			layout.LabelGap = l.Labels[0].Gap
+			layout.LabelPadding = l.Labels[0].Padding
+			layout.LabelObjectGap = l.Labels[0].ObjectGap
+			break
+		}
 	}
-	if labels > 0 {
-		warnings = append(warnings, fmt.Sprintf("The editor cannot show labels yet, so it left out %d labels.", labels))
+	return layout, nil, nil
+}
+
+// placedLabels places the labels of a scene and returns them as layout
+// labels. A label belongs to the layout layer with the same index as its
+// scene layer. The renderer places at most one label for each label request,
+// and the generators make at most one request for each component, so each
+// component gets at most one label.
+func placedLabels(scene hexgrid.Scene) ([]editorLabel, error) {
+	hasLabels := false
+	for _, l := range scene.Layers {
+		hasLabels = hasLabels || len(l.Labels) > 0
 	}
-	return layout, warnings
+	labels := []editorLabel{}
+	if !hasLabels {
+		return labels, nil
+	}
+	visual, err := hexgrid.BuildGeometry(scene)
+	if err != nil {
+		return nil, err
+	}
+	for i, layer := range visual.Layers {
+		for _, label := range layer.Labels {
+			position := scene.Layers[i].Components[label.ComponentIndex].Position
+			labels = append(labels, editorLabel{
+				Q:      position.Q,
+				R:      position.R,
+				Layer:  i,
+				Side:   editorSide(label.Side, scene.Options.Orientation),
+				Inside: label.Inside,
+				Text:   label.Text,
+			})
+		}
+	}
+	return labels, nil
 }
 
 // editorComponentFrom converts a scene component into a component of a

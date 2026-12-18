@@ -36,6 +36,13 @@ const (
 	maxEditorLines       = 8
 	maxEditorRadiusScale = 10
 	maxEditorLayerName   = 64
+	maxEditorLabelText   = 256
+	maxEditorFontFamily  = 256
+
+	// The default label spacing, in inches, of a new layout.
+	defaultEditorLabelGap       = 0.025
+	defaultEditorLabelPadding   = 0.005
+	defaultEditorLabelObjectGap = 0.01
 )
 
 // editorComponentStyles maps the style names that the page sends to the
@@ -102,8 +109,25 @@ type editorTrace struct {
 	Layer        int              `json:"layer"`
 }
 
+// editorLabel is one label that the user placed beside or inside a component.
+// Q, R, and Layer identify the component, and each component has at most one
+// label. Side is the index of the component side that faces the neighbor in
+// one of the directions (1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), and (1, -1),
+// in that order. The side therefore follows the grid if the orientation changes.
+// If Inside is true, the label sits at the center of the component instead,
+// and the server ignores Side.
+type editorLabel struct {
+	Q      int    `json:"q"`
+	R      int    `json:"r"`
+	Layer  int    `json:"layer"`
+	Side   int    `json:"side"`
+	Inside bool   `json:"inside"`
+	Text   string `json:"text"`
+}
+
 // editorRequest is the layout that the editor sends to be rendered.
-// It holds the drawing settings, the layers, and every component and trace.
+// It holds the drawing settings, the layers, and every component, trace, and
+// label. If LabelColor is empty, each label uses the color of its layer.
 // The server stores the request in the SVG's metadata, so that the page can
 // open the SVG again later.
 type editorRequest struct {
@@ -124,9 +148,16 @@ type editorRequest struct {
 	TraceStrokeWidth            float64           `json:"traceStrokeWidth"`
 	TraceSpacing                float64           `json:"traceSpacing"`
 	NodeRadius                  float64           `json:"nodeRadius"`
+	LabelFontFamily             string            `json:"labelFontFamily"`
+	LabelFontSize               float64           `json:"labelFontSize"`
+	LabelColor                  string            `json:"labelColor"`
+	LabelGap                    float64           `json:"labelGap"`
+	LabelPadding                float64           `json:"labelPadding"`
+	LabelObjectGap              float64           `json:"labelObjectGap"`
 	Layers                      []editorLayer     `json:"layers"`
 	Components                  []editorComponent `json:"components"`
 	Traces                      []editorTrace     `json:"traces"`
+	Labels                      []editorLabel     `json:"labels"`
 }
 
 // defaultEditorRequest returns an empty layout with the drawing settings of
@@ -154,12 +185,18 @@ func defaultEditorRequest() editorRequest {
 		TraceStrokeWidth:            o.TraceStrokeWidth,
 		TraceSpacing:                o.TraceSpacing,
 		NodeRadius:                  o.NodeRadius,
+		LabelFontFamily:             o.LabelFontFamily,
+		LabelFontSize:               o.LabelFontSize,
+		LabelGap:                    defaultEditorLabelGap,
+		LabelPadding:                defaultEditorLabelPadding,
+		LabelObjectGap:              defaultEditorLabelObjectGap,
 		Layers: []editorLayer{
 			{Name: "Base", Color: strings.ToLower(o.Color), GlowBlurRadius: hexgrid.DefaultGlowBlurRadius, GlowOpacity: hexgrid.DefaultGlowOpacity},
 			{Name: "Accent", Color: "#2bd9e6", Glow: true, GlowBlurRadius: hexgrid.DefaultGlowBlurRadius, GlowOpacity: hexgrid.DefaultGlowOpacity},
 		},
 		Components: []editorComponent{},
 		Traces:     []editorTrace{},
+		Labels:     []editorLabel{},
 	}
 }
 
@@ -196,6 +233,15 @@ type editorTraceError struct {
 
 func (e *editorTraceError) Error() string { return e.Message }
 
+// editorLabelError reports a problem with one label of a layout. The page
+// highlights the label whose index is Label.
+type editorLabelError struct {
+	Label   int
+	Message string
+}
+
+func (e *editorLabelError) Error() string { return e.Message }
+
 func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
 	request, err := decodeEditorRequest(r.Body)
@@ -206,10 +252,11 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 
 	scene, err := request.scene()
 	if traceErr, ok := errors.AsType[*editorTraceError](err); ok {
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
-		w.WriteHeader(http.StatusBadRequest)
-		_ = json.NewEncoder(w).Encode(map[string]any{"error": traceErr.Message, "trace": traceErr.Trace})
+		writeEditorItemError(w, map[string]any{"error": traceErr.Message, "trace": traceErr.Trace})
+		return
+	}
+	if labelErr, ok := errors.AsType[*editorLabelError](err); ok {
+		writeEditorItemError(w, map[string]any{"error": labelErr.Message, "label": labelErr.Label})
 		return
 	}
 	if err != nil {
@@ -218,7 +265,9 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 	}
 
 	serveInSlot(w, r, func(context.Context) (editorRenderResponse, error) {
-		svg, err := hexgrid.Render(scene)
+		// hexgrid.Render would build the same geometry, and the response
+		// also needs the placed labels from it.
+		visual, err := hexgrid.BuildGeometry(scene)
 		if err != nil {
 			return editorRenderResponse{}, err
 		}
@@ -226,17 +275,42 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return editorRenderResponse{}, err
 		}
-		return editorRenderResponse{SVG: svg, Centerlines: request.traceCenterlines(scene, centerlines)}, nil
+		return editorRenderResponse{
+			SVG:         geometry.Render(visual),
+			Centerlines: request.traceCenterlines(scene, centerlines),
+			Labels:      request.labelBounds(scene, visual),
+		}, nil
 	})
+}
+
+// writeEditorItemError writes a JSON error response that also names the trace
+// or label that caused the error.
+func writeEditorItemError(w http.ResponseWriter, body map[string]any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusBadRequest)
+	_ = json.NewEncoder(w).Encode(body)
 }
 
 // editorRenderResponse is the JSON response of a render request. Centerlines
 // holds the centerline of each trace of the request, in the order of the
 // request, so that the page can mark a trace where the SVG draws it. A trace
 // that the SVG leaves out, because its layer is hidden, has a null centerline.
+// Labels holds the bounds of each label of the request, in the order of the
+// request. A label that the SVG leaves out has null bounds. The SVG leaves out
+// a label if its layer is hidden or if the label does not fit on its side.
 type editorRenderResponse struct {
 	SVG         string          `json:"svg"`
 	Centerlines [][]editorPoint `json:"centerlines"`
+	Labels      []*editorRect   `json:"labels"`
+}
+
+// editorRect is a rectangle in inches from the top left corner of the canvas.
+type editorRect struct {
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	Width  float64 `json:"width"`
+	Height float64 `json:"height"`
 }
 
 // scene converts the request into a hexgrid scene. It enforces the server's
@@ -304,6 +378,10 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		traces[i] = hexgrid.GridTrace{Start: t.Start.grid(), Path: path, Lines: t.Lines, HideTerminal: t.HideTerminal}
 	}
 
+	if err := r.checkLabels(cellAt); err != nil {
+		return hexgrid.Scene{}, err
+	}
+
 	scene := hexgrid.Scene{Options: options}
 	for layer := range r.Layers {
 		layerComponents, layerTraces, visible := r.layerContents(layer, cells, traces)
@@ -315,6 +393,9 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		}
 		sceneLayer := r.sceneLayer(layer)
 		sceneLayer.Components, sceneLayer.Traces = layerComponents, layerTraces
+		if !r.Layers[layer].Hidden {
+			sceneLayer.Labels = r.layerLabels(layer)
+		}
 		scene.Layers = append(scene.Layers, sceneLayer)
 	}
 
@@ -438,6 +519,112 @@ func (r editorRequest) checkTraces(scene hexgrid.Scene, options hexgrid.Options,
 	return traceError(traceIndices[traceErr.Trace], traceErr)
 }
 
+// checkLabels returns a *editorLabelError for the first label that does not
+// name a component of its own layer, that has no text, or that has an invalid
+// side. It also rejects a second label of the same component.
+func (r editorRequest) checkLabels(cellAt map[hexgrid.GridPosition]*editorCell) error {
+	type owner struct {
+		position hexgrid.GridPosition
+		layer    int
+	}
+	labeled := make(map[owner]bool)
+	for i, l := range r.Labels {
+		fail := func(format string, args ...any) error {
+			return &editorLabelError{Label: i, Message: fmt.Sprintf("label %d ", i) + fmt.Sprintf(format, args...)}
+		}
+		position := hexgrid.GridPosition{Q: l.Q, R: l.R}
+		cell := cellAt[position]
+		if l.Layer < 0 || l.Layer >= len(r.Layers) || cell == nil {
+			return fail("refers to grid position (%d, %d), which has no component", l.Q, l.R)
+		}
+		if _, ok := cell.byLayer[l.Layer]; !ok {
+			return fail("refers to grid position (%d, %d), which has no component on layer %q", l.Q, l.R, r.Layers[l.Layer].Name)
+		}
+		if labeled[owner{position, l.Layer}] {
+			return fail("labels a component that already has a label")
+		}
+		labeled[owner{position, l.Layer}] = true
+		if !l.Inside && (l.Side < 0 || l.Side > 5) {
+			return fail("has side %d; the side must be between 0 and 5", l.Side)
+		}
+		if strings.TrimSpace(l.Text) == "" {
+			return fail("has no text")
+		}
+		if utf8.RuneCountInString(l.Text) > maxEditorLabelText {
+			return fail("is longer than %d characters", maxEditorLabelText)
+		}
+	}
+	return nil
+}
+
+// layerLabels returns the label requests of one layer. Each request names one
+// side, or the inside of the component, so the renderer places the label
+// there or leaves it out.
+func (r editorRequest) layerLabels(layer int) []hexgrid.GridLabelRequest {
+	var requests []hexgrid.GridLabelRequest
+	for _, l := range r.Labels {
+		if l.Layer != layer {
+			continue
+		}
+		requests = append(requests, hexgrid.GridLabelRequest{
+			Component:  hexgrid.GridPosition{Q: l.Q, R: l.R},
+			Candidates: []hexgrid.GridLabelCandidate{{Text: l.Text, SideOrder: []int{geometrySide(l.Side, r.Orientation)}}},
+			Inside:     l.Inside,
+			Gap:        r.LabelGap,
+			Padding:    r.LabelPadding,
+			ObjectGap:  r.LabelObjectGap,
+		})
+	}
+	return requests
+}
+
+// geometrySide converts the side of an editor label into the side number of
+// the geometry package. The geometry package numbers the sides clockwise from
+// the upper right side in the pointy orientation and from the lower right side
+// in the flat orientation. The editor numbers them by the axial directions, and
+// direction (1, 0) points east in the pointy orientation and southeast in the
+// flat orientation.
+func geometrySide(side int, orientation string) int {
+	if orientation == "flat" {
+		return side
+	}
+	return (side + 1) % 6
+}
+
+// editorSide is the inverse of geometrySide.
+func editorSide(side int, orientation string) int {
+	if orientation == "flat" {
+		return side
+	}
+	return (side + 5) % 6
+}
+
+// labelBounds returns the bounds of each label of the request that the
+// renderer placed in visual, in the order of the request, or nil for a label
+// that it left out. Each component has at most one label, so the label's
+// component identifies it.
+func (r editorRequest) labelBounds(scene hexgrid.Scene, visual geometry.Scene) []*editorRect {
+	type owner struct {
+		position hexgrid.GridPosition
+		layer    int
+	}
+	placed := make(map[owner]*editorRect)
+	for j, layer := range visual.Layers {
+		index := r.layerIndex(layer.Name)
+		components := scene.Layers[j].Components
+		for _, label := range layer.Labels {
+			b := label.Bounds
+			key := owner{components[label.ComponentIndex].Position, index}
+			placed[key] = &editorRect{X: b.MinX, Y: b.MinY, Width: b.MaxX - b.MinX, Height: b.MaxY - b.MinY}
+		}
+	}
+	bounds := make([]*editorRect, len(r.Labels))
+	for i, l := range r.Labels {
+		bounds[i] = placed[owner{hexgrid.GridPosition{Q: l.Q, R: l.R}, l.Layer}]
+	}
+	return bounds
+}
+
 // layerName returns the name of the scene layer that draws the layer with the
 // given index. The name becomes part of the SVG's IDs, so it comes from the
 // layer's index instead of the name that the user chose.
@@ -528,6 +715,16 @@ func (r editorRequest) checkLimits() error {
 	if len(r.Traces) > maxEditorTraces {
 		return fmt.Errorf("a layout can have at most %d traces", maxEditorTraces)
 	}
+	// Each component has at most one label.
+	if len(r.Labels) > maxEditorComponents {
+		return fmt.Errorf("a layout can have at most %d labels", maxEditorComponents)
+	}
+	if utf8.RuneCountInString(r.LabelFontFamily) > maxEditorFontFamily {
+		return fmt.Errorf("the label font family is longer than %d characters", maxEditorFontFamily)
+	}
+	if r.LabelColor != "" && !paintPattern.MatchString(r.LabelColor) {
+		return fmt.Errorf("label color must be a hex color or a CSS color name")
+	}
 	for i, layer := range r.Layers {
 		if utf8.RuneCountInString(layer.Name) > maxEditorLayerName {
 			return fmt.Errorf("the name of layer %d is longer than %d characters", i+1, maxEditorLayerName)
@@ -593,6 +790,9 @@ func (r editorRequest) options() hexgrid.Options {
 	o.TraceStrokeWidth = r.TraceStrokeWidth
 	o.TraceSpacing = r.TraceSpacing
 	o.NodeRadius = r.NodeRadius
+	o.LabelFontFamily = strings.TrimSpace(r.LabelFontFamily)
+	o.LabelFontSize = r.LabelFontSize
+	o.LabelColor = r.LabelColor
 
 	o.Color = r.Layers[0].Color
 	return o

@@ -72,12 +72,14 @@ type GridLabelCandidate struct {
 // candidate specifies its own side order. Numbered appends a per-text 1-based
 // count, incremented only after successful placement. All layers share the count
 // for each text. InsideFallback permits a centered label after all external
-// candidates fail. Distances are measured in inches.
+// candidates fail. Inside permits only a centered label, and it ignores the
+// candidates' side orders. Distances are measured in inches.
 type GridLabelRequest struct {
 	Component      GridPosition
 	Candidates     []GridLabelCandidate
 	Numbered       bool
 	InsideFallback bool
+	Inside         bool
 	Gap            float64
 	Padding        float64
 	ObjectGap      float64
@@ -786,6 +788,7 @@ func labelGroupRequests(l int, layer Layer) ([]geometry.LabelGroupRequest, error
 			Candidates:     candidates,
 			Numbered:       request.Numbered,
 			InsideFallback: request.InsideFallback,
+			Inside:         request.Inside,
 			Gap:            request.Gap,
 			Padding:        request.Padding,
 			ObjectGap:      request.ObjectGap,

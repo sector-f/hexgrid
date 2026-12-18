@@ -1168,7 +1168,7 @@ To zoom the preview, use the mouse wheel, a trackpad pinch, or the + and - keys.
 
 ### Editor
 
-The editor lets you draw a design by hand with the same elements that the generators use. You place components on the cells of a hexagonal grid and connect them with traces. After each change, the page sends the drawing to the server, which renders it with `hexgrid.Render`. The image in the editor is therefore exactly the image that a Go program would get from the library for the same scene.
+The editor lets you draw a design by hand with the same elements that the generators use. You place components on the cells of a hexagonal grid, connect them with traces, and label them. After each change, the page sends the drawing to the server, which renders it with `hexgrid.Render`. The image in the editor is therefore exactly the image that a Go program would get from the library for the same scene.
 
 #### Drawing
 
@@ -1176,10 +1176,11 @@ Choose a tool in the toolbar, either with the mouse or with the key in parenthes
 
 | Tool | Use |
 | --- | --- |
-| Select (S) | Click a component or trace to select it, or Ctrl+click (Command+click on a Mac) to add it to the selection or remove it from the selection. The toolbar then shows the options that the selected items share, and a change in the toolbar applies to every selected item. Press Delete to erase the selection. |
+| Select (S) | Click a component, trace, or label to select it, or Ctrl+click (Command+click on a Mac) to add it to the selection or remove it from the selection. The toolbar then shows the options that the selected items share, and a change in the toolbar applies to every selected item. Press Delete to erase the selection. |
 | Component (C) | Click a cell, or drag across cells, to place components with the chosen style and size. A new component replaces any component that the current layer already has on the cell. |
 | Trace (T) | Click a component or an empty cell to start a trace, and then click to add each corner. A trace that starts at an empty cell starts at a terminal pad. Every segment of a trace follows one of the three grid axes, so the editor moves each corner to the nearest cell along an axis. To finish the trace, click a component, or double-click or press Enter to end the trace at a terminal pad. If you end a trace at the empty cell where it started, the editor draws a closed loop whose two ends join without terminal pads. Press Backspace to remove the last corner, or press Escape to discard the trace. |
-| Eraser (E) | Click a component or trace, or drag across several, to erase them. When you erase the last component on a cell, the traces that start or end at the cell stay in the drawing, and they end at terminal pads on that cell. |
+| Label (L) | Point at a component, and click the side where the label goes, or the center of the component to put the label inside it. Then type the text, and press Enter to place the label or Escape to cancel. |
+| Eraser (E) | Click a component, trace, or label, or drag across several, to erase them. Erasing a component also erases its label. When you erase the last component on a cell, the traces that start or end at the cell stay in the drawing, and they end at terminal pads on that cell. |
 | Pan (H) | Drag to move a zoomed view. With any tool, you can also pan by dragging with the right or middle mouse button, or by dragging while you hold the space bar. |
 | Move to layer (F) | Click a component or trace to move it to the current layer. |
 
@@ -1191,29 +1192,38 @@ Several traces can leave or enter the same side of a component, even if they bel
 
 If the library rejects part of the drawing, for example because the lines of a trace do not fit inside a small component, the editor outlines the trace in red and shows the error. It keeps showing the last image that rendered until you fix the problem.
 
+#### Labels
+
+Each component can have one label, which belongs to the component's layer. While you point at a component with the label tool, the editor highlights the sextant of the component that faces the pointer, and a click puts the label beside that side. The pointer can also rest in the gap around the component. If you point at the center of the component instead, the editor highlights a small hexagon there, and a click puts the label inside the component. A filled component cannot hold a label inside it.
+
+A click on another side of a labeled component moves its label there, and a click on a label opens its text for editing. If you clear the text, the editor erases the label. You can also select labels with the select tool and change their text in the toolbar.
+
+The renderer places each label exactly where you put it, and it checks that the label does not come closer than the Label clearance setting to a component, a trace, another label, or the canvas edge. If a label does not fit, the renderer leaves it out of the image, and the editor marks the label's place in red and names the label below the canvas. The Labels settings also set the font family and size, the distance between a component and its label, the padding around the text, and an optional color for every label. If you do not set that color, each label uses the color of its layer. The SVG names the font family but does not embed the font, so the SVG viewer looks up the font on its own system.
+
+A label's side is tied to the grid, so changing the hexagon orientation keeps each label on the side that faces the same neighboring cell.
+
 #### Layers
 
 Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 8 layers, and each layer has a name, a color, and an optional glow. The tools draw on the layer that you select in the Layers list.
 
 The server renders each layer as one `hexgrid.Layer` of the scene, in order from the bottom layer to the top layer. Each layer can hold its own component on a cell, so you can draw a small component on a higher layer inside a larger one on a lower layer, in the same way that the PCB generator draws its power cores inside its contacts. A trace attaches to a cell rather than to a particular component, so a trace on one layer can end at a component on another layer.
 
-The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components and traces. If the deletion leaves a cell empty, the traces of other layers that end at that cell end at terminal pads there instead.
+The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components, traces, and labels. If the deletion leaves a cell empty, the traces of other layers that end at that cell end at terminal pads there instead.
 
 #### Saving and opening designs
 
 Save SVG downloads the rendered image. The SVG also records the drawing itself, so Open SVG can load the file back into the editor later.
 
-Open SVG can also open an image from any generator. A generator's SVG records the options and seed that produced it instead of a drawing, so the server runs the generator again with those options and converts the result into layers. The bottom layer holds the generator's base layer, and each layer above it holds one of the generator's accent layers, such as Power or Intrusion. The Open in Editor button of a generator page uses the same conversion. The conversion has three limitations:
+Open SVG can also open an image from any generator. A generator's SVG records the options and seed that produced it instead of a drawing, so the server runs the generator again with those options and converts the result into layers. The bottom layer holds the generator's base layer, and each layer above it holds one of the generator's accent layers, such as Power or Intrusion. The Open in Editor button of a generator page uses the same conversion. The conversion keeps each label of the generator's image on the side where the generator placed it, with its final text, such as `CAPACITOR 1`. The conversion has two limitations:
 
 - If a different version of the generator made the SVG, the regenerated design can differ from the image. The editor still opens the design, and it shows a warning.
-- The editor does not support labels yet, so it leaves out the circuit generator's labels.
 - Some generators attach traces to cells where no layer draws a component. The editor puts invisible components on those cells in a hidden layer named "Hidden anchors." The traces stop at the borders of those components, as they do in the generator's image. Without the components, the traces would start or end at terminal pads.
 
 Opening a design replaces the current drawing and its settings. Undo brings back both the previous drawing and the previous settings.
 
 #### Undo, clearing, and resetting
 
-Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing and the layers, but they do not cover changes in the settings panel. Clear erases the drawing and keeps the settings. Reset starts over: it erases every component and trace, deletes every layer except a default Base layer, and restores the default settings, such as the canvas size, the grid's pitch, and the colors. Undo reverses a reset, and it brings back both the drawing and the settings that were in place before the reset.
+Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing and the layers, but they do not cover changes in the settings panel. Clear erases the drawing and keeps the settings. Reset starts over: it erases every component, trace, and label, deletes every layer except a default Base layer, and restores the default settings, such as the canvas size, the grid's pitch, and the colors. Undo reverses a reset, and it brings back both the drawing and the settings that were in place before the reset.
 
 The editor saves the drawing and the settings in the browser's local storage, so you do not lose your work when you reload the page.
 
@@ -1271,7 +1281,7 @@ The server limits how much work one request can cause. It rejects a request with
 - A landscape's world covers more than 6,400 square kilometers, or a landscape would cast more than 1,500,000 rays. The landscape generator builds its terrain at a fixed resolution, so its cost grows with the area of the world, and it casts the square of `Samples` rays through each lattice cell.
 - The canvas would hold more than about 250,000 lattice cells at the requested pitch, or building the lattice would require examining more than 4,000,000 positions. The second limit applies mainly to long, narrow canvases.
 - A count option, such as the number of components, clusters, connections, power sources, or districts, exceeds the server's limit for that option.
-- An editor layout has more than 8 layers, 10,000 components, or 10,000 traces, or it has a trace with more than 8 lines or a component larger than 10 times the component radius.
+- An editor layout has more than 8 layers, 10,000 components, 10,000 traces, or 10,000 labels, or it has a trace with more than 8 lines, a component larger than 10 times the component radius, or a label longer than 256 characters.
 
 The server runs at most one generation per CPU at a time, across all generators. Each request has 30 seconds to wait for its turn and to finish generating. The server returns status `503` if the time runs out while the request waits, and status `504` if the time runs out during generation.
 

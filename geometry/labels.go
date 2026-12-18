@@ -27,13 +27,15 @@ type LabelCandidate struct {
 // tried in order. Numbered appends a per-text
 // 1-based counter, incremented only after a successful placement. InsideFallback
 // tries a centered placement after all external candidates fail, unless the
-// component is filled.
+// component is filled. Inside tries only the centered placement, and it ignores
+// the candidates' side orders.
 type LabelGroupRequest struct {
 	Layer          int
 	ComponentIndex int
 	Candidates     []LabelCandidate
 	Numbered       bool
 	InsideFallback bool
+	Inside         bool
 	Gap            float64
 	Padding        float64
 	ObjectGap      float64
@@ -139,8 +141,14 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 			return Label{}, false, nil
 		}
 
+		// An inside request skips the external placements, so that it tries
+		// only the centered placement below.
+		externalCandidates := candidates
+		if request.Inside {
+			externalCandidates = nil
+		}
 		accepted := false
-		for _, candidate := range candidates {
+		for _, candidate := range externalCandidates {
 			label, ok, placeErr := placeCandidate(candidate, false)
 			if placeErr != nil {
 				return nil, placeErr
@@ -155,7 +163,7 @@ func PlaceLabelGroups(scene *Scene, requests []LabelGroupRequest) ([]Label, erro
 			accepted = true
 			break
 		}
-		if accepted || !request.InsideFallback {
+		if accepted || !(request.InsideFallback || request.Inside) {
 			continue
 		}
 		for _, candidate := range candidates {
