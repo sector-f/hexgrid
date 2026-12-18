@@ -1,103 +1,57 @@
-# `generators/district`
+# District generator
 
-The `district` package generates artwork that resembles a city map on the shared hexagonal grid. The generator divides the canvas into districts, draws the border between each pair of neighboring districts as a bundle of parallel traces in an accent color, and fills each district with components ("buildings") and traces ("streets") in one of four styles.
+![A district map](../../cmd/hexgrid/internal/servecmd/web/images/district.svg)
 
-The package uses `github.com/sector-f/hexgrid` to render the map, so the output uses the same components, trace bundles, terminal pads, glow, and background grid as the other generators.
+The district generator draws a map of an imaginary city. It divides the canvas into districts, draws the border between each pair of neighboring districts in the accent color, and fills each district with buildings and streets in the base color.
 
-## Usage
+This README assumes that you know the terms that the [repository README](../../README.md#what-every-generator-has-in-common) introduces, such as *component*, *trace*, *pitch*, and *accent color*.
 
-```go
-package main
+## Make an image
 
-import (
-	"log"
-	"os"
+Run `hexgrid serve` and open the District page to change the options and see the result immediately. To write an SVG file from the command line, run the following command:
 
-	"github.com/sector-f/hexgrid/generators/district"
-)
-
-func main() {
-	options := district.DefaultOptions()
-	options.Background = "#0b0b16"
-	options.BaseColor = "#2bd9e6"
-	options.AccentColor = "#ff3fb4"
-	options.AccentGlow = true
-	options.DistrictCount = 12
-	options.Seed = new(int64(42))
-
-	svg, err := district.Generate(options)
-	if err != nil {
-		log.Fatal(err)
-	}
-	if err := os.WriteFile("district.svg", []byte(svg), 0o644); err != nil {
-		log.Fatal(err)
-	}
-}
+```sh
+hexgrid district --seed 42 -o district.svg
 ```
 
-`GenerateContext` works like `Generate`, but it stops and returns an error that wraps `ctx.Err()` if the context ends during generation. `GenerateScene` builds the `hexgrid.Scene` that `GenerateContext` would render and returns it without rendering it, so that a program can change the scene or combine it with its own components before it calls `hexgrid.Render`. `Options.Validate` reports the error that `Generate` would return for invalid options. The SVG records its options and seed in a metadata element, and `OptionsFromMetadata` recovers them. The [top-level README](../../README.md#generation-metadata) describes the metadata.
+## How the generator builds the picture
 
-## Generation model
+The generator first scatters `--district-count` points over the canvas and gives each point the part of the canvas that lies nearer to it than to any other point. Each of these parts becomes a district. The borders between the districts follow the lines of the grid, so they run straight for a while and then turn by 60 degrees. The generator draws each border as a bundle of parallel accent-colored traces, and it places a small component wherever three districts meet or a border reaches the edge of the canvas.
 
-### Districts
+Next, the generator gives each district one of four styles and fills it to match. Components stand for buildings, and traces stand for streets:
 
-The generator chooses `DistrictCount` seed positions with Mitchell's best-candidate algorithm, which keeps the seeds well separated. It then builds a Voronoi diagram of the seeds, in which each part of the canvas belongs to the district whose seed is nearest.
+| Style | Contents |
+| --- | --- |
+| Grid | A regular street grid with small buildings in the blocks. |
+| Hub | A large landmark with avenues that radiate from it. |
+| Industrial | A few large buildings that bundles of traces connect. |
+| Park | A monument inside a ring path, a few winding trails, and a few small buildings. |
 
-The diagram assigns the triangles of the lattice to districts, rather than the lattice positions. Each line between two neighboring positions separates two triangles, so every border between districts runs along lattice lines, where a trace can follow it. The generator measures distance with the hex distance, which counts steps between neighboring positions. The circles of the hex distance are hexagons whose sides follow the lattice lines, so most borders become straight lattice lines.
+Nothing inside a district touches its border, and no two traces cross.
 
-The generator assigns the districts on a coarser copy of the lattice, whose lines are every `BorderStep` lines of the real lattice, and each small triangle takes the district of the coarse triangle that contains it. A border that cannot follow a single lattice line therefore turns at most every `BorderStep` positions instead of zigzagging at every position. A smoothing pass then moves each coarse triangle that has neighbors from one other district on two of its three sides into that district. That pass removes single-triangle teeth and rows of alternating triangles.
+## Options to try first
 
-### Borders and junctions
-
-A junction is a position where three or more districts meet or where a border reaches the edge of the canvas. The generator places a small component at each junction and draws each border between two junctions as a bundle of `BorderLines` traces. The borders and junctions form a separate layer that the renderer draws above the districts in `AccentColor` with its own glow settings.
-
-### District styles
-
-The generator places buildings and streets only at positions whose six surrounding triangles all belong to one district, so nothing touches a border. Each district receives a random style in proportion to the four style weights:
-
-| Style | Weight option | Contents |
+| Flag | Default | Effect |
 | --- | --- | --- |
-| Grid | `GridWeight` | A regular street grid that follows two or three lattice directions, with a spacing between `MinStreetSpacing` and `MaxStreetSpacing` steps. A small component marks each intersection. A street that leaves the last intersection ends at a terminal pad. If a street crosses the district without meeting another street, the generator draws it with a terminal pad at each end. Buildings fill the blocks with a probability of `BuildingDensity`. |
-| Hub | `HubWeight` | A large landmark near the district's seed. Three to six avenues of two or three traces radiate from the landmark, short side streets branch from the avenues, and scattered buildings fill some of the remaining space. |
-| Industrial | `IndustrialWeight` | A few large buildings that bundles of one to three traces connect. A router finds paths that prefer straight runs, and the connections form a spanning tree with occasionally one extra connection. |
-| Park | `ParkWeight` | A monument inside a hexagonal ring path, a few short winding trails, and sparse small buildings. |
+| `--district-count` | `9` | Sets the number of districts. |
+| `--grid-weight`, `--hub-weight`, `--industrial-weight`, `--park-weight` | `4`, `2`, `2`, `1` | Set how often each style appears. A weight of 0 turns a style off, so `--grid-weight 0 --hub-weight 0 --park-weight 0` gives a map of industrial districts only. |
+| `--border-lines` | `2` | Sets the number of parallel traces in each border, from 1 to 3. |
+| `--border-step` | `3` | Sets how far a border must run before it can turn, from 1 to 4. A larger step gives straighter borders. |
+| `--building-density` | `0.55` | Sets how full the blocks of the grid districts are, from 0 to 1. |
+| `--pitch` | `0.22` | Scales the whole map. A larger pitch gives fewer, larger buildings and streets. |
 
-If a district is too small for a hub's landmark, the generator fills it as a park.
+The [`hexgrid district` reference](../../cmd/hexgrid/README.md#hexgrid-district) lists every flag, and the [examples](examples/README.md) show the commands for several maps.
 
-The generator keeps track of every position that a component or trace uses, and no trace passes through a position that another component or trace uses. Two lattice lines can meet only at a position, so the traces never cross.
+## Use the package from Go
 
-## Options
+```go
+options := district.DefaultOptions()
+options.Background = "#0b0b16"
+options.AccentGlow = true
+options.DistrictCount = 12
+options.Seed = new(int64(42))
 
-All dimensions are in inches. The sizes of the components are fractions of `Pitch`, so changing the pitch scales the whole map.
+svg, err := district.Generate(options)
+```
 
-`Options` embeds the shared option types of [`generators/genopts`](../genopts/genopts.go): `genopts.Canvas`, `genopts.Palette`, `genopts.Lattice`, and `genopts.BackgroundGrid`. You read and assign their fields directly, as in `options.Pitch = 0.2`, but a composite literal must name the embedded type, as in `district.Options{Lattice: genopts.Lattice{Pitch: 0.2}}`. Start from `DefaultOptions` and change the fields that you need, because a literal leaves every field that it omits at zero.
-
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `Width`, `Height` | `10`, `8` | Canvas size. |
-| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
-| `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
-| `BaseColor` | `"#396CF8"` | Color of the buildings and streets. |
-| `AccentColor` | `"#E0399A"` | Color of the borders and junctions. |
-| `GridColor` | `""` | Color of the background grid. If it is empty, the grid uses `BaseColor`. |
-| `Background` | `"none"` | Canvas fill. |
-| `BaseGlow`, `AccentGlow` | `false` | Neon glow on the base layer and on the border layer. |
-| `BaseGlowBlurRadius`, `BaseGlowOpacity` | `0.03`, `0.55` | Settings of the base glow. |
-| `AccentGlowBlurRadius`, `AccentGlowOpacity` | `0.05`, `0.6` | Settings of the accent glow. |
-| `DistrictCount` | `9` | Number of districts. |
-| `BorderLines` | `2` | Number of parallel traces in each border, from 1 to 3. |
-| `BorderStep` | `3` | Shortest distance in lattice steps between two turns of a border, from 1 to 4. |
-| `GridWeight`, `HubWeight`, `IndustrialWeight`, `ParkWeight` | `4`, `2`, `2`, `1` | Relative probabilities of the district styles. Each weight must be from 0 to 1000, and at least one weight must be positive. |
-| `BuildingDensity` | `0.55` | Probability that a free position in a grid district holds a building. The other styles use a fraction of this value. |
-| `MinStreetSpacing`, `MaxStreetSpacing` | `2`, `4` | Range of the street spacing in grid districts, from 2 to 8 steps. |
-| `Pitch` | `0.22` | Distance between neighboring lattice positions. |
-| `ComponentStrokeWidth` | `0.008` | Outline width of the components. |
-| `ComponentMiddleHexagonScale`, `ComponentInnerHexagonScale` | `0.60`, `0.34` | Sizes of the inner outlines of double and triple components, relative to the outer radius. |
-| `TraceStrokeWidth` | `0.007` | Width of each trace. |
-| `TraceSpacing` | `0.026` | Distance between the centerlines of parallel traces. |
-| `NodeRadius` | `0.012` | Radius of the terminal pads at dead ends. |
-| `ShowBackgroundGrid` | `false` | Draws the background hexagon grid. |
-| `GridStrokeWidth` | `0.003` | Outline width of the background hexagons. |
-| `Seed` | `nil` | Seed for reproducible output. If it is nil, `Generate` chooses a new seed. |
-
-`Validate` rejects a combination of `Pitch`, `TraceSpacing`, and `BorderLines` in which a bundle is too wide for the junctions or the street intersections. If you reduce the pitch, reduce the trace spacing and stroke widths as well.
+`Generate` returns the SVG document as a string. Start from `DefaultOptions` and change only the fields that you need. [`options.go`](options.go) documents every field.
