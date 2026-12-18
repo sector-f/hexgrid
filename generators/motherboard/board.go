@@ -140,7 +140,7 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 			if err != nil {
 				return nil, err
 			}
-			b.top = spreadContacts(row, o.TopPowerSourceCount)
+			b.top = centerContacts(row, o.TopPowerSourceCount, step)
 			topY = row[0].Center.Y
 		}
 		if o.BottomPowerSourceCount > 0 {
@@ -148,7 +148,7 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 			if err != nil {
 				return nil, err
 			}
-			b.bottom = spreadContacts(row, o.BottomPowerSourceCount)
+			b.bottom = centerContacts(row, o.BottomPowerSourceCount, step)
 			bottomY = row[0].Center.Y
 		}
 		if topY >= bottomY {
@@ -201,46 +201,40 @@ func (b *board) outlineGap() float64 {
 
 // contactRow returns the row of count contacts, from rows, which run from an
 // edge of the canvas inward. It returns the outermost row that holds the
-// contacts step cells apart. A row with an even number of cells has no cell
-// on the vertical center line of the canvas, so it cannot center an odd
-// number of contacts. In that case, contactRow returns the next row inward
-// instead, whose cells sit half a cell to the side, if that row also holds
-// the contacts.
+// contacts step cells apart. The contacts can be centered in a row only if
+// the cells that they leave free on the left and on the right are equal in
+// number. If they cannot be centered in that row, contactRow returns the next
+// row inward instead, whose cells sit half a cell to the side, if that row
+// holds them and can center them.
 func contactRow(rows [][]gridgeom.Cell, count, step int, name string) ([]gridgeom.Cell, error) {
-	fits := func(row []gridgeom.Cell) bool { return count <= len(row) && 1+(count-1)*step <= len(row) }
+	span := 1 + (count-1)*step
+	fits := func(row []gridgeom.Cell) bool { return count <= len(row) && span <= len(row) }
+	centered := func(row []gridgeom.Cell) bool { return (len(row)-span)%2 == 0 }
 	widest := 0
 	for i, row := range rows {
 		widest = max(widest, len(row))
 		if !fits(row) {
 			continue
 		}
-		if count%2 == 0 || len(row)%2 == 1 {
+		if centered(row) {
 			return row, nil
 		}
-		if i+1 < len(rows) && fits(rows[i+1]) && len(rows[i+1])%2 == 1 {
+		if i+1 < len(rows) && fits(rows[i+1]) && centered(rows[i+1]) {
 			return rows[i+1], nil
 		}
-		return nil, fmt.Errorf("the %s contacts cannot be centered, because the %s row has room for an odd number of contacts only off the center line; change the %s power-source count by one, or change the power-source size", name, name, name)
+		return nil, fmt.Errorf("the %s contacts cannot be centered in the rows that hold them; change the %s power-source count by one, or change the power-source size", name, name)
 	}
 	return nil, fmt.Errorf("the %s row has room for only %d contacts of this size; reduce the %s power-source count or the power-source size", name, (widest-1)/step+1, name)
 }
 
-// spreadContacts places count contacts evenly along row, which runs from left
-// to right, from its left end to its right end. The contacts on the right are
-// the mirror images of those on the left, so that the row is symmetric about
-// its center. Each contact on the left rounds its position toward the left
-// end, so that no two contacts lie closer together than an even spread would
-// put them, and contactRow has checked that an even spread fits.
-func spreadContacts(row []gridgeom.Cell, count int) []position {
-	last := len(row) - 1
+// centerContacts places count contacts step cells apart in the middle of
+// row, which runs from left to right and which contactRow chose.
+func centerContacts(row []gridgeom.Cell, count, step int) []position {
+	start := (len(row) - (1 + (count-1)*step)) / 2
 	contacts := make([]position, count)
-	for i := range (count + 1) / 2 {
-		index := last / 2
-		if count > 1 {
-			index = i * last / (count - 1)
-		}
-		contacts[i] = position{Q: row[index].Q, R: row[index].R}
-		contacts[count-1-i] = position{Q: row[last-index].Q, R: row[last-index].R}
+	for i := range contacts {
+		cell := row[start+i*step]
+		contacts[i] = position{Q: cell.Q, R: cell.R}
 	}
 	return contacts
 }

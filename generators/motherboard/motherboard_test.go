@@ -442,6 +442,8 @@ func TestFillerDensityKeepsTheSameTraces(t *testing.T) {
 	}
 }
 
+// TestContactsAreCentered checks that the contacts of each row lie at equal
+// spacing and are centered on the canvas.
 func TestContactsAreCentered(t *testing.T) {
 	boards := 0
 	for _, canvas := range []struct{ width, height, bottomWidth, pitch, gridRadius float64 }{
@@ -467,7 +469,13 @@ func TestContactsAreCentered(t *testing.T) {
 					t.Fatal(err)
 				}
 				boards++
+				step := float64(b.contactStep()) * o.Pitch
 				for _, row := range [][]position{b.top, b.bottom} {
+					for i := 1; i < len(row); i++ {
+						if gap := b.point(row[i]).X - b.point(row[i-1]).X; math.Abs(gap-step) > 1e-9 {
+							t.Errorf("%+v with %d contacts: the contacts at %v and %v lie %g inches apart, want %g", canvas, top, row[i-1], row[i], gap, step)
+						}
+					}
 					for i, p := range row {
 						mirror := row[len(row)-1-i]
 						if sum := b.point(p).X + b.point(mirror).X; math.Abs(sum-o.Width) > 1e-9 {
