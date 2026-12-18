@@ -11,8 +11,9 @@ export const colorPresets = JSON.parse(document.getElementById('colorPresets').t
 export function applyColorPreset(name, inputs) {
   const preset = colorPresets.find(p => p.name === name);
   if (!preset) return;
-  for (const [color, id] of Object.entries(inputs)) {
-    document.getElementById(id).value = preset[color];
+  // A preset color fills one input, or each input of a list.
+  for (const [color, ids] of Object.entries(inputs)) {
+    for (const id of [].concat(ids)) document.getElementById(id).value = preset[color];
   }
   const backgroundMode = document.getElementById('backgroundMode');
   if (preset.background) {

@@ -163,7 +163,7 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 		{
 			path:    "/motherboard",
 			presets: motherboardColorPresets,
-			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+			literal: "{ base: ['baseColor', 'fillerColor'], accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
 			path:    "/circuit",

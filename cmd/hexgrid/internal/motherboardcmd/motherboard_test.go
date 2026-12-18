@@ -55,6 +55,11 @@ func TestMotherboardOptionsSupportsEveryOption(t *testing.T) {
 		"--power-source-radius=0.4",
 		"--cluster-hue-variation=25",
 		"--grid-radius=0.3",
+		"--filler-density=0.6",
+		"--filler-max-lines=2",
+		"--filler-via-radius=0.07",
+		"--filler-color=#00ff88",
+		"--filler-hue-variation=20",
 		"--seed=42",
 	})
 	if err != nil {
@@ -78,6 +83,9 @@ func TestMotherboardOptionsSupportsEveryOption(t *testing.T) {
 	}
 	if g.ClusterHueVariation != 25 {
 		t.Errorf("cluster hue variation = %g, want 25", g.ClusterHueVariation)
+	}
+	if g.FillerDensity != 0.6 || g.FillerMaxLines != 2 || g.FillerViaRadius != 0.07 || g.FillerColor != "#00ff88" || g.FillerHueVariation != 20 {
+		t.Errorf("filler options = (%g, %d, %g, %q, %g), want (0.6, 2, 0.07, #00ff88, 20)", g.FillerDensity, g.FillerMaxLines, g.FillerViaRadius, g.FillerColor, g.FillerHueVariation)
 	}
 	if g.Seed == nil || *g.Seed != 42 {
 		t.Errorf("seed = %v, want a pointer to 42", g.Seed)

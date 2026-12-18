@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"math/rand"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -54,6 +55,15 @@ func TestValidateRejectsBadOptions(t *testing.T) {
 		{"negative hue variation", func(o *Options) { o.ClusterHueVariation = -1 }, "hue variation"},
 		{"wide trace", func(o *Options) { o.TraceStrokeWidth = 0.4 }, "trace does not fit"},
 		{"large terminal", func(o *Options) { o.NodeRadius = 0.1 }, "accent core"},
+		{"negative filler density", func(o *Options) { o.FillerDensity = -0.1 }, "filler density"},
+		{"filler density above 1", func(o *Options) { o.FillerDensity = 1.5 }, "filler density"},
+		{"no filler lines", func(o *Options) { o.FillerMaxLines = 0 }, "filler lines"},
+		{"zero via radius", func(o *Options) { o.FillerViaRadius = 0 }, "via radius"},
+		{"via too small", func(o *Options) {
+			o.FillerDensity = 0.5
+			o.FillerViaRadius = 0.004
+		}, "filler via"},
+		{"negative filler hue variation", func(o *Options) { o.FillerHueVariation = -1 }, "filler hue"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			o := DefaultOptions()
@@ -86,6 +96,22 @@ var boardOptionSets = []struct {
 		o.BottomPowerSourceCount = 5
 		o.MaxPowerSourcesPerCluster = 2
 	}},
+	{"sparse with filler", func(o *Options) {
+		o.ClusterCount = 4
+		o.MinComponentsPerCluster = 4
+		o.MaxComponentsPerCluster = 8
+		o.InterClusterTraces = 4
+		o.FillerDensity = 1
+	}},
+	{"dense with filler", func(o *Options) {
+		o.Pitch = 0.32
+		o.ComponentMinRadius = 0.1
+		o.ComponentMaxRadius = 0.14
+		o.PowerSourceRadius = 0.4
+		o.TopPowerSourceCount = 5
+		o.BottomPowerSourceCount = 5
+		o.FillerDensity = 1
+	}},
 	{"unpowered clusters", func(o *Options) {
 		o.TopPowerSourceCount = 0
 		o.BottomPowerSourceCount = 3
@@ -117,7 +143,7 @@ func buildBoards(t *testing.T, check func(t *testing.T, b *board)) {
 func TestTracesDoNotShareCells(t *testing.T) {
 	buildBoards(t, func(t *testing.T, b *board) {
 		used := map[position]bool{}
-		for _, trace := range slices.Concat(b.signal, b.power, b.interCluster) {
+		for _, trace := range slices.Concat(b.signal, b.power, b.interCluster, b.filler) {
 			cells := traceCells(trace)
 			for _, p := range cells[1 : len(cells)-1] {
 				if used[p] {
@@ -199,10 +225,12 @@ func TestComponentsKeepTheirDistance(t *testing.T) {
 				_, pIsComponent := b.components[p]
 				_, qIsComponent := b.components[q]
 				if !pIsComponent && !qIsComponent {
-					// The contacts of a row keep their own spacing.
+					// The contacts of a row keep their own spacing, and the
+					// vias keep the spacing that viaFits checks.
 					continue
 				}
-				if p.DistanceTo(q) < minComponentDistance {
+				// Only cluster components keep an empty cell between them.
+				if pIsComponent && qIsComponent && p.DistanceTo(q) < minComponentDistance {
 					t.Errorf("%v and %v lie %d cells apart", p, q, p.DistanceTo(q))
 				}
 				if hexagonSeparation(b.point(p), b.point(q)) < (b.radius[p]+b.radius[q])*sqrt3/2 {
@@ -353,5 +381,61 @@ func TestHugeCountsStayCheap(t *testing.T) {
 	o.Seed = new(int64(1))
 	if _, err := Generate(o); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestFillerConnectsNoComponents(t *testing.T) {
+	buildBoards(t, func(t *testing.T, b *board) {
+		via := map[position]bool{}
+		for _, p := range b.vias {
+			via[p] = true
+		}
+		for _, trace := range b.filler {
+			cells := traceCells(trace)
+			if !via[cells[0]] || !via[cells[len(cells)-1]] {
+				t.Errorf("a filler trace from %v to %v does not end at vias", cells[0], cells[len(cells)-1])
+			}
+			for _, p := range cells {
+				if _, ok := b.components[p]; ok {
+					t.Errorf("a filler trace reaches the component at %v", p)
+				}
+			}
+		}
+	})
+}
+
+func TestFillerDensityKeepsTheSameTraces(t *testing.T) {
+	boardWith := func(density float64) *board {
+		o := DefaultOptions()
+		o.ClusterCount = 4
+		o.MaxComponentsPerCluster = 8
+		o.FillerDensity = density
+		o, err := normalizeOptions(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := build(t.Context(), o, rand.New(rand.NewSource(1)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	none, half, full := boardWith(0), boardWith(0.5), boardWith(1)
+	if len(full.filler) == 0 {
+		t.Fatal("a density of 1 adds no filler")
+	}
+	if len(none.filler) != 0 {
+		t.Errorf("a density of 0 adds %d filler traces", len(none.filler))
+	}
+	if want := int(math.Round(0.5 * float64(len(full.filler)))); len(half.filler) != want {
+		t.Errorf("a density of 0.5 adds %d filler traces, want %d", len(half.filler), want)
+	}
+	for k, trace := range half.filler {
+		if !reflect.DeepEqual(trace, full.filler[k]) {
+			t.Errorf("filler trace %d differs between the densities 0.5 and 1", k)
+		}
+	}
+	if !reflect.DeepEqual(none.signal, full.signal) || !reflect.DeepEqual(none.power, full.power) {
+		t.Error("the filler changes the rest of the board")
 	}
 }

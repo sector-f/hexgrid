@@ -57,6 +57,16 @@
         </div>
         <div class="hint">Signal traces connect the components of each cluster, and they stay inside the cluster's region unless a narrow region leaves no other way to connect the cluster. The extra connections are additional signal traces between nearby components of the same cluster. The inter-cluster traces use the power color and join components of neighboring clusters. The generator adds as many of both kinds as fit, up to the numbers that you request. A trace uses fewer lines than the maximum if its components are too small to hold them all.</div>
 
+        <div class="section-title">Filler</div>
+        <div class="fields">
+          <div class="field"><label for="fillerDensity">Filler density</label><input id="fillerDensity" name="FillerDensity" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="fillerMaxLines">Max filler lines</label><input id="fillerMaxLines" name="FillerMaxLines" type="number" min="1" step="1" required></div>
+          <div class="field"><label for="fillerViaRadius">Via radius (in)</label><input id="fillerViaRadius" name="FillerViaRadius" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="fillerColor">Filler color</label><input id="fillerColor" name="FillerColor" type="color"></div>
+          <div class="field full"><label for="fillerHueVariation">Filler hue variation (degrees)</label><input id="fillerHueVariation" name="FillerHueVariation" type="number" min="0" step="1" required></div>
+        </div>
+        <div class="hint">Filler traces fill the empty space of the board. Each filler trace runs between two small hexagons called vias and connects no components. A density of 1 adds every filler trace that fits, and a density of 0 adds none. Each filler trace has a random number of lines, up to the maximum. All the filler uses the filler color with one random hue rotation, up to the hue variation in either direction. Choosing a preset sets the filler color to the preset's base color.</div>
+
         <div class="section-title">Grid and traces</div>
         <div class="fields">
           {{template "latticeFields"}}

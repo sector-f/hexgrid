@@ -93,6 +93,10 @@ func (r motherboardRequest) options() (motherboard.Options, error) {
 		return motherboard.Options{}, err
 	}
 	options.BackgroundGrid = grid
+	options.FillerColor = strings.TrimSpace(options.FillerColor)
+	if options.FillerColor != "" && !paintPattern.MatchString(options.FillerColor) {
+		return motherboard.Options{}, fmt.Errorf("filler color must be a hex color or a CSS color name")
+	}
 	if err := checkBackground(options.Canvas); err != nil {
 		return motherboard.Options{}, err
 	}

@@ -55,3 +55,17 @@ With `--bottom-width 6 --bottom-power-source-count 5`, the board is a trapezoid.
 With `--top-power-source-count 0`, every cluster takes its power from the bottom edge. The regions then run from the bottom edge up to the top of the board, and the signal traces reach the components near the top.
 
 ![Contacts on one edge only](09-bottom-contacts-only.svg)
+
+## Filler
+
+These images use a sparse board, with `--cluster-count 4` and 4 to 8 components in each cluster, which leaves room for filler. The first image has no filler.
+
+![A sparse board](10-sparse.svg)
+
+With `--filler-density 1`, the generator fills the empty space with filler traces. Each filler trace runs between two small vias and connects no components. The filler traces have one to three lines and run in all three directions of the grid. The generator adds the filler last, so the rest of the board matches the previous image.
+
+![Filler](11-filler.svg)
+
+With `--filler-color '#8a5cff'`, the filler has its own color. The filler shares one random hue rotation of up to `--filler-hue-variation` degrees, so its color differs slightly from the color that you pass.
+
+![Filler in its own color](12-filler-color.svg)

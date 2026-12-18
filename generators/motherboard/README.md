@@ -18,16 +18,17 @@ hexgrid motherboard --seed 1 -o motherboard.svg
 
 ## How the generator builds the picture
 
-The generator builds a board in four steps:
+The generator builds a board in five steps:
 
 1. **Contacts and regions.** The generator spreads the contacts evenly along the top and bottom edges. It then divides the board into one region for each cluster. Each region starts at a group of neighboring contacts and grows into the board until it holds its share of the cells. A cluster with more components gets a larger region. The borders between the regions wander, and the image does not draw them.
 2. **Components.** The generator gives each cluster a random number of components between `--min-components-per-cluster` and `--max-components-per-cluster`. It places them one at a time and takes turns between the clusters, and it puts each component in a free cell of its region that lies far from the components that are already on the board. The components therefore cover the board evenly, and the components of neighboring clusters mix along the borders.
 3. **Signal traces.** Base-color signal traces connect the components of each cluster. A signal trace stays inside its cluster's region, so the traces of different clusters stay apart. If a narrow region leaves no room to connect two parts of a cluster, the generator lets one trace pass through a neighboring region. If even that fails, it keeps the largest connected part of the cluster and removes the other components.
-4. **Power feeds and extra traces.** Each cluster receives a random number of power feeds between `--min-power-sources-per-cluster` and `--max-power-sources-per-cluster`. A feed starts at one of the contacts beside the cluster's region and runs to one of the cluster's components near that contact, so no feed crosses the board. The generator draws an accent-colored core inside the contact and inside the component at each end of a feed. The contacts that receive no feed stay in the base color. Then `--connections` adds more signal traces between nearby components of the same cluster, and last, `--inter-cluster-traces` adds accent-colored traces between components of neighboring clusters.
+4. **Power feeds and extra traces.** Each cluster receives a random number of power feeds between `--min-power-sources-per-cluster` and `--max-power-sources-per-cluster`. A feed starts at one of the contacts beside the cluster's region and runs to one of the cluster's components near that contact, so no feed crosses the board. The generator draws an accent-colored core inside the contact and inside the component at each end of a feed. The contacts that receive no feed stay in the base color. Then `--connections` adds more signal traces between nearby components of the same cluster, and `--inter-cluster-traces` adds accent-colored traces between components of neighboring clusters.
+5. **Filler.** If `--filler-density` is above 0, the generator fills the empty space with filler traces. A filler trace connects no components. It runs between two small hexagons called vias, and it bends up to three times. The generator fills the most open places first, and a density of 1 adds every filler trace that fits. The filler has its own color, `--filler-color`, which the base color replaces if you leave it empty.
 
 No two traces cross or share a cell. Each cluster draws its components and signal traces in its own color, which is the base color with its hue rotated by a random amount of up to `--cluster-hue-variation` degrees. The contacts always use the exact base color.
 
-Because the generator adds the inter-cluster traces last, turning them on adds traces without changing the rest of the board. These two boards use the same seed, and the second one adds eight inter-cluster traces:
+Because the generator adds the inter-cluster traces and the filler last, turning them on adds traces without changing the rest of the board. These two boards use the same seed, and the second one adds eight inter-cluster traces:
 
 | Without inter-cluster traces | With inter-cluster traces |
 | --- | --- |
@@ -45,9 +46,11 @@ Because the generator adds the inter-cluster traces last, turning them on adds t
 | `--power-source-radius` | `0.26` | Sets the size of the contacts, in inches. The contacts move apart if they grow. |
 | `--top-power-source-count`, `--bottom-power-source-count` | `10`, `10` | Set the number of contacts along each edge. Either count can be 0. |
 | `--max-power-sources-per-cluster` | `1` | Lets a cluster receive more than one power feed. |
+| `--filler-density` | `0` | Sets the share, from 0 to 1, of the filler traces that fit to add. |
+| `--filler-color`, `--filler-hue-variation` | base color, `12` | Set the color of the filler and the largest hue rotation of that color, in degrees. |
 | `--pitch` | `0.5` | Sets the spacing of the grid that the board is laid out on, in inches. |
 
-To pack many small components densely between a few large contacts, reduce `--pitch` together with the component radii, and then raise the component counts. The [large contacts example](examples/README.md#large-contacts-and-small-components) shows such a board. The [`hexgrid motherboard` reference](../../cmd/hexgrid/README.md#hexgrid-motherboard) lists every flag, and the [examples](examples/README.md) show the commands for several boards. The motherboard generator draws only pointy hexagons, so it has no `--orientation` flag.
+Filler works best on a board with room to spare, such as one with fewer clusters or fewer components per cluster. The [filler example](examples/README.md#filler) shows such a board. To pack many small components densely between a few large contacts, reduce `--pitch` together with the component radii, and then raise the component counts. The [large contacts example](examples/README.md#large-contacts-and-small-components) shows such a board. The [`hexgrid motherboard` reference](../../cmd/hexgrid/README.md#hexgrid-motherboard) lists every flag, and the [examples](examples/README.md) show the commands for several boards. The motherboard generator draws only pointy hexagons, so it has no `--orientation` flag.
 
 ## Common problems
 

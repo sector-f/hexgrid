@@ -162,6 +162,11 @@ Draws a circuit board whose clusters of components cover the whole board. See th
 | `--connections` | `12` | Target number of extra signal traces inside the clusters. |
 | `--inter-cluster-traces` | `0` | Target number of accent-colored traces between neighboring clusters. |
 | `--max-parallel` | `3` | Largest number of lines in a trace. |
+| `--filler-density` | `0` | Share, from 0 to 1, of the filler traces that fit to add. |
+| `--filler-max-lines` | `3` | Largest number of lines in a filler trace. |
+| `--filler-via-radius` | `0.09` | Radius of the vias at the ends of the filler traces. |
+| `--filler-color` | `--base-color` | Color of the filler before its hue variation. |
+| `--filler-hue-variation` | `12` | Largest hue rotation of the filler color, in degrees. All the filler shares one rotation. |
 | `--grid-radius` | `0.26` | Radius of the background hexagons. |
 
 ### `hexgrid district`
@@ -448,7 +453,7 @@ The renderer places each label exactly where you put it, but it leaves out a lab
 
 #### Layers
 
-Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 8 layers, and each layer has a name, a color, and an optional glow. The tools draw on the layer that you select in the Layers list. The server draws the layers in order from the bottom of the list to the top, so a small component on a higher layer can sit inside a larger component on a lower layer. A trace attaches to a cell rather than to a component, so a trace on one layer can end at a component on another layer.
+Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 32 layers, and each layer has a name, a color, and an optional glow. The tools draw on the layer that you select in the Layers list. The server draws the layers in order from the bottom of the list to the top, so a small component on a higher layer can sit inside a larger component on a lower layer. A trace attaches to a cell rather than to a component, so a trace on one layer can end at a component on another layer.
 
 The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components, traces, and labels.
 
@@ -493,7 +498,7 @@ The server limits how much work one request can cause. It rejects a request with
 - A landscape's world covers more than 6,400 square kilometers, or a landscape casts more than 1,500,000 rays.
 - The canvas holds more than about 250,000 cells at the requested pitch, or building the grid would examine more than 4,000,000 positions. The second limit affects mainly long, narrow canvases.
 - A count, such as the number of components or districts, exceeds the server's limit for that count.
-- An editor drawing has more than 8 layers or more than 10,000 components, traces, or labels, or it has a trace with more than 8 lines, a component larger than 10 times the component radius, or a label longer than 256 characters.
+- An editor drawing has more than 32 layers or more than 10,000 components, traces, or labels, or it has a trace with more than 8 lines, a component larger than 10 times the component radius, or a label longer than 256 characters.
 
 The server runs at most one generation per CPU at a time, across all generators. Each request has 30 seconds to wait for its turn and to finish. The server returns status `503` if the time runs out while the request waits, and status `504` if the time runs out during generation.
 

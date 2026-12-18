@@ -51,6 +51,16 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.PowerSourceRadius = 0.4
 			o.TopPowerSourceCount = 6
 			o.BottomPowerSourceCount = 6
+			o.FillerDensity = 0.7
+			o.FillerColor = "#8a5cff"
+			o.FillerHueVariation = 40
+		}},
+		{"sparse-filler", func(o *Options) {
+			o.ClusterCount = 4
+			o.MinComponentsPerCluster = 4
+			o.MaxComponentsPerCluster = 8
+			o.FillerDensity = 1
+			o.FillerMaxLines = 2
 		}},
 		{"dense", func(o *Options) {
 			o.Pitch = 0.32

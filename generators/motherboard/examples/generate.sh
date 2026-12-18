@@ -49,4 +49,22 @@ dark='#0b0b16'
   --top-power-source-count 0 \
   -o 09-bottom-contacts-only.svg
 
+# The filler examples use a sparse board, so that the filler has room.
+./hexgrid motherboard --seed 1 --background "$dark" --accent-glow \
+  --cluster-count 4 \
+  --min-components-per-cluster 4 --max-components-per-cluster 8 \
+  -o 10-sparse.svg
+
+./hexgrid motherboard --seed 1 --background "$dark" --accent-glow \
+  --cluster-count 4 \
+  --min-components-per-cluster 4 --max-components-per-cluster 8 \
+  --filler-density 1 \
+  -o 11-filler.svg
+
+./hexgrid motherboard --seed 1 --background "$dark" --accent-glow \
+  --cluster-count 4 \
+  --min-components-per-cluster 4 --max-components-per-cluster 8 \
+  --filler-density 1 --filler-color '#8a5cff' \
+  -o 12-filler-color.svg
+
 rm hexgrid

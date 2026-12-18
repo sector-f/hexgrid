@@ -7,7 +7,7 @@ import { createZoom } from './zoom.js';
 // the page, from defaultEditorRequest in editor.go.
 const defaultLayout = JSON.parse(document.getElementById('editorDefaults').textContent);
 const storageKey = 'hexgrid-editor-layout';
-const maxLayers = 8;
+const maxLayers = 32;
 const maxUndo = 200;
 const SQRT3 = Math.sqrt(3);
 // These are the six axial directions to the neighbors of a cell.

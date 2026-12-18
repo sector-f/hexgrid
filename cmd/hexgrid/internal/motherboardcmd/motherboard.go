@@ -60,6 +60,11 @@ func bindMotherboardFlags(flags *pflag.FlagSet) *motherboardFlags {
 	flags.Float64Var(&opts.ComponentMaxRadius, "component-max-radius", opts.ComponentMaxRadius, "Largest circumradius of a cluster component, in inches.")
 	flags.Float64Var(&opts.PowerSourceRadius, "power-source-radius", opts.PowerSourceRadius, "Circumradius of the contacts, in inches.")
 	flags.Float64Var(&opts.ClusterHueVariation, "cluster-hue-variation", opts.ClusterHueVariation, "Largest hue rotation of a cluster's color from the base color, in degrees; 0 draws every cluster in the base color.")
+	flags.Float64Var(&opts.FillerDensity, "filler-density", opts.FillerDensity, "Share, from 0 to 1, of the filler traces that fit on the board to add; 0 adds none.")
+	flags.IntVar(&opts.FillerMaxLines, "filler-max-lines", opts.FillerMaxLines, "Largest number of lines in a filler trace.")
+	flags.Float64Var(&opts.FillerViaRadius, "filler-via-radius", opts.FillerViaRadius, "Circumradius of the vias at the ends of the filler traces, in inches.")
+	flags.StringVar(&opts.FillerColor, "filler-color", opts.FillerColor, "Color of the filler before its hue variation; defaults to --base-color.")
+	flags.Float64Var(&opts.FillerHueVariation, "filler-hue-variation", opts.FillerHueVariation, "Largest hue rotation of the filler color, in degrees; all the filler shares one rotation.")
 	flags.Float64Var(&opts.GridRadius, "grid-radius", opts.GridRadius, "Circumradius of the background grid hexagons, in inches.")
 
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different board each run.")

@@ -105,9 +105,12 @@ func build(ctx context.Context, o Options, rng *rand.Rand) (*board, error) {
 	if err := b.addConnections(ctx); err != nil {
 		return nil, err
 	}
-	// The inter-cluster traces come last, so that turning them on adds them
-	// without changing the rest of the board.
+	// The inter-cluster traces and the filler come last, so that turning them
+	// on adds them without changing the rest of the board.
 	if err := b.addInterClusterTraces(ctx); err != nil {
+		return nil, err
+	}
+	if err := b.addFiller(ctx); err != nil {
 		return nil, err
 	}
 	return b, nil
@@ -468,9 +471,9 @@ func randomLines(rng *rand.Rand, maximum int) int {
 }
 
 // scene returns the scene that draws the board. The contacts form one layer
-// in the base color, each cluster forms a layer in its own color, and the
-// power feeds and the inter-cluster traces form two layers in the accent
-// color.
+// in the base color, each cluster forms a layer in its own color, the filler
+// forms a layer in the filler color, and the power feeds and the
+// inter-cluster traces form two layers in the accent color.
 func (b *board) scene() hexgrid.Scene {
 	o := b.o
 	base := hexgrid.DefaultOptions()
@@ -555,6 +558,14 @@ func (b *board) scene() hexgrid.Scene {
 		if b.powered[p] {
 			power.Components = append(power.Components, core(p))
 		}
+	}
+	if len(b.filler) > 0 {
+		filler := baseLayer("filler", b.fillerColor)
+		for _, p := range b.vias {
+			filler.Components = append(filler.Components, hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleSingle, RadiusScale: scale(p)})
+		}
+		filler.Traces = b.filler
+		scene.Layers = append(scene.Layers, filler)
 	}
 	power.Traces = b.power
 	interCluster.Traces = b.interCluster

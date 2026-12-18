@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"strings"
 
 	"github.com/sector-f/hexgrid/generators/genopts"
 )
@@ -19,7 +20,8 @@ type Options struct {
 	genopts.Canvas
 	// Palette holds the colors and their glow settings. BaseColor draws the
 	// contacts and, with a hue rotation for each cluster, the clusters.
-	// AccentColor draws the power feeds and the inter-cluster traces.
+	// AccentColor draws the power feeds and the inter-cluster traces. The
+	// filler uses the base glow settings.
 	genopts.Palette
 	// Lattice holds the pitch and the stroke widths, trace spacing, and
 	// terminal pad size.
@@ -64,6 +66,22 @@ type Options struct {
 	// base color, and so does a base color that is not a hex color. The
 	// default is 12.
 	ClusterHueVariation float64
+	// FillerDensity is the share, from 0 to 1, of the filler traces that fit
+	// on the board that the generator adds. The default is 0.
+	FillerDensity float64
+	// FillerMaxLines is the largest number of lines in a filler trace. The
+	// default is 3.
+	FillerMaxLines int
+	// FillerViaRadius is the circumradius of the vias at the ends of the
+	// filler traces. The default is 0.09.
+	FillerViaRadius float64
+	// FillerColor is the color of the filler before its hue rotation. If it is
+	// empty, the filler uses BaseColor.
+	FillerColor string
+	// FillerHueVariation is the largest hue rotation, in degrees, of the
+	// filler color. All the filler of a board shares one rotation. The
+	// default is 12.
+	FillerHueVariation float64
 	// GridRadius is the circumradius of the background hexagons. The default
 	// is 0.26.
 	GridRadius float64
@@ -116,6 +134,9 @@ func DefaultOptions() Options {
 		ComponentMaxRadius:        0.245,
 		PowerSourceRadius:         0.26,
 		ClusterHueVariation:       12,
+		FillerMaxLines:            3,
+		FillerViaRadius:           0.09,
+		FillerHueVariation:        12,
 		GridRadius:                0.26,
 	}
 }
@@ -179,12 +200,24 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, fmt.Errorf("grid radius must be finite and greater than zero")
 	case !isFinite(o.ClusterHueVariation) || o.ClusterHueVariation < 0:
 		return o, fmt.Errorf("cluster hue variation must be finite and zero or greater")
+	case !(o.FillerDensity >= 0 && o.FillerDensity <= 1):
+		return o, fmt.Errorf("filler density must be between 0 and 1")
+	case o.FillerMaxLines < 1:
+		return o, fmt.Errorf("maximum filler lines must be at least 1")
+	case !isPositive(o.FillerViaRadius):
+		return o, fmt.Errorf("filler via radius must be finite and greater than zero")
+	case !isFinite(o.FillerHueVariation) || o.FillerHueVariation < 0:
+		return o, fmt.Errorf("filler hue variation must be finite and zero or greater")
 	}
+	o.FillerColor = strings.TrimSpace(o.FillerColor)
 
 	// Every trace has at least one line, and an accent-colored trace ends
 	// inside the accent core of its component or contact.
 	if o.TraceStrokeWidth/2 >= o.ComponentMinRadius*sqrt3/2 {
 		return o, fmt.Errorf("a trace does not fit inside the smallest component; increase the minimum component radius or reduce the trace stroke width")
+	}
+	if o.FillerDensity > 0 && o.TraceStrokeWidth/2 >= o.FillerViaRadius*sqrt3/2 {
+		return o, fmt.Errorf("a trace does not fit inside a filler via; increase the filler via radius or reduce the trace stroke width")
 	}
 	coreReach := o.NodeRadius + o.TraceStrokeWidth/2
 	if coreReach >= min(o.ComponentMinRadius, o.PowerSourceRadius)*coreScale*sqrt3/2 {

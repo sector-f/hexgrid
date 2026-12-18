@@ -318,12 +318,12 @@ func TestEditorRequestRejectsInvalidLayouts(t *testing.T) {
 		change func(*editorRequest)
 		want   string
 	}{
-		{"no layers", func(r *editorRequest) { r.Layers = nil; r.Components = nil; r.Traces = nil }, "between 1 and 8 layers"},
+		{"no layers", func(r *editorRequest) { r.Layers = nil; r.Components = nil; r.Traces = nil }, "between 1 and 32 layers"},
 		{"too many layers", func(r *editorRequest) {
 			for len(r.Layers) <= maxEditorLayers {
 				r.Layers = append(r.Layers, r.Layers[0])
 			}
-		}, "between 1 and 8 layers"},
+		}, "between 1 and 32 layers"},
 		{"wide canvas", func(r *editorRequest) { r.Width = 101 }, "cannot exceed 100 inches"},
 		{"layer color", func(r *editorRequest) { r.Layers[1].Color = "url(#x)" }, `the color of layer "Accent"`},
 		{"layer name", func(r *editorRequest) { r.Layers[0].Name = strings.Repeat("x", maxEditorLayerName+1) }, "longer than 64 characters"},

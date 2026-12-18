@@ -30,7 +30,7 @@ const (
 	editorMetadataVersion = 1
 
 	// The following limits bound the cost of one render request.
-	maxEditorLayers      = 8
+	maxEditorLayers      = 32
 	maxEditorComponents  = 10_000
 	maxEditorTraces      = 10_000
 	maxEditorLines       = 8

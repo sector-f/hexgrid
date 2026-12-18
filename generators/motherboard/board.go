@@ -90,6 +90,12 @@ type board struct {
 	interCluster []hexgrid.GridTrace
 	powered      map[position]bool
 	linked       map[position]bool
+
+	// filler holds the filler traces, vias holds the vias at their ends, and
+	// fillerColor is their color.
+	filler      []hexgrid.GridTrace
+	vias        []position
+	fillerColor string
 }
 
 // newBoard finds the cells of the canvas and places the rows of power
