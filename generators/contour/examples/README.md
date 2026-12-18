@@ -93,3 +93,9 @@ This image uses the colors of the blueprint preset and turns off the glow of the
 `--bottom-width 6` narrows the bottom edge of the map to 6 inches, so the map fills a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the image with contours and rings. The contour lines run past the slanted sides, the renderer crops them there, and the background fills only the trapezoid.
 
 ![Narrower bottom](15-narrow-bottom.svg)
+
+## River traces
+
+With `--river-style traces`, the generator draws each river as a line that follows the water down its course instead of as a row of dots. The tributaries join the main river where they meet, the lines end in the lakes and the sea, and the contour lines on land still bend upstream where they cross a valley.
+
+![River traces](16-river-traces.svg)

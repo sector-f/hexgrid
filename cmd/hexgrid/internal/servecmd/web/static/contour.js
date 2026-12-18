@@ -15,6 +15,7 @@ createGeneratorPage({
     const lines = landLines || waterLines;
     const enable = (id, enabled) => { document.getElementById(id).disabled = !enabled; };
 
+    enable('riverStyle', number('riverArea') > 0);
     enable('contourLevels', landLines || water !== 'rings');
     enable('indexEvery', lines);
     enable('contourLines', lines);

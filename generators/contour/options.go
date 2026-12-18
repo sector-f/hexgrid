@@ -7,8 +7,9 @@
 // lattice at evenly spaced heights, or as a halftone of filled hexagons whose
 // sizes show the height or the shading of the ground. The water is drawn in
 // the accent color as depth contours, as rings that follow the shore, or as a
-// halftone whose dots grow with the depth. Rivers are rows of accent-colored
-// dots that run downhill into the water.
+// halftone whose dots grow with the depth. Rivers run downhill into the water
+// in the accent color, either as rows of dots or as lines that follow the
+// water's course.
 package contour
 
 import (
@@ -42,9 +43,20 @@ const (
 	WaterHalftone = "halftone"
 )
 
+// The river styles.
+const (
+	// RiverDots draws each cell of a river as a filled hexagon that grows
+	// with the area that drains through it.
+	RiverDots = "dots"
+	// RiverTraces draws each river as a line that runs down its course,
+	// joining its tributaries where they meet.
+	RiverTraces = "traces"
+)
+
 var (
 	landStyles  = []string{LandContours, LandHalftone, LandHillshade}
 	waterStyles = []string{WaterContours, WaterRings, WaterHalftone}
+	riverStyles = []string{RiverDots, RiverTraces}
 )
 
 // Options contains the settings used to generate a map. All lengths are
@@ -90,6 +102,9 @@ type Options struct {
 	// WaterStyle is "contours", "rings", or "halftone", and it selects how
 	// the generator draws the water.
 	WaterStyle string
+	// RiverStyle is "dots" or "traces", and it selects how the generator
+	// draws the rivers.
+	RiverStyle string
 
 	// ContourLevels is the number of contour intervals between the sea and
 	// the highest point (2-200). The contour lines on land, the depth
@@ -168,6 +183,7 @@ func DefaultOptions() Options {
 		RiverArea:            1.3,
 		LandStyle:            LandHillshade,
 		WaterStyle:           WaterHalftone,
+		RiverStyle:           RiverDots,
 		ContourLevels:        36,
 		IndexEvery:           5,
 		ContourLines:         1,
@@ -208,6 +224,9 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if !slices.Contains(waterStyles, o.WaterStyle) {
 		return o, fmt.Errorf("water style must be %q, %q, or %q", WaterContours, WaterRings, WaterHalftone)
+	}
+	if !slices.Contains(riverStyles, o.RiverStyle) {
+		return o, fmt.Errorf("river style must be %q or %q", RiverDots, RiverTraces)
 	}
 
 	for _, item := range []struct {

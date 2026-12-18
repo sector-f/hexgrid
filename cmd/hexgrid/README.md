@@ -270,6 +270,7 @@ Draws a topographic map. See the [contour README](../../generators/contour/READM
 | --- | --- | --- |
 | `--land-style` | `hillshade` | Style of the land: `contours`, `halftone`, or `hillshade`. |
 | `--water-style` | `halftone` | Style of the water: `contours`, `rings`, or `halftone`. |
+| `--river-style` | `dots` | Style of the rivers: `dots` or `traces`. |
 | `--feature-size` | `4` | Size of the largest hills and mountain ranges, from 0.5 to 100. |
 | `--mountains` | `0.9` | Strength of the mountain ranges against the rolling hills, from 0 to 4. |
 | `--warp` | `0.4` | How far the landforms bend, as a fraction of the feature size, from 0 to 2. |
