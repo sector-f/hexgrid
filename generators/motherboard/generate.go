@@ -92,13 +92,16 @@ func build(ctx context.Context, o Options, rng *rand.Rand) (*board, error) {
 	}
 	b.partition()
 	b.placeComponents()
-	if err := b.routePower(ctx); err != nil {
-		return nil, err
-	}
+	// The power feeds come after the signal traces that connect each
+	// cluster, because a feed that ran first could cut a narrow region in
+	// two.
 	if err := b.connectClusters(ctx); err != nil {
 		return nil, err
 	}
-	b.dropIsolated()
+	b.keepLargestGroups()
+	if err := b.routePower(ctx); err != nil {
+		return nil, err
+	}
 	if err := b.addConnections(ctx); err != nil {
 		return nil, err
 	}
@@ -177,60 +180,120 @@ func (b *board) routeFeed(contact position, cluster int) []position {
 // pairs of components from the nearest to the farthest, and it routes a trace
 // between two components that no traces connect yet. The first pass rejects
 // long detours, and a second pass accepts them for the pairs that remain.
+// Both passes stay inside the cluster's region. If a cluster is still split
+// after that, which can happen in a narrow region, a last pass over all the
+// clusters lets a trace pass through the free cells of any region.
 func (b *board) connectClusters(ctx context.Context) error {
+	join := func(a, c position, cluster int, inRegion func(int) bool, factor float64) (bool, error) {
+		if b.group(a) == b.group(c) {
+			return false, nil
+		}
+		if err := genutil.CheckContext(ctx); err != nil {
+			return false, err
+		}
+		if !b.connect(a, c, cluster, inRegion, factor) {
+			return false, nil
+		}
+		b.groups[b.group(a)] = b.group(c)
+		return true, nil
+	}
+	b.groups = map[position]position{}
 	for i, c := range b.clusters {
-		group := map[position]position{}
-		for _, p := range c.components {
-			group[p] = p
-		}
-		find := func(p position) position {
-			for group[p] != p {
-				p = group[p]
-			}
-			return p
-		}
-		pairs := b.pairs(c.components)
 		for _, factor := range []float64{2.5, math.Inf(1)} {
-			for _, pair := range pairs {
-				if find(pair[0]) == find(pair[1]) {
-					continue
-				}
-				if err := genutil.CheckContext(ctx); err != nil {
+			for _, pair := range b.pairs(c.components) {
+				if _, err := join(pair[0], pair[1], i, only(i), factor); err != nil {
 					return err
 				}
-				if b.connect(pair[0], pair[1], i, factor) {
-					group[find(pair[0])] = find(pair[1])
-				}
+			}
+		}
+	}
+	anyRegion := func(int) bool { return true }
+	for i, c := range b.clusters {
+		for _, pair := range b.pairs(c.components) {
+			joined, err := join(pair[0], pair[1], i, anyRegion, math.Inf(1))
+			if err != nil {
+				return err
+			}
+			if joined {
+				b.signalDetour[len(b.signalDetour)-1] = true
 			}
 		}
 	}
 	return nil
 }
 
-// dropIsolated removes the components that no trace reaches, unless a
-// component is the only one in its cluster.
-func (b *board) dropIsolated() {
-	reached := map[position]bool{}
-	for _, t := range append(slices.Clone(b.signal), b.power...) {
-		reached[t.Start] = true
-		reached[t.Path[len(t.Path)-1]] = true
+// group returns the component that stands for the group of components that
+// the signal traces of connectClusters join to the component at p.
+func (b *board) group(p position) position {
+	for {
+		parent, ok := b.groups[p]
+		if !ok || parent == p {
+			return p
+		}
+		p = parent
 	}
+}
+
+// keepLargestGroups removes from each cluster that connectClusters could not
+// connect every component except those of its largest group, together with
+// the signal traces of the removed components.
+func (b *board) keepLargestGroups() {
+	removed := map[position]bool{}
 	for i := range b.clusters {
 		c := &b.clusters[i]
-		if len(c.components) < 2 {
-			continue
+		size := map[position]int{}
+		largest := position{}
+		for _, p := range c.components {
+			g := b.group(p)
+			size[g]++
+			if size[g] > size[largest] {
+				largest = g
+			}
 		}
 		c.components = slices.DeleteFunc(c.components, func(p position) bool {
-			if reached[p] {
+			if b.group(p) == largest {
 				return false
 			}
+			removed[p] = true
 			delete(b.components, p)
 			delete(b.radius, p)
 			return true
 		})
 	}
+	if len(removed) == 0 {
+		return
+	}
+	for k := len(b.signal) - 1; k >= 0; k-- {
+		if !removed[b.signal[k].Start] {
+			continue
+		}
+		cells := traceCells(b.signal[k])
+		for _, p := range cells[1 : len(cells)-1] {
+			delete(b.wire, p)
+		}
+		b.signal = slices.Delete(b.signal, k, k+1)
+		b.signalOwner = slices.Delete(b.signalOwner, k, k+1)
+		b.signalDetour = slices.Delete(b.signalDetour, k, k+1)
+	}
 	// The removed components no longer block any step.
 	b.conflicts = map[edge][]position{}
+}
+
+// traceCells returns every cell that trace passes through, including its
+// start and its end.
+func traceCells(trace hexgrid.GridTrace) []position {
+	cells := []position{trace.Start}
+	at := trace.Start
+	for _, waypoint := range trace.Path {
+		steps := at.DistanceTo(waypoint)
+		delta := waypoint.Sub(at)
+		step := position{Q: delta.Q / steps, R: delta.R / steps}
+		for range steps {
+			at = at.Add(step)
+			cells = append(cells, at)
+		}
+	}
+	return cells
 }
 
 // addInterClusterTraces adds up to Options.InterClusterTraces accent-colored
@@ -310,23 +373,25 @@ func (b *board) addConnections(ctx context.Context) error {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return err
 		}
-		if b.connect(c.a, c.c, c.cluster, 1.6) {
+		if b.connect(c.a, c.c, c.cluster, only(c.cluster), 1.6) {
 			added++
 		}
 	}
 	return nil
 }
 
-// connect routes a signal trace from component a to component c inside the
-// region of cluster, and it reports whether it found a route.
-func (b *board) connect(a, c position, cluster int, factor float64) bool {
-	path := b.route(a, func(p position) bool { return p == c }, only(cluster), routeLimit(a, c, factor))
+// connect routes a signal trace of cluster from component a to component c
+// through the regions that inRegion accepts, and it reports whether it found a
+// route.
+func (b *board) connect(a, c position, cluster int, inRegion func(int) bool, factor float64) bool {
+	path := b.route(a, func(p position) bool { return p == c }, inRegion, routeLimit(a, c, factor))
 	if path == nil {
 		return false
 	}
 	b.claim(path)
 	b.signal = append(b.signal, b.trace(path, b.lines(a, c)))
 	b.signalOwner = append(b.signalOwner, cluster)
+	b.signalDetour = append(b.signalDetour, false)
 	return true
 }
 

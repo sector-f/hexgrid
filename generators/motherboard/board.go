@@ -78,8 +78,14 @@ type board struct {
 	// contacts that a trace taking that step would touch.
 	conflicts map[edge][]position
 
-	signal       []hexgrid.GridTrace
+	signal []hexgrid.GridTrace
+	// signalOwner holds the cluster of each signal trace, and signalDetour
+	// reports whether the trace may leave the cluster's region.
 	signalOwner  []int
+	signalDetour []bool
+	// groups records, for the union-find of connectClusters, the component
+	// that each component's group joined.
+	groups       map[position]position
 	power        []hexgrid.GridTrace
 	interCluster []hexgrid.GridTrace
 	powered      map[position]bool

@@ -55,7 +55,7 @@
           <div class="field"><label for="interClusterTraces">Inter-cluster traces</label><input id="interClusterTraces" name="InterClusterTraces" type="number" min="0" step="1" required></div>
           <div class="field full"><label for="maxParallel">Max parallel lines</label><input id="maxParallel" name="MaxParallel" type="number" min="1" step="1" required></div>
         </div>
-        <div class="hint">Signal traces connect the components of each cluster, and they never leave the cluster's region. The extra connections are additional signal traces between nearby components of the same cluster. The inter-cluster traces use the power color and join components of neighboring clusters. The generator adds as many of both kinds as fit, up to the numbers that you request. A trace uses fewer lines than the maximum if its components are too small to hold them all.</div>
+        <div class="hint">Signal traces connect the components of each cluster, and they stay inside the cluster's region unless a narrow region leaves no other way to connect the cluster. The extra connections are additional signal traces between nearby components of the same cluster. The inter-cluster traces use the power color and join components of neighboring clusters. The generator adds as many of both kinds as fit, up to the numbers that you request. A trace uses fewer lines than the maximum if its components are too small to hold them all.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">

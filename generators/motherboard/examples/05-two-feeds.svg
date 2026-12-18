@@ -40,21 +40,24 @@
 <g id="cluster-1-traces" fill="none" stroke="#398AF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="580,2963 732,2701 588,2452" />
 <polyline points="608,2979 768,2701 616,2436" />
-<polyline points="2666,2556 2500,2268 2650,2008" />
-<polyline points="1623,2418 1787,2701 1630,2972" />
-<polyline points="1596,2434 1750,2701 1602,2956" />
-<polyline points="1568,2450 1713,2701 1575,2940" />
+<polyline points="2653,2564 2482,2268 2636,2000" />
+<polyline points="2680,2548 2518,2268 2664,2016" />
+<polyline points="1610,2426 1768,2701 1616,2964" />
+<polyline points="1582,2442 1732,2701 1589,2948" />
 <polyline points="1390,2110 1069,1554" />
 <polyline points="1418,2094 1097,1538" />
-<polyline points="931,1554 616,2100" />
-<polyline points="903,1538 588,2084" />
-<polyline points="1797,4000 1177,4000" />
+<polyline points="917,1546 602,2092" />
+<polyline points="1797,4016 1177,4016" />
+<polyline points="1797,3984 1177,3984" />
 <polyline points="1899,3825 1602,3311" />
-<polyline points="2666,2846 2500,3134 1705,3134" />
-<polyline points="1309,2284 704,2284" />
-<polyline points="1309,2252 704,2252" />
+<polyline points="2680,2854 2509,3150 1705,3150" />
+<polyline points="2653,2838 2491,3118 1705,3118" />
 <polyline points="1418,2442 1268,2701 1411,2948" />
 <polyline points="1390,2426 1232,2701 1384,2964" />
+<polyline points="1309,2300 704,2300" />
+<polyline points="1309,2268 704,2268" />
+<polyline points="1309,2236 704,2236" />
+<polyline points="1088,3847 1398,3311" />
 </g>
 <g id="cluster-1-components" fill="none" stroke="#398AF8" stroke-width="12" stroke-linejoin="round" >
 <polygon points="2000,3766 2203,3883 2203,4117 2000,4234 1797,4117 1797,3883" />
@@ -82,10 +85,9 @@
 <g id="cluster-1-terminal-pads" fill="none" stroke="#398AF8" stroke-width="9" >
 </g>
 <g id="cluster-2-traces" fill="none" stroke="#394AF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
-<polyline points="4380,2125 4213,1835 4367,1568" />
 <polyline points="4408,2109 4250,1835 4395,1584" />
-<polyline points="4436,2093 4287,1835 4423,1600" />
-<polyline points="5667,2845 5500,3134 5167,3134" />
+<polyline points="5680,2853 5509,3150 5167,3150" />
+<polyline points="5653,2837 5491,3118 5167,3118" />
 <polyline points="3867,2005 4009,2252 4316,2252" />
 <polyline points="3839,2021 3991,2284 4316,2284" />
 <polyline points="5173,2000 5009,2284 4684,2284" />
@@ -94,10 +96,11 @@
 <polyline points="4210,3150 4833,3150" />
 <polyline points="6054,1835 5431,1835" />
 <polyline points="4105,2952 4408,2427" />
-<polyline points="5806,2541 6124,1989" />
-<polyline points="5833,2557 6152,2005" />
-<polyline points="5861,2573 6180,2021" />
-<polyline points="5069,1835 4750,1835 4605,1584" />
+<polyline points="4592,2109 4750,1835 4605,1584" />
+<polyline points="5820,2549 6138,1997" />
+<polyline points="5847,2565 6166,2013" />
+<polyline points="5653,2565 5327,2000" />
+<polyline points="5680,2549 5354,1984" />
 </g>
 <g id="cluster-2-components" fill="none" stroke="#394AF8" stroke-width="12" stroke-linejoin="round" >
 <polygon points="4000,2891 4210,3012 4210,3255 4000,3377 3790,3255 3790,3012" />
@@ -119,29 +122,23 @@
 <g id="cluster-2-terminal-pads" fill="none" stroke="#394AF8" stroke-width="9" >
 </g>
 <g id="cluster-3-traces" fill="none" stroke="#396FF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
-<polyline points="7452,1835 7750,1835 7895,1583" />
+<polyline points="7452,1819 7741,1819 7882,1575" />
+<polyline points="7452,1851 7759,1851 7909,1591" />
 <polyline points="7954,2685 8259,2685 8432,2983" />
 <polyline points="7954,2717 8241,2717 8404,2999" />
-<polyline points="7639,3439 7463,3134 7620,2862" />
-<polyline points="7667,3423 7500,3134 7648,2878" />
-<polyline points="7695,3407 7537,3134 7676,2894" />
-<polyline points="9385,2966 9232,2701 9388,2430" />
-<polyline points="9412,2950 9268,2701 9416,2446" />
+<polyline points="7653,3431 7482,3134 7634,2870" />
+<polyline points="7681,3415 7518,3134 7662,2886" />
+<polyline points="9399,2958 9250,2701 9402,2438" />
+<polyline points="8323,2300 8018,2300 7880,2540" />
 <polyline points="8323,2268 8000,2268 7852,2524" />
+<polyline points="8323,2236 7982,2236 7824,2508" />
 <polyline points="6662,2854 6500,3134 6647,3388" />
-<polyline points="8561,2099 8878,1549" />
 <polyline points="8588,2115 8906,1565" />
-<polyline points="8616,2131 8933,1581" />
 <polyline points="8412,2115 8105,1583" />
 <polyline points="9108,1557 9416,2090" />
 <polyline points="9080,1573 9388,2106" />
 <polyline points="7584,3583 6957,3583" />
 <polyline points="7584,3551 6957,3551" />
-<polyline points="7852,2878 8000,3134 8335,3134" />
-<polyline points="8677,2268 9304,2268" />
-<polyline points="6927,2701 7546,2701" />
-<polyline points="9297,3150 8991,3150 8575,2429" />
-<polyline points="9297,3118 9009,3118 8602,2413" />
 </g>
 <g id="cluster-3-components" fill="none" stroke="#396FF8" stroke-width="12" stroke-linejoin="round" >
 <polygon points="7750,3375 7916,3471 7916,3663 7750,3759 7584,3663 7584,3471" />
@@ -172,15 +169,17 @@
 </g>
 <g id="cluster-4-traces" fill="none" stroke="#3968F8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="1662,6317 1500,6598 1165,6598" />
-<polyline points="3656,6002 3250,5299 2750,5299 2500,5732 2897,6419" />
-<polyline points="2332,4882 2009,4882 1862,5137" />
-<polyline points="2332,4850 1991,4850 1835,5121" />
-<polyline points="1648,6021 1482,5732 1638,5461" />
-<polyline points="1676,6005 1518,5732 1665,5477" />
+<polyline points="3670,6336 3509,6614 3206,6614" />
+<polyline points="3642,6320 3491,6582 3206,6582" />
+<polyline points="2908,5891 2750,6165 2897,6419" />
+<polyline points="2416,5011 2250,5299 1947,5299" />
+<polyline points="1662,6013 1500,5732 1652,5469" />
 <polyline points="945,5299 1553,5299" />
-<polyline points="1865,6301 2018,6566 2794,6566" />
-<polyline points="1838,6317 2000,6598 2794,6598" />
-<polyline points="1810,6333 1982,6630 2794,6630" />
+<polyline points="2880,5589 2556,5027" />
+<polyline points="2908,5573 2584,5011" />
+<polyline points="2936,5557 2612,4995" />
+<polyline points="2816,5748 1991,5748 1835,5477" />
+<polyline points="2816,5716 2009,5716 1862,5461" />
 </g>
 <g id="cluster-4-components" fill="none" stroke="#3968F8" stroke-width="12" stroke-linejoin="round" >
 <polygon points="750,5073 945,5186 945,5412 750,5525 555,5412 555,5186" />
@@ -188,7 +187,6 @@
 <polygon points="3000,5520 3184,5626 3184,5838 3000,5944 2816,5838 2816,5626" />
 <polygon points="1750,5962 1926,6064 1926,6266 1750,6368 1574,6266 1574,6064" />
 <polygon points="1750,6043 1855,6104 1855,6226 1750,6287 1645,6226 1645,6104" style="stroke-width:9px" />
-<polygon points="1750,6096 1810,6131 1810,6200 1750,6234 1690,6200 1690,6131" style="stroke-width:9px" />
 <polygon points="2500,4672 2668,4769 2668,4963 2500,5060 2332,4963 2332,4769" />
 <polygon points="2500,4750 2601,4808 2601,4924 2500,4982 2399,4924 2399,4808" style="stroke-width:9px" />
 <polygon points="1750,5072 1947,5185 1947,5413 1750,5526 1553,5413 1553,5185" />
@@ -206,20 +204,26 @@
 </g>
 <g id="cluster-5-traces" fill="none" stroke="#395FF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="5429,6165 5750,6165 5894,6415" />
-<polyline points="5071,6165 4750,6165 4599,6427" />
-<polyline points="5915,5299 6250,5299 6405,5568" />
-<polyline points="4540,4433 4250,4433 4084,4146" />
+<polyline points="5174,6328 5009,6614 4698,6614" />
+<polyline points="5146,6312 4991,6582 4698,6582" />
+<polyline points="5915,5283 6259,5283 6419,5560" />
+<polyline points="5915,5315 6241,5315 6391,5576" />
+<polyline points="4540,4449 4241,4449 4070,4154" />
+<polyline points="4540,4417 4259,4417 4098,4138" />
+<polyline points="3305,4274 3482,3968 3832,3968" />
 <polyline points="3333,4290 3500,4000 3832,4000" />
-<polyline points="4659,4623 4362,5136" />
-<polyline points="4631,4607 4335,5120" />
-<polyline points="6419,5904 6120,6423" />
-<polyline points="6391,5888 6092,6407" />
+<polyline points="3360,4306 3518,4032 3832,4032" />
+<polyline points="4645,4615 4349,5128" />
+<polyline points="6433,5912 6134,6431" />
+<polyline points="6405,5896 6106,6415" />
+<polyline points="6377,5880 6078,6399" />
 <polyline points="6894,5049 6595,5568" />
-<polyline points="5667,5156 5250,4433 4960,4433" />
+<polyline points="5653,5164 5241,4449 4960,4449" />
+<polyline points="5681,5148 5259,4417 4960,4417" />
 <polyline points="6208,3984 6509,3984 6908,4675" />
 <polyline points="6208,4016 6491,4016 6881,4691" />
-<polyline points="3930,4154 3518,4866 4415,6419" />
-<polyline points="3902,4138 3482,4866 4387,6435" />
+<polyline points="3333,4576 4250,6165 5071,6165" />
+<polyline points="3415,4433 3750,4433 4151,5128" />
 </g>
 <g id="cluster-5-components" fill="none" stroke="#395FF8" stroke-width="12" stroke-linejoin="round" >
 <polygon points="5750,5108 5915,5204 5915,5394 5750,5490 5585,5394 5585,5204" />
@@ -246,23 +250,21 @@
 </g>
 <g id="cluster-6-traces" fill="none" stroke="#395BF8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="8097,5900 8250,6165 8102,6422" />
-<polyline points="9101,5874 9268,6165 9113,6435" />
-<polyline points="9073,5890 9232,6165 9085,6419" />
-<polyline points="8438,4401 8732,4401 8871,4159" />
-<polyline points="8438,4433 8750,4433 8899,4175" />
-<polyline points="8438,4465 8768,4465 8927,4191" />
-<polyline points="9393,4713 9087,4183" />
-<polyline points="9421,4697 9115,4167" />
+<polyline points="9087,5882 9250,6165 9099,6427" />
+<polyline points="8438,4417 8741,4417 8885,4167" />
+<polyline points="8438,4449 8759,4449 8913,4183" />
+<polyline points="9407,4705 9101,4175" />
 <polyline points="8194,5716 8826,5716" />
 <polyline points="8194,5748 8826,5748" />
-<polyline points="7210,6598 7797,6598" />
+<polyline points="7210,6582 7797,6582" />
+<polyline points="7210,6614 7797,6614" />
 <polyline points="9435,5043 9115,5598" />
 <polyline points="9407,5027 9087,5582" />
 <polyline points="9380,5011 9059,5566" />
-<polyline points="8802,6598 8500,6598 8250,7031 7250,7031 7105,6780" />
-<polyline points="8899,5590 8330,4604" />
-<polyline points="8927,5574 8358,4588" />
-<polyline points="7806,5732 7500,5732 7105,6416" />
+<polyline points="7105,6780 7250,7031 7750,7031 7898,6774" />
+<polyline points="9315,4882 8491,4882 8330,4604" />
+<polyline points="9315,4850 8509,4850 8358,4588" />
+<polyline points="8097,5564 8250,5299 8750,5299 8913,5582" />
 </g>
 <g id="cluster-6-components" fill="none" stroke="#395BF8" stroke-width="12" stroke-linejoin="round" >
 <polygon points="9500,4652 9685,4759 9685,4973 9500,5080 9315,4973 9315,4759" />
@@ -276,6 +278,7 @@
 <polygon points="8250,4359 8314,4396 8314,4470 8250,4507 8186,4470 8186,4396" style="stroke-width:9px" />
 <polygon points="9000,6370 9198,6484 9198,6712 9000,6826 8802,6712 8802,6484" />
 <polygon points="9000,6461 9119,6530 9119,6667 9000,6735 8881,6667 8881,6530" style="stroke-width:9px" />
+<polygon points="9000,6520 9067,6559 9067,6637 9000,6676 8933,6637 8933,6559" style="stroke-width:9px" />
 <polygon points="7000,6355 7210,6477 7210,6719 7000,6841 6790,6719 6790,6477" />
 <polygon points="7000,6452 7126,6525 7126,6671 7000,6744 6874,6671 6874,6525" style="stroke-width:9px" />
 <polygon points="9000,3767 9202,3883 9202,4117 9000,4233 8798,4117 8798,3883" />
@@ -287,38 +290,40 @@
 <g id="cluster-6-terminal-pads" fill="none" stroke="#395BF8" stroke-width="9" >
 </g>
 <g id="power-traces" fill="none" stroke="#FF6A00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#power-hexgrid-neon-glow)" >
-<polyline points="541,606 750,969 1250,969 1750,1835 1534,2208" />
-<polyline points="1554,598 2268,1835 2009,2284 1569,2284" />
-<polyline points="1527,614 2232,1835 1991,2252 1569,2252" />
-<polyline points="5473,614 5018,1402 5231,1771" />
-<polyline points="5446,598 4982,1402 5204,1787" />
+<polyline points="2487,622 1562,2224" />
+<polyline points="2459,606 1534,2208" />
+<polyline points="2432,590 1507,2192" />
+<polyline points="4541,606 5217,1779" />
+<polyline points="3473,614 3268,969 3727,1763" />
+<polyline points="3446,598 3232,969 3699,1779" />
+<polyline points="6541,606 7214,1772" />
 <polyline points="9473,614 9048,1351" />
 <polyline points="9446,598 9020,1335" />
-<polyline points="7459,606 7000,1402 7214,1772" />
-<polyline points="3527,7386 3732,7031 3019,5797" />
-<polyline points="3554,7402 3768,7031 3047,5781" />
-<polyline points="4541,7394 4750,7031 4536,6660" />
-<polyline points="5541,7394 5750,7031 5282,6221" />
-<polyline points="8541,7394 8964,6660" />
+<polyline points="541,7394 750,7031 500,6598 750,6165 1687,6165" />
+<polyline points="6459,7394 6250,7031 6750,6165 6534,5791" />
+<polyline points="9446,7402 9241,7047 8741,7047 8482,6598 8955,5778" />
+<polyline points="9473,7386 9259,7015 8759,7015 8518,6598 8983,5794" />
+<polyline points="8459,7394 8037,6662" />
 </g>
 <g id="power-components" fill="none" stroke="#FF6A00" stroke-width="12" stroke-linejoin="round" filter="url(#power-hexgrid-neon-glow)" >
 <polygon points="1500,2188 1569,2228 1569,2308 1500,2348 1431,2308 1431,2228" />
+<polygon points="3750,1749 3824,1792 3824,1878 3750,1921 3676,1878 3676,1792" />
 <polygon points="5250,1760 5315,1797 5315,1873 5250,1910 5185,1873 5185,1797" />
 <polygon points="7250,1751 7323,1793 7323,1877 7250,1919 7177,1877 7177,1793" />
 <polygon points="9000,1324 9068,1363 9068,1441 9000,1480 8932,1441 8932,1363" />
-<polygon points="3000,5656 3066,5694 3066,5770 3000,5808 2934,5770 2934,5694" />
-<polygon points="5250,6091 5315,6128 5315,6202 5250,6240 5185,6202 5185,6128" />
-<polygon points="4500,6516 4571,6557 4571,6639 4500,6680 4429,6639 4429,6557" />
-<polygon points="9000,6516 9071,6557 9071,6639 9000,6680 8929,6639 8929,6557" />
-<polygon points="500,442 581,489 581,583 500,629 419,583 419,489" />
-<polygon points="1500,442 1581,489 1581,583 1500,629 1419,583 1419,489" />
-<polygon points="5500,442 5581,489 5581,583 5500,629 5419,583 5419,489" />
-<polygon points="7500,442 7581,489 7581,583 7500,629 7419,583 7419,489" />
+<polygon points="1750,6092 1813,6129 1813,6202 1750,6238 1687,6202 1687,6129" />
+<polygon points="6500,5653 6568,5693 6568,5771 6500,5811 6432,5771 6432,5693" />
+<polygon points="9000,5660 9063,5696 9063,5768 9000,5804 8937,5768 8937,5696" />
+<polygon points="8000,6514 8073,6556 8073,6640 8000,6683 7927,6640 7927,6556" />
+<polygon points="2500,442 2581,489 2581,583 2500,629 2419,583 2419,489" />
+<polygon points="3500,442 3581,489 3581,583 3500,629 3419,583 3419,489" />
+<polygon points="4500,442 4581,489 4581,583 4500,629 4419,583 4419,489" />
+<polygon points="6500,442 6581,489 6581,583 6500,629 6419,583 6419,489" />
 <polygon points="9500,442 9581,489 9581,583 9500,629 9419,583 9419,489" />
-<polygon points="3500,7371 3581,7417 3581,7511 3500,7558 3419,7511 3419,7417" />
-<polygon points="4500,7371 4581,7417 4581,7511 4500,7558 4419,7511 4419,7417" />
-<polygon points="5500,7371 5581,7417 5581,7511 5500,7558 5419,7511 5419,7417" />
+<polygon points="500,7371 581,7417 581,7511 500,7558 419,7511 419,7417" />
+<polygon points="6500,7371 6581,7417 6581,7511 6500,7558 6419,7511 6419,7417" />
 <polygon points="8500,7371 8581,7417 8581,7511 8500,7558 8419,7511 8419,7417" />
+<polygon points="9500,7371 9581,7417 9581,7511 9500,7558 9419,7511 9419,7417" />
 </g>
 <g id="power-component-labels" fill="#FF6A00" stroke="none" >
 </g>

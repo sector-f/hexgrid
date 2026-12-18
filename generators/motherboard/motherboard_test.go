@@ -114,23 +114,6 @@ func buildBoards(t *testing.T, check func(t *testing.T, b *board)) {
 	}
 }
 
-// traceCells returns every cell that trace passes through, including its
-// start and its end.
-func traceCells(trace hexgrid.GridTrace) []position {
-	cells := []position{trace.Start}
-	at := trace.Start
-	for _, waypoint := range trace.Path {
-		steps := at.DistanceTo(waypoint)
-		delta := waypoint.Sub(at)
-		step := position{Q: delta.Q / steps, R: delta.R / steps}
-		for range steps {
-			at = at.Add(step)
-			cells = append(cells, at)
-		}
-	}
-	return cells
-}
-
 func TestTracesDoNotShareCells(t *testing.T) {
 	buildBoards(t, func(t *testing.T, b *board) {
 		used := map[position]bool{}
@@ -160,7 +143,9 @@ func TestTracesStayInTheirRegions(t *testing.T) {
 			}
 		}
 		for k, trace := range b.signal {
-			check("signal", trace, b.signalOwner[k])
+			if !b.signalDetour[k] {
+				check("signal", trace, b.signalOwner[k])
+			}
 		}
 		for _, trace := range b.power {
 			end := traceCells(trace)
@@ -177,21 +162,26 @@ func TestTracesStayInTheirRegions(t *testing.T) {
 	})
 }
 
-func TestEveryComponentHasATrace(t *testing.T) {
+func TestEveryClusterIsConnected(t *testing.T) {
 	buildBoards(t, func(t *testing.T, b *board) {
-		reached := map[position]bool{}
-		for _, trace := range slices.Concat(b.signal, b.power) {
-			cells := traceCells(trace)
-			reached[cells[0]] = true
-			reached[cells[len(cells)-1]] = true
-		}
-		for _, c := range b.clusters {
-			if len(c.components) < 2 {
-				continue
+		group := map[position]position{}
+		find := func(p position) position {
+			for {
+				parent, ok := group[p]
+				if !ok || parent == p {
+					return p
+				}
+				p = parent
 			}
+		}
+		for _, trace := range b.signal {
+			cells := traceCells(trace)
+			group[find(cells[0])] = find(cells[len(cells)-1])
+		}
+		for i, c := range b.clusters {
 			for _, p := range c.components {
-				if !reached[p] {
-					t.Errorf("no trace reaches the component at %v", p)
+				if find(p) != find(c.components[0]) {
+					t.Errorf("no signal traces join the component at %v to the rest of cluster %d", p, i)
 				}
 			}
 		}
