@@ -2,8 +2,6 @@
 
 These images show the `district` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image.
 
-The directory is not committed. Git ignores it through `.git/info/exclude`.
-
 ## Default options
 
 `hexgrid district --seed 42` uses the default colors and a transparent background.
