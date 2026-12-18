@@ -38,6 +38,9 @@ var contourColorPresets = func() []colorPreset {
 // Options take the place of the Options fields with the same names.
 type contourRequest struct {
 	contour.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -47,7 +50,8 @@ type contourRequest struct {
 // defaultContourRequest returns the request that describes
 // contour.DefaultOptions.
 func defaultContourRequest() contourRequest {
-	return contourRequest{Options: contour.DefaultOptions()}
+	o := contour.DefaultOptions()
+	return contourRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
 }
 
 // decodeContourRequest reads one JSON request object from body. The fields
@@ -107,6 +111,7 @@ func (r contourRequest) options() (contour.Options, error) {
 	}
 
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.

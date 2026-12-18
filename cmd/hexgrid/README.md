@@ -55,7 +55,7 @@ Every length is in inches, except the circuit generator's `--label-font-size`, w
 
 `--pitch` sets the distance between neighboring cells of the lattice. The district, Truchet, drainage, dendrite, vault, sigil, hive, contour, landscape, fault, pulse, and virus generators scale their components with the pitch, so in those generators the pitch sets the scale of the whole design. A smaller pitch draws more, finer detail on the same canvas.
 
-`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. The PCB, district, Truchet, vault, landscape, virus, dendrite, fault, drainage, sigil, and circuit generators have these flags so far.
+`--top-width` and `--bottom-width` narrow the top or the bottom of the design to a trapezoid, for example to fit the back panel of a jacket. Each flag sets the width of one edge in inches, and a width of 0 uses the full canvas width. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color. Every generator has these flags.
 
 ### Colors and glow
 
@@ -796,6 +796,7 @@ The [package README](../../generators/hive/README.md#options) explains each opti
 | --- | ---: | --- |
 | `-o, --output` | `hive.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#F2B035`, `#3DF2FF` | Colors of the clusters and ribbons, and of the infected cells. |
 | `--background` | `none` | Canvas fill. |
@@ -856,6 +857,7 @@ The [package README](../../generators/contour/README.md#options) explains each o
 | --- | ---: | --- |
 | `-o, --output` | `contour.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#F2B035`, `#3DF2FF` | Colors of the land, and of the water and the rivers. |
 | `--background` | `none` | Canvas fill. |
@@ -1048,6 +1050,7 @@ The [package README](../../generators/pulse/README.md#options) explains each opt
 | --- | ---: | --- |
 | `-o, --output` | `pulse.svg` | SVG file to write. |
 | `-W, --width`, `-H, --height` | `10`, `8` | Canvas size. |
+| `--top-width`, `--bottom-width` | `0`, `0` | Widths of the top and bottom edges of the design. A width of 0 uses the full canvas width. |
 | `--orientation` | `pointy` | Hexagon orientation, either `pointy` or `flat`. |
 | `--base-color`, `--accent-color` | `#2B7A8C`, `#FF4D6D` | Colors of the base emitters and their rings and of the accent emitter and its rings. |
 | `--grid-color`, `--background` | empty, `none` | Background grid color and canvas fill. An empty grid color uses `--base-color`. |

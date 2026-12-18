@@ -38,7 +38,7 @@ func main() {
 
 ### Emitters
 
-The generator places one accent emitter and up to `Emitters` base emitters at random. Each emitter keeps 8% of the shorter side of the canvas away from the edges of the canvas. The emitters also keep a quarter of the shorter side of the canvas, and at least `2*RingSpacing+2` lattice steps, away from each other. If the canvas has no room for more base emitters, the generator places fewer of them. The accent emitter is a triple component in `AccentColor`, and each base emitter is a double component in `BaseColor`. The emitters shrink when `RingSpacing` is small, so that they stay clear of their first rings.
+The generator places one accent emitter and up to `Emitters` base emitters at random. Each emitter keeps 8% of the shorter side of the canvas away from the edges of the outline. The emitters also keep a quarter of the shorter side of the canvas, and at least `2*RingSpacing+2` lattice steps, away from each other. If the canvas has no room for more base emitters, the generator places fewer of them. The accent emitter is a triple component in `AccentColor`, and each base emitter is a double component in `BaseColor`. The emitters shrink when `RingSpacing` is small, so that they stay clear of their first rings.
 
 If `Align` is true, the generator places every emitter at a lattice position whose two axial coordinates are both multiples of `RingSpacing`. The sides of all the rings then lie on the same set of lattice lines, so rings of different emitters often run along the same cells for long stretches instead of only crossing at single cells.
 
@@ -48,7 +48,7 @@ Each emitter sends out rings at distances of `RingSpacing`, `2*RingSpacing`, `3*
 
 The generator numbers each emitter's rings outward from 1. Two rings meet *in phase* if their numbers are both even or both odd, and they meet *out of phase* otherwise. The rings of one emitter never meet each other.
 
-A ring leaves out the positions within two steps of any other emitter, so that it stays clear of that emitter's component, and the ring ends in terminal pads beside the emitter. A ring that leaves the canvas continues a short way past the edge, so that its terminal pads lie outside the image.
+A ring leaves out the positions within two steps of any other emitter, so that it stays clear of that emitter's component, and the ring ends in terminal pads beside the emitter. A ring that leaves the outline continues a short way past its edge, so that its terminal pads lie outside the image. The renderer crops the ring at the edge of the outline, including the slanted sides of a narrower top or bottom.
 
 ### Interference
 
@@ -68,6 +68,7 @@ All dimensions are in inches. The sizes of the components are fractions of `Pitc
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#2B7A8C"` | Color of the base emitters and their rings. |
 | `AccentColor` | `"#FF4D6D"` | Color of the accent emitter and its rings. |

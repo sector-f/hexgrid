@@ -35,6 +35,15 @@ func TestOutputHashesGolden(t *testing.T) {
 		configure func(*Options)
 	}{
 		{"default", func(*Options) {}},
+		{"narrow-bottom", func(o *Options) {
+			o.BottomWidth = 0.6 * o.Width
+			o.LoopFill = 1
+		}},
+		{"narrow-bottom-flat", func(o *Options) {
+			o.Orientation = "flat"
+			o.BottomWidth = 0.6 * o.Width
+			o.LoopFill = 1
+		}},
 		{"all-features", func(o *Options) {
 			o.Orientation = "flat"
 			o.Background = "#0b0b16"

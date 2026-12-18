@@ -91,8 +91,8 @@ func interfere(ctx context.Context, o Options, emitters []emitter) (*wavefronts,
 }
 
 // domain returns the cells that a ring may draw. The domain reaches one and a
-// half pitches past the edges of the canvas, so that a ring that leaves the
-// canvas ends at a terminal pad that lies wholly outside the image.
+// half pitches past the edges of the outline, so that a ring that leaves the
+// outline ends at a terminal pad that lies wholly outside the image.
 func domain(o Options) map[hexgrid.GridPosition]bool {
 	result := make(map[hexgrid.GridPosition]bool)
 	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, -1.5*o.Pitch, o.Outline()) {

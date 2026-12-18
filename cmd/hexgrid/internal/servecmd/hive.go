@@ -32,6 +32,9 @@ var hiveColorPresets = func() []colorPreset {
 // Options take the place of the Options fields with the same names.
 type hiveRequest struct {
 	hive.Options
+	// outlineWidths holds the outline widths, which the JSON form of Options
+	// leaves out when they are zero. options copies them into Options.
+	outlineWidths
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -40,7 +43,8 @@ type hiveRequest struct {
 
 // defaultHiveRequest returns the request that describes hive.DefaultOptions.
 func defaultHiveRequest() hiveRequest {
-	return hiveRequest{Options: hive.DefaultOptions()}
+	o := hive.DefaultOptions()
+	return hiveRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
 }
 
 // decodeHiveRequest reads one JSON request object from body. The fields that
@@ -100,6 +104,7 @@ func (r hiveRequest) options() (hive.Options, error) {
 	}
 
 	options := r.Options
+	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.

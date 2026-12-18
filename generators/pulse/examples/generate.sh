@@ -44,4 +44,9 @@ dark='#0b0b16'
   --junction-scale 0.5 \
   -o 09-large-junctions.svg
 
+./hexgrid pulse --seed 5 --background "$dark" \
+  --align --emitters 5 --base-glow --bottom-width 6 \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' \
+  -o 10-narrow-bottom.svg
+
 rm hexgrid

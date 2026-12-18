@@ -46,13 +46,13 @@ Rivers then cut valleys into the terrain. The generator follows the stream power
 
 ### Sea and lakes
 
-The generator samples the terrain at the center of each cell of the lattice. It sets the sea level so that `WaterFraction` of the cells lie at or below it. Each connected group of those cells is a body of sea water. The generator turns a body that covers less than `MinLakeArea` into land just above sea level, so that the map shows no puddles, but it always keeps the largest body. The map therefore always shows some water.
+The generator samples the terrain at the center of each cell of the lattice. It sets the sea level so that `WaterFraction` of the cells lie at or below it. The generator samples only the cells inside the outline, so `WaterFraction` measures the water that the image shows. Each connected group of those cells is a body of sea water. The generator turns a body that covers less than `MinLakeArea` into land just above sea level, so that the map shows no puddles, but it always keeps the largest body. The map therefore always shows some water.
 
-The generator then finds the basins on land that have no outlet, with the priority-flood algorithm of Barnes, Lehman, and Mulla (2014). The flood starts at the sea and at the cells along the edges of the canvas, and it always spreads next from the lowest cell that it has reached. A cell that the flood reaches from a higher cell lies in a basin, and the water in the basin rises to the height where the basin spills over. A basin that covers at least `MinLakeArea` becomes a lake with a flat surface at that height. The generator fills a smaller basin up to its rim instead.
+The generator then finds the basins on land that have no outlet, with the priority-flood algorithm of Barnes, Lehman, and Mulla (2014). The flood starts at the sea and at the cells along the edges of the outline, and it always spreads next from the lowest cell that it has reached. A cell that the flood reaches from a higher cell lies in a basin, and the water in the basin rises to the height where the basin spills over. A basin that covers at least `MinLakeArea` becomes a lake with a flat surface at that height. The generator fills a smaller basin up to its rim instead.
 
 ### Rivers
 
-Water runs from each cell to the neighbor with the lowest water level. On a flat, such as a lake, the water follows the path of the flood back to the outlet. The generator counts the cells whose water drains through each cell, and a river runs through each cell of dry land that drains at least `RiverArea`. Every river therefore continues downhill until it reaches the sea, a lake, or the edge of the canvas. The generator draws the cells of a river as accent-colored dots. At the source of a river, a dot's size lies 40% of the way from `HalftoneMinScale` of full size to full size, and the dots grow until they reach full size where 40 times `RiverArea` drains through the river. A `RiverArea` of 0 turns the rivers off.
+Water runs from each cell to the neighbor with the lowest water level. On a flat, such as a lake, the water follows the path of the flood back to the outlet. The generator counts the cells whose water drains through each cell, and a river runs through each cell of dry land that drains at least `RiverArea`. Every river therefore continues downhill until it reaches the sea, a lake, or the edge of the outline. The generator draws the cells of a river as accent-colored dots. At the source of a river, a dot's size lies 40% of the way from `HalftoneMinScale` of full size to full size, and the dots grow until they reach full size where 40 times `RiverArea` drains through the river. A `RiverArea` of 0 turns the rivers off.
 
 ### Land styles
 
@@ -74,7 +74,7 @@ The `contours` and `rings` styles draw at most `WaterLines` lines, including the
 
 ### Contour lines
 
-Each contour line, on land or in the water, is a trace that follows the axes of the lattice. A line that encloses a hill, a hollow, or a deep part of the water is a closed loop with no terminal pad. A line that reaches an edge of the canvas runs straight off the canvas, so the image crops its ends. The generator traces the lines with the same ring tracing as the loops of the [hive generator](../hive/README.md#loops), but every edge of the canvas is open, so the lines run off all four sides.
+Each contour line, on land or in the water, is a trace that follows the axes of the lattice. A line that encloses a hill, a hollow, or a deep part of the water is a closed loop with no terminal pad. A line that reaches an edge of the outline runs straight past that edge, so the image crops its ends. The generator traces the lines with the same ring tracing as the loops of the [hive generator](../hive/README.md#loops), but every edge of the outline is open, so the lines run off all four sides, including the slanted sides of a narrower top or bottom.
 
 The generator peels the land one level at a time. The region of level 1 holds the cells more than one contour interval above the sea, and the generator traces its edges as the lines of level 1. The region of each later level holds the cells of the region below it that lie one step inside that region's edge and lie above the new level. Each line therefore runs at least one cell inside the line below it, so two lines never share a cell or touch. Where the ground climbs more than one interval in the width of one cell, as on a cliff, the higher lines move uphill by a cell or more to make room, and a hilltop too small to hold a loop of six cells has no line.
 
@@ -89,6 +89,7 @@ All lengths are in inches, and all areas are in square inches.
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `Width`, `Height` | `10`, `8` | Canvas size. |
+| `TopWidth`, `BottomWidth` | `0`, `0` | Widths of the top and bottom edges of the design, in inches. A width of 0 uses the full canvas width. The [top-level README](../../README.md#outline) describes the outline. |
 | `Orientation` | `"pointy"` | Hexagon orientation, either `"pointy"` or `"flat"`. |
 | `BaseColor` | `"#F2B035"` | Color of the land. |
 | `AccentColor` | `"#3DF2FF"` | Color of the water and the rivers. |

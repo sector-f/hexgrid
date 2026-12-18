@@ -152,14 +152,6 @@ func TestCanvasOutline(t *testing.T) {
 	if got := c.Outline(); got.TopWidth != 0 || got.BottomWidth != 6 {
 		t.Errorf("Outline() = %+v, want a bottom width of 6", got)
 	}
-	if err := c.RejectOutline("test"); err == nil {
-		t.Error("RejectOutline accepted a narrower bottom")
-	}
-	for _, full := range []Canvas{{Width: 10}, {Width: 10, TopWidth: 10, BottomWidth: 10}} {
-		if err := full.RejectOutline("test"); err != nil {
-			t.Errorf("RejectOutline(%+v) = %v, want nil for an outline that covers the canvas", full, err)
-		}
-	}
 	c.TopWidth = 11
 	if _, err := c.Normalize(); err == nil || !strings.Contains(err.Error(), "outline top width") {
 		t.Errorf("Normalize() error = %v, want an error about the outline top width", err)

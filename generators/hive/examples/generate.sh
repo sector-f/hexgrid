@@ -64,4 +64,10 @@ for fill in 0.25 0.5 1; do
     -o "15-loops-$fill.svg"
 done
 
+./hexgrid hive --seed 1 --background "$dark" --loop-fill 1 --bottom-width 6 \
+  -o 16-narrow-bottom.svg
+
+./hexgrid hive --seed 10 --background "$dark" --orientation flat --loop-fill 1 --bottom-width 6 \
+  -o 16-narrow-bottom-flat.svg
+
 rm hexgrid

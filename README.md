@@ -167,6 +167,8 @@ The `Color`, `GridColor`, `Background`, and `LabelColor` options and the `Color`
 
 If the outline is narrower than the canvas, `Render` fills only the outline with `Background`, and it clips the background grid and every layer to the outline. A trace that runs past a slanted side therefore ends at that side, in the same way that the canvas edge crops a trace that runs past it. `Render` places labels only inside the outline, and `Grid.OmitPartial` omits the background hexagons that extend beyond the outline. `Render` does not move components or traces into the outline, so a scene that should fill the outline must place them inside it.
 
+Every generator in `generators/` takes the outline widths through the `TopWidth` and `BottomWidth` fields of `genopts.Canvas`, and it places its design inside the outline. The `hexgrid` program sets those fields with `--top-width` and `--bottom-width`.
+
 ### Labels
 
 Each layer can hold grid-oriented label requests in its `Labels` field. Each request identifies a component of the same layer by axial position and supplies ordered text candidates, preferred sides, spacing, and an optional inside-component fallback. `Render` measures the text, places labels without collisions, and renders them. It places the labels of the first layer first, followed by the labels of each later layer, and each label avoids the components, traces, terminal pads, and labels of every layer. If a request asks for a numbered label, `Render` counts the labels of each text across all layers.
