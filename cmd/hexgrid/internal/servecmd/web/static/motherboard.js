@@ -1,0 +1,7 @@
+import { createGeneratorPage } from './generator.js';
+
+createGeneratorPage({
+  api: '/api/motherboard/generate',
+  filename: 'motherboard.svg',
+  presetInputs: { base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }
+});

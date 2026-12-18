@@ -46,6 +46,7 @@ type generatorPage struct {
 var generatorPages = []generatorPage{
 	{Name: "circuit", Title: "Circuit", Color: "#d2915c", Description: "Traces wire hexagonal components together and end in little terminal pads."},
 	{Name: "pcb", Title: "PCB", Color: "#d2915c", Description: "Power contacts line the top and bottom of the board and feed the clusters of components between them."},
+	{Name: "motherboard", Title: "Motherboard", Color: "#6cc04a", Description: "Clusters of components spread across the whole board, and each cluster draws power from the nearest edge."},
 	{Name: "district", Title: "District", Color: "#e0399a", Description: "Every district on this city map gets a street grid, a central hub, an industrial zone, or a park."},
 	{Name: "truchet", Title: "Truchet", Color: "#20c4b0", Description: "Each tile's arcs line up with its neighbors' arcs, so the curves wander across the whole canvas."},
 	{Name: "drainage", Title: "Drainage", Color: "#4c9be8", Description: "Rain falls on random terrain and runs off the edge of the canvas in rivers, and the generator lights up the biggest ones."},

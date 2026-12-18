@@ -50,7 +50,7 @@ Most generators share the following flags. The sections about the individual gen
 
 Not every generator has every shared flag:
 
-- Every generator has the output, canvas, outline, background, and seed flags. Every generator except the PCB generator has `--orientation`.
+- Every generator has the output, canvas, outline, background, and seed flags. Every generator except the PCB and motherboard generators has `--orientation`.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
 - The landscape generator has four colors instead of a base color and an accent color. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
@@ -61,6 +61,7 @@ Not every generator has every shared flag:
 | --- | --- | --- | --- | --- | --- |
 | circuit | 10 × 8 | `#C7834A` (`--color`) | none | none | `0.62` (`--routing-pitch`) |
 | pcb | 10 × 8 | `#396CF8` | `#FF6A00` | none | `0.5` |
+| motherboard | 10 × 8 | `#396CF8` | `#FF6A00` | none | `0.5` |
 | district | 10 × 8 | `#396CF8` | `#E0399A` | none | `0.22` |
 | truchet | 10 × 8 | `#20C4B0` | `#F2A541` | none | `0.16` |
 | drainage | 10 × 8 | `#4C9BE8` | `#E8E04C` | none | `0.16` |
@@ -143,6 +144,25 @@ Draws a circuit board with power feeds. See the [PCB README](../../generators/pc
 | `--generation-attempts` | `4` | Number of seeds, from 1 to 20, that the generator tries before it gives up. |
 
 The two rows of contacts together must hold at least `--cluster-count` × `--min-power-sources-per-cluster` contacts, because every feed needs its own contact.
+
+### `hexgrid motherboard`
+
+Draws a circuit board whose clusters of components cover the whole board. See the [motherboard README](../../generators/motherboard/README.md).
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--cluster-count` | `6` | Number of clusters. |
+| `--min-components-per-cluster`, `--max-components-per-cluster` | `8`, `14` | Range of the number of components in each cluster. |
+| `--component-min-radius`, `--component-max-radius` | `0.19`, `0.245` | Range of the random radius of each component. |
+| `--cluster-hue-variation` | `12` | Largest hue rotation of a cluster's color from the base color, in degrees. |
+| `--top-power-source-count`, `--bottom-power-source-count` | `10`, `10` | Number of contacts along the top and bottom edges. |
+| `--min-power-sources-per-cluster`, `--max-power-sources-per-cluster` | `1`, `1` | Range of the number of power feeds that each cluster receives. |
+| `--power-source-radius` | `0.26` | Radius of the contacts. |
+| `--separate-power-sources` | `true` | Leaves at least one empty cell between neighboring contacts. |
+| `--connections` | `12` | Target number of extra signal traces inside the clusters. |
+| `--inter-cluster-traces` | `0` | Target number of accent-colored traces between neighboring clusters. |
+| `--max-parallel` | `3` | Largest number of lines in a trace. |
+| `--grid-radius` | `0.26` | Radius of the background hexagons. |
 
 ### `hexgrid district`
 

@@ -15,6 +15,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/sector-f/hexgrid/generators/fault"
 	"github.com/sector-f/hexgrid/generators/hive"
+	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
 	"github.com/sector-f/hexgrid/generators/sigil"
@@ -47,17 +48,18 @@ var sceneImporters = map[string]sceneImporter{
 			scene, _, _, err := pcb.GenerateScene(ctx, o)
 			return scene, err
 		}),
-	"district": importerFor("district", district.OptionsFromMetadata, district.ErrAlgorithmVersionMismatch, checkDistrictLimits, district.GenerateScene),
-	"truchet":  importerFor("truchet", truchet.OptionsFromMetadata, truchet.ErrAlgorithmVersionMismatch, checkTruchetLimits, truchet.GenerateScene),
-	"drainage": importerFor("drainage", drainage.OptionsFromMetadata, drainage.ErrAlgorithmVersionMismatch, checkDrainageLimits, drainage.GenerateScene),
-	"dendrite": importerFor("dendrite", dendrite.OptionsFromMetadata, dendrite.ErrAlgorithmVersionMismatch, checkDendriteLimits, dendrite.GenerateScene),
-	"vault":    importerFor("vault", vault.OptionsFromMetadata, vault.ErrAlgorithmVersionMismatch, checkVaultLimits, vault.GenerateScene),
-	"sigil":    importerFor("sigil", sigil.OptionsFromMetadata, sigil.ErrAlgorithmVersionMismatch, checkSigilLimits, sigil.GenerateScene),
-	"hive":     importerFor("hive", hive.OptionsFromMetadata, hive.ErrAlgorithmVersionMismatch, checkHiveLimits, hive.GenerateScene),
-	"contour":  importerFor("contour", contour.OptionsFromMetadata, contour.ErrAlgorithmVersionMismatch, checkContourLimits, contour.GenerateScene),
-	"fault":    importerFor("fault", fault.OptionsFromMetadata, fault.ErrAlgorithmVersionMismatch, checkFaultLimits, fault.GenerateScene),
-	"pulse":    importerFor("pulse", pulse.OptionsFromMetadata, pulse.ErrAlgorithmVersionMismatch, checkPulseLimits, pulse.GenerateScene),
-	"virus":    importerFor("virus", virus.OptionsFromMetadata, virus.ErrAlgorithmVersionMismatch, checkVirusLimits, virus.GenerateScene),
+	"motherboard": importerFor("motherboard", motherboard.OptionsFromMetadata, motherboard.ErrAlgorithmVersionMismatch, checkMotherboardLimits, motherboard.GenerateScene),
+	"district":    importerFor("district", district.OptionsFromMetadata, district.ErrAlgorithmVersionMismatch, checkDistrictLimits, district.GenerateScene),
+	"truchet":     importerFor("truchet", truchet.OptionsFromMetadata, truchet.ErrAlgorithmVersionMismatch, checkTruchetLimits, truchet.GenerateScene),
+	"drainage":    importerFor("drainage", drainage.OptionsFromMetadata, drainage.ErrAlgorithmVersionMismatch, checkDrainageLimits, drainage.GenerateScene),
+	"dendrite":    importerFor("dendrite", dendrite.OptionsFromMetadata, dendrite.ErrAlgorithmVersionMismatch, checkDendriteLimits, dendrite.GenerateScene),
+	"vault":       importerFor("vault", vault.OptionsFromMetadata, vault.ErrAlgorithmVersionMismatch, checkVaultLimits, vault.GenerateScene),
+	"sigil":       importerFor("sigil", sigil.OptionsFromMetadata, sigil.ErrAlgorithmVersionMismatch, checkSigilLimits, sigil.GenerateScene),
+	"hive":        importerFor("hive", hive.OptionsFromMetadata, hive.ErrAlgorithmVersionMismatch, checkHiveLimits, hive.GenerateScene),
+	"contour":     importerFor("contour", contour.OptionsFromMetadata, contour.ErrAlgorithmVersionMismatch, checkContourLimits, contour.GenerateScene),
+	"fault":       importerFor("fault", fault.OptionsFromMetadata, fault.ErrAlgorithmVersionMismatch, checkFaultLimits, fault.GenerateScene),
+	"pulse":       importerFor("pulse", pulse.OptionsFromMetadata, pulse.ErrAlgorithmVersionMismatch, checkPulseLimits, pulse.GenerateScene),
+	"virus":       importerFor("virus", virus.OptionsFromMetadata, virus.ErrAlgorithmVersionMismatch, checkVirusLimits, virus.GenerateScene),
 }
 
 // importerFor returns the importer of one generator. The importer reads the

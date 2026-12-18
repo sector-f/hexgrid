@@ -28,6 +28,13 @@ dark='#0b0b16'
   --inter-cluster-traces \
   -o pcb.svg
 
+# The motherboard image draws its components in the green accent color of the
+# motherboard page instead of the generator's default blue.
+./hexgrid motherboard --seed 42 -W 10 -H 6 --background "$dark" \
+  --base-color '#6cc04a' --accent-color '#ff6a00' --accent-glow \
+  --inter-cluster-traces 6 \
+  -o motherboard.svg
+
 ./hexgrid district --seed 42 -W 10 -H 6 --background "$dark" \
   --base-color '#396cf8' --accent-color '#e0399a' --accent-glow \
   -o district.svg

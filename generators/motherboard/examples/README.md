@@ -1,0 +1,57 @@
+# Motherboard examples
+
+These images show the `motherboard` generator. `generate.sh` builds `hexgrid` and regenerates every image in this directory, and you can run it from any directory. Read the script for the exact flags of each image. The [generator's README](../README.md) explains how the generator builds a board.
+
+## Default options
+
+`hexgrid motherboard --seed 1` uses the default colors and a transparent background. Six clusters cover the board, and each cluster receives one power feed from the nearest edge.
+
+![Default options](01-defaults.svg)
+
+## Dark background
+
+This image uses the same seed as the first image, with `--background '#0b0b16' --accent-glow`. The next two images change one more option each, so they show the same board.
+
+![Dark background](02-dark.svg)
+
+## Inter-cluster traces
+
+With `--inter-cluster-traces 8`, the generator adds eight accent-colored traces between components of neighboring clusters. The generator adds these traces last, so the rest of the board matches the previous image.
+
+![Inter-cluster traces](03-inter-cluster-traces.svg)
+
+## Stronger hue variation
+
+With `--cluster-hue-variation 30`, the colors of the clusters range from violet to cyan, so the clusters are easy to tell apart. The contacts keep the exact base color.
+
+![Stronger hue variation](04-hue-variation.svg)
+
+## Two feeds per cluster
+
+With `--max-power-sources-per-cluster 2`, each cluster receives one or two power feeds. All the feeds of a cluster start at the contacts beside its region.
+
+![Two feeds per cluster](05-two-feeds.svg)
+
+## Large contacts and small components
+
+This board uses `--pitch 0.32` with components that are about half the default size, five large contacts on each edge, and 18 to 28 components in each cluster. The generator spaces the contacts far enough apart for their size, and it keeps every trace clear of them.
+
+![Large contacts and small components](06-large-contacts.svg)
+
+## Many small clusters
+
+With `--cluster-count 12` and 3 to 7 components in each cluster, the board has many small clusters. Each cluster still has its own region and its own power feed.
+
+![Many small clusters](07-many-small-clusters.svg)
+
+## Narrow bottom edge
+
+With `--bottom-width 6 --bottom-power-source-count 5`, the board is a trapezoid. The bottom row holds fewer contacts, so fewer clusters take their power from the bottom edge.
+
+![Narrow bottom edge](08-narrow-bottom.svg)
+
+## Contacts on one edge only
+
+With `--top-power-source-count 0`, every cluster takes its power from the bottom edge. The regions then run from the bottom edge up to the top of the board, and the signal traces reach the components near the top.
+
+![Contacts on one edge only](09-bottom-contacts-only.svg)

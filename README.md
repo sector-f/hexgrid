@@ -7,12 +7,13 @@ Click a picture to read about its generator:
 | | |
 | --- | --- |
 | [![Circuit](cmd/hexgrid/internal/servecmd/web/images/circuit.svg)](generators/circuit/README.md)<br>[**Circuit**](generators/circuit/README.md) draws a circuit board. | [![PCB](cmd/hexgrid/internal/servecmd/web/images/pcb.svg)](generators/pcb/README.md)<br>[**PCB**](generators/pcb/README.md) draws a circuit board with power feeds. |
-| [![District](cmd/hexgrid/internal/servecmd/web/images/district.svg)](generators/district/README.md)<br>[**District**](generators/district/README.md) draws a map of a city. | [![Truchet](cmd/hexgrid/internal/servecmd/web/images/truchet.svg)](generators/truchet/README.md)<br>[**Truchet**](generators/truchet/README.md) draws winding curves and loops. |
-| [![Drainage](cmd/hexgrid/internal/servecmd/web/images/drainage.svg)](generators/drainage/README.md)<br>[**Drainage**](generators/drainage/README.md) draws a network of streams. | [![Dendrite](cmd/hexgrid/internal/servecmd/web/images/dendrite.svg)](generators/dendrite/README.md)<br>[**Dendrite**](generators/dendrite/README.md) grows branching trees, such as lightning or roots. |
-| [![Vault](cmd/hexgrid/internal/servecmd/web/images/vault.svg)](generators/vault/README.md)<br>[**Vault**](generators/vault/README.md) draws mazes inside concentric walls. | [![Sigil](cmd/hexgrid/internal/servecmd/web/images/sigil.svg)](generators/sigil/README.md)<br>[**Sigil**](generators/sigil/README.md) draws a symmetric emblem. |
-| [![Hive](cmd/hexgrid/internal/servecmd/web/images/hive.svg)](generators/hive/README.md)<br>[**Hive**](generators/hive/README.md) draws clusters of honeycomb. | [![Contour](cmd/hexgrid/internal/servecmd/web/images/contour.svg)](generators/contour/README.md)<br>[**Contour**](generators/contour/README.md) draws a topographic map. |
-| [![Landscape](cmd/hexgrid/internal/servecmd/web/images/landscape.svg)](generators/landscape/README.md)<br>[**Landscape**](generators/landscape/README.md) draws a landscape as a halftone. | [![Fault](cmd/hexgrid/internal/servecmd/web/images/fault.svg)](generators/fault/README.md)<br>[**Fault**](generators/fault/README.md) draws cracks that break a regular pattern. |
-| [![Pulse](cmd/hexgrid/internal/servecmd/web/images/pulse.svg)](generators/pulse/README.md)<br>[**Pulse**](generators/pulse/README.md) draws colliding ripples. | [![Virus](cmd/hexgrid/internal/servecmd/web/images/virus.svg)](generators/virus/README.md)<br>[**Virus**](generators/virus/README.md) draws a virus that spreads through a network. |
+| [![Motherboard](cmd/hexgrid/internal/servecmd/web/images/motherboard.svg)](generators/motherboard/README.md)<br>[**Motherboard**](generators/motherboard/README.md) draws a circuit board whose components cover the whole board. | [![District](cmd/hexgrid/internal/servecmd/web/images/district.svg)](generators/district/README.md)<br>[**District**](generators/district/README.md) draws a map of a city. |
+| [![Truchet](cmd/hexgrid/internal/servecmd/web/images/truchet.svg)](generators/truchet/README.md)<br>[**Truchet**](generators/truchet/README.md) draws winding curves and loops. | [![Drainage](cmd/hexgrid/internal/servecmd/web/images/drainage.svg)](generators/drainage/README.md)<br>[**Drainage**](generators/drainage/README.md) draws a network of streams. |
+| [![Dendrite](cmd/hexgrid/internal/servecmd/web/images/dendrite.svg)](generators/dendrite/README.md)<br>[**Dendrite**](generators/dendrite/README.md) grows branching trees, such as lightning or roots. | [![Vault](cmd/hexgrid/internal/servecmd/web/images/vault.svg)](generators/vault/README.md)<br>[**Vault**](generators/vault/README.md) draws mazes inside concentric walls. |
+| [![Sigil](cmd/hexgrid/internal/servecmd/web/images/sigil.svg)](generators/sigil/README.md)<br>[**Sigil**](generators/sigil/README.md) draws a symmetric emblem. | [![Hive](cmd/hexgrid/internal/servecmd/web/images/hive.svg)](generators/hive/README.md)<br>[**Hive**](generators/hive/README.md) draws clusters of honeycomb. |
+| [![Contour](cmd/hexgrid/internal/servecmd/web/images/contour.svg)](generators/contour/README.md)<br>[**Contour**](generators/contour/README.md) draws a topographic map. | [![Landscape](cmd/hexgrid/internal/servecmd/web/images/landscape.svg)](generators/landscape/README.md)<br>[**Landscape**](generators/landscape/README.md) draws a landscape as a halftone. |
+| [![Fault](cmd/hexgrid/internal/servecmd/web/images/fault.svg)](generators/fault/README.md)<br>[**Fault**](generators/fault/README.md) draws cracks that break a regular pattern. | [![Pulse](cmd/hexgrid/internal/servecmd/web/images/pulse.svg)](generators/pulse/README.md)<br>[**Pulse**](generators/pulse/README.md) draws colliding ripples. |
+| [![Virus](cmd/hexgrid/internal/servecmd/web/images/virus.svg)](generators/virus/README.md)<br>[**Virus**](generators/virus/README.md) draws a virus that spreads through a network. |   |
 
 ## Requirements
 
@@ -90,7 +91,7 @@ When you ask for a number of things, such as connections, clusters, or vaults, t
 
 ### Orientation
 
-By default, each hexagon has a point at the top. Pass `--orientation flat` to give each hexagon a flat side at the top instead. The grid then has vertical lines instead of horizontal ones, so the straight runs of the design turn by 90 degrees. The PCB generator supports only the default orientation.
+By default, each hexagon has a point at the top. Pass `--orientation flat` to give each hexagon a flat side at the top instead. The grid then has vertical lines instead of horizontal ones, so the straight runs of the design turn by 90 degrees. The PCB and motherboard generators support only the default orientation.
 
 ### Shaped canvas
 

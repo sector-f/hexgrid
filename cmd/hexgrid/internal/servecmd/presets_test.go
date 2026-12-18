@@ -75,6 +75,7 @@ func TestPageColorPresetsStartWithTheGeneratorDefaults(t *testing.T) {
 		{page: "fault", presets: faultColorPresets, base: "#2b7a8c", accent: "#ff4d6d", grid: "#2b7a8c"},
 		{page: "pulse", presets: pulseColorPresets, base: "#2b7a8c", accent: "#ff4d6d", grid: "#2b7a8c"},
 		{page: "virus", presets: virusColorPresets, base: "#1c71d8", accent: "#e01b24", grid: "#1c71d8"},
+		{page: "motherboard", presets: motherboardColorPresets, base: "#396cf8", accent: "#ff6a00", grid: "#396cf8"},
 	} {
 		t.Run(test.page, func(t *testing.T) {
 			want := colorPreset{Name: "default", Label: "Default colors", Base: test.base, Accent: test.accent, Grid: test.grid}
@@ -157,6 +158,11 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 		{
 			path:    "/virus",
 			presets: virusColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+		},
+		{
+			path:    "/motherboard",
+			presets: motherboardColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{

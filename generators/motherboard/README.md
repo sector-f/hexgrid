@@ -1,0 +1,72 @@
+# Motherboard generator
+
+![A motherboard image](../../cmd/hexgrid/internal/servecmd/web/images/motherboard.svg)
+
+The motherboard generator draws a printed circuit board whose components cover the whole board evenly. The components form clusters, and signal traces connect the components of each cluster. Rows of power contacts line the top and bottom edges, and accent-colored power feeds run from the contacts to the clusters. The board is artwork, so the generator does not model real electrical parts.
+
+The [PCB generator](../pcb/README.md) draws a similar board, but it packs each cluster into a compact group, so its boards have more empty space and longer power feeds.
+
+This README assumes that you know the terms that the [repository README](../../README.md#what-every-generator-has-in-common) introduces, such as *component*, *trace*, *base color*, and *accent color*.
+
+## Make an image
+
+Run `hexgrid serve` and open the Motherboard page to change the options and see the result immediately. To write an SVG file from the command line, run the following command:
+
+```sh
+hexgrid motherboard --seed 1 -o motherboard.svg
+```
+
+## How the generator builds the picture
+
+The generator builds a board in four steps:
+
+1. **Contacts and regions.** The generator spreads the contacts evenly along the top and bottom edges. It then divides the board into one region for each cluster. Each region starts at a group of neighboring contacts and grows into the board until it holds its share of the cells. A cluster with more components gets a larger region. The borders between the regions wander, and the image does not draw them.
+2. **Components.** The generator gives each cluster a random number of components between `--min-components-per-cluster` and `--max-components-per-cluster`. It places them one at a time and takes turns between the clusters, and it puts each component in a free cell of its region that lies far from the components that are already on the board. The components therefore cover the board evenly, and the components of neighboring clusters mix along the borders.
+3. **Power feeds.** Each cluster receives a random number of power feeds between `--min-power-sources-per-cluster` and `--max-power-sources-per-cluster`. A feed starts at one of the contacts beside the cluster's region and runs to one of the cluster's components near that contact, so no feed crosses the board. The generator draws an accent-colored core inside the contact and inside the component at each end of a feed. The contacts that receive no feed stay in the base color.
+4. **Traces.** Base-color signal traces connect the components of each cluster, and `--connections` adds more signal traces between nearby components of the same cluster. A signal trace never leaves its cluster's region, so the traces of different clusters never cross. Last, `--inter-cluster-traces` adds accent-colored traces between components of neighboring clusters.
+
+No two traces cross or share a cell. Each cluster draws its components and signal traces in its own color, which is the base color with its hue rotated by a random amount of up to `--cluster-hue-variation` degrees. The contacts always use the exact base color.
+
+Because the generator adds the inter-cluster traces last, turning them on adds traces without changing the rest of the board. These two boards use the same seed, and the second one adds eight inter-cluster traces:
+
+| Without inter-cluster traces | With inter-cluster traces |
+| --- | --- |
+| ![A board without inter-cluster traces](examples/02-dark.svg) | ![The same board with inter-cluster traces](examples/03-inter-cluster-traces.svg) |
+
+## Options to try first
+
+| Flag | Default | Effect |
+| --- | --- | --- |
+| `--cluster-count` | `6` | Sets how many clusters the board has. |
+| `--min-components-per-cluster`, `--max-components-per-cluster` | `8`, `14` | Set the range of the number of components in each cluster. |
+| `--inter-cluster-traces` | `0` | Sets how many accent-colored traces the generator tries to add between clusters. |
+| `--cluster-hue-variation` | `12` | Sets the largest hue rotation of a cluster's color, in degrees. A value of 0 draws every cluster in the base color. |
+| `--component-min-radius`, `--component-max-radius` | `0.19`, `0.245` | Set the range of the component sizes, in inches. |
+| `--power-source-radius` | `0.26` | Sets the size of the contacts, in inches. The contacts move apart if they grow. |
+| `--top-power-source-count`, `--bottom-power-source-count` | `10`, `10` | Set the number of contacts along each edge. Either count can be 0. |
+| `--max-power-sources-per-cluster` | `1` | Lets a cluster receive more than one power feed. |
+| `--pitch` | `0.5` | Sets the spacing of the grid that the board is laid out on, in inches. |
+
+To pack many small components densely between a few large contacts, reduce `--pitch` together with the component radii, and then raise the component counts. The [large contacts example](examples/README.md#large-contacts-and-small-components) shows such a board. The [`hexgrid motherboard` reference](../../cmd/hexgrid/README.md#hexgrid-motherboard) lists every flag, and the [examples](examples/README.md) show the commands for several boards. The motherboard generator draws only pointy hexagons, so it has no `--orientation` flag.
+
+## Common problems
+
+When the generator cannot build a board, its error message names the setting to change. These are the usual causes:
+
+- **A contact row does not fit its edge.** Lower the count for that row or `--power-source-radius`. This error often appears after you narrow an edge with `--top-width` or `--bottom-width`.
+- **The rows have too few contacts.** Each cluster needs at least `--min-power-sources-per-cluster` contacts beside it. Add contacts, lower `--cluster-count`, or set the minimum to 0 to allow clusters without power.
+- **The board has fewer components than you asked for.** A region that fills up holds fewer components than its cluster drew, and the generator never reports this as an error. Enlarge the canvas, or reduce `--pitch` together with the component radii.
+
+## Use the package from Go
+
+```go
+options := motherboard.DefaultOptions()
+options.Background = "#0b0b16"
+options.AccentGlow = true
+options.InterClusterTraces = 8
+options.Seed = new(int64(1))
+
+svg, err := motherboard.Generate(options)
+```
+
+`Generate` returns the SVG document as a string. Start from `DefaultOptions` and change only the fields that you need. [`options.go`](options.go) documents every field.

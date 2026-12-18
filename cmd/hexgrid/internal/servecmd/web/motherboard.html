@@ -1,0 +1,81 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Motherboard Generator{{end}}
+{{define "subtitle"}}Spread clusters of components across the whole board and power each cluster from the nearest edge.{{end}}
+{{define "accentColors"}}--accent: #6cc04a;
+      --accent-hover: #86d466;
+      --accent-border: #4d9632;
+      --accent-ink: #0f1a0a;{{end}}
+{{define "newImageLabel"}}Generate a new board{{end}}
+{{define "seedHint"}}A fixed seed keeps the same random board while you change settings, as far as the new settings allow. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating the initial board…{{end}}
+{{define "emptyState"}}The generated motherboard will appear here.{{end}}
+{{define "previewAlt"}}Generated motherboard SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector image currently shown in the preview.{{end}}
+{{define "baseColorLabel"}}Base color{{end}}
+{{define "accentColorLabel"}}Power color{{end}}
+{{define "baseGlowLabel"}}Enable glow on the components and signal traces{{end}}
+{{define "accentGlowLabel"}}Enable glow on the power feeds and inter-cluster traces{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          {{template "canvasSizeFields"}}
+          {{template "outlineFields"}}
+          {{template "paletteColorFields" .}}
+          {{template "backgroundFields" "#0b0b16"}}
+          <div class="field full"><label for="clusterHueVariation">Cluster hue variation (degrees)</label><input id="clusterHueVariation" name="ClusterHueVariation" type="number" min="0" step="1" required></div>
+        </div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. The contacts use the base color. Each cluster uses the base color with its hue rotated by a random amount, up to the hue variation in either direction. A variation of 0 draws every cluster in the base color. The power color draws the power feeds and the inter-cluster traces. Choosing a preset replaces the base, power, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Clusters</div>
+        <div class="fields">
+          <div class="field full"><label for="clusterCount">Cluster count</label><input id="clusterCount" name="ClusterCount" type="number" min="1" step="1" required></div>
+          <div class="field"><label for="minComponentsPerCluster">Min components per cluster</label><input id="minComponentsPerCluster" name="MinComponentsPerCluster" type="number" min="1" step="1" required></div>
+          <div class="field"><label for="maxComponentsPerCluster">Max components per cluster</label><input id="maxComponentsPerCluster" name="MaxComponentsPerCluster" type="number" min="1" step="1" required></div>
+          <div class="field"><label for="componentMinRadius">Min component radius (in)</label><input id="componentMinRadius" name="ComponentMinRadius" type="number" min="0.001" step="0.01" required></div>
+          <div class="field"><label for="componentMaxRadius">Max component radius (in)</label><input id="componentMaxRadius" name="ComponentMaxRadius" type="number" min="0.001" step="0.01" required></div>
+        </div>
+        <div class="hint">The generator divides the board into one region for each cluster, and a cluster with more components gets a larger region. Each cluster spreads its components over its whole region, so the components cover the board evenly. A cluster whose region fills up gets fewer components than it drew. For smaller, more tightly packed components, reduce the radii together with the grid pitch.</div>
+
+        <div class="section-title">Power</div>
+        <div class="fields">
+          <div class="field"><label for="topPowerSourceCount">Top contacts</label><input id="topPowerSourceCount" name="TopPowerSourceCount" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="bottomPowerSourceCount">Bottom contacts</label><input id="bottomPowerSourceCount" name="BottomPowerSourceCount" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="minPowerSourcesPerCluster">Min feeds per cluster</label><input id="minPowerSourcesPerCluster" name="MinPowerSourcesPerCluster" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="maxPowerSourcesPerCluster">Max feeds per cluster</label><input id="maxPowerSourcesPerCluster" name="MaxPowerSourcesPerCluster" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="powerSourceRadius">Contact radius (in)</label><input id="powerSourceRadius" name="PowerSourceRadius" type="number" min="0.001" step="0.01" required></div>
+          <div class="field check-field"><input id="separatePowerSources" name="SeparatePowerSources" type="checkbox"><label for="separatePowerSources">Separate the contacts</label></div>
+        </div>
+        <div class="hint">The contacts spread evenly along the top and bottom edges. Each cluster's region reaches the edge at a group of neighboring contacts, and the cluster's power feeds start at those contacts. Each cluster gets a random number of feeds between the minimum and the maximum, as far as its group has contacts. Set the minimum to 0 to allow clusters without power. If there are more clusters than contacts, the extra clusters start inside the board and get no power. Separated contacts keep at least one empty cell between them, and larger contacts keep more.</div>
+
+        <div class="section-title">Traces</div>
+        <div class="fields">
+          <div class="field"><label for="connections">Extra connections</label><input id="connections" name="Connections" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="interClusterTraces">Inter-cluster traces</label><input id="interClusterTraces" name="InterClusterTraces" type="number" min="0" step="1" required></div>
+          <div class="field full"><label for="maxParallel">Max parallel lines</label><input id="maxParallel" name="MaxParallel" type="number" min="1" step="1" required></div>
+        </div>
+        <div class="hint">Signal traces connect the components of each cluster, and they never leave the cluster's region. The extra connections are additional signal traces between nearby components of the same cluster. The inter-cluster traces use the power color and join components of neighboring clusters. The generator adds as many of both kinds as fit, up to the numbers that you request. A trace uses fewer lines than the maximum if its components are too small to hold them all.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          {{template "latticeFields"}}
+        </div>
+        <div class="hint">The inner hex scale must be smaller than the middle hex scale.</div>
+
+        <div class="section-title">Base-color glow</div>
+        <div class="fields">
+          {{template "baseGlowFields"}}
+        </div>
+
+        <div class="section-title">Power-color glow</div>
+        <div class="fields">
+          {{template "accentGlowFields"}}
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          {{template "backgroundGridFields"}}
+          <div class="field full"><label for="gridRadius">Grid radius (in)</label><input id="gridRadius" name="GridRadius" type="number" min="0.001" step="0.001" required></div>
+        </div>
+{{end}}

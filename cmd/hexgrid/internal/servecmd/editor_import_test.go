@@ -18,6 +18,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/sector-f/hexgrid/generators/fault"
 	"github.com/sector-f/hexgrid/generators/hive"
+	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
 	"github.com/sector-f/hexgrid/generators/sigil"
@@ -100,6 +101,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := virus.DefaultOptions()
 			o.Seed = &seed
 			return virus.GenerateScene(ctx, o)
+		},
+		"motherboard": func() (hexgrid.Scene, error) {
+			o := motherboard.DefaultOptions()
+			o.Seed = &seed
+			return motherboard.GenerateScene(ctx, o)
 		},
 	}
 }
