@@ -115,7 +115,7 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 	}
 
 	// The contacts sit in the outermost rows of the cells that have room for a
-	// whole contact.
+	// whole contact, or in rows further in, as contactRow describes.
 	contactCells := gridgeom.Cells(o.Width, o.Height, o.Pitch, "pointy", o.powerSourceRadius()+o.ComponentStrokeWidth/2, o.Outline())
 	topY, bottomY := math.Inf(-1), math.Inf(1)
 	if o.TopPowerSourceCount > 0 || o.BottomPowerSourceCount > 0 {
@@ -123,31 +123,36 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 		for _, c := range contactCells {
 			rows[c.R] = append(rows[c.R], c)
 		}
-		var rowOrder []int
-		for r := range rows {
-			rowOrder = append(rowOrder, r)
+		// fromTop lists the rows from the top edge down, each sorted from left
+		// to right.
+		var fromTop [][]gridgeom.Cell
+		for _, row := range rows {
+			slices.SortFunc(row, func(a, c gridgeom.Cell) int { return compareFloat(a.Center.X, c.Center.X) })
+			fromTop = append(fromTop, row)
 		}
-		slices.SortFunc(rowOrder, func(a, c int) int {
-			return compareFloat(rows[a][0].Center.Y, rows[c][0].Center.Y)
-		})
-		if len(rowOrder) < 3 {
-			return nil, fmt.Errorf("the canvas is too short for the rows of contacts; enlarge the canvas or reduce the power-source radius or the pitch")
-		}
+		slices.SortFunc(fromTop, func(a, c []gridgeom.Cell) int { return compareFloat(a[0].Center.Y, c[0].Center.Y) })
+		fromBottom := slices.Clone(fromTop)
+		slices.Reverse(fromBottom)
+
 		step := b.contactStep()
-		var err error
 		if o.TopPowerSourceCount > 0 {
-			row := rows[rowOrder[0]]
-			if b.top, err = spreadContacts(row, o.TopPowerSourceCount, step, "top"); err != nil {
+			row, err := contactRow(fromTop, o.TopPowerSourceCount, step, "top")
+			if err != nil {
 				return nil, err
 			}
+			b.top = spreadContacts(row, o.TopPowerSourceCount)
 			topY = row[0].Center.Y
 		}
 		if o.BottomPowerSourceCount > 0 {
-			row := rows[rowOrder[len(rowOrder)-1]]
-			if b.bottom, err = spreadContacts(row, o.BottomPowerSourceCount, step, "bottom"); err != nil {
+			row, err := contactRow(fromBottom, o.BottomPowerSourceCount, step, "bottom")
+			if err != nil {
 				return nil, err
 			}
+			b.bottom = spreadContacts(row, o.BottomPowerSourceCount)
 			bottomY = row[0].Center.Y
+		}
+		if topY >= bottomY {
+			return nil, fmt.Errorf("the canvas is too short for the rows of contacts; enlarge the canvas or reduce the power-source size or the pitch")
 		}
 	}
 	for _, p := range b.contacts() {
@@ -194,24 +199,50 @@ func (b *board) outlineGap() float64 {
 	return outlineGapScale * b.o.ComponentStrokeWidth
 }
 
-// spreadContacts places count contacts evenly along row, from its left end to
-// its right end, at least step cells apart.
-func spreadContacts(row []gridgeom.Cell, count, step int, name string) ([]position, error) {
-	row = slices.Clone(row)
-	slices.SortFunc(row, func(a, c gridgeom.Cell) int { return compareFloat(a.Center.X, c.Center.X) })
-	if count > len(row) || 1+(count-1)*step > len(row) {
-		return nil, fmt.Errorf("the %s row has room for only %d contacts of this size; reduce the %s power-source count or the power-source radius", name, (len(row)-1)/step+1, name)
+// contactRow returns the row of count contacts, from rows, which run from an
+// edge of the canvas inward. It returns the outermost row that holds the
+// contacts step cells apart. A row with an even number of cells has no cell
+// on the vertical center line of the canvas, so it cannot center an odd
+// number of contacts. In that case, contactRow returns the next row inward
+// instead, whose cells sit half a cell to the side, if that row also holds
+// the contacts.
+func contactRow(rows [][]gridgeom.Cell, count, step int, name string) ([]gridgeom.Cell, error) {
+	fits := func(row []gridgeom.Cell) bool { return count <= len(row) && 1+(count-1)*step <= len(row) }
+	widest := 0
+	for i, row := range rows {
+		widest = max(widest, len(row))
+		if !fits(row) {
+			continue
+		}
+		if count%2 == 0 || len(row)%2 == 1 {
+			return row, nil
+		}
+		if i+1 < len(rows) && fits(rows[i+1]) && len(rows[i+1])%2 == 1 {
+			return rows[i+1], nil
+		}
+		return nil, fmt.Errorf("the %s contacts cannot be centered, because the %s row has room for an odd number of contacts only off the center line; change the %s power-source count by one, or change the power-source size", name, name, name)
 	}
-	if count == 1 {
-		middle := row[len(row)/2]
-		return []position{{Q: middle.Q, R: middle.R}}, nil
-	}
+	return nil, fmt.Errorf("the %s row has room for only %d contacts of this size; reduce the %s power-source count or the power-source size", name, (widest-1)/step+1, name)
+}
+
+// spreadContacts places count contacts evenly along row, which runs from left
+// to right, from its left end to its right end. The contacts on the right are
+// the mirror images of those on the left, so that the row is symmetric about
+// its center. Each contact on the left rounds its position toward the left
+// end, so that no two contacts lie closer together than an even spread would
+// put them, and contactRow has checked that an even spread fits.
+func spreadContacts(row []gridgeom.Cell, count int) []position {
+	last := len(row) - 1
 	contacts := make([]position, count)
-	for i := range count {
-		index := int(math.Round(float64(i) * float64(len(row)-1) / float64(count-1)))
+	for i := range (count + 1) / 2 {
+		index := last / 2
+		if count > 1 {
+			index = i * last / (count - 1)
+		}
 		contacts[i] = position{Q: row[index].Q, R: row[index].R}
+		contacts[count-1-i] = position{Q: row[last-index].Q, R: row[last-index].R}
 	}
-	return contacts, nil
+	return contacts
 }
 
 // planClusters draws the size and the color of every cluster, and it gives

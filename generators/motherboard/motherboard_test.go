@@ -441,3 +441,44 @@ func TestFillerDensityKeepsTheSameTraces(t *testing.T) {
 		t.Error("the filler changes the rest of the board")
 	}
 }
+
+func TestContactsAreCentered(t *testing.T) {
+	boards := 0
+	for _, canvas := range []struct{ width, height, bottomWidth, pitch, gridRadius float64 }{
+		{10, 8, 0, 0.5, 0.26},
+		{13, 18, 8, 1.25, 0.631},
+		{9.7, 8, 6.3, 0.5, 0.26},
+		{12, 8, 0, 0.45, 0.24},
+	} {
+		for top := 1; top <= 7; top++ {
+			for _, separate := range []bool{true, false} {
+				o := DefaultOptions()
+				o.Width, o.Height, o.BottomWidth = canvas.width, canvas.height, canvas.bottomWidth
+				o.Pitch, o.GridRadius = canvas.pitch, canvas.gridRadius
+				o.TopPowerSourceCount, o.BottomPowerSourceCount = top, top
+				o.SeparatePowerSources = separate
+				o.ClusterCount = 1
+				o, err := normalizeOptions(o)
+				if err != nil {
+					continue
+				}
+				b, err := newBoard(o, rand.New(rand.NewSource(1)))
+				if err != nil {
+					t.Fatal(err)
+				}
+				boards++
+				for _, row := range [][]position{b.top, b.bottom} {
+					for i, p := range row {
+						mirror := row[len(row)-1-i]
+						if sum := b.point(p).X + b.point(mirror).X; math.Abs(sum-o.Width) > 1e-9 {
+							t.Errorf("%+v with %d contacts: the contacts at %v and %v are not mirror images", canvas, top, p, mirror)
+						}
+					}
+				}
+			}
+		}
+	}
+	if boards < 20 {
+		t.Errorf("only %d of the option sets were valid", boards)
+	}
+}
