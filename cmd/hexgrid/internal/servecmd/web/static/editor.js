@@ -20,11 +20,15 @@ const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
 
 // The settings form holds these inputs. Each input's id is also its
 // field name in the request that the server renders.
-const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius'];
+const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap'];
 const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
 // settingInputs lists every input of the settings form. An undo step
 // that replaces the settings records the values of these inputs.
-const settingInputs = [...numberFields, ...checkFields, 'orientation', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor'];
+const settingInputs = [...numberFields, ...checkFields, 'orientation', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor'];
+// insideLabelScale is the size of the area at the center of a component
+// where a click of the label tool puts the label inside the component, as
+// a fraction of the component's radius.
+const insideLabelScale = 0.4;
 
 const el = id => document.getElementById(id);
 const form = el('settingsForm');
@@ -35,18 +39,23 @@ const guides = el('guides');
 const status = el('status');
 
 const toolHints = {
-  select: 'Click a component or trace to select it, and Ctrl+click to add items to the selection or remove them. Press Delete to erase the selection.',
+  select: 'Click a component, trace, or label to select it, and Ctrl+click to add items to the selection or remove them. Press Delete to erase the selection.',
   component: 'Click a cell, or drag across cells, to place components on the current layer. A component replaces the one that the current layer already has on the cell.',
   trace: 'Click a component or an empty cell to start a trace.',
-  eraser: 'Click a component or trace, or drag across them, to erase them.',
+  label: 'Point at a component and click the side where the label goes, or its center to put the label inside it. Clicking another side of a labeled component moves its label, and clicking a label edits its text.',
+  eraser: 'Click a component, trace, or label, or drag across them, to erase them.',
   fill: 'Click a component or trace to move it to the current layer.',
   pan: 'Drag to move the view. With any tool, you can also drag with the right or middle mouse button, or hold Space and drag.'
 };
-const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', eraser: 'Eraser', fill: 'Move to layer', pan: 'Pan' };
+const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', label: 'Label', eraser: 'Eraser', fill: 'Move to layer', pan: 'Pan' };
 
-// doc is the drawing: its layers, components, and traces. Undo and redo
-// restore earlier copies of it. The drawing settings are not part of it.
-let doc = { layers: [], components: [], traces: [] };
+// doc is the drawing: its layers, components, traces, and labels. Undo and
+// redo restore earlier copies of it. The drawing settings are not part of
+// it. Each label belongs to the component on its cell and layer, and each
+// component has at most one label. A label's side is the index in
+// directions of the neighbor that the side faces, so the label stays on
+// the same side relative to the grid if the orientation changes.
+let doc = { layers: [], components: [], traces: [], labels: [] };
 // Each entry of the undo and redo stacks is { doc, settings }, where doc
 // is a snapshot of the drawing. Most steps change only the drawing, and
 // their settings are null. A step that replaces the settings too, such as
@@ -69,6 +78,11 @@ let draft = null;
 // items changes the indexes of the arrays.
 let selection = [];
 let errorTrace = null;
+let errorLabel = null;
+// labelEditing is the label whose text the label tool's text box edits:
+// { q, r, layer, side, inside, label }, where label is the existing label
+// object, or null for a new label.
+let labelEditing = null;
 let hoverPoint = null;
 let dragging = false;
 let lastDragCell = null;
@@ -83,6 +97,11 @@ let imageURL = '';
 // marks follow these centerlines instead of the centers of the cells.
 let renderedCenterlines = [];
 let renderedTraces = [];
+// renderedLabelBounds holds the bounds of each label in the last image, in
+// inches, or null for a label that the renderer left out, and
+// renderedLabels holds the JSON of each label as the page sent it.
+let renderedLabelBounds = [];
+let renderedLabels = [];
 // view is the part of the canvas that is in view, in inches. The zoom
 // sets it.
 let view = null;
@@ -249,9 +268,13 @@ function componentAtPoint(point) {
   return best;
 }
 
-// itemAt returns the visible component or trace under a point, or null.
-// A component takes priority over the traces that leave it.
-function itemAt(point) {
+// itemAt returns the visible component, trace, or label under a point,
+// or null. A label takes priority over the component that it sits in or
+// beside, and a component takes priority over the traces that leave it.
+// If withLabels is false, itemAt skips the labels.
+function itemAt(point, withLabels = true) {
+  const label = withLabels ? labelAtPoint(point) : -1;
+  if (label >= 0) return { kind: 'label', index: label };
   const component = componentAtPoint(point);
   if (component >= 0) return { kind: 'component', index: component };
 
@@ -273,8 +296,161 @@ function itemAt(point) {
   return best;
 }
 
+// labelBounds returns the bounds of a label in the last image, or null if
+// the renderer left the label out or the label has changed since then.
+function labelBounds(label) {
+  const index = doc.labels.indexOf(label);
+  const bounds = renderedLabelBounds[index];
+  return bounds && renderedLabels[index] === JSON.stringify(label) ? bounds : null;
+}
+
+// labelAtPoint returns the index of the visible label whose bounds in the
+// last image contain the point, or -1 if there is none.
+function labelAtPoint(point) {
+  return doc.labels.findIndex(label => {
+    const b = layerVisible(label.layer) && labelBounds(label);
+    return b && point.x >= b.x && point.x <= b.x + b.width && point.y >= b.y && point.y <= b.y + b.height;
+  });
+}
+
+// labelTargetAt returns the place where a click of the label tool at a
+// point puts a label: { component, side, inside }. The component is the
+// visible component under the point, or else the highest visible component
+// on the cell under the point, so that the pointer can also rest in the
+// gap around a component. The side is the side of the component that
+// faces the point. If the point lies in the area at the center of the
+// component, the label goes inside it instead, unless the component is
+// filled. labelTargetAt returns null if there is no component there.
+function labelTargetAt(point) {
+  let index = componentAtPoint(point);
+  if (index < 0) {
+    const cell = cellAt(point);
+    doc.components.forEach((c, i) => {
+      if (sameCell(c, cell) && layerVisible(c.layer) && (index < 0 || c.layer > doc.components[index].layer)) index = i;
+    });
+  }
+  if (index < 0) return null;
+  const component = doc.components[index];
+  const center = toPoint(component);
+  // The side that faces the point is the side whose outward direction
+  // has the largest projection of the point. That projection is also the
+  // point's distance from the center in the hexagonal metric of the
+  // component, so it tells whether the point lies in the inner hexagon.
+  let side = 0;
+  let reach = -Infinity;
+  for (let i = 0; i < 6; i++) {
+    const normal = sideNormal(component, i);
+    const projection = (point.x - center.x) * normal.x + (point.y - center.y) * normal.y;
+    if (projection > reach) {
+      reach = projection;
+      side = i;
+    }
+  }
+  const innerApothem = geometry.componentRadius * component.scale * insideLabelScale * SQRT3 / 2;
+  const inside = component.style !== 'filled' && reach <= innerApothem;
+  return { component, side, inside };
+}
+
+// sideNormal returns the outward unit vector of a side of a component.
+// Side i faces the neighbor in directions[i].
+function sideNormal(component, side) {
+  const [dq, dr] = directions[side];
+  const center = toPoint(component);
+  const neighbor = toPoint({ q: component.q + dq, r: component.r + dr });
+  return { x: (neighbor.x - center.x) / geometry.pitch, y: (neighbor.y - center.y) / geometry.pitch };
+}
+
+// labelClick handles a click of the label tool. A click on a label edits
+// its text. A click on a component that has a label on another side, or
+// inside it, moves the label there. Any other click on a component opens
+// the text box for the component's label.
+function labelClick(point) {
+  const hit = labelAtPoint(point);
+  if (hit >= 0) {
+    const label = doc.labels[hit];
+    openLabelEditor({ ...label, label });
+    return;
+  }
+  const target = labelTargetAt(point);
+  if (!target) return;
+  const { component, side, inside } = target;
+  const label = labelOf(component);
+  const samePlace = label && label.inside === inside && (inside || label.side === side);
+  if (label && !samePlace) {
+    commit(() => Object.assign(label, { side, inside }));
+    return;
+  }
+  openLabelEditor({ q: component.q, r: component.r, layer: component.layer, side, inside, label: label || null });
+}
+
+// labelAnchor returns the point, in inches, where the text box of a label
+// appears: the middle of the label's side, one label distance outside the
+// component, or the center of the component for a label inside it.
+function labelAnchor(place) {
+  const component = doc.components.find(c => belongsTo(place, c));
+  const center = toPoint(place);
+  if (!component || place.inside) return center;
+  const normal = sideNormal(component, place.side);
+  const distance = geometry.componentRadius * component.scale * SQRT3 / 2 + Math.max(num('labelGap'), 0);
+  return { x: center.x + normal.x * distance, y: center.y + normal.y * distance };
+}
+
+function openLabelEditor(place) {
+  const input = el('labelEditor');
+  labelEditing = place;
+  input.value = place.label ? place.label.text : '';
+  input.hidden = false;
+  positionLabelEditor();
+  input.focus();
+  input.select();
+  drawMarks();
+}
+
+// positionLabelEditor moves the text box next to the place of the label
+// that it edits. The box sits on the far side of that place from the
+// component, so that it does not cover the component.
+function positionLabelEditor() {
+  if (!labelEditing) return;
+  const matrix = editor.getScreenCTM();
+  if (!matrix) return;
+  const anchor = labelAnchor(labelEditing);
+  const screen = new DOMPoint(anchor.x, anchor.y).matrixTransform(matrix);
+  let shiftX = -50;
+  let shiftY = -50;
+  if (!labelEditing.inside) {
+    const component = doc.components.find(c => belongsTo(labelEditing, c));
+    const normal = component ? sideNormal(component, labelEditing.side) : { x: 0, y: 0 };
+    if (normal.x > 0.1) shiftX = 0;
+    else if (normal.x < -0.1) shiftX = -100;
+    else shiftY = normal.y < 0 ? -100 : 0;
+  }
+  const input = el('labelEditor');
+  input.style.left = screen.x + 'px';
+  input.style.top = screen.y + 'px';
+  input.style.transform = 'translate(' + shiftX + '%, ' + shiftY + '%)';
+}
+
+// closeLabelEditor hides the text box. If save is true, it applies the
+// text first as one undo step. Text with only spaces erases the label.
+function closeLabelEditor(save) {
+  const place = labelEditing;
+  if (!place) return;
+  labelEditing = null;
+  const input = el('labelEditor');
+  const text = input.value.trim();
+  input.hidden = true;
+  if (save) {
+    commit(() => {
+      if (place.label && !text) doc.labels = doc.labels.filter(l => l !== place.label);
+      else if (place.label) place.label.text = text;
+      else if (text) doc.labels.push({ q: place.q, r: place.r, layer: place.layer, side: place.side, inside: place.inside, text });
+    });
+  }
+  drawMarks();
+}
+
 function itemOf(selected) {
-  return selected.kind === 'component' ? doc.components[selected.index] : doc.traces[selected.index];
+  return listOf(selected.kind)[selected.index];
 }
 
 // eraseItem erases one component or trace. If erasing a component
@@ -284,10 +460,20 @@ function eraseItem(item) {
   if (item.kind === 'component') {
     const component = doc.components[item.index];
     doc.components.splice(item.index, 1);
+    doc.labels = doc.labels.filter(l => !belongsTo(l, component));
     if (!hasComponentAt(component)) padTracesEndingAt([component]);
   } else {
-    doc.traces.splice(item.index, 1);
+    listOf(item.kind).splice(item.index, 1);
   }
+}
+
+// belongsTo reports whether a label belongs to a component.
+function belongsTo(label, component) {
+  return sameCell(label, component) && label.layer === component.layer;
+}
+
+function labelOf(component) {
+  return doc.labels.find(l => belongsTo(l, component));
 }
 
 // isClosedLoop reports whether a trace starts and ends at the same empty
@@ -376,6 +562,7 @@ function endEdit() {
 // restore replaces the drawing with an undo or redo entry. If the entry
 // has settings, restore also replaces the settings.
 function restore(entry) {
+  closeLabelEditor(false);
   doc = JSON.parse(entry.doc);
   draft = null;
   selection = [];
@@ -420,6 +607,7 @@ function drawingChanged() {
   // Drop the entries whose items an erasure or an undo removed.
   selection = selection.filter(entry => listOf(entry.kind).includes(entry.item));
   errorTrace = null;
+  errorLabel = null;
   renderLayers();
   updateSelectionPanel();
   updateCounts();
@@ -451,7 +639,7 @@ function moveLayer(offset) {
   if (to < 0 || to >= doc.layers.length) return;
   commit(() => {
     [doc.layers[from], doc.layers[to]] = [doc.layers[to], doc.layers[from]];
-    for (const item of [...doc.components, ...doc.traces]) {
+    for (const item of [...doc.components, ...doc.traces, ...doc.labels]) {
       if (item.layer === from) item.layer = to;
       else if (item.layer === to) item.layer = from;
     }
@@ -459,8 +647,8 @@ function moveLayer(offset) {
   });
 }
 
-// deleteLayer deletes the current layer together with its components
-// and traces. The traces of other layers that end at a cell that the
+// deleteLayer deletes the current layer together with its components,
+// traces, and labels. The traces of other layers that end at a cell that the
 // deletion leaves empty end in terminal pads there.
 function deleteLayer() {
   if (doc.layers.length <= 1) return;
@@ -469,8 +657,9 @@ function deleteLayer() {
     const removed = doc.components.filter(c => c.layer === index);
     doc.components = doc.components.filter(c => c.layer !== index);
     doc.traces = doc.traces.filter(t => t.layer !== index);
+    doc.labels = doc.labels.filter(l => l.layer !== index);
     padTracesEndingAt(removed.filter(c => !hasComponentAt(c)));
-    for (const item of [...doc.components, ...doc.traces]) {
+    for (const item of [...doc.components, ...doc.traces, ...doc.labels]) {
       if (item.layer > index) item.layer--;
     }
     doc.layers.splice(index, 1);
@@ -503,7 +692,7 @@ function renderLayers() {
 
   for (let i = doc.layers.length - 1; i >= 0; i--) {
     const layer = doc.layers[i];
-    const count = doc.components.filter(c => c.layer === i).length + doc.traces.filter(t => t.layer === i).length;
+    const count = [...doc.components, ...doc.traces, ...doc.labels].filter(item => item.layer === i).length;
 
     const row = document.createElement('li');
     row.className = 'layer-row';
@@ -691,7 +880,7 @@ function draftChanged() {
 
 // ---- Selection ----
 
-function listOf(kind) { return kind === 'component' ? doc.components : doc.traces; }
+function listOf(kind) { return { component: doc.components, trace: doc.traces, label: doc.labels }[kind]; }
 function entryOf(hit) { return { kind: hit.kind, item: itemOf(hit) }; }
 function isSelected(entry) { return selection.some(e => e.item === entry.item); }
 
@@ -716,11 +905,12 @@ function endingTraces() {
 }
 
 // updateSelectionPanel shows the options that every selected item has.
-// All items have a layer. Components also have a style and a size, and
-// traces also have a number of lines and an end, so those options
-// appear only if every selected item is a component or every selected
-// item is a trace. An option whose value differs between the items is
-// blank.
+// Components and traces have a layer. Components also have a style and a
+// size, traces also have a number of lines and an end, and labels have a
+// text, so those options appear only if every selected item has the same
+// kind. A label stays on the layer of its component, so the layer option
+// is missing if the selection holds a label. An option whose value differs
+// between the items is blank.
 function updateSelectionPanel() {
   el('selectionEmpty').hidden = selection.length > 0;
   el('selectionFields').hidden = selection.length === 0;
@@ -732,14 +922,15 @@ function updateSelectionPanel() {
   const kinds = new Set(selection.map(e => e.kind));
   const onlyComponents = kinds.size === 1 && kinds.has('component');
   const onlyTraces = kinds.size === 1 && kinds.has('trace');
+  const onlyLabels = kinds.size === 1 && kinds.has('label');
   el('selectionComponent').hidden = !onlyComponents;
   el('selectionTrace').hidden = !onlyTraces;
-  if (selection.length === 1) {
-    el('toolOptionsTitle').textContent = onlyComponents ? 'Component' : 'Trace';
-  } else {
-    el('toolOptionsTitle').textContent = plural(selection.length, onlyComponents ? 'component' : onlyTraces ? 'trace' : 'item');
-  }
+  el('selectionLabel').hidden = !onlyLabels;
+  el('selectionLayerOption').hidden = kinds.has('label');
+  const kind = kinds.size === 1 ? selection[0].kind : 'item';
+  el('toolOptionsTitle').textContent = selection.length === 1 ? kind[0].toUpperCase() + kind.slice(1) : plural(selection.length, kind);
   showValue('selectionLayer', commonValue(items, item => item.layer));
+  if (onlyLabels && document.activeElement !== el('selectionText')) showValue('selectionText', commonValue(items, item => item.text));
   if (onlyComponents) {
     showValue('selectionStyle', commonValue(items, item => item.style));
     showValue('selectionScale', commonValue(items, item => item.scale));
@@ -754,11 +945,17 @@ function updateSelectionPanel() {
 
 // moveToLayer moves a component or trace, given as a selection entry,
 // to a layer. If the layer already has a component on the same cell,
-// the moved component replaces it.
+// the moved component replaces it and that component's label. A moved
+// component takes its own label along. A label stays on the layer of its
+// component, so moveToLayer leaves a label alone.
 function moveToLayer(entry, layer) {
   const target = entry.item;
+  if (entry.kind === 'label' || target.layer === layer) return;
   if (entry.kind === 'component') {
+    const own = labelOf(target);
     doc.components = doc.components.filter(c => c === target || !(sameCell(c, target) && c.layer === layer));
+    doc.labels = doc.labels.filter(l => !(sameCell(l, target) && l.layer === layer));
+    if (own) own.layer = layer;
   }
   target.layer = layer;
 }
@@ -889,12 +1086,58 @@ function traceMark(trace, className) {
   return mark;
 }
 
+// wedgeMark marks the place of a label: the sextant of the component
+// between its center and the label's side, reaching a little past the
+// side, or the area at the center of the component for a label inside it.
+// The place names its component by q, r, and layer. If color is given,
+// the mark uses it instead of the color of its class. The page's .mark
+// rules would override fill and stroke attributes, so wedgeMark sets the
+// color through the element's style.
+function wedgeMark(place, className, color) {
+  const component = doc.components.find(c => belongsTo(place, c));
+  if (!component) return null;
+  const center = toPoint(component);
+  const radius = geometry.componentRadius * component.scale;
+  let points;
+  if (place.inside) {
+    points = hexPoints(center, radius * insideLabelScale);
+  } else {
+    const normal = sideNormal(component, place.side);
+    const angle = Math.atan2(normal.y, normal.x);
+    const reach = radius * 1.3;
+    const corner = offset => ({ x: center.x + reach * Math.cos(angle + offset), y: center.y + reach * Math.sin(angle + offset) });
+    points = pointList([center, corner(-Math.PI / 6), corner(Math.PI / 6)]);
+  }
+  const mark = svgElement('polygon', { class: 'mark wedge ' + className, points });
+  if (color) {
+    mark.style.stroke = color;
+    mark.style.fill = color;
+  }
+  return mark;
+}
+
+// labelMark outlines a label where the last image draws it, or marks its
+// place if the renderer left it out of the image.
+function labelMark(label, className) {
+  const b = labelBounds(label);
+  if (!b) return wedgeMark(label, className);
+  return svgElement('rect', { class: 'mark label ' + className, x: b.x.toFixed(4), y: b.y.toFixed(4), width: b.width.toFixed(4), height: b.height.toFixed(4) });
+}
+
 function entryMark(entry, className) {
+  if (entry.kind === 'label') return labelMark(entry.item, className);
   return entry.kind === 'component' ? componentMark(entry.item, className) : traceMark(entry.item, className);
 }
 
 function itemMark(item, className) {
-  return item.kind === 'component' ? componentMark(doc.components[item.index], className) : traceMark(doc.traces[item.index], className);
+  return entryMark({ kind: item.kind, item: itemOf(item) }, className);
+}
+
+// misplacedLabels returns the labels of the visible layers that the
+// renderer left out of the last image because they do not fit in their
+// places.
+function misplacedLabels() {
+  return doc.labels.filter((label, i) => layerVisible(label.layer) && renderedLabels[i] === JSON.stringify(label) && !renderedLabelBounds[i]);
 }
 
 // drawMarks draws the editor's own marks above the rendered SVG: the
@@ -906,13 +1149,32 @@ function drawMarks() {
     return;
   }
   const fragment = new DocumentFragment();
-  for (const entry of selection) fragment.append(entryMark(entry, 'selected'));
-  // The mark of the trace that failed to render comes after the
-  // selection, so that it stays red if the user selects that trace.
-  if (errorTrace !== null && doc.traces[errorTrace]) fragment.append(traceMark(doc.traces[errorTrace], 'danger'));
+  // DocumentFragment.append would add the text "null" for a missing mark.
+  const add = mark => { if (mark) fragment.append(mark); };
+  for (const entry of selection) add(entryMark(entry, 'selected'));
+  // The marks of the trace and the labels that failed to render come after
+  // the selection, so that they stay red if the user selects them.
+  if (errorTrace !== null && doc.traces[errorTrace]) add(traceMark(doc.traces[errorTrace], 'danger'));
+  if (errorLabel !== null && doc.labels[errorLabel]) add(wedgeMark(doc.labels[errorLabel], 'danger'));
+  for (const label of misplacedLabels()) add(wedgeMark(label, 'danger'));
 
   const color = layerColor(currentLayer);
-  if (hoverPoint && !draft) {
+  if (labelEditing) {
+    add(wedgeMark(labelEditing, 'hover', layerColor(labelEditing.layer)));
+  } else if (hoverPoint && !draft && tool === 'label') {
+    // The mark shows where a click puts the label: on the label under the
+    // pointer, which a click edits, or else on the side of the component
+    // that faces the pointer.
+    const hit = labelAtPoint(hoverPoint);
+    const target = hit < 0 && labelTargetAt(hoverPoint);
+    if (hit >= 0) {
+      add(labelMark(doc.labels[hit], 'hover'));
+    } else if (target) {
+      const { component, side, inside } = target;
+      add(componentMark(component, 'hover'));
+      add(wedgeMark({ q: component.q, r: component.r, layer: component.layer, side, inside }, 'hover', layerColor(component.layer)));
+    }
+  } else if (hoverPoint && !draft) {
     if (tool === 'component') {
       const cell = cellAt(hoverPoint);
       if (insideCanvas(cell)) {
@@ -933,7 +1195,7 @@ function drawMarks() {
       if (component >= 0) fragment.append(componentMark(doc.components[component], 'hover'));
       else if (insideCanvas(cell)) fragment.append(svgElement('polygon', { class: 'mark cell', points: hexPoints(toPoint(cell), cellRadius()) }));
     } else if (tool !== 'pan') {
-      const item = itemAt(hoverPoint);
+      const item = itemAt(hoverPoint, tool !== 'fill');
       if (item) fragment.append(itemMark(item, tool === 'eraser' ? 'danger' : 'hover'));
     }
   }
@@ -955,13 +1217,14 @@ function drawMarks() {
 }
 
 function updateCounts() {
-  el('counts').textContent = plural(doc.components.length, 'component') + ', ' + plural(doc.traces.length, 'trace');
+  el('counts').textContent = plural(doc.components.length, 'component') + ', ' + plural(doc.traces.length, 'trace') + ', ' + plural(doc.labels.length, 'label');
 }
 
 // ---- Settings and rendering ----
 
 function settingsChanged() {
   el('backgroundColorField').hidden = el('backgroundMode').value !== 'custom';
+  el('labelColor').disabled = !el('labelColorEnabled').checked;
   geometry = readGeometry();
   if (geometry.valid) {
     el('pageOutline').setAttribute('width', geometry.width);
@@ -982,9 +1245,12 @@ function collectRequest() {
   request.orientation = el('orientation').value;
   request.gridColor = el('gridColor').value;
   request.background = el('backgroundMode').value === 'custom' ? el('backgroundColor').value : 'none';
+  request.labelFontFamily = el('labelFontFamily').value;
+  request.labelColor = el('labelColorEnabled').checked ? el('labelColor').value : '';
   request.layers = doc.layers;
   request.components = doc.components;
   request.traces = doc.traces;
+  request.labels = doc.labels;
   return request;
 }
 
@@ -1010,10 +1276,18 @@ function loadSettings(layout) {
   // An empty grid color means that the grid uses the color of the first
   // layer. The color input cannot be empty, so it shows that color.
   el('gridColor').value = layout.gridColor || doc.layers[0].color;
+  if (typeof layout.labelFontFamily === 'string') el('labelFontFamily').value = layout.labelFontFamily;
+  // An empty label color means that each label uses the color of its
+  // layer.
+  if (typeof layout.labelColor === 'string') {
+    el('labelColorEnabled').checked = paintPattern.test(layout.labelColor);
+    el('labelColor').value = el('labelColorEnabled').checked ? layout.labelColor : doc.layers[0].color;
+  }
 }
 
-// loadDrawing copies the layers, components, and traces of a layout
-// into the drawing.
+// loadDrawing copies the layers, components, traces, and labels of a
+// layout into the drawing. It leaves out a label that has no text or no
+// component, and every label of a component after the first.
 function loadDrawing(layout) {
   const layers = (Array.isArray(layout.layers) ? layout.layers : []).slice(0, maxLayers).map(l => ({
     name: String(l.name ?? ''),
@@ -1040,8 +1314,20 @@ function loadDrawing(layout) {
       lines: Math.trunc(Number(t.lines)) || 1,
       hideTerminal: !!t.hideTerminal,
       layer: layerIndex(t.layer)
-    }))
+    })),
+    labels: []
   };
+  for (const l of Array.isArray(layout.labels) ? layout.labels : []) {
+    const label = {
+      ...position(l),
+      layer: layerIndex(l.layer),
+      side: Math.min(Math.max(Math.trunc(Number(l.side)) || 0, 0), 5),
+      inside: !!l.inside,
+      text: String(l.text ?? '')
+    };
+    const owned = doc.components.some(c => belongsTo(label, c));
+    if (label.text.trim() && owned && !doc.labels.some(other => belongsTo(other, label))) doc.labels.push(label);
+  }
   currentLayer = Math.min(currentLayer, layers.length - 1);
   draft = null;
   selection = [];
@@ -1065,6 +1351,7 @@ async function render() {
   // request.traces is the drawing's own array, which can change while the
   // request runs, so record the traces as they are sent.
   const sentTraces = request.traces.map(trace => JSON.stringify(trace));
+  const sentLabels = request.labels.map(label => JSON.stringify(label));
   try {
     localStorage.setItem(storageKey, JSON.stringify(request));
   } catch (error) {
@@ -1081,6 +1368,7 @@ async function render() {
     if (renderPending) return;
     if (!response.ok) {
       errorTrace = typeof body.trace === 'number' ? body.trace : null;
+      errorLabel = typeof body.label === 'number' ? body.label : null;
       drawMarks();
       throw new Error(body.error || 'Rendering failed.');
     }
@@ -1090,9 +1378,19 @@ async function render() {
     currentSVG = body.svg;
     renderedCenterlines = Array.isArray(body.centerlines) ? body.centerlines : [];
     renderedTraces = sentTraces;
+    renderedLabelBounds = Array.isArray(body.labels) ? body.labels : [];
+    renderedLabels = sentLabels;
     drawMarks();
     el('saveButton').disabled = false;
-    setStatus('Up to date');
+    const misplaced = misplacedLabels();
+    if (misplaced.length === 1) {
+      const label = misplaced[0];
+      setStatus('The label "' + label.text + '" does not fit ' + (label.inside ? 'inside its component' : 'on that side of its component') + ', so the renderer leaves it out of the image.', true);
+    } else if (misplaced.length > 1) {
+      setStatus(misplaced.length + ' labels do not fit where you placed them, so the renderer leaves them out of the image.', true);
+    } else {
+      setStatus('Up to date');
+    }
   } catch (error) {
     if (!renderPending) setStatus(error.message || 'Rendering failed.', true);
   } finally {
@@ -1198,7 +1496,7 @@ async function openMetadata(metadata, text, announceReplacement = false) {
   }
   const before = snapshot();
   const settingsBefore = settingsSnapshot();
-  const replaced = doc.components.length > 0 || doc.traces.length > 0;
+  const replaced = doc.components.length > 0 || doc.traces.length > 0 || doc.labels.length > 0;
   loadLayout(layout);
   pushUndo(before, settingsBefore);
   if (announceReplacement && replaced) {
@@ -1213,6 +1511,7 @@ async function openMetadata(metadata, text, announceReplacement = false) {
 
 function setTool(name) {
   if (draft) cancelDraft();
+  closeLabelEditor(true);
   tool = name;
   selection = [];
   editor.dataset.tool = name;
@@ -1267,12 +1566,23 @@ editor.addEventListener('pointerdown', event => {
     else eraseAt(point);
   } else if (tool === 'trace') {
     if (drawingAllowed()) traceClick(point);
+  } else if (tool === 'label') {
+    // A click while the text box is open saves the label that the box
+    // edits, and then it acts like any other click.
+    closeLabelEditor(true);
+    labelClick(point);
   } else if (tool === 'select') {
     selectAt(point, event.ctrlKey || event.metaKey);
   } else if (tool === 'fill') {
-    const item = itemAt(point);
+    const item = itemAt(point, false);
     if (item && drawingAllowed()) commit(() => moveToLayer(entryOf(item), currentLayer));
   }
+});
+
+// A press on the canvas would move the focus to the page, which would
+// close the text box that a click of the label tool has just opened.
+editor.addEventListener('mousedown', event => {
+  if (tool === 'label') event.preventDefault();
 });
 
 editor.addEventListener('pointermove', event => {
@@ -1342,7 +1652,7 @@ document.addEventListener('keydown', event => {
       eraseSelection();
     }
   } else {
-    const shortcuts = { s: 'select', c: 'component', t: 'trace', e: 'eraser', f: 'fill', h: 'pan' };
+    const shortcuts = { s: 'select', c: 'component', t: 'trace', l: 'label', e: 'eraser', f: 'fill', h: 'pan' };
     const name = shortcuts[event.key.toLowerCase()];
     if (name && !event.ctrlKey && !event.metaKey) setTool(name);
   }
@@ -1386,7 +1696,25 @@ el('selectionEnd').addEventListener('change', event => {
   const ending = endingTraces();
   editSelection(trace => { trace.hideTerminal = event.target.value === 'border' && ending.includes(trace); });
 });
+// A label needs text, so the field ignores text with only spaces.
+el('selectionText').addEventListener('change', event => {
+  const text = event.target.value.trim();
+  if (text) editSelection(item => { item.text = text; });
+  else updateSelectionPanel();
+});
 el('deleteSelection').addEventListener('click', eraseSelection);
+
+const labelEditor = el('labelEditor');
+labelEditor.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    closeLabelEditor(true);
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    closeLabelEditor(false);
+  }
+});
+labelEditor.addEventListener('blur', () => closeLabelEditor(true));
 
 el('addLayer').addEventListener('click', addLayer);
 el('raiseLayer').addEventListener('click', () => moveLayer(1));
@@ -1424,6 +1752,7 @@ el('redoButton').addEventListener('click', redo);
 el('clearButton').addEventListener('click', () => commit(() => {
   doc.components = [];
   doc.traces = [];
+  doc.labels = [];
   draft = null;
 }));
 // Reset replaces the drawing and the settings with the default layout,
@@ -1503,6 +1832,7 @@ const zoom = createZoom({
     drawGuides();
     // The width of a trace's mark depends on the zoom.
     drawMarks();
+    positionLabelEditor();
   }
 });
 

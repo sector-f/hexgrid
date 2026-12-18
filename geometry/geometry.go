@@ -123,6 +123,8 @@ type Terminal struct {
 
 // Label is an already placed label. X and Y are the text origin and baseline; Bounds
 // is the padded label rectangle used by TryPlaceLabel to keep later labels separated.
+// Side is the side of the component that the label sits beside, from 0 to 5. It is
+// 0 for a label inside its component.
 type Label struct {
 	ComponentIndex int
 	Text           string
@@ -130,6 +132,7 @@ type Label struct {
 	Anchor         string
 	Bounds         Rect
 	Inside         bool
+	Side           int
 }
 
 // Layer is one set of traces, components, terminal pads, and labels that the
@@ -269,6 +272,9 @@ func TryPlaceLabel(scene Scene, request LabelRequest) (Label, error) {
 		Bounds:         bounds,
 		Inside:         request.Inside,
 	}
+	if !request.Inside {
+		label.Side = request.Side
+	}
 	if err := labelFits(scene, request.Layer, owner, label, request); err != nil {
 		return Label{}, fmt.Errorf("label %q does not fit: %w", request.Text, err)
 	}
@@ -321,6 +327,7 @@ func externalLabelCandidate(component Component, text string, metrics TextMetric
 		Y:              bounds.MinY + padding - metrics.MinY,
 		Anchor:         "start",
 		Bounds:         bounds,
+		Side:           side,
 	}
 }
 

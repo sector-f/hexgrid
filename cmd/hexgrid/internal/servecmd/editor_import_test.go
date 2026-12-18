@@ -3,6 +3,7 @@ package servecmd
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -33,6 +34,8 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 	return map[string]func() (hexgrid.Scene, error){
 		"circuit": func() (hexgrid.Scene, error) {
 			o := circuit.DefaultOptions()
+			// Labels inside components cover the editor's inside labels.
+			o.ShowLabels, o.LabelInsideComponents = true, true
 			o.Seed = &seed
 			scene, _, _, err := circuit.GenerateScene(ctx, o)
 			return scene, err
@@ -95,12 +98,27 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 		},
 		"virus": func() (hexgrid.Scene, error) {
 			o := virus.DefaultOptions()
-			// The editor cannot show labels, so it would warn about them.
-			o.SubnetLabels, o.OriginLabel = false, ""
 			o.Seed = &seed
 			return virus.GenerateScene(ctx, o)
 		},
 	}
+}
+
+// placedLabelSet renders a scene and returns the text and bounds of each label
+// that the renderer places, as a set.
+func placedLabelSet(t *testing.T, scene hexgrid.Scene) map[string]bool {
+	t.Helper()
+	visual, err := hexgrid.BuildGeometry(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set := make(map[string]bool)
+	for _, layer := range visual.Layers {
+		for _, label := range layer.Labels {
+			set[fmt.Sprintf("%s %v %.6f", label.Text, label.Inside, label.Bounds)] = true
+		}
+	}
+	return set
 }
 
 func sceneMetadata(t *testing.T, scene hexgrid.Scene) hexgrid.GenerationMetadata {
@@ -150,7 +168,10 @@ func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 		if !reflect.DeepEqual(imported, original) {
 			t.Errorf("%s: the import regenerated a different scene", name)
 		}
-		layout, conversionWarnings := layoutFromScene(imported)
+		layout, conversionWarnings, err := layoutFromScene(imported)
+		if err != nil {
+			t.Fatalf("%s: convert the scene: %v", name, err)
+		}
 		if len(warnings)+len(conversionWarnings) > 0 {
 			t.Errorf("%s: warnings = %q, want none", name, append(warnings, conversionWarnings...))
 		}
@@ -197,6 +218,10 @@ func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 		if _, err := hexgrid.Render(scene); err != nil {
 			t.Errorf("%s: render the layout: %v", name, err)
 		}
+
+		if got, want := placedLabelSet(t, scene), placedLabelSet(t, original); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: the layout places %d labels, want the %d labels of the scene in the same places", name, len(got), len(want))
+		}
 	}
 }
 
@@ -219,7 +244,14 @@ func TestLayoutFromSceneKeepsTheDrawnComponents(t *testing.T) {
 				component(at(3, 3), true),
 			},
 			Traces: []hexgrid.GridTrace{{Start: at(0, 0), Path: []hexgrid.GridPosition{at(3, 0)}, Lines: 1, HideTerminal: true}},
-			Labels: []hexgrid.GridLabelRequest{{Component: at(0, 0)}},
+			Labels: []hexgrid.GridLabelRequest{{
+				Component:  at(0, 0),
+				Candidates: []hexgrid.GridLabelCandidate{{Text: "U", SideOrder: []int{4}}},
+				Numbered:   true,
+				Gap:        0.02,
+				Padding:    0.004,
+				ObjectGap:  0.008,
+			}},
 		}, {
 			Name:  "inter-cluster",
 			Color: "#ff0000",
@@ -235,7 +267,10 @@ func TestLayoutFromSceneKeepsTheDrawnComponents(t *testing.T) {
 		}},
 	}
 
-	layout, warnings := layoutFromScene(scene)
+	layout, warnings, err := layoutFromScene(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var names []string
 	for _, l := range layout.Layers {
@@ -263,8 +298,16 @@ func TestLayoutFromSceneKeepsTheDrawnComponents(t *testing.T) {
 	if len(layout.Traces) != 2 || layout.Traces[0].Layer != 0 || layout.Traces[1].Layer != 1 {
 		t.Errorf("traces = %+v, want one trace in each of the first two layers", layout.Traces)
 	}
-	if len(warnings) != 1 || !strings.Contains(warnings[0], "left out 1 labels") {
-		t.Errorf("warnings = %q, want one about the label", warnings)
+	if len(warnings) != 0 {
+		t.Errorf("warnings = %q, want none", warnings)
+	}
+	// Geometry side 4 faces west in the pointy orientation, which is the
+	// direction (-1, 0), the editor's side 3.
+	if want := []editorLabel{{Q: 0, R: 0, Layer: 0, Side: 3, Text: "U 1"}}; !reflect.DeepEqual(layout.Labels, want) {
+		t.Errorf("labels = %+v, want %+v", layout.Labels, want)
+	}
+	if layout.LabelGap != 0.02 || layout.LabelPadding != 0.004 || layout.LabelObjectGap != 0.008 {
+		t.Errorf("label spacing = %v, %v, %v, want the spacing of the request", layout.LabelGap, layout.LabelPadding, layout.LabelObjectGap)
 	}
 
 	rendered, err := layout.scene()

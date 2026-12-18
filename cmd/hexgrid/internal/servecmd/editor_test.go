@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 // twoLayerRequest returns a layout with a base component and an accent
@@ -375,8 +376,160 @@ func TestEditorSceneAcceptsFilledComponentsAndFreeStarts(t *testing.T) {
 		t.Errorf("the SVG has %d terminal pads, want 4", got)
 	}
 
-	layout, _ := layoutFromScene(scene)
+	layout, _, err := layoutFromScene(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(layout.Components) != 1 || layout.Components[0].Style != "filled" {
 		t.Errorf("imported components = %+v, want one filled component", layout.Components)
+	}
+}
+
+// postEditorRender posts a layout to the render API and decodes the response.
+func postEditorRender(t *testing.T, request editorRequest) (int, map[string]json.RawMessage) {
+	t.Helper()
+	body, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := httptest.NewRecorder()
+	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/editor/render", strings.NewReader(string(body))))
+	var got map[string]json.RawMessage
+	if err := json.NewDecoder(response.Body).Decode(&got); err != nil {
+		t.Fatal(err)
+	}
+	return response.Code, got
+}
+
+// TestEditorRenderPlacesLabelsOnTheirSides checks that each label sits on the
+// side that the layout names, in both orientations, and that the response
+// gives null bounds for a label that does not fit and for a label of a hidden
+// layer.
+func TestEditorRenderPlacesLabelsOnTheirSides(t *testing.T) {
+	for _, orientation := range []string{"pointy", "flat"} {
+		request := twoLayerRequest()
+		request.Orientation = orientation
+		request.Components = append(request.Components, editorComponent{Q: -2, R: 2, Style: "single", Scale: 1, Layer: 0})
+		request.Labels = []editorLabel{
+			// Side 3 faces the neighbor (-1, 0), away from the trace.
+			{Q: -2, R: 0, Layer: 0, Side: 3, Text: "WEST"},
+			// Side 0 faces the base trace, so the label does not fit there.
+			{Q: -2, R: 2, Layer: 0, Side: 0, Text: strings.Repeat("LONG", 10)},
+			{Q: 2, R: 0, Layer: 1, Inside: true, Text: "IN"},
+		}
+		code, got := postEditorRender(t, request)
+		if code != http.StatusOK {
+			t.Fatalf("%s: status = %d: %s", orientation, code, got["error"])
+		}
+		var bounds []*editorRect
+		if err := json.Unmarshal(got["labels"], &bounds); err != nil {
+			t.Fatal(err)
+		}
+		if len(bounds) != 3 || bounds[0] == nil || bounds[1] != nil || bounds[2] == nil {
+			t.Fatalf("%s: label bounds = %v, want the first and third labels placed", orientation, bounds)
+		}
+		// The neighbor (-1, 0) lies to the west in the pointy orientation and
+		// to the northwest in the flat orientation, so the first label lies
+		// left of its component in both orientations.
+		scene, err := request.scene()
+		if err != nil {
+			t.Fatal(err)
+		}
+		visual, err := hexgrid.BuildGeometry(scene)
+		if err != nil {
+			t.Fatal(err)
+		}
+		center := toEditorPoint(t, visual, 0, 0)
+		if right := bounds[0].X + bounds[0].Width; right >= center.X {
+			t.Errorf("%s: the west label ends at x = %g, right of its component's center at %g", orientation, right, center.X)
+		}
+		inside := bounds[2]
+		accent := toEditorPoint(t, visual, 1, 1)
+		if inside.X >= accent.X || inside.X+inside.Width <= accent.X || inside.Y >= accent.Y || inside.Y+inside.Height <= accent.Y {
+			t.Errorf("%s: the inside label %+v does not cover its component's center %+v", orientation, *inside, accent)
+		}
+
+		request.Layers[1].Hidden = true
+		code, got = postEditorRender(t, request)
+		if code != http.StatusOK {
+			t.Fatalf("%s: hidden layer: status = %d: %s", orientation, code, got["error"])
+		}
+		bounds = nil
+		if err := json.Unmarshal(got["labels"], &bounds); err != nil {
+			t.Fatal(err)
+		}
+		if len(bounds) != 3 || bounds[2] != nil {
+			t.Errorf("%s: hidden layer: label bounds = %v, want null bounds for the hidden layer's label", orientation, bounds)
+		}
+	}
+}
+
+// toEditorPoint returns the center of the component with the given index in
+// one layer of visual.
+func toEditorPoint(t *testing.T, visual geometry.Scene, layer, index int) editorPoint {
+	t.Helper()
+	for _, c := range visual.Layers[layer].Components {
+		if c.Index == index {
+			return editorPoint{X: c.X, Y: c.Y}
+		}
+	}
+	t.Fatalf("layer %d has no component %d", layer, index)
+	return editorPoint{}
+}
+
+func TestEditorRenderReportsTheInvalidLabel(t *testing.T) {
+	tests := []struct {
+		name  string
+		label editorLabel
+		want  string
+	}{
+		{"no component", editorLabel{Q: 5, R: 5, Layer: 0, Text: "X"}, "label 1 refers to grid position (5, 5), which has no component"},
+		{"other layer", editorLabel{Q: 2, R: 0, Layer: 0, Text: "X"}, `which has no component on layer "Base"`},
+		{"second label", editorLabel{Q: -2, R: 0, Layer: 0, Side: 1, Text: "X"}, "label 1 labels a component that already has a label"},
+		{"side", editorLabel{Q: 2, R: 0, Layer: 1, Side: 6, Text: "X"}, "label 1 has side 6"},
+		{"no text", editorLabel{Q: 2, R: 0, Layer: 1, Text: " "}, "label 1 has no text"},
+		{"long text", editorLabel{Q: 2, R: 0, Layer: 1, Text: strings.Repeat("x", maxEditorLabelText+1)}, "label 1 is longer than 256 characters"},
+	}
+	for _, tt := range tests {
+		request := twoLayerRequest()
+		request.Labels = []editorLabel{{Q: -2, R: 0, Layer: 0, Side: 3, Text: "OK"}, tt.label}
+		code, got := postEditorRender(t, request)
+		var message string
+		_ = json.Unmarshal(got["error"], &message)
+		if code != http.StatusBadRequest || !strings.Contains(message, tt.want) || string(got["label"]) != "1" {
+			t.Errorf("%s: status %d, error %q, label %s, want status 400, an error that contains %q, and label 1", tt.name, code, message, got["label"], tt.want)
+		}
+	}
+}
+
+func TestEditorSceneUsesTheLabelSettings(t *testing.T) {
+	request := twoLayerRequest()
+	request.LabelFontFamily = " monospace "
+	request.LabelFontSize = 6
+	request.LabelColor = "#ff0000"
+	request.LabelGap, request.LabelPadding, request.LabelObjectGap = 0.03, 0.002, 0.004
+	request.Labels = []editorLabel{{Q: -2, R: 0, Layer: 0, Side: 3, Text: "U1"}}
+	scene, err := request.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := scene.Options
+	if o.LabelFontFamily != "monospace" || o.LabelFontSize != 6 || o.LabelColor != "#ff0000" {
+		t.Errorf("label options = %q, %v, %q, want monospace, 6, and #ff0000", o.LabelFontFamily, o.LabelFontSize, o.LabelColor)
+	}
+	want := []hexgrid.GridLabelRequest{{
+		Component:  hexgrid.GridPosition{Q: -2, R: 0},
+		Candidates: []hexgrid.GridLabelCandidate{{Text: "U1", SideOrder: []int{4}}},
+		Gap:        0.03,
+		Padding:    0.002,
+		ObjectGap:  0.004,
+	}}
+	if !reflect.DeepEqual(scene.Layers[0].Labels, want) {
+		t.Errorf("label requests = %+v, want %+v", scene.Layers[0].Labels, want)
+	}
+
+	request.LabelColor = "url(#x)"
+	if _, err := request.scene(); err == nil || !strings.Contains(err.Error(), "label color") {
+		t.Errorf("error = %v, want one about the label color", err)
 	}
 }
