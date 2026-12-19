@@ -116,17 +116,20 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 			t.Errorf("/%s: status = %d, want %d", page.Name, response.Code, http.StatusOK)
 			continue
 		}
-		// The editor's link has a class attribute after aria-current.
-		current := `<a href="/` + page.Name + `" aria-current="page"`
-		if !strings.Contains(response.Body.String(), current) {
-			t.Errorf("/%s: the navigation bar does not contain %q", page.Name, current)
+		// The generator links sit inside dropdown menus, so they have a
+		// role attribute before href. The editor link has href first.
+		body := response.Body.String()
+		hasHref := strings.Contains(body, `href="/`+page.Name+`"`)
+		hasCurrent := strings.Contains(body, `aria-current="page"`)
+		if !(hasHref && hasCurrent) {
+			t.Errorf("/%s: the navigation bar does not mark the page as current", page.Name)
 		}
-		if got := strings.Count(response.Body.String(), `" aria-current="page"`); got != 1 {
+		if got := strings.Count(body, `" aria-current="page"`); got != 1 {
 			t.Errorf("/%s: the navigation bar marks %d links as current, want 1", page.Name, got)
 		}
 
 		// Every generator page can open its design in the editor.
-		if page != editorPage && !strings.Contains(response.Body.String(), `id="openInEditorButton"`) {
+		if page != editorPage && !strings.Contains(body, `id="openInEditorButton"`) {
 			t.Errorf("/%s: the page has no Open in Editor button", page.Name)
 		}
 

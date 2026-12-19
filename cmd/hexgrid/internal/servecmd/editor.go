@@ -215,7 +215,7 @@ func handleEditorPage(w http.ResponseWriter, r *http.Request) {
 	data := pageData{
 		Presets:    editorColorPresets,
 		Page:       editorTemplate.Name(),
-		Generators: generatorPages,
+		Categories: generatorCategories,
 		Editor:     editorPage,
 		Defaults:   defaultEditorRequest(),
 	}

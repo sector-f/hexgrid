@@ -44,10 +44,10 @@ type generateResponse struct {
 type pageData struct {
 	Seed    string
 	Presets []colorPreset
-	// Page is the name of the current page, and Generators lists every
-	// generator page. The navigation bar uses both.
+	// Page is the name of the current page, and Categories groups the
+	// generator pages by category. The navigation bar uses both.
 	Page       string
-	Generators []generatorPage
+	Categories []generatorCategory
 	// Editor describes the editor, which the navigation bar links to apart
 	// from the generators.
 	Editor generatorPage
@@ -160,7 +160,7 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 		Seed:       strconv.FormatInt(seed, 10),
 		Presets:    presets,
 		Page:       page.Name(),
-		Generators: generatorPages,
+		Categories: generatorCategories,
 		Editor:     editorPage,
 		Defaults:   defaults,
 	}); err != nil {
