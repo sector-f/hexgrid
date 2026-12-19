@@ -97,17 +97,18 @@
     @keyframes blink { 50% { opacity: 0; } }
     .tagline { max-width: 680px; margin: 18px 0 0; color: var(--muted); }
     .tagline strong { color: var(--text); font-weight: 600; }
-    /* The grid has three columns on wide screens and two on medium screens.
-       The first card spans every column in both cases, and the other cards
-       fill the rows below it. Narrow screens stack the cards. */
+    /* Each category is a section label followed by a three-column grid.
+       The first grid on the page gives its first card the wide hero
+       treatment. Narrow screens stack the cards. */
+    .category + .category { margin-top: 36px; }
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 22px;
     }
-    .grid .card:first-child { grid-column: 1 / -1; min-height: 320px; }
-    .grid .card:first-child h2 { font-size: 40px; }
-    .grid .card:first-child p { font-size: 15px; }
+    .category:first-child .grid .card:first-child { grid-column: 1 / -1; min-height: 320px; }
+    .category:first-child .grid .card:first-child h2 { font-size: 40px; }
+    .category:first-child .grid .card:first-child p { font-size: 15px; }
     @media (max-width: 1100px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -192,10 +193,10 @@
       header { margin-bottom: 28px; }
       header .card { min-height: 190px; }
       .grid { grid-template-columns: minmax(0, 1fr); }
-      .grid .card:first-child { min-height: 210px; }
+      .category:first-child .grid .card:first-child { min-height: 210px; }
       .card { min-height: 210px; padding: 20px 18px 18px; }
-      .card h2, .grid .card:first-child h2 { font-size: 22px; }
-      .grid .card:first-child p { font-size: 13px; }
+      .card h2, .category:first-child .grid .card:first-child h2 { font-size: 22px; }
+      .category:first-child .grid .card:first-child p { font-size: 13px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .cursor { animation: none; }
@@ -218,17 +219,21 @@
         <span class="launch">Open</span>
       </a>
     </header>
-    <h2 class="section-label" id="generators">Generators</h2>
-    <nav class="grid" aria-labelledby="generators">
-      {{- range $g := .Generators}}
-      <a class="card" href="/{{$g.Name}}" style="--card: {{$g.Color}}">
-        <span class="face" aria-hidden="true"><span class="art" style="background-image: url('/images/{{$g.Name}}.svg')"></span></span>
-        <h2>{{$g.Title}}</h2>
-        <p>{{$g.Description}}</p>
-        <span class="launch">Open</span>
-      </a>
-      {{- end}}
-    </nav>
+    {{- range $cat := .Categories}}
+    <div class="category">
+      <h2 class="section-label" id="{{$cat.Label}}">{{$cat.Label}}</h2>
+      <nav class="grid" aria-labelledby="{{$cat.Label}}">
+        {{- range $g := $cat.Generators}}
+        <a class="card" href="/{{$g.Name}}" style="--card: {{$g.Color}}">
+          <span class="face" aria-hidden="true"><span class="art" style="background-image: url('/images/{{$g.Name}}.svg')"></span></span>
+          <h2>{{$g.Title}}</h2>
+          <p>{{$g.Description}}</p>
+          <span class="launch">Open</span>
+        </a>
+        {{- end}}
+      </nav>
+    </div>
+    {{- end}}
     <footer>You can also run each generator from the command line with <code>hexgrid &lt;generator&gt;</code>.</footer>
   </div>
 </body>
