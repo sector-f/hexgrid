@@ -32,7 +32,10 @@ type Options struct {
 	// ClusterCount is the number of clusters. The default is 6.
 	ClusterCount int
 	// MinComponentsPerCluster and MaxComponentsPerCluster bound the random
-	// number of components in each cluster. The defaults are 8 and 14.
+	// number of components in each cluster. A cluster whose region fills up
+	// holds fewer components than it drew, but never fewer than the minimum:
+	// Generate returns an error if it finds no board with room for the minimum.
+	// The defaults are 8 and 14.
 	MinComponentsPerCluster int
 	MaxComponentsPerCluster int
 	// MinPowerSourcesPerCluster and MaxPowerSourcesPerCluster bound the random

@@ -68,8 +68,9 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	// If a seed leaves a cluster without its power feeds, the generator tries
-	// again with seeds that genutil.AttemptSeed derives from seed.
+	// If a seed leaves a cluster with too few components or power feeds, the
+	// generator tries again with seeds that genutil.AttemptSeed derives from
+	// seed.
 	b, err := genutil.WithSeedAttempts(ctx, generationAttempts, seed, func(attemptSeed int64) (*board, error) {
 		return build(ctx, o, rand.New(rand.NewSource(attemptSeed)))
 	})
@@ -90,8 +91,9 @@ func build(ctx context.Context, o Options, rng *rand.Rand) (*board, error) {
 	if err := b.planClusters(); err != nil {
 		return nil, err
 	}
-	b.partition()
-	b.placeComponents()
+	if err := b.layOut(ctx); err != nil {
+		return nil, err
+	}
 	// The power feeds come after the signal traces that connect each
 	// cluster, because a feed that ran first could cut a narrow region in
 	// two.
@@ -99,6 +101,9 @@ func build(ctx context.Context, o Options, rng *rand.Rand) (*board, error) {
 		return nil, err
 	}
 	b.keepLargestGroups()
+	if err := b.checkClusterSizes(); err != nil {
+		return nil, err
+	}
 	if err := b.routePower(ctx); err != nil {
 		return nil, err
 	}

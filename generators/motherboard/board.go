@@ -1,6 +1,7 @@
 package motherboard
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"math/rand"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
@@ -24,6 +26,19 @@ const (
 	// components, so that at least one empty cell separates them and leaves
 	// room for traces.
 	minComponentDistance = 2
+	// layoutRounds is the number of times that layOut divides the board into
+	// regions before it gives up on a seed, and spreadRounds is the number of
+	// those rounds that spread every component as widely as possible. The
+	// later rounds pack the components that a cluster needs to reach its
+	// minimum.
+	layoutRounds = 24
+	spreadRounds = 8
+	// After a round that leaves a cluster too small, layOut multiplies the
+	// difference between each cluster's weight and the mean weight by
+	// weightSpread, and it raises the weight of a cluster that is too small by
+	// up to the share weightGain.
+	weightSpread = 0.8
+	weightGain   = 0.3
 	// outlineGapScale sets the smallest gap between the outlines of two
 	// components or contacts, as a multiple of Options.ComponentStrokeWidth.
 	outlineGapScale = 3
@@ -32,7 +47,14 @@ const (
 // cluster holds one group of components, the region of the board that the
 // group occupies, and the contacts that can power it.
 type cluster struct {
+	// target is the number of components that the cluster drew. The cluster
+	// holds fewer if its region fills up, but never fewer than
+	// Options.MinComponentsPerCluster.
 	target int
+	// weight sets the cluster's share of the board, in proportion to the
+	// weights of the other clusters. layOut raises it if the region turns out
+	// too small.
+	weight float64
 	// contacts are the power contacts at the edge of the region. A cluster
 	// without contacts grows from seed instead.
 	contacts []position
@@ -65,6 +87,8 @@ type board struct {
 	// order. The rows of power contacts are not part of it.
 	cells  []position
 	isCell map[position]bool
+	// centers holds the centers of the cells, in inches.
+	centers map[position]geometry.Point
 
 	top, bottom []position
 
@@ -73,7 +97,12 @@ type board struct {
 	components map[position]component
 	// radius holds the circumradius of every component and contact.
 	radius map[position]float64
-	wire   map[position]bool
+	// room holds, for every cell, the largest circumradius of a component that
+	// fits there beside the components and contacts placed so far, or infinity
+	// if every allowed size fits. It is negative if none fits. Only layOut
+	// keeps it up to date.
+	room map[position]float64
+	wire map[position]bool
 	// conflicts caches, for each step between two cells, the components and
 	// contacts that a trace taking that step would touch.
 	conflicts map[edge][]position
@@ -105,9 +134,11 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 		o:          o,
 		rng:        rng,
 		isCell:     map[position]bool{},
+		centers:    map[position]geometry.Point{},
 		owner:      map[position]int{},
 		components: map[position]component{},
 		radius:     map[position]float64{},
+		room:       map[position]float64{},
 		wire:       map[position]bool{},
 		conflicts:  map[edge][]position{},
 		powered:    map[position]bool{},
@@ -169,6 +200,7 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 		p := position{Q: c.Q, R: c.R}
 		b.cells = append(b.cells, p)
 		b.isCell[p] = true
+		b.centers[p] = b.point(p)
 	}
 	if len(b.cells) == 0 {
 		return nil, fmt.Errorf("the canvas has no room for a component; enlarge the canvas or reduce the pitch or the radii")
@@ -249,11 +281,15 @@ func (b *board) planClusters() error {
 	if o.ClusterCount > len(b.cells) {
 		return fmt.Errorf("the board has room for at most %d clusters; reduce the cluster count, enlarge the canvas, or reduce the pitch", len(b.cells))
 	}
+	if o.MinComponentsPerCluster > len(b.cells)/o.ClusterCount {
+		return fmt.Errorf("the board has only %d cells, which cannot hold %d clusters of at least %d components; reduce the cluster count or the minimum components per cluster, or enlarge the canvas", len(b.cells), o.ClusterCount, o.MinComponentsPerCluster)
+	}
 	b.clusters = make([]cluster, o.ClusterCount)
 	for i := range b.clusters {
 		// A cluster cannot hold more components than the board has cells.
 		target := o.MinComponentsPerCluster + b.rng.Intn(o.MaxComponentsPerCluster-o.MinComponentsPerCluster+1)
 		b.clusters[i].target = min(target, len(b.cells))
+		b.clusters[i].weight = float64(b.clusters[i].target)
 		b.clusters[i].color = rotateHue(o.BaseColor, o.ClusterHueVariation*(2*b.rng.Float64()-1))
 	}
 
@@ -323,14 +359,75 @@ func (b *board) splitRow(row []position, count int) [][]position {
 	return groups
 }
 
+// layOut divides the board into regions and places the components of every
+// cluster in its region. The shares of the board start out in proportion to
+// the numbers of components that the clusters drew. If a region is too small
+// for Options.MinComponentsPerCluster components, layOut gives its cluster a
+// larger share, and it lays out the whole board again. From the second round
+// on, it also calls rebalance, because the neighbors of a region can box it in
+// before it holds its share. It returns a *genutil.RetryableError if a cluster is
+// still too small after layoutRounds rounds.
+func (b *board) layOut(ctx context.Context) error {
+	var err error
+	for round := range layoutRounds {
+		if err := genutil.CheckContext(ctx); err != nil {
+			return err
+		}
+		b.partition()
+		if round > 0 {
+			b.rebalance()
+		}
+		b.placeComponents(round >= spreadRounds)
+		if err = b.checkClusterSizes(); err == nil {
+			return nil
+		}
+		b.reweigh()
+	}
+	return err
+}
+
+// reweigh prepares the next round of layOut after a round that left some
+// clusters too small. Every cluster has the same minimum, so reweigh moves all
+// the weights toward their mean, and then it favors the clusters that are too
+// small.
+func (b *board) reweigh() {
+	mean := 0.0
+	for _, c := range b.clusters {
+		mean += c.weight / float64(len(b.clusters))
+	}
+	minimum := b.o.MinComponentsPerCluster
+	for i := range b.clusters {
+		c := &b.clusters[i]
+		c.weight = mean + weightSpread*(c.weight-mean)
+		if missing := minimum - len(c.components); missing > 0 {
+			c.weight *= 1 + weightGain*float64(missing)/float64(minimum)
+		}
+	}
+}
+
+// checkClusterSizes returns a *genutil.RetryableError if a cluster has fewer
+// than Options.MinComponentsPerCluster components.
+func (b *board) checkClusterSizes() error {
+	for i, c := range b.clusters {
+		if len(c.components) < b.o.MinComponentsPerCluster {
+			return &genutil.RetryableError{Err: fmt.Errorf("cluster %d has room for only %d of its at least %d components; reduce the cluster count or the minimum components per cluster, or enlarge the canvas", i+1, len(c.components), b.o.MinComponentsPerCluster)}
+		}
+	}
+	return nil
+}
+
 // partition divides the board into one region per cluster. Every cluster
 // claims cells outward from its contacts or its seed, and the cheapest claim
 // wins each cell, as in a Voronoi diagram with noisy distances. Each cluster
 // stops claiming cells when it holds its share of the board, which is in
-// proportion to its number of components, so that every region holds its
-// components at about the same density. The cells that remain after that go
-// to the neighboring regions without a limit.
+// proportion to its weight. The cells that remain after that go to the
+// neighboring regions without a limit. partition discards the regions of an
+// earlier call.
 func (b *board) partition() {
+	clear(b.owner)
+	for i := range b.clusters {
+		b.clusters[i].cells = nil
+	}
 	type claim struct {
 		p       position
 		cluster int
@@ -339,13 +436,13 @@ func (b *board) partition() {
 	for _, p := range b.cells {
 		noise[p] = regionNoise * b.rng.Float64()
 	}
-	total := 0
+	total := 0.0
 	for _, c := range b.clusters {
-		total += c.target
+		total += c.weight
 	}
 	share := make([]int, len(b.clusters))
 	for i, c := range b.clusters {
-		share[i] = int(math.Ceil(float64(len(b.cells)) * float64(c.target) / float64(total)))
+		share[i] = int(math.Ceil(float64(len(b.cells)) * c.weight / total))
 	}
 
 	var q queue[claim]
@@ -394,6 +491,230 @@ func (b *board) partition() {
 	}
 }
 
+// rebalance moves cells between neighboring regions until each region holds
+// about its share of the cells that have room for a component. In each step,
+// the region that lacks the most takes a cell from a neighbor that is better
+// off. Such steps pass cells along from region to region, so they also free a
+// region that its neighbors box in. A region never loses a cell that holds its
+// parts together or that joins its last contact.
+func (b *board) rebalance() {
+	// Without the components of an earlier round, only the contacts take room.
+	b.removeComponents()
+	g := b.newRegionGraph()
+	for range 2 * len(b.cells) {
+		if !g.step(b.rng) {
+			break
+		}
+	}
+	for i := range b.clusters {
+		b.clusters[i].cells = nil
+	}
+	for i, p := range b.cells {
+		if c := g.owner[i]; c >= 0 {
+			b.owner[p] = c
+			b.clusters[c].cells = append(b.clusters[c].cells, p)
+		}
+	}
+}
+
+// regionGraph is the state of rebalance. It identifies each cell by its index
+// in board.cells, because rebalance examines the cells many times.
+type regionGraph struct {
+	// neighbors holds the cells next to each cell.
+	neighbors [][]int
+	// contacts holds the cells next to each contact of each cluster.
+	contacts [][][]int
+	// needed is the number of contacts that must touch a region that has
+	// contacts.
+	needed int
+	// owner holds the cluster of each cell, or -1.
+	owner []int
+	// usable holds 1 for each cell that has room for a component, or else 0.
+	usable []int
+	weight []float64
+	// size and count hold the number of usable cells and of all cells of each
+	// region.
+	size, count []int
+	// order holds the clusters. step sorts it.
+	order []int
+	// seen marks the cells that a search of canLose visited, with the number
+	// of that search.
+	seen     []int
+	searches int
+}
+
+func (b *board) newRegionGraph() *regionGraph {
+	index := make(map[position]int, len(b.cells))
+	for i, p := range b.cells {
+		index[p] = i
+	}
+	around := func(p position) []int {
+		var cells []int
+		for _, d := range directions {
+			if i, ok := index[p.Add(d)]; ok {
+				cells = append(cells, i)
+			}
+		}
+		return cells
+	}
+	g := &regionGraph{
+		needed: max(1, b.o.MinPowerSourcesPerCluster),
+		size:   make([]int, len(b.clusters)),
+		count:  make([]int, len(b.clusters)),
+		seen:   make([]int, len(b.cells)),
+	}
+	for i, c := range b.clusters {
+		var contacts [][]int
+		for _, p := range c.contacts {
+			contacts = append(contacts, around(p))
+		}
+		g.contacts = append(g.contacts, contacts)
+		g.weight = append(g.weight, c.weight)
+		g.order = append(g.order, i)
+	}
+	for _, p := range b.cells {
+		usable := 0
+		if b.room[p] >= b.o.componentMinRadius() {
+			usable = 1
+		}
+		owner, claimed := b.owner[p]
+		if claimed {
+			g.size[owner] += usable
+			g.count[owner]++
+		} else {
+			owner = -1
+		}
+		g.neighbors = append(g.neighbors, around(p))
+		g.usable = append(g.usable, usable)
+		g.owner = append(g.owner, owner)
+	}
+	return g
+}
+
+// level returns the size of the region of cluster, with extra more usable
+// cells, relative to the weight of the cluster.
+func (g *regionGraph) level(cluster, extra int) float64 {
+	return float64(g.size[cluster]+extra) / g.weight[cluster]
+}
+
+// step moves one cell to the region that lacks the most and that can take a
+// cell from a neighbor. It reports whether it found such a move.
+func (g *regionGraph) step(rng *rand.Rand) bool {
+	slices.SortStableFunc(g.order, func(x, y int) int { return compareFloat(g.level(x, 0), g.level(y, 0)) })
+	for _, c := range g.order {
+		best, bestScore := -1, 0.0
+		for i, from := range g.owner {
+			if from < 0 || from == c || g.level(c, g.usable[i]) >= g.level(from, 0) {
+				continue
+			}
+			touching := 0
+			for _, j := range g.neighbors[i] {
+				if g.owner[j] == c {
+					touching++
+				}
+			}
+			if touching == 0 && g.count[c] == 0 && g.touchesContact(i, c) {
+				touching = 1
+			}
+			if touching == 0 {
+				continue
+			}
+			// The usable cells come first, and then the cells that keep the
+			// region compact.
+			score := float64(6*g.usable[i]+touching) + rng.Float64()
+			if score > bestScore && g.canLose(i, from) {
+				best, bestScore = i, score
+			}
+		}
+		if best < 0 {
+			continue
+		}
+		from := g.owner[best]
+		g.owner[best] = c
+		g.count[from]--
+		g.count[c]++
+		g.size[from] -= g.usable[best]
+		g.size[c] += g.usable[best]
+		return true
+	}
+	return false
+}
+
+// touchesContact reports whether the cell i lies next to a contact of cluster.
+func (g *regionGraph) touchesContact(i, cluster int) bool {
+	for _, cells := range g.contacts[cluster] {
+		if slices.Contains(cells, i) {
+			return true
+		}
+	}
+	return false
+}
+
+// canLose reports whether the region of cluster can lose its cell i: the rest
+// of the region stays connected, and enough contacts still touch it.
+func (g *regionGraph) canLose(i, cluster int) bool {
+	if g.touchesContact(i, cluster) {
+		attached := 0
+		for _, cells := range g.contacts[cluster] {
+			if slices.ContainsFunc(cells, func(j int) bool { return j != i && g.owner[j] == cluster }) {
+				attached++
+			}
+		}
+		if attached < g.needed {
+			return false
+		}
+	}
+	// Search the region from one neighbor of the cell until the search has
+	// found all the others.
+	var around, stack []int
+	for _, j := range g.neighbors[i] {
+		if g.owner[j] == cluster {
+			around = append(around, j)
+		}
+	}
+	if len(around) == 0 {
+		return false
+	}
+	g.searches++
+	g.seen[i] = g.searches
+	g.seen[around[0]] = g.searches
+	stack = append(stack, around[0])
+	missing := len(around) - 1
+	for len(stack) > 0 && missing > 0 {
+		j := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		for _, next := range g.neighbors[j] {
+			if g.owner[next] != cluster || g.seen[next] == g.searches {
+				continue
+			}
+			g.seen[next] = g.searches
+			stack = append(stack, next)
+			if slices.Contains(around, next) {
+				missing--
+			}
+		}
+	}
+	return missing == 0
+}
+
+// removeComponents removes every component from the board, so that only the
+// contacts take room.
+func (b *board) removeComponents() {
+	for p := range b.components {
+		delete(b.radius, p)
+	}
+	clear(b.components)
+	for i := range b.clusters {
+		b.clusters[i].components = nil
+	}
+	for _, p := range b.cells {
+		b.room[p] = math.Inf(1)
+	}
+	for _, p := range b.contacts() {
+		b.takeRoom(p)
+	}
+}
+
 // placeComponents places the components of all clusters, one cluster at a
 // time in turn, so that every cluster spreads over its whole region. Each
 // component draws a random radius, and then it goes to the best of several
@@ -401,36 +722,57 @@ func (b *board) partition() {
 // gap to the components and contacts that are already on the board, as in
 // Mitchell's best-candidate algorithm. A cluster whose region fills up
 // receives fewer components than its target.
-func (b *board) placeComponents() {
+//
+// Until a cluster reaches Options.MinComponentsPerCluster, a component whose
+// radius fits nowhere gets the smallest radius instead, and if pack is true,
+// a component goes to the cell that leaves the narrowest gap, which fits more
+// components into a region. If a cluster cannot reach its minimum, layOut
+// discards the round, so placeComponents then places only the components that
+// the other clusters need to reach theirs. placeComponents discards the
+// components of an earlier call.
+func (b *board) placeComponents(pack bool) {
 	o := b.o
+	b.removeComponents()
+	full := make([]bool, len(b.clusters))
+	failed := false
 	for {
 		progress := false
 		for i := range b.clusters {
 			c := &b.clusters[i]
-			if len(c.components) >= c.target {
+			if full[i] || len(c.components) >= c.target {
+				continue
+			}
+			required := len(c.components) < o.MinComponentsPerCluster
+			if failed && !required {
 				continue
 			}
 			radius := o.componentMinRadius() + (o.componentMaxRadius()-o.componentMinRadius())*b.rng.Float64()
-			var free []position
-			for _, p := range c.cells {
-				if b.roomFor(p, radius) {
-					free = append(free, p)
-				}
+			free := b.freeCells(c.cells, radius)
+			if len(free) == 0 && required {
+				radius = o.componentMinRadius()
+				free = b.freeCells(c.cells, radius)
 			}
 			if len(free) == 0 {
-				c.target = len(c.components)
+				full[i] = true
+				failed = failed || required
 				continue
 			}
-			best, bestGap := free[0], math.Inf(-1)
-			for range placementCandidates {
-				p := free[b.rng.Intn(len(free))]
-				if gap := b.nearestGap(p); gap > bestGap {
-					best, bestGap = p, gap
+			best := free[0]
+			if pack && required {
+				best = b.tightestCell(free)
+			} else {
+				bestGap := math.Inf(-1)
+				for range placementCandidates {
+					p := free[b.rng.Intn(len(free))]
+					if gap := b.nearestGap(p); gap > bestGap {
+						best, bestGap = p, gap
+					}
 				}
 			}
 			c.components = append(c.components, best)
 			b.components[best] = component{cluster: i, style: randomStyle(b.rng)}
 			b.radius[best] = radius
+			b.takeRoom(best)
 			progress = true
 		}
 		if !progress {
@@ -439,19 +781,56 @@ func (b *board) placeComponents() {
 	}
 }
 
-// roomFor reports whether a component with the given radius fits at p, so
-// that it lies at least minComponentDistance cells from every component and
-// contact, and its outline keeps a gap to theirs.
-func (b *board) roomFor(p position, radius float64) bool {
-	for q, r := range b.radius {
-		if p.DistanceTo(q) < minComponentDistance {
-			return false
-		}
-		if hexagonSeparation(b.point(p), b.point(q)) < (radius+r)*sqrt3/2+b.outlineGap() {
-			return false
+// freeCells returns the cells where a component with the given radius fits.
+func (b *board) freeCells(cells []position, radius float64) []position {
+	var free []position
+	for _, p := range cells {
+		if b.room[p] >= radius {
+			free = append(free, p)
 		}
 	}
-	return true
+	return free
+}
+
+// tightestCell returns the cell of free where a component takes the fewest
+// cells away from later components: the cell with the fewest neighbors that
+// still have room for a component. It chooses at random among equal cells.
+func (b *board) tightestCell(free []position) position {
+	best, fewest := free[0], math.MaxInt
+	for _, i := range b.rng.Perm(len(free)) {
+		open := 0
+		for _, d := range directions {
+			if room, ok := b.room[free[i].Add(d)]; ok && room >= b.o.componentMinRadius() {
+				open++
+			}
+		}
+		if open < fewest {
+			best, fewest = free[i], open
+		}
+	}
+	return best
+}
+
+// takeRoom updates b.room for the component or contact at q, so that a later
+// component lies at least minComponentDistance cells from it, and the outlines
+// of the two keep a gap.
+func (b *board) takeRoom(q position) {
+	center, radius := b.point(q), b.radius[q]
+	// The separation of two cells is at least 3/4 of the pitch for each step
+	// between them, so even the largest component fits beyond reach steps.
+	reach := ((b.o.componentMaxRadius()+radius)*sqrt3/2 + b.outlineGap()) / (0.75 * b.o.Pitch)
+	for _, p := range b.cells {
+		distance := p.DistanceTo(q)
+		if distance < minComponentDistance {
+			b.room[p] = -1
+			continue
+		}
+		if float64(distance) > reach+1 {
+			continue
+		}
+		separation := hexagonSeparation(b.centers[p], center)
+		b.room[p] = min(b.room[p], (separation-b.outlineGap())*2/sqrt3-radius)
+	}
 }
 
 // nearestGap returns roughly the distance from the center of p to the

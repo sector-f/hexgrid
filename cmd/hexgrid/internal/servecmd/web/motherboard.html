@@ -36,7 +36,7 @@
           <div class="field"><label for="componentMinSize">Min component size</label><input id="componentMinSize" name="ComponentMinSize" type="number" min="0.01" step="0.05" required></div>
           <div class="field"><label for="componentMaxSize">Max component size</label><input id="componentMaxSize" name="ComponentMaxSize" type="number" min="0.01" step="0.05" required></div>
         </div>
-        <div class="hint">The generator divides the board into one region for each cluster, and a cluster with more components gets a larger region. Each cluster spreads its components over its whole region, so the components cover the board evenly. A cluster whose region fills up gets fewer components than it drew. The component sizes are multiples of the grid radius, which you set under Grid and traces, so a size of 1 matches the background hexagons. For smaller, more tightly packed components, reduce the grid pitch and the grid radius together.</div>
+        <div class="hint">The generator divides the board into one region for each cluster, and a cluster with more components gets a larger region. Each cluster spreads its components over its whole region, so the components cover the board evenly. A cluster whose region fills up gets fewer components than it drew, but never fewer than the minimum. If the board has no room for the minimum, the generator reports an error. The component sizes are multiples of the grid radius, which you set under Grid and traces, so a size of 1 matches the background hexagons. For smaller, more tightly packed components, reduce the grid pitch and the grid radius together.</div>
 
         <div class="section-title">Power</div>
         <div class="fields">

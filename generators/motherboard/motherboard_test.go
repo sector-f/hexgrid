@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/outlinetest"
 )
 
@@ -30,6 +31,10 @@ func TestValidateRejectsBadOptions(t *testing.T) {
 		{"no clusters", func(o *Options) { o.ClusterCount = 0 }, "cluster count"},
 		{"too many clusters", func(o *Options) { o.ClusterCount = 100000 }, "room for at most"},
 		{"empty clusters", func(o *Options) { o.MinComponentsPerCluster = 0 }, "minimum components"},
+		{"huge minimum of components", func(o *Options) {
+			o.MinComponentsPerCluster = math.MaxInt
+			o.MaxComponentsPerCluster = math.MaxInt
+		}, "clusters of at least"},
 		{"component range", func(o *Options) { o.MaxComponentsPerCluster = 2 }, "maximum components"},
 		{"feed range", func(o *Options) { o.MinPowerSourcesPerCluster = 2 }, "maximum power sources"},
 		{"negative contacts", func(o *Options) { o.TopPowerSourceCount = -1 }, "power-source counts"},
@@ -121,6 +126,19 @@ var boardOptionSets = []struct {
 	}},
 }
 
+// buildWithRetries builds a board as GenerateScene does, with new seeds if a
+// seed fails.
+func buildWithRetries(t *testing.T, o Options, seed int64) *board {
+	t.Helper()
+	b, err := genutil.WithSeedAttempts(t.Context(), generationAttempts, seed, func(attemptSeed int64) (*board, error) {
+		return build(t.Context(), o, rand.New(rand.NewSource(attemptSeed)))
+	})
+	if err != nil {
+		t.Fatalf("seed %d: %v", seed, err)
+	}
+	return b
+}
+
 // buildBoards builds the boards of every option set for a few seeds.
 func buildBoards(t *testing.T, check func(t *testing.T, b *board)) {
 	for _, set := range boardOptionSets {
@@ -132,11 +150,7 @@ func buildBoards(t *testing.T, check func(t *testing.T, b *board)) {
 				t.Fatal(err)
 			}
 			for seed := range int64(3) {
-				b, err := build(t.Context(), o, rand.New(rand.NewSource(seed)))
-				if err != nil {
-					t.Fatalf("seed %d: %v", seed, err)
-				}
-				check(t, b)
+				check(t, buildWithRetries(t, o, seed))
 			}
 		})
 	}
@@ -214,6 +228,143 @@ func TestEveryClusterIsConnected(t *testing.T) {
 			}
 		}
 	})
+}
+
+// crowdedOptions returns options whose few large cells leave little room for
+// the minimum number of components, with the given number of clusters. The
+// board holds at most 25 components.
+func crowdedOptions(clusters int) Options {
+	o := DefaultOptions()
+	o.Width, o.Height, o.BottomWidth = 13, 18, 8
+	o.Pitch, o.GridRadius = 1.351, 0.7
+	o.ClusterCount = clusters
+	o.MinComponentsPerCluster, o.MaxComponentsPerCluster = 3, 20
+	o.TopPowerSourceCount, o.BottomPowerSourceCount = 8, 4
+	o.SeparatePowerSources = false
+	o.Connections = 14
+	o.InterClusterTraces = 8
+	o.ComponentMinSize, o.ComponentMaxSize = 0.36, 1.21
+	return o
+}
+
+func TestClustersReachTheirMinimumSize(t *testing.T) {
+	check := func(t *testing.T, b *board) {
+		for i, c := range b.clusters {
+			if len(c.components) < b.o.MinComponentsPerCluster || len(c.components) > b.o.MaxComponentsPerCluster {
+				t.Errorf("cluster %d has %d components, want %d to %d", i+1, len(c.components), b.o.MinComponentsPerCluster, b.o.MaxComponentsPerCluster)
+			}
+		}
+	}
+	buildBoards(t, check)
+	finePitch := crowdedOptions(12)
+	finePitch.Pitch, finePitch.GridRadius = 1, 0.52
+	for _, test := range []struct {
+		name string
+		o    Options
+	}{
+		{"crowded", crowdedOptions(6)},
+		{"side-by-side contacts", finePitch},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			o, err := normalizeOptions(test.o)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for seed := range int64(20) {
+				check(t, buildWithRetries(t, o, seed))
+			}
+		})
+	}
+}
+
+// TestRebalanceKeepsRegionsWhole checks that rebalance evens out the regions
+// without splitting any of them.
+func TestRebalanceKeepsRegionsWhole(t *testing.T) {
+	// parts returns the number of connected parts of each region.
+	parts := func(b *board) []int {
+		counts := make([]int, len(b.clusters))
+		seen := map[position]bool{}
+		for i, c := range b.clusters {
+			for _, start := range c.cells {
+				if seen[start] {
+					continue
+				}
+				counts[i]++
+				seen[start] = true
+				for stack := []position{start}; len(stack) > 0; {
+					p := stack[len(stack)-1]
+					stack = stack[:len(stack)-1]
+					for _, d := range directions {
+						if next := p.Add(d); b.isCell[next] && b.owner[next] == i && !seen[next] {
+							seen[next] = true
+							stack = append(stack, next)
+						}
+					}
+				}
+			}
+		}
+		return counts
+	}
+	smallest := func(b *board) int {
+		size := math.MaxInt
+		for _, c := range b.clusters {
+			size = min(size, len(c.cells))
+		}
+		return size
+	}
+	for _, o := range []Options{DefaultOptions(), crowdedOptions(6), crowdedOptions(12)} {
+		o, err := normalizeOptions(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for seed := range int64(10) {
+			b, err := newBoard(o, rand.New(rand.NewSource(seed)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := b.planClusters(); err != nil {
+				t.Fatal(err)
+			}
+			for i := range b.clusters {
+				b.clusters[i].weight = 1
+			}
+			b.partition()
+			partsBefore, smallestBefore := parts(b), smallest(b)
+			b.rebalance()
+			for i, count := range parts(b) {
+				if count > max(1, partsBefore[i]) {
+					t.Errorf("%d clusters, seed %d: rebalance split region %d from %d into %d parts", o.ClusterCount, seed, i+1, partsBefore[i], count)
+				}
+			}
+			if after := smallest(b); after < min(smallestBefore, 1) {
+				t.Errorf("%d clusters, seed %d: rebalance shrank the smallest region from %d to %d cells", o.ClusterCount, seed, smallestBefore, after)
+			}
+			cells := 0
+			for i, c := range b.clusters {
+				cells += len(c.cells)
+				for _, p := range c.cells {
+					if b.owner[p] != i {
+						t.Errorf("the cell %v is listed in region %d but belongs to region %d", p, i+1, b.owner[p]+1)
+					}
+				}
+			}
+			if cells != len(b.cells) {
+				t.Errorf("%d clusters, seed %d: the regions hold %d of %d cells", o.ClusterCount, seed, cells, len(b.cells))
+			}
+		}
+	}
+}
+
+// TestImpossibleMinimumIsAnError checks that Generate does not return a board
+// whose clusters are smaller than the minimum. The 12 clusters need 36
+// components, and the board holds at most 25.
+func TestImpossibleMinimumIsAnError(t *testing.T) {
+	o := crowdedOptions(12)
+	o.Seed = new(int64(5334468887770388735))
+	_, err := Generate(o)
+	if err == nil || !strings.Contains(err.Error(), "reduce the cluster count") {
+		t.Fatalf("Generate() = %v, want an error that names the cluster count", err)
+	}
 }
 
 func TestComponentsKeepTheirDistance(t *testing.T) {
