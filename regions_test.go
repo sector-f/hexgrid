@@ -12,7 +12,7 @@ import (
 func regionScene(orientation string, regions ...Region) Scene {
 	o := DefaultOptions()
 	o.Orientation = orientation
-	o.Tiles = geometry.Tiles{Style: geometry.TileStyleHolo}
+	o.Tiles = geometry.Tiles{Style: geometry.TileStyleHolo, Opacity: 1}
 	return Scene{Options: o, Regions: regions, Layers: []Layer{{Name: "base"}}}
 }
 

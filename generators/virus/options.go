@@ -154,6 +154,7 @@ func DefaultOptions() Options {
 			TileColor:       genopts.DefaultTileColor,
 			TileVariation:   genopts.DefaultTileVariation,
 			TileScale:       genopts.DefaultTileScale,
+			TileOpacity:     genopts.DefaultTileOpacity,
 		},
 		Subnets:       12,
 		MinDevices:    30,

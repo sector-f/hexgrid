@@ -187,6 +187,10 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string, error) {
 		layout.TileDamage = o.Tiles.Damage
 		layout.TileSeed = o.Tiles.Seed
 	}
+	// The mosaic and region tiles have no opacity.
+	if o.Tiles.Opacity > 0 {
+		layout.TileOpacity = o.Tiles.Opacity
+	}
 	// The tiles that glow have no color or size of their own.
 	if o.Tiles.Color != "" {
 		// The color input of the page cannot show the name of a color.

@@ -48,6 +48,9 @@ type Tiles struct {
 	// Radius is the circumradius of the tiles of the mosaic and region styles,
 	// in inches. The spacing of the tiles is the pitch of the scene's Grid.
 	Radius float64
+	// Opacity is the opacity of the shield and holo styles. It is greater than 0
+	// and at most 1. At 1, they can compete with the lines of the design.
+	Opacity float64
 	// Damage is how much of the holo style is broken, from 0 to 1. Damage comes
 	// in clusters of cells that are dark, that lack most of their scan lines, or
 	// that are stuck on bright.
@@ -66,10 +69,13 @@ const mosaicShades = 16
 // style uses is not valid.
 func (t Tiles) Validate() error {
 	switch t.Style {
-	case "", TileStyleShield:
+	case "":
 		return nil
-	case TileStyleHolo:
-		if math.IsNaN(t.Damage) || t.Damage < 0 || t.Damage > 1 {
+	case TileStyleShield, TileStyleHolo:
+		if math.IsNaN(t.Opacity) || t.Opacity <= 0 || t.Opacity > 1 {
+			return fmt.Errorf("tile opacity must be greater than 0 and at most 1")
+		}
+		if t.Style == TileStyleHolo && (math.IsNaN(t.Damage) || t.Damage < 0 || t.Damage > 1) {
 			return fmt.Errorf("tile damage must be between 0 and 1")
 		}
 		return nil

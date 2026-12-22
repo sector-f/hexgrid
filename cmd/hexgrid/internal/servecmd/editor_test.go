@@ -702,6 +702,7 @@ func TestEditorKeepsTheRegions(t *testing.T) {
 	options := drainage.DefaultOptions()
 	options.Width, options.Height = 5, 4
 	options.BackgroundTiles = genopts.BackgroundTilesHolo
+	options.TileOpacity = 0.35
 	options.TileDamage = 0.4
 	options.Seed = new(int64(4))
 	scene, err := drainage.GenerateScene(t.Context(), options)

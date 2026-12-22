@@ -148,7 +148,7 @@ func TestBackgroundTilesNormalize(t *testing.T) {
 func TestRegionTilesNeedADesignWithRegions(t *testing.T) {
 	for _, tiles := range []string{BackgroundTilesRegions, BackgroundTilesShield, BackgroundTilesHolo} {
 		g := validMosaic()
-		g.BackgroundTiles, g.TileDamage = tiles, 0.5
+		g.BackgroundTiles, g.TileOpacity, g.TileDamage = tiles, 0.4, 0.5
 		if _, err := g.Normalize(); err == nil {
 			t.Errorf("%s: Normalize accepted tiles that need regions", tiles)
 		}
@@ -159,12 +159,15 @@ func TestRegionTilesNeedADesignWithRegions(t *testing.T) {
 		if usesColor := got.TileColor != ""; usesColor != (tiles == BackgroundTilesRegions) {
 			t.Errorf("%s: TileColor = %q", tiles, got.TileColor)
 		}
+		if usesOpacity := got.TileOpacity != 0; usesOpacity == (tiles == BackgroundTilesRegions) {
+			t.Errorf("%s: TileOpacity = %g", tiles, got.TileOpacity)
+		}
 		if usesDamage := got.TileDamage != 0; usesDamage != (tiles == BackgroundTilesHolo) {
 			t.Errorf("%s: TileDamage = %g", tiles, got.TileDamage)
 		}
 	}
 	g := validMosaic()
-	g.BackgroundTiles, g.TileDamage = BackgroundTilesHolo, 1.5
+	g.BackgroundTiles, g.TileOpacity, g.TileDamage = BackgroundTilesHolo, 0.4, 1.5
 	if _, err := g.NormalizeWithRegions(); err == nil {
 		t.Error("NormalizeWithRegions accepted a damage of 1.5")
 	}

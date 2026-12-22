@@ -95,7 +95,7 @@ The virus, drainage, and vault generators have tiles that show the parts of the 
 - `shield`, which gives each part a glowing border that fades inward.
 - `holo`, which adds scan lines to the borders. `--tile-damage`, from 0 to 1, breaks some of its tiles. They come in clusters and are dark, faint, or stuck on bright.
 
-`shield` and `holo` take their colors from the design, so they ignore the other tile flags, and only `holo` uses `--tile-damage`.
+`shield` and `holo` take their colors from the design, so they ignore `--tile-color`, `--tile-variation`, and `--tile-scale`. `--tile-opacity` sets how strong they are. The default, 0.6, keeps them behind the design. Lower it if they still distract from the lines, or raise it to 1 for a bold background.
 
 ### Seeds
 

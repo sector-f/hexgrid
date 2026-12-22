@@ -9,6 +9,7 @@ export function syncTileInputs() {
     if (input) input.disabled = !enabled;
   };
   for (const id of ['tileColor', 'tileVariation', 'tileScale']) enable(id, mosaic);
+  enable('tileOpacity', menu.value === 'shield' || menu.value === 'holo');
   enable('tileDamage', menu.value === 'holo');
   enable('tileSeed', mosaic || menu.value === 'holo');
 }

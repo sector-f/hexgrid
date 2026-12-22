@@ -194,6 +194,7 @@ const (
 	DefaultTileColor     = "#20202a"
 	DefaultTileVariation = 0.45
 	DefaultTileScale     = 0.95
+	DefaultTileOpacity   = 0.6
 )
 
 // BackgroundGrid controls the faint hexagon grid and the tiles that a generator
@@ -228,6 +229,10 @@ type BackgroundGrid struct {
 	// At 1, neighboring tiles touch. A smaller value leaves a gap, through which
 	// the background shows.
 	TileScale float64 `json:",omitempty"`
+	// TileOpacity is the opacity of BackgroundTilesShield and
+	// BackgroundTilesHolo. It is greater than 0 and at most 1. Other tiles
+	// ignore it.
+	TileOpacity float64 `json:",omitempty"`
 	// TileDamage is how much of BackgroundTilesHolo is broken, from 0 to 1. The
 	// seed selects the broken cells. Other tiles ignore it.
 	TileDamage float64 `json:",omitempty"`
@@ -249,6 +254,7 @@ func (g BackgroundGrid) Tiles(pitch float64, seed *int64) geometry.Tiles {
 		Color:     g.TileColor,
 		Variation: g.TileVariation,
 		Radius:    g.TileScale * pitch / sqrt3,
+		Opacity:   g.TileOpacity,
 		Damage:    g.TileDamage,
 		Seed:      uint32(s) ^ uint32(s>>32),
 	}
@@ -298,6 +304,9 @@ func (g BackgroundGrid) NormalizeWithRegions() (BackgroundGrid, error) {
 	}
 	if g.BackgroundTiles != BackgroundTilesHolo {
 		g.TileDamage = 0
+	}
+	if g.BackgroundTiles != BackgroundTilesShield && g.BackgroundTiles != BackgroundTilesHolo {
+		g.TileOpacity = 0
 	}
 	switch g.BackgroundTiles {
 	case "", BackgroundTilesNone:

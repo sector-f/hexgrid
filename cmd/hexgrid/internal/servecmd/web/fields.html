@@ -87,6 +87,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <div class="field"><label for="tileColor">Tile color</label><input id="tileColor" name="TileColor" type="color"></div>
           <div class="field"><label for="tileVariation">Tile variation (0 to 1)</label><input id="tileVariation" name="TileVariation" type="number" min="0.01" max="1" step="0.01" required></div>
           <div class="field"><label for="tileScale">Tile scale (1 fills the cell)</label><input id="tileScale" name="TileScale" type="number" min="0.01" step="0.01" required></div>{{if .}}
-          <div class="field full"><label for="tileDamage">Tile damage (0 to 1, holo only)</label><input id="tileDamage" name="TileDamage" type="number" min="0" max="1" step="0.05" required></div>{{end}}{{end}}
+          <div class="field"><label for="tileOpacity">Tile opacity (0 to 1)</label><input id="tileOpacity" name="TileOpacity" type="number" min="0.05" max="1" step="0.05" required></div>
+          <div class="field"><label for="tileDamage">Tile damage (0 to 1)</label><input id="tileDamage" name="TileDamage" type="number" min="0" max="1" step="0.05" required></div>{{end}}{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option>{{if .}}<option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}{{end}}

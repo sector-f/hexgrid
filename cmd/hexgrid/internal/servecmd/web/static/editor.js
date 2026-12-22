@@ -21,7 +21,7 @@ const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
 
 // The settings form holds these inputs. Each input's id is also its
 // field name in the request that the server renders.
-const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileDamage', 'tileSeed', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap'];
+const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileOpacity', 'tileDamage', 'tileSeed', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap'];
 // regionTiles lists the background tiles that show the regions of a design.
 const regionTiles = ['regions', 'shield', 'holo'];
 const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];

@@ -151,6 +151,7 @@ type editorRequest struct {
 	TileColor                   string            `json:"tileColor"`
 	TileVariation               float64           `json:"tileVariation"`
 	TileScale                   float64           `json:"tileScale"`
+	TileOpacity                 float64           `json:"tileOpacity"`
 	TileDamage                  float64           `json:"tileDamage"`
 	TileSeed                    uint32            `json:"tileSeed"`
 	ComponentRadius             float64           `json:"componentRadius"`
@@ -196,6 +197,7 @@ func defaultEditorRequest() editorRequest {
 		TileColor:                   genopts.DefaultTileColor,
 		TileVariation:               genopts.DefaultTileVariation,
 		TileScale:                   genopts.DefaultTileScale,
+		TileOpacity:                 genopts.DefaultTileOpacity,
 		ComponentRadius:             o.ComponentRadius,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
@@ -824,8 +826,14 @@ func (r editorRequest) options() hexgrid.Options {
 			Color:     r.TileColor,
 			Variation: r.TileVariation,
 			Radius:    r.TileScale * r.Pitch / math.Sqrt(3),
-			Damage:    r.TileDamage,
 			Seed:      r.TileSeed,
+		}
+		// The page keeps the opacity and the damage while other tiles are chosen.
+		switch r.BackgroundTiles {
+		case genopts.BackgroundTilesShield:
+			o.Tiles.Opacity = r.TileOpacity
+		case genopts.BackgroundTilesHolo:
+			o.Tiles.Opacity, o.Tiles.Damage = r.TileOpacity, r.TileDamage
 		}
 	}
 	o.ComponentRadius = r.ComponentRadius

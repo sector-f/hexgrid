@@ -43,6 +43,10 @@ const (
 	// regionLineScale is the width of the scan lines and the borders as a
 	// fraction of the pitch.
 	regionLineScale = 0.045
+	// maxRegionLineRatio limits the width of the scan lines and the borders to
+	// a multiple of the thinnest lines of the design. On a coarse grid, they
+	// would otherwise be much thicker than the traces and hide them.
+	maxRegionLineRatio = 2
 	// regionBorderOpacity is the opacity of the borders.
 	regionBorderOpacity = 0.8
 	// regionBlurScale is the blur radius of the borders as a fraction of the
@@ -301,7 +305,8 @@ func drawRegionLight(canvas *svgo.SVG, scene Scene) {
 		}
 	}
 
-	width := fmt.Sprintf(`stroke-width="%s"`, formatFloat(math.Round(regionLineScale*pitch*unitsPerInch*100)/100))
+	lineWidth := min(regionLineScale*pitch, maxRegionLineRatio*min(scene.TraceStrokeWidth, scene.ComponentStrokeWidth))
+	width := fmt.Sprintf(`stroke-width="%s"`, formatFloat(math.Round(lineWidth*unitsPerInch*100)/100))
 	draw := func(set *pathSet[ink], attribute string) {
 		for _, key := range set.keys {
 			c, err := parseColor(scene.Regions[key.region].Color)
@@ -312,7 +317,7 @@ func drawRegionLight(canvas *svgo.SVG, scene Scene) {
 				fmt.Sprintf(`%s-opacity="%s"`, attribute, formatFloat(math.Round(float64(key.opacity)/opacitySteps*1000)/1000)))
 		}
 	}
-	canvas.Group(`id="background-tiles"`)
+	canvas.Group(`id="background-tiles"`, fmt.Sprintf(`opacity="%s"`, formatFloat(scene.Tiles.Opacity)))
 	canvas.Group(`stroke="none"`)
 	draw(fills, "fill")
 	canvas.Gend()

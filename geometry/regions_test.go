@@ -15,7 +15,7 @@ func regionTestScene(style string) Scene {
 	scene := Scene{
 		Width: 6, Height: 4, Orientation: "pointy", Color: "#ffffff",
 		Grid:    Grid{Pitch: 0.4, Radius: 0.2},
-		Tiles:   Tiles{Style: style, Color: "#202020", Variation: 0.3, Radius: 0.2, Seed: 1},
+		Tiles:   Tiles{Style: style, Color: "#202020", Variation: 0.3, Radius: 0.2, Opacity: 0.6, Seed: 1},
 		Regions: []Region{{Color: "#00ffff"}, {Color: "red"}},
 	}
 	for _, c := range gridCells(scene.Width, scene.Height, 0.4, scene.Orientation, -0.4) {
@@ -186,16 +186,38 @@ func TestDamageAffectsOnlyHoloTiles(t *testing.T) {
 
 func TestTilesValidateDamage(t *testing.T) {
 	for _, damage := range []float64{-0.1, 1.1, math.NaN()} {
-		if err := (Tiles{Style: TileStyleHolo, Damage: damage}).Validate(); err == nil {
+		if err := (Tiles{Style: TileStyleHolo, Opacity: 1, Damage: damage}).Validate(); err == nil {
 			t.Errorf("a damage of %g is valid, want an error", damage)
 		}
 	}
-	for _, tiles := range []Tiles{{Style: TileStyleHolo, Damage: 1}, {Style: TileStyleShield}} {
+	for _, tiles := range []Tiles{{Style: TileStyleHolo, Opacity: 1, Damage: 1}, {Style: TileStyleShield, Opacity: 0.1}} {
 		if err := tiles.Validate(); err != nil {
 			t.Errorf("%+v is invalid: %v", tiles, err)
 		}
 	}
 	if err := (Tiles{Style: "bricks"}).Validate(); err == nil {
 		t.Error("an unknown style is valid, want an error")
+	}
+}
+
+func TestTilesValidateOpacity(t *testing.T) {
+	for _, style := range []string{TileStyleShield, TileStyleHolo} {
+		for _, opacity := range []float64{0, -1, 1.1, math.NaN()} {
+			if err := (Tiles{Style: style, Opacity: opacity}).Validate(); err == nil {
+				t.Errorf("%s: an opacity of %g is valid, want an error", style, opacity)
+			}
+		}
+	}
+}
+
+// TestRegionLinesStayThinNextToTheDesign checks that the scan lines of a coarse
+// grid are limited by the lines of the design, and those of a fine grid are not.
+func TestRegionLinesStayThinNextToTheDesign(t *testing.T) {
+	for stroke, want := range map[float64]string{0.004: "8", 0.1: "18"} {
+		scene := regionTestScene(TileStyleHolo)
+		scene.TraceStrokeWidth, scene.ComponentStrokeWidth = stroke, 2*stroke
+		if svg := Render(scene); !strings.Contains(svg, `<g id="background-scan-lines" fill="none" stroke-width="`+want+`"`) {
+			t.Errorf("with traces %g wide, the scan lines are not %s units wide", stroke, want)
+		}
 	}
 }
