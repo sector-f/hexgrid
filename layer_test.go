@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/svgtest"
 )
 
@@ -222,12 +223,18 @@ func TestLayerTraceCanEndAtEmptyCell(t *testing.T) {
 // trace stops at the middle of its own component's wall. A trace of the second
 // layer that connects components that only the first layer draws would cover
 // the walls of the first layer, so it stops at the outside of each wall and has
-// flat ends, which leaves it flush with the walls.
+// flat ends, which leaves it flush with the walls. A trace that is wider than
+// the wall that covers its end also has flat ends, because the wall would not
+// hide a round cap.
 func TestLayerTraceStopsOutsideLowerWalls(t *testing.T) {
 	left, right := GridPosition{Q: -2}, GridPosition{Q: 2}
 	hidden := []GridComponent{
 		{Position: left, Style: ComponentStyleSingle, Hidden: true},
 		{Position: right, Style: ComponentStyleSingle, Hidden: true},
+	}
+	smaller := []GridComponent{
+		{Position: left, Style: ComponentStyleSingle, RadiusScale: 0.5},
+		{Position: right, Style: ComponentStyleSingle, RadiusScale: 0.5},
 	}
 	trace := GridTrace{Start: left, Path: []GridPosition{right}, Lines: 1, HideTerminal: true}
 	o := DefaultOptions()
@@ -248,6 +255,33 @@ func TestLayerTraceStopsOutsideLowerWalls(t *testing.T) {
 		{"components of a higher layer", func(s *Scene) {
 			s.Layers = append(s.Layers, Layer{Name: "top", Color: "#00ff00", Components: s.Layers[0].Components})
 		}, middle, false},
+		{"smaller components of a higher layer", func(s *Scene) {
+			s.Layers = append(s.Layers, Layer{Name: "top", Color: "#00ff00", Components: smaller})
+		}, outside, true},
+		{"smaller components of a lower layer in between", func(s *Scene) {
+			s.Layers = slices.Insert(s.Layers, 1, Layer{Name: "between", Color: "#00ff00", Components: smaller})
+		}, outside, true},
+		{"wide trace at components of its layer", func(s *Scene) {
+			s.Options.TraceStrokeWidth = 2 * o.ComponentStrokeWidth
+			s.Layers[1].Components = s.Layers[0].Components
+			s.Layers[0].Components = hidden
+		}, middle, true},
+		{"wide trace at filled components of its layer", func(s *Scene) {
+			s.Options.TraceStrokeWidth = 2 * o.ComponentStrokeWidth
+			s.Layers[1].Components = []GridComponent{
+				{Position: left, Style: ComponentStyleFilled},
+				{Position: right, Style: ComponentStyleFilled},
+			}
+			s.Layers[0].Components = hidden
+		}, middle, false},
+		{"wide trace at components of a higher layer", func(s *Scene) {
+			s.Options.TraceStrokeWidth = 2 * o.ComponentStrokeWidth
+			s.Layers = append(s.Layers, Layer{Name: "top", Color: "#00ff00", Components: s.Layers[0].Components})
+		}, middle, true},
+		{"wide trace at components that no layer draws", func(s *Scene) {
+			s.Options.TraceStrokeWidth = 2 * o.ComponentStrokeWidth
+			s.Layers[0].Components = hidden
+		}, middle, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -263,7 +297,8 @@ func TestLayerTraceStopsOutsideLowerWalls(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			drawn := visual.Layers[1].Traces[0]
+			power := slices.IndexFunc(visual.Layers, func(l geometry.Layer) bool { return l.Name == "power" })
+			drawn := visual.Layers[power].Traces[0]
 			if drawn.FlatEnds != tt.wantFlat {
 				t.Errorf("FlatEnds = %t, want %t", drawn.FlatEnds, tt.wantFlat)
 			}
@@ -327,5 +362,55 @@ func TestHiddenComponentsAnchorTracesWithoutDrawing(t *testing.T) {
 	scene.Layers[0].Labels = []GridLabelRequest{{Component: left, Candidates: []GridLabelCandidate{{Text: "X"}}}}
 	if _, err := BuildGeometry(scene); err == nil || !strings.Contains(err.Error(), "hidden component") {
 		t.Errorf("error for a label on a hidden component = %v, want a hidden-component error", err)
+	}
+}
+
+// TestFitFlatEnd checks that fitFlatEnd leaves a line alone if the line meets
+// one side of a hexagon squarely, and that it otherwise keeps the line outside the
+// hexagon and returns a polygon that reaches the hexagon's outline without entering it.
+func TestFitFlatEnd(t *testing.T) {
+	const radius, width = 1.0, 0.4
+	baseAngle := geometry.OrientationBaseAngle("pointy")
+	component := geometry.Component{Radius: radius}
+	side := radius * sqrt3 / 2
+	tests := []struct {
+		name  string
+		track []geometry.Point
+		want  bool
+	}{
+		{"square to a side", []geometry.Point{{X: 3}, {X: side}}, false},
+		{"across a corner", []geometry.Point{{X: 3, Y: 0.45}, {X: side, Y: 0.45}}, true},
+		{"onto a corner", []geometry.Point{{Y: 3}, {Y: radius}}, true},
+		{"oblique to a side", []geometry.Point{{X: side + 1, Y: 1}, {X: side}}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			track, endCap := fitFlatEnd(tt.track, component, baseAngle, 0, width)
+			if got := endCap != nil; got != tt.want {
+				t.Fatalf("got a polygon = %t, want %t", got, tt.want)
+			}
+			if !tt.want {
+				if !slices.Equal(track, tt.track) {
+					t.Errorf("track = %v, want %v", track, tt.track)
+				}
+				return
+			}
+			onOutline := 0
+			for _, point := range endCap {
+				if geometry.PointInsideHexWithMargin(point, geometry.Point{}, radius, baseAngle, 1e-6) {
+					t.Errorf("the polygon's corner %v lies inside the hexagon", point)
+				}
+				if geometry.PointInsideHexWithMargin(point, geometry.Point{}, radius, baseAngle, -1e-6) {
+					onOutline++
+				}
+			}
+			if onOutline < 2 {
+				t.Errorf("%d corners of the polygon lie on the outline, want at least 2", onOutline)
+			}
+			before, after := tt.track[0], track[len(track)-1]
+			if math.Hypot(after.X-before.X, after.Y-before.Y) > math.Hypot(tt.track[1].X-before.X, tt.track[1].Y-before.Y)+1e-9 {
+				t.Errorf("the track ends at %v, which is beyond %v", after, tt.track[1])
+			}
+		})
 	}
 }

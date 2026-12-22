@@ -55,7 +55,7 @@ Every picture sits on a grid of hexagonal cells, and every generator draws with 
 
 - A **component** is a hexagon centered on one cell. It has one, two, or three concentric outlines, or it is a filled hexagon. Depending on the generator, a component can stand for a part on a circuit board, a building, the junction of two streams, or a single dot of a halftone.
 - A **trace** is a line that runs from cell to cell. A trace can run only along the three directions of the grid, so every turn in a trace is a turn of 60 or 120 degrees. A generator often draws a trace as a *bundle* of two or three parallel lines.
-- A **terminal pad** is the small hollow circle at the end of a trace that does not end at a component.
+- A **terminal pad** is the small hollow circle at the end of a trace that does not end at a component. A pad whose radius is at most half the trace stroke width has no room for a hole, so it is a solid dot.
 
 ### Size and pitch
 

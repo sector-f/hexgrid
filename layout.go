@@ -12,7 +12,11 @@ import (
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
-const sqrt3 = 1.7320508075688772935
+const (
+	sqrt3 = 1.7320508075688772935
+	// epsilon absorbs the rounding errors of comparisons between lengths.
+	epsilon = 1e-9
+)
 
 // colorPattern matches the color strings that isValidColor accepts.
 var colorPattern = regexp.MustCompile(`^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$`)
@@ -307,6 +311,10 @@ type preparedLayer struct {
 	// walls holds the components whose walls the layer's traces would cover,
 	// as lowerWalls returns them.
 	walls map[GridPosition]geometry.Component
+	// hollow holds the positions of the layer's components whose outlines the
+	// layer or a higher layer draws, on top of the layer's traces, without a
+	// fill. Such a component shows the part of a trace that lies inside it.
+	hollow map[GridPosition]bool
 }
 
 // wallAt returns the component at whose wall a line of the layer stops when the
@@ -447,6 +455,15 @@ func planScene(layout Scene) (layers []preparedLayer, plans [][]tracePlan, err e
 
 	for l, walls := range lowerWalls(layers) {
 		layers[l].walls = walls
+		layers[l].hollow = make(map[GridPosition]bool)
+		for position, component := range layers[l].components {
+			for _, layer := range layers[l:] {
+				above, drawn := layer.drawn[position]
+				if drawn && above.Style != geometry.ComponentStyleFilled && math.Abs(above.Radius-component.Radius) < epsilon {
+					layers[l].hollow[position] = true
+				}
+			}
+		}
 	}
 	plans, err = planBundles(o, layers)
 	if err != nil {
@@ -570,18 +587,20 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 
 // lowerWalls returns, for each layer, the components whose walls the layer's
 // traces would cover. Those are the components that a lower layer draws at
-// positions where neither the layer itself nor a higher layer draws one. If
-// several lower layers draw a component at a position, the highest of them
-// draws the wall on top.
+// positions where the layer itself draws none and no higher layer draws one of
+// at least the same size. A smaller component of a higher layer lies inside the
+// wall, so it does not hide a trace that covers the wall. If several lower
+// layers draw a component at a position, the largest of them has the outermost
+// wall, which a trace reaches first.
 func lowerWalls(layers []preparedLayer) []map[GridPosition]geometry.Component {
 	result := make([]map[GridPosition]geometry.Component, len(layers))
 	below := make(map[GridPosition]geometry.Component)
 	for l, layer := range layers {
 		walls := make(map[GridPosition]geometry.Component)
 		for position, component := range below {
-			covered := false
-			for _, higher := range layers[l:] {
-				if _, drawn := higher.drawn[position]; drawn {
+			_, covered := layer.drawn[position]
+			for _, higher := range layers[l+1:] {
+				if above, drawn := higher.drawn[position]; drawn && above.Radius >= component.Radius-epsilon {
 					covered = true
 					break
 				}
@@ -592,7 +611,9 @@ func lowerWalls(layers []preparedLayer) []map[GridPosition]geometry.Component {
 		}
 		result[l] = walls
 		for position, component := range layer.drawn {
-			below[position] = component
+			if lower, drawn := below[position]; !drawn || component.Radius >= lower.Radius-epsilon {
+				below[position] = component
+			}
 		}
 	}
 	return result
@@ -604,10 +625,16 @@ func lowerWalls(layers []preparedLayer) []map[GridPosition]geometry.Component {
 // A layer draws its traces beneath its own components, so a component's wall
 // covers the end of a line that stops at the component. The line stops at the
 // middle of the wall, and the wall hides the line's round cap, so the line
-// appears to end flush with the outside of the wall. If a lower layer draws the
-// component instead, the line would cover the wall. The line then stops at the
-// outside of the wall, and drawLayer gives the line flat ends so that it stops
-// flush there.
+// appears to end flush with the outside of the wall. The cap reaches half the
+// line's width into the component, so the wall of a hollow component does not
+// hide it if the wall is thinner than the line, and drawLayer then gives the
+// line flat ends. A line that stops at a hidden component that no layer draws
+// keeps its round caps, because there is no wall for it to meet.
+//
+// If a lower layer draws the component instead, the line would cover the wall.
+// The line then stops at the outside of the wall, and drawLayer gives the line
+// flat ends so that it stops flush there. fitFlatEnd shapes a flat end to the
+// wall.
 func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Trace, []geometry.Terminal, error) {
 	baseAngle := geometry.OrientationBaseAngle(o.Orientation)
 	// boundary returns the outline at which a line stops at the component at
@@ -618,7 +645,7 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 		if onLowerWall {
 			return wall, -o.ComponentStrokeWidth / 2, true
 		}
-		return wall, 0, false
+		return wall, 0, layer.hollow[position] && o.TraceStrokeWidth > o.ComponentStrokeWidth
 	}
 	terminal := func(point geometry.Point) geometry.Terminal {
 		return geometry.Terminal{X: point.X, Y: point.Y, Radius: o.NodeRadius}
@@ -646,6 +673,7 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			offset := (float64(line) - float64(trace.Lines-1)/2) * o.TraceSpacing
 			track := geometry.OffsetPolyline(plan.centerline, offset)
 			flatEnds := false
+			var endCaps [][]geometry.Point
 			if sourceFound {
 				// Clip the source end at the source boundary. The SVG stroke
 				// extends across that boundary by half its width, keeping the
@@ -656,6 +684,15 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 				track, err = clipTrackStartToComponent(track, sourceWall, baseAngle, sourceMargin)
 				if err != nil {
 					return nil, nil, traceErrorf(traceIndex, "line %d: %w", line+1, err)
+				}
+				if flatEnd {
+					slices.Reverse(track)
+					var endCap []geometry.Point
+					track, endCap = fitFlatEnd(track, sourceWall, baseAngle, sourceMargin, o.TraceStrokeWidth)
+					slices.Reverse(track)
+					if endCap != nil {
+						endCaps = append(endCaps, endCap)
+					}
 				}
 			} else {
 				// A line that starts at a free cell starts in a terminal pad,
@@ -672,6 +709,13 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 				if err != nil {
 					return nil, nil, traceErrorf(traceIndex, "line %d: %w", line+1, err)
 				}
+				if flatEnd {
+					var endCap []geometry.Point
+					track, endCap = fitFlatEnd(track, destinationWall, baseAngle, destinationMargin, o.TraceStrokeWidth)
+					if endCap != nil {
+						endCaps = append(endCaps, endCap)
+					}
+				}
 			} else if destinationFound {
 				endpoint := track[len(track)-1]
 				if !geometry.PointInsideHexWithMargin(endpoint, geometry.Point{X: destination.X, Y: destination.Y}, destination.Radius, baseAngle, o.NodeRadius+o.TraceStrokeWidth/2) {
@@ -682,7 +726,7 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			// Flat caps also suit the line's other end. A terminal pad's ring
 			// covers the end of a line that meets the pad, and the layer's
 			// own component covers the end of a line that stops at its wall.
-			traces = append(traces, geometry.Trace{Points: track, HideTerminal: atBorder, FlatEnds: flatEnds})
+			traces = append(traces, geometry.Trace{Points: track, HideTerminal: atBorder, FlatEnds: flatEnds, EndCaps: endCaps})
 			if !atBorder {
 				terminals = append(terminals, terminal(track[len(track)-1]))
 			}
@@ -980,4 +1024,87 @@ func clipTrackEndToComponent(track []geometry.Point, component geometry.Componen
 		return result, nil
 	}
 	return nil, fmt.Errorf("trace path never enters its destination component from outside")
+}
+
+// fitFlatEnd shapes the flat end of a line to the wall of the component at which
+// the line stops. The track's last point lies on the component's outline, which
+// margin insets as in PointInsideHexWithMargin, and width is the width of the
+// line.
+//
+// If the outline crosses the whole width of the line at a right angle, the flat
+// end already meets it, and fitFlatEnd returns the track unchanged and no
+// polygon. Otherwise it shortens the track so that no corner of the flat end
+// lies inside the outline, and it returns the polygon that fills the gap between
+// the end and the outline.
+func fitFlatEnd(track []geometry.Point, component geometry.Component, baseAngle, margin, width float64) ([]geometry.Point, []geometry.Point) {
+	last := len(track) - 1
+	end, delta := track[last], sub(track[last], track[last-1])
+	length := math.Hypot(delta.X, delta.Y)
+	if length < epsilon {
+		return track, nil
+	}
+	along := geometry.Point{X: delta.X / length, Y: delta.Y / length}
+	at := func(x, y float64) geometry.Point {
+		return geometry.Point{X: end.X + x*along.X - y*along.Y, Y: end.Y + x*along.Y + y*along.X}
+	}
+
+	// The corners of the outline, with X measured along the line from its end
+	// and Y measured across the line.
+	radius := component.Radius - margin*2/sqrt3
+	corners := make([]geometry.Point, 6)
+	for i := range corners {
+		angle := baseAngle + math.Pi/6 + float64(i)*math.Pi/3
+		corner := sub(geometry.Point{X: component.X + radius*math.Cos(angle), Y: component.Y + radius*math.Sin(angle)}, end)
+		corners[i] = geometry.Point{X: corner.X*along.X + corner.Y*along.Y, Y: corner.Y*along.X - corner.X*along.Y}
+	}
+	// entry returns the X at which the outline begins at a given Y. A line can
+	// be wider than the outline, and beyond the outline, entry returns the X of
+	// the nearest corner.
+	entry := func(y float64) float64 {
+		nearest := slices.MinFunc(corners, func(a, b geometry.Point) int {
+			return cmp.Compare(math.Abs(a.Y-y), math.Abs(b.Y-y))
+		})
+		x, found := nearest.X, false
+		for i, a := range corners {
+			b := corners[(i+1)%len(corners)]
+			if math.Abs(a.Y-b.Y) < epsilon || y < min(a.Y, b.Y) || y > max(a.Y, b.Y) {
+				continue
+			}
+			crossing := a.X + (b.X-a.X)*(y-a.Y)/(b.Y-a.Y)
+			if !found || crossing < x {
+				x, found = crossing, true
+			}
+		}
+		return x
+	}
+
+	half := width / 2
+	wall := []geometry.Point{{X: entry(-half), Y: -half}, {X: entry(half), Y: half}}
+	for _, corner := range corners {
+		if math.Abs(corner.Y) < half && corner.X <= entry(corner.Y)+epsilon {
+			wall = append(wall, corner)
+		}
+	}
+	slices.SortFunc(wall, func(a, b geometry.Point) int { return cmp.Compare(a.Y, b.Y) })
+	near, far := wall[0].X, wall[0].X
+	for _, point := range wall {
+		near, far = min(near, point.X), max(far, point.X)
+	}
+	// The renderer rounds coordinates to a thousandth of an inch, so a smaller
+	// gap is not visible. A line that turns too close to the wall has no room to
+	// be shortened, so it keeps its end.
+	if far-near < 0.0005 || length+near < epsilon {
+		return track, nil
+	}
+
+	// The polygon overlaps the line, so that no seam shows between them.
+	overlap := min(half, (length+near)/2)
+	endCap := []geometry.Point{at(near-overlap, -half)}
+	for _, point := range wall {
+		endCap = append(endCap, at(point.X, point.Y))
+	}
+	endCap = append(endCap, at(near-overlap, half))
+	shortened := slices.Clone(track)
+	shortened[last] = at(near, 0)
+	return shortened, endCap
 }

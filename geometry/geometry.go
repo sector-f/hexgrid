@@ -102,16 +102,20 @@ type Component struct {
 // The renderer draws a trace with round line caps, so each end of the line extends
 // half the stroke width past its end point. If FlatEnds is true, the renderer draws
 // the trace with flat (butt) line caps instead, so that both ends stop exactly at
-// their end points.
+// their end points. A flat end is perpendicular to the line, so it does not meet
+// a wall that crosses the line at another angle or that turns a corner. EndCaps
+// holds polygons that the renderer fills with the trace's color to close the gap
+// between such an end and the wall.
 //
 // If Closed is true, the last point of the trace equals its first point, and the
 // renderer draws the trace as a closed outline. The two ends of the trace then
 // join at that point in the same way as the segments join at any other corner,
-// and the renderer ignores HideTerminal and FlatEnds.
+// and the renderer ignores HideTerminal, FlatEnds, and EndCaps.
 type Trace struct {
 	Points       []Point
 	HideTerminal bool
 	FlatEnds     bool
+	EndCaps      [][]Point
 	Closed       bool
 }
 
@@ -547,6 +551,9 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 			style = "stroke-linecap:butt"
 		}
 		drawPolyline(canvas, points, style)
+		for _, endCap := range trace.EndCaps {
+			drawPolygon(canvas, endCap, "fill:"+html.EscapeString(color)+";stroke:none")
+		}
 	}
 	canvas.Gend()
 }
@@ -571,10 +578,18 @@ func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, c
 	canvas.Gend()
 }
 
-// drawTerminals draws one group of hollow terminal pads.
+// drawTerminals draws one group of terminal pads. A pad is a hollow ring, unless
+// its outline is so wide that it leaves no hole. drawTerminals draws such a pad
+// as a disc, because some SVG renderers leave a gap in the middle of a circle
+// whose stroke is wider than its diameter.
 func drawTerminals(canvas *svgo.SVG, scene Scene, id, color, filterID string, terminals []Terminal) {
 	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID)...)
 	for _, terminal := range terminals {
+		if terminal.Radius <= scene.TraceStrokeWidth/2 {
+			canvas.Circle(userUnits(terminal.X), userUnits(terminal.Y), userUnits(terminal.Radius+scene.TraceStrokeWidth/2),
+				fmt.Sprintf("fill:%s;stroke:none", html.EscapeString(color)))
+			continue
+		}
 		canvas.Circle(userUnits(terminal.X), userUnits(terminal.Y), userUnits(terminal.Radius))
 	}
 	canvas.Gend()

@@ -350,3 +350,46 @@ func TestTryPlaceLabelRejectsInsideFilledComponent(t *testing.T) {
 		}
 	}
 }
+
+// TestRenderDrawsSmallPadsAsDiscs checks that a terminal pad whose outline
+// leaves no hole is drawn as a filled disc of the same outer radius, and that a
+// larger pad stays a ring.
+func TestRenderDrawsSmallPadsAsDiscs(t *testing.T) {
+	scene := Scene{
+		Width: 2, Height: 2, Orientation: "pointy", Color: "#396CF8", TraceStrokeWidth: 0.05,
+		Layers: []Layer{{
+			Name:      "base",
+			Terminals: []Terminal{{X: 0.5, Y: 1, Radius: 0.02}, {X: 1.5, Y: 1, Radius: 0.03}},
+		}},
+	}
+	circles := regexp.MustCompile(`<circle [^>]*>`).FindAllString(Render(scene), -1)
+	if len(circles) != 2 {
+		t.Fatalf("got %d circles, want 2: %v", len(circles), circles)
+	}
+	if !strings.Contains(circles[0], `r="45"`) || !strings.Contains(circles[0], "fill:#396CF8;stroke:none") {
+		t.Errorf("the small pad is not a disc of radius 45: %s", circles[0])
+	}
+	if !strings.Contains(circles[1], `r="30"`) || strings.Contains(circles[1], "style") {
+		t.Errorf("the large pad is not a plain ring of radius 30: %s", circles[1])
+	}
+}
+
+// TestRenderFillsEndCaps checks that the end caps of a trace are polygons that
+// are filled with the layer's color.
+func TestRenderFillsEndCaps(t *testing.T) {
+	scene := Scene{
+		Width: 2, Height: 2, Orientation: "pointy", Color: "#396CF8", TraceStrokeWidth: 0.05,
+		Layers: []Layer{{
+			Name: "base",
+			Traces: []Trace{{
+				Points: []Point{{X: 0.5, Y: 1}, {X: 1.5, Y: 1}}, HideTerminal: true, FlatEnds: true,
+				EndCaps: [][]Point{{{X: 1.5, Y: 0.975}, {X: 1.6, Y: 1}, {X: 1.5, Y: 1.025}}},
+			}},
+		}},
+	}
+	polygons := regexp.MustCompile(`<polygon [^>]*>`).FindAllString(Render(scene), -1)
+	if len(polygons) != 1 || !strings.Contains(polygons[0], `points="1500,975 1600,1000 1500,1025"`) ||
+		!strings.Contains(polygons[0], "fill:#396CF8;stroke:none") {
+		t.Errorf("polygons = %v, want one filled end cap", polygons)
+	}
+}

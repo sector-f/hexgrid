@@ -5,7 +5,7 @@
      width="960.000"
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;virus&#34;,&#34;algorithmVersion&#34;:2,&#34;seed&#34;:1,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#1C71D8&#34;,&#34;AccentColor&#34;:&#34;#E01B24&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.5,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.025,&#34;AccentGlowOpacity&#34;:0.5,&#34;Pitch&#34;:0.18,&#34;ComponentStrokeWidth&#34;:0.005,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.004,&#34;TraceSpacing&#34;:0.014,&#34;NodeRadius&#34;:0.018,&#34;ShowBackgroundGrid&#34;:false,&#34;GridColor&#34;:&#34;&#34;,&#34;GridStrokeWidth&#34;:0.003,&#34;GridScale&#34;:0.92,&#34;Subnets&#34;:12,&#34;GrowFromCenter&#34;:false,&#34;MinDevices&#34;:10,&#34;MaxDevices&#34;:15,&#34;IoTReduction&#34;:0.7,&#34;DeviceSpacing&#34;:0.08,&#34;Steps&#34;:40,&#34;Virulence&#34;:1,&#34;AgeRings&#34;:true,&#34;FlowLines&#34;:true,&#34;Packets&#34;:true,&#34;Heat&#34;:true,&#34;SubnetLabels&#34;:true,&#34;OriginLabel&#34;:&#34;ORIGIN&#34;,&#34;HostLabels&#34;:false,&#34;LabelFont&#34;:&#34;DejaVu Sans Mono&#34;,&#34;LabelFontSize&#34;:5,&#34;Seed&#34;:1}}</metadata><defs><filter id="warm-wires-hexgrid-neon-glow" x="-100.000" y="-100.000" width="10200.000" height="8200.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="25.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="warm-marks-hexgrid-neon-glow" x="-100.000" y="-100.000" width="10200.000" height="8200.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="25.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hot-wires-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.950"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hot-marks-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.950"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;virus&#34;,&#34;algorithmVersion&#34;:3,&#34;seed&#34;:1,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#1C71D8&#34;,&#34;AccentColor&#34;:&#34;#E01B24&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.5,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.025,&#34;AccentGlowOpacity&#34;:0.5,&#34;Pitch&#34;:0.18,&#34;ComponentStrokeWidth&#34;:0.005,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.004,&#34;TraceSpacing&#34;:0.014,&#34;NodeRadius&#34;:0.018,&#34;ShowBackgroundGrid&#34;:false,&#34;GridColor&#34;:&#34;&#34;,&#34;GridStrokeWidth&#34;:0.003,&#34;GridScale&#34;:0.92,&#34;Subnets&#34;:12,&#34;GrowFromCenter&#34;:false,&#34;MinDevices&#34;:10,&#34;MaxDevices&#34;:15,&#34;IoTReduction&#34;:0.7,&#34;DeviceSpacing&#34;:0.08,&#34;Steps&#34;:40,&#34;Virulence&#34;:1,&#34;AgeRings&#34;:true,&#34;FlowLines&#34;:true,&#34;Packets&#34;:true,&#34;Heat&#34;:true,&#34;SubnetLabels&#34;:true,&#34;OriginLabel&#34;:&#34;ORIGIN&#34;,&#34;HostLabels&#34;:false,&#34;LabelFont&#34;:&#34;DejaVu Sans Mono&#34;,&#34;LabelFontSize&#34;:5,&#34;Seed&#34;:1}}</metadata><defs><filter id="warm-wires-hexgrid-neon-glow" x="-100.000" y="-100.000" width="10200.000" height="8200.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="25.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="warm-marks-hexgrid-neon-glow" x="-100.000" y="-100.000" width="10200.000" height="8200.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="25.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.500"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hot-wires-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.950"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hot-marks-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.950"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
@@ -393,22 +393,22 @@
 <g id="network-terminal-pads" fill="none" stroke="#1C71D8" stroke-width="4" >
 </g>
 <g id="cold-wires-traces" fill="none" stroke="#650C10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" >
-<polyline points="9198,1066 9214,1038 9081,808" />
-<polyline points="9210,1073 9230,1038 9093,801" />
-<polyline points="9222,1080 9246,1038 9105,794" />
-<polyline points="8995,659 8889,476" />
-<polyline points="9007,652 8901,469" />
-<polyline points="9019,645 8913,462" />
-<polyline points="9136,726 9230,726 9289,625" />
-<polyline points="9382,571 9500,571 9559,672" />
+<polyline points="9199,1063 9214,1038 9082,810" style="stroke-linecap:butt" />
+<polyline points="9211,1070 9230,1038 9094,803" style="stroke-linecap:butt" />
+<polyline points="9224,1077 9246,1038 9106,796" style="stroke-linecap:butt" />
+<polyline points="8994,657 8889,476" style="stroke-linecap:butt" />
+<polyline points="9006,650 8901,469" style="stroke-linecap:butt" />
+<polyline points="9018,643 8913,462" style="stroke-linecap:butt" />
+<polyline points="9138,726 9230,726 9288,627" style="stroke-linecap:butt" />
+<polyline points="9385,571 9500,571 9558,670" style="stroke-linecap:butt" />
 <polyline points="8901,361 8960,259 9109,259" />
-<polyline points="9351,625 9410,726 9332,862" />
-<polyline points="9280,1194 9649,1194" />
-<polyline points="9070,1316 8886,1635" />
-<polyline points="9000,1194 8662,1194" />
-<polyline points="8569,1140 8271,625" />
-<polyline points="9664,1221 9531,1452" />
-<polyline points="9469,1560 9410,1662 9668,2109" />
+<polyline points="9352,627 9410,726 9332,862" style="stroke-linecap:butt" />
+<polyline points="9283,1194 9649,1194" style="stroke-linecap:butt" />
+<polyline points="9069,1318 8886,1635" style="stroke-linecap:butt" />
+<polyline points="8997,1194 8665,1194" style="stroke-linecap:butt" />
+<polyline points="8568,1138 8272,627" style="stroke-linecap:butt" />
+<polyline points="9664,1221 9532,1450" style="stroke-linecap:butt" />
+<polyline points="9468,1562 9410,1662 9668,2109" style="stroke-linecap:butt" />
 </g>
 <g id="cold-wires-components" fill="none" stroke="#650C10" stroke-width="5" stroke-linejoin="round" >
 </g>
@@ -451,26 +451,26 @@
 <g id="cold-marks-terminal-pads" fill="none" stroke="#650C10" stroke-width="4" >
 </g>
 <g id="warm-wires-traces" fill="none" stroke="#E01B24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#warm-wires-hexgrid-neon-glow)" >
-<polyline points="7891,401 8698,401 9093,1085" style="stroke-linecap:butt" />
-<polyline points="7891,415 8690,415 9081,1092" style="stroke-linecap:butt" />
-<polyline points="7891,429 8682,429 9069,1099" style="stroke-linecap:butt" />
-<polyline points="6451,2902 6886,2902 7174,2403" />
-<polyline points="6451,2916 6894,2916 7186,2410" />
-<polyline points="4891,3811 4640,3376 4859,2997" />
-<polyline points="5011,2895 5709,2895" />
-<polyline points="5011,2909 5709,2909" />
-<polyline points="5011,2923 5709,2923" />
-<polyline points="4809,2916 4471,2916" />
-<polyline points="4809,2902 4471,2902" />
-<polyline points="4325,3000 4284,3072 3916,3072 3826,2916 2746,2916 2656,2760 2476,2760 2386,2604 2026,2604 1936,2448 1396,2448 1175,2065" />
-<polyline points="4313,2993 4276,3058 3924,3058 3834,2902 2754,2902 2664,2746 2484,2746 2394,2590 2034,2590 1944,2434 1404,2434 1187,2058" />
-<polyline points="5911,2902 6249,2902" />
-<polyline points="5911,2916 6249,2916" />
-<polyline points="5747,2828 5614,2597 6162,1648 6342,1648 7062,401 7689,401" />
-<polyline points="5759,2821 5630,2597 6170,1662 6350,1662 7070,415 7689,415" />
-<polyline points="5771,2814 5646,2597 6178,1676 6358,1676 7078,429 7689,429" />
-<polyline points="7110,2285 6796,2285" />
-<polyline points="7320,2164 7430,1974 7356,1845" />
+<polyline points="7894,401 8698,401 9081,1063" style="stroke-linecap:butt" />
+<polyline points="7894,415 8690,415 9069,1070" style="stroke-linecap:butt" />
+<polyline points="7894,429 8682,429 9056,1077" style="stroke-linecap:butt" />
+<polyline points="6454,2902 6886,2902 7173,2405" style="stroke-linecap:butt" />
+<polyline points="6454,2916 6894,2916 7185,2412" style="stroke-linecap:butt" />
+<polyline points="4890,3809 4640,3376 4858,2999" style="stroke-linecap:butt" />
+<polyline points="5014,2895 5706,2895" style="stroke-linecap:butt" />
+<polyline points="5014,2909 5706,2909" style="stroke-linecap:butt" />
+<polyline points="5014,2923 5706,2923" style="stroke-linecap:butt" />
+<polyline points="4806,2916 4474,2916" style="stroke-linecap:butt" />
+<polyline points="4806,2902 4474,2902" style="stroke-linecap:butt" />
+<polyline points="4324,3002 4284,3072 3916,3072 3826,2916 2746,2916 2656,2760 2476,2760 2386,2604 2026,2604 1936,2448 1396,2448 1176,2067" style="stroke-linecap:butt" />
+<polyline points="4312,2995 4276,3058 3924,3058 3834,2902 2754,2902 2664,2746 2484,2746 2394,2590 2034,2590 1944,2434 1404,2434 1188,2060" style="stroke-linecap:butt" />
+<polyline points="5914,2902 6246,2902" style="stroke-linecap:butt" />
+<polyline points="5914,2916 6246,2916" style="stroke-linecap:butt" />
+<polyline points="5746,2826 5614,2597 6162,1648 6342,1648 7062,401 7686,401" style="stroke-linecap:butt" />
+<polyline points="5758,2819 5630,2597 6170,1662 6350,1662 7070,415 7686,415" style="stroke-linecap:butt" />
+<polyline points="5770,2812 5646,2597 6178,1676 6358,1676 7078,429 7686,429" style="stroke-linecap:butt" />
+<polyline points="7107,2285 6798,2285" style="stroke-linecap:butt" />
+<polyline points="7321,2162 7430,1974 7356,1845" style="stroke-linecap:butt" />
 </g>
 <g id="warm-wires-components" fill="none" stroke="#E01B24" stroke-width="5" stroke-linejoin="round" filter="url(#warm-wires-hexgrid-neon-glow)" >
 </g>
@@ -498,41 +498,41 @@
 <g id="warm-marks-terminal-pads" fill="none" stroke="#E01B24" stroke-width="4" filter="url(#warm-marks-hexgrid-neon-glow)" >
 </g>
 <g id="hot-wires-traces" fill="none" stroke="#E95F66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#hot-wires-hexgrid-neon-glow)" >
-<polyline points="7711,4156 8510,4156 8710,4502" />
-<polyline points="5231,2353 5540,1818 5340,1471" />
-<polyline points="1099,1981 766,1981 744,1943" style="stroke-linecap:butt" />
-<polyline points="1099,1967 774,1967 756,1936" style="stroke-linecap:butt" />
-<polyline points="4899,4000 4280,4000 4241,4068" style="stroke-linecap:butt" />
-<polyline points="4291,4142 4378,4142 4463,4289" />
-<polyline points="4928,2864 5123,2525" style="stroke-linecap:butt" />
-<polyline points="4940,2871 5135,2532" style="stroke-linecap:butt" />
-<polyline points="5840,2947 6084,3369 6444,3369 6534,3525 7254,3525 7565,4065" style="stroke-linecap:butt" />
-<polyline points="5828,2954 6076,3383 6436,3383 6526,3539 7246,3539 7553,4072" style="stroke-linecap:butt" />
-<polyline points="8920,4624 8960,4624 9109,4366" />
-<polyline points="8850,4745 9019,5037" />
-<polyline points="9171,4366 9289,4570" />
-<polyline points="7289,2339 7528,2753 7479,2838" style="stroke-linecap:butt" />
-<polyline points="7277,2346 7512,2753 7467,2831" style="stroke-linecap:butt" />
-<polyline points="7387,2983 7250,3221 7179,3221" />
-<polyline points="7516,2909 7610,2909 7747,2671" />
-<polyline points="7473,2983 7520,3065 7794,3065" />
-<polyline points="7387,2835 7340,2753 7222,2753" />
-<polyline points="7306,1818 7042,1818" style="stroke-linecap:butt" />
-<polyline points="7357,1788 7430,1662 7293,1424" style="stroke-linecap:butt" />
-<polyline points="7876,2604 7952,2604" />
-<polyline points="5410,1350 5810,1350 5857,1432" />
-<polyline points="5130,1350 4910,1350 4863,1432" />
-<polyline points="5200,1471 5090,1662 5137,1743" />
-<polyline points="744,1693 1032,1194 717,648" />
-<polyline points="756,1700 1048,1194 729,641" />
-<polyline points="637,645 590,726 727,964" />
-<polyline points="637,496 500,259 406,259" />
-<polyline points="594,571 500,571 363,808" />
-<polyline points="766,571 860,571 919,672" />
-<polyline points="610,1939 500,2129 559,2231" />
-<polyline points="528,2285 410,2285 363,2204" />
-<polyline points="820,1818 860,1818 950,1662 1099,1662" />
-<polyline points="363,957 410,1038 351,1140" />
+<polyline points="7714,4156 8510,4156 8709,4500" style="stroke-linecap:butt" />
+<polyline points="5232,2351 5540,1818 5341,1474" style="stroke-linecap:butt" />
+<polyline points="1026,1981 766,1981 745,1945" style="stroke-linecap:butt" />
+<polyline points="1026,1967 774,1967 757,1938" style="stroke-linecap:butt" />
+<polyline points="4779,4000 4280,4000 4242,4066" style="stroke-linecap:butt" />
+<polyline points="4294,4142 4378,4142 4463,4289" style="stroke-linecap:butt" />
+<polyline points="4956,2815 5122,2528" style="stroke-linecap:butt" />
+<polyline points="4968,2822 5134,2535" style="stroke-linecap:butt" />
+<polyline points="5868,2995 6084,3369 6444,3369 6534,3525 7254,3525 7564,4062" style="stroke-linecap:butt" />
+<polyline points="5856,3002 6076,3383 6436,3383 6526,3539 7246,3539 7552,4069" style="stroke-linecap:butt" />
+<polyline points="8923,4624 8960,4624 9108,4368" style="stroke-linecap:butt" />
+<polyline points="8851,4747 9018,5035" style="stroke-linecap:butt" />
+<polyline points="9172,4368 9288,4567" style="stroke-linecap:butt" />
+<polyline points="7327,2405 7528,2753 7480,2836" style="stroke-linecap:butt" />
+<polyline points="7315,2412 7512,2753 7468,2829" style="stroke-linecap:butt" />
+<polyline points="7386,2985 7250,3221 7182,3221" style="stroke-linecap:butt" />
+<polyline points="7518,2909 7610,2909 7746,2673" style="stroke-linecap:butt" />
+<polyline points="7474,2985 7520,3065 7792,3065" style="stroke-linecap:butt" />
+<polyline points="7386,2832 7340,2753 7225,2753" style="stroke-linecap:butt" />
+<polyline points="7306,1818 7045,1818" style="stroke-linecap:butt" />
+<polyline points="7357,1788 7430,1662 7294,1426" style="stroke-linecap:butt" />
+<polyline points="7878,2604 7952,2604" style="stroke-linecap:butt" />
+<polyline points="5413,1350 5810,1350 5856,1429" style="stroke-linecap:butt" />
+<polyline points="5127,1350 4910,1350 4864,1429" style="stroke-linecap:butt" />
+<polyline points="5199,1474 5090,1662 5136,1741" style="stroke-linecap:butt" />
+<polyline points="745,1690 1032,1194 718,650" style="stroke-linecap:butt" />
+<polyline points="757,1697 1048,1194 730,643" style="stroke-linecap:butt" />
+<polyline points="636,647 590,726 726,962" style="stroke-linecap:butt" />
+<polyline points="636,494 500,259 408,259" style="stroke-linecap:butt" />
+<polyline points="592,571 500,571 364,806" style="stroke-linecap:butt" />
+<polyline points="768,571 860,571 918,670" style="stroke-linecap:butt" />
+<polyline points="609,1941 500,2129 558,2229" style="stroke-linecap:butt" />
+<polyline points="525,2285 410,2285 364,2206" style="stroke-linecap:butt" />
+<polyline points="823,1818 860,1818 950,1662 1099,1662" style="stroke-linecap:butt" />
+<polyline points="364,959 410,1038 352,1138" style="stroke-linecap:butt" />
 </g>
 <g id="hot-wires-components" fill="none" stroke="#E95F66" stroke-width="5" stroke-linejoin="round" filter="url(#hot-wires-hexgrid-neon-glow)" >
 </g>
