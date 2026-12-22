@@ -83,7 +83,7 @@ func TestGlowStylesDrawTheirPartsInOrder(t *testing.T) {
 	}{
 		{"", soft, 1},
 		{GlowStyleSoft, soft, 1},
-		{GlowStyleSaber, join([]string{"base-halo"}, shapes("base-halo-"), shapes("base-")) + " " + core, 1},
+		{GlowStyleLaser, join([]string{"base-halo"}, shapes("base-halo-"), shapes("base-")) + " " + core, 1},
 		{GlowStyleCrisp, join(shapes("base-")) + " " + core, 0},
 	}
 	for _, test := range tests {
@@ -106,7 +106,7 @@ func TestSoftIsTheDefaultGlowStyle(t *testing.T) {
 }
 
 func TestALayerWithoutGlowIgnoresTheGlowStyle(t *testing.T) {
-	plain, styled := glowTestScene(""), glowTestScene(GlowStyleSaber)
+	plain, styled := glowTestScene(""), glowTestScene(GlowStyleLaser)
 	plain.Layers[0].GlowEnabled, styled.Layers[0].GlowEnabled = false, false
 	if Render(plain) != Render(styled) {
 		t.Error("the glow style changes a layer whose glow is off")

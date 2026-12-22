@@ -34,8 +34,11 @@ func BindOutline(flags *pflag.FlagSet, c *genopts.Canvas) {
 	flags.Float64Var(&c.BottomWidth, "bottom-width", c.BottomWidth, "Width of the bottom edge of the design, in inches; 0 uses the full canvas width.")
 }
 
-// BindPalette defines --base-color, --accent-color, --glow-style, and the flags
-// of the base and accent glows, which write into p. The two colors mean something
+// GlowStyleUsage explains the values of the flags that select a glow style.
+const GlowStyleUsage = "soft puts a blur behind the lines, laser draws white lines with a glowing colored edge, and crisp is laser without the blur."
+
+// BindPalette defines --base-color, --accent-color, and the flags of the base
+// and accent glows, which write into p. The two colors mean something
 // different in each generator, so the caller passes the help text of
 // --base-color as baseUsage and the help text of --accent-color as
 // accentUsage.
@@ -45,10 +48,11 @@ func BindPalette(flags *pflag.FlagSet, p *genopts.Palette, baseUsage, accentUsag
 	flags.BoolVar(&p.BaseGlow, "base-glow", p.BaseGlow, "Enable neon glow on the parts drawn in the base color.")
 	flags.Float64Var(&p.BaseGlowBlurRadius, "base-glow-blur-radius", p.BaseGlowBlurRadius, "Base-color neon glow Gaussian blur radius, in inches.")
 	flags.Float64Var(&p.BaseGlowOpacity, "base-glow-opacity", p.BaseGlowOpacity, "Base-color neon glow opacity from 0 to 1.")
+	flags.StringVar(&p.BaseGlowStyle, "base-glow-style", p.BaseGlowStyle, "Base-color glow style: "+GlowStyleUsage)
 	flags.BoolVar(&p.AccentGlow, "accent-glow", p.AccentGlow, "Enable neon glow on the parts drawn in the accent color.")
 	flags.Float64Var(&p.AccentGlowBlurRadius, "accent-glow-blur-radius", p.AccentGlowBlurRadius, "Accent-color neon glow Gaussian blur radius, in inches.")
 	flags.Float64Var(&p.AccentGlowOpacity, "accent-glow-opacity", p.AccentGlowOpacity, "Accent-color neon glow opacity from 0 to 1.")
-	flags.StringVar(&p.GlowStyle, "glow-style", p.GlowStyle, "How the glow looks: soft (a blur behind the lines), saber (white lines with a glowing colored edge), or crisp (saber without the blur). It affects only the parts whose glow is on.")
+	flags.StringVar(&p.AccentGlowStyle, "accent-glow-style", p.AccentGlowStyle, "Accent-color glow style: "+GlowStyleUsage)
 }
 
 // BindLattice defines --pitch and the flags that size the components, traces,

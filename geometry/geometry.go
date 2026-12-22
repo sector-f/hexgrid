@@ -715,7 +715,7 @@ func glowDefinitions(scene Scene) string {
 
 // glowFilter returns the glow filter definition of one layer. The filter of
 // GlowStyleSoft blurs the lines and draws the lines themselves above the blur.
-// The filter of GlowStyleSaber only blurs, because the layer draws its halo
+// The filter of GlowStyleLaser only blurs, because the layer draws its halo
 // apart from its lines.
 func glowFilter(scene Scene, id string, layer Layer) string {
 	blurRadius, opacity := layer.GlowBlurRadius, layer.GlowOpacity

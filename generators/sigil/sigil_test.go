@@ -101,6 +101,31 @@ func TestGenerateRejectsTooSmallCanvas(t *testing.T) {
 	}
 }
 
+// TestEachGlowHasItsOwnStyle checks that each layer gets the style of its own
+// glow.
+func TestEachGlowHasItsOwnStyle(t *testing.T) {
+	o := DefaultOptions()
+	seed := int64(1)
+	o.Seed = &seed
+	o.Breaches = 2
+	o.BaseGlow, o.AccentGlow, o.BreachGlow = true, true, true
+	o.BaseGlowStyle, o.AccentGlowStyle, o.BreachGlowStyle = "laser", "crisp", "soft"
+	scene, err := GenerateScene(t.Context(), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The soft style is the default, which the options leave empty.
+	want := map[string]string{o.BaseColor: "laser", o.AccentColor: "crisp", o.BreachColor: ""}
+	if len(scene.Layers) != len(want) {
+		t.Fatalf("the sigil has %d layers, want %d", len(scene.Layers), len(want))
+	}
+	for _, layer := range scene.Layers {
+		if layer.GlowStyle != want[layer.Color] {
+			t.Errorf("layer %q has the glow style %q, want %q", layer.Name, layer.GlowStyle, want[layer.Color])
+		}
+	}
+}
+
 func TestValidateRejectsInvalidOptions(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -110,6 +135,7 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"empty accent color", func(o *Options) { o.AccentColor = "" }},
 		{"empty breach color", func(o *Options) { o.BreachColor = " " }},
 		{"breach glow without opacity", func(o *Options) { o.BreachGlow, o.BreachGlowOpacity = true, 0 }},
+		{"unknown breach glow style", func(o *Options) { o.BreachGlowStyle = "fog" }},
 		{"unknown orientation", func(o *Options) { o.Orientation = "round" }},
 		{"unknown symmetry", func(o *Options) { o.Symmetry = "d4" }},
 		{"rotation without mirrors", func(o *Options) { o.Symmetry = "c6" }},

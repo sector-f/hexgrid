@@ -16,11 +16,11 @@ type, and the color inputs have the ids that a page passes as presetInputs.
   - backgroundFields renders the background menu and the custom background
     color of genopts.Canvas. Its argument is the color that the custom
     background input shows until the user or a preset changes it.
-  - paletteColorFields renders the color preset menu, the base and accent
-    colors, and the glow style of genopts.Palette. Its argument is the page
-    data, which holds the presets.
-  - glowStyleOptions renders the options of a menu of glow styles, for
-    paletteColorFields and for the layer settings of the editor.
+  - paletteColorFields renders the color preset menu and the base and
+    accent colors of genopts.Palette. Its argument is the page data, which
+    holds the presets.
+  - glowStyleOptions renders the options of a menu of glow styles, for the
+    glow settings of the generators and for the layer settings of the editor.
   - baseGlowFields and accentGlowFields render the glow settings of
     genopts.Palette.
   - latticeFields renders the fields of genopts.Lattice.
@@ -51,16 +51,17 @@ accentGlowLabel, which label the checkbox that enables the glow.
 
 {{define "paletteColorFields"}}{{template "colorPresetField" .}}
           <div class="field"><label for="baseColor">{{template "baseColorLabel"}}</label><input id="baseColor" name="BaseColor" type="color"></div>
-          <div class="field"><label for="accentColor">{{template "accentColorLabel"}}</label><input id="accentColor" name="AccentColor" type="color"></div>
-          <div class="field full"><label for="glowStyle">Glow style (for the parts that glow)</label><select id="glowStyle" name="GlowStyle">{{template "glowStyleOptions"}}</select></div>{{end}}
+          <div class="field"><label for="accentColor">{{template "accentColorLabel"}}</label><input id="accentColor" name="AccentColor" type="color"></div>{{end}}
 
-{{define "glowStyleOptions"}}<option value="soft">Soft (blur behind the lines)</option><option value="saber">Saber (white lines with a glowing edge)</option><option value="crisp">Crisp (saber without the blur)</option>{{end}}
+{{define "glowStyleOptions"}}<option value="soft">Soft (blur behind the lines)</option><option value="laser">Laser (white lines with a glowing edge)</option><option value="crisp">Crisp (laser without the blur)</option>{{end}}
 
 {{define "baseGlowFields"}}<div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">{{template "baseGlowLabel"}}</label></div>
+          <div class="field full"><label for="baseGlowStyle">Glow style</label><select id="baseGlowStyle" name="BaseGlowStyle">{{template "glowStyleOptions"}}</select></div>
           <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
           <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>{{end}}
 
 {{define "accentGlowFields"}}<div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">{{template "accentGlowLabel"}}</label></div>
+          <div class="field full"><label for="accentGlowStyle">Glow style</label><select id="accentGlowStyle" name="AccentGlowStyle">{{template "glowStyleOptions"}}</select></div>
           <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
           <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>{{end}}
 

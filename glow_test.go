@@ -14,17 +14,17 @@ func glowScene(style string) Scene {
 }
 
 func TestRenderPassesTheGlowStyleOn(t *testing.T) {
-	visual, err := BuildGeometry(glowScene(GlowStyleSaber))
+	visual, err := BuildGeometry(glowScene(GlowStyleLaser))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := visual.Layers[0].GlowStyle; got != GlowStyleSaber {
-		t.Errorf("GlowStyle = %q, want %q", got, GlowStyleSaber)
+	if got := visual.Layers[0].GlowStyle; got != GlowStyleLaser {
+		t.Errorf("GlowStyle = %q, want %q", got, GlowStyleLaser)
 	}
 }
 
 func TestRenderRejectsAnUnknownGlowStyle(t *testing.T) {
-	if _, err := Render(glowScene("laser")); err == nil || !strings.Contains(err.Error(), "glow style must be") {
+	if _, err := Render(glowScene("fog")); err == nil || !strings.Contains(err.Error(), "glow style must be") {
 		t.Errorf("error = %v, want one about the glow style", err)
 	}
 }

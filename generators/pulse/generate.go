@@ -148,7 +148,7 @@ func (w *wavefronts) scene(metadata string) hexgrid.Scene {
 		GlowEnabled:    o.BaseGlow,
 		GlowBlurRadius: o.BaseGlowBlurRadius,
 		GlowOpacity:    o.BaseGlowOpacity,
-		GlowStyle:      o.GlowStyle,
+		GlowStyle:      o.BaseGlowStyle,
 	}
 	accent := hexgrid.Layer{
 		Name:           "accent",
@@ -156,7 +156,7 @@ func (w *wavefronts) scene(metadata string) hexgrid.Scene {
 		GlowEnabled:    o.AccentGlow,
 		GlowBlurRadius: o.AccentGlowBlurRadius,
 		GlowOpacity:    o.AccentGlowOpacity,
-		GlowStyle:      o.GlowStyle,
+		GlowStyle:      o.AccentGlowStyle,
 	}
 
 	baseScale, accentScale := emitterScales(o)

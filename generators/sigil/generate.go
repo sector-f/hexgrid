@@ -128,7 +128,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 			GlowEnabled:    o.BaseGlow,
 			GlowBlurRadius: o.BaseGlowBlurRadius,
 			GlowOpacity:    o.BaseGlowOpacity,
-			GlowStyle:      o.GlowStyle,
+			GlowStyle:      o.BaseGlowStyle,
 			Components:     d.Base.components,
 			Traces:         d.Base.traces,
 		}},
@@ -143,7 +143,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 			GlowEnabled:    o.AccentGlow,
 			GlowBlurRadius: o.AccentGlowBlurRadius,
 			GlowOpacity:    o.AccentGlowOpacity,
-			GlowStyle:      o.GlowStyle,
+			GlowStyle:      o.AccentGlowStyle,
 			Components:     d.Accent.components,
 			Traces:         d.Accent.traces,
 		})
@@ -155,7 +155,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 			GlowEnabled:    o.BreachGlow,
 			GlowBlurRadius: o.BreachGlowBlurRadius,
 			GlowOpacity:    o.BreachGlowOpacity,
-			GlowStyle:      o.GlowStyle,
+			GlowStyle:      o.BreachGlowStyle,
 			Components:     d.Breach.components,
 			Traces:         d.Breach.traces,
 		})

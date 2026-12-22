@@ -131,10 +131,11 @@ func DefaultOptions() Options {
 			AccentColor:          "#E01B24",
 			BaseGlowBlurRadius:   0.03,
 			BaseGlowOpacity:      0.5,
+			BaseGlowStyle:        hexgrid.GlowStyleSoft,
 			AccentGlow:           true,
 			AccentGlowBlurRadius: 0.025,
 			AccentGlowOpacity:    0.5,
-			GlowStyle:            hexgrid.GlowStyleSoft,
+			AccentGlowStyle:      hexgrid.GlowStyleSoft,
 		},
 		Lattice: genopts.Lattice{
 			Pitch:                       0.18,

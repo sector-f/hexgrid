@@ -77,13 +77,13 @@ A color can be a hex color, such as `#3df2ff` or `#fff`, or a CSS color name, su
 
 `--base-glow` and `--accent-glow` add a neon glow to the parts in each color. Glow looks best on a dark background.
 
-`--glow-style` changes how the glow looks:
+`--base-glow-style` and `--accent-glow-style` change how each glow looks:
 
 - `soft`, the default, draws the lines in their own color, with a blur behind them.
-- `saber` draws each line as a white core with a glowing edge in the line's color, like a lightsaber.
-- `crisp` is `saber` without the blur.
+- `laser` draws each line as a white core with a glowing edge in the line's color.
+- `crisp` is `laser` without the blur.
 
-The style affects only the parts whose glow is on, and many generators turn on just one of the two glows by default. For a design that is all in one style, pass both `--base-glow` and `--accent-glow`. The white cores of `saber` and `crisp` need a dark background.
+A style has an effect only if its glow is on, and many generators turn on just one of the two glows by default. The white cores of `laser` and `crisp` need a dark background.
 
 Many generators can also draw the cells of the grid faintly behind the design. Pass `--show-background-grid` to turn the grid on, and use `--grid-color` to change its color. `--grid-scale` sets the size of the hexagons, from separate small hexagons to a continuous honeycomb at 1.
 
@@ -120,7 +120,7 @@ inkscape image.svg --export-type=png --export-dpi=300
 Keep these points in mind when you prepare an image for a physical print:
 
 - **Thicken the lines.** The default lines are thin, because they suit a screen. Many printers, especially fabric printers, need lines and gaps of at least about 0.5 mm (0.02 inch). To thicken the lines without crowding the design, increase `--pitch` and multiply the stroke widths, `--trace-spacing`, and `--node-radius` by the same factor. Check the limits of your printer before you order.
-- **Consider the glow.** The glow is a soft blur. Some printers, such as DTF printers, print a blur as a coarse halftone or cut it off, so consider turning the glow off for those printers. `--glow-style crisp` keeps the look of a glow without any blur.
+- **Consider the glow.** The glow is a soft blur. Some printers, such as DTF printers, print a blur as a coarse halftone or cut it off, so consider turning the glow off for those printers. The `crisp` glow style keeps the look of a glow without any blur.
 - **Convert the labels to paths.** The SVG names the font of its labels, but it does not contain the font. A computer that lacks the font shows the labels in a different one. Before you send a labeled image to a printer, open it in Inkscape and convert the text to paths with **Path > Object to Path**.
 
 ## Edit an image by hand

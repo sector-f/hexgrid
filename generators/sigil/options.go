@@ -42,6 +42,9 @@ type Options struct {
 	BreachGlowBlurRadius float64
 	// BreachGlowOpacity is the opacity of the breach glow, from 0 to 1.
 	BreachGlowOpacity float64
+	// BreachGlowStyle selects how the breach glow looks, like the BaseGlowStyle
+	// field of genopts.Palette.
+	BreachGlowStyle string `json:",omitempty"`
 
 	// Symmetry selects the symmetry of the design: SymmetryD6, SymmetryD3,
 	// SymmetryD2, or SymmetryMirror.
@@ -116,9 +119,10 @@ func DefaultOptions() Options {
 			AccentColor:          "#B15EFF",
 			BaseGlowBlurRadius:   0.03,
 			BaseGlowOpacity:      0.55,
+			BaseGlowStyle:        hexgrid.GlowStyleSoft,
 			AccentGlowBlurRadius: 0.05,
 			AccentGlowOpacity:    0.7,
-			GlowStyle:            hexgrid.GlowStyleSoft,
+			AccentGlowStyle:      hexgrid.GlowStyleSoft,
 		},
 		Lattice: genopts.Lattice{
 			Pitch:                       0.18,
@@ -141,6 +145,7 @@ func DefaultOptions() Options {
 		BreachColor:          "#FF2E63",
 		BreachGlowBlurRadius: 0.05,
 		BreachGlowOpacity:    0.7,
+		BreachGlowStyle:      hexgrid.GlowStyleSoft,
 		Symmetry:             SymmetryD6,
 		ComponentGroups:      8,
 		CenterRadius:         2.2,
@@ -195,6 +200,11 @@ func normalizeOptions(o Options) (Options, error) {
 	if err := genopts.ValidateGlow("breach", o.BreachGlow, o.BreachGlowBlurRadius, o.BreachGlowOpacity); err != nil {
 		return o, err
 	}
+	breachGlowStyle, err := genopts.NormalizeGlowStyle("breach", o.BreachGlowStyle)
+	if err != nil {
+		return o, err
+	}
+	o.BreachGlowStyle = breachGlowStyle
 
 	if o.ComponentGroups < 1 || o.ComponentGroups > 40 {
 		return o, fmt.Errorf("component group count must be from 1 to 40")

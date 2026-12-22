@@ -83,6 +83,7 @@
         <div class="section-title">Breach glow</div>
         <div class="fields">
           <div class="field full check-field"><input id="breachGlowEnabled" name="BreachGlow" type="checkbox"><label for="breachGlowEnabled">Enable glow on the breach routes</label></div>
+          <div class="field full"><label for="breachGlowStyle">Glow style</label><select id="breachGlowStyle" name="BreachGlowStyle">{{template "glowStyleOptions"}}</select></div>
           <div class="field"><label for="breachGlowBlurRadius">Blur radius (in)</label><input id="breachGlowBlurRadius" name="BreachGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
           <div class="field"><label for="breachGlowOpacity">Opacity</label><input id="breachGlowOpacity" name="BreachGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>

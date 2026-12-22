@@ -60,7 +60,8 @@ func TestPaletteNormalize(t *testing.T) {
 		{"empty base color", Palette{AccentColor: "red"}, "base color cannot be empty"},
 		{"empty accent color", Palette{BaseColor: "red"}, "accent color cannot be empty"},
 		{"enabled glow without blur", Palette{BaseColor: "red", AccentColor: "red", AccentGlow: true, AccentGlowOpacity: 1}, "enabled accent glow"},
-		{"unknown glow style", Palette{BaseColor: "red", AccentColor: "red", GlowStyle: "laser"}, "glow style must be"},
+		{"unknown base glow style", Palette{BaseColor: "red", AccentColor: "red", BaseGlowStyle: "fog"}, "base glow style must be"},
+		{"unknown accent glow style", Palette{BaseColor: "red", AccentColor: "red", AccentGlowStyle: "fog"}, "accent glow style must be"},
 		{"opacity above one", Palette{BaseColor: "red", AccentColor: "red", BaseGlowOpacity: 2}, "base glow opacity"},
 	}
 	for _, test := range tests {
@@ -76,8 +77,8 @@ func TestPaletteNormalize(t *testing.T) {
 // appear in the metadata of an SVG, so that SVGs from before the option existed
 // stay the same.
 func TestSoftGlowStaysOutOfJSON(t *testing.T) {
-	for style, recorded := range map[string]bool{"": false, "soft": false, "saber": true, "crisp": true} {
-		p, err := Palette{BaseColor: "red", AccentColor: "red", GlowStyle: style}.Normalize()
+	for style, recorded := range map[string]bool{"": false, "soft": false, "laser": true, "crisp": true} {
+		p, err := Palette{BaseColor: "red", AccentColor: "red", BaseGlowStyle: style, AccentGlowStyle: style}.Normalize()
 		if err != nil {
 			t.Fatal(err)
 		}

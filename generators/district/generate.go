@@ -147,7 +147,7 @@ func mapScene(o Options, m cityMap, metadata string) hexgrid.Scene {
 			GlowEnabled:    o.BaseGlow,
 			GlowBlurRadius: o.BaseGlowBlurRadius,
 			GlowOpacity:    o.BaseGlowOpacity,
-			GlowStyle:      o.GlowStyle,
+			GlowStyle:      o.BaseGlowStyle,
 			Components:     m.Components,
 			Traces:         m.Traces,
 		}},
@@ -160,7 +160,7 @@ func mapScene(o Options, m cityMap, metadata string) hexgrid.Scene {
 			GlowEnabled:    o.AccentGlow,
 			GlowBlurRadius: o.AccentGlowBlurRadius,
 			GlowOpacity:    o.AccentGlowOpacity,
-			GlowStyle:      o.GlowStyle,
+			GlowStyle:      o.AccentGlowStyle,
 			Components:     m.Junctions,
 			Traces:         m.Borders,
 		})

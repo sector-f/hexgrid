@@ -571,7 +571,7 @@ func TestEditorKeepsTheTerminalStyle(t *testing.T) {
 func TestEditorKeepsTheGlowStyle(t *testing.T) {
 	request := twoLayerRequest()
 	request.Layers[1].Glow = true
-	request.Layers[1].GlowStyle = hexgrid.GlowStyleSaber
+	request.Layers[1].GlowStyle = hexgrid.GlowStyleLaser
 	scene, err := request.scene()
 	if err != nil {
 		t.Fatal(err)
@@ -580,7 +580,7 @@ func TestEditorKeepsTheGlowStyle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, want := range []string{"", hexgrid.GlowStyleSaber} {
+	for i, want := range []string{"", hexgrid.GlowStyleLaser} {
 		if got := scene.Layers[i].GlowStyle; got != want {
 			t.Errorf("scene layer %d has the glow style %q, want %q", i, got, want)
 		}
@@ -589,7 +589,7 @@ func TestEditorKeepsTheGlowStyle(t *testing.T) {
 		}
 	}
 
-	request.Layers[1].GlowStyle = "laser"
+	request.Layers[1].GlowStyle = "fog"
 	if _, err := request.scene(); err == nil || !strings.Contains(err.Error(), "glow style must be") {
 		t.Errorf("error = %v, want one about the glow style", err)
 	}
@@ -659,7 +659,9 @@ func TestEditorImportsAGeneratedMosaicAndGlow(t *testing.T) {
 	options := truchet.DefaultOptions()
 	options.Width, options.Height = 4, 3
 	options.BaseGlow = true
-	options.GlowStyle = hexgrid.GlowStyleSaber
+	options.BaseGlowStyle = hexgrid.GlowStyleLaser
+	options.AccentGlow = true
+	options.AccentGlowStyle = hexgrid.GlowStyleCrisp
 	options.BackgroundTiles = genopts.BackgroundTilesMosaic
 	options.TileColor = "teal"
 	seed := int64(-7)
@@ -685,7 +687,9 @@ func TestEditorImportsAGeneratedMosaicAndGlow(t *testing.T) {
 	if got != want {
 		t.Errorf("mosaic = %+v, want %+v", got, want)
 	}
-	if got := edited.Layers[0].GlowStyle; got != hexgrid.GlowStyleSaber {
-		t.Errorf("glow style = %q, want %q", got, hexgrid.GlowStyleSaber)
+	for i, want := range []string{hexgrid.GlowStyleLaser, hexgrid.GlowStyleCrisp} {
+		if got := edited.Layers[i].GlowStyle; got != want {
+			t.Errorf("layer %d has the glow style %q, want %q", i, got, want)
+		}
 	}
 }

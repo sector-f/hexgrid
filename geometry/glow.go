@@ -11,11 +11,11 @@ const (
 	// GlowStyleSoft draws the layer in its own color, with a blurred copy
 	// behind it.
 	GlowStyleSoft = "soft"
-	// GlowStyleSaber draws a white core along the middle of every line, so
+	// GlowStyleLaser draws a white core along the middle of every line, so
 	// that the layer's color remains as an edge on both sides, and it adds a
 	// blurred halo around the lines.
-	GlowStyleSaber = "saber"
-	// GlowStyleCrisp is GlowStyleSaber without the halo. It uses no blur.
+	GlowStyleLaser = "laser"
+	// GlowStyleCrisp is GlowStyleLaser without the halo. It uses no blur.
 	GlowStyleCrisp = "crisp"
 )
 
@@ -23,10 +23,10 @@ const (
 // GlowStyle constants.
 func ValidateGlowStyle(style string) error {
 	switch style {
-	case "", GlowStyleSoft, GlowStyleSaber, GlowStyleCrisp:
+	case "", GlowStyleSoft, GlowStyleLaser, GlowStyleCrisp:
 		return nil
 	}
-	return fmt.Errorf("glow style must be %q, %q, or %q", GlowStyleSoft, GlowStyleSaber, GlowStyleCrisp)
+	return fmt.Errorf("glow style must be %q, %q, or %q", GlowStyleSoft, GlowStyleLaser, GlowStyleCrisp)
 }
 
 const (
@@ -43,7 +43,7 @@ const (
 
 // hasCore reports whether the layer draws white cores.
 func (l Layer) hasCore() bool {
-	return l.GlowEnabled && (l.GlowStyle == GlowStyleSaber || l.GlowStyle == GlowStyleCrisp)
+	return l.GlowEnabled && (l.GlowStyle == GlowStyleLaser || l.GlowStyle == GlowStyleCrisp)
 }
 
 // hasBlur reports whether the layer needs a glow filter.

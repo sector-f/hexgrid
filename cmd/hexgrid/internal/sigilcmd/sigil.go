@@ -49,6 +49,7 @@ func bindSigilFlags(flags *pflag.FlagSet) *sigilFlags {
 	flags.BoolVar(&opts.BreachGlow, "breach-glow", opts.BreachGlow, "Enable neon glow on the breach routes.")
 	flags.Float64Var(&opts.BreachGlowBlurRadius, "breach-glow-blur-radius", opts.BreachGlowBlurRadius, "Breach neon glow Gaussian blur radius, in inches.")
 	flags.Float64Var(&opts.BreachGlowOpacity, "breach-glow-opacity", opts.BreachGlowOpacity, "Breach neon glow opacity from 0 to 1.")
+	flags.StringVar(&opts.BreachGlowStyle, "breach-glow-style", opts.BreachGlowStyle, "Breach glow style: "+optflags.GlowStyleUsage)
 
 	flags.StringVar(&opts.Symmetry, "symmetry", opts.Symmetry, "Symmetry of the design: 'd6', 'd3', 'd2', or 'mirror'.")
 	flags.IntVar(&opts.ComponentGroups, "component-groups", opts.ComponentGroups, "Number of groups of symmetric components (1-40).")

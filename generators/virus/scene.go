@@ -61,7 +61,7 @@ func draw(n *network, o Options, ob outbreak) *drawing {
 		GlowEnabled:    o.BaseGlow,
 		GlowBlurRadius: o.BaseGlowBlurRadius,
 		GlowOpacity:    o.BaseGlowOpacity,
-		GlowStyle:      o.GlowStyle,
+		GlowStyle:      o.BaseGlowStyle,
 	}
 	hotColor, warmColor, coldColor := heatColors(o.AccentColor)
 	styles := [3]struct {
@@ -74,7 +74,7 @@ func draw(n *network, o Options, ob outbreak) *drawing {
 		hot:  {"hot", hotColor, o.AccentGlow, hotGlowBlur * o.AccentGlowBlurRadius, min(1, hotGlowOpacity*o.AccentGlowOpacity)},
 	}
 	for h, style := range styles {
-		layer := hexgrid.Layer{Color: style.color, GlowEnabled: style.glow, GlowStyle: o.GlowStyle}
+		layer := hexgrid.Layer{Color: style.color, GlowEnabled: style.glow, GlowStyle: o.AccentGlowStyle}
 		if style.glow {
 			layer.GlowBlurRadius, layer.GlowOpacity = style.blur, style.opacity
 		}

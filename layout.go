@@ -40,10 +40,10 @@ const (
 	// GlowStyleSoft draws the layer in its own color, with a blurred copy
 	// behind it.
 	GlowStyleSoft = geometry.GlowStyleSoft
-	// GlowStyleSaber draws every line with a white core, an edge in the
+	// GlowStyleLaser draws every line with a white core, an edge in the
 	// layer's color, and a halo. The white core needs a dark background.
-	GlowStyleSaber = geometry.GlowStyleSaber
-	// GlowStyleCrisp is GlowStyleSaber without the halo. It uses no blur, so
+	GlowStyleLaser = geometry.GlowStyleLaser
+	// GlowStyleCrisp is GlowStyleLaser without the halo. It uses no blur, so
 	// GlowBlurRadius and GlowOpacity have no effect.
 	GlowStyleCrisp = geometry.GlowStyleCrisp
 )

@@ -94,6 +94,10 @@ type Palette struct {
 	BaseGlowBlurRadius float64
 	// BaseGlowOpacity is the opacity of the base glow, from 0 to 1.
 	BaseGlowOpacity float64
+	// BaseGlowStyle selects how the base glow looks. It is one of the GlowStyle
+	// constants of the hexgrid package, and an empty string means the soft
+	// style. JSON leaves out an empty string.
+	BaseGlowStyle string `json:",omitempty"`
 	// AccentGlow adds a neon bloom to the parts that AccentColor draws.
 	AccentGlow bool
 	// AccentGlowBlurRadius is the Gaussian blur standard deviation of the
@@ -101,16 +105,12 @@ type Palette struct {
 	AccentGlowBlurRadius float64
 	// AccentGlowOpacity is the opacity of the accent glow, from 0 to 1.
 	AccentGlowOpacity float64
-	// GlowStyle selects how every glow of the design looks. It is one of the
-	// GlowStyle constants of the hexgrid package. Normalize replaces "soft",
-	// the default, with an empty string, which means the same. JSON leaves out
-	// an empty string, so the metadata of an SVG with a soft glow does not
-	// change.
-	GlowStyle string `json:",omitempty"`
+	// AccentGlowStyle selects how the accent glow looks, like BaseGlowStyle.
+	AccentGlowStyle string `json:",omitempty"`
 }
 
-// Normalize trims the two colors, replaces the default GlowStyle with an empty
-// string, and checks every field.
+// Normalize trims the two colors, normalizes the two glow styles with
+// NormalizeGlowStyle, and checks every field.
 func (p Palette) Normalize() (Palette, error) {
 	p.BaseColor = strings.TrimSpace(p.BaseColor)
 	p.AccentColor = strings.TrimSpace(p.AccentColor)
@@ -126,13 +126,29 @@ func (p Palette) Normalize() (Palette, error) {
 	if err := ValidateGlow("accent", p.AccentGlow, p.AccentGlowBlurRadius, p.AccentGlowOpacity); err != nil {
 		return p, err
 	}
-	if err := geometry.ValidateGlowStyle(p.GlowStyle); err != nil {
+	var err error
+	if p.BaseGlowStyle, err = NormalizeGlowStyle("base", p.BaseGlowStyle); err != nil {
 		return p, err
 	}
-	if p.GlowStyle == hexgrid.GlowStyleSoft {
-		p.GlowStyle = ""
+	if p.AccentGlowStyle, err = NormalizeGlowStyle("accent", p.AccentGlowStyle); err != nil {
+		return p, err
 	}
 	return p, nil
+}
+
+// NormalizeGlowStyle returns an error if style is not a glow style. The error
+// starts with the name of the glow. NormalizeGlowStyle replaces the soft style,
+// which is the default, with an empty string, which means the same. The JSON
+// form of the options leaves out an empty string, so the metadata of an SVG
+// with a soft glow is the same as before the styles existed.
+func NormalizeGlowStyle(name, style string) (string, error) {
+	if err := geometry.ValidateGlowStyle(style); err != nil {
+		return style, fmt.Errorf("%s %w", name, err)
+	}
+	if style == hexgrid.GlowStyleSoft {
+		return "", nil
+	}
+	return style, nil
 }
 
 // ValidateGlow checks the settings of one glow. The name identifies the glow in

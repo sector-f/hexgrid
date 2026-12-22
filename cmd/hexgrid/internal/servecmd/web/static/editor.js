@@ -1307,7 +1307,7 @@ function loadDrawing(layout) {
     hidden: !!l.hidden,
     glow: !!l.glow,
     // A layer from before the glow style existed has a soft glow.
-    glowStyle: ['soft', 'saber', 'crisp'].includes(l.glowStyle) ? l.glowStyle : 'soft',
+    glowStyle: ['soft', 'laser', 'crisp'].includes(l.glowStyle) ? l.glowStyle : 'soft',
     glowBlurRadius: Number(l.glowBlurRadius ?? 0.05),
     glowOpacity: Number(l.glowOpacity ?? 0.55)
   }));
