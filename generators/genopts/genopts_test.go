@@ -145,6 +145,31 @@ func TestBackgroundTilesNormalize(t *testing.T) {
 	}
 }
 
+func TestRegionTilesNeedADesignWithRegions(t *testing.T) {
+	for _, tiles := range []string{BackgroundTilesRegions, BackgroundTilesShield, BackgroundTilesHolo} {
+		g := validMosaic()
+		g.BackgroundTiles, g.TileDamage = tiles, 0.5
+		if _, err := g.Normalize(); err == nil {
+			t.Errorf("%s: Normalize accepted tiles that need regions", tiles)
+		}
+		got, err := g.NormalizeWithRegions()
+		if err != nil {
+			t.Fatalf("%s: %v", tiles, err)
+		}
+		if usesColor := got.TileColor != ""; usesColor != (tiles == BackgroundTilesRegions) {
+			t.Errorf("%s: TileColor = %q", tiles, got.TileColor)
+		}
+		if usesDamage := got.TileDamage != 0; usesDamage != (tiles == BackgroundTilesHolo) {
+			t.Errorf("%s: TileDamage = %g", tiles, got.TileDamage)
+		}
+	}
+	g := validMosaic()
+	g.BackgroundTiles, g.TileDamage = BackgroundTilesHolo, 1.5
+	if _, err := g.NormalizeWithRegions(); err == nil {
+		t.Error("NormalizeWithRegions accepted a damage of 1.5")
+	}
+}
+
 // TestNoTilesStayOutOfJSON checks that the tile options do not appear in the
 // metadata of an SVG without tiles, so that SVGs from before the options
 // existed stay the same.
@@ -163,8 +188,8 @@ func TestNoTilesStayOutOfJSON(t *testing.T) {
 		if strings.Contains(string(encoded), "Tile") {
 			t.Errorf("tiles %q: JSON is %s, want no tile options", tiles, encoded)
 		}
-		if got := g.Mosaic(0.2, nil); got != (geometry.Mosaic{}) {
-			t.Errorf("tiles %q: Mosaic = %+v, want none", tiles, got)
+		if got := g.Tiles(0.2, nil); got != (geometry.Tiles{}) {
+			t.Errorf("tiles %q: Tiles = %+v, want none", tiles, got)
 		}
 	}
 }
@@ -175,11 +200,11 @@ func TestMosaicTilesTouchAtScaleOne(t *testing.T) {
 	g := validMosaic()
 	g.TileScale = 1
 	low, high := int64(5), int64(5+1<<40)
-	m := g.Mosaic(0.3, &low)
+	m := g.Tiles(0.3, &low)
 	if width := m.Radius * math.Sqrt(3); math.Abs(width-0.3) > 1e-12 {
 		t.Errorf("tiles are %g wide, want the pitch 0.3", width)
 	}
-	if other := g.Mosaic(0.3, &high); other.Seed == m.Seed {
+	if other := g.Tiles(0.3, &high); other.Seed == m.Seed {
 		t.Error("two seeds that differ in their upper halves give the same mosaic")
 	}
 }

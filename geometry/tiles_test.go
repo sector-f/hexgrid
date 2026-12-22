@@ -10,8 +10,8 @@ import (
 func mosaicTestScene(width float64) Scene {
 	return Scene{
 		Width: width, Height: 3, Orientation: "pointy", Color: "#ffffff",
-		Grid:   Grid{Pitch: 0.4, Radius: 0.2, StrokeWidth: 0.01},
-		Mosaic: Mosaic{Color: "#404040", Variation: 0.5, Radius: 0.2, Seed: 1},
+		Grid:  Grid{Pitch: 0.4, Radius: 0.2, StrokeWidth: 0.01},
+		Tiles: Tiles{Style: TileStyleMosaic, Color: "#404040", Variation: 0.5, Radius: 0.2, Seed: 1},
 	}
 }
 
@@ -35,7 +35,7 @@ func tileColors(svg string) map[string]string {
 func TestMosaicDrawsATileInEveryCellBelowTheGrid(t *testing.T) {
 	scene := mosaicTestScene(4)
 	svg := Render(scene)
-	cells := gridCells(scene.Width, scene.Height, scene.Grid.Pitch, scene.Orientation, -scene.Mosaic.Radius)
+	cells := gridCells(scene.Width, scene.Height, scene.Grid.Pitch, scene.Orientation, -scene.Tiles.Radius)
 	if got := len(tileColors(svg)); got != len(cells) {
 		t.Errorf("the mosaic has %d tiles, want one for each of the %d cells", got, len(cells))
 	}
@@ -45,9 +45,9 @@ func TestMosaicDrawsATileInEveryCellBelowTheGrid(t *testing.T) {
 	}
 }
 
-func TestNoMosaicWithoutAColor(t *testing.T) {
+func TestNoMosaicWithoutAStyle(t *testing.T) {
 	scene := mosaicTestScene(4)
-	scene.Mosaic = Mosaic{}
+	scene.Tiles = Tiles{}
 	if strings.Contains(Render(scene), "background-tiles") {
 		t.Error("a scene without a mosaic draws tiles")
 	}
@@ -61,7 +61,7 @@ func TestMosaicKeepsItsShadesOnALargerCanvas(t *testing.T) {
 		result := map[string]int{}
 		for _, cell := range gridCells(scene.Width, scene.Height, scene.Grid.Pitch, scene.Orientation, 0) {
 			key := fmt.Sprintf("%.3f %.3f", cell.center.X-width/2, cell.center.Y)
-			result[key] = scene.Mosaic.shadeOf(cell.q, cell.r)
+			result[key] = scene.Tiles.shadeOf(cell.q, cell.r)
 		}
 		return result
 	}
@@ -77,7 +77,7 @@ func TestMosaicKeepsItsShadesOnALargerCanvas(t *testing.T) {
 // pattern of the next seed moved by a cell, and that every shade occurs.
 func TestMosaicSeedsAreUnrelated(t *testing.T) {
 	const size = 40
-	a, b := Mosaic{Seed: 7}, Mosaic{Seed: 8}
+	a, b := Tiles{Seed: 7}, Tiles{Seed: 8}
 	used := map[int]bool{}
 	for dq := -2; dq <= 2; dq++ {
 		for dr := -2; dr <= 2; dr++ {
@@ -115,7 +115,7 @@ func TestMosaicShades(t *testing.T) {
 		{"#cc6600", 0.5, "#663300", "#ff8000"},
 		{"#000", 1, "#000000", "#000000"},
 	} {
-		shades, err := Mosaic{Color: test.color, Variation: test.variation}.shades()
+		shades, err := Tiles{Color: test.color, Variation: test.variation}.shades()
 		if err != nil {
 			t.Errorf("%s: %v", test.color, err)
 			continue
@@ -140,14 +140,14 @@ func TestMosaicFollowsTheGridAtTheEdges(t *testing.T) {
 }
 
 func TestMosaicValidate(t *testing.T) {
-	if err := (Mosaic{}).Validate(); err != nil {
+	if err := (Tiles{}).Validate(); err != nil {
 		t.Errorf("the empty mosaic is invalid: %v", err)
 	}
-	valid := Mosaic{Color: "#123", Variation: 0.5, Radius: 1}
+	valid := Tiles{Style: TileStyleMosaic, Color: "#123", Variation: 0.5, Radius: 1}
 	if err := valid.Validate(); err != nil {
 		t.Errorf("a valid mosaic is invalid: %v", err)
 	}
-	for _, m := range []Mosaic{
+	for _, m := range []Tiles{
 		{Color: "none", Variation: 0.5, Radius: 1},
 		{Color: "#12345", Variation: 0.5, Radius: 1},
 		{Color: "#+12345", Variation: 0.5, Radius: 1},
@@ -155,6 +155,7 @@ func TestMosaicValidate(t *testing.T) {
 		{Color: "#123", Variation: 1.1, Radius: 1},
 		{Color: "#123", Variation: 0.5},
 	} {
+		m.Style = TileStyleMosaic
 		if err := m.Validate(); err == nil {
 			t.Errorf("%+v is valid, want an error", m)
 		}

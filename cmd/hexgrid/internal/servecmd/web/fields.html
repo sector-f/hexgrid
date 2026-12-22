@@ -28,9 +28,12 @@ type, and the color inputs have the ids that a page passes as presetInputs.
     it, and the circuit page and the editor, which have their own size fields,
     include it directly. Its argument is "full" for a field that spans both
     columns, and a page leaves it out for a field that fills one column.
-  - backgroundGridFields renders the fields of genopts.BackgroundGrid.
+  - backgroundGridFields renders the fields of genopts.BackgroundGrid. Its
+    argument is "regions" for a generator whose designs have regions, and the
+    fields then include the tiles that show them.
   - backgroundTilesOptions renders the options of the menu of background
     tiles, for backgroundGridFields and for the grid settings of the editor.
+    It has the same argument.
 
 A page that uses paletteColorFields defines baseColorLabel and
 accentColorLabel, which label the two color inputs. A page that uses
@@ -80,9 +83,10 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
           <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
           <div class="field full"><label for="gridScale">Grid hexagon scale (1 fills the cell)</label><input id="gridScale" name="GridScale" type="number" min="0.01" step="0.01" required></div>
-          <div class="field"><label for="backgroundTiles">Background tiles</label><select id="backgroundTiles" name="BackgroundTiles">{{template "backgroundTilesOptions"}}</select></div>
+          <div class="field"><label for="backgroundTiles">Background tiles</label><select id="backgroundTiles" name="BackgroundTiles">{{template "backgroundTilesOptions" .}}</select></div>
           <div class="field"><label for="tileColor">Tile color</label><input id="tileColor" name="TileColor" type="color"></div>
           <div class="field"><label for="tileVariation">Tile variation (0 to 1)</label><input id="tileVariation" name="TileVariation" type="number" min="0.01" max="1" step="0.01" required></div>
-          <div class="field"><label for="tileScale">Tile scale (1 fills the cell)</label><input id="tileScale" name="TileScale" type="number" min="0.01" step="0.01" required></div>{{end}}
+          <div class="field"><label for="tileScale">Tile scale (1 fills the cell)</label><input id="tileScale" name="TileScale" type="number" min="0.01" step="0.01" required></div>{{if .}}
+          <div class="field full"><label for="tileDamage">Tile damage (0 to 1, holo only)</label><input id="tileDamage" name="TileDamage" type="number" min="0" max="1" step="0.05" required></div>{{end}}{{end}}
 
-{{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option>{{end}}
+{{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option>{{if .}}<option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}{{end}}

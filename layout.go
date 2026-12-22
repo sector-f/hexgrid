@@ -208,9 +208,9 @@ type Options struct {
 	Outline geometry.Outline
 
 	Grid geometry.Grid
-	// Mosaic fills the cells of the grid with tiles, behind the lines of the
+	// Tiles fills the cells of the grid with tiles, behind the lines of the
 	// grid. Its zero value draws no tiles.
-	Mosaic geometry.Mosaic
+	Tiles geometry.Tiles
 
 	ComponentRadius             float64
 	ComponentStrokeWidth        float64
@@ -302,6 +302,9 @@ type Scene struct {
 	// layers in order, so that each layer appears above the layers before it.
 	// Render returns an error if the scene has no layers.
 	Layers []Layer
+	// Regions divides cells of the grid among parts of the design. Only the tile
+	// styles that color regions, which Options.Tiles selects, draw them.
+	Regions []Region
 	// Metadata is text that Render stores in the SVG's <metadata> element. Render
 	// escapes the text, and omits the element if Metadata is empty. The generators
 	// store a JSON-encoded GenerationMetadata here.
@@ -444,7 +447,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		Background:                  o.Background,
 		Outline:                     o.Outline,
 		Grid:                        o.Grid,
-		Mosaic:                      o.Mosaic,
+		Tiles:                       o.Tiles,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
 		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
@@ -454,6 +457,10 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		LabelFontFamily:             o.LabelFontFamily,
 		LabelFontSize:               o.LabelFontSize,
 		Metadata:                    layout.Metadata,
+	}
+
+	if visual.Regions, err = buildRegions(layout); err != nil {
+		return geometry.Scene{}, err
 	}
 
 	for i, gridLayer := range layout.Layers {
@@ -971,7 +978,7 @@ func validateOptions(o Options) error {
 	if !isFinite(o.Grid.StrokeWidth) || o.Grid.StrokeWidth < 0 {
 		return fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
 	}
-	if err := o.Mosaic.Validate(); err != nil {
+	if err := o.Tiles.Validate(); err != nil {
 		return err
 	}
 	if o.Orientation != "pointy" && o.Orientation != "flat" {

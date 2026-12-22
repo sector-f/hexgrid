@@ -371,7 +371,11 @@ func (d *drawing) scene(metadata string) hexgrid.Scene {
 	layers = slices.DeleteFunc(layers, func(l hexgrid.Layer) bool {
 		return len(l.Components) == 0 && len(l.Traces) == 0
 	})
-	return hexgrid.Scene{Options: renderOptions(d.o), Layers: layers, Metadata: metadata}
+	scene := hexgrid.Scene{Options: renderOptions(d.o), Layers: layers, Metadata: metadata}
+	if d.o.ShowsRegions() {
+		scene.Regions = d.regions()
+	}
+	return scene
 }
 
 // wire returns a trace along cells. If toComponent is true, the trace hides
@@ -412,7 +416,7 @@ func renderOptions(o Options) hexgrid.Options {
 	r.Outline = o.Outline()
 	r.Grid.Pitch = o.Pitch
 	r.Grid.Radius = o.GridRadius(o.Pitch)
-	r.Mosaic = o.Mosaic(o.Pitch, o.Seed)
+	r.Tiles = o.Tiles(o.Pitch, o.Seed)
 	r.Grid.StrokeWidth = 0
 	if o.ShowBackgroundGrid {
 		r.Grid.StrokeWidth = o.GridStrokeWidth

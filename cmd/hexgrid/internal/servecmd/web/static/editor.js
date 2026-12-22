@@ -1,5 +1,6 @@
 import { editorImportKey } from './editorlink.js';
 import { applyColorPreset, colorPresets } from './presets.js';
+import { syncTileInputs } from './tiles.js';
 import { createZoom } from './zoom.js';
 
 // defaultLayout is the layout that the page starts with if the browser
@@ -20,7 +21,9 @@ const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
 
 // The settings form holds these inputs. Each input's id is also its
 // field name in the request that the server renders.
-const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileSeed', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap'];
+const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileDamage', 'tileSeed', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap'];
+// regionTiles lists the background tiles that show the regions of a design.
+const regionTiles = ['regions', 'shield', 'holo'];
 const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
 // settingInputs lists every input of the settings form. An undo step
 // that replaces the settings records the values of these inputs.
@@ -54,8 +57,10 @@ const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace'
 // it. Each label belongs to the component on its cell and layer, and each
 // component has at most one label. A label's side is the index in
 // directions of the neighbor that the side faces, so the label stays on
-// the same side relative to the grid if the orientation changes.
-let doc = { layers: [], components: [], traces: [], labels: [] };
+// the same side relative to the grid if the orientation changes. The
+// regions come from the generator that made the design, and only the
+// background tiles show them.
+let doc = { layers: [], components: [], traces: [], labels: [], regions: [] };
 // Each entry of the undo and redo stacks is { doc, settings }, where doc
 // is a snapshot of the drawing. Most steps change only the drawing, and
 // their settings are null. A step that replaces the settings too, such as
@@ -603,6 +608,7 @@ function updateUndoButtons() {
 // drawingChanged updates everything that depends on the drawing and
 // schedules a new render.
 function drawingChanged() {
+  syncTiles();
   currentLayer = Math.min(currentLayer, doc.layers.length - 1);
   // Drop the entries whose items an erasure or an undo removed.
   selection = selection.filter(entry => listOf(entry.kind).includes(entry.item));
@@ -1226,7 +1232,17 @@ function updateCounts() {
 
 // ---- Settings and rendering ----
 
+// syncTiles enables the tile settings that the chosen tiles use. Only a
+// drawing with regions can use the tiles that show them.
+function syncTiles() {
+  for (const option of el('backgroundTiles').options) {
+    option.disabled = regionTiles.includes(option.value) && !doc.regions.length;
+  }
+  syncTileInputs();
+}
+
 function settingsChanged() {
+  syncTiles();
   el('backgroundColorField').hidden = el('backgroundMode').value !== 'custom';
   el('labelColor').disabled = !el('labelColorEnabled').checked;
   geometry = readGeometry();
@@ -1258,6 +1274,7 @@ function collectRequest() {
   request.components = doc.components;
   request.traces = doc.traces;
   request.labels = doc.labels;
+  request.regions = doc.regions;
   return request;
 }
 
@@ -1286,7 +1303,7 @@ function loadSettings(layout) {
   // layer. The color input cannot be empty, so it shows that color.
   el('gridColor').value = layout.gridColor || doc.layers[0].color;
   // A layout from before the background tiles existed has none.
-  el('backgroundTiles').value = layout.backgroundTiles === 'mosaic' ? 'mosaic' : 'none';
+  el('backgroundTiles').value = ['mosaic', ...regionTiles].includes(layout.backgroundTiles) ? layout.backgroundTiles : 'none';
   if (typeof layout.tileColor === 'string') el('tileColor').value = layout.tileColor;
   if (typeof layout.labelFontFamily === 'string') el('labelFontFamily').value = layout.labelFontFamily;
   // An empty label color means that each label uses the color of its
@@ -1329,7 +1346,11 @@ function loadDrawing(layout) {
       hideTerminal: !!t.hideTerminal,
       layer: layerIndex(t.layer)
     })),
-    labels: []
+    labels: [],
+    regions: (Array.isArray(layout.regions) ? layout.regions : []).filter(region => region && paintPattern.test(region.color)).map(region => ({
+      color: region.color,
+      runs: (Array.isArray(region.runs) ? region.runs : []).filter(run => Array.isArray(run) && run.length === 4).map(run => run.map(Number))
+    }))
   };
   for (const l of Array.isArray(layout.labels) ? layout.labels : []) {
     const label = {

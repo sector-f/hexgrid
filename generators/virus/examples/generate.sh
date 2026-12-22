@@ -63,4 +63,10 @@ font='DejaVu Sans Mono'
   --bottom-width 6 \
   -o 13-narrow-bottom.svg
 
+./hexgrid virus --label-font "$font" --seed 3 --background '#07070c' \
+  --base-color '#2bd9e6' --accent-color '#ff2fa0' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --background-tiles holo --tile-damage 0.3 \
+  -o 14-holo.svg
+
 rm hexgrid

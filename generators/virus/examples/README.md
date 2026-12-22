@@ -75,3 +75,9 @@ This image uses flat hexagons, cyan and magenta, a glow on the network, and a di
 `--bottom-width 6` narrows the bottom edge of the network to 6 inches, so the network fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid.
 
 ![Narrower bottom](13-narrow-bottom.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives each subnet a glowing border and scan lines. A subnet that the virus has reached has the accent color, and the subnets that fell first have burnt out and are darker. `--tile-damage 0.3` breaks some of the tiles, and `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge.
+
+![Holo tiles](14-holo.svg)

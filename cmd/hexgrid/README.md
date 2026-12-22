@@ -49,9 +49,10 @@ Most generators share the following flags. The sections about the individual gen
 | `--show-background-grid` | `false` | Draws the cells of the grid faintly behind the design. |
 | `--grid-color`, `--grid-stroke-width` | `--base-color`, varies | Color and outline width of the background grid. |
 | `--grid-scale` | `0.92`, or `0.9` for pcb and motherboard | Size of the background hexagons, as a fraction of a full cell. At 1, neighboring hexagons share their edges. |
-| `--background-tiles` | `none` | Tiles behind the design: `none`, or `mosaic`, which fills each cell with a random shade of `--tile-color`. `--seed` also selects the shades. |
-| `--tile-color`, `--tile-variation` | `#20202a`, `0.45` | Color that the shades of the tiles vary around, and how far their lightness varies, greater than 0 and at most 1. |
-| `--tile-scale` | `0.95` | Size of the tiles, as a fraction of a full cell. At 1, neighboring tiles touch. |
+| `--background-tiles` | `none` | Tiles behind the design: `none`, or `mosaic`, which fills each cell with a random shade of `--tile-color`. The virus, drainage, and vault generators also have `regions`, `shield`, and `holo`, which show the parts of the design. `--seed` also selects the shades and the damage. |
+| `--tile-color`, `--tile-variation` | `#20202a`, `0.45` | Color that the shades of the `mosaic` and `regions` tiles vary around, and how far their lightness varies, greater than 0 and at most 1. |
+| `--tile-scale` | `0.95` | Size of the `mosaic` and `regions` tiles, as a fraction of a full cell. At 1, neighboring tiles touch. |
+| `--tile-damage` | `0` | How much of the `holo` tiles is broken, from 0 to 1. Only the virus, drainage, and vault generators have this flag. |
 | `--seed` | `random` | Seed of the random choices. |
 
 Not every generator has every shared flag:

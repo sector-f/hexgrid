@@ -89,6 +89,14 @@ Many generators can also draw the cells of the grid faintly behind the design. P
 
 The same generators can fill the background with a mosaic. `--background-tiles mosaic` fills each cell of the grid with a random shade of `--tile-color`, which is a dark gray by default. `--tile-variation` sets how much the shades differ, and `--tile-scale` sets the size of the tiles. Below 1, the background shows through the gaps between them. A pure black tile color has no lighter shades, so use a dark gray instead. For a light mosaic, choose a light color and a small variation, such as `--background "#d8d2c4" --tile-color "#efe9dc" --tile-variation 0.08`.
 
+The virus, drainage, and vault generators have tiles that show the parts of the design: the subnets of a network, the land that drains into each river, or the floor of a vault and the way of the intruder. `--background-tiles` then also accepts:
+
+- `regions`, a mosaic in which each part leans toward its own color.
+- `shield`, which gives each part a glowing border that fades inward.
+- `holo`, which adds scan lines to the borders. `--tile-damage`, from 0 to 1, breaks some of its tiles. They come in clusters and are dark, faint, or stuck on bright.
+
+`shield` and `holo` take their colors from the design, so they ignore the other tile flags, and only `holo` uses `--tile-damage`.
+
 ### Seeds
 
 Each generator makes its choices with random numbers, and the *seed* is the number that starts the random sequence. The generator picks a new seed for every image unless you pass `--seed`. The same seed, the same options, and the same version of the program always produce the same image.

@@ -1,5 +1,6 @@
 import { openInEditor } from './editorlink.js';
 import { applyColorPreset } from './presets.js';
+import { syncTileInputs } from './tiles.js';
 import { zoomImage } from './zoom.js';
 
 // createGeneratorPage runs the settings form and the preview of a
@@ -60,6 +61,7 @@ export function createGeneratorPage(page) {
   function syncControls() {
     seedInput.disabled = !seedSet.checked;
     backgroundColorField.hidden = backgroundMode.value !== 'custom';
+    syncTileInputs();
     if (page.syncControls) page.syncControls(fields);
   }
 

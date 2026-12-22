@@ -66,7 +66,12 @@ func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, erro
 	if err := genutil.CheckContext(ctx); err != nil {
 		return drawing{}, err
 	}
-	return newNetwork(t).draw(t), nil
+	n := newNetwork(t)
+	d := n.draw(t)
+	if o.ShowsRegions() {
+		d.Regions = n.regions(t)
+	}
+	return d, nil
 }
 
 // drawingScene returns the scene that draws d, with metadata stored in it.
@@ -81,7 +86,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 	base.Outline = o.Outline()
 	base.Grid.Pitch = o.Pitch
 	base.Grid.Radius = o.GridRadius(o.Pitch)
-	base.Mosaic = o.Mosaic(o.Pitch, o.Seed)
+	base.Tiles = o.Tiles(o.Pitch, o.Seed)
 	base.Grid.StrokeWidth = 0
 	if o.ShowBackgroundGrid {
 		base.Grid.StrokeWidth = o.GridStrokeWidth
@@ -108,6 +113,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 			Components:     d.Base.components,
 			Traces:         d.Base.traces,
 		}},
+		Regions:  d.Regions,
 		Metadata: metadata,
 	}
 	if len(d.Accent.traces) > 0 {

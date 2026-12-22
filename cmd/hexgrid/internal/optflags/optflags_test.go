@@ -18,7 +18,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 	BindCanvas(flags, &canvas)
 	BindPalette(flags, &palette, "base usage", "accent usage")
 	BindLattice(flags, &lattice)
-	BindBackgroundGrid(flags, &grid)
+	BindRegionBackgroundGrid(flags, &grid)
 
 	if got := flags.Lookup("width").DefValue; got != "10" {
 		t.Errorf("--width default = %q, want the current value 10", got)
@@ -36,7 +36,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 		"--component-middle-hexagon-scale=0.7", "--component-inner-hexagon-scale=0.2",
 		"--trace-stroke-width=0.02", "--trace-spacing=0.03", "--node-radius=0.04", "--terminal-style=solid",
 		"--show-background-grid", "--grid-color=#333", "--grid-stroke-width=0.005", "--grid-scale=0.9",
-		"--background-tiles=mosaic", "--tile-color=#444", "--tile-variation=0.3", "--tile-scale=0.8",
+		"--background-tiles=holo", "--tile-color=#444", "--tile-variation=0.3", "--tile-scale=0.8", "--tile-damage=0.6",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -63,7 +63,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 	}
 	wantGrid := genopts.BackgroundGrid{
 		ShowBackgroundGrid: true, GridColor: "#333", GridStrokeWidth: 0.005, GridScale: 0.9,
-		BackgroundTiles: "mosaic", TileColor: "#444", TileVariation: 0.3, TileScale: 0.8,
+		BackgroundTiles: "holo", TileColor: "#444", TileVariation: 0.3, TileScale: 0.8, TileDamage: 0.6,
 	}
 	if grid != wantGrid {
 		t.Errorf("background grid = %+v, want %+v", grid, wantGrid)

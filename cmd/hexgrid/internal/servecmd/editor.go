@@ -151,6 +151,7 @@ type editorRequest struct {
 	TileColor                   string            `json:"tileColor"`
 	TileVariation               float64           `json:"tileVariation"`
 	TileScale                   float64           `json:"tileScale"`
+	TileDamage                  float64           `json:"tileDamage"`
 	TileSeed                    uint32            `json:"tileSeed"`
 	ComponentRadius             float64           `json:"componentRadius"`
 	ComponentStrokeWidth        float64           `json:"componentStrokeWidth"`
@@ -170,6 +171,7 @@ type editorRequest struct {
 	Components                  []editorComponent `json:"components"`
 	Traces                      []editorTrace     `json:"traces"`
 	Labels                      []editorLabel     `json:"labels"`
+	Regions                     []editorRegion    `json:"regions"`
 }
 
 // defaultEditorRequest returns an empty layout with the drawing settings of
@@ -214,6 +216,7 @@ func defaultEditorRequest() editorRequest {
 		Components: []editorComponent{},
 		Traces:     []editorTrace{},
 		Labels:     []editorLabel{},
+		Regions:    []editorRegion{},
 	}
 }
 
@@ -399,7 +402,12 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		return hexgrid.Scene{}, err
 	}
 
-	scene := hexgrid.Scene{Options: options}
+	regions, err := r.sceneRegions()
+	if err != nil {
+		return hexgrid.Scene{}, err
+	}
+
+	scene := hexgrid.Scene{Options: options, Regions: regions}
 	for layer := range r.Layers {
 		layerComponents, layerTraces, visible := r.layerContents(layer, cells, traces)
 		// A later layer that draws nothing would add only empty groups and, if
@@ -754,8 +762,11 @@ func (r editorRequest) checkLimits() error {
 	if gridColor := strings.TrimSpace(r.GridColor); gridColor != "" && !paintPattern.MatchString(gridColor) {
 		return fmt.Errorf("grid color must be a hex color or a CSS color name")
 	}
-	if r.BackgroundTiles != genopts.BackgroundTilesNone && r.BackgroundTiles != genopts.BackgroundTilesMosaic {
-		return fmt.Errorf("background tiles must be %q or %q", genopts.BackgroundTilesNone, genopts.BackgroundTilesMosaic)
+	switch r.BackgroundTiles {
+	case genopts.BackgroundTilesNone, genopts.BackgroundTilesMosaic, genopts.BackgroundTilesRegions,
+		genopts.BackgroundTilesShield, genopts.BackgroundTilesHolo:
+	default:
+		return fmt.Errorf("unknown background tiles %q", r.BackgroundTiles)
 	}
 	if !paintPattern.MatchString(r.TileColor) {
 		return fmt.Errorf("tile color must be a hex color or a CSS color name")
@@ -807,11 +818,13 @@ func (r editorRequest) options() hexgrid.Options {
 		StrokeWidth: gridStrokeWidth,
 		OmitPartial: r.OmitPartialHexagons,
 	}
-	if r.BackgroundTiles == genopts.BackgroundTilesMosaic {
-		o.Mosaic = geometry.Mosaic{
+	if r.BackgroundTiles != genopts.BackgroundTilesNone {
+		o.Tiles = geometry.Tiles{
+			Style:     r.BackgroundTiles,
 			Color:     r.TileColor,
 			Variation: r.TileVariation,
 			Radius:    r.TileScale * r.Pitch / math.Sqrt(3),
+			Damage:    r.TileDamage,
 			Seed:      r.TileSeed,
 		}
 	}

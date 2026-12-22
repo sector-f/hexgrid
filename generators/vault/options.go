@@ -147,7 +147,7 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.Lattice, err = o.Lattice.Normalize(); err != nil {
 		return o, err
 	}
-	if o.BackgroundGrid, err = o.BackgroundGrid.Normalize(); err != nil {
+	if o.BackgroundGrid, err = o.BackgroundGrid.NormalizeWithRegions(); err != nil {
 		return o, err
 	}
 

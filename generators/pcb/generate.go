@@ -352,7 +352,7 @@ func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 	base.Outline = o.Outline()
 	base.Grid.Pitch = o.Pitch
 	base.Grid.Radius = o.GridRadius(o.Pitch)
-	base.Mosaic = o.Mosaic(o.Pitch, o.Seed)
+	base.Tiles = o.Tiles(o.Pitch, o.Seed)
 	base.Grid.StrokeWidth = 0
 	base.Grid.OmitPartial = o.OmitPartialGridHexagons
 	if o.ShowBackgroundGrid {

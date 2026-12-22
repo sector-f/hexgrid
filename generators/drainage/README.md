@@ -38,6 +38,8 @@ The terrain decides how the streams wind. Smooth terrain gives streams that run 
 | `--accent-rivers` | `3` | Sets how many main stems use the accent color. |
 | `--pitch` | `0.16` | Scales the whole network. A smaller pitch draws a finer network. |
 
+`--background-tiles` also accepts `regions`, `shield`, and `holo` here. They show the land around each tributary behind the lines, and `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid drainage` reference](../../cmd/hexgrid/README.md#hexgrid-drainage) lists every flag, and the [examples](examples/README.md) show the commands for several networks.
 
 ## Use the package from Go

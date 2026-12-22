@@ -86,3 +86,12 @@ func BindBackgroundGrid(flags *pflag.FlagSet, g *genopts.BackgroundGrid) {
 	flags.Float64Var(&g.TileVariation, "tile-variation", g.TileVariation, "How far the lightness of the background tiles varies, greater than 0 and at most 1.")
 	flags.Float64Var(&g.TileScale, "tile-scale", g.TileScale, "Size of the background tiles as a fraction of a full grid cell; at 1, neighboring tiles touch.")
 }
+
+// BindRegionBackgroundGrid is like BindBackgroundGrid, but it describes all
+// background tiles and also defines --tile-damage. It is for generators whose
+// designs have regions.
+func BindRegionBackgroundGrid(flags *pflag.FlagSet, g *genopts.BackgroundGrid) {
+	BindBackgroundGrid(flags, g)
+	flags.Lookup("background-tiles").Usage = "Tiles behind the design: none; mosaic, which fills each grid cell with a random shade of --tile-color; regions, a mosaic that shows the parts of the design in their own colors; shield, which gives each part a glowing border that fades inward; or holo, which adds scan lines to the parts."
+	flags.Float64Var(&g.TileDamage, "tile-damage", g.TileDamage, "How much of the holo tiles is broken, from 0 to 1. Other tiles ignore it.")
+}

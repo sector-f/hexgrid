@@ -2,6 +2,7 @@ package servecmd
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -134,6 +135,12 @@ func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 		if _, err := layout.scene(); err != nil {
 			return editorImportResponse{}, fmt.Errorf("the editor cannot edit this drawing: %w", err)
 		}
+		// The page sends the whole layout with each render request.
+		if encoded, err := json.Marshal(layout); err == nil && len(encoded) > maxRequestBody && len(layout.Regions) > 0 {
+			layout.Regions = []editorRegion{}
+			layout.BackgroundTiles = genopts.BackgroundTilesNone
+			warnings = append(warnings, "The regions of this design have too many tiles for the editor, so it opened without its background tiles.")
+		}
 		return editorImportResponse{Layout: layout, Warnings: append(warnings, conversionWarnings...)}, nil
 	})
 }
@@ -175,19 +182,23 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string, error) {
 	layout.OmitPartialHexagons = o.Grid.OmitPartial
 	// Without tiles, the layout keeps its default tile settings, so that
 	// turning the tiles on draws visible ones.
-	if o.Mosaic.Color != "" {
+	if o.Tiles.Style != "" {
+		layout.BackgroundTiles = o.Tiles.Style
+		layout.TileDamage = o.Tiles.Damage
+		layout.TileSeed = o.Tiles.Seed
+	}
+	// The tiles that glow have no color or size of their own.
+	if o.Tiles.Color != "" {
 		// The color input of the page cannot show the name of a color.
-		tileColor, err := o.Mosaic.HexColor()
+		tileColor, err := o.Tiles.HexColor()
 		if err != nil {
 			return editorRequest{}, nil, err
 		}
-		layout.BackgroundTiles = genopts.BackgroundTilesMosaic
 		layout.TileColor = tileColor
-		layout.TileVariation = o.Mosaic.Variation
+		layout.TileVariation = o.Tiles.Variation
 		// The scale of the generators is relative to the pitch. The rounding
 		// removes the error of converting it to a radius and back.
-		layout.TileScale = math.Round(o.Mosaic.Radius*math.Sqrt(3)/o.Grid.Pitch*1e9) / 1e9
-		layout.TileSeed = o.Mosaic.Seed
+		layout.TileScale = math.Round(o.Tiles.Radius*math.Sqrt(3)/o.Grid.Pitch*1e9) / 1e9
 	}
 	layout.ComponentRadius = o.ComponentRadius
 	layout.ComponentStrokeWidth = o.ComponentStrokeWidth
@@ -284,6 +295,7 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string, error) {
 		return editorRequest{}, nil, err
 	}
 	layout.Labels = labels
+	layout.Regions = editorRegions(scene.Regions)
 	// The generators give every label request the same spacing.
 	for _, l := range scene.Layers {
 		if len(l.Labels) > 0 {

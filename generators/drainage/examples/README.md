@@ -81,3 +81,9 @@ These three images use the same seed with `--channel-threshold` set to 2, 6, and
 `--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the network fills a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the neon image. The generator places the outlets on the edge of the trapezoid, and the background fills only the trapezoid.
 
 ![Narrower bottom](12-narrow-bottom.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives the land around each tributary a glowing border and scan lines. The land that drains straight into a main stem has the accent color. `--tile-damage 0.3` breaks some of the tiles, and `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge.
+
+![Holo tiles](13-holo.svg)

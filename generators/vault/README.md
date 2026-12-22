@@ -41,6 +41,8 @@ If the map has more than one vault, *trunk lines* connect the vaults to each oth
 | `--trunks-per-vault`, `--trunk-lines` | `2`, `2` | Set how many trunk lines the generator tries to attach to each vault and how many parallel traces each one has. |
 | `--wall-lines` | `3` | Sets the number of parallel traces in each vault wall. |
 
+`--background-tiles` also accepts `regions`, `shield`, and `holo` here. They show the floor of each vault and the way of the intruder behind the lines, and `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid vault` reference](../../cmd/hexgrid/README.md#hexgrid-vault) lists every flag, and the [examples](examples/README.md) show the commands for several maps.
 
 ## Use the package from Go

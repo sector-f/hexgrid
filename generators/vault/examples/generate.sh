@@ -68,4 +68,10 @@ done
   --vault-count 3 --bottom-width 6 \
   -o 12-narrow-bottom.svg
 
+./hexgrid vault --seed 17 --background '#07070c' \
+  --base-color '#22e6a8' --accent-color '#ff2e63' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --background-tiles holo --tile-damage 0.3 \
+  -o 13-holo.svg
+
 rm hexgrid

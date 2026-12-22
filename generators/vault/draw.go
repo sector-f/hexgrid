@@ -70,6 +70,9 @@ type drawing struct {
 	// holds the intrusion routes and their components.
 	Base   layer
 	Accent layer
+	// Regions holds the floors of the vaults and the way of the intruders, if
+	// the tiles show them.
+	Regions []hexgrid.Region
 }
 
 // draw converts the vaults, the maze, and the outside paths into components

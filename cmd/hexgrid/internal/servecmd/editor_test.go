@@ -1,6 +1,7 @@
 package servecmd
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"math"
@@ -11,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/truchet"
 	"github.com/sector-f/hexgrid/geometry"
@@ -625,8 +627,8 @@ func TestEditorDrawsNoTilesByDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if scene.Options.Mosaic != (geometry.Mosaic{}) {
-		t.Errorf("Mosaic = %+v, want none", scene.Options.Mosaic)
+	if scene.Options.Tiles != (geometry.Tiles{}) {
+		t.Errorf("Tiles = %+v, want none", scene.Options.Tiles)
 	}
 	layout, _, err := layoutFromScene(scene)
 	if err != nil {
@@ -678,7 +680,7 @@ func TestEditorImportsAGeneratedMosaicAndGlow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, got := scene.Options.Mosaic, edited.Options.Mosaic
+	want, got := scene.Options.Tiles, edited.Options.Tiles
 	if math.Abs(want.Radius-got.Radius) > 1e-9 {
 		t.Errorf("tile radius = %g, want %g", got.Radius, want.Radius)
 	}
@@ -690,6 +692,74 @@ func TestEditorImportsAGeneratedMosaicAndGlow(t *testing.T) {
 	for i, want := range []string{hexgrid.GlowStyleLaser, hexgrid.GlowStyleCrisp} {
 		if got := edited.Layers[i].GlowStyle; got != want {
 			t.Errorf("layer %d has the glow style %q, want %q", i, got, want)
+		}
+	}
+}
+
+// TestEditorKeepsTheRegions checks that the editor draws the same region tiles
+// as the generator, also after the layout has passed through JSON.
+func TestEditorKeepsTheRegions(t *testing.T) {
+	options := drainage.DefaultOptions()
+	options.Width, options.Height = 5, 4
+	options.BackgroundTiles = genopts.BackgroundTilesHolo
+	options.TileDamage = 0.4
+	options.Seed = new(int64(4))
+	scene, err := drainage.GenerateScene(t.Context(), options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout, _, err := layoutFromScene(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.Marshal(layout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := decodeEditorRequest(bytes.NewReader(encoded))
+	if err != nil {
+		t.Fatal(err)
+	}
+	edited, err := decoded.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tiles := func(scene hexgrid.Scene) string {
+		svg, err := hexgrid.Render(scene)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, svg, found := strings.Cut(svg, `<g id="background-tiles"`)
+		if !found {
+			t.Fatal("the SVG has no tiles")
+		}
+		// The borders are the last part of the tiles.
+		rest, borders, _ := strings.Cut(svg, `<g id="background-borders"`)
+		borders, _, _ = strings.Cut(borders, "</g>")
+		return rest + borders
+	}
+	if tiles(edited) != tiles(scene) {
+		t.Error("the editor draws different tiles")
+	}
+}
+
+func TestEditorRejectsInvalidRegions(t *testing.T) {
+	for name, region := range map[string]editorRegion{
+		"color":    {Color: "url(#x)"},
+		"run":      {Color: "red", Runs: []editorRegionRun{{0.5, 0, 1, 1}}},
+		"empty":    {Color: "red", Runs: []editorRegionRun{{0, 0, 0, 1}}},
+		"too many": {Color: "red", Runs: []editorRegionRun{{0, 0, maxEditorRegionCells, 1}, {0, 1, 1, 1}}},
+		"level":    {Color: "red", Runs: []editorRegionRun{{0, 0, 1, 2}}},
+	} {
+		request := twoLayerRequest()
+		request.BackgroundTiles = genopts.BackgroundTilesShield
+		request.Regions = []editorRegion{region}
+		scene, err := request.scene()
+		if err == nil {
+			_, err = hexgrid.Render(scene)
+		}
+		if err == nil {
+			t.Errorf("%s: the editor accepted %+v", name, region)
 		}
 	}
 }

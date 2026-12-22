@@ -69,4 +69,10 @@ done
   --bottom-width 6 \
   -o 12-narrow-bottom.svg
 
+./hexgrid drainage --seed 42 --background '#07070c' \
+  --base-color '#7a5cff' --accent-color '#ff9d2e' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --background-tiles holo --tile-damage 0.3 \
+  -o 13-holo.svg
+
 rm hexgrid

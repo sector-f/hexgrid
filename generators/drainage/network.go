@@ -152,6 +152,8 @@ type drawing struct {
 	// channels in the accent color.
 	Base   layer
 	Accent layer
+	// Regions holds the land that the channels drain, if the tiles show it.
+	Regions []hexgrid.Region
 }
 
 // draw converts the reaches of n into traces and components. Each reach becomes

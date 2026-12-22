@@ -48,6 +48,8 @@ The network and the outbreak use separate random numbers, so changing `--steps` 
 | `--iot-reduction` | `0.7` | Replaces this share of the small printers, cameras, and sensors with larger devices. A value of 0 keeps all of them. |
 | `--subnet-labels`, `--origin-label`, `--host-labels` | on, `ORIGIN`, off | Label the network with address ranges, the origin, and device names. |
 
+`--background-tiles` also accepts `regions`, `shield`, and `holo` here. They show each subnet behind the lines, and `--tile-damage` breaks some of the `holo` tiles.
+
 `--age-rings`, `--flow-lines`, `--packets`, and `--heat` turn the four parts of the outbreak drawing on and off, and all four are on by default. The [`hexgrid virus` reference](../../cmd/hexgrid/README.md#hexgrid-virus) lists every flag, and the [examples](examples/README.md) show the commands for several images.
 
 ## Use the package from Go

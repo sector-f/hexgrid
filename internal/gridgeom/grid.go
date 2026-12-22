@@ -16,15 +16,24 @@ type Cell struct {
 
 func PositionToPoint(qPosition, rPosition int, width, height, pitch float64, orientation string) geometry.Point {
 	baseAngle := geometry.OrientationBaseAngle(orientation)
-	q, r := float64(qPosition), float64(rPosition)
-	if orientation != "flat" {
-		q, r = float64(-rPosition), float64(qPosition+rPosition)
-	}
+	qGrid, rGrid := GridAxes(qPosition, rPosition, orientation)
+	q, r := float64(qGrid), float64(rGrid)
 	theta1 := baseAngle + math.Pi/3
 	return geometry.Point{
 		X: width/2 + pitch*(q*math.Cos(baseAngle)+r*math.Cos(theta1)),
 		Y: height/2 + pitch*(q*math.Sin(baseAngle)+r*math.Sin(theta1)),
 	}
+}
+
+// GridAxes converts a lattice position to the axes along which geometry.Render
+// counts the cells of the background grid. The first of those axes points in
+// the direction of geometry.OrientationBaseAngle, and the second is turned from
+// it by 60 degrees.
+func GridAxes(q, r int, orientation string) (gridQ, gridR int) {
+	if orientation != "flat" {
+		return -r, q + r
+	}
+	return q, r
 }
 
 // SearchSize returns the size of the search that Cells makes. Cells examines the

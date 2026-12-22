@@ -174,7 +174,18 @@ const (
 	BackgroundTilesNone = "none"
 	// BackgroundTilesMosaic fills every cell of the lattice with a tile whose
 	// color is a random shade of TileColor.
-	BackgroundTilesMosaic = "mosaic"
+	BackgroundTilesMosaic = geometry.TileStyleMosaic
+	// The following tiles show the regions of a design, such as the subnets of
+	// a network, so only the generators whose designs have regions accept them.
+	//
+	// BackgroundTilesRegions is a mosaic that shows the regions in their own
+	// colors.
+	BackgroundTilesRegions = geometry.TileStyleRegions
+	// BackgroundTilesShield gives each region a glowing border that fades
+	// inward.
+	BackgroundTilesShield = geometry.TileStyleShield
+	// BackgroundTilesHolo gives each region a glowing border and scan lines.
+	BackgroundTilesHolo = geometry.TileStyleHolo
 )
 
 // These constants are the values that the DefaultOptions functions of the
@@ -207,7 +218,8 @@ type BackgroundGrid struct {
 	// tiles does not change.
 	BackgroundTiles string `json:",omitempty"`
 	// TileColor is the color that the shades of the tiles vary around. It is a
-	// hex color or a CSS color name.
+	// hex color or a CSS color name. Only BackgroundTilesMosaic and
+	// BackgroundTilesRegions use TileColor, TileVariation, and TileScale.
 	TileColor string `json:",omitempty"`
 	// TileVariation is how far the lightness of the tiles varies. It is greater
 	// than 0 and at most 1. The seed selects the shade of each tile.
@@ -216,25 +228,40 @@ type BackgroundGrid struct {
 	// At 1, neighboring tiles touch. A smaller value leaves a gap, through which
 	// the background shows.
 	TileScale float64 `json:",omitempty"`
+	// TileDamage is how much of BackgroundTilesHolo is broken, from 0 to 1. The
+	// seed selects the broken cells. Other tiles ignore it.
+	TileDamage float64 `json:",omitempty"`
 }
 
-// Mosaic returns the tiles for a lattice with the given pitch. The seed of the
-// design selects their shades, and a nil seed counts as zero. The result draws
-// nothing if there are no tiles.
-func (g BackgroundGrid) Mosaic(pitch float64, seed *int64) geometry.Mosaic {
-	if g.BackgroundTiles != BackgroundTilesMosaic {
-		return geometry.Mosaic{}
+// Tiles returns the tiles for a lattice with the given pitch. The seed of the
+// design selects their shades and their damage, and a nil seed counts as zero.
+// The result draws nothing if there are no tiles.
+func (g BackgroundGrid) Tiles(pitch float64, seed *int64) geometry.Tiles {
+	if g.BackgroundTiles == "" || g.BackgroundTiles == BackgroundTilesNone {
+		return geometry.Tiles{}
 	}
 	var s int64
 	if seed != nil {
 		s = *seed
 	}
-	return geometry.Mosaic{
+	return geometry.Tiles{
+		Style:     g.BackgroundTiles,
 		Color:     g.TileColor,
 		Variation: g.TileVariation,
 		Radius:    g.TileScale * pitch / sqrt3,
+		Damage:    g.TileDamage,
 		Seed:      uint32(s) ^ uint32(s>>32),
 	}
+}
+
+// ShowsRegions reports whether the tiles show the regions of a design. A
+// generator needs to find the regions only in that case.
+func (g BackgroundGrid) ShowsRegions() bool {
+	switch g.BackgroundTiles {
+	case BackgroundTilesRegions, BackgroundTilesShield, BackgroundTilesHolo:
+		return true
+	}
+	return false
 }
 
 // GridRadius returns the circumradius of the background hexagons on a lattice
@@ -250,8 +277,18 @@ func GridScaleForRadius(radius, pitch float64) float64 {
 }
 
 // Normalize trims the two colors, and it checks GridStrokeWidth, GridScale, and
-// the tile options. If there are no tiles, it clears the tile options instead.
+// the tile options. It clears the tile options that the tiles do not use. It
+// returns an error if the tiles show regions, which most generators do not
+// have. A generator that has them calls NormalizeWithRegions instead.
 func (g BackgroundGrid) Normalize() (BackgroundGrid, error) {
+	if g.ShowsRegions() {
+		return g, fmt.Errorf("background tiles must be %q or %q, because this design has no regions for %q tiles", BackgroundTilesNone, BackgroundTilesMosaic, g.BackgroundTiles)
+	}
+	return g.NormalizeWithRegions()
+}
+
+// NormalizeWithRegions is like Normalize, but it accepts all tiles.
+func (g BackgroundGrid) NormalizeWithRegions() (BackgroundGrid, error) {
 	g.GridColor = strings.TrimSpace(g.GridColor)
 	if !isFinite(g.GridStrokeWidth) || g.GridStrokeWidth < 0 {
 		return g, fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
@@ -259,13 +296,19 @@ func (g BackgroundGrid) Normalize() (BackgroundGrid, error) {
 	if err := checkPositive("grid scale", g.GridScale); err != nil {
 		return g, err
 	}
+	if g.BackgroundTiles != BackgroundTilesHolo {
+		g.TileDamage = 0
+	}
 	switch g.BackgroundTiles {
 	case "", BackgroundTilesNone:
 		g.BackgroundTiles, g.TileColor, g.TileVariation, g.TileScale = "", "", 0, 0
 		return g, nil
-	case BackgroundTilesMosaic:
+	case BackgroundTilesShield, BackgroundTilesHolo:
+		g.TileColor, g.TileVariation, g.TileScale = "", 0, 0
+		return g, g.Tiles(1, nil).Validate()
+	case BackgroundTilesMosaic, BackgroundTilesRegions:
 	default:
-		return g, fmt.Errorf("background tiles must be %q or %q", BackgroundTilesNone, BackgroundTilesMosaic)
+		return g, fmt.Errorf("unknown background tiles %q", g.BackgroundTiles)
 	}
 	g.TileColor = strings.TrimSpace(g.TileColor)
 	if g.TileColor == "" {
@@ -278,7 +321,7 @@ func (g BackgroundGrid) Normalize() (BackgroundGrid, error) {
 	if err := checkPositive("tile scale", g.TileScale); err != nil {
 		return g, err
 	}
-	return g, g.Mosaic(1, nil).Validate()
+	return g, g.Tiles(1, nil).Validate()
 }
 
 // Lattice holds the spacing of the lattice and the sizes of the components,

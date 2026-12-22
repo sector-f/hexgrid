@@ -77,3 +77,9 @@ These three images use the same seed with `--straightness` set to 0, 0.5, and 1.
 `--bottom-width 6` narrows the bottom edge of the map to 6 inches, so the map fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid. The image draws three vaults: two across the wide top and one in the narrower bottom.
 
 ![Narrower bottom](12-narrow-bottom.svg)
+
+## Holo tiles
+
+`--background-tiles holo` fills the vault with scan lines that are brighter the shorter the walk through the maze to the core is. The corridors that the intruder passes through have the accent color. `--tile-damage 0.3` breaks some of the tiles, and `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge.
+
+![Holo tiles](13-holo.svg)

@@ -183,7 +183,7 @@ type Layer struct {
 // and the labels. If GridColor is empty, the grid uses Color. If LabelColor is
 // empty, each layer draws its labels in the layer's color.
 //
-// The renderer draws the background fill, the mosaic, and the grid first. It
+// The renderer draws the background fill, the tiles, and the grid first. It
 // then draws the layers in order, so that each layer appears above the layers
 // before it. Within a layer, it draws the traces, the components, the labels,
 // and then the terminal pads. A layer whose GlowStyle has white cores draws its
@@ -202,9 +202,12 @@ type Scene struct {
 	// canvas.
 	Outline Outline
 
-	Grid   Grid
-	Mosaic Mosaic
-	Layers []Layer
+	Grid  Grid
+	Tiles Tiles
+	// Regions divides cells of the grid among parts of the design. Only the
+	// tile styles that color regions draw them.
+	Regions []Region
+	Layers  []Layer
 
 	ComponentStrokeWidth        float64
 	ComponentMiddleHexagonScale float64
@@ -473,7 +476,7 @@ func Render(scene Scene) string {
 		canvas.Group(fmt.Sprintf(`clip-path="url(#%s)"`, outlineClipPathID))
 	}
 
-	drawMosaic(canvas, scene)
+	drawTiles(canvas, scene)
 
 	// Layer 1: continue grid hexagons beyond the canvas edge unless configured otherwise.
 	drawBackgroundGrid(canvas, scene)
@@ -488,7 +491,7 @@ func Render(scene Scene) string {
 		canvas.Gend()
 	}
 	canvas.End()
-	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene)+outlineDefinitions(scene))
+	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene)+tileDefinitions(scene)+outlineDefinitions(scene))
 }
 
 // layerColor returns the color in which the renderer draws the layer's traces,
