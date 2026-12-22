@@ -87,6 +87,8 @@ The style affects only the parts whose glow is on, and many generators turn on j
 
 Many generators can also draw the cells of the grid faintly behind the design. Pass `--show-background-grid` to turn the grid on, and use `--grid-color` to change its color. `--grid-scale` sets the size of the hexagons, from separate small hexagons to a continuous honeycomb at 1.
 
+The same generators can fill the background with a mosaic. `--background-tiles mosaic` fills each cell of the grid with a random shade of `--tile-color`, which is a dark gray by default. `--tile-variation` sets how much the shades differ, and `--tile-scale` sets the size of the tiles. Below 1, the background shows through the gaps between them. A pure black tile color has no lighter shades, so use a dark gray instead. For a light mosaic, choose a light color and a small variation, such as `--background "#d8d2c4" --tile-color "#efe9dc" --tile-variation 0.08`.
+
 ### Seeds
 
 Each generator makes its choices with random numbers, and the *seed* is the number that starts the random sequence. The generator picks a new seed for every image unless you pass `--seed`. The same seed, the same options, and the same version of the program always produce the same image.

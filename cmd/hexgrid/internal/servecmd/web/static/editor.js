@@ -20,11 +20,11 @@ const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
 
 // The settings form holds these inputs. Each input's id is also its
 // field name in the request that the server renders.
-const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap'];
+const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileSeed', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap'];
 const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
 // settingInputs lists every input of the settings form. An undo step
 // that replaces the settings records the values of these inputs.
-const settingInputs = [...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor'];
+const settingInputs = [...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'backgroundTiles', 'tileColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor'];
 // insideLabelScale is the size of the area at the center of a component
 // where a click of the label tool puts the label inside the component, as
 // a fraction of the component's radius.
@@ -1249,6 +1249,8 @@ function collectRequest() {
   request.orientation = el('orientation').value;
   request.terminalStyle = el('terminalStyle').value;
   request.gridColor = el('gridColor').value;
+  request.backgroundTiles = el('backgroundTiles').value;
+  request.tileColor = el('tileColor').value;
   request.background = el('backgroundMode').value === 'custom' ? el('backgroundColor').value : 'none';
   request.labelFontFamily = el('labelFontFamily').value;
   request.labelColor = el('labelColorEnabled').checked ? el('labelColor').value : '';
@@ -1283,6 +1285,9 @@ function loadSettings(layout) {
   // An empty grid color means that the grid uses the color of the first
   // layer. The color input cannot be empty, so it shows that color.
   el('gridColor').value = layout.gridColor || doc.layers[0].color;
+  // A layout from before the background tiles existed has none.
+  el('backgroundTiles').value = layout.backgroundTiles === 'mosaic' ? 'mosaic' : 'none';
+  if (typeof layout.tileColor === 'string') el('tileColor').value = layout.tileColor;
   if (typeof layout.labelFontFamily === 'string') el('labelFontFamily').value = layout.labelFontFamily;
   // An empty label color means that each label uses the color of its
   // layer.

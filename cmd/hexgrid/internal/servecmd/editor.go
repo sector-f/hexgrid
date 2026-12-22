@@ -8,11 +8,13 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/weblimit"
@@ -145,6 +147,11 @@ type editorRequest struct {
 	ShowBackgroundGrid          bool              `json:"showBackgroundGrid"`
 	GridStrokeWidth             float64           `json:"gridStrokeWidth"`
 	OmitPartialHexagons         bool              `json:"omitPartialHexagons"`
+	BackgroundTiles             string            `json:"backgroundTiles"`
+	TileColor                   string            `json:"tileColor"`
+	TileVariation               float64           `json:"tileVariation"`
+	TileScale                   float64           `json:"tileScale"`
+	TileSeed                    uint32            `json:"tileSeed"`
 	ComponentRadius             float64           `json:"componentRadius"`
 	ComponentStrokeWidth        float64           `json:"componentStrokeWidth"`
 	ComponentMiddleHexagonScale float64           `json:"componentMiddleHexagonScale"`
@@ -183,6 +190,10 @@ func defaultEditorRequest() editorRequest {
 		ShowBackgroundGrid:          true,
 		GridStrokeWidth:             o.Grid.StrokeWidth,
 		OmitPartialHexagons:         o.Grid.OmitPartial,
+		BackgroundTiles:             genopts.BackgroundTilesNone,
+		TileColor:                   genopts.DefaultTileColor,
+		TileVariation:               genopts.DefaultTileVariation,
+		TileScale:                   genopts.DefaultTileScale,
 		ComponentRadius:             o.ComponentRadius,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
@@ -743,6 +754,12 @@ func (r editorRequest) checkLimits() error {
 	if gridColor := strings.TrimSpace(r.GridColor); gridColor != "" && !paintPattern.MatchString(gridColor) {
 		return fmt.Errorf("grid color must be a hex color or a CSS color name")
 	}
+	if r.BackgroundTiles != genopts.BackgroundTilesNone && r.BackgroundTiles != genopts.BackgroundTilesMosaic {
+		return fmt.Errorf("background tiles must be %q or %q", genopts.BackgroundTilesNone, genopts.BackgroundTilesMosaic)
+	}
+	if !paintPattern.MatchString(r.TileColor) {
+		return fmt.Errorf("tile color must be a hex color or a CSS color name")
+	}
 	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
 		return fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")
 	}
@@ -789,6 +806,14 @@ func (r editorRequest) options() hexgrid.Options {
 		Radius:      r.HexRadius,
 		StrokeWidth: gridStrokeWidth,
 		OmitPartial: r.OmitPartialHexagons,
+	}
+	if r.BackgroundTiles == genopts.BackgroundTilesMosaic {
+		o.Mosaic = geometry.Mosaic{
+			Color:     r.TileColor,
+			Variation: r.TileVariation,
+			Radius:    r.TileScale * r.Pitch / math.Sqrt(3),
+			Seed:      r.TileSeed,
+		}
 	}
 	o.ComponentRadius = r.ComponentRadius
 	o.ComponentStrokeWidth = r.ComponentStrokeWidth

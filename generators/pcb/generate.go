@@ -89,9 +89,8 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, in
 	}
 	// The metadata records the master seed, because every attempt seed derives
 	// from it.
-	recorded := o
-	recorded.Seed = &seed
-	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
+	o.Seed = &seed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, o)
 	if err != nil {
 		return hexgrid.Scene{}, 0, 0, err
 	}
@@ -353,6 +352,7 @@ func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 	base.Outline = o.Outline()
 	base.Grid.Pitch = o.Pitch
 	base.Grid.Radius = o.GridRadius(o.Pitch)
+	base.Mosaic = o.Mosaic(o.Pitch, o.Seed)
 	base.Grid.StrokeWidth = 0
 	base.Grid.OmitPartial = o.OmitPartialGridHexagons
 	if o.ShowBackgroundGrid {

@@ -183,10 +183,11 @@ type Layer struct {
 // and the labels. If GridColor is empty, the grid uses Color. If LabelColor is
 // empty, each layer draws its labels in the layer's color.
 //
-// The renderer draws the background fill and the grid first. It then draws the
-// layers in order, so that each layer appears above the layers before it. Within
-// a layer, it draws the traces, the components, the labels, and then the
-// terminal pads.
+// The renderer draws the background fill, the mosaic, and the grid first. It
+// then draws the layers in order, so that each layer appears above the layers
+// before it. Within a layer, it draws the traces, the components, the labels,
+// and then the terminal pads. A layer whose GlowStyle has white cores draws its
+// labels last.
 //
 // If Outline does not cover the whole canvas, the renderer fills only the
 // outline with the background color, and it clips the grid and the layers to
@@ -202,6 +203,7 @@ type Scene struct {
 	Outline Outline
 
 	Grid   Grid
+	Mosaic Mosaic
 	Layers []Layer
 
 	ComponentStrokeWidth        float64
@@ -471,6 +473,8 @@ func Render(scene Scene) string {
 		canvas.Group(fmt.Sprintf(`clip-path="url(#%s)"`, outlineClipPathID))
 	}
 
+	drawMosaic(canvas, scene)
+
 	// Layer 1: continue grid hexagons beyond the canvas edge unless configured otherwise.
 	drawBackgroundGrid(canvas, scene)
 
@@ -634,7 +638,8 @@ func drawBackgroundGrid(canvas *svgo.SVG, scene Scene) {
 		fmt.Sprintf(`stroke-width="%d"`, userUnits(scene.Grid.StrokeWidth)),
 		`stroke-linejoin="round"`,
 	)
-	for _, center := range gridCellCenters(scene.Width, scene.Height, scene.Grid.Pitch, scene.Orientation, -scene.Grid.Radius) {
+	for _, cell := range gridCells(scene.Width, scene.Height, scene.Grid.Pitch, scene.Orientation, -scene.Grid.Radius) {
+		center := cell.center
 		// The clip path hides a hexagon that lies wholly outside the outline,
 		// so the renderer leaves it out.
 		if !scene.Outline.Contains(center, scene.Width, scene.Height, -scene.Grid.Radius) {
@@ -896,17 +901,24 @@ func SegmentsIntersect(a, b, c, d Point) bool {
 	return t >= -epsilon && t <= 1+epsilon && u >= -epsilon && u <= 1+epsilon
 }
 
-// gridCellCenters returns the physical centers of background-grid cells. The
-// renderer needs only inch-based points; axial positions remain in the parent package.
+// gridCell is one cell of the background grid: its axial position and its
+// physical center.
+type gridCell struct {
+	q, r   int
+	center Point
+}
+
+// gridCells returns the cells of the background grid whose centers lie on the
+// canvas, at least margin inches from its edges.
 // Iteration order and floating-point operation order match the historical grid scan.
-func gridCellCenters(width, height, pitch float64, orientation string, margin float64) []Point {
+func gridCells(width, height, pitch float64, orientation string, margin float64) []gridCell {
 	if pitch <= 0 || math.IsNaN(pitch) || math.IsInf(pitch, 0) ||
 		width < 0 || height < 0 || math.IsNaN(width) || math.IsNaN(height) ||
 		math.IsInf(width, 0) || math.IsInf(height, 0) {
 		return nil
 	}
 	limit := int(math.Ceil((width+height)/pitch)) + 3
-	result := make([]Point, 0)
+	result := make([]gridCell, 0)
 	baseAngle := OrientationBaseAngle(orientation)
 	theta1 := baseAngle + math.Pi/3
 	cosBase, sinBase := math.Cos(baseAngle), math.Sin(baseAngle)
@@ -918,7 +930,7 @@ func gridCellCenters(width, height, pitch float64, orientation string, margin fl
 				Y: height/2 + pitch*(float64(q)*sinBase+float64(r)*sinNext),
 			}
 			if margin <= center.X && center.X <= width-margin && margin <= center.Y && center.Y <= height-margin {
-				result = append(result, center)
+				result = append(result, gridCell{q: q, r: r, center: center})
 			}
 		}
 	}

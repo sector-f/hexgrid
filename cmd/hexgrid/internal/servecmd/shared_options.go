@@ -49,7 +49,8 @@ func checkPalette(p genopts.Palette) error {
 
 // trimGridColor returns g with the surrounding spaces removed from its grid
 // color. It returns an error if the trimmed grid color is neither empty, a hex
-// color, nor a CSS color name. An empty grid color uses the base color.
+// color, nor a CSS color name. An empty grid color uses the base color. The
+// Normalize method of g checks the color of the tiles.
 func trimGridColor(g genopts.BackgroundGrid) (genopts.BackgroundGrid, error) {
 	g.GridColor = strings.TrimSpace(g.GridColor)
 	if g.GridColor != "" && !paintPattern.MatchString(g.GridColor) {

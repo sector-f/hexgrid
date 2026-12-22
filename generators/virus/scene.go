@@ -412,6 +412,7 @@ func renderOptions(o Options) hexgrid.Options {
 	r.Outline = o.Outline()
 	r.Grid.Pitch = o.Pitch
 	r.Grid.Radius = o.GridRadius(o.Pitch)
+	r.Mosaic = o.Mosaic(o.Pitch, o.Seed)
 	r.Grid.StrokeWidth = 0
 	if o.ShowBackgroundGrid {
 		r.Grid.StrokeWidth = o.GridStrokeWidth

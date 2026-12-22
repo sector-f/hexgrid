@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"strings"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/district"
 	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/sector-f/hexgrid/generators/fault"
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/hive"
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
@@ -171,6 +173,22 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string, error) {
 		layout.GridStrokeWidth = o.Grid.StrokeWidth
 	}
 	layout.OmitPartialHexagons = o.Grid.OmitPartial
+	// Without tiles, the layout keeps its default tile settings, so that
+	// turning the tiles on draws visible ones.
+	if o.Mosaic.Color != "" {
+		// The color input of the page cannot show the name of a color.
+		tileColor, err := o.Mosaic.HexColor()
+		if err != nil {
+			return editorRequest{}, nil, err
+		}
+		layout.BackgroundTiles = genopts.BackgroundTilesMosaic
+		layout.TileColor = tileColor
+		layout.TileVariation = o.Mosaic.Variation
+		// The scale of the generators is relative to the pitch. The rounding
+		// removes the error of converting it to a radius and back.
+		layout.TileScale = math.Round(o.Mosaic.Radius*math.Sqrt(3)/o.Grid.Pitch*1e9) / 1e9
+		layout.TileSeed = o.Mosaic.Seed
+	}
 	layout.ComponentRadius = o.ComponentRadius
 	layout.ComponentStrokeWidth = o.ComponentStrokeWidth
 	layout.ComponentMiddleHexagonScale = o.ComponentMiddleHexagonScale

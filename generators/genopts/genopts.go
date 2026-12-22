@@ -152,8 +152,25 @@ func ValidateGlow(name string, enabled bool, blurRadius, opacity float64) error 
 	return nil
 }
 
-// BackgroundGrid controls the faint hexagon grid that a generator can draw
-// behind its design.
+// These constants are the values of BackgroundGrid.BackgroundTiles.
+const (
+	// BackgroundTilesNone draws no tiles.
+	BackgroundTilesNone = "none"
+	// BackgroundTilesMosaic fills every cell of the lattice with a tile whose
+	// color is a random shade of TileColor.
+	BackgroundTilesMosaic = "mosaic"
+)
+
+// These constants are the values that the DefaultOptions functions of the
+// generators use for the tiles.
+const (
+	DefaultTileColor     = "#20202a"
+	DefaultTileVariation = 0.45
+	DefaultTileScale     = 0.95
+)
+
+// BackgroundGrid controls the faint hexagon grid and the tiles that a generator
+// can draw behind its design.
 type BackgroundGrid struct {
 	// ShowBackgroundGrid draws the background hexagon grid.
 	ShowBackgroundGrid bool
@@ -167,6 +184,41 @@ type BackgroundGrid struct {
 	// lattice cell. At 1, neighboring hexagons share their edges. A smaller
 	// value leaves a gap between them, and a larger one makes them overlap.
 	GridScale float64
+
+	// BackgroundTiles selects the tiles behind the design. It is one of the
+	// BackgroundTiles constants. If there are no tiles, Normalize clears all the
+	// tile options, and JSON leaves them out, so the metadata of an SVG without
+	// tiles does not change.
+	BackgroundTiles string `json:",omitempty"`
+	// TileColor is the color that the shades of the tiles vary around. It is a
+	// hex color or a CSS color name.
+	TileColor string `json:",omitempty"`
+	// TileVariation is how far the lightness of the tiles varies. It is greater
+	// than 0 and at most 1. The seed selects the shade of each tile.
+	TileVariation float64 `json:",omitempty"`
+	// TileScale is the size of the tiles as a fraction of a full lattice cell.
+	// At 1, neighboring tiles touch. A smaller value leaves a gap, through which
+	// the background shows.
+	TileScale float64 `json:",omitempty"`
+}
+
+// Mosaic returns the tiles for a lattice with the given pitch. The seed of the
+// design selects their shades, and a nil seed counts as zero. The result draws
+// nothing if there are no tiles.
+func (g BackgroundGrid) Mosaic(pitch float64, seed *int64) geometry.Mosaic {
+	if g.BackgroundTiles != BackgroundTilesMosaic {
+		return geometry.Mosaic{}
+	}
+	var s int64
+	if seed != nil {
+		s = *seed
+	}
+	return geometry.Mosaic{
+		Color:     g.TileColor,
+		Variation: g.TileVariation,
+		Radius:    g.TileScale * pitch / sqrt3,
+		Seed:      uint32(s) ^ uint32(s>>32),
+	}
 }
 
 // GridRadius returns the circumradius of the background hexagons on a lattice
@@ -181,7 +233,8 @@ func GridScaleForRadius(radius, pitch float64) float64 {
 	return radius * sqrt3 / pitch
 }
 
-// Normalize trims GridColor and checks GridStrokeWidth and GridScale.
+// Normalize trims the two colors, and it checks GridStrokeWidth, GridScale, and
+// the tile options. If there are no tiles, it clears the tile options instead.
 func (g BackgroundGrid) Normalize() (BackgroundGrid, error) {
 	g.GridColor = strings.TrimSpace(g.GridColor)
 	if !isFinite(g.GridStrokeWidth) || g.GridStrokeWidth < 0 {
@@ -190,7 +243,26 @@ func (g BackgroundGrid) Normalize() (BackgroundGrid, error) {
 	if err := checkPositive("grid scale", g.GridScale); err != nil {
 		return g, err
 	}
-	return g, nil
+	switch g.BackgroundTiles {
+	case "", BackgroundTilesNone:
+		g.BackgroundTiles, g.TileColor, g.TileVariation, g.TileScale = "", "", 0, 0
+		return g, nil
+	case BackgroundTilesMosaic:
+	default:
+		return g, fmt.Errorf("background tiles must be %q or %q", BackgroundTilesNone, BackgroundTilesMosaic)
+	}
+	g.TileColor = strings.TrimSpace(g.TileColor)
+	if g.TileColor == "" {
+		return g, fmt.Errorf("tile color cannot be empty")
+	}
+	// JSON leaves out a variation of zero, so zero cannot be a valid value.
+	if !isFinite(g.TileVariation) || g.TileVariation <= 0 || g.TileVariation > 1 {
+		return g, fmt.Errorf("tile variation must be greater than 0 and at most 1")
+	}
+	if err := checkPositive("tile scale", g.TileScale); err != nil {
+		return g, err
+	}
+	return g, g.Mosaic(1, nil).Validate()
 }
 
 // Lattice holds the spacing of the lattice and the sizes of the components,

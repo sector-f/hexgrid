@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/genopts"
+	"github.com/sector-f/hexgrid/generators/truchet"
 	"github.com/sector-f/hexgrid/geometry"
 )
 
@@ -590,5 +592,100 @@ func TestEditorKeepsTheGlowStyle(t *testing.T) {
 	request.Layers[1].GlowStyle = "laser"
 	if _, err := request.scene(); err == nil || !strings.Contains(err.Error(), "glow style must be") {
 		t.Errorf("error = %v, want one about the glow style", err)
+	}
+}
+
+// TestEditorKeepsTheMosaic checks that the background tiles survive the
+// conversion of a layout to a scene and back.
+func TestEditorKeepsTheMosaic(t *testing.T) {
+	request := twoLayerRequest()
+	request.BackgroundTiles = genopts.BackgroundTilesMosaic
+	request.TileColor = "#203040"
+	request.TileVariation = 0.3
+	request.TileScale = 0.87
+	request.TileSeed = 4000000000
+	scene, err := request.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout, _, err := layoutFromScene(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if layout.BackgroundTiles != request.BackgroundTiles || layout.TileColor != request.TileColor ||
+		layout.TileVariation != request.TileVariation || layout.TileScale != request.TileScale || layout.TileSeed != request.TileSeed {
+		t.Errorf("the tiles became %q %q %g %g %d, want %q %q %g %g %d",
+			layout.BackgroundTiles, layout.TileColor, layout.TileVariation, layout.TileScale, layout.TileSeed,
+			request.BackgroundTiles, request.TileColor, request.TileVariation, request.TileScale, request.TileSeed)
+	}
+}
+
+func TestEditorDrawsNoTilesByDefault(t *testing.T) {
+	scene, err := twoLayerRequest().scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if scene.Options.Mosaic != (geometry.Mosaic{}) {
+		t.Errorf("Mosaic = %+v, want none", scene.Options.Mosaic)
+	}
+	layout, _, err := layoutFromScene(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if layout.BackgroundTiles != genopts.BackgroundTilesNone || layout.TileColor != genopts.DefaultTileColor {
+		t.Errorf("layout has the tiles %q in %q, want none in the default color", layout.BackgroundTiles, layout.TileColor)
+	}
+}
+
+func TestEditorRejectsInvalidTiles(t *testing.T) {
+	for name, change := range map[string]func(*editorRequest){
+		"background tiles": func(r *editorRequest) { r.BackgroundTiles = "bricks" },
+		"tile color":       func(r *editorRequest) { r.TileColor = "url(#x)" },
+		"tile variation":   func(r *editorRequest) { r.TileVariation = 2 },
+		"tile radius":      func(r *editorRequest) { r.TileScale = 0 },
+	} {
+		request := twoLayerRequest()
+		request.BackgroundTiles = genopts.BackgroundTilesMosaic
+		change(&request)
+		if _, err := request.scene(); err == nil || !strings.Contains(err.Error(), name) {
+			t.Errorf("error = %v, want one about the %s", err, name)
+		}
+	}
+}
+
+// TestEditorImportsAGeneratedMosaicAndGlow checks that the editor draws the
+// same tiles and the same glow as the generator that made an SVG.
+func TestEditorImportsAGeneratedMosaicAndGlow(t *testing.T) {
+	options := truchet.DefaultOptions()
+	options.Width, options.Height = 4, 3
+	options.BaseGlow = true
+	options.GlowStyle = hexgrid.GlowStyleSaber
+	options.BackgroundTiles = genopts.BackgroundTilesMosaic
+	options.TileColor = "teal"
+	seed := int64(-7)
+	options.Seed = &seed
+	scene, err := truchet.GenerateScene(t.Context(), options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout, _, err := layoutFromScene(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	edited, err := layout.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, got := scene.Options.Mosaic, edited.Options.Mosaic
+	if math.Abs(want.Radius-got.Radius) > 1e-9 {
+		t.Errorf("tile radius = %g, want %g", got.Radius, want.Radius)
+	}
+	got.Radius = want.Radius
+	want.Color = "#008080"
+	if got != want {
+		t.Errorf("mosaic = %+v, want %+v", got, want)
+	}
+	if got := edited.Layers[0].GlowStyle; got != hexgrid.GlowStyleSaber {
+		t.Errorf("glow style = %q, want %q", got, hexgrid.GlowStyleSaber)
 	}
 }

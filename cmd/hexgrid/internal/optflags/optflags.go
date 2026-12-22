@@ -70,10 +70,15 @@ func BindTerminalStyle(flags *pflag.FlagSet, style *string) {
 }
 
 // BindBackgroundGrid defines --show-background-grid, --grid-color,
-// --grid-stroke-width, and --grid-scale, which write into g.
+// --grid-stroke-width, --grid-scale, and the flags of the background tiles,
+// which write into g.
 func BindBackgroundGrid(flags *pflag.FlagSet, g *genopts.BackgroundGrid) {
 	flags.BoolVar(&g.ShowBackgroundGrid, "show-background-grid", g.ShowBackgroundGrid, "Draw the background hexagonal grid.")
 	flags.StringVar(&g.GridColor, "grid-color", g.GridColor, "Background hexagon grid color; defaults to --base-color.")
 	flags.Float64Var(&g.GridStrokeWidth, "grid-stroke-width", g.GridStrokeWidth, "Background grid outline width, in inches.")
 	flags.Float64Var(&g.GridScale, "grid-scale", g.GridScale, "Size of the background hexagons as a fraction of a full grid cell; at 1, neighboring hexagons share their edges.")
+	flags.StringVar(&g.BackgroundTiles, "background-tiles", g.BackgroundTiles, "Tiles behind the design: none, or mosaic, which fills each grid cell with a random shade of --tile-color.")
+	flags.StringVar(&g.TileColor, "tile-color", g.TileColor, "Color that the shades of the background tiles vary around.")
+	flags.Float64Var(&g.TileVariation, "tile-variation", g.TileVariation, "How far the lightness of the background tiles varies, greater than 0 and at most 1.")
+	flags.Float64Var(&g.TileScale, "tile-scale", g.TileScale, "Size of the background tiles as a fraction of a full grid cell; at 1, neighboring tiles touch.")
 }

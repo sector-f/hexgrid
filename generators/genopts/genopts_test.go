@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 func TestCanvasNormalizeFillsDefaults(t *testing.T) {
@@ -105,6 +106,80 @@ func TestBackgroundGridNormalize(t *testing.T) {
 		if _, err := (BackgroundGrid{GridScale: scale}).Normalize(); err == nil {
 			t.Errorf("Normalize accepted a grid scale of %g", scale)
 		}
+	}
+}
+
+func validMosaic() BackgroundGrid {
+	return BackgroundGrid{
+		GridScale: 1, BackgroundTiles: BackgroundTilesMosaic,
+		TileColor: DefaultTileColor, TileVariation: DefaultTileVariation, TileScale: DefaultTileScale,
+	}
+}
+
+func TestBackgroundTilesNormalize(t *testing.T) {
+	valid := validMosaic()
+	valid.TileColor = " Teal "
+	got, err := valid.Normalize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.TileColor != "Teal" {
+		t.Errorf("TileColor = %q, want the trimmed color Teal", got.TileColor)
+	}
+
+	for name, change := range map[string]func(*BackgroundGrid){
+		"unknown tiles":       func(g *BackgroundGrid) { g.BackgroundTiles = "bricks" },
+		"no color":            func(g *BackgroundGrid) { g.TileColor = " " },
+		"unknown color":       func(g *BackgroundGrid) { g.TileColor = "url(#x)" },
+		"no variation":        func(g *BackgroundGrid) { g.TileVariation = 0 },
+		"variation above one": func(g *BackgroundGrid) { g.TileVariation = 1.1 },
+		"variation NaN":       func(g *BackgroundGrid) { g.TileVariation = math.NaN() },
+		"no scale":            func(g *BackgroundGrid) { g.TileScale = 0 },
+	} {
+		g := validMosaic()
+		change(&g)
+		if _, err := g.Normalize(); err == nil {
+			t.Errorf("%s: Normalize accepted %+v", name, g)
+		}
+	}
+}
+
+// TestNoTilesStayOutOfJSON checks that the tile options do not appear in the
+// metadata of an SVG without tiles, so that SVGs from before the options
+// existed stay the same.
+func TestNoTilesStayOutOfJSON(t *testing.T) {
+	for _, tiles := range []string{"", BackgroundTilesNone} {
+		g := validMosaic()
+		g.BackgroundTiles = tiles
+		g, err := g.Normalize()
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoded, err := json.Marshal(g)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(encoded), "Tile") {
+			t.Errorf("tiles %q: JSON is %s, want no tile options", tiles, encoded)
+		}
+		if got := g.Mosaic(0.2, nil); got != (geometry.Mosaic{}) {
+			t.Errorf("tiles %q: Mosaic = %+v, want none", tiles, got)
+		}
+	}
+}
+
+// TestMosaicTilesTouchAtScaleOne checks the size of the tiles and that both
+// halves of a seed select the shades.
+func TestMosaicTilesTouchAtScaleOne(t *testing.T) {
+	g := validMosaic()
+	g.TileScale = 1
+	low, high := int64(5), int64(5+1<<40)
+	m := g.Mosaic(0.3, &low)
+	if width := m.Radius * math.Sqrt(3); math.Abs(width-0.3) > 1e-12 {
+		t.Errorf("tiles are %g wide, want the pitch 0.3", width)
+	}
+	if other := g.Mosaic(0.3, &high); other.Seed == m.Seed {
+		t.Error("two seeds that differ in their upper halves give the same mosaic")
 	}
 }
 

@@ -208,6 +208,9 @@ type Options struct {
 	Outline geometry.Outline
 
 	Grid geometry.Grid
+	// Mosaic fills the cells of the grid with tiles, behind the lines of the
+	// grid. Its zero value draws no tiles.
+	Mosaic geometry.Mosaic
 
 	ComponentRadius             float64
 	ComponentStrokeWidth        float64
@@ -441,6 +444,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		Background:                  o.Background,
 		Outline:                     o.Outline,
 		Grid:                        o.Grid,
+		Mosaic:                      o.Mosaic,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
 		ComponentInnerHexagonScale:  o.ComponentInnerHexagonScale,
@@ -966,6 +970,9 @@ func validateOptions(o Options) error {
 	}
 	if !isFinite(o.Grid.StrokeWidth) || o.Grid.StrokeWidth < 0 {
 		return fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
+	}
+	if err := o.Mosaic.Validate(); err != nil {
+		return err
 	}
 	if o.Orientation != "pointy" && o.Orientation != "flat" {
 		return fmt.Errorf("orientation must be either %q or %q", "pointy", "flat")

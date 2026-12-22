@@ -36,6 +36,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 		"--component-middle-hexagon-scale=0.7", "--component-inner-hexagon-scale=0.2",
 		"--trace-stroke-width=0.02", "--trace-spacing=0.03", "--node-radius=0.04", "--terminal-style=solid",
 		"--show-background-grid", "--grid-color=#333", "--grid-stroke-width=0.005", "--grid-scale=0.9",
+		"--background-tiles=mosaic", "--tile-color=#444", "--tile-variation=0.3", "--tile-scale=0.8",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -60,8 +61,12 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 	if lattice != wantLattice {
 		t.Errorf("lattice = %+v, want %+v", lattice, wantLattice)
 	}
-	if want := (genopts.BackgroundGrid{ShowBackgroundGrid: true, GridColor: "#333", GridStrokeWidth: 0.005, GridScale: 0.9}); grid != want {
-		t.Errorf("background grid = %+v, want %+v", grid, want)
+	wantGrid := genopts.BackgroundGrid{
+		ShowBackgroundGrid: true, GridColor: "#333", GridStrokeWidth: 0.005, GridScale: 0.9,
+		BackgroundTiles: "mosaic", TileColor: "#444", TileVariation: 0.3, TileScale: 0.8,
+	}
+	if grid != wantGrid {
+		t.Errorf("background grid = %+v, want %+v", grid, wantGrid)
 	}
 }
 

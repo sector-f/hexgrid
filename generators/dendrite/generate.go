@@ -43,9 +43,8 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if o.Seed != nil {
 		seed = *o.Seed
 	}
-	recorded := o
-	recorded.Seed = &seed
-	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
+	o.Seed = &seed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, o)
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
@@ -94,6 +93,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 	base.Outline = o.Outline()
 	base.Grid.Pitch = o.Pitch
 	base.Grid.Radius = o.GridRadius(o.Pitch)
+	base.Mosaic = o.Mosaic(o.Pitch, o.Seed)
 	base.Grid.StrokeWidth = 0
 	if o.ShowBackgroundGrid {
 		base.Grid.StrokeWidth = o.GridStrokeWidth

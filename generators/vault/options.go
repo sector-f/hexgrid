@@ -109,6 +109,10 @@ func DefaultOptions() Options {
 		BackgroundGrid: genopts.BackgroundGrid{
 			GridStrokeWidth: 0.003,
 			GridScale:       0.92,
+			BackgroundTiles: genopts.BackgroundTilesNone,
+			TileColor:       genopts.DefaultTileColor,
+			TileVariation:   genopts.DefaultTileVariation,
+			TileScale:       genopts.DefaultTileScale,
 		},
 		VaultCount:      1,
 		Walls:           4,
