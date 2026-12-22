@@ -20,6 +20,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/geometry"
 )
 
@@ -201,12 +202,16 @@ type Lattice struct {
 	// hollow, unless NodeRadius is at most half of TraceStrokeWidth, which leaves
 	// no room for a hole.
 	NodeRadius float64
+	// TerminalStyle selects how the terminal pads look. It is one of the
+	// TerminalStyle constants of the hexgrid package. The style does not affect
+	// where a generator puts its traces and components.
+	TerminalStyle string
 }
 
-// Normalize checks every field. It checks each field on its own and the order of
-// the two hexagon scales. A generator checks the combinations that depend on
-// how it uses the lattice, such as whether its widest bundle fits inside its
-// components.
+// Normalize fills in the default for an empty TerminalStyle and checks every
+// field. It checks each field on its own and the order of the two hexagon
+// scales. A generator checks the combinations that depend on how it uses the
+// lattice, such as whether its widest bundle fits inside its components.
 func (l Lattice) Normalize() (Lattice, error) {
 	for _, item := range []struct {
 		name  string
@@ -226,29 +231,39 @@ func (l Lattice) Normalize() (Lattice, error) {
 		l.ComponentInnerHexagonScale >= l.ComponentMiddleHexagonScale {
 		return l, fmt.Errorf("component inner scales must satisfy 0 < inner < middle < 1")
 	}
-	return l, nil
+	var err error
+	l.TerminalStyle, err = hexgrid.NormalizeTerminalStyle(l.TerminalStyle)
+	return l, err
 }
 
 // CheckPads returns an error if the terminal pads are too large for the pitch.
 // NodeRadius and TraceStrokeWidth together must be less than a quarter of the
-// pitch, which also limits the width of the traces.
+// pitch, which also limits the width of the traces. If the terminal style draws
+// no pads, the limit applies to TraceStrokeWidth alone.
 func (l Lattice) CheckPads() error {
+	if l.TerminalStyle == hexgrid.TerminalStyleNone {
+		if l.TraceStrokeWidth >= l.Pitch/4 {
+			return fmt.Errorf("trace stroke width must be less than a quarter of the pitch, but %g is not less than %g / 4", l.TraceStrokeWidth, l.Pitch)
+		}
+		return nil
+	}
 	if l.NodeRadius+l.TraceStrokeWidth >= l.Pitch/4 {
 		return fmt.Errorf("node radius plus trace stroke width must be less than a quarter of the pitch, but %g + %g is not less than %g / 4", l.NodeRadius, l.TraceStrokeWidth, l.Pitch)
 	}
 	return nil
 }
 
-// CheckHollowPads is like CheckPads, but it accepts every pad that is solid. A
-// solid pad reaches at most half the trace stroke width past each side of its
-// line, so a generator that limits the width of its traces in another way
-// can use CheckHollowPads to allow wider traces.
+// CheckHollowPads is like CheckPads, but it accepts every pad that is too small
+// for a hole, and it accepts every width if the terminal style draws no pads.
+// Such a small pad reaches at most half the trace stroke width past each side
+// of its line, whichever style draws it, so a generator that limits the width
+// of its traces in another way can use CheckHollowPads to allow wider traces.
 func (l Lattice) CheckHollowPads() error {
-	if l.NodeRadius <= l.TraceStrokeWidth/2 {
+	if l.TerminalStyle == hexgrid.TerminalStyleNone || l.NodeRadius <= l.TraceStrokeWidth/2 {
 		return nil
 	}
 	if err := l.CheckPads(); err != nil {
-		return fmt.Errorf("%w; for wide traces, use a node radius of at most half the trace stroke width", err)
+		return fmt.Errorf("%w; for wide traces, use a node radius of at most half the trace stroke width, or no terminal pads", err)
 	}
 	return nil
 }

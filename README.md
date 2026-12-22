@@ -55,7 +55,7 @@ Every picture sits on a grid of hexagonal cells, and every generator draws with 
 
 - A **component** is a hexagon centered on one cell. It has one, two, or three concentric outlines, or it is a filled hexagon. Depending on the generator, a component can stand for a part on a circuit board, a building, the junction of two streams, or a single dot of a halftone.
 - A **trace** is a line that runs from cell to cell. A trace can run only along the three directions of the grid, so every turn in a trace is a turn of 60 or 120 degrees. A generator often draws a trace as a *bundle* of two or three parallel lines.
-- A **terminal pad** is the small hollow circle at the end of a trace that does not end at a component. A pad whose radius is at most half the trace stroke width has no room for a hole, so it is a solid dot.
+- A **terminal pad** is the small hollow circle at the end of a trace that does not end at a component. `--terminal-style` changes the pads to solid dots with `solid`, or leaves them out with `none`. A hollow pad whose radius is at most half the trace stroke width has no room for a hole, so it looks solid.
 
 ### Size and pitch
 
@@ -65,7 +65,7 @@ The **pitch** is the distance between the centers of neighboring cells, and `--p
 
 The widths of the lines do not change with the pitch. If you make the pitch much smaller, the bundles of parallel lines can become too wide for the smaller components, and the generator then reports an error. To avoid the error, reduce `--trace-spacing`, `--trace-stroke-width`, `--component-stroke-width`, and `--node-radius` in proportion to the pitch.
 
-Wide traces can suit a large print. The truchet, vault, sigil, and dendrite generators allow single lines that are more than 40% as wide as the pitch, if `--node-radius` is at most half of `--trace-stroke-width`, so that the terminal pads are solid. With hollow pads, `--node-radius` and `--trace-stroke-width` together must be less than a quarter of the pitch. That limit always applies in the district, drainage, fault, and pulse generators.
+Wide traces can suit a large print. The truchet, vault, sigil, and dendrite generators allow single lines that are more than 40% as wide as the pitch, if `--node-radius` is at most half of `--trace-stroke-width`, or if `--terminal-style` is `none`. With larger pads, `--node-radius` and `--trace-stroke-width` together must be less than a quarter of the pitch. That limit applies to pads of every size in the district, drainage, fault, and pulse generators, and without pads, it applies to `--trace-stroke-width` alone.
 
 The circuit generator and the landscape generator handle size differently, and their READMEs explain how.
 

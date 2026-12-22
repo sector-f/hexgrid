@@ -48,6 +48,7 @@ func TestDendriteRequestMapsToOptions(t *testing.T) {
 				TraceStrokeWidth:            0.008,
 				TraceSpacing:                0.025,
 				NodeRadius:                  0.012,
+				TerminalStyle:               "solid",
 			},
 			BackgroundGrid: genopts.BackgroundGrid{
 				ShowBackgroundGrid: true,
@@ -99,6 +100,7 @@ func TestDendriteRequestMapsToOptions(t *testing.T) {
 			TraceStrokeWidth:            0.008,
 			TraceSpacing:                0.025,
 			NodeRadius:                  0.012,
+			TerminalStyle:               "solid",
 		},
 		BackgroundGrid: genopts.BackgroundGrid{
 			ShowBackgroundGrid: true,

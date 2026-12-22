@@ -48,6 +48,7 @@ func TestDistrictRequestMapsToOptions(t *testing.T) {
 				TraceStrokeWidth:            0.008,
 				TraceSpacing:                0.03,
 				NodeRadius:                  0.015,
+				TerminalStyle:               "solid",
 			},
 			BackgroundGrid: genopts.BackgroundGrid{
 				ShowBackgroundGrid: true,
@@ -99,6 +100,7 @@ func TestDistrictRequestMapsToOptions(t *testing.T) {
 			TraceStrokeWidth:            0.008,
 			TraceSpacing:                0.03,
 			NodeRadius:                  0.015,
+			TerminalStyle:               "solid",
 		},
 		BackgroundGrid: genopts.BackgroundGrid{
 			ShowBackgroundGrid: true,

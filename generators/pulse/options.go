@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
@@ -93,6 +94,7 @@ func DefaultOptions() Options {
 			TraceStrokeWidth:            0.005,
 			TraceSpacing:                0.016,
 			NodeRadius:                  0.011,
+			TerminalStyle:               hexgrid.TerminalStyleHollow,
 		},
 		BackgroundGrid: genopts.BackgroundGrid{
 			GridStrokeWidth: 0.003,

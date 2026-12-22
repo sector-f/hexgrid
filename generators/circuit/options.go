@@ -6,6 +6,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
@@ -59,8 +60,12 @@ type Options struct {
 	StrokeWidth float64
 	// TraceWidth is the line thickness of circuit traces and terminal-circle outlines, in inches.
 	TraceWidth float64
-	// NodeRadius is the radius of each hollow circular trace terminal, in inches.
+	// NodeRadius is the radius of each circular trace terminal, in inches.
 	NodeRadius float64
+	// TerminalStyle selects how the trace terminals look. It is one of the
+	// TerminalStyle constants of the hexgrid package, and it defaults to
+	// TerminalStyleHollow. The style does not affect the layout.
+	TerminalStyle string
 	// TraceClearance is the minimum extra separation requested between traces
 	// and other routes or unrelated components, in inches.
 	TraceClearance float64
@@ -128,6 +133,7 @@ func DefaultOptions() Options {
 		StrokeWidth:       0.012,
 		TraceWidth:        0.008,
 		NodeRadius:        0.014,
+		TerminalStyle:     hexgrid.TerminalStyleHollow,
 		TraceClearance:    0.025,
 		DetailProb:        0.48,
 
@@ -183,6 +189,9 @@ func normalizeOptions(o Options) (Options, error) {
 		if !isFinite(item.value) || item.value <= 0 {
 			return o, fmt.Errorf("%s must be finite and greater than zero", item.name)
 		}
+	}
+	if o.TerminalStyle, err = hexgrid.NormalizeTerminalStyle(o.TerminalStyle); err != nil {
+		return o, err
 	}
 	if !isFinite(o.GridGap) || o.GridGap < 0 {
 		return o, errors.New("grid gap must be finite and greater than or equal to zero")

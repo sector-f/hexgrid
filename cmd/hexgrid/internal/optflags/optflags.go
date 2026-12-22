@@ -59,7 +59,13 @@ func BindLattice(flags *pflag.FlagSet, l *genopts.Lattice) {
 	flags.Float64Var(&l.ComponentInnerHexagonScale, "component-inner-hexagon-scale", l.ComponentInnerHexagonScale, "Inner component hexagon size as a fraction of the outer radius.")
 	flags.Float64Var(&l.TraceStrokeWidth, "trace-stroke-width", l.TraceStrokeWidth, "Trace width, in inches.")
 	flags.Float64Var(&l.TraceSpacing, "trace-spacing", l.TraceSpacing, "Perpendicular centerline spacing between parallel traces, in inches.")
-	flags.Float64Var(&l.NodeRadius, "node-radius", l.NodeRadius, "Radius of the hollow terminal pads where traces end, in inches.")
+	flags.Float64Var(&l.NodeRadius, "node-radius", l.NodeRadius, "Radius of the terminal pads where traces end, in inches.")
+	BindTerminalStyle(flags, &l.TerminalStyle)
+}
+
+// BindTerminalStyle defines --terminal-style, which writes into style.
+func BindTerminalStyle(flags *pflag.FlagSet, style *string) {
+	flags.StringVar(style, "terminal-style", *style, "How the terminal pads look: hollow, solid, or none. With none, the traces end without pads.")
 }
 
 // BindBackgroundGrid defines --show-background-grid, --grid-color,

@@ -127,7 +127,9 @@ type editorLabel struct {
 
 // editorRequest is the layout that the editor sends to be rendered.
 // It holds the drawing settings, the layers, and every component, trace, and
-// label. If LabelColor is empty, each label uses the color of its layer.
+// label. If LabelColor is empty, each label uses the color of its layer. If
+// TerminalStyle is empty, as in a layout from before the field existed, the
+// terminal pads are hollow.
 // The server stores the request in the SVG's metadata, so that the page can
 // open the SVG again later.
 type editorRequest struct {
@@ -148,6 +150,7 @@ type editorRequest struct {
 	TraceStrokeWidth            float64           `json:"traceStrokeWidth"`
 	TraceSpacing                float64           `json:"traceSpacing"`
 	NodeRadius                  float64           `json:"nodeRadius"`
+	TerminalStyle               string            `json:"terminalStyle"`
 	LabelFontFamily             string            `json:"labelFontFamily"`
 	LabelFontSize               float64           `json:"labelFontSize"`
 	LabelColor                  string            `json:"labelColor"`
@@ -185,6 +188,7 @@ func defaultEditorRequest() editorRequest {
 		TraceStrokeWidth:            o.TraceStrokeWidth,
 		TraceSpacing:                o.TraceSpacing,
 		NodeRadius:                  o.NodeRadius,
+		TerminalStyle:               o.TerminalStyle,
 		LabelFontFamily:             o.LabelFontFamily,
 		LabelFontSize:               o.LabelFontSize,
 		LabelGap:                    defaultEditorLabelGap,
@@ -790,6 +794,7 @@ func (r editorRequest) options() hexgrid.Options {
 	o.TraceStrokeWidth = r.TraceStrokeWidth
 	o.TraceSpacing = r.TraceSpacing
 	o.NodeRadius = r.NodeRadius
+	o.TerminalStyle = r.TerminalStyle
 	o.LabelFontFamily = strings.TrimSpace(r.LabelFontFamily)
 	o.LabelFontSize = r.LabelFontSize
 	o.LabelColor = r.LabelColor

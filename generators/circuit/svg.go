@@ -1248,6 +1248,7 @@ func gridSceneForRender(
 	gridOptions.TraceStrokeWidth = o.TraceWidth
 	gridOptions.TraceSpacing = o.ParallelSpacing
 	gridOptions.NodeRadius = o.NodeRadius
+	gridOptions.TerminalStyle = o.TerminalStyle
 
 	base := hexgrid.Layer{Name: "base", Color: o.Color}
 	base.Components = make([]hexgrid.GridComponent, 0, len(components))

@@ -365,6 +365,7 @@ func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 	base.TraceStrokeWidth = o.TraceStrokeWidth
 	base.TraceSpacing = o.TraceSpacing
 	base.NodeRadius = o.NodeRadius
+	base.TerminalStyle = o.TerminalStyle
 
 	baseTraces := append(append([]hexgrid.GridTrace(nil), plan.SignalTraces...), plan.DecorativeTraces...)
 	scene := hexgrid.Scene{

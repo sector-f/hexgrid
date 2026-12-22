@@ -48,6 +48,7 @@ func TestVirusRequestMapsToOptions(t *testing.T) {
 				TraceStrokeWidth:            0.008,
 				TraceSpacing:                0.02,
 				NodeRadius:                  0.012,
+				TerminalStyle:               "solid",
 			},
 			BackgroundGrid: genopts.BackgroundGrid{
 				ShowBackgroundGrid: true,

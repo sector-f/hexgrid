@@ -119,10 +119,15 @@ type Trace struct {
 	Closed       bool
 }
 
-// Terminal is a hollow circular trace endpoint.
+// Terminal is a circular trace endpoint. The renderer outlines a circle of the
+// given radius with the scene's trace stroke width. If Solid is true, it also
+// fills the circle, so the terminal is a disc with the same outer radius. A solid
+// terminal with a radius of zero is a disc as wide as a trace, which looks like
+// a round line cap.
 type Terminal struct {
 	X, Y   float64
 	Radius float64
+	Solid  bool
 }
 
 // Label is an already placed label. X and Y are the text origin and baseline; Bounds
@@ -579,13 +584,13 @@ func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, c
 }
 
 // drawTerminals draws one group of terminal pads. A pad is a hollow ring, unless
-// its outline is so wide that it leaves no hole. drawTerminals draws such a pad
-// as a disc, because some SVG renderers leave a gap in the middle of a circle
+// it is solid or its outline is so wide that it leaves no hole. drawTerminals
+// also draws a pad without a hole as a disc, because some SVG renderers leave a gap in the middle of a circle
 // whose stroke is wider than its diameter.
 func drawTerminals(canvas *svgo.SVG, scene Scene, id, color, filterID string, terminals []Terminal) {
 	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID)...)
 	for _, terminal := range terminals {
-		if terminal.Radius <= scene.TraceStrokeWidth/2 {
+		if terminal.Solid || terminal.Radius <= scene.TraceStrokeWidth/2 {
 			canvas.Circle(userUnits(terminal.X), userUnits(terminal.Y), userUnits(terminal.Radius+scene.TraceStrokeWidth/2),
 				fmt.Sprintf("fill:%s;stroke:none", html.EscapeString(color)))
 			continue

@@ -533,3 +533,33 @@ func TestEditorSceneUsesTheLabelSettings(t *testing.T) {
 		t.Errorf("error = %v, want one about the label color", err)
 	}
 }
+
+// TestEditorKeepsTheTerminalStyle checks that the terminal style survives the
+// conversion of a layout to a scene and back, and that a layout without a style
+// still renders.
+func TestEditorKeepsTheTerminalStyle(t *testing.T) {
+	request := twoLayerRequest()
+	request.TerminalStyle = hexgrid.TerminalStyleSolid
+	scene, err := request.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := scene.Options.TerminalStyle; got != hexgrid.TerminalStyleSolid {
+		t.Errorf("scene terminal style = %q, want %q", got, hexgrid.TerminalStyleSolid)
+	}
+	layout, _, err := layoutFromScene(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if layout.TerminalStyle != hexgrid.TerminalStyleSolid {
+		t.Errorf("layout terminal style = %q, want %q", layout.TerminalStyle, hexgrid.TerminalStyleSolid)
+	}
+
+	request.TerminalStyle = ""
+	if scene, err = request.scene(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hexgrid.Render(scene); err != nil {
+		t.Errorf("a layout without a terminal style does not render: %v", err)
+	}
+}

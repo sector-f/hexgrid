@@ -106,6 +106,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 	base.TraceStrokeWidth = o.TraceStrokeWidth
 	base.TraceSpacing = o.TraceSpacing
 	base.NodeRadius = o.NodeRadius
+	base.TerminalStyle = o.TerminalStyle
 
 	scene := hexgrid.Scene{
 		Options: base,

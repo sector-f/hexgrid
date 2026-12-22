@@ -5,6 +5,8 @@ import (
 	"math"
 	"strings"
 	"testing"
+
+	"github.com/sector-f/hexgrid"
 )
 
 func TestCanvasNormalizeFillsDefaults(t *testing.T) {
@@ -108,8 +110,12 @@ func TestLatticeNormalize(t *testing.T) {
 		TraceSpacing:                0.02,
 		NodeRadius:                  0.01,
 	}
-	if _, err := valid.Normalize(); err != nil {
+	got, err := valid.Normalize()
+	if err != nil {
 		t.Fatal(err)
+	}
+	if got.TerminalStyle != hexgrid.TerminalStyleHollow {
+		t.Errorf("TerminalStyle = %q, want the default %q", got.TerminalStyle, hexgrid.TerminalStyleHollow)
 	}
 	tests := []struct {
 		name string
@@ -119,6 +125,7 @@ func TestLatticeNormalize(t *testing.T) {
 		{"zero pitch", func(l *Lattice) { l.Pitch = 0 }, "pitch must be finite"},
 		{"NaN trace spacing", func(l *Lattice) { l.TraceSpacing = math.NaN() }, "trace spacing must be finite"},
 		{"inner scale above middle", func(l *Lattice) { l.ComponentInnerHexagonScale = 0.7 }, "0 < inner < middle < 1"},
+		{"unknown terminal style", func(l *Lattice) { l.TerminalStyle = "square" }, "terminal style must be"},
 		{"middle scale of one", func(l *Lattice) { l.ComponentMiddleHexagonScale = 1 }, "0 < inner < middle < 1"},
 	}
 	for _, test := range tests {
@@ -134,14 +141,17 @@ func TestLatticeNormalize(t *testing.T) {
 
 func TestPadChecks(t *testing.T) {
 	tests := []struct {
-		name               string
+		name, style        string
 		width, radius      float64
 		wantPads, wantWide string
 	}{
-		{"thin trace, small pad", 0.02, 0.03, "", ""},
-		{"thin trace, large pad", 0.02, 0.09, "node radius plus trace stroke width must be less than a quarter of the pitch", "at most half the trace stroke width"},
-		{"wide trace, hollow pad", 0.16, 0.09, "but 0.09 + 0.16 is not less than 0.4 / 4", "at most half the trace stroke width"},
-		{"wide trace, solid pad", 0.16, 0.08, "but 0.08 + 0.16 is not less than 0.4 / 4", ""},
+		{"thin trace, small pad", "hollow", 0.02, 0.03, "", ""},
+		{"thin trace, large pad", "hollow", 0.02, 0.09, "node radius plus trace stroke width must be less than a quarter of the pitch", "at most half the trace stroke width"},
+		{"wide trace, hollow pad", "hollow", 0.16, 0.09, "but 0.09 + 0.16 is not less than 0.4 / 4", "at most half the trace stroke width"},
+		{"wide trace, small pad", "hollow", 0.16, 0.08, "but 0.08 + 0.16 is not less than 0.4 / 4", ""},
+		{"thin trace, large solid pad", "solid", 0.02, 0.09, "node radius plus trace stroke width", "node radius plus trace stroke width"},
+		{"thin trace, no pads", "none", 0.02, 0.09, "", ""},
+		{"wide trace, no pads", "none", 0.16, 0.09, "trace stroke width must be less than a quarter of the pitch, but 0.16", ""},
 	}
 	check := func(t *testing.T, name string, err error, want string) {
 		t.Helper()
@@ -154,7 +164,7 @@ func TestPadChecks(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			l := Lattice{Pitch: 0.4, TraceStrokeWidth: test.width, NodeRadius: test.radius}
+			l := Lattice{Pitch: 0.4, TraceStrokeWidth: test.width, NodeRadius: test.radius, TerminalStyle: test.style}
 			check(t, "CheckPads", l.CheckPads(), test.wantPads)
 			check(t, "CheckHollowPads", l.CheckHollowPads(), test.wantWide)
 		})

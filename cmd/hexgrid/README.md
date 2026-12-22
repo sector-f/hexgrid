@@ -44,6 +44,7 @@ Most generators share the following flags. The sections about the individual gen
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines of double and triple components, relative to the outer outline. They must satisfy 0 < inner < middle < 1. |
 | `--trace-stroke-width`, `--trace-spacing` | varies | Width of each trace, and the distance between the centers of neighboring parallel traces. |
 | `--node-radius` | varies | Radius of the terminal pads. |
+| `--terminal-style` | `hollow` | How the terminal pads look: `hollow`, `solid`, or `none`, which ends the traces without pads. |
 | `--show-background-grid` | `false` | Draws the cells of the grid faintly behind the design. |
 | `--grid-color`, `--grid-stroke-width` | `--base-color`, varies | Color and outline width of the background grid. |
 | `--grid-scale` | `0.92`, or `0.9` for pcb and motherboard | Size of the background hexagons, as a fraction of a full cell. At 1, neighboring hexagons share their edges. |
@@ -53,6 +54,7 @@ Not every generator has every shared flag:
 
 - Every generator has the output, canvas, outline, background, and seed flags. Every generator except the PCB and motherboard generators has `--orientation`.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
+- The motherboard generator draws no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -99,6 +101,7 @@ Draws a circuit board in one color. See the [circuit README](../../generators/ci
 | `--parallel-spacing` | `0.035` | Distance between neighboring traces in a bundle. |
 | `--stroke-width`, `--trace-width` | `0.012`, `0.008` | Outline width of the components, and width of the traces. |
 | `--node-radius` | `0.014` | Radius of the terminal pads. |
+| `--terminal-style` | `hollow` | How the terminal pads look: `hollow`, `solid`, or `none`, which ends the traces without pads. |
 | `--trace-clearance` | `0.025` | Extra space that the router keeps between a trace and other traces or components. |
 | `--routing-pitch` | `0.62` | Distance between the centers of neighboring cells. |
 | `--grid-radius`, `--grid-gap`, `--grid-width` | `0.33255`, `0.04`, `0.004` | Radius of the background hexagons, gap between them, and width of their outlines. |

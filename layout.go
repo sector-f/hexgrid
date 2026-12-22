@@ -200,8 +200,12 @@ type Options struct {
 	TraceStrokeWidth            float64
 	// TraceSpacing is the perpendicular centerline distance between bundle lines.
 	TraceSpacing float64
-	// NodeRadius is the radius of each terminal pad at a trace's destination.
+	// NodeRadius is the radius of each terminal pad, which marks an end of a
+	// trace that does not stop at a component's outline.
 	NodeRadius float64
+	// TerminalStyle selects how the terminal pads look. It is one of the
+	// TerminalStyle constants. If it is empty, the pads are hollow.
+	TerminalStyle string
 
 	// LabelColor is the color of every label. If LabelColor is empty, each
 	// layer draws its labels in the layer's color.
@@ -210,6 +214,42 @@ type Options struct {
 	// LabelFontSize is the label font size in physical points (1/72 inch).
 	// DefaultOptions sets it to 8.
 	LabelFontSize float64
+}
+
+// These constants are the values of Options.TerminalStyle.
+const (
+	// TerminalStyleHollow draws each terminal pad as a ring. A pad whose radius
+	// is at most half the trace stroke width has no room for a hole, so it
+	// looks solid.
+	TerminalStyleHollow = "hollow"
+	// TerminalStyleSolid draws each terminal pad as a filled disc that is as
+	// large as the ring.
+	TerminalStyleSolid = "solid"
+	// TerminalStyleNone draws no terminal pads. The traces run to the points
+	// where the centers of the pads would be, and they have round ends there.
+	TerminalStyleNone = "none"
+)
+
+// NormalizeTerminalStyle returns style, or TerminalStyleHollow if style is
+// empty. It returns an error if style is not one of the TerminalStyle constants.
+func NormalizeTerminalStyle(style string) (string, error) {
+	switch style {
+	case "":
+		return TerminalStyleHollow, nil
+	case TerminalStyleHollow, TerminalStyleSolid, TerminalStyleNone:
+		return style, nil
+	default:
+		return style, fmt.Errorf("terminal style must be %q, %q, or %q", TerminalStyleHollow, TerminalStyleSolid, TerminalStyleNone)
+	}
+}
+
+// padRadius returns the radius of the terminal pads, which is zero if the style
+// draws none.
+func (o Options) padRadius() float64 {
+	if o.TerminalStyle == TerminalStyleNone {
+		return 0
+	}
+	return o.NodeRadius
 }
 
 // DefaultOptions returns a useful starting configuration for a manually-authored
@@ -229,6 +269,7 @@ func DefaultOptions() Options {
 		TraceStrokeWidth:            0.008,
 		TraceSpacing:                0.035,
 		NodeRadius:                  0.014,
+		TerminalStyle:               TerminalStyleHollow,
 		LabelFontFamily:             "monospace",
 		LabelFontSize:               8,
 	}
@@ -647,8 +688,9 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 		}
 		return wall, 0, layer.hollow[position] && o.TraceStrokeWidth > o.ComponentStrokeWidth
 	}
+	hasPads := o.TerminalStyle != TerminalStyleNone
 	terminal := func(point geometry.Point) geometry.Terminal {
-		return geometry.Terminal{X: point.X, Y: point.Y, Radius: o.NodeRadius}
+		return geometry.Terminal{X: point.X, Y: point.Y, Radius: o.padRadius(), Solid: o.TerminalStyle != TerminalStyleHollow && o.TerminalStyle != ""}
 	}
 	var traces []geometry.Trace
 	var terminals []geometry.Terminal
@@ -674,6 +716,9 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			track := geometry.OffsetPolyline(plan.centerline, offset)
 			flatEnds := false
 			var endCaps [][]geometry.Point
+			// free holds the ends of the line that do not stop at a component's
+			// outline.
+			var free []geometry.Point
 			if sourceFound {
 				// Clip the source end at the source boundary. The SVG stroke
 				// extends across that boundary by half its width, keeping the
@@ -697,8 +742,8 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			} else {
 				// A line that starts at a free cell starts in a terminal pad,
 				// and it begins at the edge of the pad.
-				terminals = append(terminals, terminal(track[0]))
-				track = trimStart(track, o.NodeRadius)
+				free = append(free, track[0])
+				track = trimStart(track, o.padRadius())
 			}
 
 			if atBorder {
@@ -718,7 +763,7 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 				}
 			} else if destinationFound {
 				endpoint := track[len(track)-1]
-				if !geometry.PointInsideHexWithMargin(endpoint, geometry.Point{X: destination.X, Y: destination.Y}, destination.Radius, baseAngle, o.NodeRadius+o.TraceStrokeWidth/2) {
+				if !geometry.PointInsideHexWithMargin(endpoint, geometry.Point{X: destination.X, Y: destination.Y}, destination.Radius, baseAngle, o.padRadius()+o.TraceStrokeWidth/2) {
 					return nil, nil, traceErrorf(traceIndex, "line %d terminal does not fit inside its destination component", line+1)
 				}
 			}
@@ -726,9 +771,17 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			// Flat caps also suit the line's other end. A terminal pad's ring
 			// covers the end of a line that meets the pad, and the layer's
 			// own component covers the end of a line that stops at its wall.
-			traces = append(traces, geometry.Trace{Points: track, HideTerminal: atBorder, FlatEnds: flatEnds, EndCaps: endCaps})
+			traces = append(traces, geometry.Trace{Points: track, HideTerminal: atBorder || !hasPads, FlatEnds: flatEnds, EndCaps: endCaps})
 			if !atBorder {
-				terminals = append(terminals, terminal(track[len(track)-1]))
+				free = append(free, track[len(track)-1])
+			}
+			// Without pads, a line's own caps round its free ends. The caps
+			// are flat if the line's other end needs them to be, and a disc as
+			// wide as the line then rounds the free end.
+			if hasPads || flatEnds {
+				for _, point := range free {
+					terminals = append(terminals, terminal(point))
+				}
 			}
 		}
 	}
@@ -887,6 +940,9 @@ func validateOptions(o Options) error {
 		if !isFinite(item.value) || item.value <= 0 {
 			return fmt.Errorf("%s must be finite and greater than zero", item.name)
 		}
+	}
+	if _, err := NormalizeTerminalStyle(o.TerminalStyle); err != nil {
+		return err
 	}
 	if !isFinite(o.Grid.StrokeWidth) || o.Grid.StrokeWidth < 0 {
 		return fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")

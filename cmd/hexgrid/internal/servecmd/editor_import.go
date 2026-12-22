@@ -178,6 +178,7 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string, error) {
 	layout.TraceStrokeWidth = o.TraceStrokeWidth
 	layout.TraceSpacing = o.TraceSpacing
 	layout.NodeRadius = o.NodeRadius
+	layout.TerminalStyle = o.TerminalStyle
 	layout.LabelFontFamily = o.LabelFontFamily
 	layout.LabelFontSize = o.LabelFontSize
 	layout.LabelColor = o.LabelColor

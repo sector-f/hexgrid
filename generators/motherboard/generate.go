@@ -502,6 +502,7 @@ func (b *board) scene() hexgrid.Scene {
 	base.TraceStrokeWidth = o.TraceStrokeWidth
 	base.TraceSpacing = o.TraceSpacing
 	base.NodeRadius = o.NodeRadius
+	base.TerminalStyle = o.TerminalStyle
 
 	scale := func(p position) float64 { return b.radius[p] / o.componentMaxRadius() }
 	baseLayer := func(name, color string) hexgrid.Layer {

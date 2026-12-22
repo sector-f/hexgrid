@@ -34,7 +34,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 		"--accent-glow", "--accent-glow-blur-radius=0.3", "--accent-glow-opacity=0.4",
 		"--pitch=0.5", "--component-stroke-width=0.01",
 		"--component-middle-hexagon-scale=0.7", "--component-inner-hexagon-scale=0.2",
-		"--trace-stroke-width=0.02", "--trace-spacing=0.03", "--node-radius=0.04",
+		"--trace-stroke-width=0.02", "--trace-spacing=0.03", "--node-radius=0.04", "--terminal-style=solid",
 		"--show-background-grid", "--grid-color=#333", "--grid-stroke-width=0.005", "--grid-scale=0.9",
 	})
 	if err != nil {
@@ -55,7 +55,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 	wantLattice := genopts.Lattice{
 		Pitch: 0.5, ComponentStrokeWidth: 0.01,
 		ComponentMiddleHexagonScale: 0.7, ComponentInnerHexagonScale: 0.2,
-		TraceStrokeWidth: 0.02, TraceSpacing: 0.03, NodeRadius: 0.04,
+		TraceStrokeWidth: 0.02, TraceSpacing: 0.03, NodeRadius: 0.04, TerminalStyle: "solid",
 	}
 	if lattice != wantLattice {
 		t.Errorf("lattice = %+v, want %+v", lattice, wantLattice)

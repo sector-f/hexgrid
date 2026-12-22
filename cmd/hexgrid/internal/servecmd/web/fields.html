@@ -22,6 +22,10 @@ type, and the color inputs have the ids that a page passes as presetInputs.
   - baseGlowFields and accentGlowFields render the glow settings of
     genopts.Palette.
   - latticeFields renders the fields of genopts.Lattice.
+  - terminalStyleField renders only the terminal style. latticeFields includes
+    it, and the circuit page and the editor, which have their own size fields,
+    include it directly. Its argument is "full" for a field that spans both
+    columns, and a page leaves it out for a field that fills one column.
   - backgroundGridFields renders the fields of genopts.BackgroundGrid.
 
 A page that uses paletteColorFields defines baseColorLabel and
@@ -59,7 +63,10 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
           <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
           <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>{{end}}
+          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
+          {{template "terminalStyleField" "full"}}{{end}}
+
+{{define "terminalStyleField"}}<div class="field{{with .}} {{.}}{{end}}"><label for="terminalStyle">Terminal style</label><select id="terminalStyle" name="TerminalStyle"><option value="hollow">Hollow</option><option value="solid">Solid</option><option value="none">None</option></select></div>{{end}}
 
 {{define "backgroundGridFields"}}<div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
           <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>

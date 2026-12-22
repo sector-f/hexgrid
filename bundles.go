@@ -312,7 +312,7 @@ func planBundles(o Options, layers []preparedLayer) ([][]tracePlan, error) {
 			return nil, traceError(i, errors.New("bundle does not fit inside its source component"))
 		}
 		if destinationFound {
-			margin := o.NodeRadius
+			margin := o.padRadius()
 			if layer.endsAtBorder(ref.trace) {
 				margin = 0
 			}

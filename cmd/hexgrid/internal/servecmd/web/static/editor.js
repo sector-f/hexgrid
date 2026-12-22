@@ -24,7 +24,7 @@ const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth'
 const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
 // settingInputs lists every input of the settings form. An undo step
 // that replaces the settings records the values of these inputs.
-const settingInputs = [...numberFields, ...checkFields, 'orientation', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor'];
+const settingInputs = [...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor'];
 // insideLabelScale is the size of the area at the center of a component
 // where a click of the label tool puts the label inside the component, as
 // a fraction of the component's radius.
@@ -1243,6 +1243,7 @@ function collectRequest() {
   for (const id of numberFields) request[id] = num(id);
   for (const id of checkFields) request[id] = el(id).checked;
   request.orientation = el('orientation').value;
+  request.terminalStyle = el('terminalStyle').value;
   request.gridColor = el('gridColor').value;
   request.background = el('backgroundMode').value === 'custom' ? el('backgroundColor').value : 'none';
   request.labelFontFamily = el('labelFontFamily').value;
@@ -1268,6 +1269,8 @@ function loadSettings(layout) {
   for (const id of numberFields) if (typeof layout[id] === 'number') el(id).value = layout[id];
   for (const id of checkFields) if (typeof layout[id] === 'boolean') el(id).checked = layout[id];
   if (layout.orientation === 'pointy' || layout.orientation === 'flat') el('orientation').value = layout.orientation;
+  // A layout from before the terminal style existed has hollow pads.
+  el('terminalStyle').value = ['hollow', 'solid', 'none'].includes(layout.terminalStyle) ? layout.terminalStyle : 'hollow';
   if (typeof layout.background === 'string') {
     const transparent = layout.background === 'none' || layout.background === 'transparent';
     el('backgroundMode').value = transparent ? 'none' : 'custom';
