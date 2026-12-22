@@ -169,6 +169,7 @@ func patternScene(o Options, p pattern, metadata string) hexgrid.Scene {
 			GlowEnabled:    o.BaseGlow,
 			GlowBlurRadius: o.BaseGlowBlurRadius,
 			GlowOpacity:    o.BaseGlowOpacity,
+			GlowStyle:      o.GlowStyle,
 			Components:     p.Base.components,
 			Traces:         p.Base.traces,
 		}},
@@ -181,6 +182,7 @@ func patternScene(o Options, p pattern, metadata string) hexgrid.Scene {
 			GlowEnabled:    o.AccentGlow,
 			GlowBlurRadius: o.AccentGlowBlurRadius,
 			GlowOpacity:    o.AccentGlowOpacity,
+			GlowStyle:      o.GlowStyle,
 			Components:     p.Accent.components,
 			Traces:         p.Accent.traces,
 		})

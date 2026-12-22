@@ -35,6 +35,19 @@ const (
 	DefaultGlowOpacity = 0.55
 )
 
+// These constants are the values of Layer.GlowStyle.
+const (
+	// GlowStyleSoft draws the layer in its own color, with a blurred copy
+	// behind it.
+	GlowStyleSoft = geometry.GlowStyleSoft
+	// GlowStyleSaber draws every line with a white core, an edge in the
+	// layer's color, and a halo. The white core needs a dark background.
+	GlowStyleSaber = geometry.GlowStyleSaber
+	// GlowStyleCrisp is GlowStyleSaber without the halo. It uses no blur, so
+	// GlowBlurRadius and GlowOpacity have no effect.
+	GlowStyleCrisp = geometry.GlowStyleCrisp
+)
+
 // Layer is one set of components, traces, and labels that Render draws with its
 // own color and glow settings. Render validates each layer on its own, so a trace
 // that hides its terminal must end at a component of the same layer, and a label
@@ -49,9 +62,12 @@ type Layer struct {
 	// Color is the color of the layer's components, traces, and terminal pads.
 	// If Color is empty, the layer uses Options.Color.
 	Color string
-	// GlowEnabled adds a soft neon bloom to this layer. If GlowEnabled is true,
+	// GlowEnabled adds a neon glow to this layer. If GlowEnabled is true,
 	// GlowBlurRadius and GlowOpacity must be greater than zero.
 	GlowEnabled bool
+	// GlowStyle selects how the glow looks. It is one of the GlowStyle
+	// constants. If it is empty, the glow is soft.
+	GlowStyle string
 	// GlowBlurRadius is the Gaussian blur standard deviation, in inches.
 	GlowBlurRadius float64
 	// GlowOpacity controls the opacity of the blurred glow (0-1).
@@ -446,6 +462,7 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 			Name:           gridLayer.Name,
 			Color:          gridLayer.Color,
 			GlowEnabled:    gridLayer.GlowEnabled,
+			GlowStyle:      gridLayer.GlowStyle,
 			GlowBlurRadius: gridLayer.GlowBlurRadius,
 			GlowOpacity:    gridLayer.GlowOpacity,
 			Components:     layer.visible,
@@ -484,6 +501,9 @@ func planScene(layout Scene) (layers []preparedLayer, plans [][]tracePlan, err e
 			return nil, nil, inLayer(gridLayer.Name, fmt.Errorf("color %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", gridLayer.Color))
 		}
 		if err := validateGlow(gridLayer.GlowEnabled, gridLayer.GlowBlurRadius, gridLayer.GlowOpacity); err != nil {
+			return nil, nil, inLayer(gridLayer.Name, err)
+		}
+		if err := geometry.ValidateGlowStyle(gridLayer.GlowStyle); err != nil {
 			return nil, nil, inLayer(gridLayer.Name, err)
 		}
 		layer, err := prepareLayer(o, gridLayer.Components, gridLayer.Traces)

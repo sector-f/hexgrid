@@ -376,6 +376,7 @@ func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 			GlowEnabled:    o.BaseGlow,
 			GlowBlurRadius: o.BaseGlowBlurRadius,
 			GlowOpacity:    o.BaseGlowOpacity,
+			GlowStyle:      o.GlowStyle,
 			Components:     plan.Components,
 			Traces:         baseTraces,
 		}},
@@ -399,6 +400,7 @@ func accentLayer(o Options, name string, components []hexgrid.GridComponent, tra
 		GlowEnabled:    o.AccentGlow,
 		GlowBlurRadius: o.AccentGlowBlurRadius,
 		GlowOpacity:    o.AccentGlowOpacity,
+		GlowStyle:      o.GlowStyle,
 		Components:     components,
 		Traces:         traces,
 	}

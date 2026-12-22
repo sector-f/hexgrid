@@ -101,9 +101,16 @@ type Palette struct {
 	AccentGlowBlurRadius float64
 	// AccentGlowOpacity is the opacity of the accent glow, from 0 to 1.
 	AccentGlowOpacity float64
+	// GlowStyle selects how every glow of the design looks. It is one of the
+	// GlowStyle constants of the hexgrid package. Normalize replaces "soft",
+	// the default, with an empty string, which means the same. JSON leaves out
+	// an empty string, so the metadata of an SVG with a soft glow does not
+	// change.
+	GlowStyle string `json:",omitempty"`
 }
 
-// Normalize trims the two colors and checks every field.
+// Normalize trims the two colors, replaces the default GlowStyle with an empty
+// string, and checks every field.
 func (p Palette) Normalize() (Palette, error) {
 	p.BaseColor = strings.TrimSpace(p.BaseColor)
 	p.AccentColor = strings.TrimSpace(p.AccentColor)
@@ -118,6 +125,12 @@ func (p Palette) Normalize() (Palette, error) {
 	}
 	if err := ValidateGlow("accent", p.AccentGlow, p.AccentGlowBlurRadius, p.AccentGlowOpacity); err != nil {
 		return p, err
+	}
+	if err := geometry.ValidateGlowStyle(p.GlowStyle); err != nil {
+		return p, err
+	}
+	if p.GlowStyle == hexgrid.GlowStyleSoft {
+		p.GlowStyle = ""
 	}
 	return p, nil
 }

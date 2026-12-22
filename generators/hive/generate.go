@@ -114,6 +114,7 @@ func (h *hive) scene(metadata string) hexgrid.Scene {
 		GlowEnabled:    o.BaseGlow,
 		GlowBlurRadius: o.BaseGlowBlurRadius,
 		GlowOpacity:    o.BaseGlowOpacity,
+		GlowStyle:      o.GlowStyle,
 		Traces:         h.traces,
 	}
 	accent := hexgrid.Layer{
@@ -122,6 +123,7 @@ func (h *hive) scene(metadata string) hexgrid.Scene {
 		GlowEnabled:    o.AccentGlow,
 		GlowBlurRadius: o.AccentGlowBlurRadius,
 		GlowOpacity:    o.AccentGlowOpacity,
+		GlowStyle:      o.GlowStyle,
 	}
 	for _, c := range h.clusters {
 		for _, p := range c.cells {

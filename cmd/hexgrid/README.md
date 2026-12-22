@@ -39,6 +39,7 @@ Most generators share the following flags. The sections about the individual gen
 | `--base-glow`, `--accent-glow` | varies | Turn on the neon glow of the base-color parts and of the accent-color parts. |
 | `--base-glow-blur-radius`, `--base-glow-opacity` | varies | Blur radius and opacity, from 0 to 1, of the base glow. |
 | `--accent-glow-blur-radius`, `--accent-glow-opacity` | varies | Blur radius and opacity, from 0 to 1, of the accent glow. |
+| `--glow-style` | `soft` | How both glows look: `soft` puts a blur behind the lines, `saber` draws white lines with a glowing colored edge, and `crisp` is `saber` without the blur, so it ignores the blur radii and opacities. |
 | `--pitch` | varies | Distance between the centers of neighboring cells. Most generators size their components in proportion to it. |
 | `--component-stroke-width` | varies | Outline width of the components. |
 | `--component-middle-hexagon-scale`, `--component-inner-hexagon-scale` | `0.6`, `0.34` | Sizes of the inner outlines of double and triple components, relative to the outer outline. They must satisfy 0 < inner < middle < 1. |
@@ -55,7 +56,7 @@ Not every generator has every shared flag:
 - Every generator has the output, canvas, outline, background, and seed flags. Every generator except the PCB and motherboard generators has `--orientation`.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
 - The motherboard generator draws no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
-- The landscape generator has four colors instead of a base color and an accent color. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
+- The landscape generator has four colors instead of a base color and an accent color, and it has no `--glow-style`. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
 ### Defaults of the shared flags
@@ -265,7 +266,7 @@ Draws a symmetric emblem. See the [sigil README](../../generators/sigil/README.m
 | `--breaches` | `0` | Number of breach routes from the rim to the center, from 0 to 8. |
 | `--breach-color` | `#FF2E63` | Color of the breach routes. |
 | `--breach-glow` | `false` | Turns on the glow of the breach routes. |
-| `--breach-glow-blur-radius`, `--breach-glow-opacity` | `0.05`, `0.7` | Blur radius and opacity of the breach glow. |
+| `--breach-glow-blur-radius`, `--breach-glow-opacity` | `0.05`, `0.7` | Blur radius and opacity of the breach glow, which also follows `--glow-style`. |
 | `--overgrowth` | `0` | Probability, from 0 to 1, that each trace grows one branch without symmetry. |
 
 ### `hexgrid hive`
@@ -455,7 +456,7 @@ The renderer places each label exactly where you put it, but it leaves out a lab
 
 #### Layers
 
-Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 32 layers, and each layer has a name, a color, and an optional glow. The tools draw on the layer that you select in the Layers list. The server draws the layers in order from the bottom of the list to the top, so a small component on a higher layer can sit inside a larger component on a lower layer. A trace attaches to a cell rather than to a component, so a trace on one layer can end at a component on another layer.
+Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 32 layers, and each layer has a name, a color, and an optional glow in one of the glow styles. The tools draw on the layer that you select in the Layers list. The server draws the layers in order from the bottom of the list to the top, so a small component on a higher layer can sit inside a larger component on a lower layer. A trace attaches to a cell rather than to a component, so a trace on one layer can end at a component on another layer.
 
 The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components, traces, and labels.
 

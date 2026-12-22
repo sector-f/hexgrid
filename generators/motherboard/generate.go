@@ -512,6 +512,7 @@ func (b *board) scene() hexgrid.Scene {
 			GlowEnabled:    o.BaseGlow,
 			GlowBlurRadius: o.BaseGlowBlurRadius,
 			GlowOpacity:    o.BaseGlowOpacity,
+			GlowStyle:      o.GlowStyle,
 		}
 	}
 	accentLayer := func(name string) hexgrid.Layer {
@@ -521,6 +522,7 @@ func (b *board) scene() hexgrid.Scene {
 			GlowEnabled:    o.AccentGlow,
 			GlowBlurRadius: o.AccentGlowBlurRadius,
 			GlowOpacity:    o.AccentGlowOpacity,
+			GlowStyle:      o.GlowStyle,
 		}
 	}
 	core := func(p position) hexgrid.GridComponent {

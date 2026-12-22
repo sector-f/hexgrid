@@ -625,7 +625,7 @@ function addLayer() {
     const color = newLayerColors.find(c => !used.has(c)) || newLayerColors[0];
     let number = doc.layers.length + 1;
     while (doc.layers.some(l => l.name === 'Layer ' + number)) number++;
-    doc.layers.push({ name: 'Layer ' + number, color, hidden: false, glow: false, glowBlurRadius: 0.05, glowOpacity: 0.55 });
+    doc.layers.push({ name: 'Layer ' + number, color, hidden: false, glow: false, glowStyle: 'soft', glowBlurRadius: 0.05, glowOpacity: 0.55 });
     currentLayer = doc.layers.length - 1;
   });
 }
@@ -738,8 +738,12 @@ function renderLayers() {
   el('layerGlow').checked = layer.glow;
   el('layerGlowBlurRadius').value = layer.glowBlurRadius;
   el('layerGlowOpacity').value = layer.glowOpacity;
-  el('layerGlowBlurRadius').disabled = !layer.glow;
-  el('layerGlowOpacity').disabled = !layer.glow;
+  el('layerGlowStyle').value = layer.glowStyle;
+  el('layerGlowStyle').disabled = !layer.glow;
+  // The crisp style has no blur.
+  const blurs = layer.glow && layer.glowStyle !== 'crisp';
+  el('layerGlowBlurRadius').disabled = !blurs;
+  el('layerGlowOpacity').disabled = !blurs;
   el('addLayer').disabled = doc.layers.length >= maxLayers;
   el('raiseLayer').disabled = currentLayer >= doc.layers.length - 1;
   el('lowerLayer').disabled = currentLayer <= 0;
@@ -1297,10 +1301,12 @@ function loadDrawing(layout) {
     color: typeof l.color === 'string' && paintPattern.test(l.color) ? l.color : '#ffffff',
     hidden: !!l.hidden,
     glow: !!l.glow,
+    // A layer from before the glow style existed has a soft glow.
+    glowStyle: ['soft', 'saber', 'crisp'].includes(l.glowStyle) ? l.glowStyle : 'soft',
     glowBlurRadius: Number(l.glowBlurRadius ?? 0.05),
     glowOpacity: Number(l.glowOpacity ?? 0.55)
   }));
-  if (!layers.length) layers.push({ name: 'Base', color: '#ffffff', hidden: false, glow: false, glowBlurRadius: 0.05, glowOpacity: 0.55 });
+  if (!layers.length) layers.push({ name: 'Base', color: '#ffffff', hidden: false, glow: false, glowStyle: 'soft', glowBlurRadius: 0.05, glowOpacity: 0.55 });
   const layerIndex = value => Math.min(Math.max(Math.trunc(Number(value)) || 0, 0), layers.length - 1);
   const position = p => ({ q: Math.trunc(Number(p && p.q)) || 0, r: Math.trunc(Number(p && p.r)) || 0 });
   doc = {
@@ -1731,6 +1737,7 @@ const layerFields = {
   layerName: (layer, input) => { layer.name = input.value; },
   layerColor: (layer, input) => { layer.color = input.value; },
   layerGlow: (layer, input) => { layer.glow = input.checked; },
+  layerGlowStyle: (layer, input) => { layer.glowStyle = input.value; },
   layerGlowBlurRadius: (layer, input) => { layer.glowBlurRadius = Number(input.value); },
   layerGlowOpacity: (layer, input) => { layer.glowOpacity = Number(input.value); }
 };

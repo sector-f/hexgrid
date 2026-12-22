@@ -31,7 +31,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 		"-W", "4", "-H", "3", "--orientation=flat", "--background=#000",
 		"--base-color=#111", "--accent-color=#222",
 		"--base-glow", "--base-glow-blur-radius=0.1", "--base-glow-opacity=0.2",
-		"--accent-glow", "--accent-glow-blur-radius=0.3", "--accent-glow-opacity=0.4",
+		"--accent-glow", "--accent-glow-blur-radius=0.3", "--accent-glow-opacity=0.4", "--glow-style=saber",
 		"--pitch=0.5", "--component-stroke-width=0.01",
 		"--component-middle-hexagon-scale=0.7", "--component-inner-hexagon-scale=0.2",
 		"--trace-stroke-width=0.02", "--trace-spacing=0.03", "--node-radius=0.04", "--terminal-style=solid",
@@ -47,7 +47,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 	wantPalette := genopts.Palette{
 		BaseColor: "#111", AccentColor: "#222",
 		BaseGlow: true, BaseGlowBlurRadius: 0.1, BaseGlowOpacity: 0.2,
-		AccentGlow: true, AccentGlowBlurRadius: 0.3, AccentGlowOpacity: 0.4,
+		AccentGlow: true, AccentGlowBlurRadius: 0.3, AccentGlowOpacity: 0.4, GlowStyle: "saber",
 	}
 	if palette != wantPalette {
 		t.Errorf("palette = %+v, want %+v", palette, wantPalette)

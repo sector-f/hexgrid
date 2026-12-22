@@ -59,6 +59,7 @@ func TestPaletteNormalize(t *testing.T) {
 		{"empty base color", Palette{AccentColor: "red"}, "base color cannot be empty"},
 		{"empty accent color", Palette{BaseColor: "red"}, "accent color cannot be empty"},
 		{"enabled glow without blur", Palette{BaseColor: "red", AccentColor: "red", AccentGlow: true, AccentGlowOpacity: 1}, "enabled accent glow"},
+		{"unknown glow style", Palette{BaseColor: "red", AccentColor: "red", GlowStyle: "laser"}, "glow style must be"},
 		{"opacity above one", Palette{BaseColor: "red", AccentColor: "red", BaseGlowOpacity: 2}, "base glow opacity"},
 	}
 	for _, test := range tests {
@@ -67,6 +68,25 @@ func TestPaletteNormalize(t *testing.T) {
 				t.Errorf("Normalize() error = %v, want an error containing %q", err, test.want)
 			}
 		})
+	}
+}
+
+// TestSoftGlowStaysOutOfJSON checks that the default glow style does not
+// appear in the metadata of an SVG, so that SVGs from before the option existed
+// stay the same.
+func TestSoftGlowStaysOutOfJSON(t *testing.T) {
+	for style, recorded := range map[string]bool{"": false, "soft": false, "saber": true, "crisp": true} {
+		p, err := Palette{BaseColor: "red", AccentColor: "red", GlowStyle: style}.Normalize()
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoded, err := json.Marshal(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(string(encoded), "GlowStyle"); got != recorded {
+			t.Errorf("style %q: JSON is %s, want GlowStyle recorded = %t", style, encoded, recorded)
+		}
 	}
 }
 

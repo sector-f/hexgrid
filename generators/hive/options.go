@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
@@ -145,6 +146,7 @@ func DefaultOptions() Options {
 			AccentGlow:           true,
 			AccentGlowBlurRadius: 0.04,
 			AccentGlowOpacity:    0.35,
+			GlowStyle:            hexgrid.GlowStyleSoft,
 		},
 		ClusterCount:         8,
 		LargeClusters:        2,

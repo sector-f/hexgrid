@@ -563,3 +563,32 @@ func TestEditorKeepsTheTerminalStyle(t *testing.T) {
 		t.Errorf("a layout without a terminal style does not render: %v", err)
 	}
 }
+
+// TestEditorKeepsTheGlowStyle checks that the glow style of a layer survives
+// the conversion of a layout to a scene and back.
+func TestEditorKeepsTheGlowStyle(t *testing.T) {
+	request := twoLayerRequest()
+	request.Layers[1].Glow = true
+	request.Layers[1].GlowStyle = hexgrid.GlowStyleSaber
+	scene, err := request.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout, _, err := layoutFromScene(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []string{"", hexgrid.GlowStyleSaber} {
+		if got := scene.Layers[i].GlowStyle; got != want {
+			t.Errorf("scene layer %d has the glow style %q, want %q", i, got, want)
+		}
+		if got := layout.Layers[i].GlowStyle; got != want {
+			t.Errorf("layout layer %d has the glow style %q, want %q", i, got, want)
+		}
+	}
+
+	request.Layers[1].GlowStyle = "laser"
+	if _, err := request.scene(); err == nil || !strings.Contains(err.Error(), "glow style must be") {
+		t.Errorf("error = %v, want one about the glow style", err)
+	}
+}

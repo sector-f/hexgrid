@@ -195,6 +195,7 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string, error) {
 			Name:           layerTitle(l.Name),
 			Color:          color,
 			Glow:           l.GlowEnabled,
+			GlowStyle:      l.GlowStyle,
 			GlowBlurRadius: l.GlowBlurRadius,
 			GlowOpacity:    l.GlowOpacity,
 		})

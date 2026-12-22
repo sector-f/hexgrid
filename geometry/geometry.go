@@ -130,6 +130,12 @@ type Terminal struct {
 	Solid  bool
 }
 
+// isDisc reports whether the terminal has no hole when a line of the given width
+// draws it.
+func (t Terminal) isDisc(strokeWidth float64) bool {
+	return t.Solid || t.Radius <= strokeWidth/2
+}
+
 // Label is an already placed label. X and Y are the text origin and baseline; Bounds
 // is the padded label rectangle used by TryPlaceLabel to keep later labels separated.
 // Side is the side of the component that the label sits beside, from 0 to 5. It is
@@ -154,9 +160,12 @@ type Layer struct {
 	// Color is the color of the layer's traces, components, and terminal pads.
 	// If Color is empty, the layer uses the scene's Color.
 	Color string
-	// GlowEnabled applies a soft neon bloom to the layer's traces, component
-	// outlines, and terminal pads.
+	// GlowEnabled applies a neon glow to the layer's traces, components, and
+	// terminal pads.
 	GlowEnabled bool
+	// GlowStyle selects how the glow looks. It is one of the GlowStyle
+	// constants, and an empty value means GlowStyleSoft.
+	GlowStyle string
 	// GlowBlurRadius is the Gaussian blur standard deviation, in inches.
 	GlowBlurRadius float64
 	// GlowOpacity controls the opacity of the blurred glow (0-1).
@@ -489,17 +498,29 @@ func layerColor(scene Scene, layer Layer) string {
 
 // drawLayer draws the traces, the components, the labels, and the terminal pads
 // of one layer. It draws the hollow terminal pads after the labels to keep their
-// outlines visible.
+// outlines visible, except in a glow style with white cores, which draws the
+// labels last.
 func drawLayer(canvas *svgo.SVG, scene Scene, layer Layer) {
 	prefix := html.EscapeString(layer.Name) + "-"
 	color := layerColor(scene, layer)
+	if layer.hasCore() {
+		drawCoredShapes(canvas, scene, prefix, color, layer)
+		drawLabels(canvas, scene, prefix, color, layer.Labels)
+		return
+	}
 	filter := ""
-	if layer.GlowEnabled {
+	if layer.hasBlur() {
 		filter = prefix + glowFilterID
 	}
 	drawTraces(canvas, scene, prefix+"traces", color, filter, layer.Traces)
 	drawComponents(canvas, scene, prefix+"components", color, filter, layer.Components)
+	drawLabels(canvas, scene, prefix, color, layer.Labels)
+	drawTerminals(canvas, scene, prefix+"terminal-pads", color, filter, layer.Terminals)
+}
 
+// drawLabels draws the labels of one layer, in the color of the layer unless
+// the scene has a label color.
+func drawLabels(canvas *svgo.SVG, scene Scene, prefix, color string, labels []Label) {
 	labelColor := scene.LabelColor
 	if labelColor == "" {
 		labelColor = color
@@ -509,7 +530,7 @@ func drawLayer(canvas *svgo.SVG, scene Scene, layer Layer) {
 		fmt.Sprintf(`fill="%s"`, html.EscapeString(labelColor)),
 		`stroke="none"`,
 	)
-	for _, label := range layer.Labels {
+	for _, label := range labels {
 		style := fmt.Sprintf(
 			"font-family:%s;font-size:%spx;font-kerning:normal;font-variant-ligatures:none;text-anchor:%s",
 			cssFontFamily(scene.LabelFontFamily), formatFloat(scene.LabelFontSize*unitsPerInch/pointsPerInch), label.Anchor,
@@ -517,8 +538,6 @@ func drawLayer(canvas *svgo.SVG, scene Scene, layer Layer) {
 		canvas.Text(userUnits(label.X), userUnits(label.Y), label.Text, html.EscapeString(style))
 	}
 	canvas.Gend()
-
-	drawTerminals(canvas, scene, prefix+"terminal-pads", color, filter, layer.Terminals)
 }
 
 // groupAttributes returns the attributes of one stroked foreground group. An empty
@@ -590,7 +609,7 @@ func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, c
 func drawTerminals(canvas *svgo.SVG, scene Scene, id, color, filterID string, terminals []Terminal) {
 	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID)...)
 	for _, terminal := range terminals {
-		if terminal.Solid || terminal.Radius <= scene.TraceStrokeWidth/2 {
+		if terminal.isDisc(scene.TraceStrokeWidth) {
 			canvas.Circle(userUnits(terminal.X), userUnits(terminal.Y), userUnits(terminal.Radius+scene.TraceStrokeWidth/2),
 				fmt.Sprintf("fill:%s;stroke:none", html.EscapeString(color)))
 			continue
@@ -672,15 +691,15 @@ func insertAfterRootTag(svg, content string) string {
 }
 
 // glowDefinitions returns one <defs> element, which holds a filter for each layer
-// that enables glow. It returns an empty string if no layer enables glow. The
+// that glows with a blur. It returns an empty string if no layer does. The
 // filter region uses SVG user coordinates with a generous margin so blurred
 // strokes are not clipped.
 func glowDefinitions(scene Scene) string {
 	var filters strings.Builder
 	for _, layer := range scene.Layers {
-		if layer.GlowEnabled {
+		if layer.hasBlur() {
 			id := html.EscapeString(layer.Name) + "-" + glowFilterID
-			filters.WriteString(glowFilter(scene, id, layer.GlowBlurRadius, layer.GlowOpacity))
+			filters.WriteString(glowFilter(scene, id, layer))
 		}
 	}
 	if filters.Len() == 0 {
@@ -689,17 +708,25 @@ func glowDefinitions(scene Scene) string {
 	return "<defs>" + filters.String() + "</defs>"
 }
 
-// glowFilter returns one neon glow filter definition.
-func glowFilter(scene Scene, id string, blurRadius, opacity float64) string {
+// glowFilter returns the glow filter definition of one layer. The filter of
+// GlowStyleSoft blurs the lines and draws the lines themselves above the blur.
+// The filter of GlowStyleSaber only blurs, because the layer draws its halo
+// apart from its lines.
+func glowFilter(scene Scene, id string, layer Layer) string {
+	blurRadius, opacity := layer.GlowBlurRadius, layer.GlowOpacity
 	margin := blurRadius * unitsPerInch * 4
+	merge := `<feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>`
+	if layer.hasCore() {
+		merge = ""
+	}
 	format := func(value float64) string {
 		return strconv.FormatFloat(value, 'f', 3, 64)
 	}
 	return fmt.Sprintf(
-		`<filter id="%s" x="%s" y="%s" width="%s" height="%s" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="%s" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="%s"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+		`<filter id="%s" x="%s" y="%s" width="%s" height="%s" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="%s" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="%s"/></feComponentTransfer>%s</filter>`,
 		id, format(-margin), format(-margin),
 		format(scene.Width*unitsPerInch+2*margin), format(scene.Height*unitsPerInch+2*margin),
-		format(blurRadius*unitsPerInch), format(opacity),
+		format(blurRadius*unitsPerInch), format(opacity), merge,
 	)
 }
 

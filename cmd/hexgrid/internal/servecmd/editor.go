@@ -66,12 +66,14 @@ var editorColorPresets = func() []colorPreset {
 // of the scene, which the renderer draws above the layers before it. Name is
 // the name that the page shows. If Hidden is true, the renderer draws none of
 // the layer's components and traces, but the traces of other layers can still
-// connect to the layer's components.
+// connect to the layer's components. An empty GlowStyle, as in a layout from
+// before the field existed, means a soft glow.
 type editorLayer struct {
 	Name           string  `json:"name"`
 	Color          string  `json:"color"`
 	Hidden         bool    `json:"hidden"`
 	Glow           bool    `json:"glow"`
+	GlowStyle      string  `json:"glowStyle,omitempty"`
 	GlowBlurRadius float64 `json:"glowBlurRadius"`
 	GlowOpacity    float64 `json:"glowOpacity"`
 }
@@ -443,6 +445,7 @@ func (r editorRequest) sceneLayer(layer int) hexgrid.Layer {
 		Name:           layerName(layer),
 		Color:          l.Color,
 		GlowEnabled:    l.Glow,
+		GlowStyle:      l.GlowStyle,
 		GlowBlurRadius: l.GlowBlurRadius,
 		GlowOpacity:    l.GlowOpacity,
 	}
