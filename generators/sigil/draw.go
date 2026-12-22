@@ -45,6 +45,8 @@ type drawing struct {
 	Base   layer
 	Accent layer
 	Breach layer
+	// Regions holds the regions that the background tiles show, if any.
+	Regions []hexgrid.Region
 }
 
 // level returns the layer of a connection.

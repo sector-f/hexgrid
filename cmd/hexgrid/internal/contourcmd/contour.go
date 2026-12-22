@@ -42,6 +42,7 @@ func bindContourFlags(flags *pflag.FlagSet) *contourFlags {
 	optflags.BindCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the land.", "Color of the water and the rivers.")
+	optflags.BindTiles(flags, &opts.TileOptions)
 
 	flags.Float64Var(&opts.FeatureSize, "feature-size", opts.FeatureSize, "Size of the largest hills and mountain ranges, in inches (0.5-100).")
 	flags.Float64Var(&opts.Mountains, "mountains", opts.Mountains, "Weight of the mountain ranges against the rolling hills (0-4). Pass 0 to leave only the hills.")

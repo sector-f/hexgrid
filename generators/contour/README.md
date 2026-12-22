@@ -56,6 +56,8 @@ The generator builds the landscape at a fixed resolution, so the same seed and c
 | `--contour-levels` | `36` | Sets the number of contour lines between the sea and the highest point. |
 | `--pitch` | `0.1` | Sets the size of the cells, and with it, the level of detail. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the height of the land and the depth of the water. `--tile-damage` breaks some of the `holo` tiles.
+
 The contour generator never draws the background grid, because the dots and the contour lines already follow it. The [`hexgrid contour` reference](../../cmd/hexgrid/README.md#hexgrid-contour) lists every flag, and the [examples](examples/README.md) show the commands for several maps.
 
 ## Use the package from Go

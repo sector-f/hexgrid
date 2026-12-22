@@ -77,3 +77,9 @@ These four images use the same seed and `--outer-arc-probability` values of 0, 0
 `--bottom-width 6` narrows the bottom edge of the pattern to 6 inches, so the pattern fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid.
 
 ![Narrower bottom](12-narrow-bottom.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives each area between the curves a glowing border and scan lines. An area inside an accent-color loop has the accent color. `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge, and the small blur radius keeps the glow tight. The base glow is fainter than the accent glow, so the accent color stands out.
+
+![Holo tiles](13-holo.svg)

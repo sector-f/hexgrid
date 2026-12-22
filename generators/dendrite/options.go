@@ -130,10 +130,7 @@ func DefaultOptions() Options {
 		BackgroundGrid: genopts.BackgroundGrid{
 			GridStrokeWidth: 0.003,
 			GridScale:       0.92,
-			BackgroundTiles: genopts.BackgroundTilesNone,
-			TileColor:       genopts.DefaultTileColor,
-			TileVariation:   genopts.DefaultTileVariation,
-			TileScale:       genopts.DefaultTileScale,
+			TileOptions:     genopts.DefaultTileOptions(),
 		},
 		Growth:          GrowthAggregation,
 		RootCount:       1,

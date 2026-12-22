@@ -62,9 +62,8 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if o.Seed != nil {
 		seed = *o.Seed
 	}
-	recorded := o
-	recorded.Seed = &seed
-	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
+	o.Seed = &seed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, o)
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
@@ -338,6 +337,7 @@ func (d *drawing) scene(metadata string) hexgrid.Scene {
 	options.Grid.Pitch = o.Pitch
 	options.Grid.Radius = cellRadius(o)
 	options.Grid.StrokeWidth = 0
+	options.Tiles = o.Tiles(o.Pitch, o.Seed)
 	options.ComponentRadius = cellRadius(o)
 	options.ComponentStrokeWidth = o.ComponentStrokeWidth
 	options.TraceStrokeWidth = o.TraceStrokeWidth
@@ -368,5 +368,9 @@ func (d *drawing) scene(metadata string) hexgrid.Scene {
 	layers = slices.DeleteFunc(layers, func(layer hexgrid.Layer) bool {
 		return len(layer.Components) == 0 && len(layer.Traces) == 0
 	})
-	return hexgrid.Scene{Options: options, Layers: layers, Metadata: metadata}
+	scene := hexgrid.Scene{Options: options, Layers: layers, Metadata: metadata}
+	if o.ShowsRegions() {
+		scene.Regions = d.l.regions()
+	}
+	return scene
 }

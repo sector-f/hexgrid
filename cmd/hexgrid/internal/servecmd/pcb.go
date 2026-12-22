@@ -33,6 +33,9 @@ type pcbRequest struct {
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
+	// TileDamage takes the place of the field of Options, which JSON leaves out
+	// when it is zero. options copies it into Options.
+	TileDamage float64
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -50,7 +53,7 @@ type pcbRequest struct {
 // pcb.DefaultOptions.
 func defaultPCBRequest() pcbRequest {
 	o := pcb.DefaultOptions()
-	return pcbRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
+	return pcbRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), TileDamage: o.TileDamage}
 }
 
 // decodePCBRequest reads one JSON request object from body. The fields that the
@@ -93,6 +96,7 @@ func handlePCBGenerate(w http.ResponseWriter, r *http.Request) {
 func (r pcbRequest) options() (pcb.Options, error) {
 	options := r.Options
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
+	options.TileDamage = r.TileDamage
 	if err := checkPalette(options.Palette); err != nil {
 		return pcb.Options{}, err
 	}

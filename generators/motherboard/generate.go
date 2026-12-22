@@ -577,6 +577,9 @@ func (b *board) scene() hexgrid.Scene {
 	}
 	power.Traces = b.power
 	interCluster.Traces = b.interCluster
+	if o.ShowsRegions() {
+		scene.Regions = b.regions()
+	}
 	for _, layer := range []hexgrid.Layer{power, interCluster} {
 		if len(layer.Traces) > 0 {
 			scene.Layers = append(scene.Layers, layer)

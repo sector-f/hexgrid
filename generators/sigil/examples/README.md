@@ -129,3 +129,9 @@ This image uses the same seed and options as the [breaches](#breaches) image, wi
 `--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the image fills a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the neon image. The sigil stays at the canvas center, and the slanted sides of the trapezoid shrink the circle that holds the sigil, so this sigil is smaller than the neon sigil.
 
 ![Narrower bottom](20-narrow-bottom.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives each area that the traces enclose a glowing border and scan lines. An area has the color that most of the traces around it have. `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge, and the small blur radius keeps the glow tight. The base glow is fainter than the accent glow, so the accent color stands out.
+
+![Holo tiles](21-holo.svg)

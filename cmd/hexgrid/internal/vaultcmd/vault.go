@@ -43,7 +43,7 @@ func bindVaultFlags(flags *pflag.FlagSet) *vaultFlags {
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the vault walls, the maze walls, and the trunk lines.", "Color of the intrusion routes.")
 	optflags.BindLattice(flags, &opts.Lattice)
-	optflags.BindRegionBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
 
 	flags.IntVar(&opts.VaultCount, "vault-count", opts.VaultCount, "Number of vaults (1-8). The generator places fewer if the canvas has no room for more.")
 	flags.IntVar(&opts.Walls, "walls", opts.Walls, "Number of concentric walls around each core (1-8).")

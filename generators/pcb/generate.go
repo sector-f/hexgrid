@@ -382,6 +382,9 @@ func boardScene(o Options, plan boardPlan, metadata string) hexgrid.Scene {
 		}},
 		Metadata: metadata,
 	}
+	if o.ShowsRegions() {
+		scene.Regions = plan.regions(o)
+	}
 	if len(plan.PowerTraces) > 0 {
 		scene.Layers = append(scene.Layers, accentLayer(o, "power", plan.PowerCores, plan.PowerTraces))
 	}

@@ -67,4 +67,13 @@ dark='#0b0b16'
   --filler-density 1 --filler-color '#8a5cff' \
   -o 12-filler-color.svg
 
+./hexgrid motherboard --seed 2 --background "$dark" \
+  --base-color '#2f7bff' --accent-color '#ff6a00' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 \
+  --base-glow-opacity 0.16 --accent-glow-opacity 0.41 \
+  --cluster-hue-variation 50 \
+  --background-tiles holo --tile-opacity 0.5 \
+  -o 13-holo.svg
+
 rm hexgrid

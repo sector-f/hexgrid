@@ -43,6 +43,8 @@ A ring of the accent emitter is stronger than any base ring, so the accent rings
 | `--gap-margin` | `1` | Sets how much extra a broken ring gives up on each side of a gap, from 0 to 3. |
 | `--junction-scale` | `0.3` | Sets the size of the junctions, as a fraction of the pitch. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the cells that the waves of each emitter reach first. `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid pulse` reference](../../cmd/hexgrid/README.md#hexgrid-pulse) lists every flag, and the [examples](examples/README.md) show the commands for several images.
 
 ## Use the package from Go

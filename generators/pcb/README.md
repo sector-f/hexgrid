@@ -47,6 +47,8 @@ The generator places the branches after everything else, so turning them on adds
 | `--pitch` | `0.5` | Sets the spacing of the grid that the board is laid out on, in inches. |
 | `--base-color`, `--accent-color` | blue, orange | Set the colors of the board and of the power feeds. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the surroundings of each cluster and the cells along the power feeds. `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid pcb` reference](../../cmd/hexgrid/README.md#hexgrid-pcb) lists every flag, and the [examples](examples/README.md) show the commands for several boards. The PCB generator draws only pointy hexagons, so it has no `--orientation` flag.
 
 ## Common problems

@@ -22,6 +22,8 @@ type cityMap struct {
 	Borders   []hexgrid.GridTrace
 	// Styles holds the style of each district.
 	Styles []style
+	// Regions holds the regions that the background tiles show, if any.
+	Regions []hexgrid.Region
 }
 
 // Generate constructs and renders a district map, and it returns the SVG.
@@ -109,6 +111,9 @@ func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
 			HideTerminal: true,
 		})
 	}
+	if o.ShowsRegions() {
+		m.Regions = p.regions(l, m.Styles)
+	}
 	return m, nil
 }
 
@@ -151,6 +156,7 @@ func mapScene(o Options, m cityMap, metadata string) hexgrid.Scene {
 			Components:     m.Components,
 			Traces:         m.Traces,
 		}},
+		Regions:  m.Regions,
 		Metadata: metadata,
 	}
 	if len(m.Borders) > 0 {

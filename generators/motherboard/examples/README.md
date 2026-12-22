@@ -69,3 +69,9 @@ With `--filler-density 1`, the generator fills the empty space with filler trace
 With `--filler-color '#8a5cff'`, the filler has its own color. The filler shares one random hue rotation of up to `--filler-hue-variation` degrees, so its color differs slightly from the color that you pass.
 
 ![Filler in its own color](12-filler-color.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives the part of the board that belongs to each cluster a glowing border and scan lines in the color of the cluster. The surroundings of the contacts that supply power have the accent color. `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge, and the small blur radius keeps the glow tight. The base glow is fainter than the accent glow, so the accent color stands out.
+
+![Holo tiles](13-holo.svg)

@@ -43,6 +43,8 @@ The kinds of routes that the tiles use set the character of the whole pattern. I
 | `--via-probability`, `--center-probability`, `--empty-tile-probability` | `0.04`, `0.6`, `0.04` | Set how often vias, tile-center components, and empty tiles appear. |
 | `--pitch` | `0.16` | Scales the whole pattern. A smaller pitch fits more tiles on the canvas. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the areas between the curves, and an area inside an accent-color loop has the accent color. `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid truchet` reference](../../cmd/hexgrid/README.md#hexgrid-truchet) lists every flag, and the [examples](examples/README.md) show the commands for several patterns.
 
 ## Use the package from Go

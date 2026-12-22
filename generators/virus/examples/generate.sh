@@ -69,4 +69,13 @@ font='DejaVu Sans Mono'
   --background-tiles holo --tile-damage 0.3 \
   -o 14-holo.svg
 
+./hexgrid virus --label-font "$font" --seed -944243871706888597 --background "$dark" \
+  --base-color '#1c71d8' --accent-color '#e01b24' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 \
+  --base-glow-opacity 0.16 --accent-glow-opacity 0.41 \
+  --iot-reduction 0.7 --device-spacing 0.08 \
+  --background-tiles holo --tile-opacity 0.2 \
+  -o 15-tight-glow.svg
+
 rm hexgrid

@@ -62,7 +62,11 @@ func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, erro
 	if err != nil {
 		return drawing{}, err
 	}
-	return b.draw(), nil
+	d := b.draw()
+	if o.ShowsRegions() {
+		d.Regions = b.regions()
+	}
+	return d, nil
 }
 
 // buildSigil places the components, connects them, adds the rays, damages the
@@ -132,6 +136,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 			Components:     d.Base.components,
 			Traces:         d.Base.traces,
 		}},
+		Regions:  d.Regions,
 		Metadata: metadata,
 	}
 	// The breach layer comes last, so that a component on a breach, such as

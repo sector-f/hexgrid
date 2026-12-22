@@ -179,6 +179,8 @@ type drawing struct {
 	// branches in the accent color.
 	Base   layer
 	Accent layer
+	// Regions holds the regions that the background tiles show, if any.
+	Regions []hexgrid.Region
 }
 
 // draw converts the reaches of n into traces and components. Each reach becomes

@@ -341,7 +341,7 @@
           <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" type="color"></div>
           <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" type="number" min="0" step="0.001" required></div>
           <div class="field full check-field"><input id="omitPartialHexagons" type="checkbox"><label for="omitPartialHexagons">Leave out hexagons that cross the canvas edge</label></div>
-          <div class="field"><label for="backgroundTiles">Background tiles</label><select id="backgroundTiles">{{template "backgroundTilesOptions" "regions"}}</select></div>
+          <div class="field"><label for="backgroundTiles">Background tiles</label><select id="backgroundTiles">{{template "backgroundTilesOptions"}}</select></div>
           <div class="field"><label for="tileColor">Tile color</label><input id="tileColor" type="color"></div>
           <div class="field"><label for="tileVariation">Tile variation (0 to 1)</label><input id="tileVariation" type="number" min="0.01" max="1" step="any" required></div>
           <div class="field"><label for="tileScale">Tile scale (1 fills the cell)</label><input id="tileScale" type="number" min="0.01" step="any" required></div>
@@ -349,7 +349,7 @@
           <div class="field"><label for="tileDamage">Tile damage (0 to 1)</label><input id="tileDamage" type="number" min="0" max="1" step="any" required></div>
           <div class="field full"><label for="tileSeed">Tile pattern number</label><input id="tileSeed" type="number" min="0" max="4294967295" step="1" required></div>
         </div>
-        <div class="hint">The pitch is the distance between the centers of neighboring cells. The hexagon radius sets the size of the background hexagons that the SVG draws around those centers. The mosaic fills each cell with a random shade of the tile color, and each pattern number gives different shades. The regions, shield, and holo tiles color the parts of a design, and only a design from a generator that has such parts can use them.</div>
+        <div class="hint">The pitch is the distance between the centers of neighboring cells. The hexagon radius sets the size of the background hexagons that the SVG draws around those centers. The mosaic fills each cell with a random shade of the tile color, and each pattern number gives different shades. The regions, shield, and holo tiles color the parts of a design, so they need a design that a generator made with them.</div>
 
         <div class="section-title">Components and traces</div>
         <div class="fields">

@@ -97,3 +97,9 @@ These three images use space colonization with the same seed and attractors, wit
 `--bottom-width 6` narrows the bottom edge of the image to 6 inches, so the trees fill a trapezoid, such as the shape of the back panel of a jacket. This image uses the settings of the four-root image. The generator places the roots on the edge of the trapezoid, including its slanted sides, and the background fills only the trapezoid.
 
 ![Narrower bottom](14-narrow-bottom.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives the surroundings of each limb a glowing border and scan lines. The main branch has the accent color. `--tile-damage 0.2` breaks some of the tiles. `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge, and the small blur radius keeps the glow tight. The base glow is fainter than the accent glow, so the accent color stands out.
+
+![Holo tiles](15-holo.svg)

@@ -69,6 +69,8 @@ type Options struct {
 	// Palette holds the colors and their glow settings. BaseColor draws the
 	// land, and AccentColor draws the water and the rivers.
 	genopts.Palette
+	// TileOptions controls the tiles behind the design.
+	genopts.TileOptions
 
 	// FeatureSize is the size of the largest hills and mountain ranges
 	// (0.5-100). A larger feature size makes broader landforms.
@@ -166,6 +168,7 @@ func DefaultOptions() Options {
 			Orientation: "pointy",
 			Background:  "none",
 		},
+		TileOptions: genopts.DefaultTileOptions(),
 		Palette: genopts.Palette{
 			BaseColor:            "#F2B035",
 			AccentColor:          "#3DF2FF",
@@ -219,6 +222,9 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, err
 	}
 	if o.Palette, err = o.Palette.Normalize(); err != nil {
+		return o, err
+	}
+	if o.TileOptions, err = o.TileOptions.Normalize(); err != nil {
 		return o, err
 	}
 

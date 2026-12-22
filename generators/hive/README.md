@@ -43,6 +43,8 @@ If you set `--loop-fill`, the generator also fills the empty space between the c
 | `--grout` | `0.012` | Sets the width of the gaps between the cells, in inches. |
 | `--pitch` | `0.12` | Sets the spacing of the cells. A smaller pitch gives finer honeycomb. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the cells that are closest to each cluster, and the surroundings of an infected cluster have the accent color. `--tile-damage` breaks some of the `holo` tiles.
+
 The hive generator never draws the background grid, because the grout already shows the grid. The [`hexgrid hive` reference](../../cmd/hexgrid/README.md#hexgrid-hive) lists every flag, and the [examples](examples/README.md) show the commands for several hives.
 
 ## Use the package from Go

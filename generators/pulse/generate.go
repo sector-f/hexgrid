@@ -202,11 +202,15 @@ func (w *wavefronts) scene(metadata string) hexgrid.Scene {
 		}
 	}
 
-	return hexgrid.Scene{
+	scene := hexgrid.Scene{
 		Options:  renderOptions(o),
 		Layers:   []hexgrid.Layer{base, accent},
 		Metadata: metadata,
 	}
+	if o.ShowsRegions() {
+		scene.Regions = w.regions()
+	}
+	return scene
 }
 
 // renderOptions returns the hexgrid options that draw an image with the

@@ -176,7 +176,7 @@ const (
 	// color is a random shade of TileColor.
 	BackgroundTilesMosaic = geometry.TileStyleMosaic
 	// The following tiles show the regions of a design, such as the subnets of
-	// a network, so only the generators whose designs have regions accept them.
+	// a network.
 	//
 	// BackgroundTilesRegions is a mosaic that shows the regions in their own
 	// colors.
@@ -197,6 +197,18 @@ const (
 	DefaultTileOpacity   = 0.6
 )
 
+// DefaultTileOptions returns the tile options that the DefaultOptions functions
+// of the generators use, which draw no tiles.
+func DefaultTileOptions() TileOptions {
+	return TileOptions{
+		BackgroundTiles: BackgroundTilesNone,
+		TileColor:       DefaultTileColor,
+		TileVariation:   DefaultTileVariation,
+		TileScale:       DefaultTileScale,
+		TileOpacity:     DefaultTileOpacity,
+	}
+}
+
 // BackgroundGrid controls the faint hexagon grid and the tiles that a generator
 // can draw behind its design.
 type BackgroundGrid struct {
@@ -213,6 +225,13 @@ type BackgroundGrid struct {
 	// value leaves a gap between them, and a larger one makes them overlap.
 	GridScale float64
 
+	// TileOptions controls the tiles behind the design.
+	TileOptions
+}
+
+// TileOptions controls the tiles that a generator can draw in the cells behind
+// its design.
+type TileOptions struct {
 	// BackgroundTiles selects the tiles behind the design. It is one of the
 	// BackgroundTiles constants. If there are no tiles, Normalize clears all the
 	// tile options, and JSON leaves them out, so the metadata of an SVG without
@@ -241,8 +260,8 @@ type BackgroundGrid struct {
 // Tiles returns the tiles for a lattice with the given pitch. The seed of the
 // design selects their shades and their damage, and a nil seed counts as zero.
 // The result draws nothing if there are no tiles.
-func (g BackgroundGrid) Tiles(pitch float64, seed *int64) geometry.Tiles {
-	if g.BackgroundTiles == "" || g.BackgroundTiles == BackgroundTilesNone {
+func (t TileOptions) Tiles(pitch float64, seed *int64) geometry.Tiles {
+	if t.BackgroundTiles == "" || t.BackgroundTiles == BackgroundTilesNone {
 		return geometry.Tiles{}
 	}
 	var s int64
@@ -250,20 +269,20 @@ func (g BackgroundGrid) Tiles(pitch float64, seed *int64) geometry.Tiles {
 		s = *seed
 	}
 	return geometry.Tiles{
-		Style:     g.BackgroundTiles,
-		Color:     g.TileColor,
-		Variation: g.TileVariation,
-		Radius:    g.TileScale * pitch / sqrt3,
-		Opacity:   g.TileOpacity,
-		Damage:    g.TileDamage,
+		Style:     t.BackgroundTiles,
+		Color:     t.TileColor,
+		Variation: t.TileVariation,
+		Radius:    t.TileScale * pitch / sqrt3,
+		Opacity:   t.TileOpacity,
+		Damage:    t.TileDamage,
 		Seed:      uint32(s) ^ uint32(s>>32),
 	}
 }
 
 // ShowsRegions reports whether the tiles show the regions of a design. A
 // generator needs to find the regions only in that case.
-func (g BackgroundGrid) ShowsRegions() bool {
-	switch g.BackgroundTiles {
+func (t TileOptions) ShowsRegions() bool {
+	switch t.BackgroundTiles {
 	case BackgroundTilesRegions, BackgroundTilesShield, BackgroundTilesHolo:
 		return true
 	}
@@ -282,19 +301,9 @@ func GridScaleForRadius(radius, pitch float64) float64 {
 	return radius * sqrt3 / pitch
 }
 
-// Normalize trims the two colors, and it checks GridStrokeWidth, GridScale, and
-// the tile options. It clears the tile options that the tiles do not use. It
-// returns an error if the tiles show regions, which most generators do not
-// have. A generator that has them calls NormalizeWithRegions instead.
+// Normalize trims the grid color, and it checks GridStrokeWidth, GridScale, and
+// the tile options.
 func (g BackgroundGrid) Normalize() (BackgroundGrid, error) {
-	if g.ShowsRegions() {
-		return g, fmt.Errorf("background tiles must be %q or %q, because this design has no regions for %q tiles", BackgroundTilesNone, BackgroundTilesMosaic, g.BackgroundTiles)
-	}
-	return g.NormalizeWithRegions()
-}
-
-// NormalizeWithRegions is like Normalize, but it accepts all tiles.
-func (g BackgroundGrid) NormalizeWithRegions() (BackgroundGrid, error) {
 	g.GridColor = strings.TrimSpace(g.GridColor)
 	if !isFinite(g.GridStrokeWidth) || g.GridStrokeWidth < 0 {
 		return g, fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
@@ -302,35 +311,43 @@ func (g BackgroundGrid) NormalizeWithRegions() (BackgroundGrid, error) {
 	if err := checkPositive("grid scale", g.GridScale); err != nil {
 		return g, err
 	}
-	if g.BackgroundTiles != BackgroundTilesHolo {
-		g.TileDamage = 0
+	var err error
+	g.TileOptions, err = g.TileOptions.Normalize()
+	return g, err
+}
+
+// Normalize trims the tile color and checks the options that the tiles use. It
+// clears the options that they do not use.
+func (t TileOptions) Normalize() (TileOptions, error) {
+	if t.BackgroundTiles != BackgroundTilesHolo {
+		t.TileDamage = 0
 	}
-	if g.BackgroundTiles != BackgroundTilesShield && g.BackgroundTiles != BackgroundTilesHolo {
-		g.TileOpacity = 0
+	if t.BackgroundTiles != BackgroundTilesShield && t.BackgroundTiles != BackgroundTilesHolo {
+		t.TileOpacity = 0
 	}
-	switch g.BackgroundTiles {
+	switch t.BackgroundTiles {
 	case "", BackgroundTilesNone:
-		g.BackgroundTiles, g.TileColor, g.TileVariation, g.TileScale = "", "", 0, 0
-		return g, nil
+		t.BackgroundTiles, t.TileColor, t.TileVariation, t.TileScale = "", "", 0, 0
+		return t, nil
 	case BackgroundTilesShield, BackgroundTilesHolo:
-		g.TileColor, g.TileVariation, g.TileScale = "", 0, 0
-		return g, g.Tiles(1, nil).Validate()
+		t.TileColor, t.TileVariation, t.TileScale = "", 0, 0
+		return t, t.Tiles(1, nil).Validate()
 	case BackgroundTilesMosaic, BackgroundTilesRegions:
 	default:
-		return g, fmt.Errorf("unknown background tiles %q", g.BackgroundTiles)
+		return t, fmt.Errorf("unknown background tiles %q", t.BackgroundTiles)
 	}
-	g.TileColor = strings.TrimSpace(g.TileColor)
-	if g.TileColor == "" {
-		return g, fmt.Errorf("tile color cannot be empty")
+	t.TileColor = strings.TrimSpace(t.TileColor)
+	if t.TileColor == "" {
+		return t, fmt.Errorf("tile color cannot be empty")
 	}
 	// JSON leaves out a variation of zero, so zero cannot be a valid value.
-	if !isFinite(g.TileVariation) || g.TileVariation <= 0 || g.TileVariation > 1 {
-		return g, fmt.Errorf("tile variation must be greater than 0 and at most 1")
+	if !isFinite(t.TileVariation) || t.TileVariation <= 0 || t.TileVariation > 1 {
+		return t, fmt.Errorf("tile variation must be greater than 0 and at most 1")
 	}
-	if err := checkPositive("tile scale", g.TileScale); err != nil {
-		return g, err
+	if err := checkPositive("tile scale", t.TileScale); err != nil {
+		return t, err
 	}
-	return g, g.Tiles(1, nil).Validate()
+	return t, t.Tiles(1, nil).Validate()
 }
 
 // Lattice holds the spacing of the lattice and the sizes of the components,

@@ -39,6 +39,8 @@ Each fracture damages the substrate that it passes through. It cuts the substrat
 | `--substrate-axes`, `--substrate-spacing` | `2`, `3` | Set how many directions the substrate traces run in and how far apart the substrate components are. |
 | `--trunk-lines` | `2` | Sets the number of parallel traces in each fracture where it leaves an impact point. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the ground around the cracks and the intact pieces of the substrate between them. `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid fault` reference](../../cmd/hexgrid/README.md#hexgrid-fault) lists every flag, and the [examples](examples/README.md) show the commands for several images.
 
 ## Use the package from Go

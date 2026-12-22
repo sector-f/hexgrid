@@ -81,18 +81,16 @@ func BindBackgroundGrid(flags *pflag.FlagSet, g *genopts.BackgroundGrid) {
 	flags.StringVar(&g.GridColor, "grid-color", g.GridColor, "Background hexagon grid color; defaults to --base-color.")
 	flags.Float64Var(&g.GridStrokeWidth, "grid-stroke-width", g.GridStrokeWidth, "Background grid outline width, in inches.")
 	flags.Float64Var(&g.GridScale, "grid-scale", g.GridScale, "Size of the background hexagons as a fraction of a full grid cell; at 1, neighboring hexagons share their edges.")
-	flags.StringVar(&g.BackgroundTiles, "background-tiles", g.BackgroundTiles, "Tiles behind the design: none, or mosaic, which fills each grid cell with a random shade of --tile-color.")
-	flags.StringVar(&g.TileColor, "tile-color", g.TileColor, "Color that the shades of the background tiles vary around.")
-	flags.Float64Var(&g.TileVariation, "tile-variation", g.TileVariation, "How far the lightness of the background tiles varies, greater than 0 and at most 1.")
-	flags.Float64Var(&g.TileScale, "tile-scale", g.TileScale, "Size of the background tiles as a fraction of a full grid cell; at 1, neighboring tiles touch.")
+	BindTiles(flags, &g.TileOptions)
 }
 
-// BindRegionBackgroundGrid is like BindBackgroundGrid, but it describes all
-// background tiles and also defines --tile-opacity and --tile-damage. It is for generators whose
-// designs have regions.
-func BindRegionBackgroundGrid(flags *pflag.FlagSet, g *genopts.BackgroundGrid) {
-	BindBackgroundGrid(flags, g)
-	flags.Lookup("background-tiles").Usage = "Tiles behind the design: none; mosaic, which fills each grid cell with a random shade of --tile-color; regions, a mosaic that shows the parts of the design in their own colors; shield, which gives each part a glowing border that fades inward; or holo, which adds scan lines to the parts."
-	flags.Float64Var(&g.TileOpacity, "tile-opacity", g.TileOpacity, "Opacity of the shield and holo tiles, greater than 0 and at most 1. Lower it if they distract from the design. Other tiles ignore it.")
-	flags.Float64Var(&g.TileDamage, "tile-damage", g.TileDamage, "How much of the holo tiles is broken, from 0 to 1. Other tiles ignore it.")
+// BindTiles defines --background-tiles, --tile-color, --tile-variation,
+// --tile-scale, --tile-opacity, and --tile-damage.
+func BindTiles(flags *pflag.FlagSet, t *genopts.TileOptions) {
+	flags.StringVar(&t.BackgroundTiles, "background-tiles", t.BackgroundTiles, "Tiles behind the design: none; mosaic, which fills each grid cell with a random shade of --tile-color; regions, a mosaic that shows the parts of the design in their own colors; shield, which gives each part a glowing border that fades inward; or holo, which adds scan lines to the parts.")
+	flags.StringVar(&t.TileColor, "tile-color", t.TileColor, "Color that the shades of the mosaic and regions tiles vary around.")
+	flags.Float64Var(&t.TileVariation, "tile-variation", t.TileVariation, "How far the lightness of the mosaic and regions tiles varies, greater than 0 and at most 1.")
+	flags.Float64Var(&t.TileScale, "tile-scale", t.TileScale, "Size of the mosaic and regions tiles as a fraction of a full grid cell; at 1, neighboring tiles touch.")
+	flags.Float64Var(&t.TileOpacity, "tile-opacity", t.TileOpacity, "Opacity of the shield and holo tiles, greater than 0 and at most 1. Other tiles ignore it.")
+	flags.Float64Var(&t.TileDamage, "tile-damage", t.TileDamage, "How much of the holo tiles is broken, from 0 to 1. Other tiles ignore it.")
 }

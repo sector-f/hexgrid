@@ -81,3 +81,9 @@ This image uses flat hexagons, cyan and magenta, a glow on the network, and a di
 `--background-tiles holo` gives each subnet a glowing border and scan lines. A subnet that the virus has reached has the accent color, and the subnets that fell first have burnt out and are darker. `--tile-damage 0.3` breaks some of the tiles, and `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge.
 
 ![Holo tiles](14-holo.svg)
+
+## Tight glow over faint tiles
+
+This image puts a clear design in front of quiet tiles. `--tile-opacity 0.2` makes the `holo` tiles faint. Both glows have the `laser` style and a blur radius of only 0.011 inches, so the lines stay sharp. The accent glow has an opacity of 0.41 and the base glow only 0.16, so the infection stands out from the clean network.
+
+![Tight glow over faint tiles](15-tight-glow.svg)

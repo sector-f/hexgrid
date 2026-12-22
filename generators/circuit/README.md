@@ -46,6 +46,8 @@ hexgrid circuit -W 14 -H 10 --component-count 28 --connections 30 --seed 42 -o d
 
 Labels need Fontconfig, as the [repository README](../../README.md#requirements) explains. The `--label-font`, `--label-probability`, and `--label-words` flags choose the font, the share of components that receive a label, and the words that the labels use.
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the cells that are closest to each cluster of components. `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid circuit` reference](../../cmd/hexgrid/README.md#hexgrid-circuit) lists every flag.
 
 ## Common problems

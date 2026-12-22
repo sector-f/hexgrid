@@ -117,4 +117,12 @@ done
   --bottom-width 6 \
   -o 20-narrow-bottom.svg
 
+./hexgrid sigil --seed 3 --background "$dark" \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 \
+  --base-glow-opacity 0.16 --accent-glow-opacity 0.41 \
+  --background-tiles holo --tile-opacity 0.6 \
+  -o 21-holo.svg
+
 rm hexgrid

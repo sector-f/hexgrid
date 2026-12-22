@@ -120,6 +120,7 @@ func TestContourOptionsSupportsEveryOption(t *testing.T) {
 		ComponentStrokeWidth: 0.01,
 		TraceStrokeWidth:     0.008,
 		TraceSpacing:         0.02,
+		TileOptions:          genopts.DefaultTileOptions(),
 	}
 	got := opts.Generator
 	if got.Seed == nil || *got.Seed != 42 {

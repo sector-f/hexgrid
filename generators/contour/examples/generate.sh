@@ -72,4 +72,13 @@ done
   --land-style contours --water-style rings --river-style traces \
   -o 16-river-traces.svg
 
+./hexgrid contour --seed 4 --background "$dark" \
+  --base-color '#2fbf9f' --accent-color '#ff3fb4' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 \
+  --base-glow-opacity 0.16 --accent-glow-opacity 0.41 \
+  --land-style contours --water-style contours --contour-levels 18 \
+  --background-tiles holo --tile-opacity 0.6 \
+  -o 17-holo.svg
+
 rm hexgrid

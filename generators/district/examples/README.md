@@ -71,3 +71,9 @@ A larger `--pitch` enlarges every component and street, so the map shows fewer, 
 `--bottom-width 6` narrows the bottom edge of the map to 6 inches, so the map fills a trapezoid, such as the shape of the back panel of a jacket. The generator places everything inside the trapezoid, and the background fills only the trapezoid.
 
 ![Narrower bottom](11-narrow-bottom.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives each district a glowing border and scan lines. The districts with a hub have the accent color. `--tile-damage 0.2` breaks some of the tiles. `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge, and the small blur radius keeps the glow tight. The base glow is fainter than the accent glow, so the accent color stands out.
+
+![Holo tiles](12-holo.svg)

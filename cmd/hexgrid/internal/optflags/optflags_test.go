@@ -18,7 +18,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 	BindCanvas(flags, &canvas)
 	BindPalette(flags, &palette, "base usage", "accent usage")
 	BindLattice(flags, &lattice)
-	BindRegionBackgroundGrid(flags, &grid)
+	BindBackgroundGrid(flags, &grid)
 
 	if got := flags.Lookup("width").DefValue; got != "10" {
 		t.Errorf("--width default = %q, want the current value 10", got)
@@ -63,7 +63,7 @@ func TestFlagsWriteIntoSharedOptions(t *testing.T) {
 	}
 	wantGrid := genopts.BackgroundGrid{
 		ShowBackgroundGrid: true, GridColor: "#333", GridStrokeWidth: 0.005, GridScale: 0.9,
-		BackgroundTiles: "holo", TileColor: "#444", TileVariation: 0.3, TileScale: 0.8, TileOpacity: 0.5, TileDamage: 0.6,
+		TileOptions: genopts.TileOptions{BackgroundTiles: "holo", TileColor: "#444", TileVariation: 0.3, TileScale: 0.8, TileOpacity: 0.5, TileDamage: 0.6},
 	}
 	if grid != wantGrid {
 		t.Errorf("background grid = %+v, want %+v", grid, wantGrid)

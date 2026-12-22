@@ -84,7 +84,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	}
 	s.applyDamage(o, rng, f)
 
-	return hexgrid.Scene{
+	scene := hexgrid.Scene{
 		Options: renderOptions(o),
 		Layers: []hexgrid.Layer{
 			{
@@ -109,7 +109,11 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 			},
 		},
 		Metadata: metadata,
-	}, nil
+	}
+	if o.ShowsRegions() {
+		scene.Regions = f.regions(o)
+	}
+	return scene, nil
 }
 
 // latticeCells returns the lattice cells that the image uses, both as a set and

@@ -78,7 +78,11 @@ func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, erro
 	if len(n.reaches) == 0 {
 		return drawing{}, errors.New("no branch is long enough to draw; lower the branch threshold, or raise the density or the reach")
 	}
-	return n.draw(&l, &t), nil
+	d := n.draw(&l, &t)
+	if o.ShowsRegions() {
+		d.Regions = n.regions(&l, &t)
+	}
+	return d, nil
 }
 
 // drawingScene returns the scene that draws d, with metadata stored in it.
@@ -120,6 +124,7 @@ func drawingScene(o Options, d drawing, metadata string) hexgrid.Scene {
 			Components:     d.Base.components,
 			Traces:         d.Base.traces,
 		}},
+		Regions:  d.Regions,
 		Metadata: metadata,
 	}
 	if len(d.Accent.traces) > 0 {

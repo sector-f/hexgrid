@@ -48,4 +48,12 @@ dark='#0b0b16'
   --base-color '#2bd9e6' --accent-color '#ff3fb4' \
   -o 10-narrow-bottom.svg
 
+./hexgrid fault --seed 2 --background "$dark" \
+  --base-color '#1c71d8' --accent-color '#ff2e63' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 \
+  --base-glow-opacity 0.16 --accent-glow-opacity 0.41 \
+  --background-tiles holo --tile-opacity 0.6 --tile-damage 0.2 \
+  -o 11-holo.svg
+
 rm hexgrid

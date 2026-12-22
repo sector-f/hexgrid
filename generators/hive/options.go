@@ -28,6 +28,8 @@ type Options struct {
 	// Palette holds the colors and their glow settings. BaseColor draws the
 	// clusters and the traces, and AccentColor draws the infected cells.
 	genopts.Palette
+	// TileOptions controls the tiles behind the design.
+	genopts.TileOptions
 
 	// ClusterCount is the number of clusters (1-16), including the large
 	// clusters. The generator places fewer clusters if the canvas has no room
@@ -138,6 +140,7 @@ func DefaultOptions() Options {
 			Orientation: "pointy",
 			Background:  "none",
 		},
+		TileOptions: genopts.DefaultTileOptions(),
 		Palette: genopts.Palette{
 			BaseColor:            "#F2B035",
 			AccentColor:          "#3DF2FF",
@@ -189,6 +192,9 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, err
 	}
 	if o.Palette, err = o.Palette.Normalize(); err != nil {
+		return o, err
+	}
+	if o.TileOptions, err = o.TileOptions.Normalize(); err != nil {
 		return o, err
 	}
 

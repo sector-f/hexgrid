@@ -48,6 +48,8 @@ Three optional effects break the symmetry on purpose, as if something had damage
 | `--component-branch-groups`, `--pad-branch-groups` | `0`, `0` | Add symmetric branches that split off existing traces and end at components or terminal pads. |
 | `--corruption`, `--breaches`, `--overgrowth` | `0`, `0`, `0` | Break the symmetry, as the previous section describes. Try `--corruption 0.15` or `--breaches 3`. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the areas that the traces enclose. `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid sigil` reference](../../cmd/hexgrid/README.md#hexgrid-sigil) lists every flag, and the [examples](examples/README.md) show the commands for several sigils.
 
 To print a sigil on a patch or a shirt, see [Print an image](../../README.md#print-an-image). The [patch example](examples/README.md#patch) shows a design that uses lines thick enough for a fabric print.

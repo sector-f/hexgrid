@@ -20,6 +20,8 @@ type pattern struct {
 	Accent layer
 	// Curves holds every curve that the pattern draws.
 	Curves []curve
+	// Regions holds the regions that the background tiles show, if any.
+	Regions []hexgrid.Region
 }
 
 // Generate constructs and renders a Truchet pattern, and it returns the SVG.
@@ -79,6 +81,8 @@ func buildPattern(ctx context.Context, o Options, rng *rand.Rand) (pattern, erro
 	}
 
 	var p pattern
+	// accent reports whether each curve of p.Curves has the accent color.
+	var accent []bool
 	for _, c := range t.findCurves() {
 		if !c.closed && len(c.points) < minOpenCurveLength {
 			continue
@@ -92,6 +96,7 @@ func buildPattern(ctx context.Context, o Options, rng *rand.Rand) (pattern, erro
 		}
 		drawCurve(o, rng, c, lines, target)
 		p.Curves = append(p.Curves, c)
+		accent = append(accent, target == &p.Accent)
 	}
 	if err := genutil.CheckContext(ctx); err != nil {
 		return pattern{}, err
@@ -119,6 +124,9 @@ func buildPattern(ctx context.Context, o Options, rng *rand.Rand) (pattern, erro
 			Style:       style,
 			RadiusScale: minCenterScale + rng.Float64()*(maxCenterScale-minCenterScale),
 		})
+	}
+	if o.ShowsRegions() {
+		p.Regions = p.regions(o, accent)
 	}
 	return p, nil
 }
@@ -173,6 +181,7 @@ func patternScene(o Options, p pattern, metadata string) hexgrid.Scene {
 			Components:     p.Base.components,
 			Traces:         p.Base.traces,
 		}},
+		Regions:  p.Regions,
 		Metadata: metadata,
 	}
 	if len(p.Accent.traces) > 0 {

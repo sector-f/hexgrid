@@ -103,3 +103,9 @@ These images use the seed of the defaults with a loop fill of 0.25, 0.5, and 1. 
 ![Narrower bottom](16-narrow-bottom.svg)
 
 ![Narrower bottom, flat orientation](16-narrow-bottom-flat.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives each cluster a region with a glowing border and scan lines, which holds the cells that are closer to it than to any other cluster. The surroundings of the infected cluster have the accent color. `--tile-damage 0.2` breaks some of the tiles. `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge, and the small blur radius keeps the glow tight. The base glow is fainter than the accent glow, so the accent color stands out.
+
+![Holo tiles](17-holo.svg)

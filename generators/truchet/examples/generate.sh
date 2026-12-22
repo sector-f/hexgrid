@@ -66,4 +66,13 @@ done
   --bottom-width 6 \
   -o 12-narrow-bottom.svg
 
+./hexgrid truchet --seed 4 --background "$dark" \
+  --base-color '#20c4b0' --accent-color '#ff3fb4' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 \
+  --base-glow-opacity 0.16 --accent-glow-opacity 0.41 \
+  --accent-loop-probability 0.5 \
+  --background-tiles holo --tile-opacity 0.5 \
+  -o 13-holo.svg
+
 rm hexgrid

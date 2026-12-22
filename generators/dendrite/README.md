@@ -42,6 +42,8 @@ After the trees stop growing, the generator removes the shortest twigs and draws
 | `--growth-step` | `1` | Sets how far a branch runs before it can turn or fork, from 1 to 4. A larger step gives a more engineered look. |
 | `--accent-trees` | `1` | Sets how many trees draw their main branch in the accent color. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the surroundings of each limb, and the main branch has the accent color. `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid dendrite` reference](../../cmd/hexgrid/README.md#hexgrid-dendrite) lists every flag, and the [examples](examples/README.md) show the commands for several kinds of trees.
 
 ## Use the package from Go

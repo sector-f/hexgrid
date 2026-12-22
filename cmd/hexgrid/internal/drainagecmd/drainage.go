@@ -43,7 +43,7 @@ func bindDrainageFlags(flags *pflag.FlagSet) *drainageFlags {
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of most channels and of their components.", "Color of the main stems.")
 	optflags.BindLattice(flags, &opts.Lattice)
-	optflags.BindRegionBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
 
 	flags.IntVar(&opts.OutletCount, "outlet-count", opts.OutletCount, "Number of outlets on the canvas edge (1-12).")
 	flags.StringVar(&opts.OutletEdge, "outlet-edge", opts.OutletEdge, "Canvas edge that holds the outlets: 'any', 'top', 'bottom', 'left', or 'right'.")

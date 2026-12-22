@@ -49,20 +49,20 @@ Most generators share the following flags. The sections about the individual gen
 | `--show-background-grid` | `false` | Draws the cells of the grid faintly behind the design. |
 | `--grid-color`, `--grid-stroke-width` | `--base-color`, varies | Color and outline width of the background grid. |
 | `--grid-scale` | `0.92`, or `0.9` for pcb and motherboard | Size of the background hexagons, as a fraction of a full cell. At 1, neighboring hexagons share their edges. |
-| `--background-tiles` | `none` | Tiles behind the design: `none`, or `mosaic`, which fills each cell with a random shade of `--tile-color`. The virus, drainage, and vault generators also have `regions`, `shield`, and `holo`, which show the parts of the design. `--seed` also selects the shades and the damage. |
+| `--background-tiles` | `none` | Tiles behind the design: `none`; `mosaic`, which fills each cell with a random shade of `--tile-color`; or `regions`, `shield`, or `holo`, which show the parts of the design. `--seed` also selects the shades and the damage. |
 | `--tile-color`, `--tile-variation` | `#20202a`, `0.45` | Color that the shades of the `mosaic` and `regions` tiles vary around, and how far their lightness varies, greater than 0 and at most 1. |
 | `--tile-scale` | `0.95` | Size of the `mosaic` and `regions` tiles, as a fraction of a full cell. At 1, neighboring tiles touch. |
-| `--tile-opacity` | `0.6` | Opacity of the `shield` and `holo` tiles, greater than 0 and at most 1. Only the virus, drainage, and vault generators have this flag. |
-| `--tile-damage` | `0` | How much of the `holo` tiles is broken, from 0 to 1. Only the virus, drainage, and vault generators have this flag. |
+| `--tile-opacity` | `0.6` | Opacity of the `shield` and `holo` tiles, greater than 0 and at most 1. |
+| `--tile-damage` | `0` | How much of the `holo` tiles is broken, from 0 to 1. |
 | `--seed` | `random` | Seed of the random choices. |
 
 Not every generator has every shared flag:
 
 - Every generator has the output, canvas, outline, background, and seed flags. Every generator except the PCB and motherboard generators has `--orientation`.
-- The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones, and it has no background tiles.
+- The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
 - The motherboard generator draws no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
-- The hive and contour generators have no terminal pads, no double or triple components, and no background grid or background tiles. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
+- The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
 ### Defaults of the shared flags
 

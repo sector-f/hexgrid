@@ -38,6 +38,9 @@ type districtRequest struct {
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
+	// TileDamage takes the place of the field of Options, which JSON leaves out
+	// when it is zero. options copies it into Options.
+	TileDamage float64
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -48,7 +51,7 @@ type districtRequest struct {
 // district.DefaultOptions.
 func defaultDistrictRequest() districtRequest {
 	o := district.DefaultOptions()
-	return districtRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
+	return districtRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), TileDamage: o.TileDamage}
 }
 
 // decodeDistrictRequest reads one JSON request object from body. The fields that
@@ -90,6 +93,7 @@ func handleDistrictGenerate(w http.ResponseWriter, r *http.Request) {
 func (r districtRequest) options() (district.Options, error) {
 	options := r.Options
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
+	options.TileDamage = r.TileDamage
 	if err := checkPalette(options.Palette); err != nil {
 		return district.Options{}, err
 	}

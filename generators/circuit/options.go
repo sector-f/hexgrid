@@ -17,6 +17,8 @@ type Options struct {
 	// Canvas holds the canvas size, the hexagon orientation, and the
 	// background.
 	genopts.Canvas
+	// TileOptions controls the tiles behind the design.
+	genopts.TileOptions
 
 	// Color is the stroke color used for components, traces, and terminal pads.
 	Color string
@@ -116,6 +118,7 @@ func DefaultOptions() Options {
 			Orientation: "pointy",
 			Background:  "none",
 		},
+		TileOptions:             genopts.DefaultTileOptions(),
 		Color:                   "#C7834A",
 		ComponentCount:          18,
 		ComponentRadius:         0.40,
@@ -167,6 +170,9 @@ func (o Options) Validate() error {
 func normalizeOptions(o Options) (Options, error) {
 	var err error
 	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
+		return o, err
+	}
+	if o.TileOptions, err = o.TileOptions.Normalize(); err != nil {
 		return o, err
 	}
 

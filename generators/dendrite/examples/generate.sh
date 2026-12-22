@@ -81,4 +81,12 @@ done
   --root-count 4 --root-placement edge --accent-trees 4 --bottom-width 6 \
   -o 14-narrow-bottom.svg
 
+./hexgrid dendrite --seed 4 --background "$dark" \
+  --base-color '#76e39a' --accent-color '#ff3fb4' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 \
+  --base-glow-opacity 0.16 --accent-glow-opacity 0.41 \
+  --background-tiles holo --tile-opacity 0.5 --tile-damage 0.2 \
+  -o 15-holo.svg
+
 rm hexgrid

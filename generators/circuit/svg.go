@@ -228,9 +228,8 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, in
 
 	// The metadata records the master seed, because every attempt seed derives
 	// from it.
-	recorded := opts
-	recorded.Seed = &masterSeed
-	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, masterSeed, recorded)
+	opts.Seed = &masterSeed
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, masterSeed, opts)
 	if err != nil {
 		return hexgrid.Scene{}, 0, 0, err
 	}
@@ -1243,6 +1242,7 @@ func gridSceneForRender(
 	gridOptions.Grid.Radius = o.GridRadius
 	gridOptions.Grid.StrokeWidth = o.GridWidth
 	gridOptions.Grid.OmitPartial = o.OmitPartialGridHexagons
+	gridOptions.Tiles = o.Tiles(o.RoutingPitch, o.Seed)
 	gridOptions.ComponentRadius = o.ComponentRadius
 	gridOptions.ComponentStrokeWidth = o.StrokeWidth
 	gridOptions.TraceStrokeWidth = o.TraceWidth
@@ -1276,5 +1276,9 @@ func gridSceneForRender(
 		trace.Path = append(trace.Path, connection.Path[1:]...)
 		base.Traces = append(base.Traces, trace)
 	}
-	return hexgrid.Scene{Options: gridOptions, Layers: []hexgrid.Layer{base}}, nil
+	scene := hexgrid.Scene{Options: gridOptions, Layers: []hexgrid.Layer{base}}
+	if o.ShowsRegions() {
+		scene.Regions = regions(o, components)
+	}
+	return scene, nil
 }

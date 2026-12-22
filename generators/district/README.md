@@ -40,6 +40,8 @@ Nothing inside a district touches its border, and no two traces cross.
 | `--building-density` | `0.55` | Sets how full the blocks of the grid districts are, from 0 to 1. |
 | `--pitch` | `0.22` | Scales the whole map. A larger pitch gives fewer, larger buildings and streets. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the districts, and those with a hub have the accent color. `--tile-damage` breaks some of the `holo` tiles.
+
 The [`hexgrid district` reference](../../cmd/hexgrid/README.md#hexgrid-district) lists every flag, and the [examples](examples/README.md) show the commands for several maps.
 
 ## Use the package from Go

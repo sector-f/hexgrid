@@ -104,11 +104,7 @@ func DefaultOptions() Options {
 		BackgroundGrid: genopts.BackgroundGrid{
 			GridStrokeWidth: 0.003,
 			GridScale:       0.92,
-			BackgroundTiles: genopts.BackgroundTilesNone,
-			TileColor:       genopts.DefaultTileColor,
-			TileVariation:   genopts.DefaultTileVariation,
-			TileScale:       genopts.DefaultTileScale,
-			TileOpacity:     genopts.DefaultTileOpacity,
+			TileOptions:     genopts.DefaultTileOptions(),
 		},
 		OutletCount:      3,
 		OutletEdge:       OutletEdgeAny,
@@ -140,7 +136,7 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.Lattice, err = o.Lattice.Normalize(); err != nil {
 		return o, err
 	}
-	if o.BackgroundGrid, err = o.BackgroundGrid.NormalizeWithRegions(); err != nil {
+	if o.BackgroundGrid, err = o.BackgroundGrid.Normalize(); err != nil {
 		return o, err
 	}
 

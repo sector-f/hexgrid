@@ -70,4 +70,12 @@ done
 ./hexgrid hive --seed 10 --background "$dark" --orientation flat --loop-fill 1 --bottom-width 6 \
   -o 16-narrow-bottom-flat.svg
 
+./hexgrid hive --seed 2 --background "$dark" \
+  --base-color '#f2b035' --accent-color '#ff2e63' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 \
+  --base-glow-opacity 0.16 --accent-glow-opacity 0.41 \
+  --background-tiles holo --tile-opacity 0.5 --tile-damage 0.2 \
+  -o 17-holo.svg
+
 rm hexgrid

@@ -99,3 +99,9 @@ This image uses the colors of the blueprint preset and turns off the glow of the
 With `--river-style traces`, the generator draws each river as a line that follows the water down its course instead of as a row of dots. The tributaries join the main river where they meet, the lines end in the lakes and the sea, and the contour lines on land still bend upstream where they cross a valley.
 
 ![River traces](16-river-traces.svg)
+
+## Holo tiles
+
+`--background-tiles holo` gives the land and the water glowing borders and scan lines. The land has five regions, which get brighter from the shore to the peaks, and the water gets brighter where it is deeper. `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge, and the small blur radius keeps the glow tight. The base glow is fainter than the accent glow, so the accent color stands out.
+
+![Holo tiles](17-holo.svg)

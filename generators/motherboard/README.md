@@ -50,6 +50,8 @@ Because the generator adds the inter-cluster traces and the filler last, turning
 | `--filler-color`, `--filler-hue-variation` | base color, `12` | Set the color of the filler and the largest hue rotation of that color, in degrees. |
 | `--pitch` | `0.5` | Sets the spacing of the grid that the board is laid out on, in inches. Every component, contact, and via grows or shrinks with it. |
 
+`--background-tiles` accepts `regions`, `shield`, and `holo` to show the parts of the design behind the lines. Here, they show the part of the board that belongs to each cluster, in the color of the cluster, and the surroundings of the contacts that supply power. `--tile-damage` breaks some of the `holo` tiles.
+
 Filler works best on a board with room to spare, such as one with fewer clusters or fewer components per cluster. The [filler example](examples/README.md#filler) shows such a board. To pack many small components densely between a few large contacts, reduce `--pitch`, raise `--power-source-size`, and then raise the component counts. The [large contacts example](examples/README.md#large-contacts-and-small-components) shows such a board. The [`hexgrid motherboard` reference](../../cmd/hexgrid/README.md#hexgrid-motherboard) lists every flag, and the [examples](examples/README.md) show the commands for several boards. The motherboard generator draws only pointy hexagons, so it has no `--orientation` flag.
 
 ## Common problems
