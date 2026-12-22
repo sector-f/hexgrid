@@ -174,8 +174,8 @@ func normalizeOptions(o Options) (Options, error) {
 	if streetHalfWidth >= nodeRadiusScale*o.Pitch*sqrt3/2 {
 		return o, fmt.Errorf("a bundle of 3 traces is too wide for the street nodes at pitch %g; reduce the trace spacing or increase the pitch", o.Pitch)
 	}
-	if o.NodeRadius+o.TraceStrokeWidth >= o.Pitch/4 {
-		return o, fmt.Errorf("node radius must be less than a quarter of the pitch")
+	if err := o.CheckPads(); err != nil {
+		return o, err
 	}
 	return o, nil
 }

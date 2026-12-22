@@ -132,6 +132,35 @@ func TestLatticeNormalize(t *testing.T) {
 	}
 }
 
+func TestPadChecks(t *testing.T) {
+	tests := []struct {
+		name               string
+		width, radius      float64
+		wantPads, wantWide string
+	}{
+		{"thin trace, small pad", 0.02, 0.03, "", ""},
+		{"thin trace, large pad", 0.02, 0.09, "node radius plus trace stroke width must be less than a quarter of the pitch", "at most half the trace stroke width"},
+		{"wide trace, hollow pad", 0.16, 0.09, "but 0.09 + 0.16 is not less than 0.4 / 4", "at most half the trace stroke width"},
+		{"wide trace, solid pad", 0.16, 0.08, "but 0.08 + 0.16 is not less than 0.4 / 4", ""},
+	}
+	check := func(t *testing.T, name string, err error, want string) {
+		t.Helper()
+		if want == "" && err != nil {
+			t.Errorf("%s() = %v, want nil", name, err)
+		}
+		if want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
+			t.Errorf("%s() = %v, want an error containing %q", name, err, want)
+		}
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			l := Lattice{Pitch: 0.4, TraceStrokeWidth: test.width, NodeRadius: test.radius}
+			check(t, "CheckPads", l.CheckPads(), test.wantPads)
+			check(t, "CheckHollowPads", l.CheckHollowPads(), test.wantWide)
+		})
+	}
+}
+
 // TestEmbeddedFieldsUseFlatJSONNames checks that a struct that embeds the
 // shared types encodes their fields at the top level of its JSON object, which
 // keeps the field names of the generators' stored metadata and web requests.

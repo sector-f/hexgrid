@@ -65,6 +65,8 @@ The **pitch** is the distance between the centers of neighboring cells, and `--p
 
 The widths of the lines do not change with the pitch. If you make the pitch much smaller, the bundles of parallel lines can become too wide for the smaller components, and the generator then reports an error. To avoid the error, reduce `--trace-spacing`, `--trace-stroke-width`, `--component-stroke-width`, and `--node-radius` in proportion to the pitch.
 
+Wide traces can suit a large print. The truchet, vault, sigil, and dendrite generators allow single lines that are more than 40% as wide as the pitch, if `--node-radius` is at most half of `--trace-stroke-width`, so that the terminal pads are solid. With hollow pads, `--node-radius` and `--trace-stroke-width` together must be less than a quarter of the pitch. That limit always applies in the district, drainage, fault, and pulse generators.
+
 The circuit generator and the landscape generator handle size differently, and their READMEs explain how.
 
 ### Colors and glow

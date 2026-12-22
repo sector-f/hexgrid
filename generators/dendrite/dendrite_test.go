@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/rand"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/sector-f/hexgrid"
@@ -449,4 +450,26 @@ func expandPath(t *testing.T, trace hexgrid.GridTrace) []hexgrid.GridPosition {
 		}
 	}
 	return path
+}
+
+// TestWideTraces checks that a single trace that is much wider than a quarter
+// of the pitch renders if its terminal pads are solid, and that Validate still
+// rejects hollow pads on such a trace.
+func TestWideTraces(t *testing.T) {
+	o := DefaultOptions()
+	o.MaxLines = 1
+	o.TraceStrokeWidth = 0.54 * o.Pitch
+	o.NodeRadius = o.TraceStrokeWidth / 2
+	for seed := range int64(10) {
+		o.Seed = &seed
+		if _, err := Generate(o); err != nil {
+			t.Errorf("seed %d: %v", seed, err)
+		}
+	}
+
+	hollow := o
+	hollow.NodeRadius = 0.6 * o.TraceStrokeWidth
+	if err := hollow.Validate(); err == nil || !strings.Contains(err.Error(), "node radius plus trace stroke width") {
+		t.Errorf("Validate() = %v with hollow pads, want an error about the pads", err)
+	}
 }

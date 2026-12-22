@@ -237,8 +237,8 @@ func normalizeOptions(o Options) (Options, error) {
 	if bundleWidth/2 >= o.MinComponentRadius*lineDistance {
 		return o, fmt.Errorf("a bundle of %d traces is too wide for the smallest components at pitch %g", o.MaxLines, o.Pitch)
 	}
-	if o.NodeRadius+o.TraceStrokeWidth >= o.Pitch/4 {
-		return o, fmt.Errorf("node radius must be less than a quarter of the pitch")
+	if err := o.CheckHollowPads(); err != nil {
+		return o, err
 	}
 	return o, nil
 }

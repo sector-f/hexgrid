@@ -174,8 +174,13 @@ func normalizeOptions(o Options) (Options, error) {
 	if bundleWidth/2 >= postRadiusScale*o.Pitch*sqrt3/2 {
 		return o, fmt.Errorf("a bundle of %d traces is too wide for the posts at pitch %g; reduce the trace spacing or the line counts, or increase the pitch", widest, o.Pitch)
 	}
-	if o.NodeRadius+o.TraceStrokeWidth >= o.Pitch/4 {
-		return o, fmt.Errorf("node radius must be less than a quarter of the pitch")
+	// The maze walls are single traces, and they end at the junctions, which are
+	// smaller than the posts.
+	if o.TraceStrokeWidth/2 >= junctionRadiusScale*o.Pitch*sqrt3/2 {
+		return o, fmt.Errorf("the traces are too wide for the junctions of the maze walls at pitch %g; reduce the trace stroke width or increase the pitch", o.Pitch)
+	}
+	if err := o.CheckHollowPads(); err != nil {
+		return o, err
 	}
 	return o, nil
 }

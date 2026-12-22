@@ -192,8 +192,8 @@ func normalizeOptions(o Options) (Options, error) {
 	if halfWidth >= forkScale*lineDistance {
 		return o, fmt.Errorf("a fracture of %d traces is too wide for the components at its forks at pitch %g", o.TrunkLines, o.Pitch)
 	}
-	if o.NodeRadius+o.TraceStrokeWidth >= o.Pitch/4 {
-		return o, fmt.Errorf("node radius must be less than a quarter of the pitch")
+	if err := o.CheckPads(); err != nil {
+		return o, err
 	}
 	return o, nil
 }

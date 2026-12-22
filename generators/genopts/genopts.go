@@ -197,7 +197,9 @@ type Lattice struct {
 	// TraceSpacing is the perpendicular distance between the centerlines of
 	// the parallel traces in a bundle.
 	TraceSpacing float64
-	// NodeRadius is the radius of the hollow terminal pads where traces end.
+	// NodeRadius is the radius of the terminal pads where traces end. A pad is
+	// hollow, unless NodeRadius is at most half of TraceStrokeWidth, which leaves
+	// no room for a hole.
 	NodeRadius float64
 }
 
@@ -225,6 +227,30 @@ func (l Lattice) Normalize() (Lattice, error) {
 		return l, fmt.Errorf("component inner scales must satisfy 0 < inner < middle < 1")
 	}
 	return l, nil
+}
+
+// CheckPads returns an error if the terminal pads are too large for the pitch.
+// NodeRadius and TraceStrokeWidth together must be less than a quarter of the
+// pitch, which also limits the width of the traces.
+func (l Lattice) CheckPads() error {
+	if l.NodeRadius+l.TraceStrokeWidth >= l.Pitch/4 {
+		return fmt.Errorf("node radius plus trace stroke width must be less than a quarter of the pitch, but %g + %g is not less than %g / 4", l.NodeRadius, l.TraceStrokeWidth, l.Pitch)
+	}
+	return nil
+}
+
+// CheckHollowPads is like CheckPads, but it accepts every pad that is solid. A
+// solid pad reaches at most half the trace stroke width past each side of its
+// line, so a generator that limits the width of its traces in another way
+// can use CheckHollowPads to allow wider traces.
+func (l Lattice) CheckHollowPads() error {
+	if l.NodeRadius <= l.TraceStrokeWidth/2 {
+		return nil
+	}
+	if err := l.CheckPads(); err != nil {
+		return fmt.Errorf("%w; for wide traces, use a node radius of at most half the trace stroke width", err)
+	}
+	return nil
 }
 
 // checkPositive returns an error that names the value if the value is not

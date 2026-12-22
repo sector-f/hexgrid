@@ -164,8 +164,8 @@ func normalizeOptions(o Options) (Options, error) {
 	if junctionLines(o) < 2*max(o.BaseLines, o.AccentLines) {
 		return o, fmt.Errorf("two rings of %d traces are too wide for the junction components at pitch %g and junction scale %g; reduce the trace spacing or the line counts, or increase the junction scale or the pitch", max(o.BaseLines, o.AccentLines), o.Pitch, o.JunctionScale)
 	}
-	if o.NodeRadius+o.TraceStrokeWidth >= o.Pitch/4 {
-		return o, fmt.Errorf("node radius must be less than a quarter of the pitch")
+	if err := o.CheckPads(); err != nil {
+		return o, err
 	}
 	return o, nil
 }

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math/rand"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/sector-f/hexgrid"
@@ -521,5 +522,33 @@ func TestRingVisitsEveryPositionOnce(t *testing.T) {
 			t.Errorf("the ring visits %v twice", p)
 		}
 		seen[p] = true
+	}
+}
+
+// TestWideTraces checks that a single trace that is much wider than a quarter
+// of the pitch renders if its terminal pads are solid, and that Validate still
+// rejects hollow pads on such a trace.
+func TestWideTraces(t *testing.T) {
+	o := DefaultOptions()
+	o.WallLines, o.TrunkLines = 1, 1
+	o.TraceStrokeWidth = 0.44 * o.Pitch
+	o.NodeRadius = o.TraceStrokeWidth / 2
+	for seed := range int64(10) {
+		o.Seed = &seed
+		if _, err := Generate(o); err != nil {
+			t.Errorf("seed %d: %v", seed, err)
+		}
+	}
+
+	hollow := o
+	hollow.NodeRadius = 0.6 * o.TraceStrokeWidth
+	if err := hollow.Validate(); err == nil || !strings.Contains(err.Error(), "node radius plus trace stroke width") {
+		t.Errorf("Validate() = %v with hollow pads, want an error about the pads", err)
+	}
+
+	// The widest trace that fits the posts does not fit the junctions.
+	o.TraceStrokeWidth = 0.5 * o.Pitch
+	if err := o.Validate(); err == nil || !strings.Contains(err.Error(), "junctions") {
+		t.Errorf("Validate() = %v, want an error about the junctions", err)
 	}
 }
