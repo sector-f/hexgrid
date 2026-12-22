@@ -130,7 +130,7 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, accepted, _, err := circuit.Generate(opts.Generator)
+		svgText, accepted, _, err := circuit.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}

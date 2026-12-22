@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/internal/weblimit"
 	"github.com/spf13/cobra"
 )
@@ -38,6 +39,8 @@ var (
 
 type generateResponse struct {
 	SVG string `json:"svg"`
+	// Notices describes the options that the generator adjusted.
+	Notices []string `json:"notices,omitempty"`
 }
 
 // pageData is the data of a generator page's template.
@@ -187,8 +190,10 @@ func decodeJSON(body io.Reader, request any) error {
 // the SVG or an error to w.
 func serveGeneration(w http.ResponseWriter, r *http.Request, generate func(context.Context) (string, error)) {
 	serveInSlot(w, r, func(ctx context.Context) (generateResponse, error) {
+		var notices []string
+		ctx = genopts.WithNotices(ctx, func(message string) { notices = append(notices, message) })
 		svgText, err := generate(ctx)
-		return generateResponse{SVG: svgText}, err
+		return generateResponse{SVG: svgText, Notices: notices}, err
 	})
 }
 

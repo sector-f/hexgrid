@@ -233,6 +233,8 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, in
 	if err != nil {
 		return hexgrid.Scene{}, 0, 0, err
 	}
+	canvas := opts.Canvas
+	opts.Canvas = canvas.Design()
 
 	// All routing directions use the same six 60-degree increments as the hexagonal
 	// lattice, starting from the outward normal of side 0.
@@ -246,7 +248,10 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, in
 		scene, accepted, attempts, err := generateAttempt(ctx, opts, seed, baseAngle, metadata)
 		return result{scene, accepted, attempts}, err
 	})
-	return r.scene, r.accepted, r.attempts, err
+	if err != nil {
+		return r.scene, r.accepted, r.attempts, err
+	}
+	return canvas.Finish(ctx, r.scene), r.accepted, r.attempts, nil
 }
 
 // generateAttempt builds the scene of one complete layout from a single RNG

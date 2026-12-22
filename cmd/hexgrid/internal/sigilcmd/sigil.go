@@ -102,7 +102,7 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := sigil.Generate(opts.Generator)
+		svgText, err := sigil.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}

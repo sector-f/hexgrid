@@ -89,7 +89,7 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := vault.Generate(opts.Generator)
+		svgText, err := vault.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}

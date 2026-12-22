@@ -98,7 +98,7 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := virus.Generate(opts.Generator)
+		svgText, err := virus.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}

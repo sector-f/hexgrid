@@ -87,7 +87,7 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := drainage.Generate(opts.Generator)
+		svgText, err := drainage.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}

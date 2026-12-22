@@ -59,6 +59,8 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 
 	n, err := buildConnectedNetwork(ctx, o, seed)
 	if err != nil {
@@ -67,7 +69,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	// The outbreak draws its random numbers from a source of its own, so that
 	// Steps and Virulence change the outbreak but never the network.
 	ob := simulate(n, o, rand.New(rand.NewSource(seed+1)))
-	return draw(n, o, ob).scene(metadata), nil
+	return canvas.Finish(ctx, draw(n, o, ob).scene(metadata)), nil
 }
 
 // buildConnectedNetwork builds the network with the given seed. If the

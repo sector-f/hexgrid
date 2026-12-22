@@ -12,6 +12,7 @@ import (
 const (
 	defaultWidth                  = 10.0
 	defaultHeight                 = 8.0
+	defaultTopPowerSourceCount    = 10
 	defaultBottomPowerSourceCount = 10
 	maxGenerationAttempts         = 20
 	maxDecorativeTraceCount       = 1000
@@ -134,6 +135,11 @@ type Options struct {
 	// In separated mode, neighboring contacts are two lattice cells apart.
 	TopPowerSourceCount    int
 	BottomPowerSourceCount int
+	// The generator lowers a count of 10, the default, if fewer contacts fit
+	// the edge and the matching Exact field is false. Any other count that does
+	// not fit is an error. JSON leaves out a false Exact field.
+	ExactTopPowerSources    bool `json:",omitempty"`
+	ExactBottomPowerSources bool `json:",omitempty"`
 	// PowerSourceSpacing selects whether physical contacts may be adjacent or must
 	// have one empty grid position between neighboring contacts in each row.
 	PowerSourceSpacing PowerSourceSpacing
@@ -204,7 +210,7 @@ func DefaultOptions() Options {
 		ComponentRadius:                      0.26,
 		PowerSourceComponentRadius:           0.26,
 		OmitPartialGridHexagons:              false,
-		TopPowerSourceCount:                  10,
+		TopPowerSourceCount:                  defaultTopPowerSourceCount,
 		BottomPowerSourceCount:               defaultBottomPowerSourceCount,
 		PowerSourceSpacing:                   PowerSourceSpacingSeparated,
 		PowerSourceStyle:                     PowerSourceStyleSingle,
@@ -351,8 +357,8 @@ func normalizeOptions(o Options) (Options, error) {
 	if smallest := smallestClusterComponentRadius(o); o.TraceStrokeWidth/2 >= smallest*sqrt3/2 {
 		return o, fmt.Errorf("a single trace does not fit inside the smallest cluster component (radius %.6g); increase the component radius or reduce the trace stroke width", smallest)
 	}
-	if o.ConnectorInset >= o.Height/2 {
-		return o, fmt.Errorf("connector inset must be less than half the canvas height")
+	if o.ConnectorInset >= o.Design().Height/2 {
+		return o, fmt.Errorf("connector inset must be less than half the canvas height, divided by the scale")
 	}
 	minimumComponentSpacing := math.Sqrt(3)*maximumComponentRadius + o.ComponentStrokeWidth
 	if o.TopPowerSourceCount+o.BottomPowerSourceCount > 0 {

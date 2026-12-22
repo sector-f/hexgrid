@@ -123,7 +123,10 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, _, _, err := pcb.Generate(opts.Generator)
+		// An explicit count must fit, even if it equals the default.
+		opts.Generator.ExactTopPowerSources = exactCount(cmd, "top-power-source-count", opts.Generator.TopPowerSourceCount, pcb.DefaultOptions().TopPowerSourceCount)
+		opts.Generator.ExactBottomPowerSources = exactCount(cmd, "bottom-power-source-count", opts.Generator.BottomPowerSourceCount, pcb.DefaultOptions().BottomPowerSourceCount)
+		svgText, _, _, err := pcb.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}
@@ -133,4 +136,10 @@ func NewCommand() *cobra.Command {
 		return nil
 	}
 	return cmd
+}
+
+// exactCount reports whether the user set the flag of a contact count to its
+// default value. The generator already treats every other count as exact.
+func exactCount(cmd *cobra.Command, flag string, count, defaultCount int) bool {
+	return cmd.Flags().Changed(flag) && count == defaultCount
 }

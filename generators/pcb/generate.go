@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -83,14 +84,23 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, in
 	if o.Seed != nil {
 		seed = *o.Seed
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 	topSources, bottomSources, err := powerSourcePositions(o)
 	if err != nil {
 		return hexgrid.Scene{}, 0, 0, err
 	}
+	if available, required := len(topSources)+len(bottomSources), o.ClusterCount*o.MinPowerSourcesPerCluster; available < required {
+		return hexgrid.Scene{}, 0, 0, fmt.Errorf("only %d power-source contacts fit, which cannot satisfy %d clusters with a minimum of %d power sources each; reduce the cluster count, use adjacent spacing, or enlarge the canvas", available, o.ClusterCount, o.MinPowerSourcesPerCluster)
+	}
+	genopts.NotifyFewerContacts(ctx, "top", len(topSources), o.TopPowerSourceCount)
+	genopts.NotifyFewerContacts(ctx, "bottom", len(bottomSources), o.BottomPowerSourceCount)
 	// The metadata records the master seed, because every attempt seed derives
 	// from it.
 	o.Seed = &seed
-	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, o)
+	recorded := o
+	recorded.Canvas = canvas
+	metadata, err := genutil.EncodeMetadata(generatorName, AlgorithmVersion, seed, recorded)
 	if err != nil {
 		return hexgrid.Scene{}, 0, 0, err
 	}
@@ -102,7 +112,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, in
 		return hexgrid.Scene{}, 0, 0, err
 	}
 	bundles := len(plan.SignalTraces) + len(plan.PowerTraces) + len(plan.InterClusterTraces) + len(plan.DecorativeTraces)
-	return boardScene(o, plan, metadata), len(plan.Components), bundles, nil
+	return canvas.Finish(ctx, boardScene(o, plan, metadata)), len(plan.Components), bundles, nil
 }
 
 func buildBoard(

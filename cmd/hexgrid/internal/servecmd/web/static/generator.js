@@ -136,7 +136,7 @@ export function createGeneratorPage(page) {
         emptyState.hidden = true;
         saveButton.disabled = false;
         openInEditorButton.disabled = false;
-        setStatus('Up to date');
+        setStatus(body.notices ? `Up to date. ${body.notices.join(' ')}` : 'Up to date');
       };
       preview.onerror = () => {
         if (thisRequest !== requestNumber) return;

@@ -13,6 +13,9 @@ import (
 	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
+// defaultPowerSourceCount is the default number of contacts along each edge.
+const defaultPowerSourceCount = 10
+
 // Options contains the settings of a motherboard image. All lengths are in
 // inches.
 type Options struct {
@@ -47,6 +50,11 @@ type Options struct {
 	// in the top and bottom rows. The defaults are 10 and 10.
 	TopPowerSourceCount    int
 	BottomPowerSourceCount int
+	// The generator lowers a count of 10, the default, if fewer contacts fit
+	// the edge and the matching Exact field is false. Any other count that does
+	// not fit is an error. JSON leaves out a false Exact field.
+	ExactTopPowerSources    bool `json:",omitempty"`
+	ExactBottomPowerSources bool `json:",omitempty"`
 	// SeparatePowerSources leaves at least one empty cell between neighboring
 	// contacts. The default is true.
 	SeparatePowerSources bool
@@ -132,8 +140,8 @@ func DefaultOptions() Options {
 		MaxComponentsPerCluster:   14,
 		MinPowerSourcesPerCluster: 1,
 		MaxPowerSourcesPerCluster: 1,
-		TopPowerSourceCount:       10,
-		BottomPowerSourceCount:    10,
+		TopPowerSourceCount:       defaultPowerSourceCount,
+		BottomPowerSourceCount:    defaultPowerSourceCount,
 		SeparatePowerSources:      true,
 		Connections:               12,
 		MaxParallel:               3,
@@ -230,7 +238,9 @@ func normalizeOptions(o Options) (Options, error) {
 
 	// The contacts and their division among the clusters do not depend on
 	// the seed, so any random source finds the errors that they cause.
-	b, err := newBoard(o, rand.New(rand.NewSource(0)))
+	design := o
+	design.Canvas = o.Canvas.Design()
+	b, err := newBoard(design, rand.New(rand.NewSource(0)))
 	if err != nil {
 		return o, err
 	}

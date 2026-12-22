@@ -80,13 +80,15 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 
 	emitters := placeEmitters(o, rand.New(rand.NewSource(seed)))
 	w, err := interfere(ctx, o, emitters)
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return w.scene(metadata), nil
+	return canvas.Finish(ctx, w.scene(metadata)), nil
 }
 
 // placeEmitters returns the emitters. The accent emitter comes first, and the

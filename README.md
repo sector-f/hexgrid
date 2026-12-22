@@ -63,6 +63,10 @@ The generators measure every length in inches. Most canvases are 10 inches wide 
 
 The **pitch** is the distance between the centers of neighboring cells, and `--pitch` sets it. In most generators, the pitch sets the scale of the whole design, because the generator sizes its components in proportion to the pitch. A smaller pitch therefore fits more, finer detail onto the same canvas.
 
+`--scale` enlarges the whole design without enlarging the canvas. At `--scale 2`, the generator makes the design that it would make for a canvas of half the width and height, and then doubles every length in it, so the image has fewer and larger parts. Because the enlargement comes last, `--scale` also multiplies the sizes that you set with other flags: `--pitch 0.25 --scale 2` puts the cells 0.5 inch apart. Only the canvas size, `--top-width`, and `--bottom-width` are final sizes.
+
+`--line-weight` multiplies the widths of the lines and the size of the terminal pads, and it leaves the layout as it is. If the weight that you ask for would make parallel traces merge, the generator uses the heaviest weight that keeps them apart, and it tells you so.
+
 The widths of the lines do not change with the pitch. If you make the pitch much smaller, the bundles of parallel lines can become too wide for the smaller components, and the generator then reports an error. To avoid the error, reduce `--trace-spacing`, `--trace-stroke-width`, `--component-stroke-width`, and `--node-radius` in proportion to the pitch.
 
 Wide traces can suit a large print. The truchet, vault, sigil, and dendrite generators allow single lines that are more than 40% as wide as the pitch, if `--node-radius` is at most half of `--trace-stroke-width`, or if `--terminal-style` is `none`. With larger pads, `--node-radius` and `--trace-stroke-width` together must be less than a quarter of the pitch. That limit applies to pads of every size in the district, drainage, fault, and pulse generators, and without pads, it applies to `--trace-stroke-width` alone.
@@ -127,7 +131,7 @@ inkscape image.svg --export-type=png --export-dpi=300
 
 Keep these points in mind when you prepare an image for a physical print:
 
-- **Thicken the lines.** The default lines are thin, because they suit a screen. Many printers, especially fabric printers, need lines and gaps of at least about 0.5 mm (0.02 inch). To thicken the lines without crowding the design, increase `--pitch` and multiply the stroke widths, `--trace-spacing`, and `--node-radius` by the same factor. Check the limits of your printer before you order.
+- **Thicken the lines.** The default lines are thin, because they suit a screen. Many printers, especially fabric printers, need lines and gaps of at least about 0.5 mm (0.02 inch). To thicken the lines without crowding the design, use `--scale`, which also widens the gaps. `--line-weight` thickens the lines further but narrows the gaps. Check the limits of your printer before you order.
 - **Consider the glow.** The glow is a soft blur. Some printers, such as DTF printers, print a blur as a coarse halftone or cut it off, so consider turning the glow off for those printers. The `crisp` glow style keeps the look of a glow without any blur.
 - **Convert the labels to paths.** The SVG names the font of its labels, but it does not contain the font. A computer that lacks the font shows the labels in a different one. Before you send a labeled image to a printer, open it in Inkscape and convert the text to paths with **Path > Object to Path**.
 

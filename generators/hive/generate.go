@@ -48,12 +48,14 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 
 	h, err := buildHive(ctx, o, rand.New(rand.NewSource(seed)))
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return h.scene(metadata), nil
+	return canvas.Finish(ctx, h.scene(metadata)), nil
 }
 
 // buildHive places and grows the clusters, styles their cells, adds the

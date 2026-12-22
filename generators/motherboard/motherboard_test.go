@@ -40,7 +40,7 @@ func TestValidateRejectsBadOptions(t *testing.T) {
 		{"negative contacts", func(o *Options) { o.TopPowerSourceCount = -1 }, "power-source counts"},
 		{"too many contacts", func(o *Options) { o.TopPowerSourceCount = 40 }, "top row has room"},
 		{"huge contact count", func(o *Options) { o.BottomPowerSourceCount = math.MaxInt }, "bottom row has room"},
-		{"contacts too large", func(o *Options) { o.PowerSourceSize = 1.2 }, "top row has room"},
+		{"contacts too large", func(o *Options) { o.PowerSourceSize, o.ExactTopPowerSources = 1.2, true }, "top row has room"},
 		{"too few contacts", func(o *Options) {
 			o.TopPowerSourceCount = 2
 			o.BottomPowerSourceCount = 2

@@ -61,12 +61,14 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 
 	p, err := buildPattern(ctx, o, rand.New(rand.NewSource(seed)))
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return patternScene(o, p, metadata), nil
+	return canvas.Finish(ctx, patternScene(o, p, metadata)), nil
 }
 
 // buildPattern lays out the tiles, joins their routes into curves, and

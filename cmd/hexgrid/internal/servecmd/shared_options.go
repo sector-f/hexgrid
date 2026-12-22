@@ -1,6 +1,7 @@
 package servecmd
 
 import (
+	"cmp"
 	"fmt"
 	"strings"
 
@@ -26,7 +27,8 @@ func checkCanvasLimits(c genopts.Canvas, pitch float64) error {
 	if c.Width > maxCanvasInches || c.Height > maxCanvasInches {
 		return fmt.Errorf("canvas width and height cannot exceed %d inches", maxCanvasInches)
 	}
-	return weblimit.CheckLatticeCells(c.Width, c.Height, pitch)
+	design := c.Design()
+	return weblimit.CheckLatticeCells(design.Width, design.Height, pitch)
 }
 
 // checkBackground returns an error if the canvas background is neither "none",
@@ -59,7 +61,7 @@ func trimGridColor(g genopts.BackgroundGrid) (genopts.BackgroundGrid, error) {
 	return g, nil
 }
 
-// outlineWidths holds the outline widths of a request whose page includes the
+// outlineWidths holds the outline widths, the scale, and the line weight of a request whose page includes the
 // outlineFields template. The TopWidth and BottomWidth fields of genopts.Canvas
 // leave themselves out of JSON when they are zero, but the page fills its
 // inputs from the JSON form of the defaults. A request embeds outlineWidths,
@@ -68,18 +70,28 @@ func trimGridColor(g genopts.BackgroundGrid) (genopts.BackgroundGrid, error) {
 type outlineWidths struct {
 	TopWidth    float64
 	BottomWidth float64
+	Scale       float64
+	LineWeight  float64
 }
 
 // apply returns c with the outline widths of w.
 func (w outlineWidths) apply(c genopts.Canvas) genopts.Canvas {
 	c.TopWidth, c.BottomWidth = w.TopWidth, w.BottomWidth
+	c.Scale, c.LineWeight = w.Scale, w.LineWeight
+	// The options hold the normal size and weight as zero.
+	if c.Scale == 1 {
+		c.Scale = 0
+	}
+	if c.LineWeight == 1 {
+		c.LineWeight = 0
+	}
 	return c
 }
 
 // outlineWidthsOf returns the outline widths of c, for the default request of
 // a page.
 func outlineWidthsOf(c genopts.Canvas) outlineWidths {
-	return outlineWidths{TopWidth: c.TopWidth, BottomWidth: c.BottomWidth}
+	return outlineWidths{TopWidth: c.TopWidth, BottomWidth: c.BottomWidth, Scale: cmp.Or(c.Scale, 1), LineWeight: cmp.Or(c.LineWeight, 1)}
 }
 
 // sharedColorPresetsFor returns the color preset menu of a generator page whose

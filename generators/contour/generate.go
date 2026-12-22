@@ -67,12 +67,14 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 
 	d, err := buildMap(ctx, o, rand.New(rand.NewSource(seed)))
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return d.scene(metadata), nil
+	return canvas.Finish(ctx, d.scene(metadata)), nil
 }
 
 // buildMap builds the terrain, finds the water on it, and draws the land and

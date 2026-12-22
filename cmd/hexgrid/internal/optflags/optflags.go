@@ -8,9 +8,25 @@
 package optflags
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/sector-f/hexgrid/generators/genopts"
+	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
+
+// NoticeContext returns the context of cmd, extended so that a generator prints
+// a note to the standard error of cmd when it adjusts an option.
+func NoticeContext(cmd *cobra.Command) context.Context {
+	ctx := cmd.Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return genopts.WithNotices(ctx, func(message string) {
+		fmt.Fprintln(cmd.ErrOrStderr(), "Note:", message)
+	})
+}
 
 // BindCanvas defines --width (-W), --height (-H), --orientation, and
 // --background, which write into c.
@@ -24,6 +40,8 @@ func BindCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
 func BindPointyCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
 	flags.Float64VarP(&c.Width, "width", "W", c.Width, "Canvas width in inches.")
 	flags.Float64VarP(&c.Height, "height", "H", c.Height, "Canvas height in inches.")
+	flags.Float64Var(&c.Scale, "scale", c.Scale, "Size of the parts of the design; a larger scale gives fewer and larger parts on the same canvas. It enlarges the finished design, so it also multiplies the sizes that other flags set, such as --pitch, but not the canvas size or the outline widths. 0 means the normal size, 1.")
+	flags.Float64Var(&c.LineWeight, "line-weight", c.LineWeight, "Factor that makes the lines thicker or thinner without changing the layout. A weight at which parallel traces would merge is lowered. 0 means the normal weight, 1.")
 	flags.StringVar(&c.Background, "background", c.Background, "Canvas background fill; use 'none' or 'transparent' for no fill.")
 }
 

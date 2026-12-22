@@ -58,7 +58,7 @@ Filler works best on a board with room to spare, such as one with fewer clusters
 
 When the generator cannot build a board, its error message names the setting to change. These are the usual causes:
 
-- **A contact row does not fit its edge.** Lower the count for that row or `--power-source-size`. This error often appears after you narrow an edge with `--top-width` or `--bottom-width`.
+- **A contact row does not fit its edge.** If you leave a count at its default, the generator places as many contacts as fit and tells you how many. A count that you set yourself has to fit. Lower the count for that row or `--power-source-size`. This error often appears after you narrow an edge with `--top-width` or `--bottom-width`.
 - **The contacts cannot be centered.** Neither the row that holds the contacts nor the next row toward the middle can center them. Change the count for that row by one, or change `--power-source-size`.
 - **The rows have too few contacts.** Each cluster needs at least `--min-power-sources-per-cluster` contacts beside it. Add contacts, lower `--cluster-count`, or set the minimum to 0 to allow clusters without power.
 - **A cluster has no room for its minimum number of components.** The board is too small for `--cluster-count` clusters of `--min-components-per-cluster` components, or the contacts leave too few cells for the clusters to grow from. Lower one of the two counts, enlarge the canvas, or reduce `--pitch`.

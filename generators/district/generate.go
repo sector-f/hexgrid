@@ -63,12 +63,14 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 
 	m, err := buildMap(ctx, o, rand.New(rand.NewSource(seed)))
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return mapScene(o, m, metadata), nil
+	return canvas.Finish(ctx, mapScene(o, m, metadata)), nil
 }
 
 // buildMap divides the canvas into districts and fills each district.

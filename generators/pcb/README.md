@@ -57,7 +57,7 @@ When the generator cannot build a board, its error message names the setting to 
 
 - **The canvas is too small for the components.** Lower `--component-count` or `--cluster-count`, or enlarge the canvas.
 - **The rows have too few contacts.** Every feed needs its own contact, so the two rows together must hold at least `--cluster-count` × `--min-power-sources-per-cluster` contacts.
-- **A contact row does not fit its edge.** Lower the count for that row, or pass `--power-source-spacing adjacent` to pack the contacts closer together. This error often appears after you narrow an edge with `--top-width` or `--bottom-width`.
+- **A contact row does not fit its edge.** If you leave a count at its default, the generator places as many contacts as fit and tells you how many. A count that you set yourself has to fit. Lower the count for that row, or pass `--power-source-spacing adjacent` to pack the contacts closer together. This error often appears after you narrow an edge with `--top-width` or `--bottom-width`.
 
 If a seed fails to produce a board, the generator retries with new seeds that it derives from your seed, up to `--generation-attempts` times. Raising that value can help when the board is crowded.
 

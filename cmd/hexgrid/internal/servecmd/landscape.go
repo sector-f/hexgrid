@@ -141,7 +141,8 @@ func checkLandscapeLimits(o landscape.Options) error {
 		return fmt.Errorf("the world area cannot exceed %d square kilometers, because the terrain takes longer to build in a larger world", maxLandscapeWorldArea)
 	}
 	// A cell of the lattice covers sqrt(3)/2 times the pitch squared.
-	cells := o.Width * o.Height / (math.Sqrt(3) / 2 * o.Pitch * o.Pitch)
+	design := o.Canvas.Design()
+	cells := design.Width * design.Height / (math.Sqrt(3) / 2 * o.Pitch * o.Pitch)
 	if rays := cells * float64(o.Samples*o.Samples); rays > maxLandscapeRays {
 		return fmt.Errorf("the image would cast about %.0f rays, and the limit is %d; increase the pitch, reduce the canvas, or reduce the samples", rays, maxLandscapeRays)
 	}

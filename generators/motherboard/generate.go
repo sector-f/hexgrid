@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 )
@@ -67,6 +68,8 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 	// If a seed leaves a cluster with too few components or power feeds, the
 	// generator tries again with seeds that genutil.AttemptSeed derives from
 	// seed.
@@ -76,9 +79,11 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	genopts.NotifyFewerContacts(ctx, "top", len(b.top), o.TopPowerSourceCount)
+	genopts.NotifyFewerContacts(ctx, "bottom", len(b.bottom), o.BottomPowerSourceCount)
 	scene := b.scene()
 	scene.Metadata = metadata
-	return scene, nil
+	return canvas.Finish(ctx, scene), nil
 }
 
 // build lays out one board.

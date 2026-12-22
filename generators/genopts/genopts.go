@@ -26,6 +26,12 @@ import (
 
 const sqrt3 = 1.7320508075688772935
 
+// The scale and the line weight of a Canvas have these limits.
+const (
+	minSizeFactor = 0.1
+	maxSizeFactor = 20.0
+)
+
 // Canvas describes the size, the hexagon orientation, and the background of the
 // SVG canvas. All dimensions are in inches.
 type Canvas struct {
@@ -44,6 +50,18 @@ type Canvas struct {
 	// so the metadata of an SVG without an outline does not change.
 	TopWidth    float64 `json:",omitempty"`
 	BottomWidth float64 `json:",omitempty"`
+	// Scale is how large the parts of the design are. The generator designs
+	// for a canvas that is smaller by this factor and enlarges the result, so
+	// a larger scale gives fewer and larger parts. The canvas size and the
+	// outline widths are final sizes, but every other length in the options is
+	// a size before the enlargement. Zero means 1.
+	Scale float64 `json:",omitempty"`
+	// LineWeight multiplies the widths of the lines and the size of the
+	// terminal pads. It does not change the layout. A generator uses a smaller
+	// factor if the traces would otherwise merge. Zero means 1. Normalize
+	// replaces a Scale or a LineWeight of 1 with zero, and JSON leaves out a
+	// zero, so the metadata of an SVG without them does not change.
+	LineWeight float64 `json:",omitempty"`
 }
 
 // Outline returns the outline that TopWidth and BottomWidth describe.
@@ -72,6 +90,21 @@ func (c Canvas) Normalize() (Canvas, error) {
 	}
 	if err := c.Outline().Validate(c.Width); err != nil {
 		return c, err
+	}
+	for _, item := range []struct {
+		name  string
+		value *float64
+	}{
+		{"scale", &c.Scale},
+		{"line weight", &c.LineWeight},
+	} {
+		if *item.value == 0 || *item.value == 1 {
+			*item.value = 0
+			continue
+		}
+		if !isFinite(*item.value) || *item.value < minSizeFactor || *item.value > maxSizeFactor {
+			return c, fmt.Errorf("%s must be from %g to %g", item.name, minSizeFactor, maxSizeFactor)
+		}
 	}
 	return c, nil
 }

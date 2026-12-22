@@ -167,19 +167,19 @@ func newBoard(o Options, rng *rand.Rand) (*board, error) {
 
 		step := b.contactStep()
 		if o.TopPowerSourceCount > 0 {
-			row, err := contactRow(fromTop, o.TopPowerSourceCount, step, "top")
+			row, count, err := fitContactRow(fromTop, o.TopPowerSourceCount, step, "top", !o.ExactTopPowerSources)
 			if err != nil {
 				return nil, err
 			}
-			b.top = centerContacts(row, o.TopPowerSourceCount, step)
+			b.top = centerContacts(row, count, step)
 			topY = row[0].Center.Y
 		}
 		if o.BottomPowerSourceCount > 0 {
-			row, err := contactRow(fromBottom, o.BottomPowerSourceCount, step, "bottom")
+			row, count, err := fitContactRow(fromBottom, o.BottomPowerSourceCount, step, "bottom", !o.ExactBottomPowerSources)
 			if err != nil {
 				return nil, err
 			}
-			b.bottom = centerContacts(row, o.BottomPowerSourceCount, step)
+			b.bottom = centerContacts(row, count, step)
 			bottomY = row[0].Center.Y
 		}
 		if topY >= bottomY {
@@ -229,6 +229,22 @@ func (b *board) contactStep() int {
 // components or contacts.
 func (b *board) outlineGap() float64 {
 	return outlineGapScale * b.o.ComponentStrokeWidth
+}
+
+// fitContactRow returns the result of contactRow and the number of contacts to
+// place. If count is the default, reduce is true, and that many contacts do not
+// fit, it returns the row and the number for as many contacts as fit.
+func fitContactRow(rows [][]gridgeom.Cell, count, step int, name string, reduce bool) ([]gridgeom.Cell, int, error) {
+	row, err := contactRow(rows, count, step, name)
+	if err == nil || !reduce || count != defaultPowerSourceCount {
+		return row, count, err
+	}
+	for fewer := count - 1; fewer > 0; fewer-- {
+		if row, fewerErr := contactRow(rows, fewer, step, name); fewerErr == nil {
+			return row, fewer, nil
+		}
+	}
+	return nil, 0, err
 }
 
 // contactRow returns the row of count contacts, from rows, which run from an

@@ -48,12 +48,14 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 
 	d, err := buildDrawing(ctx, o, rand.New(rand.NewSource(seed)))
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return drawingScene(o, d, metadata), nil
+	return canvas.Finish(ctx, drawingScene(o, d, metadata)), nil
 }
 
 // buildDrawing lays out a sigil and converts it into components and traces.

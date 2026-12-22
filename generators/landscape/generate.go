@@ -56,6 +56,8 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
+	canvas := o.Canvas
+	o.Canvas = canvas.Design()
 
 	w, err := newWorld(ctx, o, rand.New(rand.NewSource(seed)))
 	if err != nil {
@@ -65,7 +67,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return scene(o, dots, metadata), nil
+	return canvas.Finish(ctx, scene(o, dots, metadata)), nil
 }
 
 // dot is the hexagon that the generator draws for one cell.

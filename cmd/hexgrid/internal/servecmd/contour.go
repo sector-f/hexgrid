@@ -137,7 +137,7 @@ func checkContourLimits(o contour.Options) error {
 	if err := checkCanvasLimits(o.Canvas, o.Pitch); err != nil {
 		return err
 	}
-	if o.Width*o.Height > maxContourArea {
+	if design := o.Canvas.Design(); design.Width*design.Height > maxContourArea {
 		return fmt.Errorf("the canvas area cannot exceed %d square inches, because the terrain takes longer to build on a larger canvas", maxContourArea)
 	}
 	return nil

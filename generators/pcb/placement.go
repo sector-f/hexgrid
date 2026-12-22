@@ -57,11 +57,11 @@ func powerSourcePositions(o Options) (top, bottom []hexgrid.GridPosition, err er
 	for _, cell := range cells {
 		rows[cell.R] = append(rows[cell.R], cell)
 	}
-	top, err = selectPowerSourceRow(rows, o.TopPowerSourceCount, true, o.PowerSourceSpacing)
+	top, err = fitPowerSourceRow(rows, o.TopPowerSourceCount, true, o.PowerSourceSpacing, !o.ExactTopPowerSources && o.TopPowerSourceCount == defaultTopPowerSourceCount)
 	if err != nil {
 		return nil, nil, err
 	}
-	bottom, err = selectPowerSourceRow(rows, o.BottomPowerSourceCount, false, o.PowerSourceSpacing)
+	bottom, err = fitPowerSourceRow(rows, o.BottomPowerSourceCount, false, o.PowerSourceSpacing, !o.ExactBottomPowerSources && o.BottomPowerSourceCount == defaultBottomPowerSourceCount)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -83,6 +83,21 @@ func powerSourcePositions(o Options) (top, bottom []hexgrid.GridPosition, err er
 		}
 	}
 	return top, bottom, nil
+}
+
+// fitPowerSourceRow is like selectPowerSourceRow, but if reduce is true and count
+// contacts do not fit, it places as many contacts as fit.
+func fitPowerSourceRow(rows map[int][]gridgeom.Cell, count int, top bool, spacing PowerSourceSpacing, reduce bool) ([]hexgrid.GridPosition, error) {
+	row, err := selectPowerSourceRow(rows, count, top, spacing)
+	if err == nil || !reduce {
+		return row, err
+	}
+	for fewer := count - 1; fewer > 0; fewer-- {
+		if row, fewerErr := selectPowerSourceRow(rows, fewer, top, spacing); fewerErr == nil {
+			return row, nil
+		}
+	}
+	return nil, err
 }
 
 func selectPowerSourceRow(rows map[int][]gridgeom.Cell, count int, top bool, spacing PowerSourceSpacing) ([]hexgrid.GridPosition, error) {
