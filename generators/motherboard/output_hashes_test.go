@@ -48,7 +48,7 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.InterClusterTraces = 10
 			o.MaxPowerSourcesPerCluster = 2
 			o.ClusterHueVariation = 30
-			o.PowerSourceSize = 1.5
+			o.PowerSourceSize = 0.78
 			o.TopPowerSourceCount = 6
 			o.BottomPowerSourceCount = 6
 			o.FillerDensity = 0.7
@@ -64,10 +64,9 @@ func TestOutputHashesGolden(t *testing.T) {
 		}},
 		{"dense", func(o *Options) {
 			o.Pitch = 0.32
-			o.GridRadius = 0.17
-			o.ComponentMinSize = 0.6
-			o.ComponentMaxSize = 0.8
-			o.PowerSourceSize = 2.4
+			o.ComponentMinSize = 0.31875
+			o.ComponentMaxSize = 0.425
+			o.PowerSourceSize = 1.275
 			o.TopPowerSourceCount = 5
 			o.BottomPowerSourceCount = 5
 			o.MinComponentsPerCluster = 18

@@ -62,10 +62,11 @@ func BindLattice(flags *pflag.FlagSet, l *genopts.Lattice) {
 	flags.Float64Var(&l.NodeRadius, "node-radius", l.NodeRadius, "Radius of the hollow terminal pads where traces end, in inches.")
 }
 
-// BindBackgroundGrid defines --show-background-grid, --grid-color, and
-// --grid-stroke-width, which write into g.
+// BindBackgroundGrid defines --show-background-grid, --grid-color,
+// --grid-stroke-width, and --grid-scale, which write into g.
 func BindBackgroundGrid(flags *pflag.FlagSet, g *genopts.BackgroundGrid) {
 	flags.BoolVar(&g.ShowBackgroundGrid, "show-background-grid", g.ShowBackgroundGrid, "Draw the background hexagonal grid.")
 	flags.StringVar(&g.GridColor, "grid-color", g.GridColor, "Background hexagon grid color; defaults to --base-color.")
 	flags.Float64Var(&g.GridStrokeWidth, "grid-stroke-width", g.GridStrokeWidth, "Background grid outline width, in inches.")
+	flags.Float64Var(&g.GridScale, "grid-scale", g.GridScale, "Size of the background hexagons as a fraction of a full grid cell; at 1, neighboring hexagons share their edges.")
 }

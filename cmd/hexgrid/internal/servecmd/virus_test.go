@@ -53,6 +53,7 @@ func TestVirusRequestMapsToOptions(t *testing.T) {
 				ShowBackgroundGrid: true,
 				GridColor:          " #fedcba ",
 				GridStrokeWidth:    0.004,
+				GridScale:          0.8,
 			},
 			Subnets:        7,
 			GrowFromCenter: true,

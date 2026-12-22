@@ -126,8 +126,6 @@ type Options struct {
 
 	// OmitPartialGridHexagons omits background hexagons that extend beyond the canvas.
 	OmitPartialGridHexagons bool
-	// GridRadius is the circumradius of background hexagons, in inches.
-	GridRadius float64
 
 	// TopPowerSourceCount and BottomPowerSourceCount are the numbers of physical
 	// contact positions in the top and bottom power-source rows. Active contacts
@@ -182,6 +180,7 @@ func DefaultOptions() Options {
 		BackgroundGrid: genopts.BackgroundGrid{
 			ShowBackgroundGrid: false,
 			GridStrokeWidth:    0.0035,
+			GridScale:          0.9,
 		},
 		ComponentCount:                       38,
 		ClusterCount:                         6,
@@ -200,7 +199,6 @@ func DefaultOptions() Options {
 		ComponentRadius:                      0.26,
 		PowerSourceComponentRadius:           0.26,
 		OmitPartialGridHexagons:              false,
-		GridRadius:                           0.26,
 		TopPowerSourceCount:                  10,
 		BottomPowerSourceCount:               defaultBottomPowerSourceCount,
 		PowerSourceSpacing:                   PowerSourceSpacingSeparated,
@@ -257,7 +255,6 @@ func normalizeOptions(o Options) (Options, error) {
 	}{
 		{"component radius", o.ComponentRadius},
 		{"power-source component radius", o.PowerSourceComponentRadius},
-		{"grid radius", o.GridRadius},
 		{"connector inset", o.ConnectorInset},
 	}
 	for _, item := range positive {

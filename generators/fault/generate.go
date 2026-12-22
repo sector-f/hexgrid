@@ -152,9 +152,7 @@ func renderOptions(o Options) hexgrid.Options {
 	r.Background = o.Background
 	r.Outline = o.Outline()
 	r.Grid.Pitch = o.Pitch
-	// A background hexagon with this radius leaves a small gap to each of its
-	// neighbors, whose centers are one pitch away.
-	r.Grid.Radius = 0.92 * o.Pitch / sqrt3
+	r.Grid.Radius = o.GridRadius(o.Pitch)
 	r.Grid.StrokeWidth = 0
 	if o.ShowBackgroundGrid {
 		r.Grid.StrokeWidth = o.GridStrokeWidth

@@ -34,7 +34,7 @@ With `--max-power-sources-per-cluster 2`, each cluster receives one or two power
 
 ## Large contacts and small components
 
-This board uses a finer grid, with `--pitch 0.32 --grid-radius 0.17`, so every component is smaller. It also has contacts 2.4 times the grid radius, five contacts on each edge, and 18 to 28 components in each cluster. The generator spaces the contacts far enough apart for their size, and it keeps every trace clear of them.
+This board uses a finer grid, with `--pitch 0.32`, so every component is smaller. It also has contacts with a radius 1.275 times the pitch, five contacts on each edge, and 18 to 28 components in each cluster. The generator spaces the contacts far enough apart for their size, and it keeps every trace clear of them.
 
 ![Large contacts and small components](06-large-contacts.svg)
 

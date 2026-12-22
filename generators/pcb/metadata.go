@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
 // AlgorithmVersion identifies the output of this generator. It must increase
@@ -23,7 +24,9 @@ var ErrAlgorithmVersionMismatch = errors.New("pcb algorithm version mismatch")
 
 // OptionsFromMetadata returns the options that the metadata of a generated SVG
 // records, including the seed. Passing them to Generate reproduces the SVG.
-// Options that the metadata omits keep the values from DefaultOptions.
+// Options that the metadata omits keep the values from DefaultOptions. Metadata
+// from before GridScale replaced GridRadius is converted, so it reproduces its
+// SVG too.
 //
 // OptionsFromMetadata returns an error if m comes from a different generator. If
 // m has a different algorithm version, OptionsFromMetadata returns the decoded
@@ -33,8 +36,14 @@ func OptionsFromMetadata(m hexgrid.GenerationMetadata) (Options, error) {
 		return Options{}, fmt.Errorf("metadata comes from the %q generator, not the %q generator", m.Generator, generatorName)
 	}
 	options := DefaultOptions()
-	if err := json.Unmarshal(m.Options, &options); err != nil {
+	// Older metadata records the radius of the background hexagons in inches
+	// instead of GridScale.
+	var legacy struct{ GridRadius *float64 }
+	if err := errors.Join(json.Unmarshal(m.Options, &options), json.Unmarshal(m.Options, &legacy)); err != nil {
 		return Options{}, fmt.Errorf("decode generation options: %w", err)
+	}
+	if legacy.GridRadius != nil {
+		options.GridScale = genopts.GridScaleForRadius(*legacy.GridRadius, options.Pitch)
 	}
 	if m.AlgorithmVersion != AlgorithmVersion {
 		return options, fmt.Errorf("%w: the metadata has version %d, and this package has version %d",

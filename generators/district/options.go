@@ -96,6 +96,7 @@ func DefaultOptions() Options {
 		},
 		BackgroundGrid: genopts.BackgroundGrid{
 			GridStrokeWidth: 0.003,
+			GridScale:       0.92,
 		},
 		DistrictCount:    9,
 		BorderLines:      2,

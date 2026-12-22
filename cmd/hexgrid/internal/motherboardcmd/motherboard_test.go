@@ -54,7 +54,7 @@ func TestMotherboardOptionsSupportsEveryOption(t *testing.T) {
 		"--component-max-size=0.7",
 		"--power-source-size=1.4",
 		"--cluster-hue-variation=25",
-		"--grid-radius=0.3",
+		"--grid-scale=0.8",
 		"--filler-density=0.6",
 		"--filler-max-lines=2",
 		"--filler-via-size=0.3",
@@ -78,8 +78,8 @@ func TestMotherboardOptionsSupportsEveryOption(t *testing.T) {
 	if g.Connections != 20 || g.InterClusterTraces != 6 || g.MaxParallel != 2 {
 		t.Errorf("trace options = (%d, %d, %d), want (20, 6, 2)", g.Connections, g.InterClusterTraces, g.MaxParallel)
 	}
-	if g.ComponentMinSize != 0.5 || g.ComponentMaxSize != 0.7 || g.PowerSourceSize != 1.4 || g.GridRadius != 0.3 {
-		t.Errorf("sizes = (%g, %g, %g, %g), want (0.5, 0.7, 1.4, 0.3)", g.ComponentMinSize, g.ComponentMaxSize, g.PowerSourceSize, g.GridRadius)
+	if g.ComponentMinSize != 0.5 || g.ComponentMaxSize != 0.7 || g.PowerSourceSize != 1.4 || g.GridScale != 0.8 {
+		t.Errorf("sizes = (%g, %g, %g, %g), want (0.5, 0.7, 1.4, 0.8)", g.ComponentMinSize, g.ComponentMaxSize, g.PowerSourceSize, g.GridScale)
 	}
 	if g.ClusterHueVariation != 25 {
 		t.Errorf("cluster hue variation = %g, want 25", g.ClusterHueVariation)

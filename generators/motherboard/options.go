@@ -58,12 +58,12 @@ type Options struct {
 	// MaxParallel is the largest number of lines in one trace. The default is 3.
 	MaxParallel int
 	// ComponentMinSize and ComponentMaxSize bound the random size of each
-	// cluster component, as a multiple of GridRadius. The defaults are 0.75
-	// and 0.95.
+	// cluster component. Like every size below, they are circumradii as
+	// fractions of the pitch. The defaults are 0.39 and 0.494.
 	ComponentMinSize float64
 	ComponentMaxSize float64
-	// PowerSourceSize is the size of every contact, as a multiple of
-	// GridRadius. The default is 1.
+	// PowerSourceSize is the size of every contact, as a fraction of the
+	// pitch. The default is 0.52.
 	PowerSourceSize float64
 	// ClusterHueVariation is the largest hue rotation, in degrees, between the
 	// base color and the color of a cluster. Zero draws every cluster in the
@@ -77,7 +77,7 @@ type Options struct {
 	// default is 3.
 	FillerMaxLines int
 	// FillerViaSize is the size of the vias at the ends of the filler traces,
-	// as a multiple of GridRadius. The default is 0.35.
+	// as a fraction of the pitch. The default is 0.182.
 	FillerViaSize float64
 	// FillerColor is the color of the filler before its hue rotation. If it is
 	// empty, the filler uses BaseColor.
@@ -86,10 +86,6 @@ type Options struct {
 	// filler color. All the filler of a board shares one rotation. The
 	// default is 12.
 	FillerHueVariation float64
-	// GridRadius is the circumradius of the background hexagons, and the
-	// sizes of the components, contacts, and vias are multiples of it. The
-	// default is 0.26.
-	GridRadius float64
 
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
 	// fresh seed.
@@ -124,6 +120,7 @@ func DefaultOptions() Options {
 		},
 		BackgroundGrid: genopts.BackgroundGrid{
 			GridStrokeWidth: 0.0035,
+			GridScale:       0.9,
 		},
 		ClusterCount:              6,
 		MinComponentsPerCluster:   8,
@@ -135,14 +132,13 @@ func DefaultOptions() Options {
 		SeparatePowerSources:      true,
 		Connections:               12,
 		MaxParallel:               3,
-		ComponentMinSize:          0.75,
-		ComponentMaxSize:          0.95,
-		PowerSourceSize:           1,
+		ComponentMinSize:          0.39,
+		ComponentMaxSize:          0.494,
+		PowerSourceSize:           0.52,
 		ClusterHueVariation:       12,
 		FillerMaxLines:            3,
-		FillerViaSize:             0.35,
+		FillerViaSize:             0.182,
 		FillerHueVariation:        12,
-		GridRadius:                0.26,
 	}
 }
 
@@ -195,8 +191,6 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, fmt.Errorf("inter-cluster trace count cannot be negative")
 	case o.MaxParallel < 1:
 		return o, fmt.Errorf("maximum parallel lines must be at least 1")
-	case !isPositive(o.GridRadius):
-		return o, fmt.Errorf("grid radius must be finite and greater than zero")
 	case !isPositive(o.ComponentMinSize):
 		return o, fmt.Errorf("minimum component size must be finite and greater than zero")
 	case !isFinite(o.ComponentMaxSize) || o.ComponentMaxSize < o.ComponentMinSize:
@@ -219,14 +213,14 @@ func normalizeOptions(o Options) (Options, error) {
 	// Every trace has at least one line, and an accent-colored trace ends
 	// inside the accent core of its component or contact.
 	if o.TraceStrokeWidth/2 >= o.componentMinRadius()*sqrt3/2 {
-		return o, fmt.Errorf("a trace does not fit inside the smallest component; increase the minimum component size or the grid radius, or reduce the trace stroke width")
+		return o, fmt.Errorf("a trace does not fit inside the smallest component; increase the minimum component size or the pitch, or reduce the trace stroke width")
 	}
 	if o.FillerDensity > 0 && o.TraceStrokeWidth/2 >= o.fillerViaRadius()*sqrt3/2 {
-		return o, fmt.Errorf("a trace does not fit inside a filler via; increase the filler via size or the grid radius, or reduce the trace stroke width")
+		return o, fmt.Errorf("a trace does not fit inside a filler via; increase the filler via size or the pitch, or reduce the trace stroke width")
 	}
 	coreReach := o.NodeRadius + o.TraceStrokeWidth/2
 	if coreReach >= min(o.componentMinRadius(), o.powerSourceRadius())*coreScale*sqrt3/2 {
-		return o, fmt.Errorf("a power feed does not fit inside the accent core of the smallest component or contact; increase the minimum component size, the power-source size, or the grid radius, or reduce the terminal radius or the trace stroke width")
+		return o, fmt.Errorf("a power feed does not fit inside the accent core of the smallest component or contact; increase the minimum component size, the power-source size, or the pitch, or reduce the terminal radius or the trace stroke width")
 	}
 
 	// The contacts and their division among the clusters do not depend on
@@ -243,10 +237,10 @@ func normalizeOptions(o Options) (Options, error) {
 
 // componentMinRadius, componentMaxRadius, powerSourceRadius, and
 // fillerViaRadius return the circumradii, in inches, that the sizes set.
-func (o Options) componentMinRadius() float64 { return o.ComponentMinSize * o.GridRadius }
-func (o Options) componentMaxRadius() float64 { return o.ComponentMaxSize * o.GridRadius }
-func (o Options) powerSourceRadius() float64  { return o.PowerSourceSize * o.GridRadius }
-func (o Options) fillerViaRadius() float64    { return o.FillerViaSize * o.GridRadius }
+func (o Options) componentMinRadius() float64 { return o.ComponentMinSize * o.Pitch }
+func (o Options) componentMaxRadius() float64 { return o.ComponentMaxSize * o.Pitch }
+func (o Options) powerSourceRadius() float64  { return o.PowerSourceSize * o.Pitch }
+func (o Options) fillerViaRadius() float64    { return o.FillerViaSize * o.Pitch }
 
 func isFinite(value float64) bool {
 	return !math.IsNaN(value) && !math.IsInf(value, 0)

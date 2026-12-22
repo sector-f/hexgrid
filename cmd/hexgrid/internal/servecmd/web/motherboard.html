@@ -33,10 +33,10 @@
           <div class="field full"><label for="clusterCount">Cluster count</label><input id="clusterCount" name="ClusterCount" type="number" min="1" step="1" required></div>
           <div class="field"><label for="minComponentsPerCluster">Min components per cluster</label><input id="minComponentsPerCluster" name="MinComponentsPerCluster" type="number" min="1" step="1" required></div>
           <div class="field"><label for="maxComponentsPerCluster">Max components per cluster</label><input id="maxComponentsPerCluster" name="MaxComponentsPerCluster" type="number" min="1" step="1" required></div>
-          <div class="field"><label for="componentMinSize">Min component size</label><input id="componentMinSize" name="ComponentMinSize" type="number" min="0.01" step="0.05" required></div>
-          <div class="field"><label for="componentMaxSize">Max component size</label><input id="componentMaxSize" name="ComponentMaxSize" type="number" min="0.01" step="0.05" required></div>
+          <div class="field"><label for="componentMinSize">Min component size</label><input id="componentMinSize" name="ComponentMinSize" type="number" min="0.01" step="0.01" required></div>
+          <div class="field"><label for="componentMaxSize">Max component size</label><input id="componentMaxSize" name="ComponentMaxSize" type="number" min="0.01" step="0.01" required></div>
         </div>
-        <div class="hint">The generator divides the board into one region for each cluster, and a cluster with more components gets a larger region. Each cluster spreads its components over its whole region, so the components cover the board evenly. A cluster whose region fills up gets fewer components than it drew, but never fewer than the minimum. If the board has no room for the minimum, the generator reports an error. The component sizes are multiples of the grid radius, which you set under Grid and traces, so a size of 1 matches the background hexagons. For smaller, more tightly packed components, reduce the grid pitch and the grid radius together.</div>
+        <div class="hint">The generator divides the board into one region for each cluster, and a cluster with more components gets a larger region. Each cluster spreads its components over its whole region, so the components cover the board evenly. A cluster whose region fills up gets fewer components than it drew, but never fewer than the minimum. If the board has no room for the minimum, the generator reports an error. The component sizes are radii, as fractions of the grid pitch, which you set under Grid and traces. A size of about 0.58 fills a grid cell. For smaller, more tightly packed components, reduce the grid pitch.</div>
 
         <div class="section-title">Power</div>
         <div class="fields">
@@ -44,10 +44,10 @@
           <div class="field"><label for="bottomPowerSourceCount">Bottom contacts</label><input id="bottomPowerSourceCount" name="BottomPowerSourceCount" type="number" min="0" step="1" required></div>
           <div class="field"><label for="minPowerSourcesPerCluster">Min feeds per cluster</label><input id="minPowerSourcesPerCluster" name="MinPowerSourcesPerCluster" type="number" min="0" step="1" required></div>
           <div class="field"><label for="maxPowerSourcesPerCluster">Max feeds per cluster</label><input id="maxPowerSourcesPerCluster" name="MaxPowerSourcesPerCluster" type="number" min="0" step="1" required></div>
-          <div class="field"><label for="powerSourceSize">Contact size</label><input id="powerSourceSize" name="PowerSourceSize" type="number" min="0.01" step="0.05" required></div>
+          <div class="field"><label for="powerSourceSize">Contact size</label><input id="powerSourceSize" name="PowerSourceSize" type="number" min="0.01" step="0.01" required></div>
           <div class="field check-field"><input id="separatePowerSources" name="SeparatePowerSources" type="checkbox"><label for="separatePowerSources">Separate the contacts</label></div>
         </div>
-        <div class="hint">The contacts of each row sit as close together as their size and the separation allow, all at the same spacing, and centered on the canvas. If the edge row cannot center them, the contacts move one row toward the middle. Each cluster's region reaches the edge at a group of neighboring contacts, and the cluster's power feeds start at those contacts. Each cluster gets a random number of feeds between the minimum and the maximum, as far as its group has contacts. Set the minimum to 0 to allow clusters without power. If there are more clusters than contacts, the extra clusters start inside the board and get no power. Separated contacts keep at least one empty cell between them, and larger contacts keep more. The contact size is a multiple of the grid radius.</div>
+        <div class="hint">The contacts of each row sit as close together as their size and the separation allow, all at the same spacing, and centered on the canvas. If the edge row cannot center them, the contacts move one row toward the middle. Each cluster's region reaches the edge at a group of neighboring contacts, and the cluster's power feeds start at those contacts. Each cluster gets a random number of feeds between the minimum and the maximum, as far as its group has contacts. Set the minimum to 0 to allow clusters without power. If there are more clusters than contacts, the extra clusters start inside the board and get no power. Separated contacts keep at least one empty cell between them, and larger contacts keep more. The contact size is a fraction of the grid pitch.</div>
 
         <div class="section-title">Traces</div>
         <div class="fields">
@@ -61,18 +61,17 @@
         <div class="fields">
           <div class="field"><label for="fillerDensity">Filler density</label><input id="fillerDensity" name="FillerDensity" type="number" min="0" max="1" step="0.05" required></div>
           <div class="field"><label for="fillerMaxLines">Max filler lines</label><input id="fillerMaxLines" name="FillerMaxLines" type="number" min="1" step="1" required></div>
-          <div class="field"><label for="fillerViaSize">Via size</label><input id="fillerViaSize" name="FillerViaSize" type="number" min="0.01" step="0.05" required></div>
+          <div class="field"><label for="fillerViaSize">Via size</label><input id="fillerViaSize" name="FillerViaSize" type="number" min="0.01" step="0.01" required></div>
           <div class="field"><label for="fillerColor">Filler color</label><input id="fillerColor" name="FillerColor" type="color"></div>
           <div class="field full"><label for="fillerHueVariation">Filler hue variation (degrees)</label><input id="fillerHueVariation" name="FillerHueVariation" type="number" min="0" step="1" required></div>
         </div>
-        <div class="hint">Filler traces fill the empty space of the board. Each filler trace runs between two small hexagons called vias and connects no components. The via size is a multiple of the grid radius. A density of 1 adds every filler trace that fits, and a density of 0 adds none. Each filler trace has a random number of lines, up to the maximum. All the filler uses the filler color with one random hue rotation, up to the hue variation in either direction. Choosing a preset sets the filler color to the preset's base color.</div>
+        <div class="hint">Filler traces fill the empty space of the board. Each filler trace runs between two small hexagons called vias and connects no components. The via size is a fraction of the grid pitch. A density of 1 adds every filler trace that fits, and a density of 0 adds none. Each filler trace has a random number of lines, up to the maximum. All the filler uses the filler color with one random hue rotation, up to the hue variation in either direction. Choosing a preset sets the filler color to the preset's base color.</div>
 
         <div class="section-title">Grid and traces</div>
         <div class="fields">
           {{template "latticeFields"}}
-          <div class="field full"><label for="gridRadius">Grid radius (in)</label><input id="gridRadius" name="GridRadius" type="number" min="0.001" step="0.01" required></div>
         </div>
-        <div class="hint">The grid radius is the radius of the background hexagons, and the sizes of the components, contacts, and vias are multiples of it. The inner hex scale must be smaller than the middle hex scale.</div>
+        <div class="hint">The sizes of the components, contacts, and vias are fractions of the grid pitch, so they grow and shrink with it. The inner hex scale must be smaller than the middle hex scale.</div>
 
         <div class="section-title">Base-color glow</div>
         <div class="fields">

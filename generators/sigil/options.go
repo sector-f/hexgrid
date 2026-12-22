@@ -129,6 +129,7 @@ func DefaultOptions() Options {
 		},
 		BackgroundGrid: genopts.BackgroundGrid{
 			GridStrokeWidth: 0.003,
+			GridScale:       0.92,
 		},
 		BreachColor:          "#FF2E63",
 		BreachGlowBlurRadius: 0.05,

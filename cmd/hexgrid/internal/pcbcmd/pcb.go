@@ -76,7 +76,6 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 	flags.Float64Var(&opts.Generator.ComponentMaxRadius, "component-max-radius", opts.Generator.ComponentMaxRadius, "Maximum randomized cluster-component circumradius, in inches; zero falls back to --component-radius.")
 
 	flags.BoolVar(&opts.Generator.OmitPartialGridHexagons, "omit-partial-grid-hexagons", opts.Generator.OmitPartialGridHexagons, "Omit background hexagons whose outlines would be clipped by the canvas edge.")
-	flags.Float64Var(&opts.Generator.GridRadius, "grid-radius", opts.Generator.GridRadius, "Circumradius of background grid hexagons, in inches.")
 
 	flags.IntVar(&opts.Generator.TopPowerSourceCount, "top-power-source-count", opts.Generator.TopPowerSourceCount, "Number of potential power-source positions along the top edge.")
 	flags.IntVar(&opts.Generator.BottomPowerSourceCount, "bottom-power-source-count", opts.Generator.BottomPowerSourceCount, "Number of potential power-source positions along the bottom edge.")

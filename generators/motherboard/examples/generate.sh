@@ -28,8 +28,8 @@ dark='#0b0b16'
   -o 05-two-feeds.svg
 
 ./hexgrid motherboard --seed 5 --background "$dark" --accent-glow \
-  --pitch 0.32 --grid-radius 0.17 \
-  --component-min-size 0.6 --component-max-size 0.8 --power-source-size 2.4 \
+  --pitch 0.32 \
+  --component-min-size 0.31875 --component-max-size 0.425 --power-source-size 1.275 \
   --top-power-source-count 5 --bottom-power-source-count 5 \
   --min-components-per-cluster 18 --max-components-per-cluster 28 \
   --connections 30 --inter-cluster-traces 8 \

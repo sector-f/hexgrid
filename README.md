@@ -75,7 +75,7 @@ A color can be a hex color, such as `#3df2ff` or `#fff`, or a CSS color name, su
 
 `--base-glow` and `--accent-glow` add a soft neon halo around the parts in each color. Glow looks best on a dark background.
 
-Many generators can also draw the cells of the grid faintly behind the design. Pass `--show-background-grid` to turn the grid on, and use `--grid-color` to change its color.
+Many generators can also draw the cells of the grid faintly behind the design. Pass `--show-background-grid` to turn the grid on, and use `--grid-color` to change its color. `--grid-scale` sets the size of the hexagons, from separate small hexagons to a continuous honeycomb at 1.
 
 ### Seeds
 

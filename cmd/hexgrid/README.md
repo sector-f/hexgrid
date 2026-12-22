@@ -46,6 +46,7 @@ Most generators share the following flags. The sections about the individual gen
 | `--node-radius` | varies | Radius of the terminal pads. |
 | `--show-background-grid` | `false` | Draws the cells of the grid faintly behind the design. |
 | `--grid-color`, `--grid-stroke-width` | `--base-color`, varies | Color and outline width of the background grid. |
+| `--grid-scale` | `0.92`, or `0.9` for pcb and motherboard | Size of the background hexagons, as a fraction of a full cell. At 1, neighboring hexagons share their edges. |
 | `--seed` | `random` | Seed of the random choices. |
 
 Not every generator has every shared flag:
@@ -138,7 +139,6 @@ Draws a circuit board with power feeds. See the [PCB README](../../generators/pc
 | `--decorative-trace-count` | `0` | Target number of short traces that run beside a power feed or an inter-cluster trace. |
 | `--decorative-trace-min-length`, `--decorative-trace-max-length` | `4`, `10` | Range of the length of a decorative trace, in grid steps. |
 | `--decorative-trace-max-bends` | `3` | Most bends in a decorative trace. |
-| `--grid-radius` | `0.26` | Radius of the background hexagons. |
 | `--omit-partial-grid-hexagons` | `false` | Leaves out the background hexagons that the canvas edge would cut. |
 | `--route-attempts` | `12` | Number of passes at routing every power feed for each arrangement of the components. |
 | `--generation-attempts` | `4` | Number of seeds, from 1 to 20, that the generator tries before it gives up. |
@@ -153,21 +153,20 @@ Draws a circuit board whose clusters of components cover the whole board. See th
 | --- | --- | --- |
 | `--cluster-count` | `6` | Number of clusters. |
 | `--min-components-per-cluster`, `--max-components-per-cluster` | `8`, `14` | Range of the number of components in each cluster. |
-| `--component-min-size`, `--component-max-size` | `0.75`, `0.95` | Range of the random size of each component, as multiples of `--grid-radius`. |
+| `--component-min-size`, `--component-max-size` | `0.39`, `0.494` | Range of the random radius of each component, as fractions of `--pitch`. |
 | `--cluster-hue-variation` | `12` | Largest hue rotation of a cluster's color from the base color, in degrees. |
 | `--top-power-source-count`, `--bottom-power-source-count` | `10`, `10` | Number of contacts along the top and bottom edges. |
 | `--min-power-sources-per-cluster`, `--max-power-sources-per-cluster` | `1`, `1` | Range of the number of power feeds that each cluster receives. |
-| `--power-source-size` | `1` | Size of the contacts, as a multiple of `--grid-radius`. |
+| `--power-source-size` | `0.52` | Radius of the contacts, as a fraction of `--pitch`. |
 | `--separate-power-sources` | `true` | Leaves at least one empty cell between neighboring contacts. |
 | `--connections` | `12` | Target number of extra signal traces inside the clusters. |
 | `--inter-cluster-traces` | `0` | Target number of accent-colored traces between neighboring clusters. |
 | `--max-parallel` | `3` | Largest number of lines in a trace. |
 | `--filler-density` | `0` | Share, from 0 to 1, of the filler traces that fit to add. |
 | `--filler-max-lines` | `3` | Largest number of lines in a filler trace. |
-| `--filler-via-size` | `0.35` | Size of the vias at the ends of the filler traces, as a multiple of `--grid-radius`. |
+| `--filler-via-size` | `0.182` | Radius of the vias at the ends of the filler traces, as a fraction of `--pitch`. |
 | `--filler-color` | `--base-color` | Color of the filler before its hue variation. |
 | `--filler-hue-variation` | `12` | Largest hue rotation of the filler color, in degrees. All the filler shares one rotation. |
-| `--grid-radius` | `0.26` | Radius of the background hexagons. The component, contact, and via sizes are multiples of it. |
 
 ### `hexgrid district`
 

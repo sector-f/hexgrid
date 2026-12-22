@@ -145,6 +145,7 @@ func DefaultOptions() Options {
 		},
 		BackgroundGrid: genopts.BackgroundGrid{
 			GridStrokeWidth: 0.003,
+			GridScale:       0.92,
 		},
 		Subnets:       12,
 		MinDevices:    30,

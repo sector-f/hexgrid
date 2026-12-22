@@ -124,9 +124,7 @@ func mapScene(o Options, m cityMap, metadata string) hexgrid.Scene {
 	base.Background = o.Background
 	base.Outline = o.Outline()
 	base.Grid.Pitch = o.Pitch
-	// A background hexagon with this radius leaves a small gap to each of its
-	// neighbors, whose centers are one pitch away.
-	base.Grid.Radius = 0.92 * o.Pitch / sqrt3
+	base.Grid.Radius = o.GridRadius(o.Pitch)
 	base.Grid.StrokeWidth = 0
 	if o.ShowBackgroundGrid {
 		base.Grid.StrokeWidth = o.GridStrokeWidth

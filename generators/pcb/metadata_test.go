@@ -2,6 +2,7 @@ package pcb
 
 import (
 	"errors"
+	"math"
 	"testing"
 
 	"github.com/sector-f/hexgrid"
@@ -60,5 +61,21 @@ func TestOptionsFromMetadataRejectsMismatches(t *testing.T) {
 	metadata.Generator = "circuit"
 	if _, err := OptionsFromMetadata(metadata); err == nil || errors.Is(err, ErrAlgorithmVersionMismatch) {
 		t.Errorf("error for a different generator = %v, want a different error", err)
+	}
+}
+
+// TestOptionsFromMetadataConvertsGridRadius checks metadata from before
+// GridScale replaced GridRadius.
+func TestOptionsFromMetadataConvertsGridRadius(t *testing.T) {
+	options, err := OptionsFromMetadata(hexgrid.GenerationMetadata{
+		Generator:        generatorName,
+		AlgorithmVersion: AlgorithmVersion,
+		Options:          []byte(`{"Pitch":0.6,"GridRadius":0.3}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := options.GridRadius(options.Pitch); math.Abs(got-0.3) > 1e-12 {
+		t.Errorf("grid radius = %g, want the recorded 0.3", got)
 	}
 }

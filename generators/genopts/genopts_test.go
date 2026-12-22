@@ -69,15 +69,32 @@ func TestPaletteNormalize(t *testing.T) {
 }
 
 func TestBackgroundGridNormalize(t *testing.T) {
-	got, err := BackgroundGrid{GridColor: " #abc ", GridStrokeWidth: 0}.Normalize()
+	got, err := BackgroundGrid{GridColor: " #abc ", GridStrokeWidth: 0, GridScale: 1}.Normalize()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got.GridColor != "#abc" {
 		t.Errorf("GridColor = %q, want the trimmed color #abc", got.GridColor)
 	}
-	if _, err := (BackgroundGrid{GridStrokeWidth: -1}).Normalize(); err == nil {
+	if _, err := (BackgroundGrid{GridStrokeWidth: -1, GridScale: 1}).Normalize(); err == nil {
 		t.Error("Normalize accepted a negative grid stroke width")
+	}
+	for _, scale := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		if _, err := (BackgroundGrid{GridScale: scale}).Normalize(); err == nil {
+			t.Errorf("Normalize accepted a grid scale of %g", scale)
+		}
+	}
+}
+
+func TestGridRadiusFillsTheCellAtScaleOne(t *testing.T) {
+	const pitch = 0.3
+	// Hexagons that share an edge have centers two apothems apart.
+	radius := BackgroundGrid{GridScale: 1}.GridRadius(pitch)
+	if apothem := radius * math.Sqrt(3) / 2; math.Abs(2*apothem-pitch) > 1e-12 {
+		t.Errorf("two apothems at scale 1 = %g, want the pitch %g", 2*apothem, pitch)
+	}
+	if got := GridScaleForRadius(radius, pitch); math.Abs(got-1) > 1e-12 {
+		t.Errorf("GridScaleForRadius(%g, %g) = %g, want 1", radius, pitch, got)
 	}
 }
 

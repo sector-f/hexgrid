@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
 // AlgorithmVersion identifies the output of this generator. It must increase
@@ -22,7 +23,9 @@ var ErrAlgorithmVersionMismatch = errors.New("motherboard algorithm version mism
 
 // OptionsFromMetadata returns the options that the metadata of a generated SVG
 // records, including the seed. Passing them to Generate reproduces the SVG.
-// Options that the metadata omits keep the values from DefaultOptions.
+// Options that the metadata omits keep the values from DefaultOptions. Metadata
+// from before GridScale replaced GridRadius is converted, so it reproduces its
+// SVG too.
 //
 // OptionsFromMetadata returns an error if m comes from a different generator. If
 // m has a different algorithm version, OptionsFromMetadata returns the decoded
@@ -31,13 +34,43 @@ func OptionsFromMetadata(m hexgrid.GenerationMetadata) (Options, error) {
 	if m.Generator != generatorName {
 		return Options{}, fmt.Errorf("metadata comes from the %q generator, not the %q generator", m.Generator, generatorName)
 	}
-	options := DefaultOptions()
-	if err := json.Unmarshal(m.Options, &options); err != nil {
+	options, err := decodeOptions(m.Options)
+	if err != nil {
 		return Options{}, fmt.Errorf("decode generation options: %w", err)
 	}
 	if m.AlgorithmVersion != AlgorithmVersion {
 		return options, fmt.Errorf("%w: the metadata has version %d, and this package has version %d",
 			ErrAlgorithmVersionMismatch, m.AlgorithmVersion, AlgorithmVersion)
+	}
+	return options, nil
+}
+
+// decodeOptions decodes the options that metadata records. Older metadata
+// records GridRadius, the radius of the background hexagons in inches, instead
+// of GridScale, and its sizes are multiples of that radius instead of fractions
+// of the pitch. decodeOptions converts them.
+func decodeOptions(encoded json.RawMessage) (Options, error) {
+	var legacy struct{ GridRadius *float64 }
+	if err := json.Unmarshal(encoded, &legacy); err != nil {
+		return Options{}, err
+	}
+	options := DefaultOptions()
+	sizes := []*float64{&options.ComponentMinSize, &options.ComponentMaxSize, &options.PowerSourceSize, &options.FillerViaSize}
+	if legacy.GridRadius != nil {
+		// These were the defaults of the sizes, which apply to any size that
+		// the metadata omits.
+		for i, size := range []float64{0.75, 0.95, 1, 0.35} {
+			*sizes[i] = size
+		}
+	}
+	if err := json.Unmarshal(encoded, &options); err != nil {
+		return Options{}, err
+	}
+	if legacy.GridRadius != nil {
+		options.GridScale = genopts.GridScaleForRadius(*legacy.GridRadius, options.Pitch)
+		for _, size := range sizes {
+			*size *= *legacy.GridRadius / options.Pitch
+		}
 	}
 	return options, nil
 }

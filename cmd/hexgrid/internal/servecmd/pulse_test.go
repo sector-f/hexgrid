@@ -53,6 +53,7 @@ func TestPulseRequestMapsToOptions(t *testing.T) {
 				ShowBackgroundGrid: true,
 				GridColor:          " #fedcba ",
 				GridStrokeWidth:    0.004,
+				GridScale:          0.8,
 			},
 			Emitters:      7,
 			RingSpacing:   4,

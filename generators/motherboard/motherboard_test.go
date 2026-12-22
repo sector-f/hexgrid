@@ -40,7 +40,7 @@ func TestValidateRejectsBadOptions(t *testing.T) {
 		{"negative contacts", func(o *Options) { o.TopPowerSourceCount = -1 }, "power-source counts"},
 		{"too many contacts", func(o *Options) { o.TopPowerSourceCount = 40 }, "top row has room"},
 		{"huge contact count", func(o *Options) { o.BottomPowerSourceCount = math.MaxInt }, "bottom row has room"},
-		{"contacts too large", func(o *Options) { o.PowerSourceSize = 2.3 }, "top row has room"},
+		{"contacts too large", func(o *Options) { o.PowerSourceSize = 1.2 }, "top row has room"},
 		{"too few contacts", func(o *Options) {
 			o.TopPowerSourceCount = 2
 			o.BottomPowerSourceCount = 2
@@ -55,9 +55,9 @@ func TestValidateRejectsBadOptions(t *testing.T) {
 		{"negative inter-cluster traces", func(o *Options) { o.InterClusterTraces = -1 }, "inter-cluster"},
 		{"no lines", func(o *Options) { o.MaxParallel = 0 }, "parallel"},
 		{"zero size", func(o *Options) { o.ComponentMinSize = 0 }, "minimum component size"},
-		{"size range", func(o *Options) { o.ComponentMaxSize = 0.5 }, "maximum component size"},
+		{"size range", func(o *Options) { o.ComponentMaxSize = 0.3 }, "maximum component size"},
 		{"NaN power-source size", func(o *Options) { o.PowerSourceSize = math.NaN() }, "power-source size"},
-		{"zero grid radius", func(o *Options) { o.GridRadius = 0 }, "grid radius"},
+		{"zero grid scale", func(o *Options) { o.GridScale = 0 }, "grid scale"},
 		{"negative hue variation", func(o *Options) { o.ClusterHueVariation = -1 }, "hue variation"},
 		{"wide trace", func(o *Options) { o.TraceStrokeWidth = 0.4 }, "trace does not fit"},
 		{"large terminal", func(o *Options) { o.NodeRadius = 0.1 }, "accent core"},
@@ -67,7 +67,7 @@ func TestValidateRejectsBadOptions(t *testing.T) {
 		{"zero via size", func(o *Options) { o.FillerViaSize = 0 }, "via size"},
 		{"via too small", func(o *Options) {
 			o.FillerDensity = 0.5
-			o.FillerViaSize = 0.015
+			o.FillerViaSize = 0.0078
 		}, "filler via"},
 		{"negative filler hue variation", func(o *Options) { o.FillerHueVariation = -1 }, "filler hue"},
 	} {
@@ -90,11 +90,11 @@ var boardOptionSets = []struct {
 	{"default", func(*Options) {}},
 	{"inter-cluster traces", func(o *Options) { o.InterClusterTraces = 12 }},
 	{"large contacts", func(o *Options) {
-		o.PowerSourceSize = 1.6
+		o.PowerSourceSize = 0.832
 		o.TopPowerSourceCount = 6
 		o.BottomPowerSourceCount = 6
-		o.ComponentMinSize = 0.55
-		o.ComponentMaxSize = 0.75
+		o.ComponentMinSize = 0.286
+		o.ComponentMaxSize = 0.39
 		o.InterClusterTraces = 6
 	}},
 	{"narrow bottom", func(o *Options) {
@@ -111,10 +111,9 @@ var boardOptionSets = []struct {
 	}},
 	{"dense with filler", func(o *Options) {
 		o.Pitch = 0.32
-		o.GridRadius = 0.17
-		o.ComponentMinSize = 0.6
-		o.ComponentMaxSize = 0.8
-		o.PowerSourceSize = 2.4
+		o.ComponentMinSize = 0.31875
+		o.ComponentMaxSize = 0.425
+		o.PowerSourceSize = 1.275
 		o.TopPowerSourceCount = 5
 		o.BottomPowerSourceCount = 5
 		o.FillerDensity = 1
@@ -236,14 +235,14 @@ func TestEveryClusterIsConnected(t *testing.T) {
 func crowdedOptions(clusters int) Options {
 	o := DefaultOptions()
 	o.Width, o.Height, o.BottomWidth = 13, 18, 8
-	o.Pitch, o.GridRadius = 1.351, 0.7
+	o.Pitch = 1.351
 	o.ClusterCount = clusters
 	o.MinComponentsPerCluster, o.MaxComponentsPerCluster = 3, 20
 	o.TopPowerSourceCount, o.BottomPowerSourceCount = 8, 4
 	o.SeparatePowerSources = false
 	o.Connections = 14
 	o.InterClusterTraces = 8
-	o.ComponentMinSize, o.ComponentMaxSize = 0.36, 1.21
+	o.ComponentMinSize, o.ComponentMaxSize = 0.1865, 0.627
 	return o
 }
 
@@ -257,7 +256,7 @@ func TestClustersReachTheirMinimumSize(t *testing.T) {
 	}
 	buildBoards(t, check)
 	finePitch := crowdedOptions(12)
-	finePitch.Pitch, finePitch.GridRadius = 1, 0.52
+	finePitch.Pitch = 1
 	for _, test := range []struct {
 		name string
 		o    Options
@@ -597,17 +596,17 @@ func TestFillerDensityKeepsTheSameTraces(t *testing.T) {
 // spacing and are centered on the canvas.
 func TestContactsAreCentered(t *testing.T) {
 	boards := 0
-	for _, canvas := range []struct{ width, height, bottomWidth, pitch, gridRadius float64 }{
-		{10, 8, 0, 0.5, 0.26},
-		{13, 18, 8, 1.25, 0.631},
-		{9.7, 8, 6.3, 0.5, 0.26},
-		{12, 8, 0, 0.45, 0.24},
+	for _, canvas := range []struct{ width, height, bottomWidth, pitch, contactSize float64 }{
+		{10, 8, 0, 0.5, 0.52},
+		{13, 18, 8, 1.25, 0.5048},
+		{9.7, 8, 6.3, 0.5, 0.52},
+		{12, 8, 0, 0.45, 0.5333},
 	} {
 		for top := 1; top <= 7; top++ {
 			for _, separate := range []bool{true, false} {
 				o := DefaultOptions()
 				o.Width, o.Height, o.BottomWidth = canvas.width, canvas.height, canvas.bottomWidth
-				o.Pitch, o.GridRadius = canvas.pitch, canvas.gridRadius
+				o.Pitch, o.PowerSourceSize = canvas.pitch, canvas.contactSize
 				o.TopPowerSourceCount, o.BottomPowerSourceCount = top, top
 				o.SeparatePowerSources = separate
 				o.ClusterCount = 1
@@ -639,5 +638,33 @@ func TestContactsAreCentered(t *testing.T) {
 	}
 	if boards < 20 {
 		t.Errorf("only %d of the option sets were valid", boards)
+	}
+}
+
+// TestOptionsFromMetadataConvertsGridRadius checks metadata from before
+// GridScale replaced GridRadius, when the sizes were multiples of GridRadius.
+func TestOptionsFromMetadataConvertsGridRadius(t *testing.T) {
+	options, err := OptionsFromMetadata(hexgrid.GenerationMetadata{
+		Generator:        generatorName,
+		AlgorithmVersion: AlgorithmVersion,
+		// The metadata omits FillerViaSize, whose default was 0.35.
+		Options: []byte(`{"Pitch":0.4,"GridRadius":0.2,"ComponentMinSize":0.6,"ComponentMaxSize":0.8,"PowerSourceSize":1.5}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name      string
+		got, want float64
+	}{
+		{"grid radius", options.GridRadius(options.Pitch), 0.2},
+		{"minimum component radius", options.componentMinRadius(), 0.12},
+		{"maximum component radius", options.componentMaxRadius(), 0.16},
+		{"contact radius", options.powerSourceRadius(), 0.3},
+		{"via radius", options.fillerViaRadius(), 0.07},
+	} {
+		if math.Abs(test.got-test.want) > 1e-12 {
+			t.Errorf("%s = %g, want %g", test.name, test.got, test.want)
+		}
 	}
 }

@@ -42,16 +42,15 @@ Because the generator adds the inter-cluster traces and the filler last, turning
 | `--min-components-per-cluster`, `--max-components-per-cluster` | `8`, `14` | Set the range of the number of components in each cluster. |
 | `--inter-cluster-traces` | `0` | Sets how many accent-colored traces the generator tries to add between clusters. |
 | `--cluster-hue-variation` | `12` | Sets the largest hue rotation of a cluster's color, in degrees. A value of 0 draws every cluster in the base color. |
-| `--component-min-size`, `--component-max-size` | `0.75`, `0.95` | Set the range of the component sizes, as multiples of `--grid-radius`. |
-| `--power-source-size` | `1` | Sets the size of the contacts, as a multiple of `--grid-radius`. The contacts move apart if they grow. |
-| `--grid-radius` | `0.26` | Sets the radius of the background hexagons, in inches. Every component, contact, and via grows or shrinks with it. |
+| `--component-min-size`, `--component-max-size` | `0.39`, `0.494` | Set the range of the component radii, as fractions of `--pitch`. |
+| `--power-source-size` | `0.52` | Sets the radius of the contacts, as a fraction of `--pitch`. The contacts move apart if they grow. |
 | `--top-power-source-count`, `--bottom-power-source-count` | `10`, `10` | Set the number of contacts along each edge. Either count can be 0. |
 | `--max-power-sources-per-cluster` | `1` | Lets a cluster receive more than one power feed. |
 | `--filler-density` | `0` | Sets the share, from 0 to 1, of the filler traces that fit to add. |
 | `--filler-color`, `--filler-hue-variation` | base color, `12` | Set the color of the filler and the largest hue rotation of that color, in degrees. |
-| `--pitch` | `0.5` | Sets the spacing of the grid that the board is laid out on, in inches. |
+| `--pitch` | `0.5` | Sets the spacing of the grid that the board is laid out on, in inches. Every component, contact, and via grows or shrinks with it. |
 
-Filler works best on a board with room to spare, such as one with fewer clusters or fewer components per cluster. The [filler example](examples/README.md#filler) shows such a board. To pack many small components densely between a few large contacts, reduce `--pitch` and `--grid-radius` together, raise `--power-source-size`, and then raise the component counts. The [large contacts example](examples/README.md#large-contacts-and-small-components) shows such a board. The [`hexgrid motherboard` reference](../../cmd/hexgrid/README.md#hexgrid-motherboard) lists every flag, and the [examples](examples/README.md) show the commands for several boards. The motherboard generator draws only pointy hexagons, so it has no `--orientation` flag.
+Filler works best on a board with room to spare, such as one with fewer clusters or fewer components per cluster. The [filler example](examples/README.md#filler) shows such a board. To pack many small components densely between a few large contacts, reduce `--pitch`, raise `--power-source-size`, and then raise the component counts. The [large contacts example](examples/README.md#large-contacts-and-small-components) shows such a board. The [`hexgrid motherboard` reference](../../cmd/hexgrid/README.md#hexgrid-motherboard) lists every flag, and the [examples](examples/README.md) show the commands for several boards. The motherboard generator draws only pointy hexagons, so it has no `--orientation` flag.
 
 ## Common problems
 
@@ -60,8 +59,8 @@ When the generator cannot build a board, its error message names the setting to 
 - **A contact row does not fit its edge.** Lower the count for that row or `--power-source-size`. This error often appears after you narrow an edge with `--top-width` or `--bottom-width`.
 - **The contacts cannot be centered.** Neither the row that holds the contacts nor the next row toward the middle can center them. Change the count for that row by one, or change `--power-source-size`.
 - **The rows have too few contacts.** Each cluster needs at least `--min-power-sources-per-cluster` contacts beside it. Add contacts, lower `--cluster-count`, or set the minimum to 0 to allow clusters without power.
-- **A cluster has no room for its minimum number of components.** The board is too small for `--cluster-count` clusters of `--min-components-per-cluster` components, or the contacts leave too few cells for the clusters to grow from. Lower one of the two counts, enlarge the canvas, or reduce `--pitch` and `--grid-radius` together.
-- **The board has fewer components than you expected.** Every cluster has at least `--min-components-per-cluster` components, but a region that fills up holds fewer components than its cluster drew, and the generator does not report this as an error. Enlarge the canvas, or reduce `--pitch` and `--grid-radius` together.
+- **A cluster has no room for its minimum number of components.** The board is too small for `--cluster-count` clusters of `--min-components-per-cluster` components, or the contacts leave too few cells for the clusters to grow from. Lower one of the two counts, enlarge the canvas, or reduce `--pitch`.
+- **The board has fewer components than you expected.** Every cluster has at least `--min-components-per-cluster` components, but a region that fills up holds fewer components than its cluster drew, and the generator does not report this as an error. Enlarge the canvas, or reduce `--pitch`.
 
 ## Use the package from Go
 

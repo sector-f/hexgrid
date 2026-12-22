@@ -23,6 +23,8 @@ import (
 	"github.com/sector-f/hexgrid/geometry"
 )
 
+const sqrt3 = 1.7320508075688772935
+
 // Canvas describes the size, the hexagon orientation, and the background of the
 // SVG canvas. All dimensions are in inches.
 type Canvas struct {
@@ -147,13 +149,32 @@ type BackgroundGrid struct {
 	// GridStrokeWidth is the outline width of the background hexagons, in
 	// inches.
 	GridStrokeWidth float64
+	// GridScale is the size of the background hexagons as a fraction of a full
+	// lattice cell. At 1, neighboring hexagons share their edges. A smaller
+	// value leaves a gap between them, and a larger one makes them overlap.
+	GridScale float64
 }
 
-// Normalize trims GridColor and checks GridStrokeWidth.
+// GridRadius returns the circumradius of the background hexagons on a lattice
+// with the given pitch, in the units of the pitch.
+func (g BackgroundGrid) GridRadius(pitch float64) float64 {
+	return g.GridScale * pitch / sqrt3
+}
+
+// GridScaleForRadius returns the GridScale that gives the background hexagons
+// the given circumradius on a lattice with the given pitch.
+func GridScaleForRadius(radius, pitch float64) float64 {
+	return radius * sqrt3 / pitch
+}
+
+// Normalize trims GridColor and checks GridStrokeWidth and GridScale.
 func (g BackgroundGrid) Normalize() (BackgroundGrid, error) {
 	g.GridColor = strings.TrimSpace(g.GridColor)
 	if !isFinite(g.GridStrokeWidth) || g.GridStrokeWidth < 0 {
 		return g, fmt.Errorf("grid stroke width must be finite and greater than or equal to zero")
+	}
+	if err := checkPositive("grid scale", g.GridScale); err != nil {
+		return g, err
 	}
 	return g, nil
 }
