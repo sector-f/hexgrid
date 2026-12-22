@@ -1,5 +1,6 @@
 import { editorImportKey } from './editorlink.js';
 import { applyColorPreset, colorPresets } from './presets.js';
+import { createViewControls } from './view.js';
 import { createZoom } from './zoom.js';
 
 // defaultLayout is the layout that the page starts with if the browser
@@ -47,6 +48,8 @@ const toolHints = {
   fill: 'Click a component or trace to move it to the current layer.',
   pan: 'Drag to move the view. With any tool, you can also drag with the right or middle mouse button, or hold Space and drag.'
 };
+// viewHint replaces the hint of the tool while the design is not flat.
+const viewHint = 'This view only shows the design. Choose the flat drawing under View to edit it. You can still change the layers and the settings.';
 const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', label: 'Label', eraser: 'Eraser', fill: 'Move to layer', pan: 'Pan' };
 
 // doc is the drawing: its layers, components, traces, and labels. Undo and
@@ -66,7 +69,11 @@ let redoStack = [];
 // edit began. The whole drag or edit becomes one undo step.
 let editSnapshot = null;
 
+const viewControls = createViewControls();
 let tool = 'component';
+// lockedTool is the tool that the user had before the tilted or the city view
+// locked the tools. It is null in the flat view, which allows editing.
+let lockedTool = null;
 let currentLayer = 0;
 let componentStyle = 'single';
 let traceEnd = 'pad';
@@ -518,9 +525,11 @@ function placeComponent(cell) {
 function snapshot() { return JSON.stringify(doc); }
 
 // settingsSnapshot returns the value of every input of the settings
-// form, keyed by the input's id.
+// form, keyed by the input's id, and the view.
 function settingsSnapshot() {
-  return Object.fromEntries(settingInputs.map(id => [id, el(id).type === 'checkbox' ? el(id).checked : el(id).value]));
+  const settings = Object.fromEntries(settingInputs.map(id => [id, el(id).type === 'checkbox' ? el(id).checked : el(id).value]));
+  settings.view = viewControls.value();
+  return settings;
 }
 
 function restoreSettings(settings) {
@@ -528,6 +537,7 @@ function restoreSettings(settings) {
     if (el(id).type === 'checkbox') el(id).checked = settings[id];
     else el(id).value = settings[id];
   }
+  viewControls.load(settings.view);
 }
 
 // pushUndo adds an undo step that restores the drawing snapshot state. If
@@ -1010,7 +1020,7 @@ function cellRadius() {
 // grid. It draws all of the cells as one path, and it skips the guides
 // if more than 20,000 cells are in view.
 function drawGuides() {
-  if (!geometry.valid || !el('showGuides').checked) {
+  if (!geometry.valid || !el('showGuides').checked || lockedTool !== null) {
     guides.setAttribute('d', '');
     return;
   }
@@ -1144,7 +1154,7 @@ function misplacedLabels() {
 // trace that failed to render, the selection, the item or cell under
 // the pointer, and the trace that the user is drawing.
 function drawMarks() {
-  if (!geometry.valid) {
+  if (!geometry.valid || lockedTool !== null) {
     marks.replaceChildren();
     return;
   }
@@ -1225,7 +1235,9 @@ function updateCounts() {
 function settingsChanged() {
   el('backgroundColorField').hidden = el('backgroundMode').value !== 'custom';
   el('labelColor').disabled = !el('labelColorEnabled').checked;
+  viewControls.sync();
   geometry = readGeometry();
+  syncEditing();
   if (geometry.valid) {
     el('pageOutline').setAttribute('width', geometry.width);
     el('pageOutline').setAttribute('height', geometry.height);
@@ -1236,6 +1248,29 @@ function settingsChanged() {
   }
   drawMarks();
   scheduleRender();
+}
+
+// syncEditing locks the tools while the design is not flat, because the image
+// then shows no position of the grid where the pointer is. The pan tool takes
+// the place of the locked tools, and the previous tool comes back with the flat
+// view.
+function syncEditing() {
+  const locked = !viewControls.isFlat();
+  if (locked === (lockedTool !== null)) return;
+  if (locked) {
+    // setTool saves the label and drops the trace that the user is drawing.
+    const previous = tool;
+    setTool('pan');
+    lockedTool = previous;
+  } else {
+    const previous = lockedTool;
+    lockedTool = null;
+    setTool(previous);
+  }
+  for (const button of document.querySelectorAll('.tool')) button.disabled = locked && button.dataset.tool !== 'pan';
+  el('clearButton').disabled = locked;
+  el('showGuides').disabled = locked;
+  showToolHint();
 }
 
 function collectRequest() {
@@ -1252,6 +1287,7 @@ function collectRequest() {
   request.components = doc.components;
   request.traces = doc.traces;
   request.labels = doc.labels;
+  request.view = viewControls.value();
   return request;
 }
 
@@ -1271,6 +1307,8 @@ function loadSettings(layout) {
   if (layout.orientation === 'pointy' || layout.orientation === 'flat') el('orientation').value = layout.orientation;
   // A layout from before the terminal style existed has hollow pads.
   el('terminalStyle').value = ['hollow', 'solid', 'none'].includes(layout.terminalStyle) ? layout.terminalStyle : 'hollow';
+  // A layout from before the view existed is flat.
+  viewControls.load(layout.view);
   if (typeof layout.background === 'string') {
     const transparent = layout.background === 'none' || layout.background === 'transparent';
     el('backgroundMode').value = transparent ? 'none' : 'custom';
@@ -1382,7 +1420,8 @@ async function render() {
     renderedCenterlines = Array.isArray(body.centerlines) ? body.centerlines : [];
     renderedTraces = sentTraces;
     renderedLabelBounds = Array.isArray(body.labels) ? body.labels : [];
-    renderedLabels = sentLabels;
+    // Only the flat view reports where it draws the labels.
+    renderedLabels = Array.isArray(body.labels) ? sentLabels : [];
     drawMarks();
     el('saveButton').disabled = false;
     const misplaced = misplacedLabels();
@@ -1497,6 +1536,8 @@ async function openMetadata(metadata, text, announceReplacement = false) {
   if (metadata.generator !== 'editor') {
     ({ layout, warnings } = await importLayout(metadata, text));
   }
+  // The metadata holds the view apart from the layout.
+  layout = { ...layout, view: metadata.view };
   const before = snapshot();
   const settingsBefore = settingsSnapshot();
   const replaced = doc.components.length > 0 || doc.traces.length > 0 || doc.labels.length > 0;
@@ -1521,9 +1562,13 @@ function setTool(name) {
   for (const button of document.querySelectorAll('.tool')) button.setAttribute('aria-pressed', String(button.dataset.tool === name));
   for (const options of document.querySelectorAll('[data-options]')) options.hidden = options.dataset.options !== name;
   el('toolOptionsTitle').textContent = toolTitles[name];
-  el('toolHint').textContent = toolHints[name];
+  showToolHint();
   updateSelectionPanel();
   drawMarks();
+}
+
+function showToolHint() {
+  el('toolHint').textContent = lockedTool === null ? toolHints[tool] : viewHint;
 }
 
 function setChoice(attribute, value) {
@@ -1598,7 +1643,7 @@ editor.addEventListener('pointermove', event => {
     else if (tool === 'eraser') eraseAt(point);
   }
   const cell = cellAt(point);
-  el('cursorCell').textContent = insideCanvas(cell) ? 'q ' + cell.q + ', r ' + cell.r : '—';
+  el('cursorCell').textContent = insideCanvas(cell) && lockedTool === null ? 'q ' + cell.q + ', r ' + cell.r : '—';
   drawMarks();
 });
 
@@ -1657,7 +1702,7 @@ document.addEventListener('keydown', event => {
   } else {
     const shortcuts = { s: 'select', c: 'component', t: 'trace', l: 'label', e: 'eraser', f: 'fill', h: 'pan' };
     const name = shortcuts[event.key.toLowerCase()];
-    if (name && !event.ctrlKey && !event.metaKey) setTool(name);
+    if (name && !event.ctrlKey && !event.metaKey && lockedTool === null) setTool(name);
   }
 });
 
@@ -1856,7 +1901,7 @@ try {
 settingsChanged();
 setChoice('style', componentStyle);
 setChoice('end', traceEnd);
-setTool('component');
+if (lockedTool === null) setTool('component');
 drawingChanged();
 
 // The Open in Editor button of a generator page passes the metadata of

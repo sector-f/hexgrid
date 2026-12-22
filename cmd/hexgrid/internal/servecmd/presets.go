@@ -85,7 +85,8 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 // the presets to the page's script, the templates in nav.html render the
 // navigation bar, the template in layout.html holds the markup that the
 // generator pages share, and the templates in fields.html render the form
-// fields of the options in the genopts package. The pages' scripts are in web/static, and
+// fields of the options in the genopts package, and the template in view.html
+// renders the fields that choose the view. The pages' scripts are in web/static, and
 // handleStatic serves them.
 func newPageTemplate(name, page string) *template.Template {
 	t := template.Must(template.New(name).Parse(page))
@@ -94,5 +95,6 @@ func newPageTemplate(name, page string) *template.Template {
 	template.Must(t.New("generatorNav").Parse(generatorNavHTML))
 	template.Must(t.New("generatorLayout").Parse(generatorLayoutHTML))
 	template.Must(t.New("sharedFields").Parse(sharedFieldsHTML))
+	template.Must(t.New("viewFields").Parse(viewFieldsHTML))
 	return t
 }

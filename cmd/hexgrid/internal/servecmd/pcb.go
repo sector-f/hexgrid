@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/pcb"
 )
 
@@ -30,6 +31,8 @@ var pcbColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type pcbRequest struct {
 	pcb.Options
+	// viewRequest chooses the view.
+	viewRequest
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
@@ -81,9 +84,9 @@ func handlePCBGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveGeneration(w, r, func(ctx context.Context) (string, error) {
-		svgText, _, _, err := pcb.GenerateContext(ctx, options)
-		return svgText, err
+	serveScene(w, r, request.viewRequest, func(ctx context.Context) (hexgrid.Scene, error) {
+		scene, _, _, err := pcb.GenerateScene(ctx, options)
+		return scene, err
 	})
 }
 

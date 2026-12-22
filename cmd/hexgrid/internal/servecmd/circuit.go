@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/generators/circuit"
 )
@@ -35,6 +36,8 @@ var circuitColorPresets = func() []colorPreset {
 // below Options take the place of the Options fields with the same names.
 type circuitRequest struct {
 	circuit.Options
+	// viewRequest chooses the view.
+	viewRequest
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
@@ -90,9 +93,9 @@ func handleCircuitGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveGeneration(w, r, func(ctx context.Context) (string, error) {
-		svgText, _, _, err := circuit.GenerateContext(ctx, options)
-		return svgText, err
+	serveScene(w, r, request.viewRequest, func(ctx context.Context) (hexgrid.Scene, error) {
+		scene, _, _, err := circuit.GenerateScene(ctx, options)
+		return scene, err
 	})
 }
 

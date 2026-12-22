@@ -10,6 +10,7 @@ import (
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/circuit"
+	"github.com/sector-f/hexgrid/view"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
@@ -124,12 +125,21 @@ func NewCommand() *cobra.Command {
 		Args: cobra.NoArgs,
 	}
 	f := bindCircuitFlags(cmd.Flags())
+	v := optflags.BindView(cmd.Flags())
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		opts, err := f.options(cmd.Flags())
 		if err != nil {
 			return err
 		}
-		svgText, accepted, _, err := circuit.Generate(opts.Generator)
+		viewOptions, err := v.Options()
+		if err != nil {
+			return err
+		}
+		scene, accepted, _, err := circuit.GenerateScene(cmd.Context(), opts.Generator)
+		if err != nil {
+			return err
+		}
+		svgText, err := view.Render(scene, viewOptions)
 		if err != nil {
 			return err
 		}

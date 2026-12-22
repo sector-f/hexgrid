@@ -42,6 +42,25 @@ func TestGeneratorSubcommandsWriteSVG(t *testing.T) {
 	}
 }
 
+func TestSubcommandsDrawEveryView(t *testing.T) {
+	for _, subcommand := range []string{"circuit", "pcb", "motherboard", "district", "truchet", "drainage", "dendrite", "vault", "sigil", "hive", "contour", "fault", "pulse", "virus"} {
+		for _, view := range []string{"tilted", "city"} {
+			t.Run(subcommand+"/"+view, func(t *testing.T) {
+				t.Parallel()
+				path := filepath.Join(t.TempDir(), "out.svg")
+				if _, _, err := execute(subcommand, "--seed=42", "--view", view, "--output", path); err != nil {
+					t.Fatal(err)
+				}
+				svg, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				svgtest.CheckWellFormed(t, string(svg))
+			})
+		}
+	}
+}
+
 func TestCircuitWarnsWhenNoBundlesFit(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "out.svg")
 	_, stderr, err := execute("circuit", "--component-count=1", "--seed=42", "--output", path)
@@ -124,6 +143,10 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"contour", "--land-style=relief"},
 		{"landscape", "--width=-1"},
 		{"landscape", "--sky-color=blue"},
+		{"landscape", "--view=city"},
+		{"vault", "--view=sideways"},
+		{"vault", "--view=city", "--view-fog=2"},
+		{"vault", "--view-fog=0.2"},
 	} {
 		stdout, stderr, err := execute(args...)
 		if err == nil {

@@ -1,9 +1,13 @@
 package optflags
 
 import (
+	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/genopts"
+	"github.com/sector-f/hexgrid/skyline"
+	"github.com/sector-f/hexgrid/view"
 	"github.com/spf13/pflag"
 )
 
@@ -74,5 +78,62 @@ func TestOutlineFlagsWriteIntoTheCanvas(t *testing.T) {
 	}
 	if canvas.TopWidth != 9 || canvas.BottomWidth != 6.5 {
 		t.Errorf("outline widths = (%g, %g), want (9, 6.5)", canvas.TopWidth, canvas.BottomWidth)
+	}
+}
+
+// parseView parses args with the flags that BindView defines.
+func parseView(t *testing.T, args ...string) (view.Options, error) {
+	t.Helper()
+	flags := pflag.NewFlagSet("test", pflag.ContinueOnError)
+	v := BindView(flags)
+	if err := flags.Parse(args); err != nil {
+		t.Fatal(err)
+	}
+	return v.Options()
+}
+
+func TestViewFlagsUseTheDefaultsOfTheChosenView(t *testing.T) {
+	for _, name := range []string{view.Tilted, view.City} {
+		got, err := parseView(t, "--view="+name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := view.DefaultOptions(name).Normalize()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("--view=%s gives %+v, want %+v", name, got, want)
+		}
+	}
+	// A flag that repeats the default of the city view still counts as set.
+	got, err := parseView(t, "--view=tilted", "--view-horizon=0.5", "--view-shadows=false", "--view-sky=night")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Horizon != 0.5 || got.Shadows || got.Sky != "night" || got.CameraHeight != 62 {
+		t.Errorf("options = %+v, want the flags and the other defaults of the tilted view", got)
+	}
+}
+
+func TestViewFlagsCoverEveryOption(t *testing.T) {
+	v := BindView(pflag.NewFlagSet("test", pflag.ContinueOnError))
+	bound := map[string]bool{"Seed": true} // The generator's seed selects it.
+	for _, field := range v.fields {
+		bound[field] = true
+	}
+	for _, field := range reflect.VisibleFields(reflect.TypeFor[skyline.Options]()) {
+		if !bound[field.Name] {
+			t.Errorf("no flag sets %s", field.Name)
+		}
+	}
+}
+
+func TestViewFlagsNeedAView(t *testing.T) {
+	if _, err := parseView(t, "--view-fog=0.2"); err == nil || !strings.Contains(err.Error(), "--view-fog") {
+		t.Errorf("error = %v, want one that names --view-fog", err)
+	}
+	if _, err := parseView(t, "--view=sideways"); err == nil {
+		t.Error("an unknown view gives no error")
 	}
 }

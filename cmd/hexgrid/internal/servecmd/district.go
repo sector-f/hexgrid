@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/district"
 )
 
@@ -35,6 +36,8 @@ const maxWebDistrictCount = 200
 // below Options take the place of the Options fields with the same names.
 type districtRequest struct {
 	district.Options
+	// viewRequest chooses the view.
+	viewRequest
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
@@ -79,8 +82,8 @@ func handleDistrictGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveGeneration(w, r, func(ctx context.Context) (string, error) {
-		return district.GenerateContext(ctx, options)
+	serveScene(w, r, request.viewRequest, func(ctx context.Context) (hexgrid.Scene, error) {
+		return district.GenerateScene(ctx, options)
 	})
 }
 

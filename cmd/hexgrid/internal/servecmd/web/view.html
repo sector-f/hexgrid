@@ -1,0 +1,56 @@
+{{/*
+The viewFields template renders the View section of a settings form: the menu
+that chooses between the flat, tilted, and city views, and the options of the
+latter two. It is the only place that defines these inputs. The layout of the
+generator pages and the editor both include it, and both read it through
+web/static/view.js.
+
+Its argument is a viewData, which holds the names of the views, their defaults,
+and the background colors of each sky. The data-view attribute of each input is
+the name of its field in view.Options. The inputs have no name attributes, so
+that generator.js does not mistake them for options of the generator.
+*/}}
+{{define "viewFields"}}<div class="section-title">View</div>
+        <div class="fields">
+          <div class="field full"><label for="viewName">Draw the design as</label><select id="viewName" data-view="Name"><option value="flat">Flat drawing</option><option value="tilted">Tilted, seen from above</option><option value="city">City under a sky</option></select></div>
+        </div>
+        <div id="viewOptions" hidden>
+          <div class="hint">Components become towers and traces become streets. The colors, the grid, and the glow come from the settings of the design. Labels are left out.</div>
+
+          <div class="section-title">Camera</div>
+          <div class="fields">
+            <div class="field"><label for="viewCameraHeight">Height above ground (°)</label><input id="viewCameraHeight" data-view="CameraHeight" type="number" min="10" max="85" step="1"></div>
+            <div class="field"><label for="viewCameraAngle">Angle around design (°)</label><input id="viewCameraAngle" data-view="CameraAngle" type="number" min="-360" max="360" step="1"></div>
+            <div class="field"><label for="viewZoom">Zoom</label><input id="viewZoom" data-view="Zoom" type="number" min="0.4" max="5" step="0.1"></div>
+            <div class="field"><label for="viewTowerHeight">Tower height</label><input id="viewTowerHeight" data-view="TowerHeight" type="number" min="0" max="3" step="0.05"></div>
+          </div>
+          <div class="hint">A low camera shows mostly walls, and a high camera shows mostly roofs.</div>
+
+          <div class="section-title">Light and fog</div>
+          <div class="fields">
+            <div class="field full check-field"><input id="viewShadows" data-view="Shadows" type="checkbox"><label for="viewShadows">Draw shadows on the ground</label></div>
+            <div class="field"><label for="viewLightAngle">Light direction (°)</label><input id="viewLightAngle" data-view="LightAngle" type="number" min="-360" max="360" step="1"></div>
+            <div class="field"><label for="viewLightHeight">Light height (°)</label><input id="viewLightHeight" data-view="LightHeight" type="number" min="10" max="90" step="1"></div>
+            <div class="field"><label for="viewFog">Fog (0 for none)</label><input id="viewFog" data-view="Fog" type="number" min="0" max="1" step="0.05"></div>
+            <div class="field"><label for="viewFogColor">Fog color</label><input id="viewFogColor" data-view="FogColor" type="color"></div>
+          </div>
+          <div class="hint">The light comes from behind the design at 0°, from the right at 90°, from behind the camera at 180°, and from the left at 270°. It also shades the walls. A low light casts long shadows.</div>
+
+          <div class="section-title">Sky and horizon</div>
+          <div class="fields">
+            <div class="field"><label for="viewHorizon">Horizon (0 hides the sky)</label><input id="viewHorizon" data-view="Horizon" type="number" min="0" max="0.9" step="0.05"></div>
+            <div class="field"><label for="viewSky">Sky and fog colors</label><select id="viewSky" data-view="Sky">{{range .Skies}}<option value="{{.Name}}">{{.Label}}</option>{{end}}<option value="none">None (canvas background)</option></select></div>
+            <div class="field"><label for="viewSkyColor">Sky color</label><input id="viewSkyColor" data-view="SkyColor" type="color"></div>
+            <div class="field"><label for="viewHorizonColor">Color around the sun</label><input id="viewHorizonColor" data-view="HorizonColor" type="color"></div>
+            <div class="field full check-field"><input id="viewShowSun" data-view="ShowSun" type="checkbox"><label for="viewShowSun">Draw the sun</label></div>
+            <div class="field"><label for="viewSunColor">Sun color, top</label><input id="viewSunColor" data-view="SunColor" type="color"></div>
+            <div class="field"><label for="viewSunsetColor">Sun color, bottom</label><input id="viewSunsetColor" data-view="SunsetColor" type="color"></div>
+            <div class="field"><label for="viewSunX">Sun position (0–1)</label><input id="viewSunX" data-view="SunX" type="number" min="0" max="1" step="0.05"></div>
+            <div class="field"><label for="viewSunHeight">Sun height (0–1)</label><input id="viewSunHeight" data-view="SunHeight" type="number" min="0" max="1" step="0.05"></div>
+            <div class="field full"><label for="viewSunSize">Sun size</label><input id="viewSunSize" data-view="SunSize" type="number" min="0.02" max="1" step="0.01"></div>
+            <div class="field full check-field"><input id="viewShowSkyline" data-view="ShowSkyline" type="checkbox"><label for="viewShowSkyline">Draw distant towers</label></div>
+            <div class="field full check-field"><input id="viewShowStars" data-view="ShowStars" type="checkbox"><label for="viewShowStars">Draw stars</label></div>
+          </div>
+          <div class="hint">The horizon is a fraction of the page's height from the top. Choosing a set of sky colors replaces the colors of the sky, the sun, and the fog. You can adjust each color afterward.</div>
+        </div>
+        <script type="application/json" id="viewData">{{.}}</script>{{end}}

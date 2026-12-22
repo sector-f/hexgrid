@@ -55,6 +55,9 @@ type pageData struct {
 	// fills its inputs from it, and the editor starts with it if the browser
 	// has no saved layout.
 	Defaults any
+	// View is the data of the View section, or nil if the page has only the
+	// flat view.
+	View *viewData
 }
 
 // NewCommand builds the serve subcommand.
@@ -163,6 +166,7 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 		Categories: generatorCategories,
 		Editor:     editorPage,
 		Defaults:   defaults,
+		View:       pageViews(page.Name()),
 	}); err != nil {
 		log.Printf("render %s template: %v", page.Name(), err)
 	}

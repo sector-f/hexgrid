@@ -49,6 +49,7 @@ Most generators share the following flags. The sections about the individual gen
 | `--grid-color`, `--grid-stroke-width` | `--base-color`, varies | Color and outline width of the background grid. |
 | `--grid-scale` | `0.92`, or `0.9` for pcb and motherboard | Size of the background hexagons, as a fraction of a full cell. At 1, neighboring hexagons share their edges. |
 | `--seed` | `random` | Seed of the random choices. |
+| `--view` | `flat` | How to draw the design: `flat`, `tilted`, or `city`. The [view flags](#view-flags) adjust the last two. |
 
 Not every generator has every shared flag:
 
@@ -57,6 +58,31 @@ Not every generator has every shared flag:
 - The motherboard generator draws no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
+
+### View flags
+
+These flags adjust the tilted view and the city view, which the [repository README](../../README.md#views) shows. The program reports an error if you pass one of them without `--view tilted` or `--view city`. The landscape generator has only the flat view, so it has neither `--view` nor these flags.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--view-camera-height` | `38`, or `62` when tilted | Angle of the camera above the ground, from 10 to 85 degrees. A low camera shows mostly walls, and a high camera shows mostly roofs. |
+| `--view-camera-angle` | `14`, or `8` when tilted | Rotation of the design under the camera, in degrees. |
+| `--view-zoom` | `1`, or `0.8` when tilted | Magnification, from 0.4 to 5. |
+| `--view-tower-height` | `1`, or `0.55` when tilted | Factor for the height of the towers, from 0 to 3. |
+| `--view-fog` | `0.5`, or `0.3` when tilted | Amount of fog, from 0 for none to 1. |
+| `--view-shadows` | `true` | Draws the shadows of the towers on the ground. |
+| `--view-light-angle` | `254` | Direction that the light comes from, in degrees clockwise. 0 is behind the design, 90 is the right, 180 is behind the camera, and 270 is the left. The light also shades the walls. |
+| `--view-light-height` | `60` | Angle of the light above the ground, from 10 to 90 degrees. A low light casts long shadows. |
+| `--view-horizon` | `0.5`, or `0` when tilted | Place where the ground meets the sky, as a fraction of the page's height from the top, up to 0.9. At 0, the ground fills the page. |
+| `--view-sky` | `neon` | Colors of the sky, the sun, and the fog: `neon`, `smog`, `acid`, `night`, or `paper`. With `none`, the canvas background fills the page, which has no sun, stars, or distant towers. |
+| `--view-sky-color`, `--view-horizon-color` | from `--view-sky` | Colors of the sky far from the sun and around it. If the canvas has no background, the sky color is also the color of the ground. |
+| `--view-sun-color`, `--view-sunset-color` | from `--view-sky` | Colors of the top and the bottom of the sun. |
+| `--view-fog-color` | from `--view-sky` | Color of the fog. With `--view-sky none`, the default is the canvas background. |
+| `--view-sun`, `--view-skyline`, `--view-stars` | `true` | Draw the sun, the distant towers along the horizon, and the stars. A light sky has no stars. |
+| `--view-sun-x`, `--view-sun-height` | `0.45`, `0.32` | Place of the sun as a fraction of the page's width, and its height above the horizon as a fraction of the sky. |
+| `--view-sun-size` | `0.33` | Radius of the sun as a fraction of the page's shorter side. |
+
+On a light ground, the walls have a lit side in the color of the sun, and nothing glows, so the image looks like a screen print. In these views, every color of the design must be a hex color or a CSS color name.
 
 ### Defaults of the shared flags
 
@@ -459,6 +485,10 @@ Layers let you draw in more than one color and stack components on top of each o
 
 The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components, traces, and labels.
 
+#### Views
+
+The View section of the settings draws the design [tilted or as a city](../../README.md#views). The tools are locked in these two views, because the image then no longer shows the grid from above. You can still pan, change the layers and the settings, and undo a change. Choose the flat drawing to edit the design again.
+
 #### Saving and opening
 
 Save SVG downloads the rendered image, and the SVG also records the drawing, so Open SVG can load the file back into the editor.
@@ -486,6 +516,8 @@ A generate request is a JSON object that holds fields of the generator's `Option
 curl -X POST http://127.0.0.1:8080/api/pcb/generate \
   -d '{"Seed": "42", "SeedSet": true, "AccentGlow": true}'
 ```
+
+To choose a view, set `View` to an object with the view's `Name` and any fields of `skyline.Options`, as in `{"View": {"Name": "city", "Fog": 0.2}}`. The editor's render API takes the same field.
 
 The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-separated string, and it uses `FontColor` only if the request also sets `FontColorSpecified` to `true`.
 
@@ -523,14 +555,16 @@ The server renders each page from a Go template in [`web/`](internal/servecmd/we
 
 All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`.
 
+The View section of the generator pages and the editor is defined only once. [`view.html`](internal/servecmd/web/view.html) holds its inputs, [`static/view.js`](internal/servecmd/web/static/view.js) reads and fills them, and [`view.go`](internal/servecmd/view.go) decodes the `View` field of a request and draws the scene. To add a view option, add a field to `skyline.Options`, a flag to `BindView` in [`optflags`](internal/optflags), and an input to `view.html`. Tests check that the flags and the inputs cover every field.
+
 The color presets that every page offers are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
 
 ### Add a generator
 
 A new generator package in `generators/` needs these additions to the program:
 
-1. Add a package `internal/<name>cmd/` that defines the subcommand, and add the subcommand to the root command in [`main.go`](main.go).
-2. Add `internal/servecmd/<name>.go` with the page's request type and its page and generation handlers, and register both routes in [`serve.go`](internal/servecmd/serve.go).
+1. Add a package `internal/<name>cmd/` that defines the subcommand, and add the subcommand to the root command in [`main.go`](main.go). The subcommand calls `optflags.BindView` and draws its scene with `view.Render`.
+2. Add `internal/servecmd/<name>.go` with the page's request type and its page and generation handlers, and register both routes in [`serve.go`](internal/servecmd/serve.go). The request type embeds `viewRequest`, and the handler calls `serveScene`, which adds the views.
 3. Add the page's template as `web/<name>.html` and its script as `web/static/<name>.js`.
 4. Add an entry to `generatorPages` in [`landing.go`](internal/servecmd/landing.go), so that the first page and the navigation bar list the page.
 5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs.

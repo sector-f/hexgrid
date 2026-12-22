@@ -18,6 +18,9 @@ type GenerationMetadata struct {
 	AlgorithmVersion int             `json:"algorithmVersion"`
 	Seed             int64           `json:"seed"`    // the master seed actually used
 	Options          json.RawMessage `json:"options"` // normalized options
+	// View records how the SVG shows the scene. A flat drawing has no View.
+	// Package view encodes and decodes it.
+	View json.RawMessage `json:"view,omitempty"`
 }
 
 // ReadGenerationMetadata extracts and decodes the metadata element from an SVG.

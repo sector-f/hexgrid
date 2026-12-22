@@ -16,6 +16,7 @@ import (
 	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/weblimit"
+	"github.com/sector-f/hexgrid/view"
 )
 
 //go:embed web/editor.html
@@ -161,6 +162,9 @@ type editorRequest struct {
 	Components                  []editorComponent `json:"components"`
 	Traces                      []editorTrace     `json:"traces"`
 	Labels                      []editorLabel     `json:"labels"`
+	// viewRequest chooses the view. The metadata of the SVG records the view
+	// apart from the layout, as it does for the generators.
+	viewRequest
 }
 
 // defaultEditorRequest returns an empty layout with the drawing settings of
@@ -222,6 +226,7 @@ func handleEditorPage(w http.ResponseWriter, r *http.Request) {
 		Categories: generatorCategories,
 		Editor:     editorPage,
 		Defaults:   defaultEditorRequest(),
+		View:       pageViews(editorTemplate.Name()),
 	}
 	if err := editorTemplate.Execute(w, data); err != nil {
 		log.Printf("render %s template: %v", editorTemplate.Name(), err)
@@ -254,6 +259,11 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	viewOptions, err := request.viewOptions()
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	scene, err := request.scene()
 	if traceErr, ok := errors.AsType[*editorTraceError](err); ok {
 		writeEditorItemError(w, map[string]any{"error": traceErr.Message, "trace": traceErr.Trace})
@@ -269,6 +279,12 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 	}
 
 	serveInSlot(w, r, func(context.Context) (editorRenderResponse, error) {
+		if viewOptions.Name != view.Flat {
+			// The page allows no editing in these views, so it needs neither
+			// the centerlines nor the bounds of the labels.
+			svg, err := view.Render(scene, viewOptions)
+			return editorRenderResponse{SVG: svg}, err
+		}
 		// hexgrid.Render would build the same geometry, and the response
 		// also needs the placed labels from it.
 		visual, err := hexgrid.BuildGeometry(scene)
@@ -303,6 +319,8 @@ func writeEditorItemError(w http.ResponseWriter, body map[string]any) {
 // Labels holds the bounds of each label of the request, in the order of the
 // request. A label that the SVG leaves out has null bounds. The SVG leaves out
 // a label if its layer is hidden or if the label does not fit on its side.
+// Centerlines and Labels are null in the tilted view and the city view, which do
+// not show the layout from above.
 type editorRenderResponse struct {
 	SVG         string          `json:"svg"`
 	Centerlines [][]editorPoint `json:"centerlines"`
@@ -407,7 +425,9 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		return hexgrid.Scene{}, err
 	}
 
-	metadata, err := genutil.EncodeMetadata("editor", editorMetadataVersion, 0, r)
+	layout := r
+	layout.viewRequest = viewRequest{}
+	metadata, err := genutil.EncodeMetadata("editor", editorMetadataVersion, 0, layout)
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}

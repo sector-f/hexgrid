@@ -1,5 +1,6 @@
 import { openInEditor } from './editorlink.js';
 import { applyColorPreset } from './presets.js';
+import { createViewControls } from './view.js';
 import { zoomImage } from './zoom.js';
 
 // createGeneratorPage runs the settings form and the preview of a
@@ -26,8 +27,8 @@ import { zoomImage } from './zoom.js';
 // The name of each option input is the name of a field of the
 // generator's request, which is the field's name in the generator's
 // Options type. createGeneratorPage sends the value of every named input
-// in the form, and it adds the Background, Seed, and SeedSet fields from
-// the background and seed controls. When the page starts, it fills the
+// in the form, and it adds the Background, Seed, SeedSet, and View fields
+// from the background, seed, and view controls. When the page starts, it fills the
 // named inputs from the generatorDefaults block, which holds the default
 // request that the server sends with the page. It then applies the
 // default color preset, which also chooses the background.
@@ -43,6 +44,7 @@ export function createGeneratorPage(page) {
   const seedInput = document.getElementById('seed');
   const backgroundMode = document.getElementById('backgroundMode');
   const backgroundColorField = document.getElementById('backgroundColorField');
+  const viewControls = createViewControls();
   let debounceTimer = null;
   let activeController = null;
   let requestNumber = 0;
@@ -60,6 +62,7 @@ export function createGeneratorPage(page) {
   function syncControls() {
     seedInput.disabled = !seedSet.checked;
     backgroundColorField.hidden = backgroundMode.value !== 'custom';
+    if (viewControls) viewControls.sync();
     if (page.syncControls) page.syncControls(fields);
   }
 
@@ -86,6 +89,7 @@ export function createGeneratorPage(page) {
     options.Background = background;
     options.Seed = seedInput.value.trim();
     options.SeedSet = seedSet.checked;
+    if (viewControls) options.View = viewControls.value();
     return options;
   }
 

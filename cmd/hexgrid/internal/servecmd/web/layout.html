@@ -19,7 +19,9 @@ page:
   - footerNote is the note below the preview.
 
 The layout loads the page's script from web/static/<page>.js, which calls
-createGeneratorPage in web/static/generator.js with the page's own settings.
+createGeneratorPage in web/static/generator.js with the page's own settings. The
+layout also includes the View section of view.html on every page whose design
+has more than the flat view.
 */}}
 {{define "generatorLayout"}}<!doctype html>
 <html lang="en">
@@ -51,6 +53,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
   <main>
     <aside>
       <form id="optionsForm" autocomplete="off">
+        {{with .View}}{{template "viewFields" .}}{{end}}
         {{template "settings" .}}
 
         <div class="section-title">Randomness</div>

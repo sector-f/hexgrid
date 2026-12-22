@@ -99,6 +99,28 @@ By default, each hexagon has a point at the top. Pass `--orientation flat` to gi
 
 `--top-width` and `--bottom-width` narrow the top or the bottom of the design, so that the design fills a trapezoid instead of a rectangle, such as the back panel of a jacket. Each flag sets the width of one edge in inches. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color.
 
+### Views
+
+`--view` chooses how to draw the design. Every generator except landscape has three views, and so does the editor:
+
+| `flat` | `tilted` | `city` |
+| --- | --- | --- |
+| [![Flat](skyline/examples/01-flat.svg)](skyline/examples/01-flat.svg) | [![Tilted](skyline/examples/02-tilted.svg)](skyline/examples/02-tilted.svg) | [![City](skyline/examples/03-city.svg)](skyline/examples/03-city.svg) |
+
+These three images show the same design. `flat` is the default. The tilted view looks at the design from high above, and the city view looks at it from the side, with a sky behind it. In both, each hexagon of a component becomes one storey of a tower, and the traces become streets that climb the walls of the towers where they end. The towers, the streets, and the grid keep the colors and the glow of the design, and `--background` colors the ground.
+
+The heights of the towers, their windows and signs, and the sky do not come from the design. The seed selects them, so the same seed always draws the same city. The two views leave out text labels, and they fill the whole canvas even if you [narrow the design](#shaped-canvas).
+
+Flags that start with `--view-` adjust the camera, the light, the shadows, the fog, and the sky. For example, this command draws a city on paper, with long shadows and little fog:
+
+```sh
+./hexgrid district -W 9 -H 12 --pitch 0.2 --view city --view-sky paper --view-fog 0.2 --view-light-height 30 -o city.svg
+```
+
+The command reference [describes every flag](cmd/hexgrid/README.md#view-flags). The View section of each web page has the same settings.
+
+At a zoom of 1, a square page shows about 22 cells across, so the two views show only the middle of a design with many cells. To see more of the design, reduce `--view-zoom` or increase `--pitch`.
+
 ## Print an image
 
 An SVG file is a vector image, so you can scale it to any size without losing sharpness. Each SVG declares its size at 96 pixels per inch, so a 10-inch canvas opens 960 pixels wide. To make a PNG at print resolution, export the SVG with a vector editor such as [Inkscape](https://inkscape.org/):
@@ -131,9 +153,10 @@ svg, _, _, err := pcb.Generate(options)
 
 The fields of a generator's `Options` type have the names of its command-line flags, written in Go style. For example, `--accent-glow` sets `AccentGlow`. Each generator's README shows a short example, and its `options.go` documents every field.
 
-Two more functions are useful when you build on a generator:
+Three more functions are useful when you build on a generator:
 
 - `GenerateScene` returns the design as a `hexgrid.Scene` instead of an SVG. You can add your own components and traces to the scene before you render it with `hexgrid.Render`.
+- `view.Render`, in the package [`view`](view), draws such a scene in any of the [views](#views), and `hexgrid.Render` draws only the flat one.
 - `OptionsFromMetadata` recovers the options and the seed of an SVG, after `hexgrid.ReadGenerationMetadata` reads the record from the file. You can then generate the same image again, or a variation of it.
 
 ### Draw a scene in code
@@ -190,4 +213,4 @@ The trace starts at the first component, runs east to `(2, 0)`, turns, and runs 
 
 Run `go test ./...` to run the tests. Some tests measure label text, so they need Fontconfig and the DejaVu Sans Mono font.
 
-The repository commits the images that its READMEs show. Each `examples/generate.sh` script regenerates the examples of one generator, and `make images` regenerates every committed image, including the pictures at the top of this README. The CI checks fail if a committed image differs from the image that its script produces, so run `make images` and commit the result after you change a generator's output.
+The repository commits the images that its READMEs show. Each `examples/generate.sh` script regenerates the examples of one generator or of the [views](#views), and `make images` regenerates every committed image, including the pictures at the top of this README. The CI checks fail if a committed image differs from the image that its script produces, so run `make images` and commit the result after you change a generator's output.

@@ -10,6 +10,7 @@ import (
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/fault"
+	"github.com/sector-f/hexgrid/view"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
@@ -86,12 +87,21 @@ func NewCommand() *cobra.Command {
 		Args: cobra.NoArgs,
 	}
 	f := bindFaultFlags(cmd.Flags())
+	v := optflags.BindView(cmd.Flags())
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		opts, err := f.options()
 		if err != nil {
 			return err
 		}
-		svgText, err := fault.Generate(opts.Generator)
+		viewOptions, err := v.Options()
+		if err != nil {
+			return err
+		}
+		scene, err := fault.GenerateScene(cmd.Context(), opts.Generator)
+		if err != nil {
+			return err
+		}
+		svgText, err := view.Render(scene, viewOptions)
 		if err != nil {
 			return err
 		}

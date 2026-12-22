@@ -22,6 +22,9 @@
     /* Some of the elements that the script hides also set display, which
        would otherwise override the hidden attribute. */
     [hidden] { display: none !important; }
+    /* The settings form follows the layers, so its first title needs the space
+       that the shared style removes above the first title of a panel. */
+    #settingsForm > .section-title:first-child { margin-top: 22px; }
     button.small { padding: 7px 13px 7px 11px; font-size: 11px; }
 
     /* The toolbar spans the page below the header, above both the settings
@@ -321,6 +324,8 @@
       <div class="hint">The tools draw on the selected layer. Layers higher in the list are drawn on top of the layers below them, and each layer has its own color and glow. A trace can connect components on different layers. The eye button hides a layer, and the saved SVG leaves out hidden layers.</div>
 
       <form id="settingsForm" autocomplete="off">
+        {{template "viewFields" .View}}
+
         <div class="section-title">Canvas</div>
         <div class="fields">
           <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" required></div>

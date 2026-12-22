@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/contour"
 )
 
@@ -38,6 +39,8 @@ var contourColorPresets = func() []colorPreset {
 // Options take the place of the Options fields with the same names.
 type contourRequest struct {
 	contour.Options
+	// viewRequest chooses the view.
+	viewRequest
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
@@ -82,8 +85,8 @@ func handleContourGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveGeneration(w, r, func(ctx context.Context) (string, error) {
-		return contour.GenerateContext(ctx, options)
+	serveScene(w, r, request.viewRequest, func(ctx context.Context) (hexgrid.Scene, error) {
+		return contour.GenerateScene(ctx, options)
 	})
 }
 
