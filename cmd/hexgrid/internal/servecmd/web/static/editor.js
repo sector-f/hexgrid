@@ -1877,14 +1877,18 @@ form.addEventListener('change', settingsChanged);
 // The change event reaches the select before it bubbles to the form, so
 // this listener applies the preset before settingsChanged reads the
 // background. The preset's base and accent colors go to the bottom two
-// layers.
+// layers, and to the other layers that had the same color as one of them.
 el('colorPreset').addEventListener('change', event => {
   const preset = colorPresets.find(p => p.name === event.target.value);
   if (!preset) return;
   applyColorPreset(preset.name, { grid: 'gridColor', base: 'frameColor', accent: 'frameAccentColor' });
   commit(() => {
-    doc.layers[0].color = preset.base;
-    if (doc.layers[1]) doc.layers[1].color = preset.accent;
+    const [base, accent] = doc.layers.map(layer => layer.color.toLowerCase());
+    doc.layers.forEach((layer, i) => {
+      const color = layer.color.toLowerCase();
+      if (i === 1 || (i > 1 && color === accent)) layer.color = preset.accent;
+      else if (i === 0 || color === base) layer.color = preset.base;
+    });
   });
 });
 

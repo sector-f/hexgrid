@@ -161,3 +161,25 @@ func TestMosaicValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestMixColors(t *testing.T) {
+	for _, test := range []struct {
+		a, b  string
+		share float64
+		want  string
+	}{
+		{"#000000", "#ffffff", 0, "#000000"},
+		{"#000000", "white", 1, "#ffffff"},
+		{"#204060", "#406080", 0.5, "#305070"},
+	} {
+		got, err := MixColors(test.a, test.b, test.share)
+		if err != nil || got != test.want {
+			t.Errorf("MixColors(%q, %q, %g) = %q, %v, want %q", test.a, test.b, test.share, got, err, test.want)
+		}
+	}
+	for _, colors := range [][2]string{{"no color", "#ffffff"}, {"#ffffff", "no color"}} {
+		if _, err := MixColors(colors[0], colors[1], 0.5); err == nil {
+			t.Errorf("MixColors(%q, %q) succeeds, want an error", colors[0], colors[1])
+		}
+	}
+}

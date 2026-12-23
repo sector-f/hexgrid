@@ -216,3 +216,19 @@ func writeHexagon(path *strings.Builder, center Point, radius float64, orientati
 	}
 	path.WriteByte('Z')
 }
+
+// MixColors returns the color that is the given share of the way from a to b, as a
+// hex color. The share is from 0 to 1. MixColors returns an error if a or b is
+// neither a hex color nor a CSS color name.
+func MixColors(a, b string, share float64) (string, error) {
+	from, err := parseColor(a)
+	if err != nil {
+		return "", err
+	}
+	to, err := parseColor(b)
+	if err != nil {
+		return "", err
+	}
+	c := mixRGBA(from, to, share)
+	return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B), nil
+}

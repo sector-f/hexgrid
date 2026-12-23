@@ -46,6 +46,13 @@ dark='#0b0b16'
   --pitch 0.18 --park-weight 4 \
   -o city.svg
 
+# The console image names a specific font for its labels, like the virus image
+# below.
+./hexgrid console --seed 3 -W 10 -H 6 --background "$dark" \
+  --base-color '#ffb02e' --accent-color '#ff3b30' --accent-glow \
+  --scale 1.25 --label-font 'DejaVu Sans Mono' \
+  -o console.svg
+
 ./hexgrid truchet --seed 42 -W 10 -H 6 --background "$dark" \
   --base-color '#20c4b0' --accent-color '#f2a541' --accent-glow \
   -o truchet.svg

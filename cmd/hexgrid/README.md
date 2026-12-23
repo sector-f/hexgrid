@@ -62,9 +62,9 @@ Most generators share the following flags. The sections about the individual gen
 
 Not every generator has every shared flag:
 
-- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, and city generators has `--orientation`. The city generator always uses the flat orientation, and the other two always use the pointy one.
+- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, and console generators has `--orientation`. The city generator always uses the flat orientation, and the other three always use the pointy one.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
-- The motherboard generator draws no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The motherboard and console generators draw no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -77,6 +77,7 @@ Not every generator has every shared flag:
 | motherboard | 10 × 8 | `#396CF8` | `#FF6A00` | none | `0.5` |
 | district | 10 × 8 | `#396CF8` | `#E0399A` | none | `0.22` |
 | city | 10 × 8 | `#2BB3C0` | `#FF3FB4` | none | `0.15` |
+| console | 10 × 8 | `#E8961E` | `#FF3B30` | none | `0.1` |
 | truchet | 10 × 8 | `#20C4B0` | `#F2A541` | none | `0.16` |
 | drainage | 10 × 8 | `#4C9BE8` | `#E8E04C` | none | `0.16` |
 | dendrite | 10 × 8 | `#A66CFF` | `#7DF9FF` | none | `0.16` |
@@ -210,6 +211,27 @@ Draws an isometric city. See the [city README](../../generators/city/README.md).
 | `--window-density` | `0.6` | How many of the windows exist, from 0 to 1. |
 | `--outline-lines` | `2` | Number of parallel traces along the edges where a building stands in front of something else, from 1 to 3. |
 | `--highway-lines` | `3` | Number of parallel traces in each highway, from 0 to 3. |
+
+### `hexgrid console`
+
+Draws the control console of an unknown machine. See the [console README](../../generators/console/README.md).
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--arrangement` | `auto` | `mosaic`, `hero`, `core`, `cockpit`, or `rack`. With `auto`, the seed chooses one of them. |
+| `--main-display` | `auto` | What the largest panel shows: `radar`, `diagram`, or `scopes`. With `auto`, the seed chooses. A rack has no main display. |
+| `--panel-count` | `22` | Approximate number of panels, from 1 to 1000. |
+| `--gap` | `4` | Distance between the panels, from 2 to 10 grid rows. |
+| `--wiring` | `patch-bays` | `patch-bays` wires the panels to patch bays, `all` wires every panel to its neighbors, and `none` draws no ribbons. |
+| `--ribbon-lines` | `3` | Number of traces in each ribbon, from 1 to 6. A ribbon has fewer if there is no room. |
+| `--min-accent-share`, `--max-accent-share` | `0.15`, `0.6` | Range of the share of the powered area that uses the accent color, from 0 to 1. |
+| `--min-unpowered-share`, `--max-unpowered-share` | `0`, `0.45` | Range of the share of the panels that have no power, from 0 to 1. About half of the seeds use the minimum. |
+| `--button-weight`, `--keypad-weight`, `--lamp-weight`, `--meter-weight` | `2`, `3`, `2`, `3` | How often these instruments appear, relative to the others, from 0 to 1000. |
+| `--bar-weight`, `--slider-weight`, `--scope-weight`, `--radar-weight` | `2`, `2`, `3`, `1` | The same for these instruments. |
+| `--diagram-weight`, `--log-weight`, `--vent-weight` | `2`, `2`, `1` | The same for these instruments. |
+| `--patch-weight` | `2` | The same for panels with loose patch cords. `--wiring patch-bays` ignores it and places its own patch bays. |
+| `--labels` | `true` | Gives most of the larger panels a name. Pass `--labels=false` to turn the labels off. |
+| `--label-font`, `--label-font-size` | `monospace`, `7` | Font family and size, in points, of the labels. |
 
 ### `hexgrid truchet`
 

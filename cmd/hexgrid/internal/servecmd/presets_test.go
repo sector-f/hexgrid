@@ -64,6 +64,7 @@ func TestPageColorPresetsStartWithTheGeneratorDefaults(t *testing.T) {
 		{page: "circuit", presets: circuitColorPresets, base: "#c7834a", accent: "#c7834a", grid: "#c7834a"},
 		{page: "pcb", presets: pcbColorPresets, base: "#396cf8", accent: "#ff6a00", grid: "#396cf8"},
 		{page: "city", presets: cityColorPresets, base: "#2bb3c0", accent: "#ff3fb4", grid: "#2bb3c0"},
+		{page: "console", presets: consoleColorPresets, base: "#e8961e", accent: "#ff3b30", grid: "#e8961e"},
 		{page: "district", presets: districtColorPresets, base: "#396cf8", accent: "#e0399a", grid: "#396cf8"},
 		{page: "truchet", presets: truchetColorPresets, base: "#20c4b0", accent: "#f2a541", grid: "#20c4b0"},
 		{page: "drainage", presets: drainageColorPresets, base: "#4c9be8", accent: "#e8e04c", grid: "#4c9be8"},
@@ -99,6 +100,11 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 		{
 			path:    "/city",
 			presets: cityColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+		},
+		{
+			path:    "/console",
+			presets: consoleColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
