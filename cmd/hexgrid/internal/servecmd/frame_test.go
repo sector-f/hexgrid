@@ -151,7 +151,13 @@ func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
 	} {
 		t.Run(generator, func(t *testing.T) {
 			path := "/api/" + generator + "/generate"
-			generated := postJSON[generateResponse](t, path, `{"Seed": "7", "SeedSet": true, "Frame": "schematic", "Wear": 0.2}`)
+			options := `{"Seed": "7", "SeedSet": true, "Frame": "schematic", "Wear": 0.2`
+			if generator == "landscape" {
+				// A landscape of the default size can take longer than the server
+				// allows when the race detector slows it down.
+				options += `, "Width": 4, "Height": 3, "WorldWidth": 10, "WorldHeight": 10`
+			}
+			generated := postJSON[generateResponse](t, path, options+`}`)
 			facts := 0
 			for i, field := range generated.Frame {
 				switch field.Name {
