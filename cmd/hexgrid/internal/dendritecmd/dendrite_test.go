@@ -1,6 +1,7 @@
 package dendritecmd
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/dendrite"
@@ -28,7 +29,7 @@ func TestDendriteOptionsDefaults(t *testing.T) {
 	if opts.Generator.Seed != nil {
 		t.Errorf("seed = %d, want nil for a random seed", *opts.Generator.Seed)
 	}
-	if want := dendrite.DefaultOptions(); opts.Generator != want {
+	if want := dendrite.DefaultOptions(); !reflect.DeepEqual(opts.Generator, want) {
 		t.Errorf("generator options = %+v, want the defaults %+v", opts.Generator, want)
 	}
 }

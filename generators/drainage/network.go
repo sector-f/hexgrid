@@ -112,17 +112,27 @@ func newNetwork(t terrain) network {
 	outlets := slices.Clone(t.outlets)
 	slices.SortStableFunc(outlets, func(a, b hexgrid.GridPosition) int { return t.flow[b] - t.flow[a] })
 	for _, outlet := range outlets[:min(t.o.AccentRivers, len(outlets))] {
-		cell := outlet
-		for isChannel(cell) {
+		for _, cell := range n.stem(t, outlet) {
 			n.mainStem[cell] = true
-			tributaries := n.tributaries[cell]
-			if len(tributaries) == 0 {
-				break
-			}
-			cell = slices.MaxFunc(tributaries, func(a, b hexgrid.GridPosition) int { return t.flow[a] - t.flow[b] })
 		}
 	}
 	return n
+}
+
+// stem returns the cells of the main stem that ends at the outlet, from the
+// outlet to the source. It returns nil if the outlet holds no channel.
+func (n network) stem(t terrain, outlet hexgrid.GridPosition) []hexgrid.GridPosition {
+	if t.flow[outlet] < t.o.ChannelThreshold {
+		return nil
+	}
+	stem := []hexgrid.GridPosition{outlet}
+	for {
+		tributaries := n.tributaries[stem[len(stem)-1]]
+		if len(tributaries) == 0 {
+			return stem
+		}
+		stem = append(stem, slices.MaxFunc(tributaries, func(a, b hexgrid.GridPosition) int { return t.flow[a] - t.flow[b] }))
+	}
 }
 
 // collectReaches adds the reaches upstream of the node at cell, in depth-first
@@ -154,6 +164,8 @@ type drawing struct {
 	Accent layer
 	// Regions holds the land that the channels drain, if the tiles show it.
 	Regions []hexgrid.Region
+	// Facts holds what a frame tells about the design.
+	Facts []hexgrid.FrameField
 }
 
 // draw converts the reaches of n into traces and components. Each reach becomes

@@ -1,6 +1,7 @@
 package faultcmd
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/fault"
@@ -28,7 +29,7 @@ func TestFaultOptionsDefaults(t *testing.T) {
 	if opts.Generator.Seed != nil {
 		t.Errorf("seed = %d, want nil for a random seed", *opts.Generator.Seed)
 	}
-	if want := fault.DefaultOptions(); opts.Generator != want {
+	if want := fault.DefaultOptions(); !reflect.DeepEqual(opts.Generator, want) {
 		t.Errorf("generator options = %+v, want the defaults %+v", opts.Generator, want)
 	}
 }

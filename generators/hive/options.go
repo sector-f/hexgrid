@@ -30,6 +30,8 @@ type Options struct {
 	genopts.Palette
 	// TileOptions controls the tiles behind the design.
 	genopts.TileOptions
+	// FrameOptions holds the frame around the design and the wear of the print.
+	genopts.FrameOptions
 
 	// ClusterCount is the number of clusters (1-16), including the large
 	// clusters. The generator places fewer clusters if the canvas has no room
@@ -195,6 +197,9 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, err
 	}
 	if o.TileOptions, err = o.TileOptions.Normalize(); err != nil {
+		return o, err
+	}
+	if o.FrameOptions, err = o.FrameOptions.Normalize(); err != nil {
 		return o, err
 	}
 

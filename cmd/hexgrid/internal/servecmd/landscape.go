@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/landscape"
 )
 
@@ -49,6 +50,9 @@ type landscapeRequest struct {
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
+	// frameOptions holds the frame and the wear, which JSON also leaves out when
+	// they are zero. options copies them into Options.
+	frameOptions
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -59,7 +63,7 @@ type landscapeRequest struct {
 // landscape.DefaultOptions.
 func defaultLandscapeRequest() landscapeRequest {
 	o := landscape.DefaultOptions()
-	return landscapeRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas)}
+	return landscapeRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions)}
 }
 
 // decodeLandscapeRequest reads one JSON request object from body. The fields
@@ -91,8 +95,8 @@ func handleLandscapeGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveGeneration(w, r, func(ctx context.Context) (string, error) {
-		return landscape.GenerateContext(ctx, options)
+	serveScene(w, r, "landscape image", func(ctx context.Context) (hexgrid.Scene, error) {
+		return landscape.GenerateScene(ctx, options)
 	})
 }
 
@@ -118,6 +122,7 @@ func (r landscapeRequest) options() (landscape.Options, error) {
 
 	options := r.Options
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
+	options.FrameOptions = r.frameOptions.options()
 	options.Seed = seed
 	// The limits come before Validate, because the cost of validation and of
 	// generation grows with the number of lattice cells.

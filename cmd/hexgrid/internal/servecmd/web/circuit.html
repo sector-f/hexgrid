@@ -80,4 +80,9 @@
           <div class="field"><label for="generationAttempts">Generation attempts</label><input id="generationAttempts" name="GenerationAttempts" type="number" min="1" max="20" step="1" required></div>
           <div class="field full"><div class="hint">The number of times the generator tries to build a complete layout. The first attempt uses the current seed. If random placement fails, each later attempt uses a fallback seed that the generator derives from the current seed.</div></div>
         </div>
+
+        <div class="section-title">Frame and wear</div>
+        <div class="fields">
+          {{template "frameFields"}}
+        </div>
 {{end}}

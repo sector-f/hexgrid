@@ -44,6 +44,7 @@ func bindDendriteFlags(flags *pflag.FlagSet) *dendriteFlags {
 	optflags.BindPalette(flags, &opts.Palette, "Color of most branches and of their components.", "Color of the main branches.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.FrameOptions, "ROOTS", "TIPS", "FORKS", "ORDER", "LONGEST BRANCH")
 
 	flags.StringVar(&opts.Growth, "growth", opts.Growth, "Growth algorithm: 'aggregation' (diffusion-limited aggregation) or 'colonization' (space colonization).")
 	flags.IntVar(&opts.RootCount, "root-count", opts.RootCount, "Number of roots, each of which grows one tree (1-12).")

@@ -24,6 +24,8 @@ type cityMap struct {
 	Styles []style
 	// Regions holds the regions that the background tiles show, if any.
 	Regions []hexgrid.Region
+	// Facts holds what a frame tells about the design.
+	Facts []hexgrid.FrameField
 }
 
 // Generate constructs and renders a district map, and it returns the SVG.
@@ -70,7 +72,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return canvas.Finish(ctx, mapScene(o, m, metadata)), nil
+	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, mapScene(o, m, metadata)), frameDesign(o, m.Facts)), nil
 }
 
 // buildMap divides the canvas into districts and fills each district.
@@ -113,6 +115,7 @@ func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
 			HideTerminal: true,
 		})
 	}
+	m.Facts = m.frameFacts()
 	if o.ShowsRegions() {
 		m.Regions = p.regions(l, m.Styles)
 	}

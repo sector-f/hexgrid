@@ -44,6 +44,7 @@ func bindMotherboardFlags(flags *pflag.FlagSet) *motherboardFlags {
 	optflags.BindPalette(flags, &opts.Palette, "Color of the contacts, and of the clusters before their hue variation.", "Color of the power feeds and the inter-cluster traces.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.FrameOptions, "CLUSTERS", "COMPONENTS", "CONTACTS", "POWER FEEDS", "LINKS")
 
 	flags.IntVar(&opts.ClusterCount, "cluster-count", opts.ClusterCount, "Number of clusters.")
 	flags.IntVar(&opts.MinComponentsPerCluster, "min-components-per-cluster", opts.MinComponentsPerCluster, "Minimum number of components in each cluster.")

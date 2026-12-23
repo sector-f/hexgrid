@@ -22,6 +22,8 @@ type pattern struct {
 	Curves []curve
 	// Regions holds the regions that the background tiles show, if any.
 	Regions []hexgrid.Region
+	// Facts holds what a frame tells about the design.
+	Facts []hexgrid.FrameField
 }
 
 // Generate constructs and renders a Truchet pattern, and it returns the SVG.
@@ -68,7 +70,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return canvas.Finish(ctx, patternScene(o, p, metadata)), nil
+	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, patternScene(o, p, metadata)), frameDesign(o, p.Facts)), nil
 }
 
 // buildPattern lays out the tiles, joins their routes into curves, and
@@ -127,6 +129,7 @@ func buildPattern(ctx context.Context, o Options, rng *rand.Rand) (pattern, erro
 			RadiusScale: minCenterScale + rng.Float64()*(maxCenterScale-minCenterScale),
 		})
 	}
+	p.Facts = p.frameFacts(accent)
 	if o.ShowsRegions() {
 		p.Regions = p.regions(o, accent)
 	}

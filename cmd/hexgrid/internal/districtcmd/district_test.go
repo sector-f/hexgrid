@@ -1,6 +1,7 @@
 package districtcmd
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/district"
@@ -30,7 +31,7 @@ func TestDistrictOptionsDefaults(t *testing.T) {
 		t.Errorf("seed = %d, want nil for a random seed", *opts.Generator.Seed)
 	}
 	opts.Generator.Seed = nil
-	if opts.Generator != want {
+	if !reflect.DeepEqual(opts.Generator, want) {
 		t.Errorf("generator options = %+v, want the defaults %+v", opts.Generator, want)
 	}
 }

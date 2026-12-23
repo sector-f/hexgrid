@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/generators/circuit"
 )
@@ -41,6 +42,9 @@ type circuitRequest struct {
 	// TileDamage takes the place of the field of Options, which JSON leaves out
 	// when it is zero. options copies it into Options.
 	TileDamage float64
+	// frameOptions holds the frame and the wear, which JSON also leaves out when
+	// they are zero. options copies them into Options.
+	frameOptions
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -62,7 +66,7 @@ func defaultCircuitRequest() circuitRequest {
 	for i, weight := range o.TrackCountWeights {
 		weights[i] = strconv.FormatFloat(weight, 'g', -1, 64)
 	}
-	return circuitRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), TileDamage: o.TileDamage, TrackCountWeights: strings.Join(weights, ",")}
+	return circuitRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, TrackCountWeights: strings.Join(weights, ",")}
 }
 
 // decodeCircuitRequest reads one JSON request object from body. The fields that the
@@ -93,9 +97,9 @@ func handleCircuitGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveGeneration(w, r, func(ctx context.Context) (string, error) {
-		svgText, _, _, err := circuit.GenerateContext(ctx, options)
-		return svgText, err
+	serveScene(w, r, "circuit image", func(ctx context.Context) (hexgrid.Scene, error) {
+		scene, _, _, err := circuit.GenerateScene(ctx, options)
+		return scene, err
 	})
 }
 
@@ -140,6 +144,7 @@ func (r circuitRequest) options() (circuit.Options, error) {
 
 	options := r.Options
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
+	options.FrameOptions = r.frameOptions.options()
 	options.TileDamage = r.TileDamage
 	options.GridColor = gridColor
 	options.TrackCountWeights = weights

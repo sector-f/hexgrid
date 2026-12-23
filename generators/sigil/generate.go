@@ -55,7 +55,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return canvas.Finish(ctx, drawingScene(o, d, metadata)), nil
+	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, drawingScene(o, d, metadata)), frameDesign(o, d.Facts)), nil
 }
 
 // buildDrawing lays out a sigil and converts it into components and traces.
@@ -65,6 +65,7 @@ func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, erro
 		return drawing{}, err
 	}
 	d := b.draw()
+	d.Facts = b.frameFacts()
 	if o.ShowsRegions() {
 		d.Regions = b.regions()
 	}

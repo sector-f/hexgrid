@@ -44,6 +44,7 @@ func bindTruchetFlags(flags *pflag.FlagSet) *truchetFlags {
 	optflags.BindPalette(flags, &opts.Palette, "Color of most curves and of the components.", "Color of the highlighted closed loops.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.FrameOptions, "CURVES", "LOOPS", "ACCENT LOOPS", "LONGEST CURVE")
 
 	flags.Float64Var(&opts.StraightProbability, "straight-probability", opts.StraightProbability, "Probability from 0 to 1 that a tile has a straight line through its center.")
 	flags.Float64Var(&opts.OuterArcProbability, "outer-arc-probability", opts.OuterArcProbability, "Probability from 0 to 1 that an arc follows the tile's edge instead of curving around its center.")

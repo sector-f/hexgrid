@@ -31,6 +31,8 @@ type Options struct {
 	// Canvas holds the canvas size, the hexagon orientation, and the
 	// background.
 	genopts.Canvas
+	// FrameOptions holds the frame around the design and the wear of the print.
+	genopts.FrameOptions
 
 	// LandColor, WaterColor, SkyColor, and SunColor are the colors of the
 	// land, the water, the sky, and the sun. Each is a #RGB or #RRGGBB hex
@@ -212,6 +214,9 @@ var hexColorPattern = regexp.MustCompile(`^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$`)
 func normalizeOptions(o Options) (Options, error) {
 	var err error
 	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
+		return o, err
+	}
+	if o.FrameOptions, err = o.FrameOptions.Normalize(); err != nil {
 		return o, err
 	}
 

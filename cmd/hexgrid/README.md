@@ -54,11 +54,15 @@ Most generators share the following flags. The sections about the individual gen
 | `--tile-scale` | `0.95` | Size of the `mosaic` and `regions` tiles, as a fraction of a full cell. At 1, neighboring tiles touch. |
 | `--tile-opacity` | `0.6` | Opacity of the `shield` and `holo` tiles, greater than 0 and at most 1. |
 | `--tile-damage` | `0` | How much of the `holo` tiles is broken, from 0 to 1. |
+| `--frame` | `none` | Border with text around the design: `none`; `schematic`, a technical drawing with a title block; or `hud`, corner brackets with lines of text. |
+| `--frame-title`, `--frame-subtitle` | from the design | Title and subtitle of the frame. An empty text hides them. |
+| `--frame-label` | none | Text of one label of the frame, as `NAME=TEXT`. You can repeat the flag. An empty text hides the label, and a new name adds one. The frame has room for 8 facts. |
+| `--wear` | `0` | How worn the print looks, from 0 to 1. |
 | `--seed` | `random` | Seed of the random choices. |
 
 Not every generator has every shared flag:
 
-- Every generator has the output, canvas, outline, background, and seed flags. Every generator except the PCB and motherboard generators has `--orientation`.
+- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB and motherboard generators has `--orientation`.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
 - The motherboard generator draws no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
@@ -407,10 +411,6 @@ Draws a virus that spreads through a network. See the [virus README](../../gener
 | `--origin-label` | `ORIGIN` | Text of the label beside the first infected device. An empty text leaves out the label. |
 | `--host-labels` | `false` | Labels the switches and the databases with host names. |
 | `--label-font`, `--label-font-size` | `monospace`, `5` | Font family of the labels, and their size in points. |
-| `--frame` | `none` | Border with text around the design: `none`; `schematic`, a technical drawing with a title block; or `hud`, corner brackets with lines of text. |
-| `--frame-title`, `--frame-subtitle` | from the design | Title and subtitle of the frame. An empty text hides them. |
-| `--frame-label` | none | Text of one label of the frame, as `NAME=TEXT`. You can repeat the flag. An empty text hides the label, and a new name adds one. The frame has room for 8 facts. |
-| `--wear` | `0` | How worn the print looks, from 0 to 1. |
 
 The labels need Fontconfig. The generator leaves out any label that would overlap a device, a trace, or another label.
 
@@ -472,7 +472,7 @@ The eye button hides a layer, and Save SVG leaves hidden layers out of the image
 
 #### Saving and opening
 
-The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported virus image shows the facts that the generator knows, such as the number of infected hosts. If you change the components or the traces, the editor cannot check those facts, so the frame leaves them out and shows the number of parts and the new trace length instead. Undoing the change brings the facts back, and text that you typed always stays.
+The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported image shows the facts that its generator knows, such as the number of infected hosts in a virus image. If you change the components or the traces, the editor cannot check those facts, so the frame leaves them out and shows the number of parts and the new trace length instead. Undoing the change brings the facts back, and text that you typed always stays.
 
 Save SVG downloads the rendered image, and the SVG also records the drawing, so Open SVG can load the file back into the editor.
 

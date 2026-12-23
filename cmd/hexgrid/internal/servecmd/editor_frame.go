@@ -134,9 +134,9 @@ func frameNotices(outdated []string) []string {
 }
 
 // importFrame copies the frame and the wear of an imported scene into the
-// layout. If the generator does not describe its designs, the frame has the name
-// of the generator as its title.
-func (r *editorRequest) importFrame(scene hexgrid.Scene, generator string) {
+// layout. A scene from a generator always has frame fields, even if it shows no
+// frame.
+func (r *editorRequest) importFrame(scene hexgrid.Scene) {
 	f := scene.Frame
 	if f.Style != "" {
 		r.Frame = f.Style
@@ -146,23 +146,11 @@ func (r *editorRequest) importFrame(scene hexgrid.Scene, generator string) {
 		r.FrameLabels = append(r.FrameLabels, editorFrameLabel(label))
 	}
 
-	color, accent := f.Color, f.AccentColor
-	if color == "" {
-		color = r.Layers[0].Color
-		accent = r.Layers[min(1, len(r.Layers)-1)].Color
-	}
-	r.FrameColor, r.FrameAccentColor = inputColor(color), inputColor(accent)
+	r.FrameColor, r.FrameAccentColor = inputColor(f.Color), inputColor(f.AccentColor)
 
-	source := &editorFrameSource{Code: strconv.FormatUint(f.Code, 10)}
+	source := &editorFrameSource{Code: strconv.FormatUint(f.Code, 10), Drawing: strconv.FormatUint(r.fingerprint(), 16)}
 	for _, field := range f.Fields {
 		source.Fields = append(source.Fields, editorFrameField(field))
-	}
-	if len(source.Fields) == 0 {
-		// Without the drawing's fingerprint, the frame shows the facts that the
-		// server can find out.
-		source.Fields = []editorFrameField{{Role: geometry.FrameRoleTitle, Name: genopts.FrameTitleName, Text: strings.ToUpper(generator)}}
-	} else {
-		source.Drawing = strconv.FormatUint(r.fingerprint(), 16)
 	}
 	r.FrameSource = source
 }

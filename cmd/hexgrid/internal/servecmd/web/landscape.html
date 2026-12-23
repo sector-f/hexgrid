@@ -91,4 +91,9 @@
           <div class="field"><label for="glowOpacity">Opacity</label><input id="glowOpacity" name="GlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
         </div>
         <div class="hint">Every glow uses the same blur radius and opacity. Glow on filled dots is much stronger than glow on lines, so the default opacity is low.</div>
+
+        <div class="section-title">Frame and wear</div>
+        <div class="fields">
+          {{template "frameFields"}}
+        </div>
 {{end}}

@@ -83,3 +83,9 @@ These three images use the same seed with `--straightness` set to 0, 0.5, and 1.
 `--background-tiles holo` fills the vault with scan lines that are brighter the shorter the walk through the maze to the core is. The corridors that the intruder passes through have the accent color. `--tile-damage 0.3` breaks some of the tiles, and `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge.
 
 ![Holo tiles](13-holo.svg)
+
+## Schematic frame
+
+`--frame schematic` turns four vaults into a security plan of 18 by 24 inches. The title block counts the walls and the gates, and it gives the length of the longest intrusion route.
+
+![Schematic frame](14-schematic.svg)

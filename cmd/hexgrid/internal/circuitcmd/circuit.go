@@ -60,6 +60,7 @@ func bindCircuitFlags(flags *pflag.FlagSet) *circuitFlags {
 	flags.Float64Var(&opts.Generator.GridWidth, "grid-width", opts.Generator.GridWidth, "Background hexagon outline width in inches.")
 	flags.BoolVar(&opts.Generator.OmitPartialGridHexagons, "omit-partial-grid-hexagons", opts.Generator.OmitPartialGridHexagons, "Omit background hexagons whose outlines would be clipped by the canvas edge.")
 	optflags.BindTiles(flags, &opts.Generator.TileOptions)
+	optflags.BindFrame(flags, &opts.Generator.FrameOptions, "COMPONENTS", "CONNECTIONS", "TRACKS")
 	flags.IntVar(&opts.Generator.Connections, "connections", opts.Generator.Connections, "Target number of component-to-component trace bundles.")
 	flags.IntVar(&opts.Generator.MaxParallel, "max-parallel", opts.Generator.MaxParallel, "Maximum number of parallel traces per bundle.")
 	f.trackCountWeights = flagvalue.FormatFloatList(opts.Generator.TrackCountWeights)

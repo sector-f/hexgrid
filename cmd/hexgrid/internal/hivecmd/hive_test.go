@@ -1,6 +1,7 @@
 package hivecmd
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/hive"
@@ -28,7 +29,7 @@ func TestHiveOptionsDefaults(t *testing.T) {
 	if opts.Generator.Seed != nil {
 		t.Errorf("seed = %d, want nil for a random seed", *opts.Generator.Seed)
 	}
-	if want := hive.DefaultOptions(); opts.Generator != want {
+	if want := hive.DefaultOptions(); !reflect.DeepEqual(opts.Generator, want) {
 		t.Errorf("generator options = %+v, want the defaults %+v", opts.Generator, want)
 	}
 }

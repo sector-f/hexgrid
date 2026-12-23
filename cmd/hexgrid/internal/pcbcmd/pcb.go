@@ -52,6 +52,7 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 	optflags.BindPalette(flags, &opts.Generator.Palette, "Color for ordinary components, source contacts, and signal traces.", "Color exclusively for power feeds and connected power-entry cores.")
 	optflags.BindLattice(flags, &opts.Generator.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.Generator.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.Generator.FrameOptions, "CLUSTERS", "COMPONENTS", "CONTACTS", "POWER FEEDS", "LINKS")
 
 	flags.IntVar(&opts.Generator.ComponentCount, "component-count", opts.Generator.ComponentCount, "Number of ordinary components placed in clusters, excluding power-source contacts.")
 	flags.IntVar(&opts.Generator.ClusterCount, "cluster-count", opts.Generator.ClusterCount, "Number of major component clusters.")

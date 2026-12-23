@@ -19,7 +19,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/internal/weblimit"
 	"github.com/spf13/cobra"
 )
@@ -186,17 +185,6 @@ func decodeJSON(body io.Reader, request any) error {
 		return errors.New("expected a single JSON object")
 	}
 	return nil
-}
-
-// serveGeneration waits for a generation slot, calls generate, and writes either
-// the SVG or an error to w.
-func serveGeneration(w http.ResponseWriter, r *http.Request, generate func(context.Context) (string, error)) {
-	serveInSlot(w, r, func(ctx context.Context) (generateResponse, error) {
-		var notices []string
-		ctx = genopts.WithNotices(ctx, func(message string) { notices = append(notices, message) })
-		svgText, err := generate(ctx)
-		return generateResponse{SVG: svgText, Notices: notices}, err
-	})
 }
 
 // serveInSlot waits for a generation slot, calls work, and writes either the

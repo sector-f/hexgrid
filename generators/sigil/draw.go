@@ -47,6 +47,8 @@ type drawing struct {
 	Breach layer
 	// Regions holds the regions that the background tiles show, if any.
 	Regions []hexgrid.Region
+	// Facts holds what a frame tells about the design.
+	Facts []hexgrid.FrameField
 }
 
 // level returns the layer of a connection.

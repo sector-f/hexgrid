@@ -59,9 +59,9 @@ func frameFieldsOf(f geometry.Frame) []frameField {
 	return fields
 }
 
-// serveScene is like serveGeneration, but it receives the scene of a design
-// instead of its SVG, so that the response can also describe the frame. The name
-// of the design is for the error message.
+// serveScene waits for a generation slot, calls generate, and writes either the
+// SVG and a description of its frame or an error to w. name is what the error
+// message calls the design.
 func serveScene(w http.ResponseWriter, r *http.Request, name string, generate func(context.Context) (hexgrid.Scene, error)) {
 	serveInSlot(w, r, func(ctx context.Context) (generateResponse, error) {
 		var notices []string

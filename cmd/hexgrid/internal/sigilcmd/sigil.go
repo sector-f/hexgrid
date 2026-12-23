@@ -44,6 +44,7 @@ func bindSigilFlags(flags *pflag.FlagSet) *sigilFlags {
 	optflags.BindPalette(flags, &opts.Palette, "Color of most traces and components.", "Color of the accented traces and of the center.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.FrameOptions, "SYMMETRY", "COMPONENTS", "CONNECTIONS", "BREACHES")
 
 	flags.StringVar(&opts.BreachColor, "breach-color", opts.BreachColor, "Color of the breach routes and of the components on them.")
 	flags.BoolVar(&opts.BreachGlow, "breach-glow", opts.BreachGlow, "Enable neon glow on the breach routes.")

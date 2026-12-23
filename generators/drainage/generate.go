@@ -55,7 +55,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return canvas.Finish(ctx, drawingScene(o, d, metadata)), nil
+	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, drawingScene(o, d, metadata)), frameDesign(o, d.Facts)), nil
 }
 
 // buildDrawing builds the terrain, finds its channels, and converts them into
@@ -70,6 +70,7 @@ func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, erro
 	}
 	n := newNetwork(t)
 	d := n.draw(t)
+	d.Facts = n.frameFacts(t)
 	if o.ShowsRegions() {
 		d.Regions = n.regions(t)
 	}

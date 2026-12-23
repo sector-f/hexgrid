@@ -181,6 +181,8 @@ type drawing struct {
 	Accent layer
 	// Regions holds the regions that the background tiles show, if any.
 	Regions []hexgrid.Region
+	// Facts holds what a frame tells about the design.
+	Facts []hexgrid.FrameField
 }
 
 // draw converts the reaches of n into traces and components. Each reach becomes

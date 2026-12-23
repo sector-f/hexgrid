@@ -42,6 +42,7 @@ func bindLandscapeFlags(flags *pflag.FlagSet) *landscapeFlags {
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
 	optflags.BindCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
+	optflags.BindFrame(flags, &opts.FrameOptions, "HEADING", "ALTITUDE", "FIELD OF VIEW", "SUN", "RELIEF", "WATER")
 
 	flags.StringVar(&opts.LandColor, "land-color", opts.LandColor, "Hex color of the land.")
 	flags.StringVar(&opts.WaterColor, "water-color", opts.WaterColor, "Hex color of the water.")

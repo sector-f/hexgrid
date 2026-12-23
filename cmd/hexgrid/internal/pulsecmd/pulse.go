@@ -44,6 +44,7 @@ func bindPulseFlags(flags *pflag.FlagSet) *pulseFlags {
 	optflags.BindPalette(flags, &opts.Palette, "Color of the base emitters and their rings.", "Color of the accent emitter and its rings.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.FrameOptions, "EMITTERS", "RINGS", "JUNCTIONS")
 
 	flags.IntVar(&opts.Emitters, "emitters", opts.Emitters, "Number of base emitters (0-12); the generator always adds one accent emitter.")
 	flags.IntVar(&opts.RingSpacing, "ring-spacing", opts.RingSpacing, "Number of lattice steps between neighboring rings of one emitter (2-6).")

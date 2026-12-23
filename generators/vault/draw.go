@@ -73,6 +73,8 @@ type drawing struct {
 	// Regions holds the floors of the vaults and the way of the intruders, if
 	// the tiles show them.
 	Regions []hexgrid.Region
+	// Facts holds what a frame tells about the design.
+	Facts []hexgrid.FrameField
 }
 
 // draw converts the vaults, the maze, and the outside paths into components

@@ -115,7 +115,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if o.ShowsRegions() {
 		scene.Regions = f.regions(o)
 	}
-	return canvas.Finish(ctx, scene), nil
+	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, scene), frameDesign(o, f.facts(s))), nil
 }
 
 // latticeCells returns the lattice cells that the image uses, both as a set and

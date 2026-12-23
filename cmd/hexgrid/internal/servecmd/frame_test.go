@@ -142,8 +142,55 @@ func TestEditorKeepsTheFrame(t *testing.T) {
 	}
 }
 
-// TestEditorAddsAFrame adds a frame to a design that has none, to a design whose
-// generator does not describe it, and to a drawing by the user.
+// TestEveryGeneratorDescribesItsFrame draws a frame with every generator, and it
+// checks that the editor shows the same labels.
+func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
+	for _, generator := range []string{
+		"circuit", "contour", "dendrite", "district", "drainage", "fault", "hive", "landscape",
+		"motherboard", "pcb", "pulse", "sigil", "truchet", "vault", "virus",
+	} {
+		t.Run(generator, func(t *testing.T) {
+			path := "/api/" + generator + "/generate"
+			generated := postJSON[generateResponse](t, path, `{"Seed": "7", "SeedSet": true, "Frame": "schematic", "Wear": 0.2}`)
+			facts := 0
+			for i, field := range generated.Frame {
+				switch field.Name {
+				case "TITLE":
+					if field.Automatic != strings.ToUpper(generator) {
+						t.Errorf("title = %q", field.Automatic)
+					}
+				case "SUBTITLE", "SEED", "SHEET", "PITCH", "REV":
+				default:
+					facts++
+					// The user needs room for a label of their own.
+					if facts > 7 {
+						t.Errorf("the frame has too many facts: %+v", generated.Frame[i])
+					}
+				}
+			}
+			if facts < 3 {
+				t.Errorf("the frame shows only %d facts: %+v", facts, generated.Frame)
+			}
+			if !strings.Contains(generated.SVG, `id="wear-mask"`) {
+				t.Error("the image has no wear")
+			}
+			if generator == "landscape" {
+				return // The editor cannot open a landscape.
+			}
+
+			_, metadata, _ := strings.Cut(generated.SVG, `<metadata id="hexgrid-generation">`)
+			metadata, _, _ = strings.Cut(metadata, "</metadata>")
+			layout := postJSON[editorImportResponse](t, "/api/editor/import", html.UnescapeString(metadata)).Layout
+			response := renderLayout(t, layout)
+			if !slices.Equal(response.Frame, generated.Frame) || len(response.Notices) != 0 {
+				t.Errorf("the editor shows %+v and %q, want %+v", response.Frame, response.Notices, generated.Frame)
+			}
+		})
+	}
+}
+
+// TestEditorAddsAFrame adds a frame to an imported design that has none and to a
+// drawing by the user.
 func TestEditorAddsAFrame(t *testing.T) {
 	_, layout := importVirus(t, "")
 	if layout.Frame != "none" {
@@ -152,16 +199,6 @@ func TestEditorAddsAFrame(t *testing.T) {
 	layout.Frame = "hud"
 	if names := fieldNames(renderLayout(t, layout).Frame); !slices.Contains(names, "INFECTED") {
 		t.Errorf("the frame of a virus image lacks its facts: %q", names)
-	}
-
-	generated := postJSON[generateResponse](t, "/api/truchet/generate", `{"Seed": "7", "SeedSet": true}`)
-	_, metadata, _ := strings.Cut(generated.SVG, `<metadata id="hexgrid-generation">`)
-	metadata, _, _ = strings.Cut(metadata, "</metadata>")
-	other := postJSON[editorImportResponse](t, "/api/editor/import", html.UnescapeString(metadata)).Layout
-	other.Frame = "schematic"
-	response := renderLayout(t, other)
-	if len(response.Frame) == 0 || response.Frame[0].Automatic != "TRUCHET" || len(response.Notices) != 0 {
-		t.Errorf("fields = %+v, notices = %q", response.Frame, response.Notices)
 	}
 
 	own := twoLayerRequest()

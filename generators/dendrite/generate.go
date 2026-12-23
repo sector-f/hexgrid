@@ -55,7 +55,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return canvas.Finish(ctx, drawingScene(o, d, metadata)), nil
+	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, drawingScene(o, d, metadata)), frameDesign(o, d.Facts)), nil
 }
 
 // buildDrawing places the roots, grows the trees, and converts them into
@@ -81,6 +81,7 @@ func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, erro
 		return drawing{}, errors.New("no branch is long enough to draw; lower the branch threshold, or raise the density or the reach")
 	}
 	d := n.draw(&l, &t)
+	d.Facts = n.frameFacts(&l, &t)
 	if o.ShowsRegions() {
 		d.Regions = n.regions(&l, &t)
 	}

@@ -74,4 +74,13 @@ done
   --background-tiles holo --tile-damage 0.3 \
   -o 13-holo.svg
 
+./hexgrid vault --seed 3 --background "$dark" \
+  --width 18 --height 24 --scale 1.5 --line-weight 1.8 --vault-count 4 \
+  --base-color '#39d98a' --accent-color '#ff3b5c' \
+  --base-glow --accent-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 --base-glow-opacity 0.2 \
+  --background-tiles holo --tile-opacity 0.4 --tile-damage 0.2 \
+  --frame schematic \
+  -o 14-schematic.svg
+
 rm hexgrid

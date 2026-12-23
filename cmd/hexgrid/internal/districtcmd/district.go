@@ -44,6 +44,7 @@ func bindDistrictFlags(flags *pflag.FlagSet) *districtFlags {
 	optflags.BindPalette(flags, &opts.Palette, "Color of the buildings and streets.", "Color of the district borders and their junctions.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.FrameOptions, "DISTRICTS", "HUBS", "BUILDINGS", "STREETS", "JUNCTIONS")
 
 	flags.IntVar(&opts.DistrictCount, "district-count", opts.DistrictCount, "Number of districts.")
 	flags.IntVar(&opts.BorderLines, "border-lines", opts.BorderLines, "Number of parallel traces in each district border (1-3).")

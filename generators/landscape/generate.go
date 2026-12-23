@@ -67,7 +67,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return canvas.Finish(ctx, scene(o, dots, metadata)), nil
+	return recorded.FrameOptions.Apply(ctx, canvas.Finish(ctx, scene(o, dots, metadata)), frameDesign(recorded, facts(recorded, dots))), nil
 }
 
 // dot is the hexagon that the generator draws for one cell.

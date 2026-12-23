@@ -1,6 +1,7 @@
 package contourcmd
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/contour"
@@ -29,7 +30,7 @@ func TestContourOptionsDefaults(t *testing.T) {
 	if opts.Generator.Seed != nil {
 		t.Errorf("seed = %d, want nil for a random seed", *opts.Generator.Seed)
 	}
-	if want := contour.DefaultOptions(); opts.Generator != want {
+	if want := contour.DefaultOptions(); !reflect.DeepEqual(opts.Generator, want) {
 		t.Errorf("generator options = %+v, want the defaults %+v", opts.Generator, want)
 	}
 }
@@ -127,7 +128,7 @@ func TestContourOptionsSupportsEveryOption(t *testing.T) {
 		t.Errorf("seed = %v, want a pointer to 42", got.Seed)
 	}
 	got.Seed = nil
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("generator options = %+v, want %+v", got, want)
 	}
 }

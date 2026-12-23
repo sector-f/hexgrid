@@ -1,8 +1,6 @@
 package virus
 
 import (
-	"fmt"
-
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/genopts"
 )
@@ -18,7 +16,7 @@ func frameDesign(n *network, o Options, ob outbreak) genopts.FrameDesign {
 	}
 	facts := []hexgrid.FrameField{
 		genopts.Fact("HOSTS", len(n.devices)),
-		genopts.Fact("INFECTED", fmt.Sprintf("%d (%.0f%%)", infected, 100*float64(infected)/float64(len(n.devices)))),
+		genopts.Fact("INFECTED", genopts.Share(infected, len(n.devices))),
 		genopts.Fact("SUBNETS", len(n.subnets)),
 		genopts.Fact("STEP", o.Steps),
 	}

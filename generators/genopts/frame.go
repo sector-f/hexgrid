@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 
 	"github.com/sector-f/hexgrid"
@@ -93,8 +94,11 @@ func (f FrameOptions) Apply(ctx context.Context, scene hexgrid.Scene, design Fra
 		{Role: geometry.FrameRoleSubtitle, Name: FrameSubtitleName, Text: design.Subtitle},
 	}
 	fields = append(fields, design.Facts...)
+	// A landscape has no traces.
+	if slices.ContainsFunc(scene.Layers, func(l hexgrid.Layer) bool { return len(l.Traces) > 0 }) {
+		fields = append(fields, hexgrid.FrameField{Role: geometry.FrameRoleFact, Name: "TRACE LENGTH", Measure: hexgrid.MeasureTraceLength})
+	}
 	fields = append(fields,
-		hexgrid.FrameField{Role: geometry.FrameRoleFact, Name: "TRACE LENGTH", Measure: hexgrid.MeasureTraceLength},
 		hexgrid.FrameField{Role: geometry.FrameRoleSeed, Name: FrameSeedName, Text: strconv.FormatInt(design.Seed, 10)},
 		hexgrid.FrameField{Role: geometry.FrameRoleDetail, Name: "SHEET", Measure: hexgrid.MeasureSheet},
 		hexgrid.FrameField{Role: geometry.FrameRoleDetail, Name: "PITCH", Measure: hexgrid.MeasurePitch},
@@ -114,6 +118,19 @@ func (f FrameOptions) Apply(ctx context.Context, scene hexgrid.Scene, design Fra
 // Fact returns a frame field that describes the design.
 func Fact(name string, value any) hexgrid.FrameField {
 	return hexgrid.FrameField{Role: geometry.FrameRoleFact, Name: name, Text: fmt.Sprint(value)}
+}
+
+// Share returns part and its percentage of total, such as "12 (30%)".
+func Share(part, total int) string {
+	if total == 0 {
+		return strconv.Itoa(part)
+	}
+	return fmt.Sprintf("%d (%.0f%%)", part, 100*float64(part)/float64(total))
+}
+
+// Cells returns a length as a number of grid cells.
+func Cells(n int) string {
+	return fmt.Sprintf("%d CELLS", n)
 }
 
 // foldSeed folds the seed of a generator into the 32 bits of the seeds of the

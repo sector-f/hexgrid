@@ -55,7 +55,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
-	return canvas.Finish(ctx, drawingScene(o, d, metadata)), nil
+	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, drawingScene(o, d, metadata)), frameDesign(o, d.Facts)), nil
 }
 
 // buildDrawing places the vaults, builds their mazes, plans the paths outside
@@ -75,6 +75,7 @@ func buildDrawing(ctx context.Context, o Options, rng *rand.Rand) (drawing, erro
 	m := buildMaze(&l, vaults, rng)
 	out := planOutside(&l, vaults, m, rng)
 	d := draw(&l, vaults, m, out)
+	d.Facts = frameFacts(vaults, out)
 	if o.ShowsRegions() {
 		d.Regions = regions(&l, vaults, m, out)
 	}

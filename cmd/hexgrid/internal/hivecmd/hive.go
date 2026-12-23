@@ -43,6 +43,7 @@ func bindHiveFlags(flags *pflag.FlagSet) *hiveFlags {
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the clusters and the ribbons.", "Color of the infected cells.")
 	optflags.BindTiles(flags, &opts.TileOptions)
+	optflags.BindFrame(flags, &opts.FrameOptions, "CLUSTERS", "CELLS", "INFECTED", "RIBBONS")
 
 	flags.IntVar(&opts.ClusterCount, "cluster-count", opts.ClusterCount, "Number of clusters, including the large ones (1-16). The generator places fewer if the canvas has no room for more.")
 	flags.IntVar(&opts.LargeClusters, "large-clusters", opts.LargeClusters, "Number of large clusters (0-16); the other clusters are small satellites.")

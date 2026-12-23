@@ -76,6 +76,8 @@ type Options struct {
 	genopts.Palette
 	// TileOptions controls the tiles behind the design.
 	genopts.TileOptions
+	// FrameOptions holds the frame around the design and the wear of the print.
+	genopts.FrameOptions
 
 	// FeatureSize is the size of the largest hills and mountain ranges
 	// (0.5-100). A larger feature size makes broader landforms.
@@ -230,6 +232,9 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, err
 	}
 	if o.TileOptions, err = o.TileOptions.Normalize(); err != nil {
+		return o, err
+	}
+	if o.FrameOptions, err = o.FrameOptions.Normalize(); err != nil {
 		return o, err
 	}
 

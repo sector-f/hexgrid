@@ -19,6 +19,8 @@ type Options struct {
 	genopts.Canvas
 	// TileOptions controls the tiles behind the design.
 	genopts.TileOptions
+	// FrameOptions holds the frame around the design and the wear of the print.
+	genopts.FrameOptions
 
 	// Color is the stroke color used for components, traces, and terminal pads.
 	Color string
@@ -173,6 +175,9 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, err
 	}
 	if o.TileOptions, err = o.TileOptions.Normalize(); err != nil {
+		return o, err
+	}
+	if o.FrameOptions, err = o.FrameOptions.Normalize(); err != nil {
 		return o, err
 	}
 

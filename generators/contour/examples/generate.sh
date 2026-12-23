@@ -81,4 +81,12 @@ done
   --background-tiles holo --tile-opacity 0.6 \
   -o 17-holo.svg
 
+./hexgrid contour --seed 5 --background '#f5eedf' \
+  --width 18 --height 24 --scale 2.4 --line-weight 1.4 \
+  --base-color '#0a4a52' --accent-color '#d63f17' --accent-glow=false \
+  --land-style contours --water-style rings \
+  --background-tiles regions --tile-color '#ece3cf' --tile-variation 0.08 \
+  --frame schematic --wear 0.3 \
+  -o 18-worn-map.svg
+
 rm hexgrid

@@ -44,6 +44,7 @@ func bindFaultFlags(flags *pflag.FlagSet) *faultFlags {
 	optflags.BindPalette(flags, &opts.Palette, "Color of the substrate.", "Color of the fractures and the impact points.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.FrameOptions, "IMPACTS", "FORKS", "CRACKED", "DESTROYED")
 
 	flags.IntVar(&opts.SubstrateSpacing, "substrate-spacing", opts.SubstrateSpacing, "Number of lattice steps between neighboring substrate components (3-6).")
 	flags.IntVar(&opts.SubstrateAxes, "substrate-axes", opts.SubstrateAxes, "Number of lattice axes along which substrate traces connect the components (1-3).")

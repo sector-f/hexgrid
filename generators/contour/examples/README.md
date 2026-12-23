@@ -105,3 +105,9 @@ With `--river-style traces`, which is the default for contour lines, the generat
 `--background-tiles holo` gives the land and the water glowing borders and scan lines. The land has five regions, which get brighter from the shore to the peaks, and the water gets brighter where it is deeper. `--base-glow-style laser` and `--accent-glow-style laser` turn the lines white with a glowing edge, and the small blur radius keeps the glow tight. The base glow is fainter than the accent glow, so the accent color stands out.
 
 ![Holo tiles](17-holo.svg)
+
+## Worn map
+
+This poster of 18 by 24 inches puts a map on cream paper into a frame with `--frame schematic`. The title block shows how much of the map is water and how many lakes, peaks, and rivers it has. `--wear 0.3` chips and scratches the print.
+
+![Worn map](18-worn-map.svg)

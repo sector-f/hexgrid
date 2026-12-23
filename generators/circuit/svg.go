@@ -251,7 +251,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, in
 	if err != nil {
 		return r.scene, r.accepted, r.attempts, err
 	}
-	return canvas.Finish(ctx, r.scene), r.accepted, r.attempts, nil
+	return opts.FrameOptions.Apply(ctx, canvas.Finish(ctx, r.scene), frameDesign(opts, facts(r.scene))), r.accepted, r.attempts, nil
 }
 
 // generateAttempt builds the scene of one complete layout from a single RNG

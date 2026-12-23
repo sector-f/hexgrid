@@ -123,8 +123,6 @@ By default, each hexagon has a point at the top. Pass `--orientation flat` to gi
 
 ### Frame and wear
 
-So far, only the virus generator has these options.
-
 `--frame` puts the design into a border with text:
 
 - `schematic` looks like a technical drawing. It has a border with grid references, rulers, and a title block.
@@ -132,9 +130,15 @@ So far, only the virus generator has these options.
 
 The design shrinks to fit inside the frame, and the canvas keeps its size. The frame does not change the design, so you can add one to a seed that you like. A frame needs straight sides, so it does not work together with `--top-width` or `--bottom-width`.
 
-The text describes the design, such as the number of hosts in a network and the total length of its traces. `--frame-title` and `--frame-subtitle` replace the title and the subtitle. `--frame-label NAME=TEXT` replaces any other label, and you can repeat it. An empty text hides the label, as in `--frame-label STEP=`, and a new name adds one, as in `--frame-label 'DRAWN BY=Me'`. The block of hexagons in the corner is a pattern that belongs to the seed.
+The text describes the design, such as the number of hosts in a network or of peaks on a map. `hexgrid help` and the name of a generator list the labels that its frames have. `--frame-title` and `--frame-subtitle` replace the title and the subtitle. `--frame-label NAME=TEXT` replaces any other label, and you can repeat it. An empty text hides the label, as in `--frame-label STEP=`, and a new name adds one, as in `--frame-label 'DRAWN BY=Me'`. The block of hexagons in the corner is a pattern that belongs to the seed.
 
 `--wear`, from 0 to 1, makes the image look like an old print. It removes chips, scratches, and creases from the design and the frame, so that the background shows through. It works with and without a frame.
+
+| `--frame schematic` | `--frame hud` | `--frame schematic --wear 0.3` |
+| --- | --- | --- |
+| ![Four vaults in a schematic frame](generators/vault/examples/14-schematic.svg) | ![A city plan in a HUD frame](generators/district/examples/13-hud.svg) | ![A worn topographic map](generators/contour/examples/18-worn-map.svg) |
+
+The commands for these images are in the example scripts of the [vault](generators/vault/examples/generate.sh), [district](generators/district/examples/generate.sh), and [contour](generators/contour/examples/generate.sh) generators.
 
 ## Print an image
 

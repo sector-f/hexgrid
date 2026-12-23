@@ -83,7 +83,7 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	genopts.NotifyFewerContacts(ctx, "bottom", len(b.bottom), o.BottomPowerSourceCount)
 	scene := b.scene()
 	scene.Metadata = metadata
-	return canvas.Finish(ctx, scene), nil
+	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, scene), frameDesign(o, b.facts())), nil
 }
 
 // build lays out one board.

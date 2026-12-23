@@ -112,7 +112,9 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, int, in
 		return hexgrid.Scene{}, 0, 0, err
 	}
 	bundles := len(plan.SignalTraces) + len(plan.PowerTraces) + len(plan.InterClusterTraces) + len(plan.DecorativeTraces)
-	return canvas.Finish(ctx, boardScene(o, plan, metadata)), len(plan.Components), bundles, nil
+	scene := canvas.Finish(ctx, boardScene(o, plan, metadata))
+	scene = o.FrameOptions.Apply(ctx, scene, frameDesign(o, plan.facts(len(topSources)+len(bottomSources))))
+	return scene, len(plan.Components), bundles, nil
 }
 
 func buildBoard(
