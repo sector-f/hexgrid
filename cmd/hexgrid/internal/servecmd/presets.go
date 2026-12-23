@@ -40,9 +40,9 @@ type colorPreset struct {
 	// selects a transparent background.
 	Background string `json:"background"`
 	// TileColor and TileVariation are the settings of the mosaic and regions
-	// tiles. The default preset holds the usual tiles, which are dark. A preset
-	// with a light background sets its own, and the other presets leave them
-	// empty.
+	// tiles. The default preset holds the usual tiles, which are dark gray. A
+	// preset sets its own if these do not suit its background, for example
+	// because the background is light, and the other presets leave them empty.
 	TileColor     string  `json:"tileColor,omitempty"`
 	TileVariation float64 `json:"tileVariation,omitempty"`
 }
@@ -62,6 +62,11 @@ var sharedColorPresets = []colorPreset{
 	{Name: "blueprint", Label: "Blueprint (white on blue)", Base: "#dfe9ff", Accent: "#ffffff", Grid: "#2a4f8f", Background: "#0e2a5c"},
 	{Name: "paper", Label: "Paper (navy and red on cream)", Base: "#16213f", Accent: "#cf2f1f", Grid: "#cfc6b0", Background: "#f2ead8", TileColor: "#ece3cf", TileVariation: 0.08},
 	{Name: "print", Label: "Print (teal and orange on cream)", Base: "#0a4a52", Accent: "#d63f17", Grid: "#d6ccb4", Background: "#f5eedf", TileColor: "#ece3cf", TileVariation: 0.08},
+	// These three have the colors of a circuit board: white silkscreen, gold
+	// contacts, and copper that shows through the solder mask.
+	{Name: "board-black", Label: "Black board (white and gold)", Base: "#ecece6", Accent: "#dcab52", Grid: "#322d2d", Background: "#141417", TileColor: "#231f20", TileVariation: 0.08},
+	{Name: "board-blue", Label: "Blue board (white and gold)", Base: "#f0f0ec", Accent: "#e0b056", Grid: "#2058b8", Background: "#0c2a78", TileColor: "#143f94", TileVariation: 0.08},
+	{Name: "board-green", Label: "Green board (white and gold)", Base: "#eef0ea", Accent: "#e0b056", Grid: "#1f7a48", Background: "#06452b", TileColor: "#0f5c37", TileVariation: 0.08},
 }
 
 // pageColorPresets returns the preset menu of one generator page. The menu

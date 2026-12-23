@@ -216,16 +216,30 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 	}
 }
 
-// TestLightPresetsHaveLightTiles checks that a preset sets the tiles exactly if
-// its background is light, because the usual tiles are dark.
-func TestLightPresetsHaveLightTiles(t *testing.T) {
-	for _, preset := range sharedColorPresets {
-		light := preset.Background > "#8"
-		if tiles := preset.TileColor != "" && preset.TileVariation > 0; tiles != light {
-			t.Errorf("preset %q has the background %q, tile color %q, and tile variation %g", preset.Name, preset.Background, preset.TileColor, preset.TileVariation)
+// TestPresetTilesSuitTheBackground checks that every preset with a light
+// background sets its own tiles, because the usual tiles are dark, and that the
+// tiles of a preset are about as bright as its background.
+func TestPresetTilesSuitTheBackground(t *testing.T) {
+	brightness := func(color string) int {
+		var r, g, b int
+		if _, err := fmt.Sscanf(color, "#%02x%02x%02x", &r, &g, &b); err != nil {
+			t.Fatalf("invalid color %q: %v", color, err)
 		}
-		if light && preset.TileColor < "#8" {
-			t.Errorf("preset %q has the dark tile color %q", preset.Name, preset.TileColor)
+		return (r + g + b) / 3
+	}
+	for _, preset := range sharedColorPresets {
+		if (preset.TileColor != "") != (preset.TileVariation > 0) {
+			t.Errorf("preset %q has the tile color %q and the tile variation %g, want both or neither", preset.Name, preset.TileColor, preset.TileVariation)
+		}
+		background := brightness(preset.Background)
+		if preset.TileColor == "" {
+			if background > 0x80 {
+				t.Errorf("preset %q has a light background and no tiles of its own", preset.Name)
+			}
+			continue
+		}
+		if tiles := brightness(preset.TileColor); max(tiles-background, background-tiles) > 40 {
+			t.Errorf("preset %q has the background %q and the tile color %q, which differ too much in brightness", preset.Name, preset.Background, preset.TileColor)
 		}
 	}
 }

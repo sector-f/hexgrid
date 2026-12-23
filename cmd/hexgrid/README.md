@@ -469,7 +469,7 @@ A generator page has a control for every flag of the generator, and it redraws t
 
 - **Save SVG** downloads the image in the preview.
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
-- **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Default colors preset restores the generator's own colors.
+- **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors.
 
 To zoom the preview, use the mouse wheel, a trackpad pinch, or the + and - keys. Drag the preview to pan it, and press 0 or double-click to fit the whole image in the view again.
 
