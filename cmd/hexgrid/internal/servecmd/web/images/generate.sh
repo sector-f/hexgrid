@@ -53,6 +53,11 @@ dark='#0b0b16'
   --scale 1.25 --label-font 'DejaVu Sans Mono' \
   -o console.svg
 
+./hexgrid stack --seed 2 -W 10 -H 6 --background "$dark" \
+  --base-color '#a48bff' --accent-color '#3df2b4' --accent-glow \
+  --structure pair --layer-count 3 \
+  -o stack.svg
+
 ./hexgrid truchet --seed 42 -W 10 -H 6 --background "$dark" \
   --base-color '#20c4b0' --accent-color '#f2a541' --accent-glow \
   -o truchet.svg

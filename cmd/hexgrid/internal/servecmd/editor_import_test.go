@@ -24,6 +24,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
 	"github.com/sector-f/hexgrid/generators/sigil"
+	"github.com/sector-f/hexgrid/generators/stack"
 	"github.com/sector-f/hexgrid/generators/truchet"
 	"github.com/sector-f/hexgrid/generators/vault"
 	"github.com/sector-f/hexgrid/generators/virus"
@@ -58,6 +59,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := console.DefaultOptions()
 			o.Seed = &seed
 			return console.GenerateScene(ctx, o)
+		},
+		"stack": func() (hexgrid.Scene, error) {
+			o := stack.DefaultOptions()
+			o.Seed = &seed
+			return stack.GenerateScene(ctx, o)
 		},
 		"district": func() (hexgrid.Scene, error) {
 			o := district.DefaultOptions()

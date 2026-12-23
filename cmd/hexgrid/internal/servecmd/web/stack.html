@@ -1,0 +1,75 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Stack Generator{{end}}
+{{define "subtitle"}}Pull a machine apart into floating circuit layers, and choose what each of them shows.{{end}}
+{{define "accentColors"}}--accent: #a48bff;
+      --accent-hover: #c0aeff;
+      --accent-border: #7259cc;
+      --accent-ink: #100b1f;{{end}}
+{{define "newImageLabel"}}Generate new stack{{end}}
+{{define "seedHint"}}A fixed seed keeps the same stack while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial stack…{{end}}
+{{define "emptyState"}}The generated stack will appear here.{{end}}
+{{define "previewAlt"}}Generated stack SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector stack currently shown in the preview.{{end}}
+{{define "baseColorLabel"}}Layer color{{end}}
+{{define "accentColorLabel"}}Link color{{end}}
+{{define "baseGlowLabel"}}Enable glow on layers{{end}}
+{{define "accentGlowLabel"}}Enable glow on links and hot parts{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          {{template "canvasSizeFields"}}
+          {{template "outlineFields"}}
+          {{template "paletteColorFields" .}}
+          {{template "backgroundFields" "#0b0b16"}}
+        </div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the layer, link, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Stack</div>
+        <div class="fields">
+          <div class="field full"><label for="structure">Structure</label><select id="structure" name="Structure"><option value="auto">Chosen by the seed</option><option value="tower">Tower</option><option value="tiles">Split into tiles</option><option value="stairs">Stairs</option><option value="pyramid">Pyramid</option><option value="pair">Side by side</option><option value="slabs">Crossed slabs</option></select></div>
+          <div class="field"><label for="layerCount">Layer count</label><input id="layerCount" name="LayerCount" type="number" min="2" max="12" step="1" required></div>
+          <div class="field"><label for="linkCount">Links per layer</label><input id="linkCount" name="LinkCount" type="number" min="0" max="100" step="1" required></div>
+        </div>
+        <div class="hint">The stack has fewer layers if they do not fit on the canvas. More layers make every layer smaller, and a tall canvas has room for more of them. Each tile of a split layer has its own links.</div>
+
+        <div class="section-title">Layer contents</div>
+        <div class="fields">
+          <div class="field"><label for="processorWeight">Processor</label><input id="processorWeight" name="ProcessorWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="memoryWeight">Memory</label><input id="memoryWeight" name="MemoryWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="blockWeight">Blocks</label><input id="blockWeight" name="BlockWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="heatWeight">Heat map</label><input id="heatWeight" name="HeatWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="ribbonWeight">Ribbons</label><input id="ribbonWeight" name="RibbonWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field"><label for="meshWeight">Mesh</label><input id="meshWeight" name="MeshWeight" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field full"><label for="routingWeight">Routing</label><input id="routingWeight" name="RoutingWeight" type="number" min="0" max="1000" step="1" required></div>
+        </div>
+        <div class="hint">Each number sets how often a kind of layer appears, relative to the others, and 0 turns a kind off. At least one must be positive. Processors, memory, and blocks rise from their layer, and the other kinds are flat. Raised parts must be able to support the layers above them, so a layer that cannot do that is flat instead.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          {{template "latticeFields"}}
+        </div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well, because every trace must fit inside the small corners of the layers. A stack has no bundles and no terminal pads, so the trace spacing and the terminal settings have no effect.</div>
+
+        <div class="section-title">Layer glow</div>
+        <div class="fields">
+          {{template "baseGlowFields"}}
+        </div>
+
+        <div class="section-title">Link and hot part glow</div>
+        <div class="fields">
+          {{template "accentGlowFields"}}
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          {{template "backgroundGridFields"}}
+        </div>
+
+        <div class="section-title">Frame and wear</div>
+        <div class="fields">
+          {{template "frameFields"}}
+        </div>
+{{end}}

@@ -10,7 +10,7 @@ import (
 // TestOutlineWidthsReachTheGenerators checks that the pages whose generators
 // support an outline pass the outline widths of a request to the generator.
 func TestOutlineWidthsReachTheGenerators(t *testing.T) {
-	const body = `{"TopWidth": 9, "BottomWidth": 6, "Seed": "1", "SeedSet": true}`
+	const body = `{"TopWidth": 7, "BottomWidth": 6, "Seed": "1", "SeedSet": true}`
 	for name, canvas := range map[string]func() (genopts.Canvas, error){
 		"truchet": func() (genopts.Canvas, error) {
 			r, err := decodeTruchetRequest(strings.NewReader(body))
@@ -30,6 +30,14 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 		},
 		"console": func() (genopts.Canvas, error) {
 			r, err := decodeConsoleRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"stack": func() (genopts.Canvas, error) {
+			r, err := decodeStackRequest(strings.NewReader(body))
 			if err != nil {
 				return genopts.Canvas{}, err
 			}
@@ -158,8 +166,8 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 			continue
 		}
-		if c.TopWidth != 9 || c.BottomWidth != 6 {
-			t.Errorf("%s: outline widths = (%g, %g), want (9, 6)", name, c.TopWidth, c.BottomWidth)
+		if c.TopWidth != 7 || c.BottomWidth != 6 {
+			t.Errorf("%s: outline widths = (%g, %g), want (7, 6)", name, c.TopWidth, c.BottomWidth)
 		}
 	}
 }

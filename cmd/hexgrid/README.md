@@ -62,9 +62,9 @@ Most generators share the following flags. The sections about the individual gen
 
 Not every generator has every shared flag:
 
-- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, and console generators has `--orientation`. The city generator always uses the flat orientation, and the other three always use the pointy one.
+- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, console, and stack generators has `--orientation`. The city and stack generators always use the flat orientation, and the other three always use the pointy one.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
-- The motherboard and console generators draw no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The motherboard, console, and stack generators draw no terminal pads, so `--terminal-style` has no effect there. The stack generator draws no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -78,6 +78,7 @@ Not every generator has every shared flag:
 | district | 10 × 8 | `#396CF8` | `#E0399A` | none | `0.22` |
 | city | 10 × 8 | `#2BB3C0` | `#FF3FB4` | none | `0.15` |
 | console | 10 × 8 | `#E8961E` | `#FF3B30` | none | `0.1` |
+| stack | 8 × 12 | `#7B5CF0` | `#2FD6A3` | none | `0.1` |
 | truchet | 10 × 8 | `#20C4B0` | `#F2A541` | none | `0.16` |
 | drainage | 10 × 8 | `#4C9BE8` | `#E8E04C` | none | `0.16` |
 | dendrite | 10 × 8 | `#A66CFF` | `#7DF9FF` | none | `0.16` |
@@ -232,6 +233,18 @@ Draws the control console of an unknown machine. See the [console README](../../
 | `--patch-weight` | `2` | The same for panels with loose patch cords. `--wiring patch-bays` ignores it and places its own patch bays. |
 | `--labels` | `true` | Gives most of the larger panels a name. Pass `--labels=false` to turn the labels off. |
 | `--label-font`, `--label-font-size` | `monospace`, `7` | Font family and size, in points, of the labels. |
+
+### `hexgrid stack`
+
+Draws an exploded view of a machine. See the [stack README](../../generators/stack/README.md).
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--structure` | `auto` | `tower`, `tiles`, `stairs`, `pyramid`, `pair`, or `slabs`. With `auto`, the seed chooses one of them. |
+| `--layer-count` | `5` | Number of layers, from 2 to 12. The stack has fewer if they do not fit on the canvas. |
+| `--link-count` | `7` | Number of vertical links that the generator tries to draw from each layer, or from each tile of a layer, to the one above, from 0 to 100. |
+| `--processor-weight`, `--memory-weight`, `--block-weight` | `2`, `2`, `3` | How often these raised kinds of layers appear, relative to the other kinds, from 0 to 1000. |
+| `--heat-weight`, `--ribbon-weight`, `--mesh-weight`, `--routing-weight` | `2`, `2`, `2`, `2` | The same for the flat kinds of layers. |
 
 ### `hexgrid truchet`
 
