@@ -11,6 +11,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/circuit"
+	"github.com/sector-f/hexgrid/generators/city"
 	"github.com/sector-f/hexgrid/generators/contour"
 	"github.com/sector-f/hexgrid/generators/dendrite"
 	"github.com/sector-f/hexgrid/generators/district"
@@ -52,6 +53,7 @@ var sceneImporters = map[string]sceneImporter{
 			return scene, err
 		}),
 	"motherboard": importerFor("motherboard", motherboard.OptionsFromMetadata, motherboard.ErrAlgorithmVersionMismatch, checkMotherboardLimits, motherboard.GenerateScene),
+	"city":        importerFor("city", city.OptionsFromMetadata, city.ErrAlgorithmVersionMismatch, checkCityLimits, city.GenerateScene),
 	"district":    importerFor("district", district.OptionsFromMetadata, district.ErrAlgorithmVersionMismatch, checkDistrictLimits, district.GenerateScene),
 	"truchet":     importerFor("truchet", truchet.OptionsFromMetadata, truchet.ErrAlgorithmVersionMismatch, checkTruchetLimits, truchet.GenerateScene),
 	"drainage":    importerFor("drainage", drainage.OptionsFromMetadata, drainage.ErrAlgorithmVersionMismatch, checkDrainageLimits, drainage.GenerateScene),

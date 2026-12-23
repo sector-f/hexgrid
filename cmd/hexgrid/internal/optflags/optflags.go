@@ -31,13 +31,13 @@ func NoticeContext(cmd *cobra.Command) context.Context {
 // BindCanvas defines --width (-W), --height (-H), --orientation, and
 // --background, which write into c.
 func BindCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
-	BindPointyCanvas(flags, c)
+	BindFixedCanvas(flags, c)
 	flags.StringVar(&c.Orientation, "orientation", c.Orientation, "Hexagon orientation: 'pointy' or 'flat'.")
 }
 
-// BindPointyCanvas defines the flags of BindCanvas except --orientation, for a
-// generator that draws only pointy hexagons.
-func BindPointyCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
+// BindFixedCanvas defines the flags of BindCanvas except --orientation, for a
+// generator that supports only one orientation.
+func BindFixedCanvas(flags *pflag.FlagSet, c *genopts.Canvas) {
 	flags.Float64VarP(&c.Width, "width", "W", c.Width, "Canvas width in inches.")
 	flags.Float64VarP(&c.Height, "height", "H", c.Height, "Canvas height in inches.")
 	flags.Float64Var(&c.Scale, "scale", c.Scale, "Size of the parts of the design; a larger scale gives fewer and larger parts on the same canvas. It enlarges the finished design, so it also multiplies the sizes that other flags set, such as --pitch, but not the canvas size or the outline widths. 0 means the normal size, 1.")

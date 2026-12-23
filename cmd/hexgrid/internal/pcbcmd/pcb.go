@@ -47,7 +47,7 @@ func bindPCBFlags(flags *pflag.FlagSet) *pcbFlags {
 	opts := &f.cli
 
 	flags.StringVarP(&opts.Output, "output", "o", opts.Output, "Output SVG filename.")
-	optflags.BindPointyCanvas(flags, &opts.Generator.Canvas)
+	optflags.BindFixedCanvas(flags, &opts.Generator.Canvas)
 	optflags.BindOutline(flags, &opts.Generator.Canvas)
 	optflags.BindPalette(flags, &opts.Generator.Palette, "Color for ordinary components, source contacts, and signal traces.", "Color exclusively for power feeds and connected power-entry cores.")
 	optflags.BindLattice(flags, &opts.Generator.Lattice)

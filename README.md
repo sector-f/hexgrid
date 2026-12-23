@@ -1,6 +1,6 @@
 # hexgrid
 
-hexgrid draws artwork on a hexagonal grid and saves it as SVG files. It has fourteen *generators*, each of which makes a different kind of picture from random choices, and an editor in which you can draw a picture by hand. The `hexgrid` program runs the generators from the command line or from a web page in your browser, and the Go packages in this repository let your own programs do the same.
+hexgrid draws artwork on a hexagonal grid and saves it as SVG files. It has sixteen *generators*, each of which makes a different kind of picture from random choices, and an editor in which you can draw a picture by hand. The `hexgrid` program runs the generators from the command line or from a web page in your browser, and the Go packages in this repository let your own programs do the same.
 
 Click a picture to read about its generator:
 
@@ -13,7 +13,7 @@ Click a picture to read about its generator:
 | [![Sigil](cmd/hexgrid/internal/servecmd/web/images/sigil.svg)](generators/sigil/README.md)<br>[**Sigil**](generators/sigil/README.md) draws a symmetric emblem. | [![Hive](cmd/hexgrid/internal/servecmd/web/images/hive.svg)](generators/hive/README.md)<br>[**Hive**](generators/hive/README.md) draws clusters of honeycomb. |
 | [![Contour](cmd/hexgrid/internal/servecmd/web/images/contour.svg)](generators/contour/README.md)<br>[**Contour**](generators/contour/README.md) draws a topographic map. | [![Landscape](cmd/hexgrid/internal/servecmd/web/images/landscape.svg)](generators/landscape/README.md)<br>[**Landscape**](generators/landscape/README.md) draws a landscape as a halftone. |
 | [![Fault](cmd/hexgrid/internal/servecmd/web/images/fault.svg)](generators/fault/README.md)<br>[**Fault**](generators/fault/README.md) draws cracks that break a regular pattern. | [![Pulse](cmd/hexgrid/internal/servecmd/web/images/pulse.svg)](generators/pulse/README.md)<br>[**Pulse**](generators/pulse/README.md) draws colliding ripples. |
-| [![Virus](cmd/hexgrid/internal/servecmd/web/images/virus.svg)](generators/virus/README.md)<br>[**Virus**](generators/virus/README.md) draws a virus that spreads through a network. |   |
+| [![Virus](cmd/hexgrid/internal/servecmd/web/images/virus.svg)](generators/virus/README.md)<br>[**Virus**](generators/virus/README.md) draws a virus that spreads through a network. | [![City](cmd/hexgrid/internal/servecmd/web/images/city.svg)](generators/city/README.md)<br>[**City**](generators/city/README.md) draws an isometric city. |
 
 ## Requirements
 
@@ -115,7 +115,7 @@ When you ask for a number of things, such as connections, clusters, or vaults, t
 
 ### Orientation
 
-By default, each hexagon has a point at the top. Pass `--orientation flat` to give each hexagon a flat side at the top instead. The grid then has vertical lines instead of horizontal ones, so the straight runs of the design turn by 90 degrees. The PCB and motherboard generators support only the default orientation.
+By default, each hexagon has a point at the top. Pass `--orientation flat` to give each hexagon a flat side at the top instead. The grid then has vertical lines instead of horizontal ones, so the straight runs of the design turn by 90 degrees. The PCB and motherboard generators support only the default orientation. The city generator supports only the flat one, and it uses it by default.
 
 ### Shaped canvas
 

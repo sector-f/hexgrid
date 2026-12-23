@@ -12,6 +12,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/circuit"
+	"github.com/sector-f/hexgrid/generators/city"
 	"github.com/sector-f/hexgrid/generators/contour"
 	"github.com/sector-f/hexgrid/generators/dendrite"
 	"github.com/sector-f/hexgrid/generators/district"
@@ -46,6 +47,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o.Seed = &seed
 			scene, _, _, err := pcb.GenerateScene(ctx, o)
 			return scene, err
+		},
+		"city": func() (hexgrid.Scene, error) {
+			o := city.DefaultOptions()
+			o.Seed = &seed
+			return city.GenerateScene(ctx, o)
 		},
 		"district": func() (hexgrid.Scene, error) {
 			o := district.DefaultOptions()

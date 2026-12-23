@@ -39,7 +39,7 @@ func bindMotherboardFlags(flags *pflag.FlagSet) *motherboardFlags {
 	opts := &f.cli.Generator
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
-	optflags.BindPointyCanvas(flags, &opts.Canvas)
+	optflags.BindFixedCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the contacts, and of the clusters before their hue variation.", "Color of the power feeds and the inter-cluster traces.")
 	optflags.BindLattice(flags, &opts.Lattice)

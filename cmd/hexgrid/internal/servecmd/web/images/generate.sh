@@ -39,6 +39,13 @@ dark='#0b0b16'
   --base-color '#396cf8' --accent-color '#e0399a' --accent-glow \
   -o district.svg
 
+# The city image uses a coarser pitch than the default, so that its buildings
+# are large enough to read on a small card.
+./hexgrid city --seed 7 -W 10 -H 6 --background "$dark" \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' --accent-glow \
+  --pitch 0.18 --park-weight 4 \
+  -o city.svg
+
 ./hexgrid truchet --seed 42 -W 10 -H 6 --background "$dark" \
   --base-color '#20c4b0' --accent-color '#f2a541' --accent-glow \
   -o truchet.svg

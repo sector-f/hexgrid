@@ -146,7 +146,7 @@ func TestEditorKeepsTheFrame(t *testing.T) {
 // checks that the editor shows the same labels.
 func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
 	for _, generator := range []string{
-		"circuit", "contour", "dendrite", "district", "drainage", "fault", "hive", "landscape",
+		"circuit", "city", "contour", "dendrite", "district", "drainage", "fault", "hive", "landscape",
 		"motherboard", "pcb", "pulse", "sigil", "truchet", "vault", "virus",
 	} {
 		t.Run(generator, func(t *testing.T) {

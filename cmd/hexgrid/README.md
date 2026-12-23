@@ -62,7 +62,7 @@ Most generators share the following flags. The sections about the individual gen
 
 Not every generator has every shared flag:
 
-- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB and motherboard generators has `--orientation`.
+- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, and city generators has `--orientation`. The city generator always uses the flat orientation, and the other two always use the pointy one.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
 - The motherboard generator draws no terminal pads, so `--terminal-style` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
@@ -76,6 +76,7 @@ Not every generator has every shared flag:
 | pcb | 10 × 8 | `#396CF8` | `#FF6A00` | none | `0.5` |
 | motherboard | 10 × 8 | `#396CF8` | `#FF6A00` | none | `0.5` |
 | district | 10 × 8 | `#396CF8` | `#E0399A` | none | `0.22` |
+| city | 10 × 8 | `#2BB3C0` | `#FF3FB4` | none | `0.15` |
 | truchet | 10 × 8 | `#20C4B0` | `#F2A541` | none | `0.16` |
 | drainage | 10 × 8 | `#4C9BE8` | `#E8E04C` | none | `0.16` |
 | dendrite | 10 × 8 | `#A66CFF` | `#7DF9FF` | none | `0.16` |
@@ -193,6 +194,22 @@ Draws a map of a city. See the [district README](../../generators/district/READM
 | `--border-step` | `3` | Shortest run of a border between two turns, from 1 to 4 grid steps. |
 | `--building-density` | `0.55` | Probability that a free cell in a street-grid district holds a building. |
 | `--min-street-spacing`, `--max-street-spacing` | `2`, `4` | Range of the distance between streets in a street-grid district, from 2 to 8 grid steps. |
+
+### `hexgrid city`
+
+Draws an isometric city. See the [city README](../../generators/city/README.md). One step is the length of `--pitch`.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--layout` | `page` | `page` fills the canvas, and `block` draws a square piece of the city on a base. |
+| `--district-count` | `8` | Approximate number of districts. With `page`, it is the number that the ground on the canvas would hold if no building hid any of it. |
+| `--downtown-weight`, `--housing-weight`, `--industrial-weight`, `--data-weight`, `--park-weight` | `3`, `3`, `2`, `1`, `2` | Relative shares of the ground that the five kinds of districts cover. |
+| `--min-buildings`, `--max-buildings` | `2`, `6` | Range of the number of buildings that the generator tries to fit in each district. |
+| `--min-height`, `--max-height` | `4`, `30` | Range of the building heights, from 2 to 120 steps. |
+| `--street-width` | `3` | Width of the streets inside the districts, from 2 to 8 steps. The highways are wider. |
+| `--window-density` | `0.6` | How many of the windows exist, from 0 to 1. |
+| `--outline-lines` | `2` | Number of parallel traces along the edges where a building stands in front of something else, from 1 to 3. |
+| `--highway-lines` | `3` | Number of parallel traces in each highway, from 0 to 3. |
 
 ### `hexgrid truchet`
 

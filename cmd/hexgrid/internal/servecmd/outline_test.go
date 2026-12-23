@@ -20,6 +20,14 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"city": func() (genopts.Canvas, error) {
+			r, err := decodeCityRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 		"district": func() (genopts.Canvas, error) {
 			r, err := decodeDistrictRequest(strings.NewReader(body))
 			if err != nil {
