@@ -407,6 +407,10 @@ Draws a virus that spreads through a network. See the [virus README](../../gener
 | `--origin-label` | `ORIGIN` | Text of the label beside the first infected device. An empty text leaves out the label. |
 | `--host-labels` | `false` | Labels the switches and the databases with host names. |
 | `--label-font`, `--label-font-size` | `monospace`, `5` | Font family of the labels, and their size in points. |
+| `--frame` | `none` | Border with text around the design: `none`; `schematic`, a technical drawing with a title block; or `hud`, corner brackets with lines of text. |
+| `--frame-title`, `--frame-subtitle` | from the design | Title and subtitle of the frame. An empty text hides them. |
+| `--frame-label` | none | Text of one label of the frame, as `NAME=TEXT`. You can repeat the flag. An empty text hides the label, and a new name adds one. The frame has room for 8 facts. |
+| `--wear` | `0` | How worn the print looks, from 0 to 1. |
 
 The labels need Fontconfig. The generator leaves out any label that would overlap a device, a trace, or another label.
 
@@ -468,6 +472,8 @@ The eye button hides a layer, and Save SVG leaves hidden layers out of the image
 
 #### Saving and opening
 
+The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported virus image shows the facts that the generator knows, such as the number of infected hosts. If you change the components or the traces, the editor cannot check those facts, so the frame leaves them out and shows the number of parts and the new trace length instead. Undoing the change brings the facts back, and text that you typed always stays.
+
 Save SVG downloads the rendered image, and the SVG also records the drawing, so Open SVG can load the file back into the editor.
 
 Open SVG also opens an image from any generator except the landscape generator. The server runs the generator again with the options and the seed that the SVG records, and it converts the result into layers. If a different version of the generator made the SVG, the result can differ from the image, and the editor shows a warning. Some generators end traces at cells that hold no visible component. The editor then puts invisible components on those cells, in a hidden layer named "Hidden anchors", so that the traces still end where they ended in the image.
@@ -495,6 +501,8 @@ curl -X POST http://127.0.0.1:8080/api/pcb/generate \
 ```
 
 The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-separated string, and it uses `FontColor` only if the request also sets `FontColorSpecified` to `true`.
+
+The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
 If a request fails, the response holds a JSON object whose `error` field describes the problem. The server returns status `400` for an invalid request or a request that exceeds a [limit](#limits), and status `422` if the generator cannot produce an image from valid options.
 

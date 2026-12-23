@@ -33,6 +33,8 @@ type Options struct {
 	genopts.Lattice
 	// BackgroundGrid controls the background hexagon grid.
 	genopts.BackgroundGrid
+	// FrameOptions holds the frame around the design and the wear of the print.
+	genopts.FrameOptions
 
 	// Subnets is the number of subnets that the generator tries to place. It
 	// places fewer if the canvas has no room for more.
@@ -191,6 +193,9 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, err
 	}
 	if o.BackgroundGrid, err = o.BackgroundGrid.Normalize(); err != nil {
+		return o, err
+	}
+	if o.FrameOptions, err = o.FrameOptions.Normalize(); err != nil {
 		return o, err
 	}
 

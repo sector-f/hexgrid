@@ -41,6 +41,8 @@ type generateResponse struct {
 	SVG string `json:"svg"`
 	// Notices describes the options that the generator adjusted.
 	Notices []string `json:"notices,omitempty"`
+	// Frame describes the automatic texts of the frame, if there is one.
+	Frame []frameField `json:"frame,omitempty"`
 }
 
 // pageData is the data of a generator page's template.

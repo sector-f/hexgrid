@@ -189,6 +189,9 @@ type Layer struct {
 // and then the terminal pads. A layer whose GlowStyle has white cores draws its
 // labels last.
 //
+// If the scene has a Frame, the renderer draws the tiles, the grid, and the
+// layers smaller, inside the frame. The background still fills the canvas.
+//
 // If Outline does not cover the whole canvas, the renderer fills only the
 // outline with the background color, and it clips the grid and the layers to
 // the outline, so that lines that run past a slanted side end at that side.
@@ -208,6 +211,10 @@ type Scene struct {
 	// tile styles that color regions draw them.
 	Regions []Region
 	Layers  []Layer
+	// Frame is the border with text around the design.
+	Frame Frame
+	// Wear removes parts of the design and of the frame.
+	Wear Wear
 
 	ComponentStrokeWidth        float64
 	ComponentMiddleHexagonScale float64
@@ -469,6 +476,14 @@ func Render(scene Scene) string {
 		canvas.Gend()
 	}
 
+	if scene.Wear.Amount > 0 {
+		canvas.Group(fmt.Sprintf(`mask="url(#%s)"`, wearMaskID))
+	}
+	framed := scene.Frame.Style != ""
+	if framed {
+		canvas.Group(frameTransform(scene)...)
+	}
+
 	// The viewport crops whatever runs past the edges of the canvas. If the
 	// outline is narrower than the canvas, a clip path crops whatever runs past
 	// the outline in the same way.
@@ -490,8 +505,15 @@ func Render(scene Scene) string {
 	if outlined {
 		canvas.Gend()
 	}
+	if framed {
+		canvas.Gend()
+		drawFrame(canvas, scene)
+	}
+	if scene.Wear.Amount > 0 {
+		canvas.Gend()
+	}
 	canvas.End()
-	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene)+tileDefinitions(scene)+outlineDefinitions(scene))
+	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene)+tileDefinitions(scene)+outlineDefinitions(scene)+frameDefinitions(scene)+wearDefinitions(scene))
 }
 
 // layerColor returns the color in which the renderer draws the layer's traces,

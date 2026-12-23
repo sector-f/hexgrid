@@ -87,3 +87,21 @@ This image uses flat hexagons, cyan and magenta, a glow on the network, and a di
 This image puts a clear design in front of quiet tiles. `--tile-opacity 0.2` makes the `holo` tiles faint. Both glows have the `laser` style and a blur radius of only 0.011 inches, so the lines stay sharp. The accent glow has an opacity of 0.41 and the base glow only 0.16, so the infection stands out from the clean network.
 
 ![Tight glow over faint tiles](15-tight-glow.svg)
+
+## Schematic frame
+
+`--frame schematic` puts the design into a technical drawing whose title block describes the outbreak. The design keeps its layout and shrinks to fit. This image and the next two are 18 by 24 inches, and `--scale 2.4 --line-weight 2` sizes the design for a poster.
+
+![Schematic frame](16-schematic.svg)
+
+## HUD frame
+
+This is the same design with `--frame hud`. `--frame-title 'Zero day'` replaces the title, and `--frame-label STEP=` hides the step.
+
+![HUD frame](17-hud.svg)
+
+## Worn print
+
+This is the same design again, in ink colors on cream paper. `--wear 0.4` chips and scratches the drawing and its frame.
+
+![Worn print](18-worn-print.svg)

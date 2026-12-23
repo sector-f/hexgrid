@@ -1,4 +1,5 @@
 import { editorImportKey } from './editorlink.js';
+import { createFrameSettings } from './frame.js';
 import { applyColorPreset, colorPresets } from './presets.js';
 import { syncTileInputs } from './tiles.js';
 import { createZoom } from './zoom.js';
@@ -21,13 +22,14 @@ const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
 
 // The settings form holds these inputs. Each input's id is also its
 // field name in the request that the server renders.
-const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileOpacity', 'tileDamage', 'tileSeed', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap'];
+const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileOpacity', 'tileDamage', 'tileSeed', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap', 'wear', 'wearSeed'];
 // regionTiles lists the background tiles that show the regions of a design.
 const regionTiles = ['regions', 'shield', 'holo'];
 const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
 // settingInputs lists every input of the settings form. An undo step
 // that replaces the settings records the values of these inputs.
-const settingInputs = [...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'backgroundTiles', 'tileColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor'];
+const settingInputs = [...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'backgroundTiles', 'tileColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor', 'frame', 'frameColor', 'frameAccentColor'];
+const frameStyles = ['schematic', 'hud'];
 // insideLabelScale is the size of the area at the center of a component
 // where a click of the label tool puts the label inside the component, as
 // a fraction of the component's radius.
@@ -59,8 +61,10 @@ const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace'
 // directions of the neighbor that the side faces, so the label stays on
 // the same side relative to the grid if the orientation changes. The
 // regions come from the generator that made the design, and only the
-// background tiles show them.
-let doc = { layers: [], components: [], traces: [], labels: [], regions: [] };
+// background tiles show them. The frameSource also comes from the generator. It
+// holds what the frame tells about the design, and it is null for a drawing that
+// did not come from a generator.
+let doc = { layers: [], components: [], traces: [], labels: [], regions: [], frameSource: null };
 // Each entry of the undo and redo stacks is { doc, settings }, where doc
 // is a snapshot of the drawing. Most steps change only the drawing, and
 // their settings are null. A step that replaces the settings too, such as
@@ -110,6 +114,11 @@ let renderedLabels = [];
 // view is the part of the canvas that is in view, in inches. The zoom
 // sets it.
 let view = null;
+// placement is where the last image shows the design: the position of its top
+// left corner on the page, in inches, and its scale. A frame shrinks the design
+// and moves it. The editor keeps the design at its own size and position, and it
+// places the image so that the two match.
+let placement = { x: 0, y: 0, scale: 1 };
 let renderTimer = null;
 let rendering = false;
 let renderPending = false;
@@ -122,6 +131,9 @@ function setStatus(message, isError = false) {
   status.textContent = message;
   status.classList.toggle('error', isError);
 }
+
+// frameSettings runs the frame menu and the labels of the frame.
+const frameSettings = createFrameSettings({ changed: () => settingsChanged() });
 
 // ---- Grid geometry ----
 
@@ -523,9 +535,11 @@ function placeComponent(cell) {
 function snapshot() { return JSON.stringify(doc); }
 
 // settingsSnapshot returns the value of every input of the settings
-// form, keyed by the input's id.
+// form, keyed by the input's id, and the labels of the frame.
 function settingsSnapshot() {
-  return Object.fromEntries(settingInputs.map(id => [id, el(id).type === 'checkbox' ? el(id).checked : el(id).value]));
+  const settings = Object.fromEntries(settingInputs.map(id => [id, el(id).type === 'checkbox' ? el(id).checked : el(id).value]));
+  settings.frameLabels = frameSettings.labels();
+  return settings;
 }
 
 function restoreSettings(settings) {
@@ -533,6 +547,7 @@ function restoreSettings(settings) {
     if (el(id).type === 'checkbox') el(id).checked = settings[id];
     else el(id).value = settings[id];
   }
+  frameSettings.setLabels(settings.frameLabels);
 }
 
 // pushUndo adds an undo step that restores the drawing snapshot state. If
@@ -1245,17 +1260,31 @@ function settingsChanged() {
   syncTiles();
   el('backgroundColorField').hidden = el('backgroundMode').value !== 'custom';
   el('labelColor').disabled = !el('labelColorEnabled').checked;
+  frameSettings.sync();
   geometry = readGeometry();
   if (geometry.valid) {
-    el('pageOutline').setAttribute('width', geometry.width);
-    el('pageOutline').setAttribute('height', geometry.height);
-    // setContent calls applyView, which draws the guides.
-    zoom.setContent(geometry.width, geometry.height);
+    showPage();
   } else {
     drawGuides();
   }
   drawMarks();
   scheduleRender();
+}
+
+// pageBounds returns the bounds of the page in the coordinates of the design.
+// Without a frame, they are the bounds of the design.
+function pageBounds(width, height) {
+  const { x, y, scale } = placement;
+  // Subtracting from 0 avoids -0.
+  return { x: 0 - x / scale, y: 0 - y / scale, width: width / scale, height: height / scale };
+}
+
+// showPage fits the outline of the page and the zoom to the page.
+function showPage() {
+  const page = pageBounds(geometry.width, geometry.height);
+  for (const [name, value] of Object.entries(page)) el('pageOutline').setAttribute(name, value);
+  // setContent draws the guides.
+  zoom.setContent(page.width, page.height, page.x, page.y);
 }
 
 function collectRequest() {
@@ -1275,6 +1304,11 @@ function collectRequest() {
   request.traces = doc.traces;
   request.labels = doc.labels;
   request.regions = doc.regions;
+  request.frame = el('frame').value;
+  request.frameColor = el('frameColor').value;
+  request.frameAccentColor = el('frameAccentColor').value;
+  request.frameLabels = frameSettings.labels();
+  request.frameSource = doc.frameSource;
   return request;
 }
 
@@ -1305,6 +1339,14 @@ function loadSettings(layout) {
   // A layout from before the background tiles existed has none.
   el('backgroundTiles').value = ['mosaic', ...regionTiles].includes(layout.backgroundTiles) ? layout.backgroundTiles : 'none';
   if (typeof layout.tileColor === 'string') el('tileColor').value = layout.tileColor;
+  // A layout from before the frame existed has no frame and no wear.
+  el('frame').value = frameStyles.includes(layout.frame) ? layout.frame : 'none';
+  if (typeof layout.wear !== 'number') el('wear').value = 0;
+  if (typeof layout.wearSeed !== 'number') el('wearSeed').value = 0;
+  el('frameColor').value = layout.frameColor || doc.layers[0].color;
+  el('frameAccentColor').value = layout.frameAccentColor || (doc.layers[1] || doc.layers[0]).color;
+  frameSettings.setLabels((Array.isArray(layout.frameLabels) ? layout.frameLabels : []).filter(label => label && label.name)
+    .map(label => ({ name: String(label.name), text: String(label.text ?? '') })));
   if (typeof layout.labelFontFamily === 'string') el('labelFontFamily').value = layout.labelFontFamily;
   // An empty label color means that each label uses the color of its
   // layer.
@@ -1312,6 +1354,22 @@ function loadSettings(layout) {
     el('labelColorEnabled').checked = paintPattern.test(layout.labelColor);
     el('labelColor').value = el('labelColorEnabled').checked ? layout.labelColor : doc.layers[0].color;
   }
+}
+
+// frameSourceOf copies what the generator of a design told about it, or returns
+// null if the layout has no such data.
+function frameSourceOf(source) {
+  if (!source || !Array.isArray(source.fields)) return null;
+  return {
+    fields: source.fields.filter(field => field && field.name).map(field => ({
+      role: String(field.role),
+      name: String(field.name),
+      text: String(field.text ?? ''),
+      measure: String(field.measure ?? '')
+    })),
+    code: String(source.code ?? '0'),
+    drawing: String(source.drawing ?? '')
+  };
 }
 
 // loadDrawing copies the layers, components, traces, and labels of a
@@ -1350,7 +1408,8 @@ function loadDrawing(layout) {
     regions: (Array.isArray(layout.regions) ? layout.regions : []).filter(region => region && paintPattern.test(region.color)).map(region => ({
       color: region.color,
       runs: (Array.isArray(region.runs) ? region.runs : []).filter(run => Array.isArray(run) && run.length === 4).map(run => run.map(Number))
-    }))
+    })),
+    frameSource: frameSourceOf(layout.frameSource)
   };
   for (const l of Array.isArray(layout.labels) ? layout.labels : []) {
     const label = {
@@ -1408,7 +1467,7 @@ async function render() {
       throw new Error(body.error || 'Rendering failed.');
     }
     if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
-    await showImage(body.svg, request.width, request.height);
+    await showImage(body.svg, request.width, request.height, body.design);
     if (renderPending) return;
     currentSVG = body.svg;
     renderedCenterlines = Array.isArray(body.centerlines) ? body.centerlines : [];
@@ -1416,6 +1475,7 @@ async function render() {
     renderedLabelBounds = Array.isArray(body.labels) ? body.labels : [];
     renderedLabels = sentLabels;
     drawMarks();
+    frameSettings.showFields(body.frame);
     el('saveButton').disabled = false;
     const misplaced = misplacedLabels();
     if (misplaced.length === 1) {
@@ -1424,7 +1484,7 @@ async function render() {
     } else if (misplaced.length > 1) {
       setStatus(misplaced.length + ' labels do not fit where you placed them, so the renderer leaves them out of the image.', true);
     } else {
-      setStatus('Up to date');
+      setStatus(['Up to date', ...(body.notices || [])].join('. '));
     }
   } catch (error) {
     if (!renderPending) setStatus(error.message || 'Rendering failed.', true);
@@ -1435,15 +1495,18 @@ async function render() {
 }
 
 // showImage loads the SVG in the background and then shows it, so that
-// the canvas does not flicker while the new image loads.
-function showImage(svg, width, height) {
+// the canvas does not flicker while the new image loads. design is where the
+// image shows the design.
+function showImage(svg, width, height, design) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
     const image = new Image();
     image.onload = () => {
       rendered.setAttribute('href', url);
-      rendered.setAttribute('width', width);
-      rendered.setAttribute('height', height);
+      const moved = JSON.stringify(design) !== JSON.stringify(placement);
+      placement = design;
+      for (const [name, value] of Object.entries(pageBounds(width, height))) rendered.setAttribute(name, value);
+      if (moved && geometry.valid) showPage();
       if (imageURL) URL.revokeObjectURL(imageURL);
       imageURL = url;
       resolve();
@@ -1818,7 +1881,7 @@ form.addEventListener('change', settingsChanged);
 el('colorPreset').addEventListener('change', event => {
   const preset = colorPresets.find(p => p.name === event.target.value);
   if (!preset) return;
-  applyColorPreset(preset.name, { grid: 'gridColor' });
+  applyColorPreset(preset.name, { grid: 'gridColor', base: 'frameColor', accent: 'frameAccentColor' });
   commit(() => {
     doc.layers[0].color = preset.base;
     if (doc.layers[1]) doc.layers[1].color = preset.accent;

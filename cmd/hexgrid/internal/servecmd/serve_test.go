@@ -227,6 +227,8 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 			if test.path == "/circuit" {
 				delete(fields, "LabelWordList")
 			}
+			// frame.js sends the labels of the frame from rows that it creates.
+			delete(fields, "FrameLabels")
 			// The PCB and motherboard generators draw only pointy hexagons, so
 			// their pages have no orientation input.
 			if test.path == "/pcb" || test.path == "/motherboard" {

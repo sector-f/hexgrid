@@ -121,6 +121,21 @@ By default, each hexagon has a point at the top. Pass `--orientation flat` to gi
 
 `--top-width` and `--bottom-width` narrow the top or the bottom of the design, so that the design fills a trapezoid instead of a rectangle, such as the back panel of a jacket. Each flag sets the width of one edge in inches. The generator places everything inside the trapezoid, and the image fills only the trapezoid with the background color.
 
+### Frame and wear
+
+So far, only the virus generator has these options.
+
+`--frame` puts the design into a border with text:
+
+- `schematic` looks like a technical drawing. It has a border with grid references, rulers, and a title block.
+- `hud` looks like the display of a machine. It has corner brackets and a few lines of text.
+
+The design shrinks to fit inside the frame, and the canvas keeps its size. The frame does not change the design, so you can add one to a seed that you like. A frame needs straight sides, so it does not work together with `--top-width` or `--bottom-width`.
+
+The text describes the design, such as the number of hosts in a network and the total length of its traces. `--frame-title` and `--frame-subtitle` replace the title and the subtitle. `--frame-label NAME=TEXT` replaces any other label, and you can repeat it. An empty text hides the label, as in `--frame-label STEP=`, and a new name adds one, as in `--frame-label 'DRAWN BY=Me'`. The block of hexagons in the corner is a pattern that belongs to the seed.
+
+`--wear`, from 0 to 1, makes the image look like an old print. It removes chips, scratches, and creases from the design and the frame, so that the background shows through. It works with and without a frame.
+
 ## Print an image
 
 An SVG file is a vector image, so you can scale it to any size without losing sharpness. Each SVG declares its size at 96 pixels per inch, so a 10-inch canvas opens 960 pixels wide. To make a PNG at print resolution, export the SVG with a vector editor such as [Inkscape](https://inkscape.org/):

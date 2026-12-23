@@ -351,6 +351,15 @@
         </div>
         <div class="hint">The pitch is the distance between the centers of neighboring cells. The hexagon radius sets the size of the background hexagons that the SVG draws around those centers. The mosaic fills each cell with a random shade of the tile color, and each pattern number gives different shades. The regions, shield, and holo tiles color the parts of a design, so they need a design that a generator made with them.</div>
 
+        <div class="section-title">Frame and wear</div>
+        <div class="fields">
+          {{template "frameFields"}}
+          <div class="field"><label for="frameColor">Frame color</label><input id="frameColor" type="color"></div>
+          <div class="field"><label for="frameAccentColor">Frame accent color</label><input id="frameAccentColor" type="color"></div>
+          <div class="field full"><label for="wearSeed">Wear pattern number</label><input id="wearSeed" type="number" min="0" max="4294967295" step="1" required></div>
+        </div>
+        <div class="hint">The frame shrinks the design to fit inside it, and the canvas keeps its size. If you change an imported design, the frame leaves out the facts that only its generator knows, such as a number of hosts, and undoing the change brings them back. Text that you typed stays. A different pattern number moves the wear.</div>
+
         <div class="section-title">Components and traces</div>
         <div class="fields">
           <div class="field"><label for="componentRadius">Component radius (in)</label><input id="componentRadius" type="number" min="0.001" step="0.01" required></div>

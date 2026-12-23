@@ -25,6 +25,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/goldentest"
 )
 
@@ -50,6 +51,15 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.TileDamage = 0.4
 		}},
 		{"regions", func(o *Options) { o.BackgroundTiles = "regions" }},
+		{"schematic", func(o *Options) {
+			o.Frame = "schematic"
+			o.Wear = 0.4
+		}},
+		{"hud", func(o *Options) {
+			o.Width, o.Height = 8, 10
+			o.Frame = "hud"
+			o.FrameLabels = []hexgrid.FrameLabel{{Name: "TITLE", Text: "Test"}, {Name: "STEP"}, {Name: "CLIENT", Text: "Acme"}}
+		}},
 		{"all-features", func(o *Options) {
 			o.Orientation = "flat"
 			o.Background = "#0b0b16"

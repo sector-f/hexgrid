@@ -305,6 +305,11 @@ type Scene struct {
 	// Regions divides cells of the grid among parts of the design. Only the tile
 	// styles that color regions, which Options.Tiles selects, draw them.
 	Regions []Region
+	// Frame is a border with text around the design.
+	Frame Frame
+	// Wear removes parts of the design and of the frame, as if the ink of a print
+	// had chipped off. Its zero value removes nothing.
+	Wear geometry.Wear
 	// Metadata is text that Render stores in the SVG's <metadata> element. Render
 	// escapes the text, and omits the element if Metadata is empty. The generators
 	// store a JSON-encoded GenerationMetadata here.
@@ -862,6 +867,16 @@ func BuildGeometry(scene Scene) (geometry.Scene, error) {
 	if _, err := geometry.PlaceLabelGroups(&visual, groups); err != nil {
 		return geometry.Scene{}, err
 	}
+
+	if err := scene.Wear.Validate(); err != nil {
+		return geometry.Scene{}, err
+	}
+	visual.Wear = scene.Wear
+	frame, err := buildFrame(scene, visual)
+	if err != nil {
+		return geometry.Scene{}, err
+	}
+	visual.Frame = frame
 
 	// An internal label occupies the component's center. Suppress nested outlines
 	// beneath that label without requiring callers to know its eventual placement.

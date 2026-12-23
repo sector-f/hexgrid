@@ -1,4 +1,5 @@
 import { openInEditor } from './editorlink.js';
+import { createFrameSettings } from './frame.js';
 import { applyColorPreset } from './presets.js';
 import { syncTileInputs } from './tiles.js';
 import { zoomImage } from './zoom.js';
@@ -23,6 +24,9 @@ import { zoomImage } from './zoom.js';
 //     reads the input that has the given id.
 //   - editor is optional. A page whose designs the editor cannot open
 //     passes false, and the page then hides the Open in Editor button.
+//
+// If the page has the frame settings, createGeneratorPage also runs them and
+// adds the FrameLabels field.
 //
 // The name of each option input is the name of a field of the
 // generator's request, which is the field's name in the generator's
@@ -58,7 +62,21 @@ export function createGeneratorPage(page) {
 
   openInEditorButton.hidden = page.editor === false;
 
+  // Only the pages of generators with frames have the frame settings.
+  const frameMenu = document.getElementById('frame');
+  const frameSettings = frameMenu ? createFrameSettings({ changed: () => scheduleGenerate() }) : null;
+
+  // A frame needs a design with straight sides.
+  function syncFrame() {
+    if (!frameSettings) return;
+    const narrow = id => fields.number(id) > 0 && fields.number(id) < fields.number('width');
+    frameMenu.disabled = narrow('topWidth') || narrow('bottomWidth');
+    document.getElementById('frameOutlineHint').hidden = !frameMenu.disabled;
+    frameSettings.sync();
+  }
+
   function syncControls() {
+    syncFrame();
     seedInput.disabled = !seedSet.checked;
     backgroundColorField.hidden = backgroundMode.value !== 'custom';
     syncTileInputs();
@@ -86,6 +104,10 @@ export function createGeneratorPage(page) {
     let background = backgroundMode.value;
     if (background === 'custom') background = fields.value('backgroundColor');
     options.Background = background;
+    if (frameSettings) {
+      if (frameMenu.disabled) options.Frame = 'none';
+      options.FrameLabels = options.Frame === 'none' ? [] : frameSettings.labels();
+    }
     options.Seed = seedInput.value.trim();
     options.SeedSet = seedSet.checked;
     return options;
@@ -132,6 +154,7 @@ export function createGeneratorPage(page) {
         if (previousURL) URL.revokeObjectURL(previousURL);
         if (thisRequest !== requestNumber) return;
         currentSVG = body.svg;
+        if (frameSettings) frameSettings.showFields(body.frame);
         preview.hidden = false;
         emptyState.hidden = true;
         saveButton.disabled = false;

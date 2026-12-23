@@ -45,6 +45,7 @@ func bindVirusFlags(flags *pflag.FlagSet) *virusFlags {
 	optflags.BindPalette(flags, &opts.Palette, "Color of the network: the devices and the links that the virus has not used.", "Color of the virus; a hex color also yields lighter recent and darker old infections.")
 	optflags.BindLattice(flags, &opts.Lattice)
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
+	optflags.BindFrame(flags, &opts.FrameOptions, "HOSTS", "INFECTED", "SUBNETS", "STEP", "ORIGIN")
 
 	flags.IntVar(&opts.Subnets, "subnets", opts.Subnets, "Number of subnets to place; fewer if the canvas has no room for more.")
 	flags.BoolVar(&opts.GrowFromCenter, "grow-from-center", opts.GrowFromCenter, "Grow the subnets outward from the core instead of spreading them over the whole canvas.")

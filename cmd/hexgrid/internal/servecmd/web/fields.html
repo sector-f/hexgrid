@@ -34,6 +34,8 @@ type, and the color inputs have the ids that a page passes as presetInputs.
   - backgroundTilesOptions renders the options of the menu of background
     tiles, for backgroundGridFields and for the grid settings of the editor.
     It has the same argument.
+  - frameFields renders the fields of genopts.FrameOptions. static/frame.js runs
+    them, and a page's request embeds frameOptions. The editor uses it too.
 
 A page that uses paletteColorFields defines baseColorLabel and
 accentColorLabel, which label the two color inputs. A page that uses
@@ -93,5 +95,15 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <div class="field"><label for="tileScale">Tile scale (1 fills the cell)</label><input id="tileScale" name="TileScale" type="number" min="0.01" step="0.01" required></div>
           <div class="field"><label for="tileOpacity">Tile opacity (0 to 1)</label><input id="tileOpacity" name="TileOpacity" type="number" min="0.05" max="1" step="0.05" required></div>
           <div class="field"><label for="tileDamage">Tile damage (0 to 1)</label><input id="tileDamage" name="TileDamage" type="number" min="0" max="1" step="0.05" required></div>{{end}}
+
+{{define "frameFields"}}<div class="field full"><label for="frame">Frame</label><select id="frame" name="Frame"><option value="none">None</option><option value="schematic">Schematic (border and title block)</option><option value="hud">HUD (corner brackets and text)</option></select>
+            <div class="hint" id="frameOutlineHint" hidden>A frame needs straight sides. Set the top and bottom widths to 0 to use one.</div></div>
+          <div class="field full" id="frameLabelsField" hidden>
+            <div class="field-label">Frame labels</div>
+            <div id="frameLabels"></div>
+            <button id="addFrameLabel" type="button" class="secondary">Add a label</button>
+            <div class="hint">Gray text comes from the design and changes with it. Type over a label to use your own text, or hide it with its button. The frame has room for 8 facts.</div>
+          </div>
+          <div class="field full"><label for="wear">Wear (0 to 1)</label><input id="wear" name="Wear" type="number" min="0" max="1" step="0.05" required><div class="hint">Wear chips and scratches the image like an old print, so that the background shows through. It works with or without a frame.</div></div>{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option><option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}

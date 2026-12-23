@@ -130,6 +130,7 @@ func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return editorImportResponse{}, fmt.Errorf("the editor cannot edit this drawing: %w", err)
 		}
+		layout.importFrame(scene, metadata.Generator)
 		// The page renders the layout next, so check now that the render
 		// endpoint accepts it.
 		if _, err := layout.scene(); err != nil {

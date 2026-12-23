@@ -50,6 +50,8 @@ The network and the outbreak use separate random numbers, so changing `--steps` 
 
 `--background-tiles` also accepts `regions`, `shield`, and `holo` here. They show each subnet behind the lines, and `--tile-damage` breaks some of the `holo` tiles.
 
+`--frame schematic` or `--frame hud` puts the design into a frame that shows the number of hosts, the number of infected hosts, the number of subnets, the step, and the subnet where the virus started. `--wear` makes the image look like an old print. The [repository README](../../README.md#frame-and-wear) explains both.
+
 `--age-rings`, `--flow-lines`, `--packets`, and `--heat` turn the four parts of the outbreak drawing on and off, and all four are on by default. The [`hexgrid virus` reference](../../cmd/hexgrid/README.md#hexgrid-virus) lists every flag, and the [examples](examples/README.md) show the commands for several images.
 
 ## Use the package from Go

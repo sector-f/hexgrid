@@ -78,4 +78,29 @@ font='DejaVu Sans Mono'
   --background-tiles holo --tile-opacity 0.2 \
   -o 15-tight-glow.svg
 
+./hexgrid virus --label-font "$font" --seed 7 --background "$dark" \
+  --width 18 --height 24 --scale 2.4 --line-weight 2 \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' \
+  --base-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 --base-glow-opacity 0.2 \
+  --background-tiles holo --tile-opacity 0.4 --tile-damage 0.2 \
+  --frame schematic \
+  -o 16-schematic.svg
+
+./hexgrid virus --label-font "$font" --seed 7 --background "$dark" \
+  --width 18 --height 24 --scale 2.4 --line-weight 2 \
+  --base-color '#2bd9e6' --accent-color '#ff3fb4' \
+  --base-glow --base-glow-style laser --accent-glow-style laser \
+  --base-glow-blur-radius 0.011 --accent-glow-blur-radius 0.011 --base-glow-opacity 0.2 \
+  --background-tiles holo --tile-opacity 0.4 --tile-damage 0.2 \
+  --frame hud --frame-title 'Zero day' --frame-label STEP= \
+  -o 17-hud.svg
+
+./hexgrid virus --label-font "$font" --seed 7 --background '#f2ead8' \
+  --width 18 --height 24 --scale 2.4 --line-weight 2 \
+  --base-color '#16213f' --accent-color '#cf2f1f' --accent-glow=false \
+  --background-tiles regions --tile-color '#ece3cf' --tile-variation 0.08 \
+  --frame schematic --wear 0.4 \
+  -o 18-worn-print.svg
+
 rm hexgrid

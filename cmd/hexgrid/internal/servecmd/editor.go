@@ -173,6 +173,16 @@ type editorRequest struct {
 	Traces                      []editorTrace     `json:"traces"`
 	Labels                      []editorLabel     `json:"labels"`
 	Regions                     []editorRegion    `json:"regions"`
+	// Frame is a frame style, or genopts.FrameNone. FrameSource describes the
+	// imported design that the frame belongs to, and it is nil for a design that
+	// the user drew.
+	Frame            string             `json:"frame"`
+	FrameColor       string             `json:"frameColor"`
+	FrameAccentColor string             `json:"frameAccentColor"`
+	FrameLabels      []editorFrameLabel `json:"frameLabels"`
+	FrameSource      *editorFrameSource `json:"frameSource"`
+	Wear             float64            `json:"wear"`
+	WearSeed         uint32             `json:"wearSeed"`
 }
 
 // defaultEditorRequest returns an empty layout with the drawing settings of
@@ -219,6 +229,11 @@ func defaultEditorRequest() editorRequest {
 		Traces:     []editorTrace{},
 		Labels:     []editorLabel{},
 		Regions:    []editorRegion{},
+
+		Frame:            genopts.FrameNone,
+		FrameColor:       strings.ToLower(o.Color),
+		FrameAccentColor: "#2bd9e6",
+		FrameLabels:      []editorFrameLabel{},
 	}
 }
 
@@ -286,6 +301,9 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// scene has already checked the frame.
+	_, outdated, _ := request.sceneFrame()
+
 	serveInSlot(w, r, func(context.Context) (editorRenderResponse, error) {
 		// hexgrid.Render would build the same geometry, and the response
 		// also needs the placed labels from it.
@@ -301,6 +319,9 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 			SVG:         geometry.Render(visual),
 			Centerlines: request.traceCenterlines(scene, centerlines),
 			Labels:      request.labelBounds(scene, visual),
+			Design:      placementOf(visual),
+			Frame:       frameFieldsOf(visual.Frame),
+			Notices:     frameNotices(outdated),
 		}, nil
 	})
 }
@@ -325,6 +346,13 @@ type editorRenderResponse struct {
 	SVG         string          `json:"svg"`
 	Centerlines [][]editorPoint `json:"centerlines"`
 	Labels      []*editorRect   `json:"labels"`
+	// Design is where the SVG shows the design. The centerlines and the bounds of
+	// the labels are positions within the design, before the frame shrinks it.
+	Design editorPlacement `json:"design"`
+	// Frame describes the automatic texts of the frame, if there is one.
+	Frame []frameField `json:"frame"`
+	// Notices describes the facts that the frame leaves out.
+	Notices []string `json:"notices"`
 }
 
 // editorRect is a rectangle in inches from the top left corner of the canvas.
@@ -429,6 +457,12 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 	if err := r.checkTraces(scene, options, cellAt, traces); err != nil {
 		return hexgrid.Scene{}, err
 	}
+
+	// checkTraces needs no frame, because the frame does not change the design.
+	if scene.Frame, _, err = r.sceneFrame(); err != nil {
+		return hexgrid.Scene{}, err
+	}
+	scene.Wear = geometry.Wear{Amount: r.Wear, Seed: r.WearSeed}
 
 	metadata, err := genutil.EncodeMetadata("editor", editorMetadataVersion, 0, r)
 	if err != nil {
@@ -772,6 +806,14 @@ func (r editorRequest) checkLimits() error {
 	}
 	if !paintPattern.MatchString(r.TileColor) {
 		return fmt.Errorf("tile color must be a hex color or a CSS color name")
+	}
+	switch r.Frame {
+	case genopts.FrameNone, hexgrid.FrameStyleSchematic, hexgrid.FrameStyleHUD:
+	default:
+		return fmt.Errorf("unknown frame %q", r.Frame)
+	}
+	if !paintPattern.MatchString(r.FrameColor) || !paintPattern.MatchString(r.FrameAccentColor) {
+		return fmt.Errorf("the colors of the frame must be hex colors or CSS color names")
 	}
 	if r.Background != "none" && r.Background != "transparent" && !paintPattern.MatchString(r.Background) {
 		return fmt.Errorf("background must be none, transparent, a hex color, or a CSS color name")

@@ -1,7 +1,8 @@
 // createZoom adds zooming and panning to a view of a design. The viewport
 // element shows the design, and its content box, inside its padding, is
 // the visible area. The design measures contentWidth by contentHeight in
-// its own units, which setContent sets.
+// its own units, which setContent sets, together with the position of its top
+// left corner.
 //
 // At a zoom of 1, the whole design fits the visible area. The mouse wheel
 // and a trackpad pinch zoom around the pointer, the + and - keys zoom
@@ -19,6 +20,8 @@
 export function createZoom({ viewport, controlsParent, apply, panWith, spacePan = false, maxZoom = 32 }) {
   let contentWidth = 0;
   let contentHeight = 0;
+  let contentX = 0;
+  let contentY = 0;
   let zoom = 1;
   let center = { x: 0, y: 0 };
   let pan = null;
@@ -72,11 +75,11 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
   function clamp() {
     zoom = Math.min(Math.max(zoom, 1), maxZoom);
     if (zoom === 1) {
-      center = { x: contentWidth / 2, y: contentHeight / 2 };
+      center = { x: contentX + contentWidth / 2, y: contentY + contentHeight / 2 };
       return;
     }
-    center.x = Math.min(Math.max(center.x, 0), contentWidth);
-    center.y = Math.min(Math.max(center.y, 0), contentHeight);
+    center.x = Math.min(Math.max(center.x, contentX), contentX + contentWidth);
+    center.y = Math.min(Math.max(center.y, contentY), contentY + contentHeight);
   }
 
   function update() {
@@ -197,12 +200,14 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
   new ResizeObserver(update).observe(viewport);
 
   return {
-    // setContent sets the size of the design. A design of a new size
-    // keeps the zoom, and the view moves only as far as it must to stay
-    // on the design.
-    setContent(width, height) {
+    // setContent sets the size of the design and its top left corner. A
+    // design of a new size keeps the zoom, and the view moves only as far
+    // as it must to stay on the design.
+    setContent(width, height, x = 0, y = 0) {
       if (!(width > 0 && height > 0)) return;
-      if (contentWidth === 0) center = { x: width / 2, y: height / 2 };
+      if (contentWidth === 0) center = { x: x + width / 2, y: y + height / 2 };
+      contentX = x;
+      contentY = y;
       contentWidth = width;
       contentHeight = height;
       controls.hidden = false;

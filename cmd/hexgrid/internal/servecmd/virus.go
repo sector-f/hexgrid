@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/virus"
 )
 
@@ -36,6 +37,9 @@ type virusRequest struct {
 	// TileDamage takes the place of the field of Options, which JSON leaves out
 	// when it is zero. options copies it into Options.
 	TileDamage float64
+	// frameOptions holds the frame and the wear, which JSON also leaves out when
+	// they are zero. options copies them into Options.
+	frameOptions
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -46,7 +50,7 @@ type virusRequest struct {
 // virus.DefaultOptions.
 func defaultVirusRequest() virusRequest {
 	o := virus.DefaultOptions()
-	return virusRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), TileDamage: o.TileDamage}
+	return virusRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), TileDamage: o.TileDamage, frameOptions: frameOptionsOf(o.FrameOptions)}
 }
 
 // decodeVirusRequest reads one JSON request object from body. The fields that
@@ -77,8 +81,8 @@ func handleVirusGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveGeneration(w, r, func(ctx context.Context) (string, error) {
-		return virus.GenerateContext(ctx, options)
+	serveScene(w, r, "virus image", func(ctx context.Context) (hexgrid.Scene, error) {
+		return virus.GenerateScene(ctx, options)
 	})
 }
 
@@ -89,6 +93,7 @@ func (r virusRequest) options() (virus.Options, error) {
 	options := r.Options
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.TileDamage = r.TileDamage
+	options.FrameOptions = r.frameOptions.options()
 	if err := checkPalette(options.Palette); err != nil {
 		return virus.Options{}, err
 	}

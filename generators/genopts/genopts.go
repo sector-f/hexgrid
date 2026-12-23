@@ -308,7 +308,7 @@ func (t TileOptions) Tiles(pitch float64, seed *int64) geometry.Tiles {
 		Radius:    t.TileScale * pitch / sqrt3,
 		Opacity:   t.TileOpacity,
 		Damage:    t.TileDamage,
-		Seed:      uint32(s) ^ uint32(s>>32),
+		Seed:      foldSeed(s),
 	}
 }
 

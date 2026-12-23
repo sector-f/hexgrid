@@ -121,6 +121,18 @@
     .check-field { display: flex; align-items: center; gap: 8px; min-height: 35px; }
     .check-field label { margin: 0; color: var(--text); }
     .hint { color: var(--muted); font-size: 11px; margin-top: 6px; }
+    /* Each row of the frame settings holds the name of a label, its text, and a
+       button. The button drops the cut corner of the shared button style. */
+    #frameLabels { display: grid; gap: 5px; margin-bottom: 10px; }
+    .frame-label { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr) 32px; gap: 6px; align-items: center; }
+    .frame-label > span { overflow: hidden; color: #c3c9d6; font-size: 11px; letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap; }
+    .frame-label input { min-height: 32px; padding: 5px 8px; font-size: 12px; }
+    .frame-label input::placeholder { color: var(--muted); opacity: 1; }
+    .frame-label .frame-label-name { text-transform: uppercase; }
+    .frame-label-button { display: grid; place-items: center; height: 32px; padding: 0; border: 1px solid var(--field-border); background: var(--field); color: var(--muted); font-size: 16px; }
+    .frame-label-button:hover { background: var(--panel-raised); color: var(--text); }
+    .frame-label-button[aria-pressed="false"] { opacity: .55; }
+    .frame-label-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     /* The seed row puts the button beside the seed field, or below the field
        at full width if the panel is too narrow for both. */
     .seed-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }

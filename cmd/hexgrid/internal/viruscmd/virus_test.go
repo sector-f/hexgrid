@@ -1,8 +1,11 @@
 package viruscmd
 
 import (
+	"reflect"
 	"testing"
 
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/virus"
 	"github.com/spf13/pflag"
 )
@@ -28,7 +31,7 @@ func TestVirusOptionsDefaults(t *testing.T) {
 	if opts.Generator.Seed != nil {
 		t.Errorf("seed = %d, want nil for a random seed", *opts.Generator.Seed)
 	}
-	if want := virus.DefaultOptions(); opts.Generator != want {
+	if want := virus.DefaultOptions(); !reflect.DeepEqual(opts.Generator, want) {
 		t.Errorf("generator options = %+v, want the defaults %+v", opts.Generator, want)
 	}
 }
@@ -94,5 +97,24 @@ func TestVirusOptionsSupportsEveryOption(t *testing.T) {
 func TestVirusOptionsRejectsEmptyOutput(t *testing.T) {
 	if _, err := parseVirusArgs([]string{"--output="}); err == nil {
 		t.Error("expected an error for an empty output path")
+	}
+}
+
+func TestFrameFlags(t *testing.T) {
+	opts, err := parseVirusArgs([]string{
+		"--frame=schematic", "--frame-title=Zero Day", "--frame-subtitle=", "--frame-label", "hosts=a=b",
+		"--frame-label", "Client=Acme", "--frame-label", "HOSTS=many", "--wear=0.3",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := genopts.FrameOptions{Frame: "schematic", Wear: 0.3, FrameLabels: []hexgrid.FrameLabel{
+		{Name: "TITLE", Text: "Zero Day"}, {Name: "SUBTITLE"}, {Name: "HOSTS", Text: "many"}, {Name: "CLIENT", Text: "Acme"},
+	}}
+	if !reflect.DeepEqual(opts.Generator.FrameOptions, want) {
+		t.Errorf("frame options = %+v, want %+v", opts.Generator.FrameOptions, want)
+	}
+	if _, err := parseVirusArgs([]string{"--frame-label", "HOSTS"}); err == nil {
+		t.Error("a label without a text is valid")
 	}
 }
