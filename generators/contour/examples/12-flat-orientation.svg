@@ -5,7 +5,7 @@
      width="960.000"
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;contour&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:12,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;flat&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#F2B035&#34;,&#34;AccentColor&#34;:&#34;#3DF2FF&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.3,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.04,&#34;AccentGlowOpacity&#34;:0.35,&#34;FeatureSize&#34;:4,&#34;Mountains&#34;:0.9,&#34;Warp&#34;:0.4,&#34;Erosion&#34;:1,&#34;WaterFraction&#34;:0.2,&#34;MinLakeArea&#34;:0.1,&#34;RiverArea&#34;:1.3,&#34;LandStyle&#34;:&#34;contours&#34;,&#34;WaterStyle&#34;:&#34;rings&#34;,&#34;RiverStyle&#34;:&#34;dots&#34;,&#34;ContourLevels&#34;:36,&#34;IndexEvery&#34;:5,&#34;ContourLines&#34;:1,&#34;IndexLines&#34;:2,&#34;WaterInterval&#34;:1,&#34;WaterLines&#34;:8,&#34;HalftoneLevels&#34;:8,&#34;HalftoneMinScale&#34;:0.3,&#34;HillshadeRelief&#34;:20,&#34;Pitch&#34;:0.1,&#34;Grout&#34;:0.01,&#34;ComponentStrokeWidth&#34;:0.005,&#34;TraceStrokeWidth&#34;:0.006,&#34;TraceSpacing&#34;:0.016,&#34;Seed&#34;:12}}</metadata><defs><filter id="accent-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.350"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;contour&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:12,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;flat&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#F2B035&#34;,&#34;AccentColor&#34;:&#34;#3DF2FF&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.3,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.04,&#34;AccentGlowOpacity&#34;:0.35,&#34;FeatureSize&#34;:4,&#34;Mountains&#34;:0.9,&#34;Warp&#34;:0.4,&#34;Erosion&#34;:1,&#34;WaterFraction&#34;:0.2,&#34;MinLakeArea&#34;:0.1,&#34;RiverArea&#34;:1.3,&#34;LandStyle&#34;:&#34;contours&#34;,&#34;WaterStyle&#34;:&#34;rings&#34;,&#34;RiverStyle&#34;:&#34;traces&#34;,&#34;ContourLevels&#34;:36,&#34;IndexEvery&#34;:5,&#34;ContourLines&#34;:1,&#34;IndexLines&#34;:2,&#34;WaterInterval&#34;:1,&#34;WaterLines&#34;:8,&#34;HalftoneLevels&#34;:8,&#34;HalftoneMinScale&#34;:0.3,&#34;HillshadeRelief&#34;:20,&#34;Pitch&#34;:0.1,&#34;Grout&#34;:0.01,&#34;ComponentStrokeWidth&#34;:0.005,&#34;TraceStrokeWidth&#34;:0.006,&#34;TraceSpacing&#34;:0.016,&#34;Seed&#34;:12}}</metadata><defs><filter id="accent-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.350"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
@@ -249,6 +249,16 @@
 <circle cx="2150" cy="-150" r="14" />
 </g>
 <g id="accent-traces" fill="none" stroke="#3DF2FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#accent-hexgrid-neon-glow)" >
+<polyline points="8885,1557 8464,1800 8464,2000 8551,2050 8551,2150 8637,2200 8637,2300 8377,2450 8303,2407" />
+<polyline points="5012,1993 5087,1950 5087,1850 5173,1800 5173,1700 5260,1650 5260,1350 5346,1300 5346,1204" />
+<polyline points="5346,1196 5346,1100 5433,1050 5087,850 5087,750 4827,600 4740,650 4666,607" />
+<polyline points="5350,1198 5520,1100 5606,1150 5693,1100 5941,1243" />
+<polyline points="5260,2864 5260,2950 5433,3050 5433,3150 5520,3200 5520,3300 5953,3550 5953,3650 6039,3700 6039,3786" />
+<polyline points="4035,3057 3961,3100 3874,3050 3528,3250 3441,3200 3181,3350 3008,3250 2835,3350 2662,3250 2575,3300 2489,3250 2489,3150 2142,2950 2142,2750 2229,2700 2229,2500 2315,2450 2315,2350 2229,2300 2229,2200 2303,2157" />
+<polyline points="4319,3407 4394,3450 4394,3550 4480,3600 4480,4086" />
+<polyline points="150,3986 150,3800 410,3650 410,3550 485,3507" />
+<polyline points="1635,5743 1697,5707" />
+<polyline points="162,5807 323,5900 410,5850 497,5900 670,5800 831,5893" />
 <polyline points="10101,1764 9503,2109 9417,2059 9338,2105 9338,2205 9149,2314 9149,2205 9062,2155 9062,1555 8881,1450 8976,1395 8976,1305 8889,1255 8889,1155 8803,1105 8803,895 9149,695 9149,586 9244,641 9330,591 9503,691 9582,645 9582,545 9669,495 9669,395 9755,345 9755,-136" />
 <polyline points="10093,1750 9503,2091 9417,2041 9322,2095 9322,2195 9165,2286 9165,2195 9078,2145 9078,1545 8913,1450 8992,1405 8992,1295 8905,1245 8905,1145 8819,1095 8819,905 9165,705 9165,614 9244,659 9330,609 9503,709 9598,655 9598,555 9685,505 9685,405 9771,355 9771,-136" />
 <polygon points="8023,2136 8126,2195 8126,2295 8212,2345 8212,2555 8023,2664" />
@@ -291,135 +301,27 @@
 <polygon points="7252,5600 6645,5950 6645,6050 6559,6100 6559,6300 6472,6350 6472,6450 6386,6500 6386,6600 6212,6700 6212,6800 6126,6850 6039,6800 5606,7050 5520,7000 5433,7050 5346,7000 5346,6900 5000,6700 5260,6550 5260,6450 5346,6500 7078,5500 7165,5550 7252,5500" />
 </g>
 <g id="accent-components" fill="none" stroke="#3DF2FF" stroke-width="5" stroke-linejoin="round" filter="url(#accent-hexgrid-neon-glow)" >
-<polygon points="8930,1550 8914,1579 8880,1579 8864,1550 8880,1521 8914,1521" style="fill:#3DF2FF" />
-<polygon points="8844,1600 8827,1629 8794,1629 8777,1600 8794,1571 8827,1571" style="fill:#3DF2FF" />
-<polygon points="8757,1650 8741,1679 8707,1679 8691,1650 8707,1621 8741,1621" style="fill:#3DF2FF" />
-<polygon points="8671,1700 8654,1729 8621,1729 8604,1700 8621,1671 8654,1671" style="fill:#3DF2FF" />
-<polygon points="8584,1750 8567,1779 8534,1779 8518,1750 8534,1721 8567,1721" style="fill:#3DF2FF" />
-<polygon points="8497,1800 8481,1829 8448,1829 8431,1800 8448,1771 8481,1771" style="fill:#3DF2FF" />
-<polygon points="8497,1900 8480,1928 8448,1928 8431,1900 8448,1872 8480,1872" style="fill:#3DF2FF" />
-<polygon points="8494,2000 8479,2026 8449,2026 8434,2000 8449,1974 8479,1974" style="fill:#3DF2FF" />
-<polygon points="8581,2050 8566,2076 8536,2076 8521,2050 8536,2024 8566,2024" style="fill:#3DF2FF" />
-<polygon points="8581,2150 8566,2176 8536,2176 8521,2150 8536,2124 8566,2124" style="fill:#3DF2FF" />
-<polygon points="8667,2200 8652,2226 8622,2226 8607,2200 8622,2174 8652,2174" style="fill:#3DF2FF" />
-<polygon points="8667,2300 8652,2326 8622,2326 8607,2300 8622,2274 8652,2274" style="fill:#3DF2FF" />
-<polygon points="8581,2350 8566,2376 8536,2376 8521,2350 8536,2324 8566,2324" style="fill:#3DF2FF" />
-<polygon points="8494,2400 8479,2426 8449,2426 8434,2400 8449,2374 8479,2374" style="fill:#3DF2FF" />
-<polygon points="8320,2400 8306,2425 8276,2425 8262,2400 8276,2375 8306,2375" style="fill:#3DF2FF" />
-<polygon points="8407,2450 8392,2476 8363,2476 8348,2450 8363,2424 8392,2424" style="fill:#3DF2FF" />
-<polygon points="4857,600 4842,626 4812,626 4797,600 4812,574 4842,574" style="fill:#3DF2FF" />
-<polygon points="4943,650 4928,676 4898,676 4884,650 4898,624 4928,624" style="fill:#3DF2FF" />
-<polygon points="5030,700 5015,726 4985,726 4970,700 4985,674 5015,674" style="fill:#3DF2FF" />
-<polygon points="5117,750 5102,776 5072,776 5056,750 5072,724 5102,724" style="fill:#3DF2FF" />
-<polygon points="5724,1100 5708,1127 5677,1127 5662,1100 5677,1073 5708,1073" style="fill:#3DF2FF" />
-<polygon points="5810,1150 5795,1177 5764,1177 5748,1150 5764,1123 5795,1123" style="fill:#3DF2FF" />
-<polygon points="5897,1200 5881,1227 5851,1227 5835,1200 5851,1173 5881,1173" style="fill:#3DF2FF" />
-<polygon points="5983,1250 5968,1277 5937,1277 5922,1250 5937,1223 5968,1223" style="fill:#3DF2FF" />
-<polygon points="4682,600 4668,625 4639,625 4625,600 4639,575 4668,575" style="fill:#3DF2FF" />
-<polygon points="4769,650 4755,675 4726,675 4711,650 4726,625 4755,625" style="fill:#3DF2FF" />
-<polygon points="5117,850 5102,876 5071,876 5056,850 5071,824 5102,824" style="fill:#3DF2FF" />
-<polygon points="5204,900 5188,926 5158,926 5143,900 5158,874 5188,874" style="fill:#3DF2FF" />
-<polygon points="5290,950 5275,976 5245,976 5229,950 5245,924 5275,924" style="fill:#3DF2FF" />
-<polygon points="5379,1000 5363,1028 5330,1028 5314,1000 5330,972 5363,972" style="fill:#3DF2FF" />
-<polygon points="5466,1050 5449,1078 5417,1078 5400,1050 5417,1022 5449,1022" style="fill:#3DF2FF" />
-<polygon points="5551,1100 5535,1127 5504,1127 5488,1100 5504,1073 5535,1073" style="fill:#3DF2FF" />
-<polygon points="5638,1150 5622,1177 5591,1177 5575,1150 5591,1123 5622,1123" style="fill:#3DF2FF" />
-<polygon points="5380,1100 5363,1129 5330,1129 5313,1100 5330,1071 5363,1071" style="fill:#3DF2FF" />
-<polygon points="5464,1150 5449,1177 5417,1177 5402,1150 5417,1123 5449,1123" style="fill:#3DF2FF" />
-<polygon points="5383,1200 5365,1232 5328,1232 5310,1200 5328,1168 5365,1168" style="fill:#3DF2FF" />
-<polygon points="5383,1300 5365,1332 5328,1332 5310,1300 5328,1268 5365,1268" style="fill:#3DF2FF" />
-<polygon points="5297,1350 5278,1382 5241,1382 5223,1350 5241,1318 5278,1318" style="fill:#3DF2FF" />
-<polygon points="5297,1450 5278,1482 5241,1482 5223,1450 5241,1418 5278,1418" style="fill:#3DF2FF" />
-<polygon points="5297,1550 5278,1582 5241,1582 5223,1550 5241,1518 5278,1518" style="fill:#3DF2FF" />
-<polygon points="5297,1650 5278,1682 5241,1682 5223,1650 5241,1618 5278,1618" style="fill:#3DF2FF" />
-<polygon points="5210,1700 5192,1732 5155,1732 5136,1700 5155,1668 5192,1668" style="fill:#3DF2FF" />
-<polygon points="5210,1800 5192,1832 5155,1832 5136,1800 5155,1768 5192,1768" style="fill:#3DF2FF" />
-<polygon points="5124,1850 5105,1882 5068,1882 5049,1850 5068,1818 5105,1818" style="fill:#3DF2FF" />
-<polygon points="5124,1950 5105,1982 5068,1982 5049,1950 5068,1918 5105,1918" style="fill:#3DF2FF" />
-<polygon points="5037,2000 5019,2032 4981,2032 4963,2000 4981,1968 5019,1968" style="fill:#3DF2FF" />
-<polygon points="5294,2850 5277,2880 5243,2880 5226,2850 5243,2820 5277,2820" style="fill:#3DF2FF" />
-<polygon points="5294,2950 5277,2980 5243,2980 5226,2950 5243,2920 5277,2920" style="fill:#3DF2FF" />
-<polygon points="5381,3000 5364,3030 5329,3030 5312,3000 5329,2970 5364,2970" style="fill:#3DF2FF" />
-<polygon points="5467,3050 5450,3080 5416,3080 5399,3050 5416,3020 5450,3020" style="fill:#3DF2FF" />
-<polygon points="5467,3150 5450,3179 5416,3179 5399,3150 5416,3121 5450,3121" style="fill:#3DF2FF" />
-<polygon points="5553,3200 5536,3229 5503,3229 5486,3200 5503,3171 5536,3171" style="fill:#3DF2FF" />
-<polygon points="5553,3300 5536,3329 5503,3329 5486,3300 5503,3271 5536,3271" style="fill:#3DF2FF" />
-<polygon points="5639,3350 5623,3379 5590,3379 5573,3350 5590,3321 5623,3321" style="fill:#3DF2FF" />
-<polygon points="5725,3400 5709,3428 5677,3428 5660,3400 5677,3372 5709,3372" style="fill:#3DF2FF" />
-<polygon points="5812,3450 5796,3478 5763,3478 5747,3450 5763,3422 5796,3422" style="fill:#3DF2FF" />
-<polygon points="5898,3500 5882,3528 5850,3528 5834,3500 5850,3472 5882,3472" style="fill:#3DF2FF" />
-<polygon points="5985,3550 5969,3578 5937,3578 5920,3550 5937,3522 5969,3522" style="fill:#3DF2FF" />
-<polygon points="5985,3650 5969,3678 5937,3678 5921,3650 5937,3622 5969,3622" style="fill:#3DF2FF" />
-<polygon points="6071,3700 6055,3728 6023,3728 6007,3700 6023,3672 6055,3672" style="fill:#3DF2FF" />
-<polygon points="6071,3800 6055,3828 6023,3828 6007,3800 6023,3772 6055,3772" style="fill:#3DF2FF" />
-<polygon points="4084,3050 4066,3082 4029,3082 4010,3050 4029,3018 4066,3018" style="fill:#3DF2FF" />
-<polygon points="2347,2150 2331,2178 2299,2178 2283,2150 2299,2122 2331,2122" style="fill:#3DF2FF" />
-<polygon points="3911,3050 3893,3082 3856,3082 3837,3050 3856,3018 3893,3018" style="fill:#3DF2FF" />
-<polygon points="3998,3100 3979,3132 3942,3132 3924,3100 3942,3068 3979,3068" style="fill:#3DF2FF" />
-<polygon points="2261,2200 2245,2228 2213,2228 2197,2200 2213,2172 2245,2172" style="fill:#3DF2FF" />
-<polygon points="3824,3100 3806,3132 3769,3132 3751,3100 3769,3068 3806,3068" style="fill:#3DF2FF" />
-<polygon points="4341,3400 4324,3429 4290,3429 4273,3400 4290,3371 4324,3371" style="fill:#3DF2FF" />
-<polygon points="4426,3450 4410,3477 4378,3477 4362,3450 4378,3423 4410,3423" style="fill:#3DF2FF" />
-<polygon points="180,1100 165,1126 136,1126 121,1100 136,1074 165,1074" style="fill:#3DF2FF" />
-<polygon points="2261,2300 2245,2328 2213,2328 2197,2300 2213,2272 2245,2272" style="fill:#3DF2FF" />
-<polygon points="2348,2350 2331,2378 2299,2378 2283,2350 2299,2322 2331,2322" style="fill:#3DF2FF" />
-<polygon points="3738,3150 3719,3182 3683,3182 3664,3150 3683,3118 3719,3118" style="fill:#3DF2FF" />
-<polygon points="4426,3550 4410,3577 4378,3577 4362,3550 4378,3523 4410,3523" style="fill:#3DF2FF" />
-<polygon points="4512,3600 4496,3627 4465,3627 4449,3600 4465,3573 4496,3573" style="fill:#3DF2FF" />
-<polygon points="2348,2450 2332,2478 2299,2478 2283,2450 2299,2422 2332,2422" style="fill:#3DF2FF" />
-<polygon points="3651,3200 3633,3232 3596,3232 3578,3200 3596,3168 3633,3168" style="fill:#3DF2FF" />
-<polygon points="4512,3700 4496,3727 4465,3727 4449,3700 4465,3673 4496,3673" style="fill:#3DF2FF" />
-<polygon points="2261,2500 2245,2528 2212,2528 2196,2500 2212,2472 2245,2472" style="fill:#3DF2FF" />
-<polygon points="3478,3200 3459,3232 3423,3232 3404,3200 3423,3168 3459,3168" style="fill:#3DF2FF" />
-<polygon points="3564,3250 3546,3282 3509,3282 3491,3250 3509,3218 3546,3218" style="fill:#3DF2FF" />
-<polygon points="4511,3800 4496,3827 4465,3827 4449,3800 4465,3773 4496,3773" style="fill:#3DF2FF" />
-<polygon points="2261,2600 2245,2628 2212,2628 2196,2600 2212,2572 2245,2572" style="fill:#3DF2FF" />
-<polygon points="3391,3250 3373,3282 3336,3282 3318,3250 3336,3218 3373,3218" style="fill:#3DF2FF" />
-<polygon points="4511,3900 4496,3927 4465,3927 4449,3900 4465,3873 4496,3873" style="fill:#3DF2FF" />
-<polygon points="2261,2700 2245,2728 2212,2728 2196,2700 2212,2672 2245,2672" style="fill:#3DF2FF" />
-<polygon points="3305,3300 3286,3332 3250,3332 3231,3300 3250,3268 3286,3268" style="fill:#3DF2FF" />
-<polygon points="4510,4000 4495,4026 4465,4026 4450,4000 4465,3974 4495,3974" style="fill:#3DF2FF" />
-<polygon points="2175,2750 2159,2778 2126,2778 2109,2750 2126,2722 2159,2722" style="fill:#3DF2FF" />
-<polygon points="3044,3250 3026,3281 2990,3281 2972,3250 2990,3219 3026,3219" style="fill:#3DF2FF" />
-<polygon points="3130,3300 3113,3331 3077,3331 3059,3300 3077,3269 3113,3269" style="fill:#3DF2FF" />
-<polygon points="3218,3350 3200,3382 3163,3382 3145,3350 3163,3318 3200,3318" style="fill:#3DF2FF" />
-<polygon points="4510,4100 4495,4126 4465,4126 4450,4100 4465,4074 4495,4074" style="fill:#3DF2FF" />
-<polygon points="2175,2850 2159,2879 2126,2879 2109,2850 2126,2821 2159,2821" style="fill:#3DF2FF" />
-<polygon points="2957,3300 2939,3331 2904,3331 2886,3300 2904,3269 2939,3269" style="fill:#3DF2FF" />
-<polygon points="179,1800 165,1825 136,1825 121,1800 136,1775 165,1775" style="fill:#3DF2FF" />
-<polygon points="2175,2950 2159,2979 2126,2979 2109,2950 2126,2921 2159,2921" style="fill:#3DF2FF" />
-<polygon points="2262,3000 2245,3029 2212,3029 2195,3000 2212,2971 2245,2971" style="fill:#3DF2FF" />
-<polygon points="2349,3050 2332,3079 2299,3079 2282,3050 2299,3021 2332,3021" style="fill:#3DF2FF" />
-<polygon points="2435,3100 2419,3129 2385,3129 2369,3100 2385,3071 2419,3071" style="fill:#3DF2FF" />
-<polygon points="2522,3150 2505,3179 2472,3179 2455,3150 2472,3121 2505,3121" style="fill:#3DF2FF" />
-<polygon points="2697,3250 2679,3280 2644,3280 2627,3250 2644,3220 2679,3220" style="fill:#3DF2FF" />
-<polygon points="2783,3300 2766,3330 2731,3330 2713,3300 2731,3270 2766,3270" style="fill:#3DF2FF" />
-<polygon points="2870,3350 2853,3381 2817,3381 2800,3350 2817,3319 2853,3319" style="fill:#3DF2FF" />
-<polygon points="2523,3250 2506,3280 2471,3280 2454,3250 2471,3220 2506,3220" style="fill:#3DF2FF" />
-<polygon points="2610,3300 2593,3330 2558,3330 2540,3300 2558,3270 2593,3270" style="fill:#3DF2FF" />
-<polygon points="525,3500 511,3525 482,3525 468,3500 482,3475 511,3475" style="fill:#3DF2FF" />
-<polygon points="439,3550 424,3575 396,3575 381,3550 396,3525 424,3525" style="fill:#3DF2FF" />
-<polygon points="439,3650 425,3675 396,3675 381,3650 396,3625 425,3625" style="fill:#3DF2FF" />
-<polygon points="352,3700 338,3725 309,3725 294,3700 309,3675 338,3675" style="fill:#3DF2FF" />
-<polygon points="266,3750 251,3775 222,3775 208,3750 222,3725 251,3725" style="fill:#3DF2FF" />
-<polygon points="179,3800 165,3825 136,3825 121,3800 136,3775 165,3775" style="fill:#3DF2FF" />
-<polygon points="179,3900 165,3925 136,3925 121,3900 136,3875 165,3875" style="fill:#3DF2FF" />
-<polygon points="182,4000 166,4027 134,4027 119,4000 134,3973 166,3973" style="fill:#3DF2FF" />
-<polygon points="1744,5700 1726,5730 1692,5730 1675,5700 1692,5670 1726,5670" style="fill:#3DF2FF" />
-<polygon points="1657,5750 1640,5780 1605,5780 1588,5750 1605,5720 1640,5720" style="fill:#3DF2FF" />
-<polygon points="709,5800 689,5833 651,5833 631,5800 651,5767 689,5767" style="fill:#3DF2FF" />
-<polygon points="795,5850 776,5883 737,5883 718,5850 737,5817 776,5817" style="fill:#3DF2FF" />
-<polygon points="882,5900 862,5933 824,5933 804,5900 824,5867 862,5867" style="fill:#3DF2FF" />
-<polygon points="622,5850 603,5883 564,5883 545,5850 564,5817 603,5817" style="fill:#3DF2FF" />
-<polygon points="449,5850 429,5884 391,5884 371,5850 391,5816 429,5816" style="fill:#3DF2FF" />
-<polygon points="535,5900 516,5933 477,5933 458,5900 477,5867 516,5867" style="fill:#3DF2FF" />
-<polygon points="189,5800 170,5834 131,5834 111,5800 131,5766 170,5766" style="fill:#3DF2FF" />
-<polygon points="276,5850 256,5884 217,5884 198,5850 217,5816 256,5816" style="fill:#3DF2FF" />
-<polygon points="362,5900 343,5934 304,5934 285,5900 304,5866 343,5866" style="fill:#3DF2FF" />
 </g>
 <g id="accent-component-labels" fill="#3DF2FF" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#3DF2FF" stroke-width="6" filter="url(#accent-hexgrid-neon-glow)" >
+<circle cx="8897" cy="1550" r="14" />
+<circle cx="8291" cy="2400" r="14" />
+<circle cx="5000" cy="2000" r="14" />
+<circle cx="4654" cy="600" r="14" />
+<circle cx="5953" cy="1250" r="14" />
+<circle cx="5260" cy="2850" r="14" />
+<circle cx="6039" cy="3800" r="14" />
+<circle cx="4047" cy="3050" r="14" />
+<circle cx="2315" cy="2150" r="14" />
+<circle cx="4307" cy="3400" r="14" />
+<circle cx="4480" cy="4100" r="14" />
+<circle cx="150" cy="4000" r="14" />
+<circle cx="497" cy="3500" r="14" />
+<circle cx="1623" cy="5750" r="14" />
+<circle cx="1709" cy="5700" r="14" />
+<circle cx="150" cy="5800" r="14" />
+<circle cx="843" cy="5900" r="14" />
 <circle cx="10114" cy="1757" r="14" />
 <circle cx="9755" cy="-150" r="14" />
 <circle cx="10106" cy="1743" r="14" />

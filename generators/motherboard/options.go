@@ -50,9 +50,10 @@ type Options struct {
 	// in the top and bottom rows. The defaults are 10 and 10.
 	TopPowerSourceCount    int
 	BottomPowerSourceCount int
-	// The generator lowers a count of 10, the default, if fewer contacts fit
-	// the edge and the matching Exact field is false. Any other count that does
-	// not fit is an error. JSON leaves out a false Exact field.
+	// The generator keeps a count of 10, the default, close to the edge, and it
+	// lowers the count if fewer contacts fit there, unless the matching Exact
+	// field is true. It moves a row with any other count inward until the row
+	// fits, and it returns an error if no row fits. JSON leaves out a false Exact field.
 	ExactTopPowerSources    bool `json:",omitempty"`
 	ExactBottomPowerSources bool `json:",omitempty"`
 	// SeparatePowerSources leaves at least one empty cell between neighboring

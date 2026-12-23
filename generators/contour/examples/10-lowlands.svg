@@ -5,7 +5,7 @@
      width="960.000"
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;contour&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:10,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#F2B035&#34;,&#34;AccentColor&#34;:&#34;#3DF2FF&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.3,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.04,&#34;AccentGlowOpacity&#34;:0.35,&#34;FeatureSize&#34;:4,&#34;Mountains&#34;:0,&#34;Warp&#34;:0.4,&#34;Erosion&#34;:1,&#34;WaterFraction&#34;:0.2,&#34;MinLakeArea&#34;:0.1,&#34;RiverArea&#34;:1.3,&#34;LandStyle&#34;:&#34;contours&#34;,&#34;WaterStyle&#34;:&#34;halftone&#34;,&#34;RiverStyle&#34;:&#34;dots&#34;,&#34;ContourLevels&#34;:24,&#34;IndexEvery&#34;:5,&#34;ContourLines&#34;:1,&#34;IndexLines&#34;:2,&#34;WaterInterval&#34;:1,&#34;WaterLines&#34;:8,&#34;HalftoneLevels&#34;:8,&#34;HalftoneMinScale&#34;:0.3,&#34;HillshadeRelief&#34;:20,&#34;Pitch&#34;:0.1,&#34;Grout&#34;:0.01,&#34;ComponentStrokeWidth&#34;:0.005,&#34;TraceStrokeWidth&#34;:0.006,&#34;TraceSpacing&#34;:0.016,&#34;Seed&#34;:10}}</metadata><defs><filter id="accent-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.350"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;contour&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:10,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#F2B035&#34;,&#34;AccentColor&#34;:&#34;#3DF2FF&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.3,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.04,&#34;AccentGlowOpacity&#34;:0.35,&#34;FeatureSize&#34;:4,&#34;Mountains&#34;:0,&#34;Warp&#34;:0.4,&#34;Erosion&#34;:1,&#34;WaterFraction&#34;:0.2,&#34;MinLakeArea&#34;:0.1,&#34;RiverArea&#34;:1.3,&#34;LandStyle&#34;:&#34;contours&#34;,&#34;WaterStyle&#34;:&#34;halftone&#34;,&#34;RiverStyle&#34;:&#34;traces&#34;,&#34;ContourLevels&#34;:24,&#34;IndexEvery&#34;:5,&#34;ContourLines&#34;:1,&#34;IndexLines&#34;:2,&#34;WaterInterval&#34;:1,&#34;WaterLines&#34;:8,&#34;HalftoneLevels&#34;:8,&#34;HalftoneMinScale&#34;:0.3,&#34;HillshadeRelief&#34;:20,&#34;Pitch&#34;:0.1,&#34;Grout&#34;:0.01,&#34;ComponentStrokeWidth&#34;:0.005,&#34;TraceStrokeWidth&#34;:0.006,&#34;TraceSpacing&#34;:0.016,&#34;Seed&#34;:10}}</metadata><defs><filter id="accent-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.350"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
@@ -266,73 +266,18 @@
 <circle cx="10100" cy="3827" r="14" />
 </g>
 <g id="accent-traces" fill="none" stroke="#3DF2FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#accent-hexgrid-neon-glow)" >
+<polyline points="6136,103 6050,103 5700,709 5750,796 5507,1217" />
+<polyline points="8857,115 8900,189 8850,276 8950,276 9043,437" />
+<polyline points="6143,2193 6100,2268 6000,2268 5850,2528 5750,2528 5557,2862" />
+<polyline points="7043,4421 7000,4346 7043,4272" />
+<polyline points="7914,4520 8100,4520 8150,4433 8100,4346 8193,4185" />
+<polyline points="4107,4681 4250,4433 4350,4433 4400,4346 4486,4346" />
+<polyline points="6257,4767 6300,4693 6250,4606 6300,4520 6207,4359" />
+<polyline points="8464,5299 8536,5299" />
+<polyline points="3414,6771 3486,6771" />
+<polyline points="1936,7377 1750,7377 1700,7464 1614,7464" />
 </g>
 <g id="accent-components" fill="none" stroke="#3DF2FF" stroke-width="5" stroke-linejoin="round" filter="url(#accent-hexgrid-neon-glow)" >
-<polygon points="6050,71 6078,87 6078,119 6050,135 6022,119 6022,87" style="fill:#3DF2FF" />
-<polygon points="6150,71 6178,87 6178,119 6150,135 6122,119 6122,87" style="fill:#3DF2FF" />
-<polygon points="8850,71 8878,87 8878,119 8850,135 8822,119 8822,87" style="fill:#3DF2FF" />
-<polygon points="6000,158 6028,174 6028,205 6000,221 5972,205 5972,174" style="fill:#3DF2FF" />
-<polygon points="8900,159 8927,174 8927,205 8900,220 8873,205 8873,174" style="fill:#3DF2FF" />
-<polygon points="5950,244 5977,260 5977,292 5950,308 5923,292 5923,260" style="fill:#3DF2FF" />
-<polygon points="8850,245 8876,261 8876,291 8850,307 8824,291 8824,261" style="fill:#3DF2FF" />
-<polygon points="8950,247 8975,262 8975,291 8950,305 8925,291 8925,262" style="fill:#3DF2FF" />
-<polygon points="5900,331 5927,347 5927,378 5900,394 5873,378 5873,347" style="fill:#3DF2FF" />
-<polygon points="9000,334 9025,348 9025,377 9000,391 8975,377 8975,348" style="fill:#3DF2FF" />
-<polygon points="5850,418 5877,434 5877,465 5850,481 5823,465 5823,434" style="fill:#3DF2FF" />
-<polygon points="9050,421 9075,435 9075,464 9050,478 9025,464 9025,435" style="fill:#3DF2FF" />
-<polygon points="5800,504 5827,520 5827,552 5800,567 5773,552 5773,520" style="fill:#3DF2FF" />
-<polygon points="5750,591 5777,607 5777,638 5750,654 5723,638 5723,607" style="fill:#3DF2FF" />
-<polygon points="5700,678 5727,693 5727,725 5700,740 5673,725 5673,693" style="fill:#3DF2FF" />
-<polygon points="5750,765 5777,780 5777,811 5750,827 5723,811 5723,780" style="fill:#3DF2FF" />
-<polygon points="5700,852 5726,867 5726,897 5700,912 5674,897 5674,867" style="fill:#3DF2FF" />
-<polygon points="5650,939 5676,954 5676,984 5650,999 5624,984 5624,954" style="fill:#3DF2FF" />
-<polygon points="5600,1026 5626,1041 5626,1071 5600,1086 5574,1071 5574,1041" style="fill:#3DF2FF" />
-<polygon points="5550,1112 5576,1127 5576,1157 5550,1172 5524,1157 5524,1127" style="fill:#3DF2FF" />
-<polygon points="5500,1199 5526,1214 5526,1244 5500,1258 5474,1244 5474,1214" style="fill:#3DF2FF" />
-<polygon points="6150,2150 6177,2166 6177,2197 6150,2212 6123,2197 6123,2166" style="fill:#3DF2FF" />
-<polygon points="6000,2237 6027,2252 6027,2283 6000,2299 5973,2283 5973,2252" style="fill:#3DF2FF" />
-<polygon points="6100,2237 6127,2252 6127,2283 6100,2299 6073,2283 6073,2252" style="fill:#3DF2FF" />
-<polygon points="5950,2324 5976,2339 5976,2370 5950,2385 5924,2370 5924,2339" style="fill:#3DF2FF" />
-<polygon points="5900,2411 5926,2426 5926,2456 5900,2471 5874,2456 5874,2426" style="fill:#3DF2FF" />
-<polygon points="5750,2499 5775,2513 5775,2542 5750,2557 5725,2542 5725,2513" style="fill:#3DF2FF" />
-<polygon points="5850,2498 5876,2513 5876,2543 5850,2558 5824,2543 5824,2513" style="fill:#3DF2FF" />
-<polygon points="5700,2585 5725,2600 5725,2629 5700,2643 5675,2629 5675,2600" style="fill:#3DF2FF" />
-<polygon points="5650,2672 5675,2687 5675,2715 5650,2730 5625,2715 5625,2687" style="fill:#3DF2FF" />
-<polygon points="5600,2759 5625,2773 5625,2802 5600,2816 5575,2802 5575,2773" style="fill:#3DF2FF" />
-<polygon points="5550,2846 5575,2860 5575,2888 5550,2903 5525,2888 5525,2860" style="fill:#3DF2FF" />
-<polygon points="8200,4143 8226,4158 8226,4188 8200,4204 8174,4188 8174,4158" style="fill:#3DF2FF" />
-<polygon points="7050,4231 7075,4246 7075,4274 7050,4288 7025,4274 7025,4246" style="fill:#3DF2FF" />
-<polygon points="8150,4229 8176,4245 8176,4275 8150,4290 8124,4275 8124,4245" style="fill:#3DF2FF" />
-<polygon points="4400,4317 4426,4332 4426,4361 4400,4376 4374,4361 4374,4332" style="fill:#3DF2FF" />
-<polygon points="4500,4317 4526,4332 4526,4361 4500,4376 4474,4361 4474,4332" style="fill:#3DF2FF" />
-<polygon points="6200,4317 6225,4332 6225,4361 6200,4375 6175,4361 6175,4332" style="fill:#3DF2FF" />
-<polygon points="7000,4317 7025,4332 7025,4361 7000,4375 6975,4361 6975,4332" style="fill:#3DF2FF" />
-<polygon points="8100,4316 8126,4331 8126,4362 8100,4377 8074,4362 8074,4331" style="fill:#3DF2FF" />
-<polygon points="4250,4403 4276,4418 4276,4448 4250,4463 4224,4448 4224,4418" style="fill:#3DF2FF" />
-<polygon points="4350,4403 4376,4418 4376,4448 4350,4463 4324,4448 4324,4418" style="fill:#3DF2FF" />
-<polygon points="6250,4404 6275,4418 6275,4448 6250,4462 6225,4448 6225,4418" style="fill:#3DF2FF" />
-<polygon points="7050,4404 7075,4418 7075,4448 7050,4462 7025,4448 7025,4418" style="fill:#3DF2FF" />
-<polygon points="8150,4402 8177,4418 8177,4448 8150,4464 8123,4448 8123,4418" style="fill:#3DF2FF" />
-<polygon points="4200,4489 4226,4504 4226,4535 4200,4550 4174,4535 4174,4504" style="fill:#3DF2FF" />
-<polygon points="6300,4490 6326,4505 6326,4535 6300,4549 6274,4535 6274,4505" style="fill:#3DF2FF" />
-<polygon points="7900,4489 7927,4504 7927,4535 7900,4551 7873,4535 7873,4504" style="fill:#3DF2FF" />
-<polygon points="8000,4489 8027,4504 8027,4535 8000,4550 7973,4535 7973,4504" style="fill:#3DF2FF" />
-<polygon points="8100,4489 8127,4504 8127,4535 8100,4550 8073,4535 8073,4504" style="fill:#3DF2FF" />
-<polygon points="4150,4576 4176,4591 4176,4621 4150,4637 4124,4621 4124,4591" style="fill:#3DF2FF" />
-<polygon points="6250,4576 6276,4591 6276,4621 6250,4636 6224,4621 6224,4591" style="fill:#3DF2FF" />
-<polygon points="4100,4662 4126,4678 4126,4708 4100,4723 4074,4708 4074,4678" style="fill:#3DF2FF" />
-<polygon points="6300,4663 6326,4678 6326,4708 6300,4723 6274,4708 6274,4678" style="fill:#3DF2FF" />
-<polygon points="6250,4749 6276,4764 6276,4795 6250,4810 6224,4795 6224,4764" style="fill:#3DF2FF" />
-<polygon points="8450,5271 8475,5285 8475,5313 8450,5328 8425,5313 8425,5285" style="fill:#3DF2FF" />
-<polygon points="8550,5271 8575,5285 8575,5313 8550,5328 8525,5313 8525,5285" style="fill:#3DF2FF" />
-<polygon points="6050,5443 6075,5458 6075,5487 6050,5501 6025,5487 6025,5458" style="fill:#3DF2FF" />
-<polygon points="3400,6742 3425,6757 3425,6786 3400,6800 3375,6786 3375,6757" style="fill:#3DF2FF" />
-<polygon points="3500,6742 3525,6757 3525,6786 3500,6800 3475,6786 3475,6757" style="fill:#3DF2FF" />
-<polygon points="1750,7349 1775,7363 1775,7392 1750,7406 1725,7392 1725,7363" style="fill:#3DF2FF" />
-<polygon points="1850,7349 1875,7363 1875,7392 1850,7406 1825,7392 1825,7363" style="fill:#3DF2FF" />
-<polygon points="1950,7348 1975,7363 1975,7392 1950,7407 1925,7392 1925,7363" style="fill:#3DF2FF" />
-<polygon points="1600,7435 1625,7450 1625,7478 1600,7493 1575,7478 1575,7450" style="fill:#3DF2FF" />
-<polygon points="1700,7435 1725,7450 1725,7478 1700,7493 1675,7478 1675,7450" style="fill:#3DF2FF" />
 <polygon points="4450,83 4467,93 4467,113 4450,123 4433,113 4433,93" style="fill:#3DF2FF" />
 <polygon points="4550,83 4567,93 4567,113 4550,123 4533,113 4533,93" style="fill:#3DF2FF" />
 <polygon points="4650,83 4667,93 4667,113 4650,123 4633,113 4633,93" style="fill:#3DF2FF" />
@@ -2202,5 +2147,25 @@
 <g id="accent-component-labels" fill="#3DF2FF" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#3DF2FF" stroke-width="6" filter="url(#accent-hexgrid-neon-glow)" >
+<circle cx="6150" cy="103" r="14" />
+<circle cx="5500" cy="1229" r="14" />
+<circle cx="8850" cy="103" r="14" />
+<circle cx="9050" cy="449" r="14" />
+<circle cx="6150" cy="2181" r="14" />
+<circle cx="5550" cy="2874" r="14" />
+<circle cx="7050" cy="4433" r="14" />
+<circle cx="7050" cy="4260" r="14" />
+<circle cx="7900" cy="4520" r="14" />
+<circle cx="8200" cy="4173" r="14" />
+<circle cx="4100" cy="4693" r="14" />
+<circle cx="4500" cy="4346" r="14" />
+<circle cx="6250" cy="4779" r="14" />
+<circle cx="6200" cy="4346" r="14" />
+<circle cx="8450" cy="5299" r="14" />
+<circle cx="8550" cy="5299" r="14" />
+<circle cx="3400" cy="6771" r="14" />
+<circle cx="3500" cy="6771" r="14" />
+<circle cx="1950" cy="7377" r="14" />
+<circle cx="1600" cy="7464" r="14" />
 </g>
 </svg>

@@ -5,6 +5,8 @@ import (
 	_ "embed"
 	"html/template"
 	"strings"
+
+	"github.com/sector-f/hexgrid/generators/genopts"
 )
 
 //go:embed web/presets.html
@@ -37,6 +39,12 @@ type colorPreset struct {
 	// Background is a color in the form #rrggbb. If it is empty, the preset
 	// selects a transparent background.
 	Background string `json:"background"`
+	// TileColor and TileVariation are the settings of the mosaic and regions
+	// tiles. The default preset holds the usual tiles, which are dark. A preset
+	// with a light background sets its own, and the other presets leave them
+	// empty.
+	TileColor     string  `json:"tileColor,omitempty"`
+	TileVariation float64 `json:"tileVariation,omitempty"`
 }
 
 // sharedColorPresets lists the palettes that every generator page offers after
@@ -52,6 +60,8 @@ var sharedColorPresets = []colorPreset{
 	{Name: "industrial", Label: "Industrial (orange and violet)", Base: "#ff8a3d", Accent: "#c64bff", Grid: "#5a3218", Background: "#0b0b16"},
 	{Name: "mono", Label: "Monochrome (gray and white)", Base: "#9aa3ad", Accent: "#ffffff", Grid: "#2e3338", Background: "#111315"},
 	{Name: "blueprint", Label: "Blueprint (white on blue)", Base: "#dfe9ff", Accent: "#ffffff", Grid: "#2a4f8f", Background: "#0e2a5c"},
+	{Name: "paper", Label: "Paper (navy and red on cream)", Base: "#16213f", Accent: "#cf2f1f", Grid: "#cfc6b0", Background: "#f2ead8", TileColor: "#ece3cf", TileVariation: 0.08},
+	{Name: "print", Label: "Print (teal and orange on cream)", Base: "#0a4a52", Accent: "#d63f17", Grid: "#d6ccb4", Background: "#f5eedf", TileColor: "#ece3cf", TileVariation: 0.08},
 }
 
 // pageColorPresets returns the preset menu of one generator page. The menu
@@ -75,6 +85,7 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 		Accent:     normalize(defaults.Accent),
 		Grid:       normalize(cmp.Or(strings.TrimSpace(defaults.Grid), defaults.Base)),
 		Background: background,
+		TileColor:  genopts.DefaultTileColor, TileVariation: genopts.DefaultTileVariation,
 	}
 	return append([]colorPreset{first}, sharedColorPresets...)
 }

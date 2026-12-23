@@ -12,7 +12,7 @@ import (
 // AlgorithmVersion identifies the output of this generator. It must increase
 // whenever a code change causes the same options and seed to produce a different
 // SVG.
-const AlgorithmVersion = 2
+const AlgorithmVersion = 3
 
 // generatorName identifies this generator in the metadata of its SVGs.
 const generatorName = "motherboard"

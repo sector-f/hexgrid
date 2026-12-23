@@ -1,10 +1,13 @@
 package pcb
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"maps"
 	"math"
 	"math/rand"
+	"slices"
 	"sort"
 
 	"github.com/sector-f/hexgrid"
@@ -85,9 +88,20 @@ func powerSourcePositions(o Options) (top, bottom []hexgrid.GridPosition, err er
 	return top, bottom, nil
 }
 
-// fitPowerSourceRow is like selectPowerSourceRow, but if reduce is true and count
-// contacts do not fit, it places as many contacts as fit.
+// edgeRows is the number of rows, counted from an edge of the canvas, in which a
+// default number of contacts must fit. Neighboring rows differ in length by a
+// cell, and centering the contacts can take one more row, so three rows give a
+// straight board the same contacts as all of its rows would.
+const edgeRows = 3
+
+// fitPowerSourceRow is like selectPowerSourceRow, but if reduce is true, it keeps
+// the contacts in the outermost edgeRows rows, and it places as many of the count
+// contacts as fit there. Without the limit, the row of a board with a narrow edge
+// would move far into the board to find room.
 func fitPowerSourceRow(rows map[int][]gridgeom.Cell, count int, top bool, spacing PowerSourceSpacing, reduce bool) ([]hexgrid.GridPosition, error) {
+	if reduce {
+		rows = outermostRows(rows, top, edgeRows)
+	}
 	row, err := selectPowerSourceRow(rows, count, top, spacing)
 	if err == nil || !reduce {
 		return row, err
@@ -98,6 +112,22 @@ func fitPowerSourceRow(rows map[int][]gridgeom.Cell, count int, top bool, spacin
 		}
 	}
 	return nil, err
+}
+
+// outermostRows returns the count rows that are closest to the top or the bottom
+// edge.
+func outermostRows(rows map[int][]gridgeom.Cell, top bool, count int) map[int][]gridgeom.Cell {
+	order := slices.SortedFunc(maps.Keys(rows), func(a, b int) int {
+		if !top {
+			a, b = b, a
+		}
+		return cmp.Compare(rows[a][0].Center.Y, rows[b][0].Center.Y)
+	})
+	outermost := make(map[int][]gridgeom.Cell)
+	for _, r := range order[:min(count, len(order))] {
+		outermost[r] = rows[r]
+	}
+	return outermost
 }
 
 func selectPowerSourceRow(rows map[int][]gridgeom.Cell, count int, top bool, spacing PowerSourceSpacing) ([]hexgrid.GridPosition, error) {

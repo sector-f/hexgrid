@@ -231,12 +231,24 @@ func (b *board) outlineGap() float64 {
 	return outlineGapScale * b.o.ComponentStrokeWidth
 }
 
+// edgeRows is the number of rows, counted from an edge of the canvas, in which a
+// default number of contacts must fit. Neighboring rows differ in length by a
+// cell, and centering the contacts can take one more row, so three rows give a
+// straight board the same contacts as all of its rows would.
+const edgeRows = 3
+
 // fitContactRow returns the result of contactRow and the number of contacts to
-// place. If count is the default, reduce is true, and that many contacts do not
-// fit, it returns the row and the number for as many contacts as fit.
+// place. If count is the default and reduce is true, it keeps the contacts in the
+// first edgeRows rows, and it returns the row and the number for as many contacts
+// as fit there. Without the limit, the row of a board with a narrow edge would
+// move far into the board to find room.
 func fitContactRow(rows [][]gridgeom.Cell, count, step int, name string, reduce bool) ([]gridgeom.Cell, int, error) {
+	reduce = reduce && count == defaultPowerSourceCount
+	if reduce {
+		rows = rows[:min(edgeRows, len(rows))]
+	}
 	row, err := contactRow(rows, count, step, name)
-	if err == nil || !reduce || count != defaultPowerSourceCount {
+	if err == nil || !reduce {
 		return row, count, err
 	}
 	for fewer := count - 1; fewer > 0; fewer-- {

@@ -55,7 +55,7 @@ func bindContourFlags(flags *pflag.FlagSet) *contourFlags {
 
 	flags.StringVar(&opts.LandStyle, "land-style", opts.LandStyle, "Style of the land: 'contours', 'halftone', or 'hillshade'.")
 	flags.StringVar(&opts.WaterStyle, "water-style", opts.WaterStyle, "Style of the water: 'contours', 'rings', or 'halftone'.")
-	flags.StringVar(&opts.RiverStyle, "river-style", opts.RiverStyle, "Style of the rivers: 'dots' or 'traces'.")
+	flags.StringVar(&opts.RiverStyle, "river-style", opts.RiverStyle, "Style of the rivers: 'auto', 'dots', or 'traces'. With 'auto', the rivers are traces if --land-style is 'contours' and dots otherwise.")
 	flags.IntVar(&opts.ContourLevels, "contour-levels", opts.ContourLevels, "Number of contour intervals between the sea and the highest point (2-200).")
 	flags.IntVar(&opts.IndexEvery, "index-every", opts.IndexEvery, "Make every nth contour line an index line (0-50). Pass 0 to draw no index lines.")
 	flags.IntVar(&opts.ContourLines, "contour-lines", opts.ContourLines, "Number of parallel lines in each contour line (1-4).")

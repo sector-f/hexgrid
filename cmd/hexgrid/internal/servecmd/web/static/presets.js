@@ -7,7 +7,9 @@ export const colorPresets = JSON.parse(document.getElementById('colorPresets').t
 // the page's inputs. The inputs argument maps "base", "accent", and "grid"
 // to the ids of the color inputs that receive those colors. Every page has
 // backgroundMode and backgroundColor inputs, so applyColorPreset sets the
-// background itself. If no preset has the name, it does nothing.
+// background itself. If the page has tile inputs, a preset with a light
+// background fills them with light tiles. If no preset has the name,
+// applyColorPreset does nothing.
 export function applyColorPreset(name, inputs) {
   const preset = colorPresets.find(p => p.name === name);
   if (!preset) return;
@@ -22,4 +24,20 @@ export function applyColorPreset(name, inputs) {
   } else {
     backgroundMode.value = 'none';
   }
+  applyTiles(preset);
+}
+
+// applyTiles sets the tile color and variation if the preset has its own. If
+// it does not, applyTiles restores the usual dark tiles, but only if the
+// current ones come from another preset, so that it keeps the user's tiles.
+function applyTiles(preset) {
+  const tileColor = document.getElementById('tileColor');
+  const usual = colorPresets.find(p => p.name === 'default');
+  if (!tileColor || !usual) return;
+  const own = p => p !== usual && p.tileColor;
+  const tiles = own(preset) ? preset
+    : colorPresets.some(p => own(p) && p.tileColor === tileColor.value) ? usual : null;
+  if (!tiles) return;
+  tileColor.value = tiles.tileColor;
+  document.getElementById('tileVariation').value = tiles.tileVariation;
 }

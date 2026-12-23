@@ -304,7 +304,7 @@ Draws a topographic map. See the [contour README](../../generators/contour/READM
 | --- | --- | --- |
 | `--land-style` | `hillshade` | Style of the land: `contours`, `halftone`, or `hillshade`. |
 | `--water-style` | `halftone` | Style of the water: `contours`, `rings`, or `halftone`. |
-| `--river-style` | `dots` | Style of the rivers: `dots` or `traces`. |
+| `--river-style` | `auto` | Style of the rivers: `auto`, `dots`, or `traces`. With `auto`, the rivers are traces if `--land-style` is `contours` and dots otherwise. |
 | `--feature-size` | `4` | Size of the largest hills and mountain ranges, from 0.5 to 100. |
 | `--mountains` | `0.9` | Strength of the mountain ranges against the rolling hills, from 0 to 4. |
 | `--warp` | `0.4` | How far the landforms bend, as a fraction of the feature size, from 0 to 2. |
@@ -426,7 +426,7 @@ A generator page has a control for every flag of the generator, and it redraws t
 
 - **Save SVG** downloads the image in the preview.
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
-- **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Default colors preset restores the generator's own colors.
+- **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Default colors preset restores the generator's own colors.
 
 To zoom the preview, use the mouse wheel, a trackpad pinch, or the + and - keys. Drag the preview to pan it, and press 0 or double-click to fit the whole image in the view again.
 

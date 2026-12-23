@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/genopts"
+	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
 // TestDefaultContactCountShrinksToFit checks that the generator lowers only a
@@ -37,6 +38,27 @@ func TestDefaultContactCountShrinksToFit(t *testing.T) {
 	} {
 		if err := generate(change); err == nil {
 			t.Errorf("%s that does not fit gives no error", name)
+		}
+	}
+}
+
+// TestDefaultContactsStayAtANarrowEdge checks that the row of a default number
+// of contacts does not move into the board when its edge is narrow.
+func TestDefaultContactsStayAtANarrowEdge(t *testing.T) {
+	o := DefaultOptions()
+	for _, bottomWidth := range []float64{9.5, 8, 6, 5} {
+		o.BottomWidth = bottomWidth
+		top, bottom, err := powerSourcePositions(o)
+		if err != nil {
+			t.Fatalf("bottom width %g: %v", bottomWidth, err)
+		}
+		if len(top) != 10 || len(bottom) == 0 || len(bottom) > 10 {
+			t.Errorf("bottom width %g: %d top and %d bottom contacts", bottomWidth, len(top), len(bottom))
+		}
+		// Three rows cover less than two pitches.
+		y := gridgeom.PositionToPoint(bottom[0].Q, bottom[0].R, o.Width, o.Height, o.Pitch, "pointy").Y
+		if y < o.Height-o.ConnectorInset-2.7*o.Pitch {
+			t.Errorf("bottom width %g: the bottom contacts are at %g of %g inches", bottomWidth, y, o.Height)
 		}
 	}
 }

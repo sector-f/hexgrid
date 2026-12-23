@@ -37,7 +37,7 @@ func TestSharedColorPresetsAreValid(t *testing.T) {
 
 func TestPageColorPresetsNormalizeDefaults(t *testing.T) {
 	got := pageColorPresets(colorPreset{Name: "x", Label: "y", Base: " #ABCDEF ", Accent: "#123456", Grid: "", Background: "transparent"})
-	want := colorPreset{Name: "default", Label: "Default colors", Base: "#abcdef", Accent: "#123456", Grid: "#abcdef", Background: ""}
+	want := colorPreset{Name: "default", Label: "Default colors", Base: "#abcdef", Accent: "#123456", Grid: "#abcdef", Background: "", TileColor: "#20202a", TileVariation: 0.45}
 	if got[0] != want {
 		t.Errorf("first preset = %+v, want %+v", got[0], want)
 	}
@@ -78,7 +78,7 @@ func TestPageColorPresetsStartWithTheGeneratorDefaults(t *testing.T) {
 		{page: "motherboard", presets: motherboardColorPresets, base: "#396cf8", accent: "#ff6a00", grid: "#396cf8"},
 	} {
 		t.Run(test.page, func(t *testing.T) {
-			want := colorPreset{Name: "default", Label: "Default colors", Base: test.base, Accent: test.accent, Grid: test.grid}
+			want := colorPreset{Name: "default", Label: "Default colors", Base: test.base, Accent: test.accent, Grid: test.grid, TileColor: "#20202a", TileVariation: 0.45}
 			if test.presets[0] != want {
 				t.Errorf("first preset = %+v, want %+v", test.presets[0], want)
 			}
@@ -201,5 +201,19 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 				t.Error("page contains an unexecuted template action")
 			}
 		})
+	}
+}
+
+// TestLightPresetsHaveLightTiles checks that a preset sets the tiles exactly if
+// its background is light, because the usual tiles are dark.
+func TestLightPresetsHaveLightTiles(t *testing.T) {
+	for _, preset := range sharedColorPresets {
+		light := preset.Background > "#8"
+		if tiles := preset.TileColor != "" && preset.TileVariation > 0; tiles != light {
+			t.Errorf("preset %q has the background %q, tile color %q, and tile variation %g", preset.Name, preset.Background, preset.TileColor, preset.TileVariation)
+		}
+		if light && preset.TileColor < "#8" {
+			t.Errorf("preset %q has the dark tile color %q", preset.Name, preset.TileColor)
+		}
 	}
 }

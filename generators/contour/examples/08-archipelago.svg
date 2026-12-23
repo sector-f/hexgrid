@@ -5,7 +5,7 @@
      width="960.000"
      height="768.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;contour&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:8,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#F2B035&#34;,&#34;AccentColor&#34;:&#34;#3DF2FF&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.3,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.04,&#34;AccentGlowOpacity&#34;:0.35,&#34;FeatureSize&#34;:4,&#34;Mountains&#34;:0.9,&#34;Warp&#34;:0.4,&#34;Erosion&#34;:1,&#34;WaterFraction&#34;:0.55,&#34;MinLakeArea&#34;:0.1,&#34;RiverArea&#34;:1.3,&#34;LandStyle&#34;:&#34;contours&#34;,&#34;WaterStyle&#34;:&#34;halftone&#34;,&#34;RiverStyle&#34;:&#34;dots&#34;,&#34;ContourLevels&#34;:36,&#34;IndexEvery&#34;:5,&#34;ContourLines&#34;:1,&#34;IndexLines&#34;:2,&#34;WaterInterval&#34;:1,&#34;WaterLines&#34;:8,&#34;HalftoneLevels&#34;:8,&#34;HalftoneMinScale&#34;:0.3,&#34;HillshadeRelief&#34;:20,&#34;Pitch&#34;:0.1,&#34;Grout&#34;:0.01,&#34;ComponentStrokeWidth&#34;:0.005,&#34;TraceStrokeWidth&#34;:0.006,&#34;TraceSpacing&#34;:0.016,&#34;Seed&#34;:8}}</metadata><defs><filter id="accent-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.350"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;contour&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:8,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:8,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#F2B035&#34;,&#34;AccentColor&#34;:&#34;#3DF2FF&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.03,&#34;BaseGlowOpacity&#34;:0.3,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.04,&#34;AccentGlowOpacity&#34;:0.35,&#34;FeatureSize&#34;:4,&#34;Mountains&#34;:0.9,&#34;Warp&#34;:0.4,&#34;Erosion&#34;:1,&#34;WaterFraction&#34;:0.55,&#34;MinLakeArea&#34;:0.1,&#34;RiverArea&#34;:1.3,&#34;LandStyle&#34;:&#34;contours&#34;,&#34;WaterStyle&#34;:&#34;halftone&#34;,&#34;RiverStyle&#34;:&#34;traces&#34;,&#34;ContourLevels&#34;:36,&#34;IndexEvery&#34;:5,&#34;ContourLines&#34;:1,&#34;IndexLines&#34;:2,&#34;WaterInterval&#34;:1,&#34;WaterLines&#34;:8,&#34;HalftoneLevels&#34;:8,&#34;HalftoneMinScale&#34;:0.3,&#34;HillshadeRelief&#34;:20,&#34;Pitch&#34;:0.1,&#34;Grout&#34;:0.01,&#34;ComponentStrokeWidth&#34;:0.005,&#34;TraceStrokeWidth&#34;:0.006,&#34;TraceSpacing&#34;:0.016,&#34;Seed&#34;:8}}</metadata><defs><filter id="accent-hexgrid-neon-glow" x="-160.000" y="-160.000" width="10320.000" height="8320.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="40.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.350"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
 <rect x="0" y="0" width="10000" height="8000" style="fill:#0b0b16;stroke:none" />
 </g>
@@ -196,15 +196,9 @@
 <circle cx="10100" cy="6425" r="14" />
 </g>
 <g id="accent-traces" fill="none" stroke="#3DF2FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#accent-hexgrid-neon-glow)" >
+<polyline points="7714,1402 8000,1402 8093,1241" />
 </g>
 <g id="accent-components" fill="none" stroke="#3DF2FF" stroke-width="5" stroke-linejoin="round" filter="url(#accent-hexgrid-neon-glow)" >
-<polygon points="8100,1200 8125,1214 8125,1243 8100,1258 8075,1243 8075,1214" style="fill:#3DF2FF" />
-<polygon points="8050,1286 8075,1301 8075,1330 8050,1344 8025,1330 8025,1301" style="fill:#3DF2FF" />
-<polygon points="9850,1284 9877,1299 9877,1331 9850,1347 9823,1331 9823,1299" style="fill:#3DF2FF" />
-<polygon points="7700,1372 7726,1387 7726,1417 7700,1432 7674,1417 7674,1387" style="fill:#3DF2FF" />
-<polygon points="7800,1372 7826,1387 7826,1417 7800,1432 7774,1417 7774,1387" style="fill:#3DF2FF" />
-<polygon points="7900,1373 7925,1387 7925,1417 7900,1431 7875,1417 7875,1387" style="fill:#3DF2FF" />
-<polygon points="8000,1373 8025,1387 8025,1417 8000,1431 7975,1417 7975,1387" style="fill:#3DF2FF" />
 <polygon points="350,83 367,93 367,113 350,123 333,113 333,93" style="fill:#3DF2FF" />
 <polygon points="450,82 468,92 468,113 450,124 432,113 432,92" style="fill:#3DF2FF" />
 <polygon points="550,80 570,92 570,114 550,125 530,114 530,92" style="fill:#3DF2FF" />
@@ -5120,5 +5114,7 @@
 <g id="accent-component-labels" fill="#3DF2FF" stroke="none" >
 </g>
 <g id="accent-terminal-pads" fill="none" stroke="#3DF2FF" stroke-width="6" filter="url(#accent-hexgrid-neon-glow)" >
+<circle cx="7700" cy="1402" r="14" />
+<circle cx="8100" cy="1229" r="14" />
 </g>
 </svg>

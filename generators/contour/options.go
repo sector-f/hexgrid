@@ -52,12 +52,17 @@ const (
 	// RiverTraces draws each river as a line that runs down its course,
 	// joining its tributaries where they meet.
 	RiverTraces = "traces"
+	// RiverAuto draws the rivers as traces if the land style is LandContours
+	// and as dots otherwise, because a line is hard to see between the dots of
+	// the other land styles. Validation replaces it with the style that it
+	// selects, so the metadata of an SVG never holds it.
+	RiverAuto = "auto"
 )
 
 var (
 	landStyles  = []string{LandContours, LandHalftone, LandHillshade}
 	waterStyles = []string{WaterContours, WaterRings, WaterHalftone}
-	riverStyles = []string{RiverDots, RiverTraces}
+	riverStyles = []string{RiverAuto, RiverDots, RiverTraces}
 )
 
 // Options contains the settings used to generate a map. All lengths are
@@ -105,8 +110,8 @@ type Options struct {
 	// WaterStyle is "contours", "rings", or "halftone", and it selects how
 	// the generator draws the water.
 	WaterStyle string
-	// RiverStyle is "dots" or "traces", and it selects how the generator
-	// draws the rivers.
+	// RiverStyle is "auto", "dots", or "traces", and it selects how the
+	// generator draws the rivers.
 	RiverStyle string
 
 	// ContourLevels is the number of contour intervals between the sea and
@@ -189,7 +194,7 @@ func DefaultOptions() Options {
 		RiverArea:            1.3,
 		LandStyle:            LandHillshade,
 		WaterStyle:           WaterHalftone,
-		RiverStyle:           RiverDots,
+		RiverStyle:           RiverAuto,
 		ContourLevels:        36,
 		IndexEvery:           5,
 		ContourLines:         1,
@@ -235,7 +240,13 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, fmt.Errorf("water style must be %q, %q, or %q", WaterContours, WaterRings, WaterHalftone)
 	}
 	if !slices.Contains(riverStyles, o.RiverStyle) {
-		return o, fmt.Errorf("river style must be %q or %q", RiverDots, RiverTraces)
+		return o, fmt.Errorf("river style must be %q, %q, or %q", RiverAuto, RiverDots, RiverTraces)
+	}
+	if o.RiverStyle == RiverAuto {
+		o.RiverStyle = RiverDots
+		if o.LandStyle == LandContours {
+			o.RiverStyle = RiverTraces
+		}
 	}
 
 	for _, item := range []struct {
