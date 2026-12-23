@@ -36,6 +36,14 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"serpent": func() (genopts.Canvas, error) {
+			r, err := decodeSerpentRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 		"core": func() (genopts.Canvas, error) {
 			r, err := decodeCoreRequest(strings.NewReader(body))
 			if err != nil {

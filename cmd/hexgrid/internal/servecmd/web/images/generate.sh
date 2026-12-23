@@ -88,6 +88,11 @@ dark='#0b0b16'
   --base-color '#3df2ff' --accent-color '#ff5a36' --accent-glow \
   -o core.svg
 
+# The serpent image shows a short dragon at a coarse pitch, because a card is small.
+./hexgrid serpent --seed 5 -W 10 -H 6 --background "$dark" --pose wave --head dragon \
+  --base-color '#ff4b5c' --accent-color '#ffc93d' --accent-glow \
+  -o serpent.svg
+
 ./hexgrid hive --seed 1 -W 10 -H 6 --background "$dark" \
   --base-color '#f2b035' --accent-color '#3df2ff' \
   -o hive.svg

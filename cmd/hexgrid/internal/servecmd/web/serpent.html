@@ -1,0 +1,72 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Serpent Generator{{end}}
+{{define "subtitle"}}Let a dragon made of traces and chips chase its pearl through the clouds, stretched out or coiled up.{{end}}
+{{define "accentColors"}}--accent: #ff4b5c;
+      --accent-hover: #ff808c;
+      --accent-border: #b83240;
+      --accent-ink: #1c0608;{{end}}
+{{define "newImageLabel"}}Generate new dragon{{end}}
+{{define "seedHint"}}A fixed seed keeps the same dragon while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial dragon…{{end}}
+{{define "emptyState"}}The generated dragon will appear here.{{end}}
+{{define "previewAlt"}}Generated dragon SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector dragon currently shown in the preview.{{end}}
+{{define "baseColorLabel"}}Body color{{end}}
+{{define "accentColorLabel"}}Mane and pearl color{{end}}
+{{define "baseGlowLabel"}}Enable glow on the body{{end}}
+{{define "accentGlowLabel"}}Enable glow on the mane and the pearl{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          {{template "canvasFields"}}
+          {{template "outlineFields"}}
+          {{template "paletteColorFields" .}}
+          {{template "backgroundFields" "#0b0b16"}}
+        </div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the body, mane, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Dragon</div>
+        <div class="fields">
+          <div class="field"><label for="pose">Pose</label><select id="pose" name="Pose"><option value="auto">Suits the canvas</option><option value="wave">Gentle wave</option><option value="bends">Deep bends</option><option value="loop">One loop</option><option value="coiled">Coiled</option></select></div>
+          <div class="field"><label for="head">Head</label><select id="head" name="Head"><option value="auto">Chosen by the seed</option><option value="dragon">Dragon</option><option value="viper">Viper</option><option value="wyrm">Wyrm</option><option value="machine">Machine</option><option value="skull">Skull</option></select></div>
+          <div class="field"><label for="skin">Spine</label><select id="skin" name="Skin"><option value="auto">Chosen by the seed</option><option value="rings">Rings, far apart</option><option value="links">Double hexagons</option><option value="lights">Lights</option></select></div>
+          <div class="field"><label for="legs">Most legs</label><input id="legs" name="Legs" type="number" min="0" max="8" step="1" required></div>
+          <div class="field full check-field"><input id="pearl" name="Pearl" type="checkbox"><label for="pearl">Show the pearl</label></div>
+        </div>
+        <div class="hint">A dragon that suits the canvas stretches out on a wide canvas and coils on others. Legs need free space, so a dragon can have fewer than you allow. A viper has none.</div>
+
+        <div class="section-title">Clouds</div>
+        <div class="fields">
+          <div class="field"><label for="cloudCover">Cloud cover</label><input id="cloudCover" name="CloudCover" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="cloudStyle">Cloud style</label><select id="cloudStyle" name="CloudStyle"><option value="auto">Chosen by the seed</option><option value="contours">Contour lines</option><option value="halftone">Halftone</option><option value="stripes">Stripes</option></select></div>
+        </div>
+        <div class="hint">With a cloud cover of 0, there are no clouds. With the flat orientation, the clouds and the wind slant.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          {{template "latticeFields"}}
+        </div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well. The body always has the same width in grid steps, so a larger pitch gives a thicker and shorter dragon. The dragon has no bundles of traces and no terminal pads, so the trace spacing and the terminal settings have no effect.</div>
+
+        <div class="section-title">Body glow</div>
+        <div class="fields">
+          {{template "baseGlowFields"}}
+        </div>
+
+        <div class="section-title">Mane and pearl glow</div>
+        <div class="fields">
+          {{template "accentGlowFields"}}
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          {{template "backgroundGridFields"}}
+        </div>
+
+        <div class="section-title">Frame and wear</div>
+        <div class="fields">
+          {{template "frameFields"}}
+        </div>
+{{end}}

@@ -25,6 +25,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
+	"github.com/sector-f/hexgrid/generators/serpent"
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/stack"
 	"github.com/sector-f/hexgrid/generators/truchet"
@@ -62,6 +63,7 @@ var sceneImporters = map[string]sceneImporter{
 	"stack":       importerFor("stack", stack.OptionsFromMetadata, stack.ErrAlgorithmVersionMismatch, checkStackLimits, stack.GenerateScene),
 	"breakout":    importerFor("breakout", breakout.OptionsFromMetadata, breakout.ErrAlgorithmVersionMismatch, checkBreakoutLimits, breakout.GenerateScene),
 	"core":        importerFor("core", core.OptionsFromMetadata, core.ErrAlgorithmVersionMismatch, checkCoreLimits, core.GenerateScene),
+	"serpent":     importerFor("serpent", serpent.OptionsFromMetadata, serpent.ErrAlgorithmVersionMismatch, checkSerpentLimits, serpent.GenerateScene),
 	"district":    importerFor("district", district.OptionsFromMetadata, district.ErrAlgorithmVersionMismatch, checkDistrictLimits, district.GenerateScene),
 	"truchet":     importerFor("truchet", truchet.OptionsFromMetadata, truchet.ErrAlgorithmVersionMismatch, checkTruchetLimits, truchet.GenerateScene),
 	"drainage":    importerFor("drainage", drainage.OptionsFromMetadata, drainage.ErrAlgorithmVersionMismatch, checkDrainageLimits, drainage.GenerateScene),

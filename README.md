@@ -1,6 +1,6 @@
 # hexgrid
 
-hexgrid draws artwork on a hexagonal grid and saves it as SVG files. It has twenty *generators*, each of which makes a different kind of picture from random choices, and an editor in which you can draw a picture by hand. The `hexgrid` program runs the generators from the command line or from a web page in your browser, and the Go packages in this repository let your own programs do the same.
+hexgrid draws artwork on a hexagonal grid and saves it as SVG files. It has twenty-one *generators*, each of which makes a different kind of picture from random choices, and an editor in which you can draw a picture by hand. The `hexgrid` program runs the generators from the command line or from a web page in your browser, and the Go packages in this repository let your own programs do the same.
 
 Click a picture to read about its generator:
 
@@ -16,6 +16,7 @@ Click a picture to read about its generator:
 | [![Virus](cmd/hexgrid/internal/servecmd/web/images/virus.svg)](generators/virus/README.md)<br>[**Virus**](generators/virus/README.md) draws a virus that spreads through a network. | [![City](cmd/hexgrid/internal/servecmd/web/images/city.svg)](generators/city/README.md)<br>[**City**](generators/city/README.md) draws an isometric city. |
 | [![Console](cmd/hexgrid/internal/servecmd/web/images/console.svg)](generators/console/README.md)<br>[**Console**](generators/console/README.md) draws the control panels of an unknown machine. | [![Stack](cmd/hexgrid/internal/servecmd/web/images/stack.svg)](generators/stack/README.md)<br>[**Stack**](generators/stack/README.md) draws an exploded view of a machine. |
 | [![Breakout](cmd/hexgrid/internal/servecmd/web/images/breakout.svg)](generators/breakout/README.md)<br>[**Breakout**](generators/breakout/README.md) draws a circuit board whose traces branch out from a few chips. | [![Core](cmd/hexgrid/internal/servecmd/web/images/core.svg)](generators/core/README.md)<br>[**Core**](generators/core/README.md) draws a processor core inside a tangle of wires. |
+| [![Serpent](cmd/hexgrid/internal/servecmd/web/images/serpent.svg)](generators/serpent/README.md)<br>[**Serpent**](generators/serpent/README.md) draws a dragon that flies through clouds. |   |
 
 ## Requirements
 

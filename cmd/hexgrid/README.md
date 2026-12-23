@@ -64,7 +64,7 @@ Not every generator has every shared flag:
 
 - Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, console, and stack generators has `--orientation`. The city and stack generators always use the flat orientation, and the other three always use the pointy one.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
-- The motherboard, breakout, console, stack, and core generators draw no terminal pads, so `--terminal-style` has no effect there. The stack and core generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The motherboard, breakout, console, stack, core, and serpent generators draw no terminal pads, so `--terminal-style` has no effect there. The stack, core, and serpent generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -86,6 +86,7 @@ Not every generator has every shared flag:
 | vault | 10 × 8 | `#3DDC97` | `#FF2E63` | none | `0.16` |
 | sigil | 10 × 10 | `#F2C14E` | `#B15EFF` | none | `0.18` |
 | core | 10 × 10 | `#1FA7C9` | `#FF6B2C` | none | `0.1` |
+| serpent | 16 × 9 | `#E8364B` | `#F2A922` | none | `0.065` |
 | hive | 10 × 8 | `#F2B035` | `#3DF2FF` | accent | `0.12` |
 | contour | 10 × 8 | `#F2B035` | `#3DF2FF` | accent | `0.1` |
 | landscape | 10 × 6 | four colors | | sun | `0.05` |
@@ -363,6 +364,20 @@ Draws a processor core inside a tangle of wires. See the [core README](../../gen
 | `--min-wire-spacing`, `--max-wire-spacing` | `2`, `4` | Range of the distance between neighboring pins of the core, from 2 to 12 steps. |
 | `--tangle` | `0.5` | How far the wires run around the core, from 0 to 1. |
 | `--accent-share` | `0.25` | Approximate share of the wires that have the accent color, from 0 to 1. |
+
+### `hexgrid serpent`
+
+Draws a dragon that chases a pearl through clouds. See the [serpent README](../../generators/serpent/README.md). The body always has the same width in steps of the grid, so a larger `--pitch` gives a thicker and shorter dragon.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--pose` | `auto` | `wave`, `bends`, `loop`, or `coiled`. With `auto`, the dragon stretches out on a wide canvas and usually coils on others. |
+| `--head` | `auto` | `dragon`, `viper`, `wyrm`, `machine`, or `skull`. With `auto`, the seed chooses. |
+| `--skin` | `auto` | Pattern along the spine: `rings`, `links`, or `lights`. With `auto`, the seed chooses. |
+| `--legs` | `4` | Largest number of legs, from 0 to 8. There are fewer if they have no room, and a viper has none. |
+| `--pearl` | `true` | Draws a pearl in front of the head. |
+| `--cloud-cover` | `0.6` | How much of the space around the dragon the clouds fill, from 0 to 1. With 0, there are no clouds. |
+| `--cloud-style` | `auto` | `contours`, `halftone`, or `stripes`. With `auto`, the seed chooses. |
 
 ### `hexgrid hive`
 

@@ -25,6 +25,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
+	"github.com/sector-f/hexgrid/generators/serpent"
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/stack"
 	"github.com/sector-f/hexgrid/generators/truchet"
@@ -61,6 +62,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := console.DefaultOptions()
 			o.Seed = &seed
 			return console.GenerateScene(ctx, o)
+		},
+		"serpent": func() (hexgrid.Scene, error) {
+			o := serpent.DefaultOptions()
+			o.Seed = &seed
+			return serpent.GenerateScene(ctx, o)
 		},
 		"core": func() (hexgrid.Scene, error) {
 			o := core.DefaultOptions()

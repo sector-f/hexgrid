@@ -69,6 +69,7 @@ var generatorCategories = []generatorCategory{
 		{Name: "truchet", Title: "Truchet", Color: "#20c4b0", Description: "Each tile's arcs line up with its neighbors' arcs, so the curves wander across the whole canvas."},
 		{Name: "sigil", Title: "Sigil", Color: "#f2c14e", Description: "Hexagons and traces form a symmetric emblem, like a seal or a patch. You can corrupt it if symmetry gets boring."},
 		{Name: "core", Title: "Core", Color: "#ff7a3d", Description: "A processor core with a halftone or honeycomb pattern inside it, and a tangle of wires that run around it on their way out."},
+		{Name: "serpent", Title: "Serpent", Color: "#ff4b5c", Description: "A dragon made of traces and chips stretches out or coils over and under itself, and it chases a glowing pearl through the clouds."},
 		{Name: "hive", Title: "Hive", Color: "#f2b035", Description: "Clusters of honeycomb grow across the canvas and ribbons of traces wire them together."},
 	}},
 	{Label: "Propagation", Generators: []generatorPage{
