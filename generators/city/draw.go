@@ -25,6 +25,10 @@ type drawing struct {
 	base, accent hexgrid.Layer
 	// used marks the positions that a part covers.
 	used map[hexgrid.GridPosition]bool
+	// water maps the positions in the water to the number of their pond, from 1 to
+	// ponds.
+	water map[hexgrid.GridPosition]int
+	ponds int
 	// windows counts the windows.
 	windows int
 }
@@ -32,7 +36,8 @@ type drawing struct {
 func (p *plan) draw(v *view) *drawing {
 	d := &drawing{
 		plan: p, v: v, rng: stageRand(*p.o.Seed, stageDetails),
-		used: make(map[hexgrid.GridPosition]bool),
+		used:  make(map[hexgrid.GridPosition]bool),
+		water: make(map[hexgrid.GridPosition]int),
 	}
 	d.drawEdges(findEdges(v, p.o.OutlineLines, p.o.Layout == LayoutBlock))
 	if p.o.HighwayLines > 0 {
@@ -71,6 +76,13 @@ func (d *drawing) trace(l *hexgrid.Layer, path []hexgrid.GridPosition, lines int
 		d.used[p] = true
 	}
 	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: hideTerminal})
+}
+
+// stop ends the base traces at p with a plain line instead of a terminal pad.
+func (d *drawing) stop(p hexgrid.GridPosition) {
+	d.base.Components = append(d.base.Components, hexgrid.GridComponent{
+		Position: p, Style: hexgrid.ComponentStyleSingle, RadiusScale: 0.05, Hidden: true,
+	})
 }
 
 // free returns the surface around p if no edge and no other part is there.
@@ -234,35 +246,8 @@ func (d *drawing) drawPark(area district) {
 	if len(cells) == 0 {
 		return
 	}
-	for range 1 + len(cells)/150 {
-		// The pond goes where there is the most room among a few candidates.
-		var center hexgrid.GridPosition
-		size := 0
-		for range 12 {
-			p := cells[d.rng.Intn(len(cells))]
-			for size < 6 && d.roomy(p, ground, size+2) {
-				center, size = p, size+1
-			}
-		}
-		if size < 3 {
-			continue
-		}
-		d.component(&d.base, center, hexgrid.ComponentStyleFilled, 0.4)
-		for radius := 1; radius < size; radius++ {
-			var ring []hexgrid.GridPosition
-			p := center.Add(hexgrid.GridPosition{R: -radius})
-			for i := range 6 {
-				for range radius {
-					ring = append(ring, p)
-					p = p.Add(latticepath.Direction(i))
-				}
-			}
-			d.trace(&d.base, append(ring, ring[0]), 1, true)
-		}
-		// The shore stays free of trees.
-		for _, c := range disc(center, size) {
-			d.used[c] = true
-		}
+	for range 1 + len(cells)/220 {
+		d.drawPond(cells)
 	}
 	// The trees stand in groups.
 	groups := make([]hexgrid.GridPosition, 2+len(cells)/40)
@@ -271,28 +256,168 @@ func (d *drawing) drawPark(area district) {
 	}
 	for _, i := range d.rng.Perm(len(cells)) {
 		p := cells[i]
-		if !d.freeOn(p, ground) {
-			continue
-		}
 		near := 1 << 30
 		for _, g := range groups {
 			near = min(near, p.DistanceTo(g))
 		}
-		if d.rng.Float64() > 1.15-0.2*float64(near) {
-			continue
+		if d.rng.Float64() < 1.15-0.2*float64(near) {
+			d.drawTree(p)
 		}
-		if near < 3 && d.rng.Intn(4) == 0 && d.roomy(p, ground, 1) {
-			d.component(&d.base, p, hexgrid.ComponentStyleDouble, 0.75)
-			for _, c := range disc(p, 1) {
-				d.used[c] = true
+	}
+}
+
+// drawTree draws a tree with its foot at p if there is room for it. The trunk
+// makes the tree stand upright, because it is parallel to the edges of the
+// buildings.
+func (d *drawing) drawTree(p hexgrid.GridPosition) {
+	height := 1 + d.rng.Intn(2)
+	trunk := make([]hexgrid.GridPosition, height+1)
+	for i := range trunk {
+		trunk[i] = p.Add(hexgrid.GridPosition{R: i - height})
+		if !d.freeOn(trunk[i], ground) {
+			return
+		}
+	}
+	style := hexgrid.ComponentStyleSingle
+	switch d.rng.Intn(6) {
+	case 0, 1:
+		style = hexgrid.ComponentStyleFilled
+	case 2, 3:
+		style = hexgrid.ComponentStyleDouble
+	}
+	d.component(&d.base, trunk[0], style, 0.36+0.14*d.rng.Float64())
+	d.stop(p)
+	d.trace(&d.base, trunk, 1, true)
+}
+
+// pond is an area of water on the ground. Its shore follows only the two
+// directions of the ground. A shore with vertical sides too, such as a ring of
+// lattice positions, would look like a cube.
+type pond struct {
+	// parts are a rectangle and up to two bays that extend it.
+	parts []rect
+	// corners are the corners of the shore in order.
+	corners []point
+}
+
+// newPond returns a random pond around center. A larger size gives a larger
+// pond.
+func newPond(rng *rand.Rand, center point, size int) pond {
+	length, bay := size+rng.Intn(size), max(2, size/2)
+	left, right, top, bottom := -length, length, -size/2, size-size/2
+	p := pond{parts: []rect{{left, top, right - left, bottom - top}}}
+	corner := func(x, y int) { p.corners = append(p.corners, point{x: x, y: y}) }
+	// The corners of a bay continue the shore from one side of it to the other.
+	addBay := func(from, to, y, end int) {
+		p.parts = append(p.parts, rect{min(from, to), min(y, end), max(from, to) - min(from, to), bay})
+		corner(from, y)
+		corner(from, end)
+		corner(to, end)
+		corner(to, y)
+	}
+	// A bay can reach a corner of the main part, and it is at least two steps wide.
+	side := func() (int, int) { return left + rng.Intn(length), right - rng.Intn(length) }
+	// Small ponds have only one bay, because two of them often form a cross.
+	bays := [2]bool{true, true}
+	if size < 5 {
+		bays[rng.Intn(2)] = false
+	}
+
+	corner(left, top)
+	if bays[0] {
+		from, to := side()
+		addBay(from, to, top, top-bay)
+	}
+	corner(right, top)
+	corner(right, bottom)
+	if bays[1] {
+		from, to := side()
+		addBay(to, from, bottom, bottom+bay)
+	}
+	corner(left, bottom)
+
+	turned := rng.Intn(2) == 0
+	for i, r := range p.parts {
+		if turned {
+			r = rect{r.y, r.x, r.dy, r.dx}
+		}
+		p.parts[i] = rect{center.x + r.x, center.y + r.y, r.dx, r.dy}
+	}
+	for i, c := range p.corners {
+		if turned {
+			c.x, c.y = c.y, c.x
+		}
+		p.corners[i] = point{center.x + c.x, center.y + c.y, center.z}
+	}
+	return p
+}
+
+// drawPond draws the largest pond that it finds room for around one of the
+// cells.
+func (d *drawing) drawPond(cells []hexgrid.GridPosition) {
+	for size := 7; size >= 3; size-- {
+		for range 40 {
+			p := newPond(d.rng, ground.at(cells[d.rng.Intn(len(cells))]), size)
+			if d.fits(p) {
+				d.drawWater(p)
+				return
 			}
-			continue
 		}
-		style := hexgrid.ComponentStyleSingle
-		if d.rng.Intn(3) == 0 {
-			style = hexgrid.ComponentStyleFilled
+	}
+}
+
+// fits reports whether the pond and the ground next to it are free.
+func (d *drawing) fits(p pond) bool {
+	for _, r := range p.parts {
+		for y := r.y - 1; y <= r.y+r.dy+1; y++ {
+			for x := r.x - 1; x <= r.x+r.dx+1; x++ {
+				if !d.freeOn(point{x, y, groundLevel}.project(), ground) {
+					return false
+				}
+			}
 		}
-		d.component(&d.base, p, style, 0.25+0.2*d.rng.Float64())
+	}
+	return true
+}
+
+// drawWater draws the shore and the waves of a pond.
+func (d *drawing) drawWater(p pond) {
+	var shore []hexgrid.GridPosition
+	for i, c := range p.corners {
+		side := straight(c, p.corners[(i+1)%len(p.corners)])
+		shore = append(shore, side[:len(side)-1]...)
+	}
+	d.trace(&d.base, append(shore, shore[0]), d.o.OutlineLines, true)
+
+	d.ponds++
+	for _, r := range p.parts {
+		for y := r.y; y <= r.y+r.dy; y++ {
+			var wave []hexgrid.GridPosition
+			length := 0
+			for x := r.x; x <= r.x+r.dx; x++ {
+				c := point{x, y, groundLevel}.project()
+				if d.used[c] {
+					wave = nil
+					continue
+				}
+				d.used[c] = true
+				d.water[c] = d.ponds
+				if wave == nil {
+					// A wave starts after a gap of random length.
+					length = 2 + d.rng.Intn(4)
+					if d.rng.Intn(5) < 2 {
+						continue
+					}
+				}
+				wave = append(wave, c)
+				if len(wave) == length {
+					d.stop(wave[0])
+					d.stop(c)
+					d.trace(&d.base, wave, 1, true)
+					wave = nil
+				}
+			}
+		}
 	}
 }
 

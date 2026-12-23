@@ -1,11 +1,13 @@
 package city
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"math"
 	"math/rand"
+	"slices"
 	"testing"
 
 	"github.com/sector-f/hexgrid"
@@ -319,6 +321,40 @@ func TestBlockHoldsOneBuilding(t *testing.T) {
 		// The whole block fits on the canvas, so its lowest corner is visible.
 		if around := d.v.around(point{d.model.size, d.model.size, 0}.project()); around[4].depth == 0 {
 			t.Errorf("seed %d: the lowest corner of the block is not on the canvas", seed)
+		}
+	}
+}
+
+// TestPondShoresFollowTheGround checks that the shore of every pond is closed,
+// does not touch itself, and has no side that points up. A shore with such a side
+// would look like a cube.
+func TestPondShoresFollowTheGround(t *testing.T) {
+	rng := rand.New(rand.NewSource(1))
+	for i := range 2000 {
+		center := point{rng.Intn(20), rng.Intn(20), groundLevel}
+		p := newPond(rng, center, 3+i%5)
+		seen := map[point]bool{}
+		for j, from := range p.corners {
+			to := p.corners[(j+1)%len(p.corners)]
+			if from.z != groundLevel || from.x != to.x && from.y != to.y {
+				t.Fatalf("pond %d has a side from %v to %v", i, from, to)
+			}
+			for c := from; c != to; {
+				if seen[c] {
+					t.Fatalf("the shore of pond %d passes %v twice", i, c)
+				}
+				seen[c] = true
+				c.x += cmp.Compare(to.x, c.x)
+				c.y += cmp.Compare(to.y, c.y)
+			}
+		}
+		for c := range seen {
+			inside := func(r rect) bool {
+				return c.x >= r.x && c.x <= r.x+r.dx && c.y >= r.y && c.y <= r.y+r.dy
+			}
+			if !slices.ContainsFunc(p.parts, inside) {
+				t.Fatalf("the shore of pond %d leaves its parts at %v", i, c)
+			}
 		}
 	}
 }

@@ -45,3 +45,21 @@ func TestRegionTilesDoNotChangeTheDesign(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+// TestPondsHaveTheirOwnRegions checks that the tiles show the water of a park,
+// which has no buildings.
+func TestPondsHaveTheirOwnRegions(t *testing.T) {
+	for _, tiles := range []string{genopts.BackgroundTilesRegions, genopts.BackgroundTilesHolo} {
+		o := DefaultOptions()
+		o.Seed = new(int64(4))
+		o.BackgroundTiles = tiles
+		o.DowntownWeight, o.HousingWeight, o.IndustrialWeight, o.DataWeight = 0, 0, 0, 0
+		scene, err := GenerateScene(t.Context(), o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(scene.Regions) == 0 {
+			t.Errorf("with %s tiles, a park has no regions, want one for each pond", tiles)
+		}
+	}
+}

@@ -10,8 +10,11 @@ import (
 // the left.
 var sideLevels = [3]float64{roof: 1, rightWall: 0.2, leftWall: 0.55}
 
+// waterLevel is the level of the ponds next to the shaded buildings.
+const waterLevel = 0.5
+
 // regions returns the regions that the background tiles show. The ground belongs
-// to no region. Each building is a region, or with plain tiles, each of its sides
+// to no region. Each pond is a region. Each building is a region, or with plain tiles, each of its sides
 // is, which shades it. The powered buildings have the accent color.
 func (d *drawing) regions() []hexgrid.Region {
 	o := d.o
@@ -19,11 +22,23 @@ func (d *drawing) regions() []hexgrid.Region {
 	type key struct {
 		building int32
 		side     side
+		pond     int
 	}
 	bySide := o.BackgroundTiles == genopts.BackgroundTilesRegions
 	keys := map[key]int{}
 	var areas []key
+	add := func(p hexgrid.GridPosition, k key) {
+		if _, ok := keys[k]; !ok {
+			keys[k] = len(areas)
+			areas = append(areas, k)
+		}
+		m.Area[p] = keys[k]
+	}
 	for _, p := range m.Cells {
+		if pond, ok := d.water[p.Sub(d.shift)]; ok {
+			add(p, key{building: groundID, pond: pond})
+			continue
+		}
 		// A cell on an edge belongs to the surface that covers most of it, and to
 		// the nearest one if there is a tie.
 		var best facet
@@ -47,16 +62,12 @@ func (d *drawing) regions() []hexgrid.Region {
 		if bySide {
 			k.side = best.side
 		}
-		if _, ok := keys[k]; !ok {
-			keys[k] = len(areas)
-			areas = append(areas, k)
-		}
-		m.Area[p] = keys[k]
+		add(p, k)
 	}
 	colors := make([]string, len(areas))
 	for i, k := range areas {
 		colors[i] = o.BaseColor
-		if d.buildings[k.building].powered {
+		if k.pond == 0 && d.buildings[k.building].powered {
 			colors[i] = o.AccentColor
 		}
 	}
@@ -65,6 +76,9 @@ func (d *drawing) regions() []hexgrid.Region {
 		levels = m.Levels(len(areas), []float64{0.3, 0.75, 0.5, 0.95, 0.12})
 	}
 	return m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 {
+		if bySide && areas[area].pond > 0 {
+			return waterLevel
+		}
 		if bySide {
 			return sideLevels[areas[area].side]
 		}

@@ -26,7 +26,7 @@ The generator first divides the ground into districts and runs a highway between
 | Housing | Blocks of similar height, with regular rows of windows. Some stand around a courtyard. |
 | Industrial | Low halls, chimneys, and tanks that pipes connect. |
 | Data | Rows of identical windowless racks with status lights. |
-| Park | Ponds, trees, and no buildings. |
+| Park | Ponds with small waves, groups of trees, and no buildings. |
 
 A bundle of parallel traces marks the edges where one building stands in front of something else. The highways use the accent color, and you can see them only where no building stands in front of them, so parks and low buildings reveal more of them. The remaining space in the streets holds cables.
 
@@ -48,7 +48,7 @@ A few combinations are worth knowing:
 
 - For a single building, use `--layout block --district-count 1 --min-buildings 1 --max-buildings 1`, and set every weight except `--downtown-weight` to 0.
 - For a poster, use `--scale 2`, so that the city has fewer and larger buildings.
-- For walls that look solid, use `--background-tiles regions`. The tiles are brighter on the roofs than on the walls, and the towers with a power line and the data racks have the accent color. The `shield` and `holo` tiles give each building one region.
+- For walls that look solid, use `--background-tiles regions`. The tiles are brighter on the roofs than on the walls, and the towers with a power line and the data racks have the accent color. Ponds have tiles too, but the rest of the ground has none. The `shield` and `holo` tiles give each building one region.
 
 The width of the canvas and the pitch limit the size of a block, so a block has room for only a few districts. The program tells you if some of them do not fit. A block is wider than its buildings are tall, so it leaves part of a tall canvas empty unless `--max-height` is large.
 
