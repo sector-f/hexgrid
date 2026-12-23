@@ -84,6 +84,10 @@ dark='#0b0b16'
   --breaches 3 --breach-color '#ff2e63' --breach-glow \
   -o sigil.svg
 
+./hexgrid core --seed 9 -W 10 -H 6 --background "$dark" --layout page --shape hexagon --fill halftone \
+  --base-color '#3df2ff' --accent-color '#ff5a36' --accent-glow \
+  -o core.svg
+
 ./hexgrid hive --seed 1 -W 10 -H 6 --background "$dark" \
   --base-color '#f2b035' --accent-color '#3df2ff' \
   -o hive.svg

@@ -16,6 +16,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/city"
 	"github.com/sector-f/hexgrid/generators/console"
 	"github.com/sector-f/hexgrid/generators/contour"
+	"github.com/sector-f/hexgrid/generators/core"
 	"github.com/sector-f/hexgrid/generators/dendrite"
 	"github.com/sector-f/hexgrid/generators/district"
 	"github.com/sector-f/hexgrid/generators/drainage"
@@ -60,6 +61,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := console.DefaultOptions()
 			o.Seed = &seed
 			return console.GenerateScene(ctx, o)
+		},
+		"core": func() (hexgrid.Scene, error) {
+			o := core.DefaultOptions()
+			o.Seed = &seed
+			return core.GenerateScene(ctx, o)
 		},
 		"breakout": func() (hexgrid.Scene, error) {
 			o := breakout.DefaultOptions()

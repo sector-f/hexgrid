@@ -64,7 +64,7 @@ Not every generator has every shared flag:
 
 - Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, console, and stack generators has `--orientation`. The city and stack generators always use the flat orientation, and the other three always use the pointy one.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
-- The motherboard, breakout, console, and stack generators draw no terminal pads, so `--terminal-style` has no effect there. The stack generator draws no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The motherboard, breakout, console, stack, and core generators draw no terminal pads, so `--terminal-style` has no effect there. The stack and core generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -85,6 +85,7 @@ Not every generator has every shared flag:
 | dendrite | 10 × 8 | `#A66CFF` | `#7DF9FF` | none | `0.16` |
 | vault | 10 × 8 | `#3DDC97` | `#FF2E63` | none | `0.16` |
 | sigil | 10 × 10 | `#F2C14E` | `#B15EFF` | none | `0.18` |
+| core | 10 × 10 | `#1FA7C9` | `#FF6B2C` | none | `0.1` |
 | hive | 10 × 8 | `#F2B035` | `#3DF2FF` | accent | `0.12` |
 | contour | 10 × 8 | `#F2B035` | `#3DF2FF` | accent | `0.1` |
 | landscape | 10 × 6 | four colors | | sun | `0.05` |
@@ -346,6 +347,22 @@ Draws a symmetric emblem. See the [sigil README](../../generators/sigil/README.m
 | `--breach-glow-blur-radius`, `--breach-glow-opacity` | `0.05`, `0.7` | Blur radius and opacity of the breach glow. |
 | `--breach-glow-style` | `soft` | How the breach glow looks: `soft`, `laser`, or `crisp`, like `--base-glow-style`. |
 | `--overgrowth` | `0` | Probability, from 0 to 1, that each trace grows one branch without symmetry. |
+
+### `hexgrid core`
+
+Draws a processor core inside a tangle of wires. See the [core README](../../generators/core/README.md). One step is the length of `--pitch`.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--layout` | `auto` | `emblem`, which stands in the middle of the canvas, or `page`, whose wires cover the canvas and run off its edges. With `auto`, the seed chooses. |
+| `--shape` | `auto` | Shape of the core: `hexagon`, `triangle`, `bar`, `diamond`, `row`, `triad`, `flower`, or `split`. With `auto`, the seed chooses. |
+| `--fill` | `auto` | Pattern inside the core: `halftone`, `honeycomb`, `parts`, `rings`, `sectors`, `nested`, or `meters`. With `auto`, the seed chooses, and the parts of a core can have different patterns. |
+| `--rim` | `auto` | Rim around an emblem: `none`, `line`, or `dots`. With `auto`, the seed chooses. |
+| `--symmetry` | `0` | How often the wiring repeats around the core: 1, 2, 3, or 6. With 0, the seed chooses. If the shape does not repeat that often, the generator uses the largest number that fits. |
+| `--min-core-size`, `--max-core-size` | `0.28`, `0.48` | Range of the size of the core, as a share of the emblem or of the shorter side of a page, from 0.1 to 0.8. |
+| `--min-wire-spacing`, `--max-wire-spacing` | `2`, `4` | Range of the distance between neighboring pins of the core, from 2 to 12 steps. |
+| `--tangle` | `0.5` | How far the wires run around the core, from 0 to 1. |
+| `--accent-share` | `0.25` | Approximate share of the wires that have the accent color, from 0 to 1. |
 
 ### `hexgrid hive`
 

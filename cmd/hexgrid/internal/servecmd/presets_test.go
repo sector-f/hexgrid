@@ -67,6 +67,7 @@ func TestPageColorPresetsStartWithTheGeneratorDefaults(t *testing.T) {
 		{page: "console", presets: consoleColorPresets, base: "#e8961e", accent: "#ff3b30", grid: "#e8961e"},
 		{page: "stack", presets: stackColorPresets, base: "#7b5cf0", accent: "#2fd6a3", grid: "#7b5cf0"},
 		{page: "breakout", presets: breakoutColorPresets, base: "#d6336c", accent: "#f2c230", grid: "#d6336c"},
+		{page: "core", presets: coreColorPresets, base: "#1fa7c9", accent: "#ff6b2c", grid: "#1fa7c9"},
 		{page: "district", presets: districtColorPresets, base: "#396cf8", accent: "#e0399a", grid: "#396cf8"},
 		{page: "truchet", presets: truchetColorPresets, base: "#20c4b0", accent: "#f2a541", grid: "#20c4b0"},
 		{page: "drainage", presets: drainageColorPresets, base: "#4c9be8", accent: "#e8e04c", grid: "#4c9be8"},
@@ -107,6 +108,11 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 		{
 			path:    "/console",
 			presets: consoleColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+		},
+		{
+			path:    "/core",
+			presets: coreColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{

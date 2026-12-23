@@ -98,7 +98,8 @@ export function createGeneratorPage(page) {
     const options = {};
     for (const input of optionInputs) {
       if (input.type === 'checkbox') options[input.name] = input.checked;
-      else if (input.type === 'number') options[input.name] = Number(input.value);
+      // A select whose values are numbers has data-type="number".
+      else if (input.type === 'number' || input.dataset.type === 'number') options[input.name] = Number(input.value);
       else options[input.name] = input.value;
     }
     let background = backgroundMode.value;
