@@ -1,0 +1,204 @@
+package breakout
+
+import (
+	"cmp"
+	"math"
+	"math/bits"
+	"math/rand"
+	"slices"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/latticepath"
+)
+
+// The radii of the components, as fractions of the pitch.
+const (
+	dotSize  = 0.36
+	partSize = 0.62
+	pinSize  = 0.42
+	// junctionSize is the radius of the smallest junction, and maxJunctionScale is
+	// the largest one that keeps its distance from the traces next to it.
+	junctionSize     = 0.28
+	maxJunctionScale = 0.8
+	// bracketEnd is the radius of the components at the ends of a bracket.
+	bracketEnd = 0.2
+)
+
+// chipScale returns the radius of a chip as a fraction of the pitch. The sides stay
+// inside the ring of cells that the chip covers.
+func chipScale(size int) float64 { return float64(size) - 0.4 }
+
+// light chooses the branches that have the accent color, so that they connect to
+// about the share of the pads that the options ask for.
+func (b *board) light(rng *rand.Rand) {
+	b.lit = make([]bool, len(b.chips)*sidesPerChip)
+	flows := make([]int, len(b.lit))
+	total := 0
+	for i, c := range b.chips {
+		for side := range sidesPerChip {
+			at := b.index(c.center.Add(times(latticepath.Direction(side), c.size+1)))
+			flows[i*sidesPerChip+side] = int(b.flow[at])
+			total += int(b.flow[at])
+		}
+	}
+	wanted := b.o.AccentShare * float64(total)
+	if wanted == 0 {
+		return
+	}
+	// The branches of one chip come one after the other in half of the boards, so
+	// that the color covers a larger area.
+	var order []int
+	if rng.Intn(2) == 0 {
+		for _, i := range rng.Perm(len(b.chips)) {
+			for _, side := range rng.Perm(sidesPerChip) {
+				order = append(order, i*sidesPerChip+side)
+			}
+		}
+	} else {
+		order = rng.Perm(len(b.lit))
+	}
+	got := 0.0
+	const tolerance = 1.1
+	for _, i := range order {
+		if flow := float64(flows[i]); flow > 0 && got+flow <= tolerance*wanted {
+			b.lit[i] = true
+			got += flow
+		}
+	}
+	if got == 0 {
+		// Every branch is larger than the share, so take the one that is closest.
+		best := slices.MinFunc(order, func(x, y int) int {
+			distance := func(i int) float64 {
+				if flows[i] == 0 {
+					return math.Inf(1)
+				}
+				return math.Abs(float64(flows[i]) - wanted)
+			}
+			return cmp.Compare(distance(x), distance(y))
+		})
+		b.lit[best] = flows[best] > 0
+	}
+}
+
+// lines returns the number of parallel traces that lead to a cell. It grows by one
+// each time that the number of pads grows four times.
+func (b *board) lines(c cell) int {
+	return min(b.o.MaxTraceLines, 1+(bits.Len32(uint32(b.flow[c]))-1)/2)
+}
+
+// scale returns the radius of the component that a cell has if the given number of
+// traces leads to it, as a fraction of the pitch.
+func (b *board) scale(c cell, lines int) float64 {
+	size := 0.0
+	switch b.pads[c] {
+	case dot:
+		size = dotSize
+	case part:
+		size = partSize
+	case pin:
+		size = pinSize
+	}
+	return max(size, b.o.junctionScale(lines))
+}
+
+// stops reports whether a trace ends at a cell of the tree, which it does at every
+// pad and at every junction.
+func (b *board) stops(c cell) bool { return b.kids[c] != 1 || b.pads[c] != noPad }
+
+// The layers of the scene, from bottom to top.
+const (
+	baseLayer = iota
+	accentLayer
+	layerCount
+)
+
+// drawing holds the finished layers.
+type drawing struct {
+	layers [layerCount]hexgrid.Layer
+	// junctions counts the places where the traces branch.
+	junctions int
+}
+
+func (d *drawing) component(layer int, c hexgrid.GridComponent) {
+	d.layers[layer].Components = append(d.layers[layer].Components, c)
+}
+
+func (d *drawing) trace(layer int, path []pos, lines int) {
+	d.layers[layer].Traces = append(d.layers[layer].Traces, hexgrid.GridTrace{
+		Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: true,
+	})
+}
+
+// draw turns the board into components and traces.
+func (b *board) draw() *drawing {
+	d := &drawing{}
+	for i, c := range b.chips {
+		shape := hexgrid.GridComponent{Position: c.center, Style: hexgrid.ComponentStyleTriple, RadiusScale: chipScale(c.size)}
+		d.component(baseLayer, shape)
+		if slices.Contains(b.lit[i*sidesPerChip:(i+1)*sidesPerChip], true) {
+			// A trace ends at a component of its own layer.
+			shape.Hidden = true
+			d.component(accentLayer, shape)
+		}
+	}
+	for _, c := range b.connectors {
+		for _, p := range []pos{c.bracket[0], c.bracket[len(c.bracket)-1]} {
+			d.component(baseLayer, hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleFilled, RadiusScale: bracketEnd})
+		}
+		d.trace(baseLayer, c.bracket, 1)
+	}
+
+	for _, gc := range b.cells {
+		p := pos{Q: gc.Q, R: gc.R}
+		c := b.index(p)
+		if b.flow[c] == 0 || !b.stops(c) {
+			continue
+		}
+		layer := baseLayer
+		if b.lit[b.branch[c]-1] {
+			layer = accentLayer
+		}
+		lines := b.lines(c)
+		shape := hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleSingle, RadiusScale: b.scale(c, lines)}
+		switch b.pads[c] {
+		case dot:
+			shape.Style = hexgrid.ComponentStyleFilled
+		case part:
+			shape.Style = hexgrid.ComponentStyleDouble
+		case pin:
+		default:
+			d.junctions++
+		}
+		d.component(layer, shape)
+
+		path := []pos{p}
+		at := c
+		for {
+			at = b.parent[at]
+			if b.branch[at] == 0 {
+				// The parent is the center of a chip, which is some steps away.
+				center := b.position(at)
+				for path[len(path)-1] != center {
+					last := path[len(path)-1]
+					path = append(path, last.Sub(b.outward(last, center)))
+				}
+				break
+			}
+			path = append(path, b.position(at))
+			if b.stops(at) {
+				break
+			}
+		}
+		slices.Reverse(path)
+		d.trace(layer, path, lines)
+	}
+	return d
+}
+
+// outward returns the direction from the center of a chip to p, which must lie on
+// one of its axes.
+func (b *board) outward(p, center pos) pos {
+	n := p.DistanceTo(center)
+	delta := p.Sub(center)
+	return pos{Q: delta.Q / n, R: delta.R / n}
+}

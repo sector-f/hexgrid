@@ -55,6 +55,7 @@ var generatorCategories = []generatorCategory{
 		{Name: "circuit", Title: "Circuit", Color: "#d2915c", Description: "Traces wire hexagonal components together and end in little terminal pads."},
 		{Name: "pcb", Title: "PCB", Color: "#d2915c", Description: "Power contacts line the top and bottom of the board and feed the clusters of components between them."},
 		{Name: "motherboard", Title: "Motherboard", Color: "#6cc04a", Description: "Clusters of components spread across the whole board, and each cluster draws power from the nearest edge."},
+		{Name: "breakout", Title: "Breakout", Color: "#ff5c8a", Description: "Bundles of traces leave a few large chips and branch again and again, until a single trace reaches each of hundreds of pads."},
 		{Name: "console", Title: "Console", Color: "#ffb02e", Description: "The control panels of an unknown machine, with meters, scopes, radar displays, and patch bays that ribbons of traces wire together."},
 		{Name: "stack", Title: "Stack", Color: "#a48bff", Description: "An exploded view of a machine whose circuit layers float above each other, with processors, memory, and glowing links between them."},
 	}},

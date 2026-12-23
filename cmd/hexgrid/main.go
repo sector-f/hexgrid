@@ -9,6 +9,7 @@ package main
 import (
 	"os"
 
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/breakoutcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/circuitcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/citycmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/consolecmd"
@@ -37,7 +38,7 @@ func newRootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "hexgrid",
 		Short: "Generate hexagonal artwork as SVG",
-		Long:  "hexgrid generates hexagonal circuit-board, PCB, motherboard, district-map, isometric-city, control-console, exploded-machine, Truchet-tile, drainage-network, dendrite, data-vault, sigil, honeycomb, topographic-map, landscape, fractured-substrate, wavefront-interference, and network-outbreak artwork as SVG files.",
+		Long:  "hexgrid generates hexagonal circuit-board, PCB, motherboard, routed-board, district-map, isometric-city, control-console, exploded-machine, Truchet-tile, drainage-network, dendrite, data-vault, sigil, honeycomb, topographic-map, landscape, fractured-substrate, wavefront-interference, and network-outbreak artwork as SVG files.",
 		// Cobra would otherwise print the flag list when generation or file
 		// output fails.
 		SilenceUsage:      true,
@@ -47,6 +48,7 @@ func newRootCommand() *cobra.Command {
 		circuitcmd.NewCommand(),
 		pcbcmd.NewCommand(),
 		motherboardcmd.NewCommand(),
+		breakoutcmd.NewCommand(),
 		districtcmd.NewCommand(),
 		citycmd.NewCommand(),
 		consolecmd.NewCommand(),

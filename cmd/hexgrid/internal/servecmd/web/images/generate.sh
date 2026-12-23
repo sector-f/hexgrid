@@ -35,6 +35,10 @@ dark='#0b0b16'
   --inter-cluster-traces 6 \
   -o motherboard.svg
 
+./hexgrid breakout --seed 6 -W 10 -H 6 --background "$dark" \
+  --base-color '#ff2e63' --accent-color '#ffe14c' --accent-glow \
+  -o breakout.svg
+
 ./hexgrid district --seed 42 -W 10 -H 6 --background "$dark" \
   --base-color '#396cf8' --accent-color '#e0399a' --accent-glow \
   -o district.svg

@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/breakout"
 	"github.com/sector-f/hexgrid/generators/circuit"
 	"github.com/sector-f/hexgrid/generators/city"
 	"github.com/sector-f/hexgrid/generators/console"
@@ -59,6 +60,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := console.DefaultOptions()
 			o.Seed = &seed
 			return console.GenerateScene(ctx, o)
+		},
+		"breakout": func() (hexgrid.Scene, error) {
+			o := breakout.DefaultOptions()
+			o.Seed = &seed
+			return breakout.GenerateScene(ctx, o)
 		},
 		"stack": func() (hexgrid.Scene, error) {
 			o := stack.DefaultOptions()

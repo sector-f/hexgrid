@@ -1,0 +1,81 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Breakout Generator{{end}}
+{{define "subtitle"}}Route a circuit board on which bundles of traces leave a few chips and branch out to hundreds of pads.{{end}}
+{{define "accentColors"}}--accent: #ff5c8a;
+      --accent-hover: #ff8fb0;
+      --accent-border: #b83e61;
+      --accent-ink: #1c060d;{{end}}
+{{define "newImageLabel"}}Generate new board{{end}}
+{{define "seedHint"}}A fixed seed keeps the same board while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial board…{{end}}
+{{define "emptyState"}}The generated board will appear here.{{end}}
+{{define "previewAlt"}}Generated board SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector board currently shown in the preview.{{end}}
+{{define "baseColorLabel"}}Board color{{end}}
+{{define "accentColorLabel"}}Signal color{{end}}
+{{define "baseGlowLabel"}}Enable glow on the board{{end}}
+{{define "accentGlowLabel"}}Enable glow on signals{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          {{template "canvasFields"}}
+          {{template "outlineFields"}}
+          {{template "paletteColorFields" .}}
+          {{template "backgroundFields" "#0b0b16"}}
+        </div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the board, signal, grid, and background colors. You can adjust each color afterward.</div>
+
+        <div class="section-title">Chips and connectors</div>
+        <div class="fields">
+          <div class="field"><label for="minChips">Minimum chips</label><input id="minChips" name="MinChips" type="number" min="1" max="100" step="1" required></div>
+          <div class="field"><label for="maxChips">Maximum chips</label><input id="maxChips" name="MaxChips" type="number" min="1" max="100" step="1" required></div>
+          <div class="field"><label for="minChipSize">Smallest chip (steps)</label><input id="minChipSize" name="MinChipSize" type="number" min="2" max="12" step="1" required></div>
+          <div class="field"><label for="maxChipSize">Largest chip (steps)</label><input id="maxChipSize" name="MaxChipSize" type="number" min="2" max="12" step="1" required></div>
+          <div class="field full"><label for="connectorCount">Connectors</label><input id="connectorCount" name="ConnectorCount" type="number" min="0" max="50" step="1" required></div>
+        </div>
+        <div class="hint">The seed chooses the number of chips within the range, and the board has fewer if there is no room. With one or two chips, each branch grows into a huge tree. One step is the grid pitch, and the size of a chip is the distance from its center to its sides. The connectors lie along the top and the bottom, or along the left and the right if the hexagons have a flat top.</div>
+
+        <div class="section-title">Pads</div>
+        <div class="fields">
+          <div class="field"><label for="minPadSpacing">Smallest spacing (steps)</label><input id="minPadSpacing" name="MinPadSpacing" type="number" min="3" max="12" step="1" required></div>
+          <div class="field"><label for="maxPadSpacing">Largest spacing (steps)</label><input id="maxPadSpacing" name="MaxPadSpacing" type="number" min="3" max="12" step="1" required></div>
+          <div class="field full"><label for="partShare">Share of larger parts</label><input id="partShare" name="PartShare" type="number" min="0" max="1" step="0.01" required></div>
+        </div>
+        <div class="hint">Each area of the board has its own distance between the pads, which the seed chooses within the range.</div>
+
+        <div class="section-title">Routes</div>
+        <div class="fields">
+          <div class="field"><label for="wander">Wander</label><input id="wander" name="Wander" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="maxTraceLines">Most traces in a bundle</label><input id="maxTraceLines" name="MaxTraceLines" type="number" min="1" max="5" step="1" required></div>
+          <div class="field full"><label for="accentShare">Share of signal color</label><input id="accentShare" name="AccentShare" type="number" min="0" max="1" step="0.05" required></div>
+        </div>
+        <div class="hint">With a wander of 0, the traces take the most direct way. The bundles become thicker toward the chips. The signal color always covers whole branches, so its share is approximate.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          {{template "latticeFields"}}
+        </div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and width as well, because every bundle must fit inside its junctions. The board has no terminal pads, so the terminal settings have no effect.</div>
+
+        <div class="section-title">Board glow</div>
+        <div class="fields">
+          {{template "baseGlowFields"}}
+        </div>
+
+        <div class="section-title">Signal glow</div>
+        <div class="fields">
+          {{template "accentGlowFields"}}
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          {{template "backgroundGridFields"}}
+        </div>
+
+        <div class="section-title">Frame and wear</div>
+        <div class="fields">
+          {{template "frameFields"}}
+        </div>
+{{end}}

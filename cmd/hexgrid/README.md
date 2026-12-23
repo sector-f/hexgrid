@@ -64,7 +64,7 @@ Not every generator has every shared flag:
 
 - Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, console, and stack generators has `--orientation`. The city and stack generators always use the flat orientation, and the other three always use the pointy one.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
-- The motherboard, console, and stack generators draw no terminal pads, so `--terminal-style` has no effect there. The stack generator draws no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The motherboard, breakout, console, and stack generators draw no terminal pads, so `--terminal-style` has no effect there. The stack generator draws no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -75,6 +75,7 @@ Not every generator has every shared flag:
 | circuit | 10 × 8 | `#C7834A` (`--color`) | none | none | `0.62` (`--routing-pitch`) |
 | pcb | 10 × 8 | `#396CF8` | `#FF6A00` | none | `0.5` |
 | motherboard | 10 × 8 | `#396CF8` | `#FF6A00` | none | `0.5` |
+| breakout | 10 × 8 | `#D6336C` | `#F2C230` | none | `0.1` |
 | district | 10 × 8 | `#396CF8` | `#E0399A` | none | `0.22` |
 | city | 10 × 8 | `#2BB3C0` | `#FF3FB4` | none | `0.15` |
 | console | 10 × 8 | `#E8961E` | `#FF3B30` | none | `0.1` |
@@ -183,6 +184,21 @@ Draws a circuit board whose clusters of components cover the whole board. See th
 | `--filler-via-size` | `0.182` | Radius of the vias at the ends of the filler traces, as a fraction of `--pitch`. |
 | `--filler-color` | `--base-color` | Color of the filler before its hue variation. |
 | `--filler-hue-variation` | `12` | Largest hue rotation of the filler color, in degrees. All the filler shares one rotation. |
+
+### `hexgrid breakout`
+
+Draws a circuit board whose traces branch out from a few chips. See the [breakout README](../../generators/breakout/README.md). One step is the length of `--pitch`.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--min-chips`, `--max-chips` | `2`, `8` | Range of the number of chips, from 1 to 100. The board has fewer if there is no room. |
+| `--min-chip-size`, `--max-chip-size` | `2`, `6` | Range of the distance from the center of a chip to its sides, from 2 to 12 steps. |
+| `--connector-count` | `2` | Number of connectors that the generator tries to place along the edges, from 0 to 50. |
+| `--min-pad-spacing`, `--max-pad-spacing` | `3`, `5` | Range of the distance between neighboring pads, from 3 to 12 steps. Each area of the board has its own distance. |
+| `--part-share` | `0.07` | Share of the pads that are larger parts, from 0 to 1. |
+| `--wander` | `0.5` | How much the traces wander on their way, from 0 to 1. |
+| `--max-trace-lines` | `4` | Largest number of parallel traces in a bundle, from 1 to 5. |
+| `--accent-share` | `0.2` | Approximate share of the pads that connect to an accent-colored branch, from 0 to 1. |
 
 ### `hexgrid district`
 
