@@ -84,6 +84,7 @@ func (t *town) temple(o v3) {
 	}
 	t.newObject()
 	t.add(at(0, 0, 2), at(long, deep-4, 13), red(0.4))
+	t.claim(at(0, deep-4, 2), at(long, deep, 13)) // the porch
 	f := face{at(0, deep-4, 2), v3{1, 0, 0}, long, 11}
 	t.later(func() {
 		for _, x := range []int{0, 5, 10, 20, 25, long} { // columns
@@ -163,6 +164,7 @@ func (t *town) gate(o v3) {
 		t.add(at(x, 0, 0), at(x+2, 2, h), red(0.8))
 		t.add(at(x-1, -1, 0), at(x+3, 3, 2), red(0.8))
 	}
+	t.claim(at(0, 0, 0), at(34, 2, 17)) // the passage
 	t.add(at(-2, 0, 16), at(8, 2, 18), red(0.8))
 	t.add(at(26, 0, 16), at(36, 2, 18), red(0.8))
 	t.add(at(-4, -2, 20), at(9, 4, 22), red(1))
@@ -217,24 +219,30 @@ func (t *town) canal() {
 	})
 	// A footbridge over the left arm.
 	w := side{s: t.space, o: v3{0, 58, 0}}
+	const wide, start, end = 9, quay + 3, bank - 4
 	wood := mark{amber, scenery, 0.7}
 	t.newObject()
 	for i := range 3 {
-		w.add(0, 9, quay-3+3*i, bank+3-3*i, i, i+1, wood.at(0.6))
+		w.add(0, wide, quay-3+3*i, bank+3-3*i, i, i+1, wood.at(0.6))
 	}
+	// The railings of the canal stop at the bridge.
+	t.claim(w.p(0, quay-3, 0), w.p(wide, bank+3, 8))
 	t.later(func() {
-		for _, a := range []int{0, 9} {
-			for b := quay + 3; b <= bank-3; b += 5 {
+		for _, a := range []int{0, wide} {
+			for b := start; b <= end; b += 5 {
 				t.line3(wood, w.p(a, b, 3), w.p(a, b, 7))
 			}
-			t.line3(wood, w.p(a, quay+3, 7), w.p(a, bank-2, 7))
+			t.line3(wood, w.p(a, start, 7), w.p(a, end, 7))
+			for _, b := range []int{quay, bank} {
+				t.line3(stone, w.p(a, b, 1), w.p(a, b, 3))
+			}
 		}
 	})
-	for _, b := range []int{quay + 3, bank - 2} {
+	for _, b := range []int{start, end} {
 		color := t.pick()
-		t.bulb(color, w.p(9, b, 11))
-		t.shine(w.p(9, b, 8), color, 12)
-		t.later(func() { t.line3(mark{color, lamps, 0.7}, w.p(9, b, 3), w.p(9, b, 10)) })
+		t.bulb(color, w.p(wide, b, 11))
+		t.shine(w.p(wide, b, 8), color, 12)
+		t.later(func() { t.line3(mark{color, lamps, 0.7}, w.p(wide, b, 3), w.p(wide, b, 10)) })
 	}
 	// The boats keep to the left like the vans, and away from the bend.
 	const near, off = quay + 4, bank - 11

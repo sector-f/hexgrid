@@ -186,12 +186,18 @@ func (t *town) draw() {
 		paint()
 	}
 	t.drawEdges()
-	for _, paint := range slices.Concat(t.paint, t.aerials, t.last) {
+	for _, paint := range t.paint {
+		paint()
+	}
+	t.settle() // the aerials depend on the lit windows
+	for _, paint := range slices.Concat(t.aerials, t.last) {
 		paint()
 	}
 	if t.dist != nil {
+		t.painting = none
 		t.drawGround()
 	}
+	t.settle()
 }
 
 // lowHeight returns the height of a low building, which has at least the given number

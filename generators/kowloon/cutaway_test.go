@@ -81,6 +81,7 @@ func TestStairsLeadToADoor(t *testing.T) {
 	for _, paint := range tw.paint {
 		paint()
 	}
+	tw.settle()
 	if want := 2*4 + 2*7; len(tw.lines) != want {
 		t.Errorf("the outline of the door has %d visible lines, want %d", len(tw.lines), want)
 	}

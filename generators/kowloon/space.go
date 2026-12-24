@@ -90,12 +90,61 @@ type space struct {
 	// aerials holds what follows paint, because it depends on the lit windows.
 	aerials []func()
 	posts   []post
+	// rooms holds the space that things take up, including the air in them.
+	rooms []claim
 }
+
+// none is no thing at all.
+const none = -1
 
 // post is a lamp that no line may cross.
 type post struct {
-	color int
-	p     v3
+	color, object int
+	p             v3
+}
+
+// claim is the space of one thing. Nothing that belongs to another thing is drawn in it.
+type claim struct {
+	lo, hi v3
+	object int
+}
+
+// claim keeps the lines and dots of all other things out of a box, but not out of its
+// surface. The box belongs to the thing that new boxes belong to.
+func (s *space) claim(p, q v3) {
+	lo, hi := corners(p, q)
+	s.rooms = append(s.rooms, claim{lo, hi, s.object})
+}
+
+// isEmpty reports whether no box reaches into the space between two corners.
+func (s *space) isEmpty(p, q v3) bool {
+	lo, hi := corners(p, q)
+	for _, b := range s.boxes {
+		if b.overlaps(lo, hi) {
+			return false
+		}
+	}
+	return true
+}
+
+func (b box) overlaps(lo, hi v3) bool {
+	return b.lo.x < hi.x && lo.x < b.hi.x && b.lo.y < hi.y && lo.y < b.hi.y && b.lo.z < hi.z && lo.z < b.hi.z
+}
+
+func corners(p, q v3) (lo, hi v3) {
+	return v3{min(p.x, q.x), min(p.y, q.y), min(p.z, q.z)}, v3{max(p.x, q.x), max(p.y, q.y), max(p.z, q.z)}
+}
+
+// taken reports whether a line from p to q, or a dot if both are the same point, lies in
+// the space of another thing.
+func (s *space) taken(p, q v3) bool {
+	in := func(a, b, lo, hi int) bool { return a+b > 2*lo && a+b < 2*hi }
+	for _, c := range s.rooms {
+		if c.object != s.painting && in(p.x, q.x, c.lo.x, c.hi.x) && in(p.y, q.y, c.lo.y, c.hi.y) && in(p.z, q.z, c.lo.z, c.hi.z) {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *space) project(p v3) pt { return pt{s.c0 + p.x - p.y, s.v0 + p.x + p.y - 2*p.z} }
@@ -119,7 +168,16 @@ func (s *space) addPlain(lo, hi v3) *box { return s.add(lo, hi, mark{part: edges
 func (s *space) newObject() { s.object++ }
 
 // later draws something once it is known what is visible.
-func (s *space) later(draw func()) { s.paint = append(s.paint, draw) }
+func (s *space) later(draw func()) { s.paint = append(s.paint, s.own(draw)) }
+
+// own returns a function that draws something for the thing that new boxes belong to.
+func (s *space) own(draw func()) func() {
+	object := s.object
+	return func() {
+		s.painting = object
+		draw()
+	}
+}
 
 // shine puts a lamp at p that lights its surroundings.
 func (s *space) shine(p v3, color int, power float64) {
@@ -127,13 +185,12 @@ func (s *space) shine(p v3, color int, power float64) {
 }
 
 // bulb draws a lamp that no line crosses.
-func (s *space) bulb(color int, p v3) { s.posts = append(s.posts, post{color, p}) }
+func (s *space) bulb(color int, p v3) { s.posts = append(s.posts, post{color, s.object, p}) }
 
 func (s *space) drawBulbs() {
 	for _, l := range s.posts {
-		if s.dot3(mark{l.color, lamps, 1}, l.p, 1.1, filled) {
-			s.heads[s.project(l.p)] = true
-		}
+		s.painting = l.object
+		s.put(mark{l.color, lamps, 1}, l.p, 1.1, filled, true)
 	}
 }
 
@@ -242,7 +299,7 @@ func (s *space) line3(m mark, ps ...v3) bool {
 			c, v := float64(a.x+b.x)/2, float64(a.y+b.y)/2
 			depth := float64(p.x+p.y+p.z+n.x+n.y+n.z) / 2
 			t, u := beside(a, b)
-			if s.clear(t, c, v, depth) && s.clear(u, c, v, depth) && s.line(m, a, b, depth) {
+			if s.clear(t, c, v, depth) && s.clear(u, c, v, depth) && !s.taken(p, n) && s.line(m, a, b, depth) {
 				drawn = true
 			}
 			p = n
@@ -255,7 +312,7 @@ func (s *space) line3(m mark, ps ...v3) bool {
 func (s *space) crossesDots(p, q v3) bool {
 	step := v3{sign(q.x - p.x), sign(q.y - p.y), sign(q.z - p.z)}
 	for ; ; p = p.add(step) {
-		if d, ok := s.dots[s.project(p)]; ok && d.depth < float64(p.x+p.y+p.z) {
+		if depth, ok := s.depths[s.project(p)]; ok && depth < float64(p.x+p.y+p.z) {
 			return true
 		}
 		if p == q {
@@ -267,13 +324,20 @@ func (s *space) crossesDots(p, q v3) bool {
 // dot3 draws a component at a point in space if nothing hides any of it. It reports
 // whether it did.
 func (s *space) dot3(m mark, p v3, size float64, style hexgrid.ComponentStyle) bool {
+	return s.put(m, p, size, style, false)
+}
+
+func (s *space) put(m mark, p v3, size float64, style hexgrid.ComponentStyle, lamp bool) bool {
+	if s.taken(p, p) {
+		return false
+	}
 	q := s.project(p)
 	for _, t := range around(q) {
 		if !s.clear(t, float64(q.x), float64(q.y), float64(p.x+p.y+p.z)) {
 			return false
 		}
 	}
-	return s.dot(m, q, size, style, float64(p.x+p.y+p.z))
+	return s.dot(m, q, size, style, float64(p.x+p.y+p.z), lamp)
 }
 
 // drawEdges draws the visible edges of all boxes.
@@ -312,6 +376,7 @@ func (s *space) drawEdge(a, b pt) {
 	if m.light == 0 {
 		m.color, m.light = s.lit(f.point(c, v))
 	}
+	s.painting = s.boxes[f.box].object
 	s.line(m, a, b, f.depth(c, v))
 }
 

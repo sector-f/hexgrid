@@ -295,6 +295,7 @@ func TestLettersReadFromLeftToRight(t *testing.T) {
 			tw.alphabet[0] = letter{{{0, 0}, {0, 4}}, {{0, 4}, {2, 4}}}
 			w := side{s: tw.space, onY: onY}
 			tw.write(w.front(0, 10, 0, 0, 14), mark{accent, signs, 1}, "A", 2, tubes, false)
+			tw.settle()
 			tall, left := 0, 1000
 			for e := range tw.lines {
 				a, b := tw.cell(e.a), tw.cell(e.b)
@@ -329,6 +330,7 @@ func TestPicturesHaveClosedOutlines(t *testing.T) {
 			w := side{s: tw.space, onY: onY}
 			m := mark{accent, signs, 1}
 			tw.drawPicture(w.front(0, 18, 0, 0, 14), picture, m, m, true)
+			tw.settle()
 			ends := map[pt]int{}
 			for e := range tw.lines {
 				ends[e.a]++
@@ -367,11 +369,13 @@ func TestNearerLinesWin(t *testing.T) {
 	}
 	tw.dot3(far, v3{4, 0, 0}, 0.5, filled)
 	string3(far, 0)
+	tw.settle()
 	if d := tw.dots[tw.project(v3{4, 0, 0})]; d.mark != far {
 		t.Errorf("a line removes a dot on the same surface")
 	}
 	string3(near, 5)
 	string3(far, 2)
+	tw.settle()
 	if len(tw.lines) != 10 {
 		t.Errorf("there are %d lines, want 10", len(tw.lines))
 	}
@@ -382,6 +386,28 @@ func TestNearerLinesWin(t *testing.T) {
 	}
 	if len(tw.dots) != 0 {
 		t.Errorf("%d dots behind the line remain", len(tw.dots))
+	}
+}
+
+// TestNearerDotsWin puts a dot in front of a line. It hides a line of another thing,
+// but it does not interrupt the outline of its own.
+func TestNearerDotsWin(t *testing.T) {
+	for _, other := range []bool{false, true} {
+		tw := emptyTown(false)
+		m := mark{accent, scenery, 1}
+		tw.dot3(m, v3{5, 2, 2}, 0.5, filled) // looks the same as v3{3, 0, 0}
+		if other {
+			tw.painting = 1
+		}
+		tw.line3(m, v3{0, 0, 0}, v3{10, 0, 0})
+		tw.settle()
+		lines, dots := 10, 0
+		if other {
+			lines, dots = 8, 1
+		}
+		if len(tw.lines) != lines || len(tw.dots) != dots {
+			t.Errorf("line of another thing %t: there are %d lines and %d dots, want %d and %d", other, len(tw.lines), len(tw.dots), lines, dots)
+		}
 	}
 }
 
@@ -526,6 +552,67 @@ func TestNoGroundBehindTheCity(t *testing.T) {
 				break
 			}
 		}
+	}
+}
+
+// TestPictureDoesNotDependOnTheOrderOfDrawing draws a neighborhood again with its
+// lines and dots in another order.
+func TestPictureDoesNotDependOnTheOrderOfDrawing(t *testing.T) {
+	t.Parallel()
+	for _, place := range places {
+		tw := testTown(t, testOptions(place, 5))
+		lines, dots := tw.lines, tw.dots
+		tw.rng.Shuffle(len(tw.drawnLines), func(i, j int) {
+			tw.drawnLines[i], tw.drawnLines[j] = tw.drawnLines[j], tw.drawnLines[i]
+		})
+		tw.rng.Shuffle(len(tw.drawnDots), func(i, j int) {
+			tw.drawnDots[i], tw.drawnDots[j] = tw.drawnDots[j], tw.drawnDots[i]
+		})
+		tw.settle()
+		if !reflect.DeepEqual(lines, tw.lines) || !reflect.DeepEqual(dots, tw.dots) {
+			t.Errorf("%s: the picture depends on the order of the drawing", place)
+		}
+	}
+}
+
+// TestNothingStandsInClaimedSpace checks that no part of a thing is in the space of
+// another one, for example below the roof of a stall or on a bridge.
+func TestNothingStandsInClaimedSpace(t *testing.T) {
+	t.Parallel()
+	for _, place := range []string{PlaceMarket, PlaceCourtyard, PlaceCanal, PlaceStairs, PlaceAlley, PlaceInsideCorner, PlaceSideAlley} {
+		for seed := int64(1); seed <= 4; seed++ {
+			tw := testTown(t, testOptions(place, seed))
+			if len(tw.rooms) == 0 {
+				t.Errorf("%s, seed %d: nothing claims space", place, seed)
+			}
+			for _, c := range tw.rooms {
+				for _, b := range tw.boxes {
+					if b.object != c.object && b.overlaps(c.lo, c.hi) {
+						t.Errorf("%s, seed %d: the box from %v to %v is in the space from %v to %v", place, seed, b.lo, b.hi, c.lo, c.hi)
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestClaim checks that nothing is drawn in the space of another thing, like a railing
+// that would cross a bridge.
+func TestClaim(t *testing.T) {
+	tw := emptyTown(false)
+	tw.object = 1
+	tw.claim(v3{-4, -4, 0}, v3{4, 4, 8})
+	tw.object, tw.painting = 2, 2
+	m := mark{base, ground, 1}
+	if tw.line3(m, v3{0, -4, 3}, v3{0, 4, 3}) || tw.dot3(m, v3{0, 0, 3}, 1, filled) {
+		t.Error("something is drawn in the space of another thing")
+	}
+	if !tw.line3(m, v3{4, -4, 3}, v3{4, 4, 3}) {
+		t.Error("nothing is drawn on the surface of the space")
+	}
+	tw.painting = 1
+	if !tw.line3(m, v3{0, -4, 3}, v3{0, 4, 3}) {
+		t.Error("a thing is not drawn in its own space")
 	}
 }
 

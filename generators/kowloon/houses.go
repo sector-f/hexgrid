@@ -243,7 +243,7 @@ func (h *house) groundFloor() {
 				}
 			})
 			t.shine(w.p(a+n/2, out+2, floor+4), color, 14)
-			w.addPlain(a-1, a+n+1, out, out+3, floor+9, floor+10)
+			w.addPlain(a-1, a+n+1, out, out+2, floor+9, floor+10)
 			if word := t.words.pick((n - 1) / (letterColumns + 1)); word != "" {
 				t.words.use(word)
 				m := mark{t.pick(), signs, 0.9}
@@ -405,7 +405,7 @@ func (t *town) aerial(p v3, tall int) {
 	if t.rng.Intn(2) == 0 {
 		d = v3{0, 1, 0}
 	}
-	t.aerials = append(t.aerials, func() {
+	t.aerials = append(t.aerials, t.own(func() {
 		rods := [][2]v3{{p, p.up(tall)}}
 		for i := range 3 {
 			c := p.up(tall - 1 - 2*i)
@@ -423,7 +423,7 @@ func (t *town) aerial(p v3, tall int) {
 			}
 			t.line3(mark{base, details, light}, rod[0], rod[1])
 		}
-	})
+	}))
 }
 
 // roof is a flat roof that the viewer can see.

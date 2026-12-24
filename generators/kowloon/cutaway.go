@@ -106,7 +106,7 @@ func (c *cutaway) slab(object, a0, a1, deep, z0, z1 int) {
 // outline draws where the cut opens a room or an alley.
 func (c *cutaway) outline(a0, a1, z0, z1 int) {
 	f := c.cut.front(a0, a1, 0, z0, z1)
-	c.first = append(c.first, func() { c.rect(mark{base, edges, 0.5}, f, 0, 0, f.w, f.h) })
+	c.first = append(c.first, c.own(func() { c.rect(mark{base, edges, 0.5}, f, 0, 0, f.w, f.h) }))
 }
 
 // pile stacks rooms between a0 and a1. It has a wall on the left, and with a wall
@@ -190,13 +190,13 @@ func (c *cutaway) room(a0, a1, z, high int, furnish func(*room)) {
 		if tall {
 			strength, size = 0.12, 0.4
 		}
-		c.last = append(c.last, func() {
+		c.last = append(c.last, c.own(func() {
 			back, left := r.front(0, r.n, 0, 0, high), c.cut.flank(a0, -roomDeep, 0, z, z+high)
 			drawn := c.fill(mark{r.color, windows, strength}, back, 1, 1, r.n-1, high-1, size)
 			if c.fill(mark{r.color, windows, strength / 2}, left, 1, 1, roomDeep-1, high-1, size*0.7) || drawn {
 				c.litWindows++
 			}
-		})
+		}))
 	}
 	if tall {
 		furnish(r)

@@ -185,6 +185,9 @@ func (t *town) addProps() {
 		if end, _ := t.dist(q.x, q.y); end != d || !t.seen(w.p(long/2, wide/2, 0), 3) || t.isUsed(w.area(-2, long+2, -2, wide+2)) {
 			continue
 		}
+		if kind != post && !t.isEmpty(w.p(0, 0, 0), w.p(long, wide, tall)) {
+			continue
+		}
 		// Nothing on the pavement in front of the road covers a van.
 		if d > across && nearAny(w.shape(0, long, 0, wide, 0, tall), t.traffic, 1) {
 			continue
@@ -229,6 +232,7 @@ func (t *town) stall(w side) {
 	t.newObject()
 	w.add(0, long, 0, wide, 9, 10, mark{color, scenery, 0.7})
 	w.addPlain(1, long-1, 1, wide-1, 0, 3)
+	t.claim(w.p(0, 0, 0), w.p(long, wide, 10))
 	t.shine(w.p(long/2, wide/2+2, 5), color, 16)
 	t.later(func() {
 		for _, p := range []v3{w.p(0, wide, 0), w.p(long, wide, 0), w.p(long, 0, 0)} {
@@ -250,6 +254,7 @@ func (t *town) table(x, y int) {
 	color := t.pick()
 	t.newObject()
 	t.add(v3{x + 2, y + 1, 0}, v3{x + 7, y + 5, 3}, mark{base, scenery, 0.45})
+	t.claim(v3{x, y - 1, 0}, v3{x + 9, y + 8, 13})
 	// The parasol has steps, like the roof of the temple.
 	for i := range 3 {
 		t.add(v3{x + i, y - 1 + i, 10 + i}, v3{x + 9 - i, y + 8 - i, 11 + i}, mark{color, scenery, 0.9})
