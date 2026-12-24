@@ -22,7 +22,10 @@ func TestOpenReproducesEveryGenerator(t *testing.T) {
 	seed := int64(-1<<63 + 1)
 	scenes["landscape"] = func() (hexgrid.Scene, error) {
 		o := landscape.DefaultOptions()
+		// A small world keeps the test below the server's time limit when
+		// the race detector slows it down.
 		o.Width, o.Height, o.Seed = 5, 4, &seed
+		o.WorldWidth, o.WorldHeight = 12, 12
 		return landscape.GenerateScene(t.Context(), o)
 	}
 	if len(scenes) != len(settingsReaders) {
