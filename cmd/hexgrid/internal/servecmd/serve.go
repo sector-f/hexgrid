@@ -38,11 +38,7 @@ var (
 
 type generateResponse struct {
 	SVG string `json:"svg"`
-	// Light is the SVG of the light of the design, if the request asks for the light
-	// view.
-	Light string `json:"light,omitempty"`
-	// Image is the JPEG file of the screen view, if the request asks for it.
-	Image []byte `json:"image,omitempty"`
+	viewResponse
 	// Notices describes the options that the generator adjusted.
 	Notices []string `json:"notices,omitempty"`
 	// Frame describes the automatic texts of the frame, if there is one.

@@ -40,6 +40,9 @@ type, and the color inputs have the ids that a page passes as presetInputs.
     function number, which takes the name, the label, the minimum, the maximum,
     and the step. A name with a dot, such as "Light.Edges", is a field inside a
     field of the request.
+  - viewSwitch renders the switch between the views of a design, and
+    viewSaveButtons renders the buttons that save the light and the screen.
+    static/views.js runs both.
   - screenSettings renders the sections with the settings of the screen view,
     which are the fields of screen.Options.
 
@@ -113,6 +116,17 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <div class="field full"><label for="wear">Wear (0 to 1)</label><input id="wear" name="Wear" type="number" min="0" max="1" step="0.05" required><div class="hint">Wear chips and scratches the image like an old print, so that the background shows through. It works with or without a frame.</div></div>{{end}}
 
 {{define "numberField"}}<div class="field"><label for="{{.Name}}">{{.Label}}</label><input id="{{.Name}}" name="{{.Name}}" type="number" min="{{.Min}}" max="{{.Max}}" step="{{.Step}}" required></div>{{end}}
+
+{{define "viewSwitch"}}
+        <div class="view-switch" role="radiogroup" aria-label="View">
+          <label><input type="radio" name="view" value="design" autocomplete="off" checked><span>Design</span></label>
+          <label><input type="radio" name="view" value="light" autocomplete="off"><span>Light</span></label>
+          <label><input type="radio" name="view" value="screen" autocomplete="off"><span>Screen</span></label>
+        </div>{{end}}
+
+{{define "viewSaveButtons"}}
+      <button id="saveLightButton" type="button" class="secondary" data-views="light" hidden disabled>Save light SVG</button>
+      <button id="saveImageButton" type="button" class="secondary" data-views="screen" hidden disabled>Save JPG</button>{{end}}
 
 {{define "screenSettings"}}
         <div class="section-title">Glow and exposure</div>

@@ -56,10 +56,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
     </div>
     <div class="header-actions">
       <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
-      {{- if .Views}}
-      <button id="saveLightButton" type="button" class="secondary" data-views="light" hidden disabled>Save light SVG</button>
-      <button id="saveImageButton" type="button" class="secondary" data-views="screen" hidden disabled>Save JPG</button>
-      {{- end}}
+      {{- if .Views}}{{template "viewSaveButtons"}}{{end}}
       <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
     </div>
   </header>
@@ -98,13 +95,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 
     <section class="preview-column" aria-label="Generated SVG preview">
       <div class="preview-toolbar">
-        {{- if .Views}}
-        <div class="view-switch" role="radiogroup" aria-label="View">
-          <label><input type="radio" name="view" value="design" autocomplete="off" checked><span>Design</span></label>
-          <label><input type="radio" name="view" value="light" autocomplete="off"><span>Light</span></label>
-          <label><input type="radio" name="view" value="screen" autocomplete="off"><span>Screen</span></label>
-        </div>
-        {{- else}}
+        {{- if .Views}}{{template "viewSwitch"}}{{else}}
         <div class="preview-heading">Live preview</div>
         {{- end}}
         <div id="status" role="status" aria-live="polite">{{template "initialStatus"}}</div>

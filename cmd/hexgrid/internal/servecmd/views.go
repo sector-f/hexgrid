@@ -60,6 +60,32 @@ func defaultViewOptions() viewOptions {
 	return options
 }
 
+// viewResponse holds what a response has besides the SVG of the design, for the
+// view that the request asks for.
+type viewResponse struct {
+	// Light is the SVG of the light of the design, for the light view.
+	Light string `json:"light,omitempty"`
+	// Image is the JPEG file of the screen view.
+	Image []byte `json:"image,omitempty"`
+}
+
+// render returns what the view needs. visual is the geometry of scene, and svg is
+// the SVG of the design.
+func (v viewOptions) render(ctx context.Context, scene hexgrid.Scene, visual geometry.Scene, svg string) (viewResponse, error) {
+	if v.View == viewDesign {
+		return viewResponse{}, nil
+	}
+	light, err := hexgrid.RenderLight(scene)
+	if err != nil {
+		return viewResponse{}, fmt.Errorf("render the light: %w", err)
+	}
+	if v.View == viewLight {
+		return viewResponse{Light: light}, nil
+	}
+	picture, err := screenJPEG(ctx, svg, light, visual.Width, visual.Height, v.Screen)
+	return viewResponse{Image: picture}, err
+}
+
 func (v viewOptions) validate() error {
 	switch v.View {
 	case viewDesign, viewLight, viewScreen:
@@ -113,18 +139,7 @@ func serveView(w http.ResponseWriter, r *http.Request, name string, view viewOpt
 			return generateResponse{}, fmt.Errorf("render %s: %w", name, err)
 		}
 		response := generateResponse{SVG: geometry.Render(visual), Notices: notices, Frame: frameFieldsOf(visual.Frame)}
-		if view.View == viewDesign {
-			return response, nil
-		}
-		light, err := hexgrid.RenderLight(scene)
-		if err != nil {
-			return generateResponse{}, fmt.Errorf("render the light of the %s: %w", name, err)
-		}
-		if view.View == viewLight {
-			response.Light = light
-			return response, nil
-		}
-		response.Image, err = screenJPEG(ctx, response.SVG, light, visual.Width, visual.Height, view.Screen)
+		response.viewResponse, err = view.render(ctx, scene, visual, response.SVG)
 		return response, err
 	})
 }

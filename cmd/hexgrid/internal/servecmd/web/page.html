@@ -212,10 +212,10 @@
     }
     /* The view switch is a row of radio buttons that look like one control. */
     .view-switch { display: flex; border: 1px solid var(--border); background: var(--panel-raised); }
-    .view-switch label { position: relative; margin: 0; cursor: pointer; }
+    .view-switch label { position: relative; display: grid; margin: 0; cursor: pointer; }
     .view-switch label + label { border-left: 1px solid var(--border); }
     .view-switch input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
-    .view-switch span { display: block; padding: 6px 14px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .view-switch span { display: grid; place-items: center; padding: 6px 14px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
     .view-switch input:hover + span { color: var(--text); }
     .view-switch input:checked + span { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
     .view-switch input:focus-visible + span { outline: 2px solid var(--text); outline-offset: -2px; }
