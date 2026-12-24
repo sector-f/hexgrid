@@ -2,6 +2,7 @@ package servecmd
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"math"
 	"slices"
@@ -37,6 +38,9 @@ func (r editorRequest) sceneRegions() ([]hexgrid.Region, error) {
 	if len(r.Regions) > maxEditorRegions {
 		return nil, fmt.Errorf("a layout can have at most %d regions", maxEditorRegions)
 	}
+	if !validDimming(1 - r.TileBrightness) {
+		return nil, errors.New("the tile brightness must be between 0 and 1")
+	}
 	var regions []hexgrid.Region
 	total := 0
 	for i, region := range r.Regions {
@@ -46,7 +50,7 @@ func (r editorRequest) sceneRegions() ([]hexgrid.Region, error) {
 		if !validDimming(region.Dimming) {
 			return nil, fmt.Errorf("the dimming of region %d must be between 0 and 1", i)
 		}
-		converted := hexgrid.Region{Color: region.Color, Dimming: region.Dimming}
+		converted := hexgrid.Region{Color: region.Color, Dimming: dimBoth(region.Dimming, 1-r.TileBrightness)}
 		for _, run := range region.Runs {
 			for _, v := range run[:3] {
 				if v != math.Trunc(v) || math.Abs(v) > maxEditorRegionCells {

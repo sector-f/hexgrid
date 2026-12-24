@@ -12,7 +12,7 @@ export function syncTileInputs() {
   for (const id of ['tileColor', 'tileVariation', 'tileScale']) enable(id, mosaic);
   enable('tileOpacity', glowing);
   // The other tiles give off no light.
-  for (const id of ['Light.Panels', 'Light.Tiles']) enable(id, glowing);
+  for (const id of ['Light.Panels', 'Light.Tiles', 'tileBrightness']) enable(id, glowing);
   enable('tileDamage', menu.value === 'holo');
   enable('tileSeed', mosaic || menu.value === 'holo');
 }

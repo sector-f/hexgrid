@@ -582,11 +582,11 @@ A generator page has a control for every flag of the generator, and it redraws t
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors.
 
-The console and city pages also have a switch above the preview, which chooses between three views. The settings beside the preview change with the view, and the seed stays in all of them:
+The console and city pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
 
 | View | Preview | Settings | Extra button |
 | --- | --- | --- | --- |
-| **Design** | The image that Save SVG downloads. | The options of the generator. | None |
+| **Design** | The image that Save SVG downloads. | The options of the generator, or the settings of the drawing. | None |
 | **Light** | The light that each part of the design gives off, which `--light-output` writes. | The brightness of the parts. | **Save light SVG** |
 | **Screen** | The design as a photo of a lit screen, as [`hexgrid screen`](#hexgrid-screen) renders it. | The brightness of the parts, and the settings of `hexgrid screen`. | **Save JPG**, which renders the picture at 300 DPI. |
 
@@ -630,6 +630,16 @@ Layers let you draw in more than one color and stack components on top of each o
 
 The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components, traces, and labels.
 
+#### Brightness
+
+The Light and Screen views show how much light each part of the drawing gives off. The tools work in these views too. A brightness goes from 0 for no light to 1 for fully lit, and you can set it in three places:
+
+- **Components and traces:** The Select tool shows the Brightness of the selected items in the toolbar. The Component and Trace tools have the same setting for new items. A label is as bright as its component.
+- **Layers:** The Layer brightness multiplies the brightness of everything on the layer, so the items keep their differences.
+- **Tiles:** The Tile brightness multiplies the brightness of every region of an imported design. Only the Shield and Holo background tiles give off light.
+
+The layer and tile settings appear in the Light and Screen views. The brightness never changes the image that Save SVG downloads, but the SVG records it. The SVG does not record the settings of the Screen view, which the browser keeps.
+
 #### Saving and opening
 
 The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported image shows the facts that its generator knows, such as the number of infected hosts in a virus image. If you change the components or the traces, the editor cannot check those facts, so the frame leaves them out and shows the number of parts and the new trace length instead. Undoing the change brings the facts back, and text that you typed always stays.
@@ -664,7 +674,7 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
-The console and city APIs also have these fields:
+The console and city APIs and `POST /api/editor/render` also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.
@@ -707,7 +717,7 @@ The server runs at most one generation per CPU at a time, across all generators,
 
 The server renders each page from a Go template in [`web/`](internal/servecmd/web) and serves the page's script from [`web/static/`](internal/servecmd/web/static). The server's content security policy forbids inline scripts, so the templates contain no JavaScript. When a script needs data from the server, such as the page's default request or its color presets, the template writes the data into a JSON block in the page, and the script reads the block.
 
-All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`.
+All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`. The editor has its own markup and script, and it shares the templates in [`fields.html`](internal/servecmd/web/fields.html) and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the switch between the views.
 
 The color presets that every page offers are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
 

@@ -335,6 +335,8 @@ func TestEditorRejectsInvalidDimming(t *testing.T) {
 		"component": func(r *editorRequest) { r.Components[0].Dimming = 1.5 },
 		"trace":     func(r *editorRequest) { r.Traces[0].Dimming = -1 },
 		"region":    func(r *editorRequest) { r.Regions[0].Dimming = 2 },
+		"layer":     func(r *editorRequest) { r.Layers[1].Dimming = 2 },
+		"tile":      func(r *editorRequest) { r.TileBrightness = -0.1 },
 	} {
 		r := defaultEditorRequest()
 		r.Components = []editorComponent{{Style: "single", Scale: 1}}
@@ -344,7 +346,7 @@ func TestEditorRejectsInvalidDimming(t *testing.T) {
 			t.Fatal(err)
 		}
 		change(&r)
-		if _, err := r.scene(); err == nil || !strings.Contains(err.Error(), "dimming of "+name) {
+		if _, err := r.scene(); err == nil || !strings.Contains(err.Error(), name) || !strings.Contains(err.Error(), "must be between 0 and 1") {
 			t.Errorf("the error for an invalid %s is %v", name, err)
 		}
 	}
