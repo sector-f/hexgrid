@@ -31,7 +31,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		status int
 		want   []string
 	}{
-		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/motherboard"`, `href="/breakout"`, `href="/district"`, `href="/city"`, `href="/console"`, `href="/stack"`, `href="/truchet"`, `href="/drainage"`, `href="/dendrite"`, `href="/vault"`, `href="/sigil"`, `href="/core"`, `href="/serpent"`, `href="/hive"`, `href="/contour"`, `href="/landscape"`, `href="/fault"`, `href="/pulse"`, `href="/virus"`, `href="/editor"`, "/images/circuit.svg"}},
+		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/motherboard"`, `href="/breakout"`, `href="/district"`, `href="/city"`, `href="/kowloon"`, `href="/console"`, `href="/stack"`, `href="/truchet"`, `href="/drainage"`, `href="/dendrite"`, `href="/vault"`, `href="/sigil"`, `href="/core"`, `href="/serpent"`, `href="/hive"`, `href="/contour"`, `href="/landscape"`, `href="/fault"`, `href="/pulse"`, `href="/virus"`, `href="/editor"`, "/images/circuit.svg"}},
 		{http.MethodGet, "/images/circuit.svg", "", http.StatusOK, []string{"<svg"}},
 		{http.MethodGet, "/images/missing.svg", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/generate.sh", "", http.StatusNotFound, nil},
@@ -40,6 +40,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", `src="/static/pcb.js"`}},
 		{http.MethodPost, "/api/circuit/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodGet, "/city", "", http.StatusOK, []string{"City Generator", `src="/static/city.js"`}},
+		{http.MethodGet, "/kowloon", "", http.StatusOK, []string{"Kowloon Generator", `src="/static/kowloon.js"`}},
 		{http.MethodGet, "/console", "", http.StatusOK, []string{"Console Generator", `src="/static/console.js"`}},
 		{http.MethodGet, "/stack", "", http.StatusOK, []string{"Stack Generator", `src="/static/stack.js"`}},
 		{http.MethodGet, "/breakout", "", http.StatusOK, []string{"Breakout Generator", `src="/static/breakout.js"`}},
@@ -64,6 +65,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodGet, "/static/missing.js", "", http.StatusNotFound, nil},
 		{http.MethodPost, "/api/pcb/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/city/generate", "{}", http.StatusOK, []string{`"svg"`}},
+		{http.MethodPost, "/api/kowloon/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/console/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/stack/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/breakout/generate", "{}", http.StatusOK, []string{`"svg"`}},
@@ -158,7 +160,7 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 
 func TestGenerateHandlersRejectOversizedBodies(t *testing.T) {
 	body := `{"seed":"` + strings.Repeat("1", maxRequestBody) + `"}`
-	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/motherboard/generate", "/api/breakout/generate", "/api/district/generate", "/api/city/generate", "/api/console/generate", "/api/stack/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate", "/api/core/generate", "/api/serpent/generate", "/api/hive/generate", "/api/contour/generate", "/api/landscape/generate", "/api/fault/generate", "/api/pulse/generate", "/api/virus/generate", "/api/editor/render", "/api/editor/import"} {
+	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/motherboard/generate", "/api/breakout/generate", "/api/district/generate", "/api/city/generate", "/api/kowloon/generate", "/api/console/generate", "/api/stack/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate", "/api/core/generate", "/api/serpent/generate", "/api/hive/generate", "/api/contour/generate", "/api/landscape/generate", "/api/fault/generate", "/api/pulse/generate", "/api/virus/generate", "/api/editor/render", "/api/editor/import"} {
 		request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 		response := httptest.NewRecorder()
 
@@ -194,6 +196,7 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 		{"/circuit", defaultCircuitRequest()},
 		{"/pcb", defaultPCBRequest()},
 		{"/city", defaultCityRequest()},
+		{"/kowloon", defaultKowloonRequest()},
 		{"/console", defaultConsoleRequest()},
 		{"/stack", defaultStackRequest()},
 		{"/breakout", defaultBreakoutRequest()},
@@ -263,9 +266,9 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 			// frame.js sends the labels of the frame from rows that it creates.
 			delete(fields, "FrameLabels")
 			// The PCB, motherboard, and console generators draw only pointy hexagons, and
-			// the city and stack generators draw only flat ones, so their pages have
+			// the city, kowloon, and stack generators draw only flat ones, so their pages have
 			// no orientation input.
-			if test.path == "/pcb" || test.path == "/motherboard" || test.path == "/city" || test.path == "/console" || test.path == "/stack" {
+			if test.path == "/pcb" || test.path == "/motherboard" || test.path == "/city" || test.path == "/kowloon" || test.path == "/console" || test.path == "/stack" {
 				delete(fields, "Orientation")
 			}
 

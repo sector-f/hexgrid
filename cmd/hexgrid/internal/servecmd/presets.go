@@ -36,6 +36,10 @@ type colorPreset struct {
 	Base   string `json:"base"`
 	Accent string `json:"accent"`
 	Grid   string `json:"grid"`
+	// Second, Third, and Lamp are the other colors of a page that has more than two.
+	Second string `json:"second,omitempty"`
+	Third  string `json:"third,omitempty"`
+	Lamp   string `json:"lamp,omitempty"`
 	// Background is a color in the form #rrggbb. If it is empty, the preset
 	// selects a transparent background.
 	Background string `json:"background"`

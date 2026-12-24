@@ -6,8 +6,8 @@ import { hexColor } from './inputs.js';
 export const colorPresets = JSON.parse(document.getElementById('colorPresets').textContent);
 
 // applyColorPreset copies the colors of the preset with the given name into
-// the page's inputs. The inputs argument maps "base", "accent", and "grid"
-// to the ids of the color inputs that receive those colors. Every page has
+// the page's inputs. The inputs argument maps the names of the preset's colors, such
+// as "base", "accent", and "grid", to the ids of the color inputs that receive them. Every page has
 // backgroundMode and backgroundColor inputs, so applyColorPreset sets the
 // background itself. If the page has tile inputs, a preset that has its own
 // tiles fills them in. If no preset has the name,

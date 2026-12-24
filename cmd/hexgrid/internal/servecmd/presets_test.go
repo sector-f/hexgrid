@@ -107,6 +107,11 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
 		},
 		{
+			path:    "/kowloon",
+			presets: kowloonColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', third: 'thirdColor', lamp: 'lampColor', grid: 'gridColor' }",
+		},
+		{
 			path:    "/console",
 			presets: consoleColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",

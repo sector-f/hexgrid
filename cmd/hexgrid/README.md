@@ -62,9 +62,10 @@ Most generators share the following flags. The sections about the individual gen
 
 Not every generator has every shared flag:
 
-- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, console, and stack generators has `--orientation`. The city and stack generators always use the flat orientation, and the other three always use the pointy one.
+- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, kowloon, console, and stack generators has `--orientation`. The city, kowloon, and stack generators always use the flat orientation, and the other three always use the pointy one.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
-- The motherboard, breakout, console, stack, core, and serpent generators draw no terminal pads, so `--terminal-style` has no effect there. The stack, core, and serpent generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The motherboard, breakout, kowloon, console, stack, core, and serpent generators draw no terminal pads, so `--terminal-style` has no effect there. The kowloon, stack, core, and serpent generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The kowloon generator has three more colors than the others, with the flags `--second-color`, `--third-color`, and `--lamp-color`. Its accent glow applies to everything that is lit.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -78,6 +79,7 @@ Not every generator has every shared flag:
 | breakout | 10 × 8 | `#D6336C` | `#F2C230` | none | `0.1` |
 | district | 10 × 8 | `#396CF8` | `#E0399A` | none | `0.22` |
 | city | 10 × 8 | `#2BB3C0` | `#FF3FB4` | none | `0.15` |
+| kowloon | 10 × 14 | `#4F6FB0` | `#FF2F92` | none | `0.09` |
 | console | 10 × 8 | `#E8961E` | `#FF3B30` | none | `0.1` |
 | stack | 8 × 12 | `#7B5CF0` | `#2FD6A3` | none | `0.1` |
 | truchet | 10 × 8 | `#20C4B0` | `#F2A541` | none | `0.16` |
@@ -232,6 +234,22 @@ Draws an isometric city. See the [city README](../../generators/city/README.md).
 | `--highway-lines` | `3` | Number of parallel traces in each highway, from 0 to 3. |
 | `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/city/README.md#light). |
 | `--window-light`, `--dark-window-light`, `--lamp-light`, `--power-line-light`, `--highway-light`, `--edge-light`, `--detail-light`, `--ground-light`, `--tile-light` | `1`, `0.1`, `0.6`, `1`, `0.9`, `0.3`, `0.2`, `0.1`, `0.4` | Brightness of the parts of the city in `--light-output`, from 0 to 1. The city README says which parts each flag sets. |
+
+### `hexgrid kowloon`
+
+Draws a crowded neighborhood under neon signs. See the [kowloon README](../../generators/kowloon/README.md).
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--place` | `auto` | `alley`, `market`, `courtyard`, `canal`, `railway`, `stairs`, `side-alley`, `inside-corner`, `street-corner`, or `cutaway`. With `auto`, the seed chooses one of them. |
+| `--sign-count` | `14` | Number of signs that the generator tries to hang on the walls and in the alleys, from 0 to 200. |
+| `--busyness` | `0.6` | How much of the walls is lit and open, from 0 to 1. |
+| `--reflections` | `faint` | `faint` puts a halftone of small dots on the ground around each light, and `none` leaves it out. |
+| `--words` | built-in list | Words that the signs spell in their invented alphabet, separated by commas. You can repeat the flag. Each word has 1 to 10 letters from A to Z. |
+| `--second-color`, `--third-color` | `#27E0F0`, `#FF4A3A` | The other two colors of the signs. |
+| `--lamp-color` | `#FFB02E` | Color of most lit windows and of some of the signs. |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/kowloon/README.md#light). |
+| `--sign-light`, `--window-light`, `--shop-light`, `--lamp-light`, `--scenery-light`, `--edge-light`, `--detail-light`, `--ground-light`, `--reflection-light`, `--tile-light` | `1`, `0.45`, `0.6`, `1`, `1`, `0.5`, `0.5`, `0.5`, `0.25`, `0.35` | Brightness of the parts of the picture in `--light-output`, from 0 to 1. The kowloon README says which parts each flag sets. |
 
 ### `hexgrid console`
 
@@ -526,7 +544,7 @@ The labels need Fontconfig. The generator leaves out any label that would overla
 
 ## `hexgrid screen`
 
-`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, city, stack, and core generators write the second one:
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, city, kowloon, stack, and core generators write the second one:
 
 ```sh
 ./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
@@ -585,9 +603,9 @@ A generator page has a control for every flag of the generator, and it redraws t
 - **Save SVG** downloads the image in the preview.
 - **Open SVG** loads the settings and the seed that an SVG of the same generator records, including the brightness of its parts, so that you can go on with a design that you saved or that the command line wrote. The SVG does not record the settings of the Screen view, so those stay as they are. If the SVG comes from another generator or from the editor, the page shows an error and changes nothing. If a different version of the generator made the SVG, the result can differ from the image, and the page shows a warning.
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
-- **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors.
+- **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has five colors, so it offers its own presets instead.
 
-The console, city, stack, and core pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
+The console, city, kowloon, stack, and core pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
 
 | View | Preview | Settings | Extra button |
 | --- | --- | --- | --- |
@@ -682,7 +700,7 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
-The console, city, stack, and core APIs and `POST /api/editor/render` also have these fields:
+The console, city, kowloon, stack, and core APIs and `POST /api/editor/render` also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.
@@ -727,7 +745,7 @@ The server renders each page from a Go template in [`web/`](internal/servecmd/we
 
 All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`. The editor has its own markup and script, and it shares the templates in [`fields.html`](internal/servecmd/web/fields.html) and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the switch between the views.
 
-The color presets that every page offers are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
+The color presets that the pages share are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). The kowloon page has its own in [`kowloon.go`](internal/servecmd/kowloon.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
 
 ### Add a generator
 

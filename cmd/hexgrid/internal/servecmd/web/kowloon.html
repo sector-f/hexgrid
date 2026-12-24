@@ -1,0 +1,81 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Kowloon Generator{{end}}
+{{define "subtitle"}}Explore the alleys, stairs, and canals of a crowded neighborhood at night, under neon signs in an invented script.{{end}}
+{{define "accentColors"}}--accent: #ff2f92;
+      --accent-hover: #ff6bb2;
+      --accent-border: #b81f68;
+      --accent-ink: #1a0510;{{end}}
+{{define "newImageLabel"}}Generate new neighborhood{{end}}
+{{define "seedHint"}}A fixed seed keeps the same neighborhood while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
+{{define "initialStatus"}}Generating initial neighborhood…{{end}}
+{{define "emptyState"}}The generated neighborhood will appear here.{{end}}
+{{define "previewAlt"}}Generated neighborhood SVG preview{{end}}
+{{define "footerNote"}}Save SVG downloads the vector picture currently shown in the preview.{{end}}
+{{define "baseColorLabel"}}Building color{{end}}
+{{define "accentColorLabel"}}First sign color{{end}}
+{{define "baseGlowLabel"}}Enable glow on buildings{{end}}
+{{define "accentGlowLabel"}}Enable glow on signs, lamps, and everything else that is lit{{end}}
+
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. It applies to the brightest parts of a kind, and the others differ, so that some signs and letters are almost burnt out. Scenery sets the stalls, vans, boats, trains, landmarks, and the furniture in the cutaway. Details sets the pipes, balconies, aerials, and dark windows. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Signs" "Signs" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Windows" "Lit windows" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Shops" "Shops and doors" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Lamps" "Lamps" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Scenery" "Scenery" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Edges" "Building edges" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Details" "Details" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Ground" "Ground" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Reflections" "Reflections" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+
+{{define "settings"}}
+        <div class="section-title">Canvas and appearance</div>
+        <div class="fields">
+          {{template "canvasSizeFields"}}
+          {{template "outlineFields"}}
+          {{template "paletteColorFields" .}}
+          <div class="field"><label for="secondColor">Second sign color</label><input id="secondColor" name="SecondColor" type="color"></div>
+          <div class="field"><label for="thirdColor">Third sign color</label><input id="thirdColor" name="ThirdColor" type="color"></div>
+          <div class="field full"><label for="lampColor">Lamp color</label><input id="lampColor" name="LampColor" type="color"></div>
+          {{template "backgroundFields" "#07070f"}}
+        </div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. Most windows and some of the signs have the lamp color. Choosing a preset replaces all of these colors and the grid color. You can adjust each color afterward.</div>
+
+        <div class="section-title">Neighborhood</div>
+        <div class="fields">
+          <div class="field full"><label for="place">Place</label><select id="place" name="Place"><option value="auto">Chosen by the seed</option><option value="alley">Alley</option><option value="market">Market</option><option value="courtyard">Courtyard with a temple</option><option value="canal">Canal</option><option value="railway">Elevated railway</option><option value="stairs">Stairs</option><option value="side-alley">Side alley</option><option value="inside-corner">Inside corner</option><option value="street-corner">Street corner</option><option value="cutaway">Cutaway</option></select></div>
+          <div class="field"><label for="signCount">Hanging signs</label><input id="signCount" name="SignCount" type="number" min="0" max="200" step="1" required></div>
+          <div class="field"><label for="busyness">Busyness</label><input id="busyness" name="Busyness" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field full"><label for="reflections">Reflections on the ground</label><select id="reflections" name="Reflections"><option value="faint">Faint</option><option value="none">None</option></select></div>
+          <div class="field full"><label for="words">Words on the signs</label><input id="words" name="Words" type="text" maxlength="2400" placeholder="HOTEL, NOODLES, TEA" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div class="hint">The cutaway shows the rooms and alleys inside a block. The generator hangs fewer signs if there is no room for all of them. Busyness is how much of the walls is lit and open, from 0 to 1. The signs spell their words in an alphabet that the seed invents, in which each letter stands for a letter from A to Z. Separate your own words with commas. Each can have up to 10 letters, and only words of up to 4 letters fit above the shops. Without any, the signs use a built-in list.</div>
+
+        <div class="section-title">Grid and traces</div>
+        <div class="fields">
+          {{template "latticeFields"}}
+        </div>
+        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well. A smaller pitch or a scale below 1 shows more of the neighborhood, mostly more floors, so there is room for more signs. The drawing has no bundles of traces and no terminal pads, so the trace spacing, the terminal radius, and the terminal style have no effect.</div>
+
+        <div class="section-title">Building glow</div>
+        <div class="fields">
+          {{template "baseGlowFields"}}
+        </div>
+
+        <div class="section-title">Sign and lamp glow</div>
+        <div class="fields">
+          {{template "accentGlowFields"}}
+        </div>
+
+        <div class="section-title">Background grid</div>
+        <div class="fields">
+          {{template "backgroundGridFields"}}
+        </div>
+
+        <div class="section-title">Frame and wear</div>
+        <div class="fields">
+          {{template "frameFields"}}
+        </div>
+{{end}}
