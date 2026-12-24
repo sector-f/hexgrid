@@ -68,7 +68,7 @@ func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "screen DESIGN LIGHT",
 		Short: "Render a design as a lit screen behind glass",
-		Long: "Render a design as if it were a photo of a lit screen behind glass. DESIGN is an SVG of a design, and LIGHT is the SVG of its light, which the --light-output flag of the console generator writes.\n\n" +
+		Long: "Render a design as if it were a photo of a lit screen behind glass. DESIGN is an SVG of a design, and LIGHT is the SVG of its light, which the --light-output flag of the console and city generators writes.\n\n" +
 			"All dimension flags use inches. A value of 0 turns an effect off. The rsvg-convert program must be installed.",
 		Args: cobra.ExactArgs(2),
 	}

@@ -92,6 +92,13 @@ type Options struct {
 	// 0, there are no highways.
 	HighwayLines int
 
+	// Light sets how bright the parts of the city are in the output of
+	// hexgrid.RenderLight. It has no effect on the output of hexgrid.Render. The
+	// zero Light means DefaultLight. Normalization replaces DefaultLight with the
+	// zero Light, and JSON leaves that out, so the metadata of an SVG with the
+	// default light does not change.
+	Light Light `json:",omitzero"`
+
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
 	// new seed for each generation.
 	Seed *int64
@@ -146,6 +153,7 @@ func DefaultOptions() Options {
 		WindowDensity:    0.6,
 		OutlineLines:     2,
 		HighwayLines:     3,
+		Light:            DefaultLight(),
 	}
 }
 
@@ -215,6 +223,9 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if o.HighwayLines < 0 || o.HighwayLines > 3 {
 		return o, fmt.Errorf("highway lines must be between 0 and 3")
+	}
+	if o.Light, err = o.Light.normalize(); err != nil {
+		return o, err
 	}
 
 	// The widest bundle must fit inside a corner, which is the smallest component

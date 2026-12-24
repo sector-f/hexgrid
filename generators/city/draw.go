@@ -22,6 +22,13 @@ type drawing struct {
 	v   *view
 	rng *rand.Rand
 
+	// light holds the brightness of the parts, and lights holds the brightness of
+	// each building. lightRand varies the windows. It is separate from rng, so that
+	// the light does not affect the design.
+	light     Light
+	lights    []float64
+	lightRand *rand.Rand
+
 	base, accent hexgrid.Layer
 	// used marks the positions that a part covers.
 	used map[hexgrid.GridPosition]bool
@@ -34,8 +41,10 @@ type drawing struct {
 }
 
 func (p *plan) draw(v *view) *drawing {
+	lightRand := stageRand(*p.o.Seed, stageLight)
 	d := &drawing{
 		plan: p, v: v, rng: stageRand(*p.o.Seed, stageDetails),
+		light: p.o.Light.orDefault(), lights: lightBuildings(len(p.buildings), lightRand), lightRand: lightRand,
 		used:  make(map[hexgrid.GridPosition]bool),
 		water: make(map[hexgrid.GridPosition]int),
 	}
@@ -65,17 +74,19 @@ func (d *drawing) stopScale(lines int) float64 {
 	return (widest + 0.6) * d.o.TraceSpacing / d.o.Pitch / (sqrt3 / 2)
 }
 
-func (d *drawing) component(l *hexgrid.Layer, p hexgrid.GridPosition, style hexgrid.ComponentStyle, scale float64) {
-	l.Components = append(l.Components, hexgrid.GridComponent{Position: p, Style: style, RadiusScale: scale})
+// component adds a component. light is how bright it is, from 0 to 1.
+func (d *drawing) component(l *hexgrid.Layer, p hexgrid.GridPosition, style hexgrid.ComponentStyle, scale, light float64) {
+	l.Components = append(l.Components, hexgrid.GridComponent{Position: p, Style: style, RadiusScale: scale, Dimming: 1 - light})
 	d.used[p] = true
 }
 
-// trace adds a bundle along a path of neighboring positions.
-func (d *drawing) trace(l *hexgrid.Layer, path []hexgrid.GridPosition, lines int, hideTerminal bool) {
+// trace adds a bundle along a path of neighboring positions. light is how bright it
+// is, from 0 to 1.
+func (d *drawing) trace(l *hexgrid.Layer, path []hexgrid.GridPosition, lines int, hideTerminal bool, light float64) {
 	for _, p := range path {
 		d.used[p] = true
 	}
-	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: hideTerminal})
+	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: hideTerminal, Dimming: 1 - light})
 }
 
 // stop ends the base traces at p with a plain line instead of a terminal pad.
@@ -122,8 +133,8 @@ func (d *drawing) roomy(p hexgrid.GridPosition, s surface, radius int) bool {
 }
 
 // large draws a component that covers more than one position.
-func (d *drawing) large(l *hexgrid.Layer, p hexgrid.GridPosition, scale float64, radius int) {
-	d.component(l, p, hexgrid.ComponentStyleTriple, scale)
+func (d *drawing) large(l *hexgrid.Layer, p hexgrid.GridPosition, scale float64, radius int, light float64) {
+	d.component(l, p, hexgrid.ComponentStyleTriple, scale, light)
 	for _, c := range disc(p, radius) {
 		d.used[c] = true
 	}
@@ -174,7 +185,7 @@ func (d *drawing) drawHighways() {
 	place := func(p hexgrid.GridPosition) {
 		if !placed[p] {
 			placed[p] = true
-			d.component(&d.accent, p, hexgrid.ComponentStyleDouble, junctionScale)
+			d.component(&d.accent, p, hexgrid.ComponentStyleDouble, junctionScale, d.light.Highways)
 		}
 	}
 	stops := make(map[hexgrid.GridPosition]bool)
@@ -209,7 +220,7 @@ func (d *drawing) drawHighways() {
 			if endHidden && d.v.inside[cells[last+1]] {
 				last++
 			}
-			d.trace(&d.accent, cells[first:last+1], d.o.HighwayLines, true)
+			d.trace(&d.accent, cells[first:last+1], d.o.HighwayLines, true, d.light.Highways)
 			for _, end := range []struct {
 				p      hexgrid.GridPosition
 				hidden bool
@@ -285,9 +296,9 @@ func (d *drawing) drawTree(p hexgrid.GridPosition) {
 	case 2, 3:
 		style = hexgrid.ComponentStyleDouble
 	}
-	d.component(&d.base, trunk[0], style, 0.36+0.14*d.rng.Float64())
+	d.component(&d.base, trunk[0], style, 0.36+0.14*d.rng.Float64(), d.light.Ground)
 	d.stop(p)
-	d.trace(&d.base, trunk, 1, true)
+	d.trace(&d.base, trunk, 1, true, d.light.Ground)
 }
 
 // pond is an area of water on the ground. Its shore follows only the two
@@ -387,7 +398,7 @@ func (d *drawing) drawWater(p pond) {
 		side := straight(c, p.corners[(i+1)%len(p.corners)])
 		shore = append(shore, side[:len(side)-1]...)
 	}
-	d.trace(&d.base, append(shore, shore[0]), d.o.OutlineLines, true)
+	d.trace(&d.base, append(shore, shore[0]), d.o.OutlineLines, true, d.light.Ground)
 
 	d.ponds++
 	for _, r := range p.parts {
@@ -413,7 +424,7 @@ func (d *drawing) drawWater(p pond) {
 				if len(wave) == length {
 					d.stop(wave[0])
 					d.stop(c)
-					d.trace(&d.base, wave, 1, true)
+					d.trace(&d.base, wave, 1, true, d.light.Ground)
 					wave = nil
 				}
 			}
@@ -432,7 +443,7 @@ func (d *drawing) drawYard(area district) {
 			continue
 		}
 		scale := 1.0 + 0.5*d.rng.Float64()
-		d.component(&d.base, p, hexgrid.ComponentStyleTriple, scale)
+		d.component(&d.base, p, hexgrid.ComponentStyleTriple, scale, d.light.Ground)
 		for _, c := range disc(p, 2) {
 			d.used[c] = true
 		}
@@ -470,7 +481,7 @@ func (d *drawing) connect(a, b hexgrid.GridPosition) bool {
 			clear = false
 		}
 		if clear {
-			d.trace(&d.base, path, 3, true)
+			d.trace(&d.base, path, 3, true, d.light.Ground)
 			return true
 		}
 	}
@@ -497,19 +508,19 @@ func (d *drawing) drawRoofs() {
 			continue
 		}
 		b := d.buildings[s.building]
-		at := s.at(p)
+		at, light := s.at(p), d.light.Details*d.lights[s.building]
 		switch b.kind {
 		case data:
 			if at.y%2 == 0 {
-				d.component(&d.base, p, hexgrid.ComponentStyleSingle, windowScale)
+				d.component(&d.base, p, hexgrid.ComponentStyleSingle, windowScale, light)
 			}
 		case industrial:
 			if at.x%4 == 0 && at.y%4 == 0 && d.roomy(p, s, 1) {
-				d.component(&d.base, p, hexgrid.ComponentStyleDouble, 0.7)
+				d.component(&d.base, p, hexgrid.ComponentStyleDouble, 0.7, light)
 			}
 		case housing:
 			if d.rng.Intn(14) == 0 {
-				d.component(&d.base, p, hexgrid.ComponentStyleSingle, 0.4)
+				d.component(&d.base, p, hexgrid.ComponentStyleSingle, 0.4, light)
 			}
 		default:
 			layer := &d.base
@@ -517,9 +528,9 @@ func (d *drawing) drawRoofs() {
 				layer = &d.accent
 			}
 			if d.roomy(p, s, 2) {
-				d.large(layer, p, 1.25, 2)
+				d.large(layer, p, 1.25, 2, light)
 			} else if d.rng.Intn(4) == 0 && d.roomy(p, s, 1) {
-				d.large(&d.base, p, 0.7, 1)
+				d.large(&d.base, p, 0.7, 1, light)
 			}
 		}
 	}
@@ -543,9 +554,9 @@ func (d *drawing) drawRisers() {
 			continue
 		}
 		done[s.building] = true
-		d.trace(&d.accent, up, 2, true)
-		d.component(&d.accent, up[0], hexgrid.ComponentStyleDouble, terminalScale)
-		d.component(&d.accent, up[len(up)-1], hexgrid.ComponentStyleDouble, terminalScale)
+		d.trace(&d.accent, up, 2, true, d.light.PowerLines)
+		d.component(&d.accent, up[0], hexgrid.ComponentStyleDouble, terminalScale, d.light.PowerLines)
+		d.component(&d.accent, up[len(up)-1], hexgrid.ComponentStyleDouble, terminalScale, d.light.PowerLines)
 	}
 }
 
@@ -603,8 +614,8 @@ func (d *drawing) drawCables() {
 		if len(path) <= shortest {
 			continue
 		}
-		d.trace(&d.base, path, 1+d.rng.Intn(2), false)
-		d.component(&d.base, path[0], hexgrid.ComponentStyleFilled, windowScale)
+		d.trace(&d.base, path, 1+d.rng.Intn(2), false, d.light.Ground)
+		d.component(&d.base, path[0], hexgrid.ComponentStyleFilled, windowScale, d.light.Lamps)
 	}
 }
 
@@ -615,7 +626,7 @@ func (d *drawing) drawWalls() {
 		if !ok || s.side == roof || s.building == groundID {
 			continue
 		}
-		b := d.buildings[s.building]
+		b, light := d.buildings[s.building], d.lights[s.building]
 		style, along := b.right, directionY+3
 		at := s.at(p)
 		across := at.y
@@ -626,14 +637,14 @@ func (d *drawing) drawWalls() {
 		case bareWall:
 			if (b.height+groundLevel-at.z)%5 == 2 {
 				if run := d.run(p, s, along); len(run) > 3 {
-					d.trace(&d.base, run, 2, false)
+					d.trace(&d.base, run, 2, false, d.light.Details*light)
 				}
 			} else if at.z == groundLevel+1 && across%3 == 0 {
-				d.window(p, b)
+				d.window(p, s.building)
 			}
 		case floorWall:
 			if at.z%b.gap == 0 {
-				d.stripes(d.run(p, s, along))
+				d.stripes(d.run(p, s, along), light)
 			}
 		case ribWall:
 			if across%b.gap == 0 {
@@ -641,26 +652,28 @@ func (d *drawing) drawWalls() {
 				if len(run) < 2 {
 					continue
 				}
-				d.trace(&d.base, run, 1, false)
+				d.trace(&d.base, run, 1, false, d.light.Details*light)
 				layer := &d.base
 				if b.kind == data && d.rng.Intn(3) == 0 {
 					layer = &d.accent
 					d.base.Components = append(d.base.Components, hexgrid.GridComponent{Position: run[0], Style: hexgrid.ComponentStyleSingle, RadiusScale: fixtureScale, Hidden: true})
 				}
-				d.component(layer, run[0], hexgrid.ComponentStyleFilled, fixtureScale)
+				d.component(layer, run[0], hexgrid.ComponentStyleFilled, fixtureScale, d.light.Lamps*light)
 			}
 		case windowWall:
-			d.window(p, b)
+			d.window(p, s.building)
 		case gridWall:
 			if at.z%2 == 0 && across%3 != 0 {
-				d.window(p, b)
+				d.window(p, s.building)
 			}
 		}
 	}
 }
 
-// window draws a window at p, or leaves it out.
-func (d *drawing) window(p hexgrid.GridPosition, b building) {
+// window draws a window of the building with the given number at p, or leaves it
+// out.
+func (d *drawing) window(p hexgrid.GridPosition, id int32) {
+	b := d.buildings[id]
 	exists := d.rng.Float64() < d.o.WindowDensity*b.density
 	lit, accent := d.rng.Intn(b.lit) == 0, d.rng.Intn(16) == 0
 	if !exists {
@@ -674,18 +687,19 @@ func (d *drawing) window(p hexgrid.GridPosition, b building) {
 	if lit {
 		style = hexgrid.ComponentStyleFilled
 	}
-	d.component(layer, p, style, windowScale)
+	d.component(layer, p, style, windowScale, d.windowLight(id, lit))
 }
 
-// stripes divides a run of positions into traces of different lengths.
-func (d *drawing) stripes(cells []hexgrid.GridPosition) {
+// stripes divides a run of positions into traces of different lengths. light is the
+// brightness of the building.
+func (d *drawing) stripes(cells []hexgrid.GridPosition, light float64) {
 	for len(cells) >= 2 {
 		n := min(len(cells), 2+d.rng.Intn(7))
 		if len(cells)-n < 2 {
 			n = len(cells)
 		}
-		d.trace(&d.base, cells[:n], 1, false)
-		d.component(&d.base, cells[0], hexgrid.ComponentStyleFilled, fixtureScale)
+		d.trace(&d.base, cells[:n], 1, false, d.light.Details*light)
+		d.component(&d.base, cells[0], hexgrid.ComponentStyleFilled, fixtureScale, d.light.Lamps*light)
 		cells = cells[n:]
 	}
 }

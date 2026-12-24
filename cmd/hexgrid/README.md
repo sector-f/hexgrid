@@ -230,6 +230,8 @@ Draws an isometric city. See the [city README](../../generators/city/README.md).
 | `--window-density` | `0.6` | How many of the windows exist, from 0 to 1. |
 | `--outline-lines` | `2` | Number of parallel traces along the edges where a building stands in front of something else, from 1 to 3. |
 | `--highway-lines` | `3` | Number of parallel traces in each highway, from 0 to 3. |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/city/README.md#light). |
+| `--window-light`, `--dark-window-light`, `--lamp-light`, `--power-line-light`, `--highway-light`, `--edge-light`, `--detail-light`, `--ground-light`, `--tile-light` | `1`, `0.1`, `0.6`, `1`, `0.9`, `0.3`, `0.2`, `0.1`, `0.4` | Brightness of the parts of the city in `--light-output`, from 0 to 1. The city README says which parts each flag sets. |
 
 ### `hexgrid console`
 
@@ -520,7 +522,7 @@ The labels need Fontconfig. The generator leaves out any label that would overla
 
 ## `hexgrid screen`
 
-`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console generator writes the second one:
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console and city generators write the second one:
 
 ```sh
 ./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
@@ -580,7 +582,7 @@ A generator page has a control for every flag of the generator, and it redraws t
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors.
 
-The console page also has a switch above the preview, which chooses between three views. The settings beside the preview change with the view, and the seed stays in all of them:
+The console and city pages also have a switch above the preview, which chooses between three views. The settings beside the preview change with the view, and the seed stays in all of them:
 
 | View | Preview | Settings | Extra button |
 | --- | --- | --- | --- |
@@ -662,7 +664,7 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
-The console API also has these fields:
+The console and city APIs also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.
@@ -692,6 +694,7 @@ The server runs at most one generation per CPU at a time, across all generators,
 | --- | --- |
 | [`main.go`](main.go) | The root command, which adds every subcommand. |
 | `internal/<name>cmd/` | One package for each generator subcommand, such as [`internal/circuitcmd/`](internal/circuitcmd). Each package defines its subcommand's flags, passes the options to the generator, and writes the SVG file. |
+| [`internal/sceneoutput/`](internal/sceneoutput) | The `--output` and `--light-output` flags of the generators that record how bright their parts are, and the code that writes both files. |
 | [`internal/optflags/`](internal/optflags) | The definitions of the shared flags, which every generator subcommand uses. |
 | [`internal/flagvalue/`](internal/flagvalue) | The parsers for seeds and comma-separated lists. |
 | [`internal/screencmd/`](internal/screencmd) | The `screen` subcommand. The effect itself is in the [`screen`](../../screen) package. |
@@ -719,7 +722,7 @@ A new generator package in `generators/` needs these additions to the program:
 5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs.
 6. Add a command that writes `<name>.svg` to the card-image script, and run the script.
 
-If the generator sets the `Dimming` of its parts, its page can also have the Light and Screen views:
+If the generator sets the `Dimming` of its parts, embed `sceneoutput.Files` in the options of its subcommand to add the `--light-output` flag. Its page can also have the Light and Screen views:
 
 1. Embed `viewOptions` in the page's request type, and set it to `defaultViewOptions()` in the default request.
 2. Call `serveView` instead of `serveScene` in the generation handler, and pass it `request.viewOptions`.

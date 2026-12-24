@@ -3,23 +3,20 @@
 package citycmd
 
 import (
-	"errors"
-	"fmt"
-	"os"
-
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/sceneoutput"
 	"github.com/sector-f/hexgrid/generators/city"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
-// cityCLIOptions contains the settings of the city subcommand. Output
+// cityCLIOptions contains the settings of the city subcommand. Files
 // belongs here rather than in city.Options because the generator returns SVG
 // text and performs no file I/O.
 type cityCLIOptions struct {
-	// Output is the path where the subcommand writes the generated SVG.
-	Output string
+	// Files holds the paths of the files that the subcommand writes.
+	sceneoutput.Files
 	// Generator contains the settings used to generate the SVG contents.
 	Generator city.Options
 }
@@ -35,10 +32,10 @@ type cityFlags struct {
 // bindCityFlags defines the city flags on flags and returns the struct
 // that the flags write into.
 func bindCityFlags(flags *pflag.FlagSet) *cityFlags {
-	f := &cityFlags{cli: cityCLIOptions{Output: "city.svg", Generator: city.DefaultOptions()}}
+	f := &cityFlags{cli: cityCLIOptions{Files: sceneoutput.Files{Output: "city.svg"}, Generator: city.DefaultOptions()}}
 	opts := &f.cli.Generator
 
-	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
+	f.cli.Bind(flags)
 	optflags.BindFixedCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the buildings.", "Color of the highways and the powered parts of the buildings.")
@@ -62,6 +59,16 @@ func bindCityFlags(flags *pflag.FlagSet) *cityFlags {
 	flags.IntVar(&opts.OutlineLines, "outline-lines", opts.OutlineLines, "Number of parallel traces along the edges where a building stands in front of something else (1-3).")
 	flags.IntVar(&opts.HighwayLines, "highway-lines", opts.HighwayLines, "Number of parallel traces in each highway between the districts (0-3).")
 
+	flags.Float64Var(&opts.Light.Windows, "window-light", opts.Light.Windows, "Brightness of the solid windows in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.DarkWindows, "dark-window-light", opts.Light.DarkWindows, "Brightness of the other windows in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Lamps, "lamp-light", opts.Light.Lamps, "Brightness of the small solid hexagons on the walls and cables in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.PowerLines, "power-line-light", opts.Light.PowerLines, "Brightness of the power lines up the sides of the towers in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Highways, "highway-light", opts.Light.Highways, "Brightness of the highways in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Edges, "edge-light", opts.Light.Edges, "Brightness of the edges of the buildings in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Details, "detail-light", opts.Light.Details, "Brightness of the lines on the walls and of the equipment on the roofs in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Ground, "ground-light", opts.Light.Ground, "Brightness of the cables, pipes, tanks, trees, and ponds in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Tiles, "tile-light", opts.Light.Tiles, "Brightness of the shield or holo tiles in --light-output, from 0 to 1.")
+
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different city each run.")
 	return f
 }
@@ -70,8 +77,8 @@ func bindCityFlags(flags *pflag.FlagSet) *cityFlags {
 // parse the flag set that bindCityFlags received before it calls options.
 func (f *cityFlags) options() (cityCLIOptions, error) {
 	opts := f.cli
-	if opts.Output == "" {
-		return opts, errors.New("--output cannot be empty")
+	if err := opts.Files.Validate(); err != nil {
+		return opts, err
 	}
 	seed, err := flagvalue.ParseSeed(f.seed)
 	if err != nil {
@@ -96,14 +103,11 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := city.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
+		scene, err := city.GenerateScene(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
-			return fmt.Errorf("write output file: %w", err)
-		}
-		return nil
+		return opts.Write(scene, "city")
 	}
 	return cmd
 }

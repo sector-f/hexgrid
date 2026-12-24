@@ -56,6 +56,34 @@ The generator supports only the flat orientation, because walls need vertical gr
 
 The [`hexgrid city` reference](../../cmd/hexgrid/README.md#hexgrid-city) lists every flag, and the [examples](examples/README.md) show the commands for several cities.
 
+## Light
+
+The city also records how bright each of its parts is. The normal image does not show this, but `--light-output` writes it to a second SVG, in the same place on a black canvas:
+
+```sh
+hexgrid city --seed 5 --background '#0b0b16' --background-tiles holo -o city.svg --light-output light.svg
+```
+
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The City page of `hexgrid serve` shows both in its Light and Screen views. Every building and every lit window has its own brightness, and about one building in seven is almost dark. The seed chooses all of this.
+
+These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
+
+| Flag | Default | Part |
+| --- | --- | --- |
+| `--window-light` | `1` | The solid windows, where somebody is at home. |
+| `--dark-window-light` | `0.1` | The other windows. |
+| `--lamp-light` | `0.6` | The small solid hexagons at the ends of the lines on the walls and of the cables. |
+| `--power-line-light` | `1` | The power lines up the sides of the towers. |
+| `--highway-light` | `0.9` | The highways. |
+| `--edge-light` | `0.3` | The edges of the buildings. |
+| `--detail-light` | `0.2` | The lines on the walls and the equipment on the roofs. |
+| `--ground-light` | `0.1` | The cables, pipes, tanks, trees, and ponds. |
+| `--tile-light` | `0.4` | The background tiles. Only the `shield` and `holo` tiles give off light. |
+
+The light does not affect the normal image, but the metadata records these settings if you change them. If all nine are 0, the defaults apply.
+
+From Go, pass the scene that `city.GenerateScene` returns to `hexgrid.RenderLight`.
+
 ## Use the package from Go
 
 ```go

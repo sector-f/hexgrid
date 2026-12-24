@@ -94,7 +94,10 @@ const (
 	stagePlan = iota + 1
 	stageKinds
 	stageDetails
+	// stageDistricts is the stage of the first district, and the others follow it.
 	stageDistricts
+	// stageLight lies far beyond the stages of the districts.
+	stageLight = 1 << 20
 )
 
 func stageRand(seed int64, stage int) *rand.Rand {

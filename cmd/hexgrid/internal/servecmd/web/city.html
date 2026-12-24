@@ -17,6 +17,18 @@
 {{define "baseGlowLabel"}}Enable glow on buildings{{end}}
 {{define "accentGlowLabel"}}Enable glow on highways and power lines{{end}}
 
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The buildings also differ in brightness, and a few of them are almost dark. Lamps are the small solid hexagons on the walls and cables. Ground sets the cables, pipes, tanks, trees, and ponds. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Windows" "Lit windows" 0 1 0.05)}}
+          {{template "numberField" (number "Light.DarkWindows" "Dark windows" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Lamps" "Lamps" 0 1 0.05)}}
+          {{template "numberField" (number "Light.PowerLines" "Power lines" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Highways" "Highways" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Edges" "Building edges" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Details" "Walls and roofs" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Ground" "Ground" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+
 {{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">

@@ -75,7 +75,7 @@ func (d *drawing) regions() []hexgrid.Region {
 	if !bySide {
 		levels = m.Levels(len(areas), []float64{0.3, 0.75, 0.5, 0.95, 0.12})
 	}
-	return m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 {
+	regions := m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 {
 		if bySide && areas[area].pond > 0 {
 			return waterLevel
 		}
@@ -84,4 +84,9 @@ func (d *drawing) regions() []hexgrid.Region {
 		}
 		return levels[area]
 	})
+	for i, k := range areas {
+		// A pond belongs to the ground, which is fully lit.
+		regions[i].Dimming = 1 - d.light.Tiles*d.lights[k.building]
+	}
+	return regions
 }
