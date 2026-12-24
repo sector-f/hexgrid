@@ -49,9 +49,13 @@ type hiveRequest struct {
 }
 
 // defaultHiveRequest returns the request that describes hive.DefaultOptions.
-func defaultHiveRequest() hiveRequest {
-	o := hive.DefaultOptions()
-	return hiveRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultHiveRequest() hiveRequest { return newHiveRequest(hive.DefaultOptions()) }
+
+// newHiveRequest returns the request that describes o.
+func newHiveRequest(o hive.Options) hiveRequest {
+	request := hiveRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeHiveRequest reads one JSON request object from body. The fields that

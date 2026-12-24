@@ -48,9 +48,13 @@ type truchetRequest struct {
 
 // defaultTruchetRequest returns the request that describes
 // truchet.DefaultOptions.
-func defaultTruchetRequest() truchetRequest {
-	o := truchet.DefaultOptions()
-	return truchetRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultTruchetRequest() truchetRequest { return newTruchetRequest(truchet.DefaultOptions()) }
+
+// newTruchetRequest returns the request that describes o.
+func newTruchetRequest(o truchet.Options) truchetRequest {
+	request := truchetRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeTruchetRequest reads one JSON request object from body. The fields that

@@ -2,7 +2,8 @@ import { download, svgBlob } from './download.js';
 import { generationMetadata, openInEditor } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { fillInput, readInput } from './inputs.js';
-import { applyColorPreset } from './presets.js';
+import { createOpenButton } from './open.js';
+import { applyColorPreset, showBackground } from './presets.js';
 import { syncTileInputs } from './tiles.js';
 import { createViews } from './views.js';
 import { zoomImage } from './zoom.js';
@@ -11,12 +12,13 @@ import { zoomImage } from './zoom.js';
 // generator page. When the user changes a setting, it waits briefly,
 // posts the options to the generator's API, and shows the SVG that the
 // server returns. It also handles the controls that every generator page
-// has: the seed, the background, the color preset menu, Save SVG, Open in
+// has: the seed, the background, the color preset menu, Save SVG, Open SVG, Open in
 // Editor, and zooming and panning the preview.
 //
 // The page argument describes the generator page:
 //
-//   - api is the path of the generator's API.
+//   - api is the path of the generator's API, which ends in "/generate". The
+//     page opens an SVG with the path that ends in "/open".
 //   - filename is the name of the file that Save SVG downloads.
 //   - presetInputs maps "base", "accent", and "grid" to the ids of the
 //     color inputs that a color preset fills in. A page without one of
@@ -61,6 +63,9 @@ export function createGeneratorPage(page) {
   // shown holds the options of the current image, with the seed that the server
   // chose.
   let shown = null;
+  // carried holds the settings of an opened SVG that have no input. The command line
+  // can set some options that the pages do not show.
+  let carried = {};
   let previewURL = '';
 
   const fields = {
@@ -111,8 +116,37 @@ export function createGeneratorPage(page) {
     applyColorPreset('default', page.presetInputs);
   }
 
+  // showSettings fills the page with the settings of an opened SVG. The SVG does not
+  // record the settings of the screen view, so they stay.
+  function showSettings({ View, Screen, Background, Seed, SeedSet, FrameLabels, ...options }) {
+    const inputs = optionInputs.filter(input => !input.name.startsWith('Screen.'));
+    for (const input of inputs) fillInput(input, options);
+    // An optional color that is empty follows the base color.
+    const base = document.getElementById([page.presetInputs.base].flat()[0]);
+    for (const input of inputs) if (input.type === 'color' && options[input.name] === '') input.value = base.value;
+    const shownNames = new Set(inputs.map(input => input.name.split('.')[0]));
+    carried = Object.fromEntries(Object.entries(options).filter(([name]) => !shownNames.has(name)));
+    showBackground(Background);
+    seedInput.value = Seed;
+    seedSet.checked = SeedSet;
+    if (frameSettings) frameSettings.setLabels(FrameLabels.map(label => ({ name: label.Name, text: label.Text })));
+    // The colors do not come from a preset.
+    document.getElementById('colorPreset').value = '';
+  }
+
+  // openDesign shows the design that the metadata of an SVG describes. The server
+  // refuses the metadata of another generator.
+  async function openDesign(metadata) {
+    setStatus('Opening…');
+    const { settings, warnings } = await post(page.api.replace(/generate$/, 'open'), metadata);
+    showSettings(settings);
+    syncControls();
+    clearTimeout(debounceTimer);
+    generate({ warnings });
+  }
+
   function collectOptions() {
-    const options = {};
+    const options = structuredClone(carried);
     for (const input of optionInputs) readInput(input, options);
     let background = backgroundMode.value;
     if (background === 'custom') background = fields.value('backgroundColor');
@@ -141,23 +175,30 @@ export function createGeneratorPage(page) {
     debounceTimer = setTimeout(generate, 300);
   }
 
-  // request posts options to the generator's API and returns the response.
-  async function request(options, signal) {
-    const response = await fetch(page.api, {
+  // post sends JSON to the server and returns the response.
+  async function post(path, json, signal) {
+    const response = await fetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(options),
+      body: json,
       signal
     });
     const body = await response.json();
-    if (!response.ok) throw new Error(body.error || 'Generation failed.');
+    if (!response.ok) throw new Error(body.error || 'The request failed.');
+    return body;
+  }
+
+  // request posts options to the generator's API and returns the response.
+  async function request(options, signal) {
+    const body = await post(page.api, JSON.stringify(options), signal);
     if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
     return body;
   }
 
   // generate shows the image that the settings describe. If keepDesign is true, it
-  // keeps the seed of the current image even if the seed is not fixed.
-  async function generate({ keepDesign = false } = {}) {
+  // keeps the seed of the current image even if the seed is not fixed. The status
+  // shows the warnings after the image appears.
+  async function generate({ keepDesign = false, warnings = [] } = {}) {
     const thisRequest = ++requestNumber;
     if (activeController) activeController.abort();
     activeController = new AbortController();
@@ -187,7 +228,8 @@ export function createGeneratorPage(page) {
         saveButton.disabled = false;
         openInEditorButton.disabled = false;
         views.finish(body);
-        setStatus(body.notices ? `Up to date. ${body.notices.join(' ')}` : 'Up to date');
+        const notices = [...warnings, ...(body.notices || [])];
+        setStatus(notices.length ? `Up to date. ${notices.join(' ')}` : 'Up to date');
       };
       preview.onerror = () => {
         if (thisRequest !== requestNumber) return;
@@ -236,6 +278,8 @@ export function createGeneratorPage(page) {
       setStatus(error.message, true);
     }
   });
+
+  createOpenButton({ open: openDesign, setStatus });
 
   saveButton.addEventListener('click', () => {
     if (currentSVG) download(svgBlob(currentSVG), page.filename);

@@ -48,9 +48,13 @@ type coreRequest struct {
 
 // defaultCoreRequest returns the request that describes
 // core.DefaultOptions.
-func defaultCoreRequest() coreRequest {
-	o := core.DefaultOptions()
-	return coreRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultCoreRequest() coreRequest { return newCoreRequest(core.DefaultOptions()) }
+
+// newCoreRequest returns the request that describes o.
+func newCoreRequest(o core.Options) coreRequest {
+	request := coreRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeCoreRequest reads one JSON request object from body. The fields that

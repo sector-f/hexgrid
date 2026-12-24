@@ -48,9 +48,13 @@ type virusRequest struct {
 
 // defaultVirusRequest returns the request that describes
 // virus.DefaultOptions.
-func defaultVirusRequest() virusRequest {
-	o := virus.DefaultOptions()
-	return virusRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), TileDamage: o.TileDamage, frameOptions: frameOptionsOf(o.FrameOptions)}
+func defaultVirusRequest() virusRequest { return newVirusRequest(virus.DefaultOptions()) }
+
+// newVirusRequest returns the request that describes o.
+func newVirusRequest(o virus.Options) virusRequest {
+	request := virusRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), TileDamage: o.TileDamage, frameOptions: frameOptionsOf(o.FrameOptions)}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeVirusRequest reads one JSON request object from body. The fields that

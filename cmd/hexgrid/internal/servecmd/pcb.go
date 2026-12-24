@@ -55,9 +55,13 @@ type pcbRequest struct {
 
 // defaultPCBRequest returns the request that describes
 // pcb.DefaultOptions.
-func defaultPCBRequest() pcbRequest {
-	o := pcb.DefaultOptions()
-	return pcbRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultPCBRequest() pcbRequest { return newPCBRequest(pcb.DefaultOptions()) }
+
+// newPCBRequest returns the request that describes o.
+func newPCBRequest(o pcb.Options) pcbRequest {
+	request := pcbRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, ComponentBranchCount: o.ComponentBranchCount, PadBranchCount: o.PadBranchCount}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodePCBRequest reads one JSON request object from body. The fields that the

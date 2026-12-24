@@ -48,9 +48,13 @@ type drainageRequest struct {
 
 // defaultDrainageRequest returns the request that describes
 // drainage.DefaultOptions.
-func defaultDrainageRequest() drainageRequest {
-	o := drainage.DefaultOptions()
-	return drainageRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultDrainageRequest() drainageRequest { return newDrainageRequest(drainage.DefaultOptions()) }
+
+// newDrainageRequest returns the request that describes o.
+func newDrainageRequest(o drainage.Options) drainageRequest {
+	request := drainageRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeDrainageRequest reads one JSON request object from body. The fields that

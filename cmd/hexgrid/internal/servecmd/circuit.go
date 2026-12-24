@@ -60,13 +60,17 @@ type circuitRequest struct {
 
 // defaultCircuitRequest returns the request that describes
 // circuit.DefaultOptions.
-func defaultCircuitRequest() circuitRequest {
-	o := circuit.DefaultOptions()
+func defaultCircuitRequest() circuitRequest { return newCircuitRequest(circuit.DefaultOptions()) }
+
+// newCircuitRequest returns the request that describes o.
+func newCircuitRequest(o circuit.Options) circuitRequest {
 	weights := make([]string, len(o.TrackCountWeights))
 	for i, weight := range o.TrackCountWeights {
 		weights[i] = strconv.FormatFloat(weight, 'g', -1, 64)
 	}
-	return circuitRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, TrackCountWeights: strings.Join(weights, ",")}
+	request := circuitRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, TrackCountWeights: strings.Join(weights, ","), FontColorSpecified: o.FontColor != ""}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeCircuitRequest reads one JSON request object from body. The fields that the

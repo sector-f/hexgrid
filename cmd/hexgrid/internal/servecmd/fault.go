@@ -48,9 +48,13 @@ type faultRequest struct {
 
 // defaultFaultRequest returns the request that describes
 // fault.DefaultOptions.
-func defaultFaultRequest() faultRequest {
-	o := fault.DefaultOptions()
-	return faultRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultFaultRequest() faultRequest { return newFaultRequest(fault.DefaultOptions()) }
+
+// newFaultRequest returns the request that describes o.
+func newFaultRequest(o fault.Options) faultRequest {
+	request := faultRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeFaultRequest reads one JSON request object from body. The fields that

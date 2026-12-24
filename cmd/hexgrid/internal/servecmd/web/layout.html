@@ -1,7 +1,6 @@
 {{/*
 The generatorLayout template is the markup that every generator page shares:
-the head, the navigation bar, the header with the Open in Editor and Save SVG
-buttons, the settings form with its Randomness section, the preview, and the
+the head, the navigation bar, the header with the buttons that open and save SVGs, the settings form with its Randomness section, the preview, and the
 data that the page's script reads. Each page file executes generatorLayout
 and defines these templates, which fill in the parts that differ from page to
 page:
@@ -55,8 +54,9 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
       <div class="subtitle">{{template "subtitle"}}</div>
     </div>
     <div class="header-actions">
-      <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
       {{- if .Views}}{{template "viewSaveButtons"}}{{end}}
+      {{- template "openButton"}}
+      <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
       <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
     </div>
   </header>

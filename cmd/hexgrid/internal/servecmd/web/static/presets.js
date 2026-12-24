@@ -1,3 +1,5 @@
+import { hexColor } from './inputs.js';
+
 // colorPresets lists the palettes of the color preset menu. The server
 // sends them in the colorPresets block of the page, from the page's presets
 // in presets.go.
@@ -17,14 +19,16 @@ export function applyColorPreset(name, inputs) {
   for (const [color, ids] of Object.entries(inputs)) {
     for (const id of [].concat(ids)) document.getElementById(id).value = preset[color];
   }
-  const backgroundMode = document.getElementById('backgroundMode');
-  if (preset.background) {
-    backgroundMode.value = 'custom';
-    document.getElementById('backgroundColor').value = preset.background;
-  } else {
-    backgroundMode.value = 'none';
-  }
+  showBackground(preset.background);
   applyTiles(preset);
+}
+
+// showBackground shows a background in the page's inputs. An empty background is
+// transparent.
+export function showBackground(background) {
+  const transparent = !background || background === 'none' || background === 'transparent';
+  document.getElementById('backgroundMode').value = transparent ? 'none' : 'custom';
+  if (!transparent) document.getElementById('backgroundColor').value = hexColor(background);
 }
 
 // applyTiles sets the tile color and variation if the preset has its own. If

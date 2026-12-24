@@ -3,7 +3,6 @@ package servecmd
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -91,11 +90,8 @@ func importerFor[O any](
 	generate func(context.Context, O) (hexgrid.Scene, error),
 ) sceneImporter {
 	return func(ctx context.Context, m hexgrid.GenerationMetadata) (hexgrid.Scene, []string, error) {
-		var warnings []string
-		options, err := fromMetadata(m)
-		if errors.Is(err, mismatch) {
-			warnings = append(warnings, fmt.Sprintf("A different version of the %s generator made this SVG, so the imported drawing can differ from the image.", name))
-		} else if err != nil {
+		options, warnings, err := readOptions(name, m, fromMetadata, mismatch)
+		if err != nil {
 			return hexgrid.Scene{}, nil, err
 		}
 		if err := checkLimits(options); err != nil {

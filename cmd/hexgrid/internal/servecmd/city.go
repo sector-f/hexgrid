@@ -50,9 +50,13 @@ type cityRequest struct {
 
 // defaultCityRequest returns the request that describes
 // city.DefaultOptions.
-func defaultCityRequest() cityRequest {
-	o := city.DefaultOptions()
-	return cityRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
+func defaultCityRequest() cityRequest { return newCityRequest(city.DefaultOptions()) }
+
+// newCityRequest returns the request that describes o.
+func newCityRequest(o city.Options) cityRequest {
+	request := cityRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeCityRequest reads one JSON request object from body. The fields that

@@ -53,9 +53,13 @@ type districtRequest struct {
 
 // defaultDistrictRequest returns the request that describes
 // district.DefaultOptions.
-func defaultDistrictRequest() districtRequest {
-	o := district.DefaultOptions()
-	return districtRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultDistrictRequest() districtRequest { return newDistrictRequest(district.DefaultOptions()) }
+
+// newDistrictRequest returns the request that describes o.
+func newDistrictRequest(o district.Options) districtRequest {
+	request := districtRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeDistrictRequest reads one JSON request object from body. The fields that

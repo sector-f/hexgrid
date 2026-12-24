@@ -48,9 +48,13 @@ type pulseRequest struct {
 
 // defaultPulseRequest returns the request that describes
 // pulse.DefaultOptions.
-func defaultPulseRequest() pulseRequest {
-	o := pulse.DefaultOptions()
-	return pulseRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultPulseRequest() pulseRequest { return newPulseRequest(pulse.DefaultOptions()) }
+
+// newPulseRequest returns the request that describes o.
+func newPulseRequest(o pulse.Options) pulseRequest {
+	request := pulseRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodePulseRequest reads one JSON request object from body. The fields that

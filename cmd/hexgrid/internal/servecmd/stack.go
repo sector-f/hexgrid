@@ -48,9 +48,13 @@ type stackRequest struct {
 
 // defaultStackRequest returns the request that describes
 // stack.DefaultOptions.
-func defaultStackRequest() stackRequest {
-	o := stack.DefaultOptions()
-	return stackRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultStackRequest() stackRequest { return newStackRequest(stack.DefaultOptions()) }
+
+// newStackRequest returns the request that describes o.
+func newStackRequest(o stack.Options) stackRequest {
+	request := stackRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeStackRequest reads one JSON request object from body. The fields that

@@ -48,9 +48,13 @@ type breakoutRequest struct {
 
 // defaultBreakoutRequest returns the request that describes
 // breakout.DefaultOptions.
-func defaultBreakoutRequest() breakoutRequest {
-	o := breakout.DefaultOptions()
-	return breakoutRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultBreakoutRequest() breakoutRequest { return newBreakoutRequest(breakout.DefaultOptions()) }
+
+// newBreakoutRequest returns the request that describes o.
+func newBreakoutRequest(o breakout.Options) breakoutRequest {
+	request := breakoutRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeBreakoutRequest reads one JSON request object from body. The fields that

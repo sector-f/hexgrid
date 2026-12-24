@@ -56,9 +56,13 @@ type contourRequest struct {
 
 // defaultContourRequest returns the request that describes
 // contour.DefaultOptions.
-func defaultContourRequest() contourRequest {
-	o := contour.DefaultOptions()
-	return contourRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultContourRequest() contourRequest { return newContourRequest(contour.DefaultOptions()) }
+
+// newContourRequest returns the request that describes o.
+func newContourRequest(o contour.Options) contourRequest {
+	request := contourRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeContourRequest reads one JSON request object from body. The fields

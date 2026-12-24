@@ -579,6 +579,7 @@ To listen on a different address, pass `--addr`, as in `--addr 0.0.0.0:8080`. Th
 A generator page has a control for every flag of the generator, and it redraws the preview shortly after you change a setting. The page keeps the seed fixed until you click the button next to the seed, so the design stays the same while you adjust the colors and other settings.
 
 - **Save SVG** downloads the image in the preview.
+- **Open SVG** loads the settings and the seed that an SVG of the same generator records, including the brightness of its parts, so that you can go on with a design that you saved or that the command line wrote. The SVG does not record the settings of the Screen view, so those stay as they are. If the SVG comes from another generator or from the editor, the page shows an error and changes nothing. If a different version of the generator made the SVG, the result can differ from the image, and the page shows a warning.
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors.
 
@@ -660,6 +661,7 @@ The pages call the following routes, and you can call them directly:
 | `GET /<generator>`, `GET /editor` | The page of a generator, such as `/sigil`, and the editor. |
 | `GET /images/<name>`, `GET /static/<name>` | The card images of the first page and the pages' scripts. |
 | `POST /api/<generator>/generate` | Generates an image. |
+| `POST /api/<generator>/open` | Converts the generation record of the generator's SVG into a generate request. |
 | `POST /api/editor/render` | Renders an editor drawing. |
 | `POST /api/editor/import` | Converts the generation record of a generator's SVG into an editor drawing. |
 
@@ -669,6 +671,8 @@ A generate request is a JSON object that holds fields of the generator's `Option
 curl -X POST http://127.0.0.1:8080/api/pcb/generate \
   -d '{"Seed": "42", "SeedSet": true, "AccentGlow": true}'
 ```
+
+The body of an open request is the JSON text in the `<metadata>` element of an SVG. The `settings` field of the response holds a generate request that makes the same design, and the `warnings` field lists ways in which the result can differ from the SVG.
 
 The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-separated string, and it uses `FontColor` only if the request also sets `FontColorSpecified` to `true`.
 
@@ -729,7 +733,7 @@ A new generator package in `generators/` needs these additions to the program:
 2. Add `internal/servecmd/<name>.go` with the page's request type and its page and generation handlers, and register both routes in [`serve.go`](internal/servecmd/serve.go).
 3. Add the page's template as `web/<name>.html` and its script as `web/static/<name>.js`.
 4. Add an entry to `generatorPages` in [`landing.go`](internal/servecmd/landing.go), so that the first page and the navigation bar list the page.
-5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs.
+5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs, and to `settingsReaders` in [`open.go`](internal/servecmd/open.go), so that its own page can.
 6. Add a command that writes `<name>.svg` to the card-image script, and run the script.
 
 If the generator sets the `Dimming` of its parts, embed `sceneoutput.Files` in the options of its subcommand to add the `--light-output` flag. Its page can also have the Light and Screen views:

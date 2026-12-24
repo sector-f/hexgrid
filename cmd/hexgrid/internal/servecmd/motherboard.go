@@ -49,8 +49,14 @@ type motherboardRequest struct {
 // defaultMotherboardRequest returns the request that describes
 // motherboard.DefaultOptions.
 func defaultMotherboardRequest() motherboardRequest {
-	o := motherboard.DefaultOptions()
-	return motherboardRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	return newMotherboardRequest(motherboard.DefaultOptions())
+}
+
+// newMotherboardRequest returns the request that describes o.
+func newMotherboardRequest(o motherboard.Options) motherboardRequest {
+	request := motherboardRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeMotherboardRequest reads one JSON request object from body. The fields that

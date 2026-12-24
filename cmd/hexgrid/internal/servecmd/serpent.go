@@ -48,9 +48,13 @@ type serpentRequest struct {
 
 // defaultSerpentRequest returns the request that describes
 // serpent.DefaultOptions.
-func defaultSerpentRequest() serpentRequest {
-	o := serpent.DefaultOptions()
-	return serpentRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultSerpentRequest() serpentRequest { return newSerpentRequest(serpent.DefaultOptions()) }
+
+// newSerpentRequest returns the request that describes o.
+func newSerpentRequest(o serpent.Options) serpentRequest {
+	request := serpentRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeSerpentRequest reads one JSON request object from body. The fields that

@@ -48,9 +48,13 @@ type vaultRequest struct {
 
 // defaultVaultRequest returns the request that describes
 // vault.DefaultOptions.
-func defaultVaultRequest() vaultRequest {
-	o := vault.DefaultOptions()
-	return vaultRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultVaultRequest() vaultRequest { return newVaultRequest(vault.DefaultOptions()) }
+
+// newVaultRequest returns the request that describes o.
+func newVaultRequest(o vault.Options) vaultRequest {
+	request := vaultRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeVaultRequest reads one JSON request object from body. The fields that

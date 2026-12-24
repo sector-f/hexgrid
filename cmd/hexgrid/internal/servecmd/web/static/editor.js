@@ -2,7 +2,8 @@ import { download, svgBlob } from './download.js';
 import { editorImportKey } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { fillInput, readInput } from './inputs.js';
-import { applyColorPreset, colorPresets } from './presets.js';
+import { createOpenButton } from './open.js';
+import { applyColorPreset, colorPresets, showBackground } from './presets.js';
 import { syncTileInputs } from './tiles.js';
 import { createViews } from './views.js';
 import { createZoom } from './zoom.js';
@@ -1389,11 +1390,7 @@ function loadSettings(layout) {
   if (layout.orientation === 'pointy' || layout.orientation === 'flat') el('orientation').value = layout.orientation;
   // A layout from before the terminal style existed has hollow pads.
   el('terminalStyle').value = ['hollow', 'solid', 'none'].includes(layout.terminalStyle) ? layout.terminalStyle : 'hollow';
-  if (typeof layout.background === 'string') {
-    const transparent = layout.background === 'none' || layout.background === 'transparent';
-    el('backgroundMode').value = transparent ? 'none' : 'custom';
-    if (!transparent) el('backgroundColor').value = layout.background;
-  }
+  if (typeof layout.background === 'string') showBackground(layout.background);
   // An empty grid color means that the grid uses the color of the first
   // layer. The color input cannot be empty, so it shows that color.
   el('gridColor').value = layout.gridColor || doc.layers[0].color;
@@ -1647,18 +1644,6 @@ function parseMetadata(text) {
     return null;
   }
   return metadata && typeof metadata.options === 'object' ? metadata : null;
-}
-
-// openSVG opens the design of an SVG file with openMetadata.
-async function openSVG(file) {
-  const parsed = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
-  const element = parsed.querySelector('metadata[id="hexgrid-generation"]');
-  const text = element ? element.textContent : '';
-  const metadata = parseMetadata(text);
-  if (!metadata) {
-    throw new Error('This SVG has no hexgrid metadata. Only SVGs from the hexgrid generators and the editor can be opened here.');
-  }
-  await openMetadata(metadata, text);
 }
 
 // openMetadata replaces the current layout with the layout that
@@ -1985,16 +1970,13 @@ el('colorPreset').addEventListener('change', event => {
 });
 
 el('dismissNotice').addEventListener('click', () => showNotice([]));
-el('openButton').addEventListener('click', () => el('openFile').click());
-el('openFile').addEventListener('change', async event => {
-  const file = event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
-  try {
-    await openSVG(file);
-  } catch (error) {
-    setStatus(error.message || 'Could not open the SVG.', true);
-  }
+createOpenButton({
+  open: async text => {
+    const metadata = parseMetadata(text);
+    if (!metadata) throw new Error('The editor cannot read the settings of this SVG.');
+    await openMetadata(metadata, text);
+  },
+  setStatus
 });
 
 el('saveButton').addEventListener('click', () => {

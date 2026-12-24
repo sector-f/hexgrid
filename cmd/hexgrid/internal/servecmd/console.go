@@ -54,9 +54,13 @@ type consoleRequest struct {
 
 // defaultConsoleRequest returns the request that describes
 // console.DefaultOptions.
-func defaultConsoleRequest() consoleRequest {
-	o := console.DefaultOptions()
-	return consoleRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
+func defaultConsoleRequest() consoleRequest { return newConsoleRequest(console.DefaultOptions()) }
+
+// newConsoleRequest returns the request that describes o.
+func newConsoleRequest(o console.Options) consoleRequest {
+	request := consoleRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeConsoleRequest reads one JSON request object from body. The fields that

@@ -56,9 +56,13 @@ type sigilRequest struct {
 
 // defaultSigilRequest returns the request that describes
 // sigil.DefaultOptions.
-func defaultSigilRequest() sigilRequest {
-	o := sigil.DefaultOptions()
-	return sigilRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultSigilRequest() sigilRequest { return newSigilRequest(sigil.DefaultOptions()) }
+
+// newSigilRequest returns the request that describes o.
+func newSigilRequest(o sigil.Options) sigilRequest {
+	request := sigilRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, ComponentBranchGroups: o.ComponentBranchGroups, PadBranchGroups: o.PadBranchGroups, Overgrowth: o.Overgrowth}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeSigilRequest reads one JSON request object from body. The fields that

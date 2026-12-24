@@ -220,9 +220,8 @@
     <div class="editor-actions">
       <div class="header-actions">
       {{- template "viewSaveButtons"}}
-      <button id="openButton" type="button" class="secondary">Open SVG</button>
+      {{- template "openButton"}}
       <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
-      <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>
       </div>
       {{- template "viewSwitch"}}
     </div>

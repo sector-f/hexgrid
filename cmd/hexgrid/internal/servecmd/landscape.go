@@ -62,8 +62,14 @@ type landscapeRequest struct {
 // defaultLandscapeRequest returns the request that describes
 // landscape.DefaultOptions.
 func defaultLandscapeRequest() landscapeRequest {
-	o := landscape.DefaultOptions()
-	return landscapeRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions)}
+	return newLandscapeRequest(landscape.DefaultOptions())
+}
+
+// newLandscapeRequest returns the request that describes o.
+func newLandscapeRequest(o landscape.Options) landscapeRequest {
+	request := landscapeRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions)}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeLandscapeRequest reads one JSON request object from body. The fields

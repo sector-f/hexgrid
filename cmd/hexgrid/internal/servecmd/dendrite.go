@@ -48,9 +48,13 @@ type dendriteRequest struct {
 
 // defaultDendriteRequest returns the request that describes
 // dendrite.DefaultOptions.
-func defaultDendriteRequest() dendriteRequest {
-	o := dendrite.DefaultOptions()
-	return dendriteRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+func defaultDendriteRequest() dendriteRequest { return newDendriteRequest(dendrite.DefaultOptions()) }
+
+// newDendriteRequest returns the request that describes o.
+func newDendriteRequest(o dendrite.Options) dendriteRequest {
+	request := dendriteRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request.Seed, request.SeedSet = seedText(o.Seed)
+	return request
 }
 
 // decodeDendriteRequest reads one JSON request object from body. The fields that
