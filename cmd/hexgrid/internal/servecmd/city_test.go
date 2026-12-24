@@ -181,7 +181,9 @@ func TestCityRequestRejectsInvalidOptions(t *testing.T) {
 		{"no districts", func(r *cityRequest) { r.DistrictCount = 0 }},
 		{"four highway lines", func(r *cityRequest) { r.HighwayLines = 4 }},
 		{"height above the limit", func(r *cityRequest) { r.MaxHeight = 121 }},
-		{"all weights zero", func(r *cityRequest) { r.DowntownWeight, r.HousingWeight, r.IndustrialWeight, r.DataWeight, r.ParkWeight = 0, 0, 0, 0, 0 }},
+		{"all weights zero", func(r *cityRequest) {
+			r.DowntownWeight, r.HousingWeight, r.IndustrialWeight, r.DataWeight, r.ParkWeight = 0, 0, 0, 0, 0
+		}},
 		{"weight too large", func(r *cityRequest) { r.DataWeight = 1001 }},
 		{"density above one", func(r *cityRequest) { r.WindowDensity = 1.1 }},
 		{"inverted buildings", func(r *cityRequest) { r.MinBuildings, r.MaxBuildings = 6, 5 }},
