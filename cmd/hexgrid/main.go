@@ -20,6 +20,7 @@ import (
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/drainagecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/faultcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/hivecmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/kowlooncmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/landscapecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/motherboardcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/pcbcmd"
@@ -41,7 +42,7 @@ func newRootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "hexgrid",
 		Short: "Generate hexagonal artwork as SVG",
-		Long:  "hexgrid generates hexagonal circuit-board, PCB, motherboard, routed-board, district-map, isometric-city, control-console, exploded-machine, Truchet-tile, drainage-network, dendrite, data-vault, sigil, processor-core, dragon, honeycomb, topographic-map, landscape, fractured-substrate, wavefront-interference, and network-outbreak artwork as SVG files. It can also render a design as a photo of a lit screen.",
+		Long:  "hexgrid generates hexagonal circuit-board, PCB, motherboard, routed-board, district-map, isometric-city, night-street, control-console, exploded-machine, Truchet-tile, drainage-network, dendrite, data-vault, sigil, processor-core, dragon, honeycomb, topographic-map, landscape, fractured-substrate, wavefront-interference, and network-outbreak artwork as SVG files. It can also render a design as a photo of a lit screen.",
 		// Cobra would otherwise print the flag list when generation or file
 		// output fails.
 		SilenceUsage:      true,
@@ -54,6 +55,7 @@ func newRootCommand() *cobra.Command {
 		breakoutcmd.NewCommand(),
 		districtcmd.NewCommand(),
 		citycmd.NewCommand(),
+		kowlooncmd.NewCommand(),
 		consolecmd.NewCommand(),
 		stackcmd.NewCommand(),
 		truchetcmd.NewCommand(),

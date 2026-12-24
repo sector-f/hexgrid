@@ -1,0 +1,394 @@
+package kowloon
+
+import (
+	"context"
+	"errors"
+	"math/rand"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/gridgeom"
+)
+
+func testOptions(place string, seed int64) Options {
+	o := DefaultOptions()
+	o.Place, o.Seed = place, &seed
+	return o
+}
+
+// testTown returns the finished drawing of a place.
+func testTown(t *testing.T, o Options) *town {
+	t.Helper()
+	o, err := normalizeOptions(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := buildTown(t.Context(), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return result
+}
+
+// laidOut returns the layout of a place without drawing it, which is much faster.
+func laidOut(t *testing.T, place string, seed int64) *town {
+	t.Helper()
+	o := testOptions(place, seed)
+	w, h := int(o.Width/(o.Pitch*sqrt3)), int(o.Height/o.Pitch)
+	return newTown(o, place, nil, w, h)
+}
+
+func TestGenerateIsDeterministic(t *testing.T) {
+	for _, place := range Places() {
+		t.Run(place, func(t *testing.T) {
+			t.Parallel()
+			first, err := Generate(testOptions(place, 7))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if second, err := Generate(testOptions(place, 7)); err != nil || first != second {
+				t.Errorf("the same seed gives another picture (error %v)", err)
+			}
+			if other, err := Generate(testOptions(place, 8)); err != nil || first == other {
+				t.Errorf("another seed gives the same picture (error %v)", err)
+			}
+		})
+	}
+}
+
+// TestAutoChoosesEveryPlace also checks that naming the place that the seed would
+// choose does not change the picture.
+func TestAutoChoosesEveryPlace(t *testing.T) {
+	t.Parallel()
+	seen := map[string]bool{}
+	for seed := range int64(60) {
+		seen[places[stageRand(seed, stagePlace).Intn(len(places))]] = true
+	}
+	if len(seen) != len(places) {
+		t.Errorf("60 seeds choose only the places %v", seen)
+	}
+	auto := testTown(t, testOptions(PlaceAuto, 3))
+	named := testTown(t, testOptions(auto.place, 3))
+	if !reflect.DeepEqual(auto.lines, named.lines) || !reflect.DeepEqual(auto.dots, named.dots) {
+		t.Errorf("naming the place %s changes the picture", auto.place)
+	}
+}
+
+func TestMetadataReproducesTheSVG(t *testing.T) {
+	t.Parallel()
+	o := testOptions(PlaceAuto, 11)
+	o.Words, o.Reflections, o.SignCount = []string{"tea", " bar "}, ReflectionsNone, 6
+	svg, err := Generate(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	metadata, err := hexgrid.ReadGenerationMetadata([]byte(svg))
+	if err != nil {
+		t.Fatal(err)
+	}
+	read, err := OptionsFromMetadata(metadata)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"TEA", "BAR"}; !reflect.DeepEqual(read.Words, want) {
+		t.Errorf("the words are %q, want %q", read.Words, want)
+	}
+	if again, err := Generate(read); err != nil || again != svg {
+		t.Errorf("the metadata gives another SVG (error %v)", err)
+	}
+	metadata.AlgorithmVersion++
+	if _, err := OptionsFromMetadata(metadata); !errors.Is(err, ErrAlgorithmVersionMismatch) {
+		t.Errorf("the error for another version is %v", err)
+	}
+	metadata.Generator = "city"
+	if _, err := OptionsFromMetadata(metadata); err == nil {
+		t.Error("expected an error for another generator")
+	}
+}
+
+func TestGenerateStopsWhenTheContextIsDone(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := GenerateContext(ctx, DefaultOptions()); !errors.Is(err, context.Canceled) {
+		t.Errorf("the error is %v, want one that wraps context.Canceled", err)
+	}
+}
+
+func TestInvalidOptions(t *testing.T) {
+	for name, edit := range map[string]func(*Options){
+		"unknown place":       func(o *Options) { o.Place = "beach" },
+		"pointy orientation":  func(o *Options) { o.Orientation = "pointy" },
+		"empty second color":  func(o *Options) { o.SecondColor = " " },
+		"empty lamp color":    func(o *Options) { o.LampColor = "" },
+		"too many signs":      func(o *Options) { o.SignCount = 201 },
+		"negative signs":      func(o *Options) { o.SignCount = -1 },
+		"busyness above 1":    func(o *Options) { o.Busyness = 1.1 },
+		"unknown reflections": func(o *Options) { o.Reflections = "bright" },
+		"long word":           func(o *Options) { o.Words = []string{"ABCDEFGHIJK"} },
+		"word with a digit":   func(o *Options) { o.Words = []string{"R2D2"} },
+		"too many words":      func(o *Options) { o.Words = strings.Split(strings.Repeat("A ", 201), " ") },
+		"wide traces":         func(o *Options) { o.TraceStrokeWidth = o.Pitch / 2 },
+	} {
+		o := DefaultOptions()
+		edit(&o)
+		if err := o.Validate(); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+	if err := DefaultOptions().Validate(); err != nil {
+		t.Error(err)
+	}
+}
+
+// TestCanvasSizes checks that every place fits every canvas, or that the error says
+// that the canvas is too small.
+func TestCanvasSizes(t *testing.T) {
+	for _, place := range places {
+		t.Run(place, func(t *testing.T) {
+			t.Parallel()
+			for _, size := range [][2]float64{{0.5, 0.5}, {2.2, 2.2}, {3, 12}, {12, 3}, {20, 11}, {0.1, 10}} {
+				o := testOptions(place, 2)
+				o.Width, o.Height = size[0], size[1]
+				if _, err := Generate(o); err != nil && (min(size[0], size[1]) >= 2.2 || !strings.Contains(err.Error(), "too small")) {
+					t.Errorf("on %g by %g inches: %v", size[0], size[1], err)
+				}
+			}
+		})
+	}
+}
+
+func TestExtremeOptions(t *testing.T) {
+	for _, place := range places {
+		t.Run(place, func(t *testing.T) {
+			t.Parallel()
+			for _, busyness := range []float64{0, 1} {
+				o := testOptions(place, 9)
+				o.Busyness, o.SignCount = busyness, int(busyness*maxSignCount)
+				o.Words = []string{"LONGWORDS"} // too long for a shop
+				if _, err := Generate(o); err != nil {
+					t.Errorf("with a busyness of %g: %v", busyness, err)
+				}
+			}
+		})
+	}
+}
+
+func TestReflectionsOnlyAddDots(t *testing.T) {
+	t.Parallel()
+	o := testOptions(PlaceMarket, 4)
+	faint := testTown(t, o)
+	o.Reflections = ReflectionsNone
+	none := testTown(t, o)
+	if !reflect.DeepEqual(faint.lines, none.lines) {
+		t.Error("the reflections change the lines")
+	}
+	count := 0
+	for p, d := range faint.dots {
+		if d.part == reflections {
+			count++
+			if d.size > 0.3 || d.light > 0.25 {
+				t.Errorf("a reflection has a size of %g and a light of %g, want faint ones", d.size, d.light)
+			}
+		} else if none.dots[p] != d {
+			t.Errorf("the reflections change the dot at %v", p)
+		}
+	}
+	if count == 0 || len(none.dots) != len(faint.dots)-count {
+		t.Errorf("there are %d reflections among %d dots, and %d dots without them", count, len(faint.dots), len(none.dots))
+	}
+}
+
+func TestAlphabet(t *testing.T) {
+	for seed := range int64(50) {
+		letters := newAlphabet(stageRand(seed, stageAlphabet))
+		seen := map[string]bool{}
+		for i, l := range letters {
+			look, ok := l.look()
+			if !ok || seen[look] {
+				t.Errorf("seed %d: the letter %c is not suitable or not unique", seed, 'A'+i)
+			}
+			seen[look] = true
+		}
+	}
+	// A letter that looks like another one is the same, even with other strokes.
+	a, _ := letter{{{0, 0}, {0, 4}}, {{0, 4}, {2, 4}}}.look()
+	b, _ := letter{{{0, 2}, {0, 4}}, {{0, 0}, {0, 2}}, {{1, 4}, {2, 4}}, {{0, 4}, {1, 4}}}.look()
+	if a == "" || a != b {
+		t.Errorf("the same letter with other strokes looks like %q instead of %q", b, a)
+	}
+	for name, l := range map[string]letter{
+		"overlap":      {{{0, 0}, {0, 4}}, {{0, 0}, {0, 2}}, {{0, 4}, {2, 4}}},
+		"disconnected": {{{0, 0}, {0, 4}}, {{2, 0}, {2, 4}}},
+		"narrow":       {{{0, 0}, {0, 4}}, {{0, 0}, {1, 0}}, {{0, 4}, {1, 4}}},
+	} {
+		if _, ok := l.look(); ok {
+			t.Errorf("a letter with the flaw %q is accepted", name)
+		}
+	}
+}
+
+// TestLettersReadFromLeftToRight writes a letter that looks like an L on both kinds
+// of walls, also in a mirrored picture. Its tall stroke must be on the left.
+func TestLettersReadFromLeftToRight(t *testing.T) {
+	for _, mirrored := range []bool{false, true} {
+		for _, onY := range []bool{false, true} {
+			var cells []hexgrid.GridPosition
+			for _, c := range gridgeom.Cells(6, 6, 0.1, "flat", 0, DefaultOptions().Outline()) {
+				cells = append(cells, hexgrid.GridPosition{Q: c.Q, R: c.R})
+			}
+			tw := &town{space: &space{art: newArt(cells, 30, 60, mirrored), rng: rand.New(rand.NewSource(1))}}
+			tw.look()
+			tw.alphabet[0] = letter{{{0, 0}, {0, 4}}, {{0, 4}, {2, 4}}}
+			w := side{s: tw.space, onY: onY}
+			tw.write(w.front(0, 10, 0, 0, 14), mark{accent, signs, 1}, "A", 2, tubes, false)
+			tall, left := 0, 1000
+			for e := range tw.lines {
+				a, b := tw.cell(e.a), tw.cell(e.b)
+				left = min(left, a.Q, b.Q)
+				if a.Q == b.Q {
+					tall = a.Q
+				}
+			}
+			if len(tw.lines) != 12 || tall != left {
+				t.Errorf("mirrored %t, wall facing y %t: the tall stroke is in column %d of a letter with %d lines that starts in column %d", mirrored, onY, tall, len(tw.lines), left)
+			}
+		}
+	}
+}
+
+func TestVocabulary(t *testing.T) {
+	v := newVocabulary([]string{"TEA", "BAR", "HOTEL"}, rand.New(rand.NewSource(1)))
+	seen := map[string]int{}
+	for range 6 {
+		word := v.pick(3)
+		v.use(word)
+		seen[word]++
+	}
+	if seen["TEA"] != 3 || seen["BAR"] != 3 {
+		t.Errorf("the short words are used %v times, want 3 times each", seen)
+	}
+	if word := v.pick(5); word != "HOTEL" {
+		t.Errorf("the next word is %q, want the unused one", word)
+	}
+	if word := v.pick(2); word != "" {
+		t.Errorf("%q is too long", word)
+	}
+	if _, err := normalizeWords(defaultWords); err != nil {
+		t.Error(err)
+	}
+}
+
+// TestTraffic checks that every road has two vans in different lanes that drive in
+// opposite directions, away from the bends, and a zebra crossing.
+func TestTraffic(t *testing.T) {
+	t.Parallel()
+	for _, place := range []string{PlaceRailway, PlaceSideAlley, PlaceInsideCorner, PlaceStreetCorner} {
+		for seed := range int64(40) {
+			town := laidOut(t, place, seed)
+			if town.crossing == nil {
+				t.Errorf("%s, seed %d: there is no crossing", place, seed)
+			}
+			if len(town.vans) != 2 {
+				t.Errorf("%s, seed %d: there are %d vans, want 2", place, seed, len(town.vans))
+				continue
+			}
+			for _, v := range town.vans {
+				near := false
+				switch d, _ := town.dist(v.o.x, v.o.y); d {
+				case nearLane:
+					near = true
+				case farLane:
+				default:
+					t.Errorf("%s, seed %d: a van is %d steps from the wall", place, seed, d)
+				}
+				if v.toward != ((v.onY == near) != town.mirrored) {
+					t.Errorf("%s, seed %d: a van drives on the right", place, seed)
+				}
+				d, _ := town.dist(v.o.x, v.o.y)
+				if !town.straight(v.o, d, -3, vanLength+3) {
+					t.Errorf("%s, seed %d: a van is in a bend", place, seed)
+				}
+			}
+			if town.vans[0].toward == town.vans[1].toward {
+				t.Errorf("%s, seed %d: both vans drive in the same direction", place, seed)
+			}
+			if town.vans[0].vanShape().near(town.vans[1].vanShape(), 0) {
+				t.Errorf("%s, seed %d: one van covers the other", place, seed)
+			}
+		}
+	}
+}
+
+// TestSignsKeepTheirDistance checks that the signs cover neither each other nor the
+// landmarks, such as the stairs.
+func TestSignsKeepTheirDistance(t *testing.T) {
+	t.Parallel()
+	for _, place := range places {
+		total := 0
+		for seed := range int64(10) {
+			town := laidOut(t, place, seed)
+			total += town.signCount
+			for i, a := range town.signShapes {
+				if nearAny(a, town.signShapes[:i], 0) || nearAny(a, town.landmarks, 0) {
+					t.Errorf("%s, seed %d: a sign covers another one or a landmark", place, seed)
+				}
+			}
+		}
+		// The walls of some places have no room for all 14 signs.
+		if total < 80 {
+			t.Errorf("%s: 10 pictures have only %d signs, want at least 80", place, total)
+		}
+	}
+}
+
+// TestShapes compares the outlines of boxes with the triangles that they cover.
+func TestShapes(t *testing.T) {
+	rng := rand.New(rand.NewSource(1))
+	random := func() (lo, hi v3) {
+		lo = v3{rng.Intn(10), rng.Intn(10), rng.Intn(10)}
+		return lo, lo.add(v3{1 + rng.Intn(6), 1 + rng.Intn(6), 1 + rng.Intn(6)})
+	}
+	covered := func(lo, hi v3) map[int]bool {
+		s := &space{art: &art{w: 40, h: 60}}
+		s.addPlain(lo, hi)
+		s.look()
+		result := map[int]bool{}
+		for i, f := range s.view {
+			if f != nothing {
+				result[i] = true
+			}
+		}
+		return result
+	}
+	for range 200 {
+		aLo, aHi := random()
+		bLo, bHi := random()
+		a, b := covered(aLo, aHi), covered(bLo, bHi)
+		overlap := false
+		for i := range a {
+			overlap = overlap || b[i]
+		}
+		if got := shapeOf(aLo, aHi).near(shapeOf(bLo, bHi), 0); got != overlap {
+			t.Errorf("the outlines of %v-%v and %v-%v overlap: %t, want %t", aLo, aHi, bLo, bHi, got, overlap)
+		}
+	}
+}
+
+func TestReddest(t *testing.T) {
+	for _, tt := range []struct {
+		colors [colorCount]string
+		want   int
+	}{
+		{DefaultOptions().colors(), third},
+		{[colorCount]string{"#f00", "#3df2b4", "#ff5fd2", "#5ab8ff", "#ffd23f"}, second},
+		{[colorCount]string{"red", "pink", "cyan", "red", "gold"}, accent},
+		{[colorCount]string{"#fff", "#fff", "#0ff", "#f00", "#ffb347"}, third},
+		{[colorCount]string{"#8c3350", "#38dfff", "#ff2b4e", "#ff5a34", "#ff9d5c"}, second},
+	} {
+		if got := reddest(tt.colors); got != tt.want {
+			t.Errorf("the reddest of %v is %d, want %d", tt.colors, got, tt.want)
+		}
+	}
+}
