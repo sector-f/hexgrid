@@ -3,8 +3,10 @@ package kowloon
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math/rand"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -201,30 +203,85 @@ func TestReflectionsOnlyAddDots(t *testing.T) {
 }
 
 func TestAlphabet(t *testing.T) {
-	for seed := range int64(50) {
-		letters := newAlphabet(stageRand(seed, stageAlphabet))
-		seen := map[string]bool{}
-		for i, l := range letters {
-			look, ok := l.look()
-			if !ok || seen[look] {
-				t.Errorf("seed %d: the letter %c is not suitable or not unique", seed, 'A'+i)
-			}
-			seen[look] = true
+	known := map[string]int{}
+	for bar := range barCount {
+		for _, l := range lettersWithBar(bar) {
+			known[fmt.Sprint(l)] = bar
 		}
 	}
-	// A letter that looks like another one is the same, even with other strokes.
-	a, _ := letter{{{0, 0}, {0, 4}}, {{0, 4}, {2, 4}}}.look()
-	b, _ := letter{{{0, 2}, {0, 4}}, {{0, 0}, {0, 2}}, {{1, 4}, {2, 4}}, {{0, 4}, {1, 4}}}.look()
-	if a == "" || a != b {
-		t.Errorf("the same letter with other strokes looks like %q instead of %q", b, a)
+	for seed := range int64(100) {
+		var bars [barCount]int
+		seen := map[look]bool{}
+		for i, l := range newAlphabet(stageRand(seed, stageAlphabet)) {
+			bar, ok := known[fmt.Sprint(l)]
+			if !ok || seen[l.look()] {
+				t.Errorf("seed %d: the letter %c is unknown or looks like another one", seed, 'A'+i)
+			}
+			bars[bar]++
+			seen[l.look()] = true
+		}
+		if slices.Max(bars[:])-slices.Min(bars[:]) > 1 {
+			t.Errorf("seed %d: the numbers of letters with each bar are %v, want them to be about equal", seed, bars)
+		}
 	}
-	for name, l := range map[string]letter{
-		"overlap":      {{{0, 0}, {0, 4}}, {{0, 0}, {0, 2}}, {{0, 4}, {2, 4}}},
-		"disconnected": {{{0, 0}, {0, 4}}, {{2, 0}, {2, 4}}},
-		"narrow":       {{{0, 0}, {0, 4}}, {{0, 0}, {1, 0}}, {{0, 4}, {1, 4}}},
-	} {
-		if _, ok := l.look(); ok {
-			t.Errorf("a letter with the flaw %q is accepted", name)
+}
+
+// TestLetterShapes checks the structure of every letter that can appear on a sign.
+func TestLetterShapes(t *testing.T) {
+	type point = [2]int
+	for bar, count := range []int{barTop: 167, barLeft: 285, barRight: 285} {
+		letters := lettersWithBar(bar)
+		if len(letters) != count {
+			t.Errorf("there are %d letters with the bar %d, want %d; review the new ones before you change this number", len(letters), bar, count)
+		}
+		looks := map[look]bool{}
+		for i, l := range letters {
+			// next holds the neighbors that lines connect each point to.
+			next := map[point][]point{}
+			for _, s := range l {
+				for p := s[0]; p != s[1]; {
+					q := point{p[0] + sign(s[1][0]-p[0]), p[1] + sign(s[1][1]-p[1])}
+					if slices.Contains(next[p], q) {
+						t.Errorf("bar %d, letter %d: two strokes overlap", bar, i)
+					}
+					next[p], next[q] = append(next[p], q), append(next[q], p)
+					p = q
+				}
+			}
+			// away returns the distance of a point from the bar.
+			away := func(p point) int { return []int{p[1], p[0], letterColumns - 1 - p[0]}[bar] }
+			for y := range letterRows {
+				for x := range letterColumns {
+					p := point{x, y}
+					if len(next[p]) > 3 {
+						t.Errorf("bar %d, letter %d: %d lines meet at %v, want at most 3", bar, i, len(next[p]), p)
+					}
+					// A line that ends must run away from the bar, or be the bar.
+					if len(next[p]) == 1 && away(next[p][0]) != max(0, away(p)-1) {
+						t.Errorf("bar %d, letter %d: the line that ends at %v does not run away from the bar", bar, i, p)
+					}
+					want := [2]bool{slices.Contains(next[p], point{x + 1, y}), slices.Contains(next[p], point{x, y + 1})}
+					if got := l.look()[y][x]; got != want {
+						t.Errorf("bar %d, letter %d: the look at %v is %v, want %v", bar, i, p, got, want)
+					}
+				}
+			}
+			if looks[l.look()] {
+				t.Errorf("bar %d, letter %d: another letter looks the same", bar, i)
+			}
+			looks[l.look()] = true
+		}
+	}
+}
+
+// TestLettersKeepTheirDistance checks that the letters of a word never touch.
+func TestLettersKeepTheirDistance(t *testing.T) {
+	for size := 1; size <= 3; size++ {
+		if gap := columnHeight(2, size) - columnHeight(1, size) - (letterRows-1)*size; gap <= size {
+			t.Errorf("size %d: the letters of a column are %d apart, want more than their shortest stroke", size, gap)
+		}
+		if gap := rowWidth(2, size) - rowWidth(1, size) - (letterColumns-1)*size; gap <= size {
+			t.Errorf("size %d: the letters of a row are %d apart, want more than their shortest stroke", size, gap)
 		}
 	}
 }

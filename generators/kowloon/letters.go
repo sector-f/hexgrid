@@ -3,7 +3,6 @@ package kowloon
 import (
 	"math/rand"
 	"slices"
-	"strings"
 
 	"github.com/sector-f/hexgrid"
 )
@@ -21,88 +20,116 @@ type stroke [2][2]int
 
 type letter []stroke
 
-// strokePool lists the strokes that letters consist of.
-var strokePool = []stroke{
-	{{0, 0}, {0, 4}}, {{2, 0}, {2, 4}}, {{1, 0}, {1, 4}},
-	{{0, 0}, {0, 2}}, {{2, 2}, {2, 4}}, {{0, 2}, {0, 4}}, {{2, 0}, {2, 2}}, {{1, 2}, {1, 4}}, {{1, 0}, {1, 2}},
-	{{0, 0}, {2, 0}}, {{0, 1}, {2, 1}}, {{0, 2}, {2, 2}}, {{0, 3}, {2, 3}}, {{0, 4}, {2, 4}},
-	{{0, 0}, {1, 0}}, {{1, 2}, {2, 2}}, {{1, 4}, {2, 4}}, {{0, 2}, {1, 2}},
-}
-
 // alphabet holds the invented letter for each letter from A to Z.
 type alphabet [letterCount]letter
 
-// newAlphabet invents an alphabet. Every letter is connected, fills its whole box,
-// and differs from the others.
+// The sides of a letter where its bar can be.
+const (
+	barTop = iota
+	barLeft
+	barRight
+	barCount
+)
+
+// newAlphabet chooses an alphabet. It takes about as many letters with their bar on
+// one side as on another, and no two letters that look the same.
 func newAlphabet(rng *rand.Rand) alphabet {
+	var pools [barCount][]letter
+	for bar := range pools {
+		pools[bar] = lettersWithBar(bar)
+		rng.Shuffle(len(pools[bar]), func(i, j int) {
+			pools[bar][i], pools[bar][j] = pools[bar][j], pools[bar][i]
+		})
+	}
 	var result alphabet
-	seen := map[string]bool{}
-	for i := 0; i < letterCount; {
-		var l letter
-		for _, j := range rng.Perm(len(strokePool))[:3+rng.Intn(3)] {
-			l = append(l, strokePool[j])
+	seen := map[look]bool{}
+	first := rng.Intn(barCount)
+	for n, i := range rng.Perm(letterCount) {
+		pool := &pools[(first+n)%barCount]
+		for seen[(*pool)[0].look()] {
+			*pool = (*pool)[1:]
 		}
-		look, ok := l.look()
-		if !ok || seen[look] {
-			continue
-		}
-		seen[look] = true
-		result[i] = l
-		i++
+		result[i] = (*pool)[0]
+		seen[result[i].look()] = true
 	}
 	return result
 }
 
-// look returns a text that is the same for all letters that look the same. It
-// reports false if the letter is not suitable: if strokes overlap, if it is not
-// connected, if it does not fill its box, or if it has too few or too many strokes.
-func (l letter) look() (string, bool) {
-	units := map[[2][2]int]bool{}
-	next := map[[2]int][][2]int{}
+// look tells for each point of a letter whether a line leads from it to the right
+// and down. Letters that look the same have the same look, even if they consist of
+// different strokes.
+type look [letterRows][letterColumns][2]bool
+
+func (l letter) look() look {
+	var result look
 	for _, s := range l {
-		for p := s[0]; p != s[1]; {
-			q := [2]int{p[0] + sign(s[1][0]-p[0]), p[1] + sign(s[1][1]-p[1])}
-			if units[[2][2]int{p, q}] {
-				return "", false
-			}
-			units[[2][2]int{p, q}] = true
-			next[p], next[q] = append(next[p], q), append(next[q], p)
-			p = q
+		for x := min(s[0][0], s[1][0]); x < max(s[0][0], s[1][0]); x++ {
+			result[s[0][1]][x][0] = true
+		}
+		for y := min(s[0][1], s[1][1]); y < max(s[0][1], s[1][1]); y++ {
+			result[y][s[0][0]][1] = true
 		}
 	}
-	if len(units) < 6 || len(units) > 10 {
-		return "", false
+	return result
+}
+
+// lettersWithBar returns every letter that has its bar on the given side.
+//
+// A letter consists of a bar along one whole side of its box and of straight strokes
+// that start at the bar and run away from it. At least one stroke reaches the other
+// side of the box. A link can join two strokes that are next to each other, so that
+// they enclose a space. A letter has nothing else, and at most one link.
+func lettersWithBar(bar int) []letter {
+	// across is the number of points along the bar, and depth is the length of the
+	// longest strokes.
+	across, depth := letterRows, letterColumns-1
+	if bar == barTop {
+		across, depth = letterColumns, letterRows-1
 	}
-	reached, queue := map[[2]int]bool{l[0][0]: true}, [][2]int{l[0][0]}
-	var columns [letterColumns]bool
-	var rows [letterRows]bool
-	for len(queue) > 0 {
-		p := queue[0]
-		queue = queue[1:]
-		columns[p[0]], rows[p[1]] = true, true
-		for _, q := range next[p] {
-			if !reached[q] {
-				reached[q] = true
-				queue = append(queue, q)
+	// at returns the point that is i points along the bar and d away from it.
+	at := func(i, d int) [2]int {
+		switch bar {
+		case barTop:
+			return [2]int{i, d}
+		case barLeft:
+			return [2]int{d, i}
+		}
+		return [2]int{depth - d, i}
+	}
+
+	var letters []letter
+	// lengths holds the length of the stroke at each point of the bar. 0 is no stroke.
+	var extend func(lengths []int)
+	extend = func(lengths []int) {
+		if len(lengths) < across {
+			for length := range depth + 1 {
+				extend(append(slices.Clone(lengths), length))
+			}
+			return
+		}
+		l := letter{{at(0, 0), at(across-1, 0)}}
+		var strokes []int
+		for i, length := range lengths {
+			if length > 0 {
+				l = append(l, stroke{at(i, 0), at(i, length)})
+				strokes = append(strokes, i)
+			}
+		}
+		// A letter with one stroke is too plain, and one with a stroke at each of the
+		// five points along a wall is too dense.
+		if len(strokes) < 2 || len(strokes) > 4 || slices.Max(lengths) < depth {
+			return
+		}
+		letters = append(letters, l)
+		for n, j := range strokes[1:] {
+			i := strokes[n]
+			for d := 2; d <= min(lengths[i], lengths[j]); d++ {
+				letters = append(letters, append(slices.Clone(l), stroke{at(i, d), at(j, d)}))
 			}
 		}
 	}
-	if len(reached) != len(next) || !columns[0] || !columns[letterColumns-1] || !rows[0] || !rows[letterRows-1] {
-		return "", false
-	}
-	var look strings.Builder
-	for y := range letterRows {
-		for x := range letterColumns {
-			for _, q := range [][2]int{{x + 1, y}, {x, y + 1}} {
-				if units[[2][2]int{{x, y}, q}] {
-					look.WriteByte('1')
-				} else {
-					look.WriteByte('0')
-				}
-			}
-		}
-	}
-	return look.String(), true
+	extend(nil)
+	return letters
 }
 
 // defaultWords is what the signs say if the options have no words. The short ones
