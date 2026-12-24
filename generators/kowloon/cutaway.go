@@ -22,8 +22,9 @@ const (
 	hallHigh   = 26
 	wellHigh   = 28
 	stairsHigh = 12
-	// hallRoom is the width from which a pile has halls and stairwells.
+	// hallRoom and wellRoom are the widths from which a pile has halls and stairwells.
 	hallRoom = 21
+	wellRoom = 23
 	// outsideShare is the share of the signs that hang on the outside wall, and
 	// outsideGap is the smallest distance between them in the picture.
 	outsideShare = 1.0 / 3
@@ -128,10 +129,9 @@ func (c *cutaway) pile(a0, a1, wall int, corner bool) {
 		high := 14 + rng.Intn(4)
 		var furnish func(*room)
 		switch {
-		case n < hallRoom:
-		case floor%7 == 6:
+		case floor%7 == 6 && n >= hallRoom:
 			high, furnish = hallHigh, (*room).hall
-		case floor%7 == 3 && rng.Intn(3) > 0:
+		case floor%7 == 3 && n >= wellRoom:
 			high, furnish = wellHigh, (*room).stairwell
 		}
 		c.slab(house, a0, a1, roomDeep, z-slabThick, z)
@@ -462,10 +462,10 @@ func (r *room) shrine() {
 // stairwell has steps that lead up to a landing. Its door is in the back wall, because it
 // leads deeper into the building, while an alley may lie behind the wall on the left.
 func (r *room) stairwell() {
-	const wide = 6 // of the landing
-	r.box(0, wide, 0, 6, 0, stairsHigh)
+	const wide, deep = 6, 5 // of the landing, and the steps are as deep
+	r.box(0, wide, 0, deep, 0, stairsHigh)
 	for k := 1; 2*k < stairsHigh; k++ {
-		r.box(wide+2*k-2, wide+2*k, 2, 6, 0, stairsHigh-2*k)
+		r.box(wide+2*k-2, wide+2*k, 0, deep, 0, stairsHigh-2*k)
 	}
 	m := mark{r.color, scenery, r.light}
 	if r.lit {

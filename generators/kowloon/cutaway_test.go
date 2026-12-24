@@ -40,7 +40,7 @@ func TestCutawayFurnitureIsWhole(t *testing.T) {
 		{"small", smallRooms, narrowRoom, wideRoom - 1, 14},
 		{"wide", wideRooms, wideRoom, 32, 14},
 		{"hall", []func(*room){(*room).hall}, hallRoom, 32, hallHigh},
-		{"stairwell", []func(*room){(*room).stairwell}, hallRoom, 32, wellHigh},
+		{"stairwell", []func(*room){(*room).stairwell}, wellRoom, 32, wellHigh},
 	} {
 		for i, furnish := range tt.kinds {
 			for n := tt.narrowest; n <= tt.widest; n++ {
@@ -62,15 +62,21 @@ func TestCutawayFurnitureIsWhole(t *testing.T) {
 }
 
 // TestStairsLeadToADoor checks that the whole door at the top of the stairs is visible
-// below the ceiling.
+// below the ceiling, and that the steps line up with the landing.
 func TestStairsLeadToADoor(t *testing.T) {
 	const floor = 6
 	tw := emptyTown(false)
 	c := &cutaway{town: tw, cut: side{s: tw.space, onY: true, len: 40}}
 	c.slab(1, -slabThick, 0, cutDeep, -40, 60)
-	c.slab(1, 0, hallRoom, roomDeep, floor+wellHigh, floor+wellHigh+slabThick)
-	r := &room{cutaway: c, n: hallRoom, z: floor, high: wellHigh, lit: true, light: 0.4}
+	c.slab(1, 0, wellRoom, roomDeep, floor+wellHigh, floor+wellHigh+slabThick)
+	r := &room{cutaway: c, n: wellRoom, z: floor, high: wellHigh, lit: true, light: 0.4}
+	stairs := len(tw.boxes)
 	r.stairwell()
+	for _, b := range tw.boxes[stairs:] {
+		if landing := tw.boxes[stairs]; b.lo.y != landing.lo.y || b.hi.y != landing.hi.y {
+			t.Errorf("the step from %v to %v does not line up with the landing", b.lo, b.hi)
+		}
+	}
 	tw.look()
 	for _, paint := range tw.paint {
 		paint()
