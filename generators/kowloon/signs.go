@@ -21,6 +21,11 @@ const (
 	maxRow    = 46
 	// signGap is the smallest distance between two signs in the picture.
 	signGap = 3
+	// bigSignTries is how often hangSigns tries to find room for the first sign.
+	bigSignTries = 300
+	// innerWallTries is how long hangSigns prefers the wall inside a side alley, which
+	// a low canvas may not show.
+	innerWallTries = 1500
 	// brokenSigns is the share of the signs that hardly light up.
 	brokenSigns = 0.18
 )
@@ -30,8 +35,9 @@ func (t *town) hangSigns(count int) {
 	rng := t.rng
 	for try := 0; try < 600*count && t.signCount < count; try++ {
 		w := t.walls[rng.Intn(min(len(t.walls), t.mainWalls))]
-		first := t.signCount == 0
-		if !first && t.signCount < 5 && t.innerWall > 0 {
+		// The first sign is a large and bright one, unless the canvas is too low for it.
+		first := t.signCount == 0 && try < bigSignTries
+		if !first && t.signCount < 5 && t.innerWall > 0 && try < innerWallTries {
 			w = t.walls[t.innerWall]
 		}
 		form := blade

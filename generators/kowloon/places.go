@@ -57,8 +57,9 @@ type town struct {
 }
 
 // camera is where the origin of a place is in the picture, as fractions of half a
-// canvas with the usual height: to the right of its center and below it.
-type camera struct{ right, down float64 }
+// canvas with the usual height: to the right of its center and below it. On a low
+// canvas, the origin is at most ground half canvases above the bottom.
+type camera struct{ right, down, ground float64 }
 
 // usualRows is the height of a canvas, in half rows from its center to its edges, that
 // suits the positions of the cameras.
@@ -71,22 +72,22 @@ func (c camera) origin(w, h int) (int, int) {
 	size := float64(h) / usualRows
 	ground := float64(h) * (1 - c.down)
 	if size < 1 {
-		ground = min(usualRows*(1-c.down)*math.Pow(size, 0.3), 1.15*float64(h))
+		ground = min(usualRows*(1-c.down)*math.Pow(size, 0.3), c.ground*float64(h))
 	}
 	x, y := int(c.right*float64(w)), h-int(ground)
 	return x, y + (x+y)&1
 }
 
 var cameras = map[string]camera{
-	PlaceAlley:        {0, 0.28},
-	PlaceMarket:       {0, 0},
-	PlaceCourtyard:    {0, 0.12},
-	PlaceCanal:        {0, 0.02},
-	PlaceRailway:      {0.2, -0.06},
-	PlaceStairs:       {-0.15, 0.12},
-	PlaceSideAlley:    {0, 0.25},
-	PlaceInsideCorner: {0, 0.3},
-	PlaceStreetCorner: {0, 0.45},
+	PlaceAlley:        {0, 0.28, 1.15},
+	PlaceMarket:       {0, 0, 1.15},
+	PlaceCourtyard:    {0, 0.12, 1.15},
+	PlaceCanal:        {0, 0.02, 1.15},
+	PlaceRailway:      {0.2, -0.06, 1.15},
+	PlaceStairs:       {-0.15, 0.12, 1.15},
+	PlaceSideAlley:    {0, 0.25, 0.85},
+	PlaceInsideCorner: {0, 0.3, 1.15},
+	PlaceStreetCorner: {0, 0.45, 0.7},
 }
 
 // usualView is how much of a wall is visible above the origin on a canvas with the

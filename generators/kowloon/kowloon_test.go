@@ -343,6 +343,24 @@ func TestSignsKeepTheirDistance(t *testing.T) {
 	}
 }
 
+// TestLowCanvasesHaveSigns checks that a canvas without room for the large first sign
+// still has smaller ones.
+func TestLowCanvasesHaveSigns(t *testing.T) {
+	t.Parallel()
+	for _, place := range places {
+		total := 0
+		for seed := range int64(6) {
+			o := testOptions(place, seed)
+			o.Width, o.Height = 10, 6
+			total += newTown(o, place, nil, int(o.Width/(o.Pitch*sqrt3)), int(o.Height/o.Pitch)).signCount
+		}
+		t.Logf("%s: %d signs", place, total)
+		if total < 6 {
+			t.Errorf("%s: 6 low pictures have only %d signs, want at least 6", place, total)
+		}
+	}
+}
+
 // TestShapes compares the outlines of boxes with the triangles that they cover.
 func TestShapes(t *testing.T) {
 	rng := rand.New(rand.NewSource(1))
