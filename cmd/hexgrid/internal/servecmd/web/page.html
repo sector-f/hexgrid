@@ -53,6 +53,14 @@
     }
     .subtitle { color: var(--muted); margin-top: 4px; font-size: 12px; }
     .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+    /* On a generator page, the buttons stay on one row, so that they do not move
+       when the save button of a view appears. The subtitle gives up the space. */
+    header:has(> .header-actions) > div:first-child { min-width: 0; }
+    header:has(> .header-actions) .subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    header > .header-actions { flex: 0 0 auto; }
+    @media (max-width: 850px) {
+      header:has(> .header-actions) { flex-direction: column; align-items: stretch; gap: 10px; }
+    }
     main {
       display: grid;
       grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
