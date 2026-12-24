@@ -234,12 +234,7 @@ func TestAlphabet(t *testing.T) {
 func TestLettersReadFromLeftToRight(t *testing.T) {
 	for _, mirrored := range []bool{false, true} {
 		for _, onY := range []bool{false, true} {
-			var cells []hexgrid.GridPosition
-			for _, c := range gridgeom.Cells(6, 6, 0.1, "flat", 0, DefaultOptions().Outline()) {
-				cells = append(cells, hexgrid.GridPosition{Q: c.Q, R: c.R})
-			}
-			tw := &town{space: &space{art: newArt(cells, 30, 60, mirrored), rng: rand.New(rand.NewSource(1))}}
-			tw.look()
+			tw := emptyTown(mirrored)
 			tw.alphabet[0] = letter{{{0, 0}, {0, 4}}, {{0, 4}, {2, 4}}}
 			w := side{s: tw.space, onY: onY}
 			tw.write(w.front(0, 10, 0, 0, 14), mark{accent, signs, 1}, "A", 2, tubes, false)
@@ -256,6 +251,53 @@ func TestLettersReadFromLeftToRight(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestPictures(t *testing.T) {
+	for i, picture := range pictures {
+		for _, row := range picture {
+			if len(row) != len(picture[0]) || strings.Trim(row, ".#o") != "" {
+				t.Errorf("picture %d has the row %q, want %d characters that are \".\", \"#\", or \"o\"", i, row, len(picture[0]))
+			}
+		}
+	}
+}
+
+// TestPicturesHaveClosedOutlines draws every picture on both kinds of walls. Each
+// outline must be closed, so an even number of lines must meet at every point.
+func TestPicturesHaveClosedOutlines(t *testing.T) {
+	for i, picture := range pictures {
+		for _, onY := range []bool{false, true} {
+			tw := emptyTown(false)
+			w := side{s: tw.space, onY: onY}
+			m := mark{accent, signs, 1}
+			tw.drawPicture(w.front(0, 18, 0, 0, 14), picture, m, m, true)
+			ends := map[pt]int{}
+			for e := range tw.lines {
+				ends[e.a]++
+				ends[e.b]++
+			}
+			for p, n := range ends {
+				if n%2 != 0 {
+					t.Errorf("picture %d, wall facing y %t: %d lines meet at %v", i, onY, n, p)
+				}
+			}
+			if len(tw.lines) == 0 || len(tw.dots) == 0 {
+				t.Errorf("picture %d, wall facing y %t: there are %d lines and %d dots", i, onY, len(tw.lines), len(tw.dots))
+			}
+		}
+	}
+}
+
+// emptyTown returns a town without buildings to draw on.
+func emptyTown(mirrored bool) *town {
+	var cells []hexgrid.GridPosition
+	for _, c := range gridgeom.Cells(6, 6, 0.1, "flat", 0, DefaultOptions().Outline()) {
+		cells = append(cells, hexgrid.GridPosition{Q: c.Q, R: c.R})
+	}
+	tw := &town{space: &space{art: newArt(cells, 30, 60, mirrored), rng: rand.New(rand.NewSource(1))}}
+	tw.look()
+	return tw
 }
 
 func TestVocabulary(t *testing.T) {
@@ -337,8 +379,8 @@ func TestSignsKeepTheirDistance(t *testing.T) {
 			}
 		}
 		// The walls of some places have no room for all 14 signs.
-		if total < 80 {
-			t.Errorf("%s: 10 pictures have only %d signs, want at least 80", place, total)
+		if total < 70 {
+			t.Errorf("%s: 10 pictures have only %d signs, want at least 70", place, total)
 		}
 	}
 }

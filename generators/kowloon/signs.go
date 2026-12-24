@@ -1,17 +1,15 @@
 package kowloon
 
-import "github.com/sector-f/hexgrid"
-
 // The shapes of the hanging signs.
 const (
 	// blade is a tall sign that sticks out from the wall.
 	blade = iota
 	// square is a sign with a single letter that sticks out from the wall.
 	square
-	// target is a sign with hexagons inside each other.
-	target
 	// board is a wide sign that lies on the wall.
 	board
+	// image is a sign with a picture. It sticks out from the wall or lies on it.
+	image
 )
 
 const (
@@ -46,7 +44,7 @@ func (t *town) hangSigns(count int) {
 		case n < 2:
 			form = square
 		case n < 4:
-			form = target
+			form = image
 		case n < 6:
 			form = board
 		}
@@ -59,7 +57,8 @@ func (t *town) hangSigns(count int) {
 		if word == "" {
 			word = t.words.pick(MaxWordLength)
 		}
-		text := word
+		text, picture := word, []string(nil)
+		flat := form == board
 		var wide, tall int
 		switch form {
 		case blade:
@@ -70,8 +69,10 @@ func (t *town) hangSigns(count int) {
 		case square:
 			text, size = word[:1], 2+rng.Intn(2)
 			wide, tall = 2*size+4, letterRows*size+4
-		case target:
-			wide, tall = 10, 10
+		case image:
+			picture = pictures[rng.Intn(len(pictures))]
+			flat = rng.Intn(2) == 0
+			wide, tall = len(picture[0])+4, len(picture)+4
 		case board:
 			for size > 1 && rowWidth(len(word), size) > maxRow-4 {
 				size--
@@ -81,7 +82,7 @@ func (t *town) hangSigns(count int) {
 				writing = bulbs
 			}
 		}
-		if size == 1 {
+		if size == 1 && form != image {
 			writing = tubes
 		}
 
@@ -96,7 +97,7 @@ func (t *town) hangSigns(count int) {
 			continue
 		}
 		a0, a1, b0, b1 := at-2, at, 5, 5+wide
-		if form == board {
+		if flat {
 			a0, a1, b0, b1 = at, at+wide, 0, 6
 			if a1 > w.len-2 {
 				continue
@@ -110,7 +111,7 @@ func (t *town) hangSigns(count int) {
 			continue
 		}
 		t.signShapes = append(t.signShapes, outline)
-		if form != target {
+		if form != image {
 			t.words.use(word)
 		}
 		light := 0.75 + 0.25*rng.Float64()
@@ -118,14 +119,16 @@ func (t *town) hangSigns(count int) {
 			light = 0.22
 		}
 		t.signCount++
-		t.hang(w, hanging{form, text, size, writing, mark{t.pick(), signs, light}, a0, a1, b0, b1, z, z + tall})
+		t.hang(w, hanging{form, flat, text, picture, size, writing, mark{t.pick(), signs, light}, a0, a1, b0, b1, z, z + tall})
 	}
 }
 
 // hanging is a sign on a wall.
 type hanging struct {
 	form                   int
+	flat                   bool // lies on the wall
 	text                   string
+	picture                []string
 	size, writing          int
 	mark                   mark
 	a0, a1, b0, b1, z0, z1 int
@@ -136,13 +139,17 @@ func (t *town) hang(w side, h hanging) {
 	t.newObject()
 	w.add(h.a0, h.a1, h.b0, h.b1, h.z0, h.z1, m.at(m.light*0.8))
 	f := w.flank(h.a1, h.b0, h.b1, h.z0, h.z1)
-	if h.form == board {
+	detail := m
+	if h.form == image {
+		detail.color = t.pick()
+	}
+	if h.flat {
 		f = w.front(h.a0, h.a1, h.b1, h.z0, h.z1)
 	}
 	t.later(func() {
 		switch {
-		case h.form == target:
-			t.dot3(m, f.at(5, 5), 4, hexgrid.ComponentStyleTriple)
+		case h.form == image:
+			t.drawPicture(f, h.picture, m, detail, h.writing != tubes)
 		case h.form == board:
 			t.rect(m.at(m.light*0.4), f, 1, 1, f.w-1, f.h-1)
 			t.write(f, m, h.text, h.size, h.writing, false)
@@ -152,7 +159,7 @@ func (t *town) hang(w side, h hanging) {
 			}
 			t.write(f, m, h.text, h.size, h.writing, true)
 		}
-		if h.form == board {
+		if h.flat {
 			return
 		}
 		// Two brackets hold the sign.
@@ -163,7 +170,7 @@ func (t *town) hang(w side, h hanging) {
 		}
 	})
 	wide := h.b1 - h.b0
-	if h.form == board {
+	if h.flat {
 		wide = h.a1 - h.a0
 	}
 	for z := h.z0 + 4; z < h.z1; z += 8 {

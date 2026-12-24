@@ -34,7 +34,7 @@ About half of the pictures are mirrored. The traffic keeps to the left, as in Ho
 
 ## The signs
 
-Each seed invents an alphabet of 26 letters. Every letter consists of a few straight strokes on a grid of three by five points, and it stands for a letter from A to Z. The signs spell real words, such as HOTEL or NOODLES, so you can decipher them. A square sign shows only the first letter of a word.
+Each seed invents an alphabet of 26 letters. Every letter consists of a few straight strokes on a grid of three by five points, and it stands for a letter from A to Z. The signs spell real words, such as HOTEL or NOODLES, so you can decipher them. A square sign shows only the first letter of a word. Some signs show a picture instead, such as a fish, a bowl of noodles, or a cocktail.
 
 `--words` replaces the built-in list with your own words of up to 10 letters:
 

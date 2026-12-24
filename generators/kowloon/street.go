@@ -250,10 +250,13 @@ func (t *town) table(x, y int) {
 	color := t.pick()
 	t.newObject()
 	t.add(v3{x + 2, y + 1, 0}, v3{x + 7, y + 5, 3}, mark{base, scenery, 0.45})
+	// The parasol has steps, like the roof of the temple.
+	for i := range 3 {
+		t.add(v3{x + i, y - 1 + i, 10 + i}, v3{x + 9 - i, y + 8 - i, 11 + i}, mark{color, scenery, 0.9})
+	}
 	t.shine(v3{x + 4, y + 7, 5}, color, 12)
 	t.later(func() {
-		t.dot3(mark{color, scenery, 0.9}, v3{x + 4, y + 3, 13}, 3.4, hexgrid.ComponentStyleTriple)
-		t.line3(mark{color, scenery, 0.6}, v3{x + 4, y + 3, 3}, v3{x + 4, y + 3, 9})
+		t.line3(mark{color, scenery, 0.6}, v3{x + 4, y + 3, 3}, v3{x + 4, y + 3, 10})
 		for _, p := range []v3{{x + 1, y + 7, 1}, {x + 5, y + 7, 1}, {x + 9, y + 2, 1}} {
 			t.dot3(mark{color, scenery, 0.6}, p, 0.8, filled)
 		}
