@@ -35,6 +35,9 @@ type town struct {
 	// dist returns how far a point of the ground is from the walls, and how far
 	// along them. It is nil if the picture shows no ground.
 	dist func(x, y int) (int, int)
+	// cityBehind reports whether a skyline rises where x is below 0. The ground there
+	// is not a part of the place.
+	cityBehind bool
 	// road reports whether there is a road with traffic.
 	road bool
 	// keepOff reports whether a point is no place to stand on. It can be nil.
@@ -60,7 +63,13 @@ type town struct {
 // camera is where the origin of a place is in the picture, as fractions of half a
 // canvas with the usual height: to the right of its center and below it. On a low
 // canvas, the origin is at most ground half canvases above the bottom.
-type camera struct{ right, down, ground float64 }
+type camera struct {
+	right, down, ground float64
+	// front is how far below the origin the things in front of the walls reach, in half
+	// rows. On a high canvas, this point stays where it is on a usual one, so that the
+	// picture shows more of the walls instead of an empty field in front.
+	front float64
+}
 
 // usualRows is the height of a canvas, in half rows from its center to its edges, that
 // suits the positions of the cameras.
@@ -71,25 +80,28 @@ const usualRows = 168
 // the room.
 func (c camera) origin(w, h int) (int, int) {
 	size := float64(h) / usualRows
-	ground := float64(h) * (1 - c.down)
+	ground := usualRows * (1 - c.down)
 	if size < 1 {
-		ground = min(usualRows*(1-c.down)*math.Pow(size, 0.3), c.ground*float64(h))
+		ground = min(ground*math.Pow(size, 0.3), c.ground*float64(h))
+	} else {
+		front := min(c.front, ground)
+		ground = front + (ground-front)*size
 	}
 	x, y := int(c.right*float64(w)), h-int(ground)
 	return x, y + (x+y)&1
 }
 
 var cameras = map[string]camera{
-	PlaceAlley:        {0, 0.28, 1.15},
-	PlaceMarket:       {0, 0, 1.15},
-	PlaceCourtyard:    {0, 0.12, 1.15},
-	PlaceCanal:        {0, 0.02, 1.15},
-	PlaceRailway:      {0.2, -0.06, 1.15},
-	PlaceStairs:       {-0.15, 0.12, 1.15},
-	PlaceSideAlley:    {0, 0.25, 0.85},
-	PlaceInsideCorner: {0, 0.3, 1.15},
-	PlaceStreetCorner: {0, 0.45, 0.7},
-	PlaceCutaway:      {0.12, 0.98, 1.15},
+	PlaceAlley:        {0, 0.28, 1.15, 75},
+	PlaceMarket:       {0, 0, 1.15, 100},
+	PlaceCourtyard:    {0, 0.12, 1.15, 120},
+	PlaceCanal:        {0, 0.02, 1.15, 110},
+	PlaceRailway:      {0.2, -0.06, 1.15, 110},
+	PlaceStairs:       {-0.15, 0.12, 1.15, 100},
+	PlaceSideAlley:    {0, 0.25, 0.85, 96},
+	PlaceInsideCorner: {0, 0.3, 1.15, 100},
+	PlaceStreetCorner: {0, 0.45, 0.7, 96},
+	PlaceCutaway:      {0.12, 0.98, 1.15, 0},
 }
 
 // usualView is how much of a wall is visible above the origin on a canvas with the

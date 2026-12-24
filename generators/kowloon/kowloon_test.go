@@ -493,6 +493,42 @@ func TestLowCanvasesHaveSigns(t *testing.T) {
 	}
 }
 
+// TestZoomingOutKeepsTheForegroundInPlace checks that a canvas with more rows shows more
+// of the walls, not a larger empty field in front of the place.
+func TestZoomingOutKeepsTheForegroundInPlace(t *testing.T) {
+	for place, c := range cameras {
+		// below returns which part of the canvas is below the front of the place.
+		below := func(h int) float64 {
+			_, y := c.origin(60, h)
+			return (float64(h-y) - c.front) / float64(2*h)
+		}
+		usual := below(usualRows)
+		for _, h := range []int{usualRows + 30, 2 * usualRows, 4 * usualRows} {
+			if got := below(h); got > usual+0.01 || got < min(usual, 0)-0.01 {
+				t.Errorf("%s: with %d rows, %.3f of the canvas is below the front, want %.3f", place, h, got, usual)
+			}
+		}
+	}
+}
+
+// TestNoGroundBehindTheCity checks that the paving ends at the walls, so that it does not
+// show in the sky.
+func TestNoGroundBehindTheCity(t *testing.T) {
+	t.Parallel()
+	for _, place := range []string{PlaceMarket, PlaceCourtyard, PlaceCanal, PlaceRailway, PlaceStairs, PlaceInsideCorner} {
+		o := testOptions(place, 3)
+		o.Scale = 0.6
+		o.Canvas = o.Canvas.Design()
+		town := testTown(t, o)
+		for _, s := range town.groundSpots() {
+			if s.p.x < 0 {
+				t.Errorf("%s: there is ground at %v, behind the walls", place, s.p)
+				break
+			}
+		}
+	}
+}
+
 // TestShapes compares the outlines of boxes with the triangles that they cover.
 func TestShapes(t *testing.T) {
 	rng := rand.New(rand.NewSource(1))

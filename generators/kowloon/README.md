@@ -65,6 +65,7 @@ A trace near a sign or a lamp takes its color. The lights also reflect on the gr
 A few combinations are worth knowing:
 
 - For a smaller part of the neighborhood with larger parts, increase `--pitch` and `--trace-stroke-width` together, or use `--scale`.
+- To zoom out, use a `--scale` below 1. The street stays where it is in the picture, and the buildings above it show more floors. Increase `--sign-count` as well, because the walls have more room.
 - For a computer wallpaper, use `-W 16 -H 9`. A low canvas shows less of the walls, so it has fewer signs.
 - For a print on paper, use a light background, dark colors, and `--reflections none`.
 

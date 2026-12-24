@@ -456,6 +456,7 @@ func (t *town) furnish(r roof) {
 
 // skyline draws the city behind a low building that faces x.
 func (t *town) skyline(low int) {
+	t.cityBehind = true
 	rng := t.rng
 	highest := t.visible(110) + 20
 	for row, x := 0, -16; row < 3 || low+24*(row-1) < highest && row < 8; row, x = row+1, x-28 {

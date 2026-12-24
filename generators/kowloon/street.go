@@ -349,6 +349,9 @@ func (t *town) groundSpots() []spot {
 			}
 			z := f.plane
 			s := spot{p: v3{(c - t.c0 + v - t.v0 + 2*z) / 2, (v - t.v0 + 2*z - c + t.c0) / 2, z}, d: -1}
+			if t.cityBehind && s.p.x < 0 {
+				continue
+			}
 			if z == 0 {
 				s.d, s.a = t.dist(s.p.x, s.p.y)
 			}
