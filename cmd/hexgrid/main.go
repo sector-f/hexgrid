@@ -1,5 +1,5 @@
-// Command hexgrid generates hexagonal artwork as SVG files, and it serves web
-// interfaces for the generators.
+// Command hexgrid generates hexagonal artwork as SVG files, it renders designs as
+// lit screens, and it serves web interfaces for the generators.
 //
 // All dimensional options are expressed in inches, except the label font size,
 // which is expressed in points, and the landscape generator's world, which is
@@ -24,6 +24,7 @@ import (
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/motherboardcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/pcbcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/pulsecmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/screencmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/serpentcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/servecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/sigilcmd"
@@ -40,7 +41,7 @@ func newRootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "hexgrid",
 		Short: "Generate hexagonal artwork as SVG",
-		Long:  "hexgrid generates hexagonal circuit-board, PCB, motherboard, routed-board, district-map, isometric-city, control-console, exploded-machine, Truchet-tile, drainage-network, dendrite, data-vault, sigil, processor-core, dragon, honeycomb, topographic-map, landscape, fractured-substrate, wavefront-interference, and network-outbreak artwork as SVG files.",
+		Long:  "hexgrid generates hexagonal circuit-board, PCB, motherboard, routed-board, district-map, isometric-city, control-console, exploded-machine, Truchet-tile, drainage-network, dendrite, data-vault, sigil, processor-core, dragon, honeycomb, topographic-map, landscape, fractured-substrate, wavefront-interference, and network-outbreak artwork as SVG files. It can also render a design as a photo of a lit screen.",
 		// Cobra would otherwise print the flag list when generation or file
 		// output fails.
 		SilenceUsage:      true,
@@ -68,6 +69,7 @@ func newRootCommand() *cobra.Command {
 		faultcmd.NewCommand(),
 		pulsecmd.NewCommand(),
 		viruscmd.NewCommand(),
+		screencmd.NewCommand(),
 		servecmd.NewCommand(),
 	)
 	return root

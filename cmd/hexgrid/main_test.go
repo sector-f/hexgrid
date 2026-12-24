@@ -59,7 +59,7 @@ func TestRootCommandPrintsUsage(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", args, err)
 		}
-		for _, want := range []string{"Usage:", "circuit", "pcb", "motherboard", "breakout", "district", "city", "console", "stack", "truchet", "drainage", "dendrite", "vault", "sigil", "core", "serpent", "hive", "contour", "landscape", "fault", "pulse", "virus", "serve"} {
+		for _, want := range []string{"Usage:", "circuit", "pcb", "motherboard", "breakout", "district", "city", "console", "stack", "truchet", "drainage", "dendrite", "vault", "sigil", "core", "serpent", "hive", "contour", "landscape", "fault", "pulse", "virus", "screen", "serve"} {
 			if !strings.Contains(stdout, want) {
 				t.Errorf("%q: usage text is missing %q:\n%s", args, want, stdout)
 			}

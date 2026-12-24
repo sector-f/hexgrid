@@ -1,6 +1,6 @@
 # The `hexgrid` program
 
-`hexgrid` is the command-line program of this repository. It has one subcommand for each generator, which writes one SVG file, and a `serve` subcommand, which runs the web interface and the editor.
+`hexgrid` is the command-line program of this repository. It has one subcommand for each generator, which writes one SVG file. The `screen` subcommand renders a design as a photo of a lit screen, and the `serve` subcommand runs the web interface and the editor.
 
 This document is the reference for the program. It lists the flags of every subcommand, describes the web interface and its API, and explains how the program's source is organized. If you are new to hexgrid, start with the [repository README](../../README.md), which explains the ideas that the flags refer to, and then read the README of the generator that you want to use.
 
@@ -517,6 +517,48 @@ Draws a virus that spreads through a network. See the [virus README](../../gener
 
 The labels need Fontconfig. The generator leaves out any label that would overlap a device, a trace, or another label.
 
+## `hexgrid screen`
+
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console generator writes the second one:
+
+```sh
+./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
+./hexgrid screen console.svg light.svg -o screen.jpg
+```
+
+The subcommand runs `rsvg-convert`, which is part of [librsvg](https://gitlab.gnome.org/GNOME/librsvg). Debian and Ubuntu package it as `librsvg2-bin`, Fedora as `librsvg2-tools`, and Arch Linux and Homebrew as `librsvg`.
+
+A picture of 12.6 by 17.6 inches at 300 DPI takes several seconds and about 1.5 GB of memory. While you adjust the settings, use `--dpi 75` or `--dpi 150`. The picture looks the same apart from the finest details.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-o`, `--output` | `screen.jpg` | File to write, which must end in `.jpg` or `.png`. It records the resolution. |
+| `--dpi` | `300` | Resolution, a multiple of 75 up to 600. |
+| `--seed` | `1` | Selects where the picture is brighter and darker, and where the marks on the glass are. |
+
+These flags set the faults of the picture tube. Each one is independent of the others, and 0 turns it off:
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--aberration` | `0` | Distance between the red or blue light and its place at the left and right edges. A value of `0.008` is visible but subtle. |
+| `--scan-lines` | `0` | How dark the gaps between the scan lines are, from 0 to 1. |
+| `--scan-line-pitch` | `0.033` | Distance between scan lines, at least 2 pixels. |
+| `--blur` | `0.003` | Blur of the whole picture. |
+
+These flags set the light, the glass, and the camera:
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--glow` | `1.25` | Strength of the light around the lit parts. |
+| `--spill` | `0.55` | Share of the wide glow that reaches the areas that give off no light, such as the gaps between panels, from 0 to 1. |
+| `--lines` | `0.9` | Extra light of thin lines, which would otherwise look weak beside the lamps. |
+| `--exposure` | `1` | Brightness of the lit parts. The brightest parts turn white. |
+| `--uneven` | `1` | How much the brightness drifts across the picture, from 0 to 2. |
+| `--ambient` | `1` | Light of the room on the parts that give off no light. |
+| `--reflection` | `1` | Strength of the reflections on the glass. |
+| `--grime` | `1` | Amount of dirt, hairlines, and specks on the glass, from 0 to 2. |
+| `--grain` | `1` | Strength of the noise of the camera. |
+
 ## `hexgrid serve`
 
 `hexgrid serve` runs the web interface. Start it, and then open http://127.0.0.1:8080 in a browser:
@@ -632,6 +674,8 @@ The server runs at most one generation per CPU at a time, across all generators.
 | `internal/<name>cmd/` | One package for each generator subcommand, such as [`internal/circuitcmd/`](internal/circuitcmd). Each package defines its subcommand's flags, passes the options to the generator, and writes the SVG file. |
 | [`internal/optflags/`](internal/optflags) | The definitions of the shared flags, which every generator subcommand uses. |
 | [`internal/flagvalue/`](internal/flagvalue) | The parsers for seeds and comma-separated lists. |
+| [`internal/screencmd/`](internal/screencmd) | The `screen` subcommand. The effect itself is in the [`screen`](../../screen) package. |
+| [`internal/rasterize/`](internal/rasterize) | The conversion of SVGs to pixels, which runs `rsvg-convert`. |
 | [`internal/servecmd/`](internal/servecmd) | The `serve` subcommand: the HTTP routes, the handlers and request type of each page, and the editor's render and import APIs. |
 | [`internal/servecmd/web/`](internal/servecmd/web) | The HTML templates, the scripts in `static/`, and the card images in `images/`. The program embeds these files when you build it. |
 

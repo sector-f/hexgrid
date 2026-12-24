@@ -24,6 +24,8 @@ You need Go 1.26 or later to build the program.
 
 Some images contain text labels. The circuit generator draws labels when you pass `--show-labels`, the virus generator draws them by default, and the editor draws the labels that you add. To size the labels, the program runs `fc-match` from [Fontconfig](https://www.freedesktop.org/wiki/Software/fontconfig/), and it reports an error if `fc-match` is missing. Most Linux distributions install Fontconfig by default, and Homebrew provides it on macOS as the `fontconfig` package. Every image without labels works without Fontconfig.
 
+The [`hexgrid screen`](cmd/hexgrid/README.md#hexgrid-screen) subcommand also needs `rsvg-convert`, which is part of [librsvg](https://gitlab.gnome.org/GNOME/librsvg).
+
 ## Get started
 
 Build the program from the root of the repository:
@@ -232,7 +234,7 @@ The trace starts at the first component, runs east to `(2, 0)`, turns, and runs 
 
 ### Render the light of a scene
 
-`hexgrid.RenderLight` returns a second SVG of the same scene, which shows only the light that its parts give off, on black. A program can combine it with the SVG from `hexgrid.Render` to make a picture of the design as a lit object, such as a screen behind glass.
+`hexgrid.RenderLight` returns a second SVG of the same scene, which shows only the light that its parts give off, on black. The [`screen`](screen) package combines it with the SVG from `hexgrid.Render` to make a picture of the design as a lit screen behind glass. Its `Render` function takes images, so first convert both SVGs to pixels. The [`hexgrid screen`](cmd/hexgrid/README.md#hexgrid-screen) subcommand does both steps.
 
 The `Dimming` field of a component, a trace, or a region sets how much of its light it lacks, from 0 for a fully lit part to 1 for a dark one. It has no effect on `hexgrid.Render`. Only the `console` generator sets it. The parts of the other generators are all fully lit.
 

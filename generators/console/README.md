@@ -69,7 +69,7 @@ The console also records how bright each of its parts is. The normal image does 
 hexgrid console --seed 42 --background-tiles holo -o console.svg --light-output light.svg
 ```
 
-A program can combine the two images into a picture of a lit screen. The main display is the brightest panel. The brightness of the others varies, about one panel in eight is failing, and a few lamps are about to fail. The seed chooses all of this.
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The main display is the brightest panel. The brightness of the others varies, about one panel in eight is failing, and a few lamps are about to fail. The seed chooses all of this.
 
 These flags set how bright the other parts are, from 0 for no light to 1 for as much light as a lamp in the same panel:
 
