@@ -20,7 +20,7 @@ const (
 	// hallHigh is the height of the halls, and wellHigh is that of the stairwells. Their
 	// stairs lead up to stairsHigh.
 	hallHigh   = 26
-	wellHigh   = 24
+	wellHigh   = 28
 	stairsHigh = 12
 	// hallRoom is the width from which a pile has halls and stairwells.
 	hallRoom = 21
@@ -459,10 +459,11 @@ func (r *room) shrine() {
 	r.dots(amber, 1, 0.7, r.p(1, 6, 2), r.p(7, 6, 2), r.p(3, 5, 3), r.p(5, 5, 3))
 }
 
-// stairwell has steps that lead up to a landing with a door in the wall on the left.
+// stairwell has steps that lead up to a landing. Its door is in the back wall, because it
+// leads deeper into the building, while an alley may lie behind the wall on the left.
 func (r *room) stairwell() {
-	const wide, tall = 4, 7 // of the landing and the door
-	r.box(0, wide, 2, 6, 0, stairsHigh)
+	const wide = 6 // of the landing
+	r.box(0, wide, 0, 6, 0, stairsHigh)
 	for k := 1; 2*k < stairsHigh; k++ {
 		r.box(wide+2*k-2, wide+2*k, 2, 6, 0, stairsHigh-2*k)
 	}
@@ -470,7 +471,7 @@ func (r *room) stairwell() {
 	if r.lit {
 		m = mark{r.pick(), scenery, 0.9}
 	}
-	door := r.cut.flank(r.a0, 2-roomDeep, 6-roomDeep, r.z+stairsHigh, r.z+stairsHigh+tall)
+	door := r.front(1, wide-1, 0, stairsHigh, stairsHigh+7)
 	r.later(func() {
 		r.rect(m, door, 0, 0, door.w, door.h)
 		if r.lit {
