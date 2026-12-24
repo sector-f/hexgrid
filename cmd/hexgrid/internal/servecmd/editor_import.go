@@ -279,6 +279,7 @@ func layoutFromScene(scene hexgrid.Scene) (editorRequest, []string, error) {
 				Lines:        t.Lines,
 				HideTerminal: t.HideTerminal,
 				Layer:        i,
+				Dimming:      editorDimming(t.Dimming),
 			})
 			usedByTraces[t.Start] = true
 			if len(t.Path) > 0 {
@@ -367,7 +368,13 @@ func editorComponentFrom(c hexgrid.GridComponent, layer int) editorComponent {
 	if scale == 0 {
 		scale = 1
 	}
-	return editorComponent{Q: c.Position.Q, R: c.Position.R, Style: editorStyleName(c.Style), Scale: scale, Layer: layer}
+	return editorComponent{Q: c.Position.Q, R: c.Position.R, Style: editorStyleName(c.Style), Scale: scale, Layer: layer, Dimming: editorDimming(c.Dimming)}
+}
+
+// editorDimming rounds the dimming of a part of a scene. The page sends the whole
+// layout with each request, and nobody can see the digits that this removes.
+func editorDimming(dimming float64) float64 {
+	return math.Round(dimming*1e4) / 1e4
 }
 
 // layerTitle turns a scene layer's name, such as "inter-cluster", into a

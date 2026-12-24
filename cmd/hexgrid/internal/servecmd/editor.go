@@ -92,25 +92,30 @@ func (p editorPosition) grid() hexgrid.GridPosition {
 
 // editorComponent is one component that the user placed on the grid. Style
 // is "single", "double", "triple", or "filled", Scale is the component's radius scale,
-// and Layer is the index of the layer that draws the component.
+// and Layer is the index of the layer that draws the component. Dimming is how
+// much of its light the component lacks, as in hexgrid.GridComponent. The page
+// keeps the value of an imported design, but it does not show it.
 type editorComponent struct {
-	Q     int     `json:"q"`
-	R     int     `json:"r"`
-	Style string  `json:"style"`
-	Scale float64 `json:"scale"`
-	Layer int     `json:"layer"`
+	Q       int     `json:"q"`
+	R       int     `json:"r"`
+	Style   string  `json:"style"`
+	Scale   float64 `json:"scale"`
+	Layer   int     `json:"layer"`
+	Dimming float64 `json:"dimming,omitempty"`
 }
 
 // editorTrace is one trace that the user drew. It starts at Start and follows
 // Path, as a hexgrid.GridTrace does. Either end can be a component or an empty
 // cell. Layer is the index of the layer that draws the trace. The components at
-// the two ends of the trace can belong to any layer.
+// the two ends of the trace can belong to any layer. Dimming is like that of
+// editorComponent.
 type editorTrace struct {
 	Start        editorPosition   `json:"start"`
 	Path         []editorPosition `json:"path"`
 	Lines        int              `json:"lines"`
 	HideTerminal bool             `json:"hideTerminal"`
 	Layer        int              `json:"layer"`
+	Dimming      float64          `json:"dimming,omitempty"`
 }
 
 // editorLabel is one label that the user placed beside or inside a component.
@@ -396,6 +401,9 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		if c.Layer < 0 || c.Layer >= len(r.Layers) {
 			return hexgrid.Scene{}, fmt.Errorf("component %d belongs to layer %d, which does not exist", i, c.Layer)
 		}
+		if !validDimming(c.Dimming) {
+			return hexgrid.Scene{}, fmt.Errorf("the dimming of component %d must be between 0 and 1", i)
+		}
 		position := hexgrid.GridPosition{Q: c.Q, R: c.R}
 		cell := cellAt[position]
 		if cell == nil {
@@ -406,7 +414,7 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		if _, exists := cell.byLayer[c.Layer]; exists {
 			return hexgrid.Scene{}, fmt.Errorf("multiple components of layer %q occupy grid position (%d, %d)", r.Layers[c.Layer].Name, c.Q, c.R)
 		}
-		cell.byLayer[c.Layer] = hexgrid.GridComponent{Position: position, Style: style, RadiusScale: c.Scale}
+		cell.byLayer[c.Layer] = hexgrid.GridComponent{Position: position, Style: style, RadiusScale: c.Scale, Dimming: c.Dimming}
 		cell.top = max(cell.top, c.Layer)
 	}
 
@@ -418,6 +426,9 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		if t.Lines > maxEditorLines {
 			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d can have at most %d lines", i, maxEditorLines)}
 		}
+		if !validDimming(t.Dimming) {
+			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("the dimming of trace %d must be between 0 and 1", i)}
+		}
 		if len(t.Path) == 0 {
 			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d must contain at least one path position", i)}
 		}
@@ -425,7 +436,7 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		for j, p := range t.Path {
 			path[j] = p.grid()
 		}
-		traces[i] = hexgrid.GridTrace{Start: t.Start.grid(), Path: path, Lines: t.Lines, HideTerminal: t.HideTerminal}
+		traces[i] = hexgrid.GridTrace{Start: t.Start.grid(), Path: path, Lines: t.Lines, HideTerminal: t.HideTerminal, Dimming: t.Dimming}
 	}
 
 	if err := r.checkLabels(cellAt); err != nil {
@@ -471,6 +482,8 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 	scene.Metadata = metadata
 	return scene, nil
 }
+
+func validDimming(dimming float64) bool { return 0 <= dimming && dimming <= 1 }
 
 // editorCell holds the components at one grid position, with at most one
 // component in each layer. The field top is the highest layer that has a

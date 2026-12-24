@@ -1,9 +1,11 @@
 package servecmd
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -22,6 +24,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/district"
 	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/sector-f/hexgrid/generators/fault"
+	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/hive"
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
@@ -225,7 +228,7 @@ func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 			for _, c := range layout.Components {
 				if c.Layer == layer {
 					position := hexgrid.GridPosition{Q: c.Q, R: c.R}
-					gotComponents[position] = hexgrid.GridComponent{Position: position, Style: editorComponentStyles[c.Style], RadiusScale: c.Scale}
+					gotComponents[position] = hexgrid.GridComponent{Position: position, Style: editorComponentStyles[c.Style], RadiusScale: c.Scale, Dimming: c.Dimming}
 				}
 			}
 			want := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
@@ -233,8 +236,7 @@ func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 				if c.RadiusScale == 0 {
 					c.RadiusScale = 1
 				}
-				// The editor does not show or keep the light of the parts.
-				c.Dimming = 0
+				c.Dimming = editorDimming(c.Dimming)
 				want[position] = c
 			}
 			if !reflect.DeepEqual(gotComponents, want) {
@@ -248,12 +250,12 @@ func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 					for i, p := range tr.Path {
 						path[i] = p.grid()
 					}
-					gotTraces = append(gotTraces, hexgrid.GridTrace{Start: tr.Start.grid(), Path: path, Lines: tr.Lines, HideTerminal: tr.HideTerminal})
+					gotTraces = append(gotTraces, hexgrid.GridTrace{Start: tr.Start.grid(), Path: path, Lines: tr.Lines, HideTerminal: tr.HideTerminal, Dimming: tr.Dimming})
 				}
 			}
 			drawnTraces := slices.Clone(wantTraces[layer])
 			for i := range drawnTraces {
-				drawnTraces[i].Dimming = 0
+				drawnTraces[i].Dimming = editorDimming(drawnTraces[i].Dimming)
 			}
 			if !reflect.DeepEqual(gotTraces, drawnTraces) {
 				t.Errorf("%s: layer %d holds %d traces, want the %d of the scene", name, layer, len(gotTraces), len(drawnTraces))
@@ -270,6 +272,80 @@ func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 
 		if got, want := placedLabelSet(t, scene), placedLabelSet(t, original); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: the layout places %d labels, want the %d labels of the scene in the same places", name, len(got), len(want))
+		}
+	}
+}
+
+// TestEditorKeepsLight checks that the light of a console survives the import and
+// the JSON of the layout. The rounding can change a color by one step.
+func TestEditorKeepsLight(t *testing.T) {
+	o := console.DefaultOptions()
+	o.Seed, o.BackgroundTiles = new(int64(4)), genopts.BackgroundTilesHolo
+	original, err := console.GenerateScene(t.Context(), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout, _, err := layoutFromScene(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(layout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, err := decodeEditorRequest(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	scene, err := request.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// dimmings lists the dimming of every part that a scene draws, in order.
+	dimmings := func(scene hexgrid.Scene) []float64 {
+		var all []float64
+		for _, region := range scene.Regions {
+			all = append(all, region.Dimming)
+		}
+		components, traces := drawnByLayer(scene)
+		for i := range components {
+			for _, c := range components[i] {
+				all = append(all, c.Dimming)
+			}
+			for _, trace := range traces[i] {
+				all = append(all, trace.Dimming)
+			}
+		}
+		slices.Sort(all)
+		return all
+	}
+	got, want := dimmings(scene), dimmings(original)
+	if len(got) != len(want) || slices.Max(want) == 0 {
+		t.Fatalf("the layout has %d parts with a dimming, want %d, and some must be dimmed", len(got), len(want))
+	}
+	for i := range got {
+		if math.Abs(got[i]-want[i]) > 1e-4 {
+			t.Fatalf("a part has a dimming of %g, want %g", got[i], want[i])
+		}
+	}
+}
+
+func TestEditorRejectsInvalidDimming(t *testing.T) {
+	for name, change := range map[string]func(r *editorRequest){
+		"component": func(r *editorRequest) { r.Components[0].Dimming = 1.5 },
+		"trace":     func(r *editorRequest) { r.Traces[0].Dimming = -1 },
+		"region":    func(r *editorRequest) { r.Regions[0].Dimming = 2 },
+	} {
+		r := defaultEditorRequest()
+		r.Components = []editorComponent{{Style: "single", Scale: 1}}
+		r.Traces = []editorTrace{{Path: []editorPosition{{Q: 3}}, Lines: 1}}
+		r.Regions = []editorRegion{{Color: "#ffffff", Runs: []editorRegionRun{{0, 0, 1, 1}}}}
+		if _, err := r.scene(); err != nil {
+			t.Fatal(err)
+		}
+		change(&r)
+		if _, err := r.scene(); err == nil || !strings.Contains(err.Error(), "dimming of "+name) {
+			t.Errorf("the error for an invalid %s is %v", name, err)
 		}
 	}
 }

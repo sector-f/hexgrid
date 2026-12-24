@@ -19,10 +19,11 @@ const (
 
 // editorRegion is one region of the design that the editor imported. The user
 // cannot edit the regions, but the background tiles can show them. Runs lists
-// the cells of the region.
+// the cells of the region. Dimming is like that of editorComponent.
 type editorRegion struct {
-	Color string            `json:"color"`
-	Runs  []editorRegionRun `json:"runs"`
+	Color   string            `json:"color"`
+	Runs    []editorRegionRun `json:"runs"`
+	Dimming float64           `json:"dimming,omitempty"`
 }
 
 // editorRegionRun is a row of cells with the same level. It holds the q and r
@@ -42,7 +43,10 @@ func (r editorRequest) sceneRegions() ([]hexgrid.Region, error) {
 		if !paintPattern.MatchString(region.Color) {
 			return nil, fmt.Errorf("the color of region %d must be a hex color or a CSS color name", i)
 		}
-		converted := hexgrid.Region{Color: region.Color}
+		if !validDimming(region.Dimming) {
+			return nil, fmt.Errorf("the dimming of region %d must be between 0 and 1", i)
+		}
+		converted := hexgrid.Region{Color: region.Color, Dimming: region.Dimming}
 		for _, run := range region.Runs {
 			for _, v := range run[:3] {
 				if v != math.Trunc(v) || math.Abs(v) > maxEditorRegionCells {
@@ -71,7 +75,7 @@ func editorRegions(regions []hexgrid.Region) []editorRegion {
 		slices.SortFunc(cells, func(a, b hexgrid.RegionCell) int {
 			return cmp.Or(cmp.Compare(a.Position.R, b.Position.R), cmp.Compare(a.Position.Q, b.Position.Q))
 		})
-		converted := editorRegion{Color: region.Color, Runs: []editorRegionRun{}}
+		converted := editorRegion{Color: region.Color, Runs: []editorRegionRun{}, Dimming: editorDimming(region.Dimming)}
 		for _, c := range cells {
 			q, r := float64(c.Position.Q), float64(c.Position.R)
 			if n := len(converted.Runs); n > 0 {

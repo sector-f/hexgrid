@@ -1388,6 +1388,11 @@ function loadDrawing(layout) {
   }));
   if (!layers.length) layers.push({ name: 'Base', color: '#ffffff', hidden: false, glow: false, glowStyle: 'soft', glowBlurRadius: 0.05, glowOpacity: 0.55 });
   const layerIndex = value => Math.min(Math.max(Math.trunc(Number(value)) || 0, 0), layers.length - 1);
+  // The page does not show the dimming of an imported design, but it keeps it.
+  const dimming = item => {
+    const value = Math.min(Math.max(Number(item.dimming) || 0, 0), 1);
+    return value ? { dimming: value } : {};
+  };
   const position = p => ({ q: Math.trunc(Number(p && p.q)) || 0, r: Math.trunc(Number(p && p.r)) || 0 });
   doc = {
     layers,
@@ -1395,19 +1400,22 @@ function loadDrawing(layout) {
       ...position(c),
       style: ['single', 'double', 'triple', 'filled'].includes(c.style) ? c.style : 'single',
       scale: Number(c.scale) || 1,
-      layer: layerIndex(c.layer)
+      layer: layerIndex(c.layer),
+      ...dimming(c)
     })),
     traces: (Array.isArray(layout.traces) ? layout.traces : []).filter(t => Array.isArray(t.path) && t.path.length).map(t => ({
       start: position(t.start),
       path: t.path.map(position),
       lines: Math.trunc(Number(t.lines)) || 1,
       hideTerminal: !!t.hideTerminal,
-      layer: layerIndex(t.layer)
+      layer: layerIndex(t.layer),
+      ...dimming(t)
     })),
     labels: [],
     regions: (Array.isArray(layout.regions) ? layout.regions : []).filter(region => region && paintPattern.test(region.color)).map(region => ({
       color: region.color,
-      runs: (Array.isArray(region.runs) ? region.runs : []).filter(run => Array.isArray(run) && run.length === 4).map(run => run.map(Number))
+      runs: (Array.isArray(region.runs) ? region.runs : []).filter(run => Array.isArray(run) && run.length === 4).map(run => run.map(Number)),
+      ...dimming(region)
     })),
     frameSource: frameSourceOf(layout.frameSource)
   };
