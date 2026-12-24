@@ -83,7 +83,9 @@ type space struct {
 	view []facet
 	// paint holds what lies on the surfaces, which needs view.
 	paint []func()
-	posts []post
+	// aerials holds what follows paint, because it depends on the lit windows.
+	aerials []func()
+	posts   []post
 }
 
 // post is a lamp that no line may cross.
@@ -236,13 +238,26 @@ func (s *space) line3(m mark, ps ...v3) bool {
 			c, v := float64(a.x+b.x)/2, float64(a.y+b.y)/2
 			depth := float64(p.x+p.y+p.z+n.x+n.y+n.z) / 2
 			t, u := beside(a, b)
-			if s.clear(t, c, v, depth) && s.clear(u, c, v, depth) && s.line(m, a, b) {
+			if s.clear(t, c, v, depth) && s.clear(u, c, v, depth) && s.line(m, a, b, depth) {
 				drawn = true
 			}
 			p = n
 		}
 	}
 	return drawn
+}
+
+// crossesDots reports whether there are dots behind a line from p to q.
+func (s *space) crossesDots(p, q v3) bool {
+	step := v3{sign(q.x - p.x), sign(q.y - p.y), sign(q.z - p.z)}
+	for ; ; p = p.add(step) {
+		if d, ok := s.dots[s.project(p)]; ok && d.depth < float64(p.x+p.y+p.z) {
+			return true
+		}
+		if p == q {
+			return false
+		}
+	}
 }
 
 // dot3 draws a component at a point in space if nothing hides any of it. It reports
@@ -254,7 +269,7 @@ func (s *space) dot3(m mark, p v3, size float64, style hexgrid.ComponentStyle) b
 			return false
 		}
 	}
-	return s.dot(m, q, size, style)
+	return s.dot(m, q, size, style, float64(p.x+p.y+p.z))
 }
 
 // drawEdges draws the visible edges of all boxes.
@@ -293,7 +308,7 @@ func (s *space) drawEdge(a, b pt) {
 	if m.light == 0 {
 		m.color, m.light = s.lit(f.point(c, v))
 	}
-	s.line(m, a, b)
+	s.line(m, a, b, f.depth(c, v))
 }
 
 // point returns the point in space where a facet shows at a point of the picture.

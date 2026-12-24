@@ -389,17 +389,30 @@ func (h *house) pipes(along bool) {
 	})
 }
 
-// aerial puts an aerial on a roof.
+// aerial puts an aerial on a roof, unless it would cross a lit window behind it. A few
+// thin lines would leave hardly anything of the window.
 func (t *town) aerial(p v3, tall int) {
 	d := v3{1, 0, 0}
 	if t.rng.Intn(2) == 0 {
 		d = v3{0, 1, 0}
 	}
-	t.later(func() {
-		t.line3(mark{base, details, 0.5}, p, p.up(tall))
+	t.aerials = append(t.aerials, func() {
+		rods := [][2]v3{{p, p.up(tall)}}
 		for i := range 3 {
 			c := p.up(tall - 1 - 2*i)
-			t.line3(mark{base, details, 0.45}, c.add(d.mul(3-i/2)), c.add(d.mul(i/2-3)))
+			rods = append(rods, [2]v3{c.add(d.mul(i/2 - 3)), c.add(d.mul(3 - i/2))})
+		}
+		for _, rod := range rods {
+			if t.crossesDots(rod[0], rod[1]) {
+				return
+			}
+		}
+		for i, rod := range rods {
+			light := 0.45
+			if i == 0 {
+				light = 0.5
+			}
+			t.line3(mark{base, details, light}, rod[0], rod[1])
 		}
 	})
 }

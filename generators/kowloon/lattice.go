@@ -52,12 +52,15 @@ type dot struct {
 	mark
 	size  float64
 	style hexgrid.ComponentStyle
+	// depth is how near the dot is, like facet.depth.
+	depth float64
 }
 
 const filled = hexgrid.ComponentStyleFilled
 
-// art collects the lines and the dots of the picture. No two of them share an edge
-// or a position, because the first one wins.
+// art collects the lines and the dots of the picture. If two lines share an edge, the
+// nearer one wins, or the first one if they are equally near. A line removes the dots
+// behind it.
 type art struct {
 	// w and h are the numbers of columns and half rows from the center of the
 	// canvas to its edges.
@@ -68,15 +71,17 @@ type art struct {
 	mirrored bool
 
 	lines map[edge]mark
-	dots  map[pt]dot
-	busy  map[pt]bool
+	// depths is how near the lines are, like facet.depth.
+	depths map[edge]float64
+	dots   map[pt]dot
+	busy   map[pt]bool
 	// heads holds the positions of lamps, which no line may cross.
 	heads map[pt]bool
 }
 
 func newArt(cells []hexgrid.GridPosition, w, h int, mirrored bool) *art {
 	a := &art{w: w, h: h, mirrored: mirrored, inside: make(map[pt]bool, len(cells)),
-		lines: map[edge]mark{}, dots: map[pt]dot{}, busy: map[pt]bool{}, heads: map[pt]bool{}}
+		lines: map[edge]mark{}, depths: map[edge]float64{}, dots: map[pt]dot{}, busy: map[pt]bool{}, heads: map[pt]bool{}}
 	for _, c := range cells {
 		p := pt{c.Q, 2*c.R + c.Q}
 		if mirrored {
@@ -95,24 +100,30 @@ func (a *art) cell(p pt) hexgrid.GridPosition {
 	return hexgrid.GridPosition{Q: p.x, R: (p.y - p.x) / 2}
 }
 
-// line draws a line between two neighboring positions.
-func (a *art) line(m mark, p, q pt) bool {
+// line draws a line between two neighboring positions. depth is how near its middle is.
+func (a *art) line(m mark, p, q pt, depth float64) bool {
 	e := edgeBetween(p, q)
-	if _, taken := a.lines[e]; taken || a.heads[p] || a.heads[q] || !a.inside[p] || !a.inside[q] {
+	if _, taken := a.lines[e]; taken && depth <= a.depths[e]+0.01 || a.heads[p] || a.heads[q] || !a.inside[p] || !a.inside[q] {
 		return false
 	}
-	a.lines[e] = m
-	a.busy[p], a.busy[q] = true, true
+	a.lines[e], a.depths[e] = m, depth
+	for _, end := range []pt{p, q} {
+		a.busy[end] = true
+		// The ends of the line are up to 1 nearer or farther than its middle.
+		if d, ok := a.dots[end]; ok && depth > d.depth+1.01 {
+			delete(a.dots, end)
+		}
+	}
 	return true
 }
 
 // dot draws a component at p.
-func (a *art) dot(m mark, p pt, size float64, style hexgrid.ComponentStyle) bool {
+func (a *art) dot(m mark, p pt, size float64, style hexgrid.ComponentStyle, depth float64) bool {
 	if a.busy[p] || !a.inside[p] {
 		return false
 	}
 	a.busy[p] = true
-	a.dots[p] = dot{m, size, style}
+	a.dots[p] = dot{m, size, style, depth}
 	return true
 }
 

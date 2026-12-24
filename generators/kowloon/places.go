@@ -3,6 +3,7 @@ package kowloon
 import (
 	"math"
 	"math/rand"
+	"slices"
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/genutil"
@@ -165,7 +166,7 @@ func (t *town) draw() {
 	t.look()
 	t.drawBulbs()
 	t.drawEdges()
-	for _, paint := range t.paint {
+	for _, paint := range slices.Concat(t.paint, t.aerials) {
 		paint()
 	}
 	t.drawGround()

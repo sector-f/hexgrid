@@ -300,6 +300,34 @@ func emptyTown(mirrored bool) *town {
 	return tw
 }
 
+// TestNearerLinesWin hangs a string in front of an edge and of some dots that were
+// drawn before it.
+func TestNearerLinesWin(t *testing.T) {
+	tw := emptyTown(false)
+	far, near := mark{accent, scenery, 1}, mark{third, lamps, 1}
+	string3 := func(m mark, up int) { // points that differ by v3{1, 1, 1} look the same
+		tw.line3(m, v3{up, up, up}, v3{10 + up, up, up})
+	}
+	tw.dot3(far, v3{4, 0, 0}, 0.5, filled)
+	string3(far, 0)
+	if d := tw.dots[tw.project(v3{4, 0, 0})]; d.mark != far {
+		t.Errorf("a line removes a dot on the same surface")
+	}
+	string3(near, 5)
+	string3(far, 2)
+	if len(tw.lines) != 10 {
+		t.Errorf("there are %d lines, want 10", len(tw.lines))
+	}
+	for e, m := range tw.lines {
+		if m != near {
+			t.Errorf("the line at %v has the mark %v, want the one in front", e, m)
+		}
+	}
+	if len(tw.dots) != 0 {
+		t.Errorf("%d dots behind the line remain", len(tw.dots))
+	}
+}
+
 func TestVocabulary(t *testing.T) {
 	v := newVocabulary([]string{"TEA", "BAR", "HOTEL"}, rand.New(rand.NewSource(1)))
 	seen := map[string]int{}
