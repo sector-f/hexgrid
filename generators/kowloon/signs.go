@@ -59,6 +59,7 @@ func (t *town) hangSigns(count int) {
 		if word == "" {
 			word = t.words.pick(MaxWordLength)
 		}
+		text := word
 		var wide, tall int
 		switch form {
 		case blade:
@@ -67,7 +68,7 @@ func (t *town) hangSigns(count int) {
 			}
 			wide, tall = 2*size+4, columnHeight(len(word), size)
 		case square:
-			word, size = word[:1], 2+rng.Intn(2)
+			text, size = word[:1], 2+rng.Intn(2)
 			wide, tall = 2*size+4, letterRows*size+4
 		case target:
 			wide, tall = 10, 10
@@ -109,7 +110,7 @@ func (t *town) hangSigns(count int) {
 			continue
 		}
 		t.signShapes = append(t.signShapes, outline)
-		if form == blade || form == board { // the others show no whole word
+		if form != target {
 			t.words.use(word)
 		}
 		light := 0.75 + 0.25*rng.Float64()
@@ -117,14 +118,14 @@ func (t *town) hangSigns(count int) {
 			light = 0.22
 		}
 		t.signCount++
-		t.hang(w, hanging{form, word, size, writing, mark{t.pick(), signs, light}, a0, a1, b0, b1, z, z + tall})
+		t.hang(w, hanging{form, text, size, writing, mark{t.pick(), signs, light}, a0, a1, b0, b1, z, z + tall})
 	}
 }
 
 // hanging is a sign on a wall.
 type hanging struct {
 	form                   int
-	word                   string
+	text                   string
 	size, writing          int
 	mark                   mark
 	a0, a1, b0, b1, z0, z1 int
@@ -144,12 +145,12 @@ func (t *town) hang(w side, h hanging) {
 			t.dot3(m, f.at(5, 5), 4, hexgrid.ComponentStyleTriple)
 		case h.form == board:
 			t.rect(m.at(m.light*0.4), f, 1, 1, f.w-1, f.h-1)
-			t.write(f, m, h.word, h.size, h.writing, false)
+			t.write(f, m, h.text, h.size, h.writing, false)
 		default:
 			if h.writing == tubes && h.size > 1 {
 				t.rect(m.at(m.light*0.35), f, 1, 1, f.w-1, f.h-1)
 			}
-			t.write(f, m, h.word, h.size, h.writing, true)
+			t.write(f, m, h.text, h.size, h.writing, true)
 		}
 		if h.form == board {
 			return
