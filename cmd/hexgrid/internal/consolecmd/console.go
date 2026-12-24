@@ -3,28 +3,20 @@
 package consolecmd
 
 import (
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-
-	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/sceneoutput"
 	"github.com/sector-f/hexgrid/generators/console"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
-// consoleCLIOptions contains the settings of the console subcommand. Output
+// consoleCLIOptions contains the settings of the console subcommand. Files
 // belongs here rather than in console.Options because the generator returns SVG
 // text and performs no file I/O.
 type consoleCLIOptions struct {
-	// Output is the path where the subcommand writes the generated SVG.
-	Output string
-	// LightOutput is the path where the subcommand writes the light of the
-	// console, or an empty string to write none.
-	LightOutput string
+	// Files holds the paths of the files that the subcommand writes.
+	sceneoutput.Files
 	// Generator contains the settings used to generate the SVG contents.
 	Generator console.Options
 }
@@ -40,11 +32,10 @@ type consoleFlags struct {
 // bindConsoleFlags defines the console flags on flags and returns the struct
 // that the flags write into.
 func bindConsoleFlags(flags *pflag.FlagSet) *consoleFlags {
-	f := &consoleFlags{cli: consoleCLIOptions{Output: "console.svg", Generator: console.DefaultOptions()}}
+	f := &consoleFlags{cli: consoleCLIOptions{Files: sceneoutput.Files{Output: "console.svg"}, Generator: console.DefaultOptions()}}
 	opts := &f.cli.Generator
 
-	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
-	flags.StringVar(&f.cli.LightOutput, "light-output", "", "Also write an SVG that shows only the light that each part gives off, to this file.")
+	f.cli.Bind(flags)
 	optflags.BindFixedCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of most panels.", "Color of the panels on alert, and of a few parts of the other panels.")
@@ -93,11 +84,8 @@ func bindConsoleFlags(flags *pflag.FlagSet) *consoleFlags {
 // parse the flag set that bindConsoleFlags received before it calls options.
 func (f *consoleFlags) options() (consoleCLIOptions, error) {
 	opts := f.cli
-	if opts.Output == "" {
-		return opts, errors.New("--output cannot be empty")
-	}
-	if opts.LightOutput != "" && filepath.Clean(opts.LightOutput) == filepath.Clean(opts.Output) {
-		return opts, errors.New("--light-output and --output cannot be the same file")
+	if err := opts.Files.Validate(); err != nil {
+		return opts, err
 	}
 	seed, err := flagvalue.ParseSeed(f.seed)
 	if err != nil {
@@ -126,24 +114,7 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := hexgrid.Render(scene)
-		if err != nil {
-			return fmt.Errorf("render console: %w", err)
-		}
-		if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
-			return fmt.Errorf("write output file: %w", err)
-		}
-		if opts.LightOutput == "" {
-			return nil
-		}
-		light, err := hexgrid.RenderLight(scene)
-		if err != nil {
-			return fmt.Errorf("render the light of the console: %w", err)
-		}
-		if err := os.WriteFile(opts.LightOutput, []byte(light), 0o666); err != nil {
-			return fmt.Errorf("write light output file: %w", err)
-		}
-		return nil
+		return opts.Write(scene, "console")
 	}
 	return cmd
 }

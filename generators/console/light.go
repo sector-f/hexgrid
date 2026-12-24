@@ -1,8 +1,9 @@
 package console
 
 import (
-	"fmt"
 	"math/rand"
+
+	"github.com/sector-f/hexgrid/internal/genutil"
 )
 
 // lightStream selects the random numbers for the light of the panels. It lies far
@@ -42,35 +43,18 @@ func DefaultLight() Light {
 
 // normalize checks l, and it replaces the default light with the zero Light.
 func (l Light) normalize() (Light, error) {
-	for _, item := range []struct {
-		name  string
-		value float64
-	}{
-		{"lamp", l.Lamps},
-		{"connector", l.Connectors},
-		{"panel", l.Panels},
-		{"edge", l.Edges},
-		{"line", l.Lines},
-		{"unpowered", l.Unpowered},
-	} {
-		// The negated comparison also rejects NaN.
-		if !(0 <= item.value && item.value <= 1) {
-			return l, fmt.Errorf("%s light must be between 0 and 1", item.name)
-		}
-	}
-	if l == DefaultLight() {
-		return Light{}, nil
-	}
-	return l, nil
+	return genutil.NormalizeLight(l, DefaultLight(), []genutil.LightPart{
+		{Name: "lamp", Value: l.Lamps},
+		{Name: "connector", Value: l.Connectors},
+		{Name: "panel", Value: l.Panels},
+		{Name: "edge", Value: l.Edges},
+		{Name: "line", Value: l.Lines},
+		{Name: "unpowered", Value: l.Unpowered},
+	})
 }
 
 // orDefault returns l, or the default light if l is the zero Light.
-func (l Light) orDefault() Light {
-	if l == (Light{}) {
-		return DefaultLight()
-	}
-	return l
-}
+func (l Light) orDefault() Light { return genutil.LightOrDefault(l, DefaultLight()) }
 
 // of returns how bright a part of p is. part is its brightness in a panel that is
 // fully lit.

@@ -1,14 +1,10 @@
 package consolecmd
 
 import (
-	"os"
-	"path/filepath"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/sector-f/hexgrid/generators/console"
-	"github.com/sector-f/hexgrid/internal/svgtest"
 	"github.com/spf13/pflag"
 )
 
@@ -112,43 +108,5 @@ func TestConsoleOptionsSupportsEveryOption(t *testing.T) {
 func TestConsoleOptionsRejectsEmptyOutput(t *testing.T) {
 	if _, err := parseConsoleArgs([]string{"--output="}); err == nil {
 		t.Error("expected an error for an empty output path")
-	}
-}
-
-// TestConsoleWritesLight checks that --light-output adds a second file and does
-// not change the first.
-func TestConsoleWritesLight(t *testing.T) {
-	dir := t.TempDir()
-	run := func(args ...string) error {
-		cmd := NewCommand()
-		cmd.SilenceErrors, cmd.SilenceUsage = true, true
-		cmd.SetArgs(append([]string{"--seed=3"}, args...))
-		return cmd.Execute()
-	}
-	read := func(name string) string {
-		t.Helper()
-		data, err := os.ReadFile(filepath.Join(dir, name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return string(data)
-	}
-	path := func(name string) string { return filepath.Join(dir, name) }
-	if err := run("--output=" + path("plain.svg")); err != nil {
-		t.Fatal(err)
-	}
-	if err := run("--output="+path("console.svg"), "--light-output="+path("light.svg")); err != nil {
-		t.Fatal(err)
-	}
-	if read("plain.svg") != read("console.svg") {
-		t.Error("--light-output changes the console")
-	}
-	light := read("light.svg")
-	svgtest.CheckWellFormed(t, light)
-	if light == read("console.svg") || !strings.Contains(light, "fill:#000;stroke:none") {
-		t.Error("the light output does not show the light on black")
-	}
-	if err := run("--output="+path("same.svg"), "--light-output="+path("same.svg")); err == nil {
-		t.Error("expected an error for two outputs with the same path")
 	}
 }
