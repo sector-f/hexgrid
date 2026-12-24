@@ -44,6 +44,7 @@ func TestOutputHashesGolden(t *testing.T) {
 		{"side-alley", func(o *Options) { o.Place = PlaceSideAlley }},
 		{"inside-corner", func(o *Options) { o.Place = PlaceInsideCorner }},
 		{"street-corner", func(o *Options) { o.Place = PlaceStreetCorner }},
+		{"cutaway", func(o *Options) { o.Place = PlaceCutaway }},
 		{"holo", func(o *Options) {
 			o.BackgroundTiles = "holo"
 			o.TileDamage = 0.4

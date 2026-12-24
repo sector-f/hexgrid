@@ -38,12 +38,15 @@ const (
 	PlaceInsideCorner = "inside-corner"
 	// PlaceStreetCorner is a building with a street on two sides.
 	PlaceStreetCorner = "street-corner"
+	// PlaceCutaway is a block of houses that is cut open, so that it shows the rooms
+	// and the alleys inside.
+	PlaceCutaway = "cutaway"
 )
 
 // places lists every place that the seed can choose.
 var places = []string{
 	PlaceAlley, PlaceMarket, PlaceCourtyard, PlaceCanal, PlaceRailway,
-	PlaceStairs, PlaceSideAlley, PlaceInsideCorner, PlaceStreetCorner,
+	PlaceStairs, PlaceSideAlley, PlaceInsideCorner, PlaceStreetCorner, PlaceCutaway,
 }
 
 // Places returns the values of Options.Place, which start with PlaceAuto.
@@ -98,6 +101,8 @@ type Options struct {
 	Place string
 	// SignCount is the number of hanging signs that the generator tries to put on
 	// the walls (0-200). The signs above the shops do not count.
+	// In PlaceCutaway, a third of the signs hang on the outside wall, and the others
+	// hang in the alleys.
 	SignCount int
 	// Busyness is how much of the walls is busy and lit, from 0 to 1. It sets how
 	// many windows are lit, how many shops are open, and how many buildings are

@@ -33,7 +33,7 @@ type town struct {
 	mainWalls, innerWall int
 	roofs                []roof
 	// dist returns how far a point of the ground is from the walls, and how far
-	// along them.
+	// along them. It is nil if the picture shows no ground.
 	dist func(x, y int) (int, int)
 	// road reports whether there is a road with traffic.
 	road bool
@@ -89,6 +89,7 @@ var cameras = map[string]camera{
 	PlaceSideAlley:    {0, 0.25, 0.85},
 	PlaceInsideCorner: {0, 0.3, 1.15},
 	PlaceStreetCorner: {0, 0.45, 0.7},
+	PlaceCutaway:      {0.12, 0.98, 1.15},
 }
 
 // usualView is how much of a wall is visible above the origin on a canvas with the
@@ -113,6 +114,10 @@ func newTown(o Options, place string, cells []hexgrid.GridPosition, w, h int) *t
 		far:      max(150, w+h+20),
 		sky:      (v0+h)/2 + w/2 + 20,
 		red:      reddest(o.colors()),
+	}
+	if place == PlaceCutaway { // it has no ground in front
+		t.cutaway()
+		return t
 	}
 	t.mainWalls = 4
 	ground := t.add(v3{-t.far, -t.far, -1}, v3{t.far, t.far, 0}, mark{base, edges, 0.1})
@@ -144,7 +149,7 @@ func newTown(o Options, place string, cells []hexgrid.GridPosition, w, h int) *t
 	case PlaceStreetCorner:
 		t.streetCorner()
 	}
-	t.hangSigns(o.SignCount)
+	t.hangSigns(o.SignCount, signGap)
 	for _, w := range t.walls {
 		t.build(w)
 	}
@@ -165,11 +170,16 @@ func newTown(o Options, place string, cells []hexgrid.GridPosition, w, h int) *t
 func (t *town) draw() {
 	t.look()
 	t.drawBulbs()
-	t.drawEdges()
-	for _, paint := range slices.Concat(t.paint, t.aerials) {
+	for _, paint := range t.first {
 		paint()
 	}
-	t.drawGround()
+	t.drawEdges()
+	for _, paint := range slices.Concat(t.paint, t.aerials, t.last) {
+		paint()
+	}
+	if t.dist != nil {
+		t.drawGround()
+	}
 }
 
 // lowHeight returns the height of a low building, which has at least the given number

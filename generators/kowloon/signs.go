@@ -17,7 +17,7 @@ const (
 	// of a board. A word that needs more space has smaller letters.
 	maxColumn = 67
 	maxRow    = 46
-	// signGap is the smallest distance between two signs in the picture.
+	// signGap is the usual smallest distance between two signs in the picture.
 	signGap = 3
 	// bigSignTries is how often hangSigns tries to find room for the first sign.
 	bigSignTries = 300
@@ -28,8 +28,8 @@ const (
 	brokenSigns = 0.18
 )
 
-// hangSigns puts signs on the walls.
-func (t *town) hangSigns(count int) {
+// hangSigns puts signs on the walls, at least gap apart in the picture.
+func (t *town) hangSigns(count, gap int) {
 	rng := t.rng
 	for try := 0; try < 600*count && t.signCount < count; try++ {
 		w := t.walls[rng.Intn(min(len(t.walls), t.mainWalls))]
@@ -107,7 +107,7 @@ func (t *town) hangSigns(count int) {
 			continue
 		}
 		outline := w.shape(a0, a1, b0, b1, z, z+tall)
-		if nearAny(outline, t.signShapes, signGap) || nearAny(outline, t.landmarks, 0) {
+		if nearAny(outline, t.signShapes, gap) || nearAny(outline, t.landmarks, 0) {
 			continue
 		}
 		t.signShapes = append(t.signShapes, outline)

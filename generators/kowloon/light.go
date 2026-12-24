@@ -15,7 +15,8 @@ type Light struct {
 	// Lamps is the brightness of the lampposts, lanterns, and headlights.
 	Lamps float64
 	// Scenery is the brightness of what stands in the street: stalls, tables, vans,
-	// boats, trains, shacks, the temple, and the gate.
+	// boats, trains, shacks, the temple, and the gate. It is also the brightness of the
+	// furniture in the rooms of PlaceCutaway.
 	Scenery float64
 	// Edges is the brightness of the edges of the buildings.
 	Edges float64

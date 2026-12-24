@@ -40,4 +40,8 @@ night --seed 5 --place inside-corner -W 12.8 -H 7.2 -o 08-wallpaper.svg
   --reflections none \
   -o 09-paper.svg
 
+night --seed 2 --place cutaway -W 8 -H 11.2 \
+  --base-color '#6a58b0' --accent-color '#3df2b4' --second-color '#ff5fd2' --third-color '#5ab8ff' --lamp-color '#ffd23f' \
+  -o 10-cutaway.svg
+
 rm hexgrid

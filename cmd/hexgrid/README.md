@@ -241,8 +241,8 @@ Draws a crowded neighborhood under neon signs. See the [kowloon README](../../ge
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--place` | `auto` | `alley`, `market`, `courtyard`, `canal`, `railway`, `stairs`, `side-alley`, `inside-corner`, or `street-corner`. With `auto`, the seed chooses one of them. |
-| `--sign-count` | `14` | Number of signs that the generator tries to hang on the walls, from 0 to 200. |
+| `--place` | `auto` | `alley`, `market`, `courtyard`, `canal`, `railway`, `stairs`, `side-alley`, `inside-corner`, `street-corner`, or `cutaway`. With `auto`, the seed chooses one of them. |
+| `--sign-count` | `14` | Number of signs that the generator tries to hang on the walls and in the alleys, from 0 to 200. |
 | `--busyness` | `0.6` | How much of the walls is lit and open, from 0 to 1. |
 | `--reflections` | `faint` | `faint` puts a halftone of small dots on the ground around each light, and `none` leaves it out. |
 | `--words` | built-in list | Words that the signs spell in their invented alphabet, separated by commas. You can repeat the flag. Each word has 1 to 10 letters from A to Z. |

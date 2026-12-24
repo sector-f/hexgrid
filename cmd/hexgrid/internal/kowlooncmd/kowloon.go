@@ -59,7 +59,7 @@ func bindKowloonFlags(flags *pflag.FlagSet) *kowloonFlags {
 	flags.Float64Var(&opts.Light.Windows, "window-light", opts.Light.Windows, "Brightness of the lit windows in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Shops, "shop-light", opts.Light.Shops, "Brightness of the open shops and the doors in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Lamps, "lamp-light", opts.Light.Lamps, "Brightness of the lampposts, lanterns, and headlights in --light-output, from 0 to 1.")
-	flags.Float64Var(&opts.Light.Scenery, "scenery-light", opts.Light.Scenery, "Brightness of the stalls, vans, boats, trains, and landmarks in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Scenery, "scenery-light", opts.Light.Scenery, "Brightness of the stalls, vans, boats, trains, landmarks, and furniture in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Edges, "edge-light", opts.Light.Edges, "Brightness of the edges of the buildings in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Details, "detail-light", opts.Light.Details, "Brightness of the pipes, balconies, aerials, and dark windows in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Ground, "ground-light", opts.Light.Ground, "Brightness of the paving, the road markings, and the ripples in --light-output, from 0 to 1.")

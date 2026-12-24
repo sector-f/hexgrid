@@ -32,6 +32,9 @@ type box struct {
 	mark mark
 	// wet marks the ground, which shows markings and reflections.
 	wet bool
+	// cut marks a part of a cut through the houses. The faces of such boxes along the
+	// cut are one surface.
+	cut bool
 	// object is the thing that the box belongs to, for the background tiles.
 	object int
 }
@@ -81,8 +84,9 @@ type space struct {
 	object int
 	// view holds the nearest facet in each triangle of the picture.
 	view []facet
-	// paint holds what lies on the surfaces, which needs view.
-	paint []func()
+	// paint holds what lies on the surfaces, which needs view. first holds what comes
+	// before the edges of the boxes, and last holds what fills the rest of a surface.
+	paint, first, last []func()
 	// aerials holds what follows paint, because it depends on the lit windows.
 	aerials []func()
 	posts   []post
@@ -291,7 +295,7 @@ func (s *space) drawEdges() {
 func (s *space) drawEdge(a, b pt) {
 	t, u := beside(a, b)
 	f, g := s.facetAt(t), s.facetAt(u)
-	if f == g {
+	if f == g || s.isCut(f) && s.isCut(g) {
 		return
 	}
 	c, v := float64(a.x+b.x)/2-float64(s.c0), float64(a.y+b.y)/2-float64(s.v0)
@@ -309,6 +313,11 @@ func (s *space) drawEdge(a, b pt) {
 		m.color, m.light = s.lit(f.point(c, v))
 	}
 	s.line(m, a, b, f.depth(c, v))
+}
+
+// isCut reports whether a facet is a part of the surface of a cut, which faces y.
+func (s *space) isCut(f facet) bool {
+	return f != nothing && f.face == faceY && f.plane == 0 && s.boxes[f.box].cut
 }
 
 // point returns the point in space where a facet shows at a point of the picture.

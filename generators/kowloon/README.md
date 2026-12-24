@@ -16,7 +16,7 @@ hexgrid kowloon --seed 42 --background '#07070f' --accent-glow -o kowloon.svg
 
 ## Places
 
-By default, the seed chooses one of nine places. `--place` sets it:
+By default, the seed chooses one of ten places. `--place` sets it:
 
 | Place | What you see |
 | --- | --- |
@@ -29,6 +29,7 @@ By default, the seed chooses one of nine places. `--place` sets it:
 | `side-alley` | An alley that opens between two buildings on a street, with covered bridges across it. |
 | `inside-corner` | A street that turns in front of two walls. |
 | `street-corner` | A building with a street on each side. |
+| `cutaway` | A block that is cut open like a dollhouse, with rooms, shops, and narrow alleys inside. The side that is not cut has balconies and signs. |
 
 About half of the pictures are mirrored. The traffic keeps to the left, as in Hong Kong, in all of them.
 
@@ -55,7 +56,7 @@ A trace near a sign or a lamp takes its color. The lights also reflect on the gr
 | Flag | Default | Effect |
 | --- | --- | --- |
 | `--place` | `auto` | Sets the place. |
-| `--sign-count` | `14` | Sets how many signs the generator tries to hang on the walls. It hangs fewer if there is no room. |
+| `--sign-count` | `14` | Sets how many signs the generator tries to hang on the walls. It hangs fewer if there is no room. In the cutaway, a third of them hang on the outside wall, and the rest hang in the alleys. |
 | `--busyness` | `0.6` | Sets how much of the walls is lit and open, from 0 to 1. |
 | `--reflections` | `faint` | Sets the reflections on the ground, `faint` or `none`. |
 | `--words` | built-in list | Sets the words on the signs. |
@@ -89,7 +90,7 @@ These flags set how bright the parts are, from 0 for no light to 1 for fully lit
 | `--window-light` | `0.45` | The lit windows. |
 | `--shop-light` | `0.6` | The open shops and the doors. |
 | `--lamp-light` | `1` | The lampposts, lanterns, and headlights. |
-| `--scenery-light` | `1` | The stalls, vans, boats, trains, and landmarks. |
+| `--scenery-light` | `1` | The stalls, vans, boats, trains, and landmarks, and the furniture in the cutaway. |
 | `--edge-light` | `0.5` | The edges of the buildings. |
 | `--detail-light` | `0.5` | The pipes, balconies, aerials, and dark windows. |
 | `--ground-light` | `0.5` | The paving, the road markings, and the ripples. |

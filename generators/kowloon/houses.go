@@ -89,11 +89,20 @@ func (t *town) build(w side) {
 		if a+wide > w.len-12 {
 			wide = w.len - a
 		}
-		if t.seen(w.p(a, 0, w.base(a)), -40) || t.seen(w.p(a+wide, 0, w.top), -40) || t.seen(w.p(a, 0, w.top/2), -40) {
+		if t.seesWall(w, a, wide) {
 			t.house(w, a, wide)
 		}
 		a += wide
 	}
+}
+
+// seesWall reports whether the canvas shows a part of a wall, or almost does.
+func (t *town) seesWall(w side, a, wide int) bool {
+	if w.base(a) < 0 { // the outside wall of a cutaway is higher and lower than the canvas
+		x := t.project(w.p(a, 0, 0)).x
+		return max(x, -x) < t.w+40
+	}
+	return t.seen(w.p(a, 0, w.base(a)), -40) || t.seen(w.p(a+wide, 0, w.top), -40) || t.seen(w.p(a, 0, w.top/2), -40)
 }
 
 // house is the part of a wall that one building fills.
@@ -122,7 +131,7 @@ func (t *town) house(w side, a0, wide int) {
 		h.style = dark
 	}
 	t.newObject()
-	w.addPlain(a0, a0+wide, -4, h.out, 0, h.height)
+	w.addPlain(a0, a0+wide, -4, h.out, min(0, w.base(a0)), h.height)
 	h.wall = w.front(a0, a0+wide, h.out, 0, h.height)
 	h.groundFloor()
 

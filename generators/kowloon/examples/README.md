@@ -4,7 +4,7 @@ These images show the `kowloon` generator. `generate.sh` builds `hexgrid` and re
 
 ## Default options
 
-`hexgrid kowloon --seed 42` uses the default colors and a transparent background. The seed chose a street corner.
+`hexgrid kowloon --seed 42` uses the default colors and a transparent background. The seed chose the stairs.
 
 ![Default options](01-defaults.svg)
 
@@ -55,3 +55,9 @@ A wide canvas shows more of the street and less of the walls.
 Dark lines on a light background suit a print on paper.
 
 ![Paper](09-paper.svg)
+
+## Cutaway
+
+The block is cut open, so it shows the rooms and the alleys inside. The wall on the other side of the corner is whole.
+
+![Cutaway](10-cutaway.svg)

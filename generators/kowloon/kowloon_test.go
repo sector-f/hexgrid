@@ -463,9 +463,14 @@ func TestSignsKeepTheirDistance(t *testing.T) {
 				}
 			}
 		}
-		// The walls of some places have no room for all 14 signs.
-		if total < 70 {
-			t.Errorf("%s: 10 pictures have only %d signs, want at least 70", place, total)
+		// The walls of some places have no room for all 14 signs, and a cutaway has
+		// room only in its alleys.
+		want := 70
+		if place == PlaceCutaway {
+			want = 50
+		}
+		if total < want {
+			t.Errorf("%s: 10 pictures have only %d signs, want at least %d", place, total, want)
 		}
 	}
 }
