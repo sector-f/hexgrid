@@ -21,6 +21,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/fault"
 	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/hive"
+	"github.com/sector-f/hexgrid/generators/kowloon"
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
@@ -58,6 +59,7 @@ var sceneImporters = map[string]sceneImporter{
 		}),
 	"motherboard": importerFor("motherboard", motherboard.OptionsFromMetadata, motherboard.ErrAlgorithmVersionMismatch, checkMotherboardLimits, motherboard.GenerateScene),
 	"city":        importerFor("city", city.OptionsFromMetadata, city.ErrAlgorithmVersionMismatch, checkCityLimits, city.GenerateScene),
+	"kowloon":     importerFor("kowloon", kowloon.OptionsFromMetadata, kowloon.ErrAlgorithmVersionMismatch, checkKowloonLimits, kowloon.GenerateScene),
 	"console":     importerFor("console", console.OptionsFromMetadata, console.ErrAlgorithmVersionMismatch, checkConsoleLimits, console.GenerateScene),
 	"stack":       importerFor("stack", stack.OptionsFromMetadata, stack.ErrAlgorithmVersionMismatch, checkStackLimits, stack.GenerateScene),
 	"breakout":    importerFor("breakout", breakout.OptionsFromMetadata, breakout.ErrAlgorithmVersionMismatch, checkBreakoutLimits, breakout.GenerateScene),

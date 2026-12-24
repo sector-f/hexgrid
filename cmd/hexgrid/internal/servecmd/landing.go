@@ -62,6 +62,7 @@ var generatorCategories = []generatorCategory{
 	{Label: "Infrastructure", Generators: []generatorPage{
 		{Name: "district", Title: "District", Color: "#e0399a", Description: "Every district on this city map gets a street grid, a central hub, an industrial zone, or a park."},
 		{Name: "city", Title: "City", Color: "#2bd9e6", Description: "Highways divide an isometric city into downtown towers, housing blocks, factories, server racks, and parks."},
+		{Name: "kowloon", Title: "Kowloon", Color: "#ff2f92", Description: "Neon signs hang above the alleys, stairs, and canals of a crowded neighborhood, and they spell words in an alphabet that nobody knows."},
 		{Name: "vault", Title: "Vault", Color: "#3ddc97", Description: "Hexagonal vaults with mazes between their walls and a highlighted route that shows how someone broke in."},
 		{Name: "virus", Title: "Virus", Color: "#e01b24", Description: "A virus escapes from one workstation and spreads through a simulated network, and its front glows as it moves from subnet to subnet."},
 	}},

@@ -28,6 +28,14 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"kowloon": func() (genopts.Canvas, error) {
+			r, err := decodeKowloonRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 		"console": func() (genopts.Canvas, error) {
 			r, err := decodeConsoleRequest(strings.NewReader(body))
 			if err != nil {

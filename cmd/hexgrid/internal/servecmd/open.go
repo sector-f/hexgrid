@@ -19,6 +19,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/sector-f/hexgrid/generators/fault"
 	"github.com/sector-f/hexgrid/generators/hive"
+	"github.com/sector-f/hexgrid/generators/kowloon"
 	"github.com/sector-f/hexgrid/generators/landscape"
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
@@ -51,6 +52,7 @@ var settingsReaders = map[string]settingsReader{
 	"drainage":    settingsReaderFor("drainage", drainage.OptionsFromMetadata, drainage.ErrAlgorithmVersionMismatch, newDrainageRequest),
 	"fault":       settingsReaderFor("fault", fault.OptionsFromMetadata, fault.ErrAlgorithmVersionMismatch, newFaultRequest),
 	"hive":        settingsReaderFor("hive", hive.OptionsFromMetadata, hive.ErrAlgorithmVersionMismatch, newHiveRequest),
+	"kowloon":     settingsReaderFor("kowloon", kowloon.OptionsFromMetadata, kowloon.ErrAlgorithmVersionMismatch, newKowloonRequest),
 	"landscape":   settingsReaderFor("landscape", landscape.OptionsFromMetadata, landscape.ErrAlgorithmVersionMismatch, newLandscapeRequest),
 	"motherboard": settingsReaderFor("motherboard", motherboard.OptionsFromMetadata, motherboard.ErrAlgorithmVersionMismatch, newMotherboardRequest),
 	"pcb":         settingsReaderFor("pcb", pcb.OptionsFromMetadata, pcb.ErrAlgorithmVersionMismatch, newPCBRequest),

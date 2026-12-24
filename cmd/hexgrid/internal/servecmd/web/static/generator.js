@@ -20,9 +20,9 @@ import { zoomImage } from './zoom.js';
 //   - api is the path of the generator's API, which ends in "/generate". The
 //     page opens an SVG with the path that ends in "/open".
 //   - filename is the name of the file that Save SVG downloads.
-//   - presetInputs maps "base", "accent", and "grid" to the ids of the
-//     color inputs that a color preset fills in. A page without one of
-//     those colors leaves it out.
+//   - presetInputs maps the names of the colors of a preset, such as "base",
+//     "accent", and "grid", to the ids of the color inputs that a color preset
+//     fills in. A page without one of those colors leaves it out.
 //   - syncControls is optional. If the page passes it, it enables or
 //     disables the page's own inputs after each change. It receives an
 //     object with the functions value, number, and checked, each of which

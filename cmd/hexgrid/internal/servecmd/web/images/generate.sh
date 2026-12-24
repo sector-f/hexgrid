@@ -57,6 +57,12 @@ dark='#0b0b16'
   --scale 1.25 --label-font 'DejaVu Sans Mono' \
   -o console.svg
 
+# The kowloon image has a coarse pitch and no reflections, because they would make it
+# far larger than the other cards.
+./hexgrid kowloon --seed 3 -W 10 -H 6 --background "$dark" --place courtyard \
+  --pitch 0.09 --trace-stroke-width 0.016 --reflections none --accent-glow \
+  -o kowloon.svg
+
 ./hexgrid stack --seed 2 -W 10 -H 6 --background "$dark" \
   --base-color '#a48bff' --accent-color '#3df2b4' --accent-glow \
   --structure pair --layer-count 3 \

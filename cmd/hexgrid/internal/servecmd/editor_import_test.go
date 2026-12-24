@@ -26,6 +26,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/fault"
 	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/hive"
+	"github.com/sector-f/hexgrid/generators/kowloon"
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
@@ -61,6 +62,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := city.DefaultOptions()
 			o.Seed = &seed
 			return city.GenerateScene(ctx, o)
+		},
+		"kowloon": func() (hexgrid.Scene, error) {
+			o := kowloon.DefaultOptions()
+			o.Seed = &seed
+			return kowloon.GenerateScene(ctx, o)
 		},
 		"console": func() (hexgrid.Scene, error) {
 			o := console.DefaultOptions()
