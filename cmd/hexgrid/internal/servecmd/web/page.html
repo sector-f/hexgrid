@@ -93,6 +93,7 @@
     }
     .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .section-title:first-child { margin-top: 0; }
+    .settings-group:not([hidden]) ~ .settings-group > .section-title:first-child { margin-top: 22px; }
     .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
     .field { min-width: 0; }
     .field.full { grid-column: 1 / -1; }
@@ -209,6 +210,15 @@
       background: var(--accent);
       box-shadow: 0 0 10px var(--accent);
     }
+    /* The view switch is a row of radio buttons that look like one control. */
+    .view-switch { display: flex; border: 1px solid var(--border); background: var(--panel-raised); }
+    .view-switch label { position: relative; margin: 0; cursor: pointer; }
+    .view-switch label + label { border-left: 1px solid var(--border); }
+    .view-switch input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .view-switch span { display: block; padding: 6px 14px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .view-switch input:hover + span { color: var(--text); }
+    .view-switch input:checked + span { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+    .view-switch input:focus-visible + span { outline: 2px solid var(--text); outline-offset: -2px; }
     #status { min-height: 18px; color: var(--muted); font-size: 12px; text-align: right; }
     #status.error { color: var(--danger); }
     /* The checkerboard shows where the artwork is transparent, and the two
@@ -272,7 +282,11 @@
     .zoom-controls button:hover:not(:disabled) { background-color: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
     .zoom-level { display: grid; place-items: center; min-width: 52px; color: var(--muted); font-size: 11.5px; }
     .empty { max-width: 340px; color: var(--muted); text-align: center; }
-    .footer-note { font-size: 11px; color: var(--muted); }
+    /* The notes of all views share one place, which has room for the longest, so
+       that the preview keeps its size if the view changes. */
+    .footer-notes { display: grid; }
+    .footer-note { grid-area: 1 / 1; font-size: 11px; color: var(--muted); }
+    .footer-note[hidden] { display: block; visibility: hidden; }
     @media (max-width: 900px) {
       main { grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); }
       aside { padding: 14px; }
@@ -292,7 +306,7 @@
         border-top: 1px solid var(--border);
       }
       .canvas { padding: 8px; }
-      .footer-note { display: none; }
+      .footer-notes { display: none; }
       #status { max-width: 55%; }
     }
     @media (prefers-reduced-motion: reduce) {

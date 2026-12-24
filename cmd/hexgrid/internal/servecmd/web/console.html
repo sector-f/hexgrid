@@ -17,6 +17,13 @@
 {{define "baseGlowLabel"}}Enable glow on most panels{{end}}
 {{define "accentGlowLabel"}}Enable glow on the panels on alert{{end}}
 
+{{define "lightHint"}}Each brightness is from 0 to 1, which is as bright as a lamp in the same panel. The panel backgrounds light up only with the Shield or Holo background tiles, which you choose in the design view.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Panels" "Panel backgrounds" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Edges" "Panel edges" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Lines" "Other lines" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Unpowered" "Panels without power" 0 1 0.05)}}{{end}}
+
 {{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">

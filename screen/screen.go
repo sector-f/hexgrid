@@ -15,6 +15,7 @@ import (
 	"image/draw"
 	"math"
 	"math/rand/v2"
+	"sync"
 )
 
 const (
@@ -283,8 +284,12 @@ func (r *renderer) emit() {
 		return max(coarseLight[0].pix[i], coarseLight[1].pix[i], coarseLight[2].pix[i])
 	})
 	w, h := coarseBrightness.w, coarseBrightness.h
-	r.grime = r.clouds(w, h, 1.6, random(grimeStream))
-	gain := fine(adjust(r.clouds(w, h, 2, random(driftStream)), func(_ int, v float32) float32 {
+	var drift *plane
+	var group sync.WaitGroup
+	group.Go(func() { r.grime = r.clouds(w, h, 1.6, random(grimeStream)) })
+	group.Go(func() { drift = r.clouds(w, h, 2, random(driftStream)) })
+	group.Wait()
+	gain := fine(adjust(drift, func(_ int, v float32) float32 {
 		return 1.75 * exposure * (1 + uneven*0.75*(smooth(v, 0.05, 0.95)-0.5))
 	}))
 

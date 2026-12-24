@@ -1,32 +1,21 @@
-package screencmd
+package screenimage
 
 import (
 	"bytes"
 	"encoding/binary"
-	"fmt"
 	"hash/crc32"
 	"image"
 	"image/jpeg"
 	"image/png"
 	"math"
-	"path/filepath"
-	"strings"
 )
 
-// encoderFor returns the function that encodes a picture for a file name. Go's
-// encoders do not store the resolution, which print shops need, so each function
-// adds it.
-func encoderFor(name string) (func(picture image.Image, dpi int) ([]byte, error), error) {
-	switch strings.ToLower(filepath.Ext(name)) {
-	case ".jpg", ".jpeg":
-		return encodeJPEG, nil
-	case ".png":
-		return encodePNG, nil
-	}
-	return nil, fmt.Errorf("the name of the output file must end in .jpg or .png, not %q", filepath.Ext(name))
-}
+// Go's encoders do not store the resolution, which print shops need, so the
+// functions in this file add it.
 
-func encodeJPEG(picture image.Image, dpi int) ([]byte, error) {
+// EncodeJPEG encodes a picture as a JPEG file that records its resolution in
+// pixels per inch.
+func EncodeJPEG(picture image.Image, dpi int) ([]byte, error) {
 	var data bytes.Buffer
 	if err := jpeg.Encode(&data, picture, &jpeg.Options{Quality: 93}); err != nil {
 		return nil, err
@@ -40,7 +29,9 @@ func encodeJPEG(picture image.Image, dpi int) ([]byte, error) {
 	return insert(data.Bytes(), 2, segment), nil
 }
 
-func encodePNG(picture image.Image, dpi int) ([]byte, error) {
+// EncodePNG encodes a picture as a PNG file that records its resolution in pixels
+// per inch.
+func EncodePNG(picture image.Image, dpi int) ([]byte, error) {
 	var data bytes.Buffer
 	encoder := png.Encoder{CompressionLevel: png.BestSpeed}
 	if err := encoder.Encode(&data, picture); err != nil {

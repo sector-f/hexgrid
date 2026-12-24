@@ -48,18 +48,9 @@ func TestScreenFlags(t *testing.T) {
 	}
 }
 
-func TestEncoders(t *testing.T) {
+func TestEncoderFor(t *testing.T) {
 	picture := image.NewRGBA(image.Rect(0, 0, 20, 10))
-	for i := range picture.Pix {
-		picture.Pix[i] = 200
-	}
-	for name, resolution := range map[string][]byte{
-		// The units are pixels per inch.
-		"a.jpg":  {'J', 'F', 'I', 'F', 0, 1, 1, 1, 1, 44, 1, 44},
-		"a.JPEG": {'J', 'F', 'I', 'F', 0, 1, 1, 1, 1, 44, 1, 44},
-		// 300 pixels per inch are 11811 pixels per meter.
-		"a.png": {0, 0, 0, 9, 'p', 'H', 'Y', 's', 0, 0, 0x2e, 0x23, 0, 0, 0x2e, 0x23, 1},
-	} {
+	for name, want := range map[string]string{"a.jpg": "jpeg", "a.JPEG": "jpeg", "a.png": "png"} {
 		encode, err := encoderFor(name)
 		if err != nil {
 			t.Fatal(err)
@@ -68,15 +59,8 @@ func TestEncoders(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !bytes.Contains(data[:min(len(data), 80)], resolution) {
-			t.Errorf("%s does not hold its resolution", name)
-		}
-		decoded, _, err := image.Decode(bytes.NewReader(data))
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-		if decoded.Bounds() != picture.Bounds() {
-			t.Errorf("%s has the bounds %v, want %v", name, decoded.Bounds(), picture.Bounds())
+		if _, format, err := image.Decode(bytes.NewReader(data)); err != nil || format != want {
+			t.Errorf("%s has the format %q (error %v), want %q", name, format, err, want)
 		}
 	}
 	if _, err := encoderFor("a.webp"); err == nil {

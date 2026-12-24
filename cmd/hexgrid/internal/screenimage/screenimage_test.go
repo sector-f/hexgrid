@@ -1,0 +1,63 @@
+package screenimage
+
+import (
+	"bytes"
+	"image"
+	"os/exec"
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid/screen"
+)
+
+func TestEncoders(t *testing.T) {
+	picture := image.NewRGBA(image.Rect(0, 0, 20, 10))
+	for name, test := range map[string]struct {
+		encode     func(image.Image, int) ([]byte, error)
+		resolution []byte
+	}{
+		// The units are pixels per inch.
+		"jpeg": {EncodeJPEG, []byte{'J', 'F', 'I', 'F', 0, 1, 1, 1, 1, 44, 1, 44}},
+		// 300 pixels per inch are 11811 pixels per meter.
+		"png": {EncodePNG, []byte{0, 0, 0, 9, 'p', 'H', 'Y', 's', 0, 0, 0x2e, 0x23, 0, 0, 0x2e, 0x23, 1}},
+	} {
+		data, err := test.encode(picture, 300)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Contains(data[:min(len(data), 80)], test.resolution) {
+			t.Errorf("the %s file does not hold its resolution", name)
+		}
+		decoded, format, err := image.Decode(bytes.NewReader(data))
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if format != name || decoded.Bounds() != picture.Bounds() {
+			t.Errorf("the %s file has the format %s and the bounds %v, want %v", name, format, decoded.Bounds(), picture.Bounds())
+		}
+	}
+}
+
+func TestRender(t *testing.T) {
+	if _, err := exec.LookPath("rsvg-convert"); err != nil {
+		t.Skip("rsvg-convert is not installed")
+	}
+	const start = `<svg viewBox="0 0 1000 2000" width="96" height="192" xmlns="http://www.w3.org/2000/svg">`
+	design, light := []byte(start+`<rect width="1000" height="2000" fill="#333"/></svg>`), []byte(start+`</svg>`)
+	o := screen.DefaultOptions()
+	o.DPI = 75
+	picture, err := Render(t.Context(), design, light, o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if size := picture.Bounds().Size(); size.X != 75 || size.Y != 150 {
+		t.Errorf("the picture has a size of %v, want 75x150", size)
+	}
+	if _, err := Render(t.Context(), design, []byte("text"), o); err == nil || !strings.Contains(err.Error(), "draw the light") {
+		t.Errorf("a broken light gave the error %v, want one that names the light", err)
+	}
+	o.DPI = 80
+	if _, err := Render(t.Context(), design, light, o); err == nil {
+		t.Error("Render accepted invalid options")
+	}
+}

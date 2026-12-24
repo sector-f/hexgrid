@@ -25,13 +25,17 @@ func (s workspace) clouds(w, h int, exponent float64, rng *rand.Rand) *plane {
 	n := 1 << bits.Len(uint(max(side, 64)-1)/2)
 	lowest := float64(side) / float64(min(w, h))
 	waves := make([]complex128, n*n)
-	for y := range n {
-		for x := range n {
-			frequency := math.Hypot(float64(min(x, n-x)), float64(min(y, n-y)))
-			size := math.Pow(max(frequency, lowest), -exponent)
-			waves[y*n+x] = complex(rng.NormFloat64()*size, rng.NormFloat64()*size)
-		}
+	for i := range waves {
+		waves[i] = complex(rng.NormFloat64(), rng.NormFloat64())
 	}
+	s.rows(n, func() func(int) {
+		return func(y int) {
+			for x := range n {
+				frequency := math.Hypot(float64(min(x, n-x)), float64(min(y, n-y)))
+				waves[y*n+x] *= complex(math.Pow(max(frequency, lowest), -exponent), 0)
+			}
+		}
+	})
 	for range 2 {
 		s.rows(n, func() func(int) {
 			return func(y int) { transform(waves[y*n : (y+1)*n]) }
@@ -68,9 +72,13 @@ func (s workspace) clouds(w, h int, exponent float64, rng *rand.Rand) *plane {
 		squares += (float64(v) - mean) * (float64(v) - mean)
 	}
 	deviation := math.Sqrt(squares / float64(len(p.pix)))
-	for i, v := range p.pix {
-		p.pix[i] = float32(1 / (1 + math.Exp(-1.7*(float64(v)-mean)/max(deviation, 1e-300))))
-	}
+	s.rows(h, func() func(int) {
+		return func(y int) {
+			for x, v := range p.row(y) {
+				p.row(y)[x] = float32(1 / (1 + math.Exp(-1.7*(float64(v)-mean)/max(deviation, 1e-300))))
+			}
+		}
+	})
 	return p
 }
 

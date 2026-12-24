@@ -577,6 +577,16 @@ A generator page has a control for every flag of the generator, and it redraws t
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors.
 
+The console page also has a switch above the preview, which chooses between three views. The settings beside the preview change with the view, and the seed stays in all of them:
+
+| View | Preview | Settings | Extra button |
+| --- | --- | --- | --- |
+| **Design** | The image that Save SVG downloads. | The options of the generator. | None |
+| **Light** | The light that each part of the design gives off, which `--light-output` writes. | The brightness of the parts. | **Save light SVG** |
+| **Screen** | The design as a photo of a lit screen, as [`hexgrid screen`](#hexgrid-screen) renders it. | The brightness of the parts, and the settings of `hexgrid screen`. | **Save JPG**, which renders the picture at 300 DPI. |
+
+The Screen view needs `rsvg-convert` on the computer that runs the server. Its preview has a resolution of 75, 150, or 300 DPI, depending on the canvas size, so fine details are sharper in the saved picture.
+
 To zoom the preview, use the mouse wheel, a trackpad pinch, or the + and - keys. Drag the preview to pan it, and press 0 or double-click to fit the whole image in the view again.
 
 ### Editor
@@ -649,6 +659,11 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
+The console API also has these fields:
+
+- `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
+- `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.
+
 If a request fails, the response holds a JSON object whose `error` field describes the problem. The server returns status `400` for an invalid request or a request that exceeds a [limit](#limits), and status `422` if the generator cannot produce an image from valid options.
 
 ### Limits
@@ -662,7 +677,9 @@ The server limits how much work one request can cause. It rejects a request with
 - A count, such as the number of components or districts, exceeds the server's limit for that count.
 - An editor drawing has more than 32 layers or more than 10,000 components, traces, or labels, or it has a trace with more than 8 lines, a component larger than 10 times the component radius, or a label longer than 256 characters.
 
-The server runs at most one generation per CPU at a time, across all generators. Each request has 30 seconds to wait for its turn and to finish. The server returns status `503` if the time runs out while the request waits, and status `504` if the time runs out during generation.
+A picture of the screen view can have at most 40 megapixels. The server rejects a larger one with status `422`.
+
+The server runs at most one generation per CPU at a time, across all generators, and it renders one picture of the screen view at a time. Each request has 30 seconds to wait for its turn and to finish. The server returns status `503` if the time runs out while the request waits, and status `504` if the time runs out during generation.
 
 ## Work on the program
 
@@ -675,6 +692,7 @@ The server runs at most one generation per CPU at a time, across all generators.
 | [`internal/optflags/`](internal/optflags) | The definitions of the shared flags, which every generator subcommand uses. |
 | [`internal/flagvalue/`](internal/flagvalue) | The parsers for seeds and comma-separated lists. |
 | [`internal/screencmd/`](internal/screencmd) | The `screen` subcommand. The effect itself is in the [`screen`](../../screen) package. |
+| [`internal/screenimage/`](internal/screenimage) | The steps from an SVG and its light to a JPEG or PNG file, which the `screen` subcommand and the web interface share. |
 | [`internal/rasterize/`](internal/rasterize) | The conversion of SVGs to pixels, which runs `rsvg-convert`. |
 | [`internal/servecmd/`](internal/servecmd) | The `serve` subcommand: the HTTP routes, the handlers and request type of each page, and the editor's render and import APIs. |
 | [`internal/servecmd/web/`](internal/servecmd/web) | The HTML templates, the scripts in `static/`, and the card images in `images/`. The program embeds these files when you build it. |
@@ -697,6 +715,14 @@ A new generator package in `generators/` needs these additions to the program:
 4. Add an entry to `generatorPages` in [`landing.go`](internal/servecmd/landing.go), so that the first page and the navigation bar list the page.
 5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs.
 6. Add a command that writes `<name>.svg` to the card-image script, and run the script.
+
+If the generator sets the `Dimming` of its parts, its page can also have the Light and Screen views:
+
+1. Embed `viewOptions` in the page's request type, and set it to `defaultViewOptions()` in the default request.
+2. Call `serveView` instead of `serveScene` in the generation handler, and pass it `request.viewOptions`.
+3. Define the `lightFields` and `lightHint` templates in the page's template. The names of the inputs start with `Light.`, as in `Light.Edges`, because `Light` is the field of the generator's `Options` that holds the brightness of the parts.
+
+The shared layout and scripts do the rest. [`console.go`](internal/servecmd/console.go) and [`console.html`](internal/servecmd/web/console.html) are an example.
 
 ### Card images
 

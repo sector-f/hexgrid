@@ -3,12 +3,13 @@
 package screencmd
 
 import (
-	"errors"
 	"fmt"
 	"image"
 	"os"
+	"path/filepath"
+	"strings"
 
-	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/rasterize"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/screenimage"
 	"github.com/sector-f/hexgrid/screen"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -49,6 +50,17 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 	return f
 }
 
+// encoderFor returns the function that encodes a picture for a file name.
+func encoderFor(name string) (func(picture image.Image, dpi int) ([]byte, error), error) {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".jpg", ".jpeg":
+		return screenimage.EncodeJPEG, nil
+	case ".png":
+		return screenimage.EncodePNG, nil
+	}
+	return nil, fmt.Errorf("the name of the output file must end in .jpg or .png, not %q", filepath.Ext(name))
+}
+
 // NewCommand builds the screen subcommand.
 func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
@@ -68,29 +80,15 @@ func NewCommand() *cobra.Command {
 			return err
 		}
 
-		// Draw both SVGs at the same time.
-		var pictures [2]image.Image
-		failures := make(chan error, len(pictures))
-		for i, name := range args {
-			go func() {
-				failures <- func() error {
-					svg, err := os.ReadFile(name)
-					if err != nil {
-						return err
-					}
-					// The effect adds a glow of its own.
-					if pictures[i], err = rasterize.SVG(cmd.Context(), rasterize.WithoutGlow(svg), opts.Screen.DPI); err != nil {
-						return fmt.Errorf("draw %s: %w", name, err)
-					}
-					return nil
-				}()
-			}()
-		}
-		if err := errors.Join(<-failures, <-failures); err != nil {
+		design, err := os.ReadFile(args[0])
+		if err != nil {
 			return err
 		}
-
-		picture, err := screen.Render(cmd.Context(), pictures[0], pictures[1], opts.Screen)
+		light, err := os.ReadFile(args[1])
+		if err != nil {
+			return err
+		}
+		picture, err := screenimage.Render(cmd.Context(), design, light, opts.Screen)
 		if err != nil {
 			return fmt.Errorf("render screen: %w", err)
 		}

@@ -222,6 +222,13 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
 // browser draws the SVG sharply at every zoom. Dragging the image pans,
 // and double-clicking it fits it again.
 export function zoomImage(frame, image) {
+  // The longer side of the design measures 1000 units, whatever the resolution of
+  // the image is. The view therefore stays in place if an image with another
+  // resolution replaces this one.
+  const size = () => {
+    const unit = 1000 / Math.max(image.naturalWidth, image.naturalHeight);
+    return { width: image.naturalWidth * unit, height: image.naturalHeight * unit };
+  };
   image.draggable = false;
   const zoom = createZoom({
     viewport: frame,
@@ -232,13 +239,13 @@ export function zoomImage(frame, image) {
         position: 'absolute',
         maxWidth: 'none',
         maxHeight: 'none',
-        width: image.naturalWidth * view.scale + 'px',
-        height: image.naturalHeight * view.scale + 'px',
+        width: size().width * view.scale + 'px',
+        height: size().height * view.scale + 'px',
         left: view.paddingLeft - view.x * view.scale + 'px',
         top: view.paddingTop - view.y * view.scale + 'px'
       });
     }
   });
-  image.addEventListener('load', () => zoom.setContent(image.naturalWidth, image.naturalHeight));
+  image.addEventListener('load', () => zoom.setContent(size().width, size().height));
   frame.addEventListener('dblclick', () => zoom.reset());
 }

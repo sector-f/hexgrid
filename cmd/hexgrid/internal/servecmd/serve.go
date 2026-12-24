@@ -38,6 +38,11 @@ var (
 
 type generateResponse struct {
 	SVG string `json:"svg"`
+	// Light is the SVG of the light of the design, if the request asks for the light
+	// view.
+	Light string `json:"light,omitempty"`
+	// Image is the JPEG file of the screen view, if the request asks for it.
+	Image []byte `json:"image,omitempty"`
 	// Notices describes the options that the generator adjusted.
 	Notices []string `json:"notices,omitempty"`
 	// Frame describes the automatic texts of the frame, if there is one.
@@ -55,6 +60,8 @@ type pageData struct {
 	// Editor describes the editor, which the navigation bar links to apart
 	// from the generators.
 	Editor generatorPage
+	// Views reports whether the page can show the light view and the screen view.
+	Views bool
 	// Defaults is the default request of the page's API. A generator page
 	// fills its inputs from it, and the editor starts with it if the browser
 	// has no saved layout.
@@ -171,6 +178,7 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 		return
 	}
 
+	_, views := defaults.(interface{ hasViews() })
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := page.Execute(w, pageData{
 		Seed:       strconv.FormatInt(seed, 10),
@@ -178,6 +186,7 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 		Page:       page.Name(),
 		Categories: generatorCategories,
 		Editor:     editorPage,
+		Views:      views,
 		Defaults:   defaults,
 	}); err != nil {
 		log.Printf("render %s template: %v", page.Name(), err)

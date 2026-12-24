@@ -44,6 +44,8 @@ type consoleRequest struct {
 	// frameOptions holds the frame and the wear, which JSON also leaves out when
 	// they are zero. options copies them into Options.
 	frameOptions
+	// viewOptions adds the light view and the screen view to the page.
+	viewOptions
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -54,7 +56,7 @@ type consoleRequest struct {
 // console.DefaultOptions.
 func defaultConsoleRequest() consoleRequest {
 	o := console.DefaultOptions()
-	return consoleRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	return consoleRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
 }
 
 // decodeConsoleRequest reads one JSON request object from body. The fields that
@@ -85,7 +87,7 @@ func handleConsoleGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveScene(w, r, "console image", func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "console image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return console.GenerateScene(ctx, options)
 	})
 }
