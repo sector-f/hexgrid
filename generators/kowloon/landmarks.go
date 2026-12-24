@@ -188,6 +188,8 @@ func (t *town) gate(o v3) {
 // canalBank is where the canal ends and the quay in front of it begins.
 const canalBank = 55
 
+var ripple = mark{base, ground, 0.4}
+
 // canal digs a canal that turns in front of the walls.
 func (t *town) canal() {
 	const quay, bank, water = 13, canalBank, -7
@@ -211,15 +213,11 @@ func (t *town) canal() {
 		for _, d := range []int{quay, bank} {
 			t.line3(stone, v3{far, d, 3}, v3{d, d, 3}, v3{d, far, 3})
 		}
-		for range 900 * (far / 150) * (far / 150) { // ripples
-			x, y, n := rng.Intn(far), rng.Intn(far), 3+rng.Intn(5)
-			if d := min(x, y); d < quay+2 || d > bank-3 {
-				continue
-			}
-			color, light := t.lit(float64(x), float64(y), water)
-			t.line3(mark{color, ground, min(0.5, max(0.3, light*1.3))}, v3{x, y, water}, v3{x + n, y, water})
-		}
 	})
+	// What the ripples must not touch, in addition to the boxes.
+	obstacles := []shape{
+		shapeOf(v3{bank, bank, 0}, v3{far, bank, 3}), shapeOf(v3{bank, bank, 0}, v3{bank, far, 3}),
+	}
 	// A footbridge over the left arm.
 	w := side{s: t.space, o: v3{0, bank + 5, 0}}
 	const wide, start, end = 9, quay + 3, bank - 4
@@ -230,6 +228,7 @@ func (t *town) canal() {
 	}
 	// The railings of the canal stop at the bridge.
 	t.claim(w.p(0, quay-3, 0), w.p(wide, bank+3, 8))
+	obstacles = append(obstacles, w.shape(0, wide, quay-3, bank+3, 0, 8))
 	t.later(func() {
 		for _, a := range []int{0, wide} {
 			for b := start; b <= end; b += 5 {
@@ -250,13 +249,34 @@ func (t *town) canal() {
 	// The boats keep to the left like the vans, and away from the bend. They are far enough
 	// from the bank that its railing does not cross them, and from each other.
 	const near, off = quay + 4, bank - 20
-	t.boat(side{s: t.space, onY: true, o: v3{bank + 4, near, water}}, !t.mirrored)
-	t.boat(side{s: t.space, onY: true, o: v3{bank + 8, off, water}}, t.mirrored)
-	t.boat(side{s: t.space, o: v3{off, bank + 20, water}}, !t.mirrored)
+	obstacles = append(obstacles,
+		t.boat(side{s: t.space, onY: true, o: v3{bank + 4, near, water}}, !t.mirrored),
+		t.boat(side{s: t.space, onY: true, o: v3{bank + 8, off, water}}, t.mirrored),
+		t.boat(side{s: t.space, o: v3{off, bank + 20, water}}, !t.mirrored),
+	)
+	t.later(func() {
+		for _, b := range t.boxes {
+			if !b.wet {
+				obstacles = append(obstacles, shapeOf(b.lo, b.hi))
+			}
+		}
+		for range 900 * (far / 150) * (far / 150) {
+			x, y, n := rng.Intn(far), rng.Intn(far), 3+rng.Intn(5)
+			if d := min(x, y); d < quay+2 || d > bank-3 {
+				continue
+			}
+			// A ripple that ends at a boat or at a railing would look like a rope.
+			p, q := v3{x, y, water}, v3{x + n, y, water}
+			if !nearAny(shapeOf(p, q), obstacles, 2) {
+				t.line3(ripple, p, q)
+			}
+		}
+	})
 }
 
-// boat draws a boat with a cabin that comes toward the viewer or leaves.
-func (t *town) boat(w side, toward bool) {
+// boat draws a boat with a cabin that comes toward the viewer or leaves. It returns the
+// shape of its mast.
+func (t *town) boat(w side, toward bool) shape {
 	color, z := t.pick(), w.o.z
 	hull := func(light float64) mark { return mark{color, scenery, light} }
 	at := func(a int) int { // a counts from the stern
@@ -287,6 +307,7 @@ func (t *town) boat(w side, toward bool) {
 	})
 	t.bulb(color, w.p(at(17), 3, z+12))
 	t.shine(w.p(at(17), 9, z+4), color, 14)
+	return w.shape(at(17), at(17), 3, 3, z+3, z+12)
 }
 
 // railway draws an elevated train that comes out of a building. The track runs in

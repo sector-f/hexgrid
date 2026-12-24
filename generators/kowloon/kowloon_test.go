@@ -643,6 +643,31 @@ func TestRailingDoesNotCrossBoats(t *testing.T) {
 	}
 }
 
+// TestRipplesTouchNothing checks that no ripple seems to be a rope between two things.
+func TestRipplesTouchNothing(t *testing.T) {
+	for seed := int64(1); seed <= 4; seed++ {
+		tw := testTown(t, testOptions(PlaceCanal, seed))
+		ends := map[pt]bool{}
+		for e, m := range tw.lines {
+			if m != ripple {
+				ends[e.a], ends[e.b] = true, true
+			}
+		}
+		count := 0
+		for e, m := range tw.lines {
+			if m != ripple {
+				continue
+			}
+			if count++; ends[e.a] || ends[e.b] {
+				t.Errorf("seed %d: the ripple at %v touches another line", seed, e)
+			}
+		}
+		if count == 0 {
+			t.Errorf("seed %d: there are no ripples", seed)
+		}
+	}
+}
+
 // TestShapes compares the outlines of boxes with the triangles that they cover.
 func TestShapes(t *testing.T) {
 	rng := rand.New(rand.NewSource(1))
