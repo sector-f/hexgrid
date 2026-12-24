@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
 	"github.com/sector-f/hexgrid/generators/console"
@@ -20,6 +22,9 @@ import (
 type consoleCLIOptions struct {
 	// Output is the path where the subcommand writes the generated SVG.
 	Output string
+	// LightOutput is the path where the subcommand writes the light of the
+	// console, or an empty string to write none.
+	LightOutput string
 	// Generator contains the settings used to generate the SVG contents.
 	Generator console.Options
 }
@@ -39,6 +44,7 @@ func bindConsoleFlags(flags *pflag.FlagSet) *consoleFlags {
 	opts := &f.cli.Generator
 
 	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
+	flags.StringVar(&f.cli.LightOutput, "light-output", "", "Also write an SVG that shows only the light that each part gives off, to this file.")
 	optflags.BindFixedCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of most panels.", "Color of the panels on alert, and of a few parts of the other panels.")
@@ -83,6 +89,9 @@ func (f *consoleFlags) options() (consoleCLIOptions, error) {
 	if opts.Output == "" {
 		return opts, errors.New("--output cannot be empty")
 	}
+	if opts.LightOutput != "" && filepath.Clean(opts.LightOutput) == filepath.Clean(opts.Output) {
+		return opts, errors.New("--light-output and --output cannot be the same file")
+	}
 	seed, err := flagvalue.ParseSeed(f.seed)
 	if err != nil {
 		return opts, err
@@ -106,12 +115,26 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := console.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
+		scene, err := console.GenerateScene(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}
+		svgText, err := hexgrid.Render(scene)
+		if err != nil {
+			return fmt.Errorf("render console: %w", err)
+		}
 		if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
 			return fmt.Errorf("write output file: %w", err)
+		}
+		if opts.LightOutput == "" {
+			return nil
+		}
+		light, err := hexgrid.RenderLight(scene)
+		if err != nil {
+			return fmt.Errorf("render the light of the console: %w", err)
+		}
+		if err := os.WriteFile(opts.LightOutput, []byte(light), 0o666); err != nil {
+			return fmt.Errorf("write light output file: %w", err)
 		}
 		return nil
 	}

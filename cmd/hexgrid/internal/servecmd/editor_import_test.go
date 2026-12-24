@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -232,6 +233,8 @@ func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 				if c.RadiusScale == 0 {
 					c.RadiusScale = 1
 				}
+				// The editor does not show or keep the light of the parts.
+				c.Dimming = 0
 				want[position] = c
 			}
 			if !reflect.DeepEqual(gotComponents, want) {
@@ -248,8 +251,12 @@ func TestEditorImportMatchesEveryGenerator(t *testing.T) {
 					gotTraces = append(gotTraces, hexgrid.GridTrace{Start: tr.Start.grid(), Path: path, Lines: tr.Lines, HideTerminal: tr.HideTerminal})
 				}
 			}
-			if !reflect.DeepEqual(gotTraces, wantTraces[layer]) {
-				t.Errorf("%s: layer %d holds %d traces, want the %d of the scene", name, layer, len(gotTraces), len(wantTraces[layer]))
+			drawnTraces := slices.Clone(wantTraces[layer])
+			for i := range drawnTraces {
+				drawnTraces[i].Dimming = 0
+			}
+			if !reflect.DeepEqual(gotTraces, drawnTraces) {
+				t.Errorf("%s: layer %d holds %d traces, want the %d of the scene", name, layer, len(gotTraces), len(drawnTraces))
 			}
 		}
 

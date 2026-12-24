@@ -61,6 +61,18 @@ The generator supports only the pointy orientation, because the panels need hori
 
 The [`hexgrid console` reference](../../cmd/hexgrid/README.md#hexgrid-console) lists every flag, and the [examples](examples/README.md) show the commands for several consoles.
 
+## Light
+
+The console also records how bright each of its parts is. The normal image does not show this, but `--light-output` writes it to a second SVG, in the same place on a black canvas:
+
+```sh
+hexgrid console --seed 42 --background-tiles holo -o console.svg --light-output light.svg
+```
+
+A program can combine the two images into a picture of a lit screen. The main display is the brightest panel. The brightness of the others varies, about one panel in eight is failing, and panels without power are dark. Within a panel, the lamps are brighter than the lines, and a few lamps are about to fail. The seed chooses all of this, and it does not affect the normal image.
+
+From Go, pass the scene that `console.GenerateScene` returns to `hexgrid.RenderLight`.
+
 ## Use the package from Go
 
 ```go

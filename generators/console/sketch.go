@@ -1,6 +1,8 @@
 package console
 
 import (
+	"math/rand"
+
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 )
@@ -178,24 +180,27 @@ func layerFor(p *panel, other bool) int {
 	return baseLayer
 }
 
-func (d *drawing) mark(layer int, at pos, style hexgrid.ComponentStyle, size float64) {
+// mark adds a component. light is how bright it is, from 0 to 1.
+func (d *drawing) mark(layer int, at pos, style hexgrid.ComponentStyle, size, light float64) {
 	l := &d.layers[layer]
-	l.Components = append(l.Components, hexgrid.GridComponent{Position: at, Style: style, RadiusScale: size})
+	l.Components = append(l.Components, hexgrid.GridComponent{Position: at, Style: style, RadiusScale: size, Dimming: 1 - light})
 	d.sizes[at] = size
 }
 
-func (d *drawing) trace(layer int, path []pos, lines int) {
+// trace adds a bundle of traces along a path of neighboring positions. light is how
+// bright they are, from 0 to 1.
+func (d *drawing) trace(layer int, path []pos, lines int, light float64) {
 	l := &d.layers[layer]
-	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: true})
+	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: true, Dimming: 1 - light})
 }
 
-// add draws the parts of s in the colors of p.
-func (d *drawing) add(p *panel, s *sketch) {
+// add draws the parts of s in the colors of p. rng varies the light of the lamps.
+func (d *drawing) add(p *panel, s *sketch, rng *rand.Rand) {
 	for _, c := range s.marks {
-		d.mark(layerFor(p, c.other), c.at, c.style, c.size)
+		d.mark(layerFor(p, c.other), c.at, c.style, c.size, p.partLight(c, rng))
 	}
 	for _, l := range s.lines {
-		d.trace(layerFor(p, l.other), l.path, l.lines)
+		d.trace(layerFor(p, l.other), l.path, l.lines, lineLight*p.light)
 	}
 }
 
@@ -210,7 +215,7 @@ func (d *drawing) frame(p *panel) {
 	}
 	corners := p.corners()
 	for i, from := range corners {
-		d.mark(layerFor(p, false), from, hexgrid.ComponentStyleSingle, cornerSize)
+		d.mark(layerFor(p, false), from, hexgrid.ComponentStyleSingle, cornerSize, frameLight*p.light)
 		if len(corners) == 4 && (i == 1 && p.right.rim != 0 || i == 3 && p.left.rim != 0) {
 			continue
 		}
@@ -222,10 +227,10 @@ func (d *drawing) frame(p *panel) {
 				if p.accent {
 					layer = accentPlugLayer
 				}
-				d.mark(layer, side[j], hexgrid.ComponentStyleFilled, plugSize)
+				d.mark(layer, side[j], hexgrid.ComponentStyleFilled, plugSize, plugLight*p.light)
 			}
 			if plugs[side[j]] || j == len(side)-1 {
-				d.trace(layerFor(p, false), side[start:j+1], 1)
+				d.trace(layerFor(p, false), side[start:j+1], 1, frameLight*p.light)
 				start = j
 			}
 		}

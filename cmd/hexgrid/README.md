@@ -237,6 +237,7 @@ Draws the control console of an unknown machine. See the [console README](../../
 
 | Flag | Default | Description |
 | --- | --- | --- |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/console/README.md#light). |
 | `--arrangement` | `auto` | `mosaic`, `hero`, `core`, `cockpit`, or `rack`. With `auto`, the seed chooses one of them. |
 | `--main-display` | `auto` | What the largest panel shows: `radar`, `diagram`, or `scopes`. With `auto`, the seed chooses. A rack has no main display. |
 | `--panel-count` | `22` | Approximate number of panels, from 1 to 1000. |

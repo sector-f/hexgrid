@@ -203,6 +203,8 @@ type panel struct {
 	kind kind
 
 	accent, unpowered bool
+	// light is how bright the panel is, from 0 to 1.
+	light float64
 	// bay marks a patch bay.
 	bay bool
 	// feeds lists the ends of the traces of each ribbon that is wired to the panel.
