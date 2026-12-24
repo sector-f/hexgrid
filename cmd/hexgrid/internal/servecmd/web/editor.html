@@ -123,6 +123,17 @@
     .layer-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
     .layer-buttons button { padding: 7px 5px; font-size: 10.5px; letter-spacing: .06em; }
 
+    /* Each view has its own save button. The button comes first and the switch
+       last, so that nothing else moves when the view changes. */
+    .editor-actions { display: flex; flex: 0 1 auto; align-self: flex-start; gap: 10px; }
+    .editor-actions .view-switch { flex: 0 0 auto; align-self: flex-start; min-height: 38px; }
+    .check-field:has(input:disabled) { opacity: .45; }
+    /* The buttons of every view fit on one row without the subtitle. */
+    @media (max-width: 1250px) { header .subtitle { display: none; } }
+    @media (max-width: 800px) {
+      .editor-actions { flex-direction: column-reverse; }
+      .editor-actions .view-switch { align-self: flex-end; }
+    }
     #settingsForm { margin-top: 22px; }
     #canvas { padding: 12px; }
     #editor { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
@@ -193,7 +204,6 @@
        stays on one row that scrolls sideways. */
     @media (max-width: 700px) {
       main { grid-template-rows: minmax(340px, 68%) minmax(0, 1fr); }
-      header .subtitle { display: none; }
       .toolbar { flex-wrap: nowrap; padding: 6px 10px; overflow-x: auto; scrollbar-width: thin; }
       .toolbar > *, .tool-options, .tool-options [data-options], #selectionFields { flex: 0 0 auto; flex-wrap: nowrap; }
       .options-title, .statusbar #toolHint { display: none; }
@@ -207,12 +217,14 @@
       <h1>Editor</h1>
       <div class="subtitle">Place components on the hexagonal grid and wire them together with traces.</div>
     </div>
-    <div class="header-actions">
-      {{- template "viewSwitch"}}
-      <button id="openButton" type="button" class="secondary">Open SVG</button>
+    <div class="editor-actions">
+      <div class="header-actions">
       {{- template "viewSaveButtons"}}
+      <button id="openButton" type="button" class="secondary">Open SVG</button>
       <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
       <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>
+      </div>
+      {{- template "viewSwitch"}}
     </div>
   </header>
   <div class="toolbar" role="toolbar" aria-label="Tools and actions">
@@ -304,8 +316,8 @@
         <button id="clearButton" type="button" class="secondary small" title="Erase every component and trace, and keep the settings">Clear</button>
         <button id="resetButton" type="button" class="secondary small" title="Start over with an empty drawing, one layer, and the default settings">Reset</button>
       </div>
-      <div class="toolbar-divider" data-views="design light"></div>
-      <div class="check-field" data-views="design light"><input id="showGuides" type="checkbox" checked><label for="showGuides">Guides</label></div>
+      <div class="toolbar-divider"></div>
+      <div class="check-field"><input id="showGuides" type="checkbox" checked><label for="showGuides">Guides</label></div>
     </div>
   </div>
   <main>

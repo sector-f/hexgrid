@@ -147,6 +147,7 @@ function setStatus(message, isError = false) {
 const views = createViews({
   filename: 'editor.svg',
   changed: () => {
+    el('showGuides').disabled = views.current() === 'screen';
     drawGuides();
     scheduleRender();
   },
