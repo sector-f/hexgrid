@@ -86,7 +86,7 @@ func labelRoom(p *panel, o Options) int {
 // drawLabel adds the label of p with its dot.
 func (d *drawing) drawLabel(p *panel, o Options) {
 	layer, dot := layerFor(p, false), labelDot(p)
-	d.mark(layer, dot, filled, 0.45, d.light.of(p, 1))
+	d.mark(layer, dot, filled, 0.45, d.light.of(p, d.light.Lamps))
 	d.layers[layer].Labels = append(d.layers[layer].Labels, hexgrid.GridLabelRequest{
 		Component:  dot,
 		Candidates: []hexgrid.GridLabelCandidate{{Text: p.label, SideOrder: []int{0}}},

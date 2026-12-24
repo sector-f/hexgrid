@@ -71,16 +71,18 @@ hexgrid console --seed 42 --background-tiles holo -o console.svg --light-output 
 
 The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The main display is the brightest panel. The brightness of the others varies, about one panel in eight is failing, and a few lamps are about to fail. The seed chooses all of this.
 
-These flags set how bright the other parts are, from 0 for no light to 1 for as much light as a lamp in the same panel:
+These flags set how bright the parts of a panel are, from 0 for no light to 1 for fully lit:
 
 | Flag | Default | Part |
 | --- | --- | --- |
+| `--lamp-light` | `1` | The solid hexagons of the instruments and labels. The text of a label is as bright as its lamp. |
+| `--connector-light` | `1` | The solid hexagons where the ribbons between the panels meet their edges. |
 | `--panel-light` | `0.6` | The tiles behind the instruments. Only the `shield` and `holo` tiles give off light. Lower it if the panels look washed out. |
 | `--edge-light` | `1` | The edges of the panels. |
 | `--line-light` | `0.85` | The other lines, and the ribbons. |
 | `--unpowered-light` | `0.4` | The panels without power. Their color is dim, so even at 1 they are darker than the others. |
 
-The light does not affect the normal image, but the metadata records these settings if you change them. If all four are 0, the defaults apply.
+The light does not affect the normal image, but the metadata records these settings if you change them. If all six are 0, the defaults apply.
 
 From Go, pass the scene that `console.GenerateScene` returns to `hexgrid.RenderLight`.
 

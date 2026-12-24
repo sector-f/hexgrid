@@ -11,9 +11,16 @@ import (
 const lightStream = 1 << 20
 
 // Light holds how bright the parts of a console are. Each value is from 0, for a
-// part that gives off no light, to 1, for a part as bright as a lamp in the same
-// panel. The panels themselves also differ in brightness, which the seed chooses.
+// part that gives off no light, to 1, for a part that is fully lit. The panels
+// themselves also differ in brightness, which the seed chooses.
 type Light struct {
+	// Lamps is the brightness of the solid hexagons of the instruments and of the
+	// labels, and of the text of the labels. The lamps also differ in brightness,
+	// which the seed chooses.
+	Lamps float64
+	// Connectors is the brightness of the solid hexagons where the ribbons between
+	// the panels meet their edges.
+	Connectors float64
 	// Panels is the brightness of the tiles behind the instruments. It has an
 	// effect only if BackgroundTiles is BackgroundTilesShield or
 	// BackgroundTilesHolo, because the other tiles give off no light.
@@ -30,7 +37,7 @@ type Light struct {
 
 // DefaultLight returns the default brightness of the parts of a console.
 func DefaultLight() Light {
-	return Light{Panels: 0.6, Edges: 1, Lines: 0.85, Unpowered: 0.4}
+	return Light{Lamps: 1, Connectors: 1, Panels: 0.6, Edges: 1, Lines: 0.85, Unpowered: 0.4}
 }
 
 // normalize checks l, and it replaces the default light with the zero Light.
@@ -39,6 +46,8 @@ func (l Light) normalize() (Light, error) {
 		name  string
 		value float64
 	}{
+		{"lamp", l.Lamps},
+		{"connector", l.Connectors},
 		{"panel", l.Panels},
 		{"edge", l.Edges},
 		{"line", l.Lines},
@@ -63,8 +72,8 @@ func (l Light) orDefault() Light {
 	return l
 }
 
-// of returns how bright a part of p is. part is its brightness relative to the
-// lamps of the panel.
+// of returns how bright a part of p is. part is its brightness in a panel that is
+// fully lit.
 func (l Light) of(p *panel, part float64) float64 {
 	if p.unpowered {
 		return l.Unpowered
@@ -157,5 +166,5 @@ func (l Light) mark(p *panel, m mark, rng *rand.Rand) float64 {
 	if rng.Float64() < wornShare {
 		light = wornLight
 	}
-	return l.of(p, light)
+	return l.of(p, l.Lamps*light)
 }

@@ -69,6 +69,8 @@ func TestConsoleOptionsSupportsEveryOption(t *testing.T) {
 		"--labels=false",
 		"--label-font=Arial",
 		"--label-font-size=9",
+		"--lamp-light=0.5",
+		"--connector-light=0.6",
 		"--panel-light=0.1",
 		"--edge-light=0.2",
 		"--line-light=0.3",
@@ -99,7 +101,7 @@ func TestConsoleOptionsSupportsEveryOption(t *testing.T) {
 	want.VentWeight = 14
 	want.PatchWeight = 15
 	want.Labels, want.LabelFont, want.LabelFontSize = false, "Arial", 9
-	want.Light = console.Light{Panels: 0.1, Edges: 0.2, Lines: 0.3, Unpowered: 0.4}
+	want.Light = console.Light{Lamps: 0.5, Connectors: 0.6, Panels: 0.1, Edges: 0.2, Lines: 0.3, Unpowered: 0.4}
 	want.Pitch, want.ShowBackgroundGrid = 0.3, true
 	want.Seed = new(int64(42))
 	if !reflect.DeepEqual(opts.Generator, want) {

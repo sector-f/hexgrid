@@ -252,7 +252,8 @@ Draws the control console of an unknown machine. See the [console README](../../
 | `--patch-weight` | `2` | The same for panels with loose patch cords. `--wiring patch-bays` ignores it and places its own patch bays. |
 | `--labels` | `true` | Gives most of the larger panels a name. Pass `--labels=false` to turn the labels off. |
 | `--label-font`, `--label-font-size` | `monospace`, `7` | Font family and size, in points, of the labels. |
-| `--panel-light`, `--edge-light`, `--line-light` | `0.6`, `1`, `0.85` | Brightness of the shield or holo tiles, of the edges of the panels, and of the other lines in `--light-output`, from 0 to 1, which is as bright as a lamp in the same panel. |
+| `--lamp-light`, `--connector-light` | `1`, `1` | Brightness of the solid hexagons in `--light-output`, from 0 to 1. Lamps belong to the instruments and labels, and connectors are where the ribbons meet the panels. |
+| `--panel-light`, `--edge-light`, `--line-light` | `0.6`, `1`, `0.85` | Brightness of the shield or holo tiles, of the edges of the panels, and of the other lines in `--light-output`, from 0 to 1. |
 | `--unpowered-light` | `0.4` | Brightness of the panels without power in `--light-output`, from 0 to 1. Their color is dim, so even at 1 they are darker than the others. |
 
 ### `hexgrid stack`

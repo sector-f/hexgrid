@@ -230,7 +230,7 @@ func (d *drawing) frame(p *panel) {
 				if p.accent {
 					layer = accentPlugLayer
 				}
-				d.mark(layer, side[j], hexgrid.ComponentStyleFilled, plugSize, d.light.of(p, 1))
+				d.mark(layer, side[j], hexgrid.ComponentStyleFilled, plugSize, d.light.of(p, d.light.Connectors))
 			}
 			if plugs[side[j]] || j == len(side)-1 {
 				d.trace(layerFor(p, false), side[start:j+1], 1, edges)

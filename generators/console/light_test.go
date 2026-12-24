@@ -53,12 +53,13 @@ func TestSceneRecordsLight(t *testing.T) {
 	o.MinUnpoweredShare, o.MaxUnpoweredShare = 0.3, 0.3
 	o.BackgroundTiles = genopts.BackgroundTilesHolo
 	o.Scale = 1.5
-	o.Light = Light{Panels: 0.25, Edges: 0.5, Lines: 0.125, Unpowered: 0.0625}
+	o.Light = Light{Lamps: 0.75, Connectors: 0.875, Panels: 0.25, Edges: 0.5, Lines: 0.125, Unpowered: 0.0625}
 	scene, err := GenerateScene(t.Context(), o)
 	if err != nil {
 		t.Fatal(err)
 	}
 	unpowered := false
+	var connectors []float64
 	for _, layer := range scene.Layers {
 		var lamps, outlines, lines []float64
 		for _, c := range layer.Components {
@@ -92,10 +93,17 @@ func TestSceneRecordsLight(t *testing.T) {
 			if least := slices.Min(lines); least <= 0 || least > 0.125 {
 				t.Errorf("%s: the darkest line has a light of %g, want that of an instrument", layer.Name, least)
 			}
-			if slices.Max(lamps) <= 0.5 {
-				t.Errorf("%s: the brightest lamp is not brighter than the edges", layer.Name)
+			if most := slices.Max(lamps); most <= 0.5 || most > 0.75 {
+				t.Errorf("%s: the brightest lamp has a light of %g, want more than an edge and at most 0.75", layer.Name, most)
 			}
+		case "base-plugs", "accent-plugs":
+			connectors = append(connectors, lamps...)
 		}
+	}
+	if len(connectors) == 0 {
+		t.Error("the console has no connectors")
+	} else if most := slices.Max(connectors); most <= 0.75 || most > 0.875 {
+		t.Errorf("the brightest connector has a light of %g, want more than a lamp and at most 0.875", most)
 	}
 	if !unpowered {
 		t.Error("the console has no unpowered layer")
@@ -157,7 +165,7 @@ func TestLightDoesNotChangeTheConsole(t *testing.T) {
 
 func TestInvalidLight(t *testing.T) {
 	for _, value := range []float64{-0.1, 1.1, math.NaN()} {
-		for name, light := range map[string]Light{"panel": {Panels: value}, "edge": {Edges: value}, "line": {Lines: value}, "unpowered": {Unpowered: value}} {
+		for name, light := range map[string]Light{"lamp": {Lamps: value}, "connector": {Connectors: value}, "panel": {Panels: value}, "edge": {Edges: value}, "line": {Lines: value}, "unpowered": {Unpowered: value}} {
 			o := DefaultOptions()
 			o.Light = light
 			if err := o.Validate(); err == nil || !strings.Contains(err.Error(), name+" light") {

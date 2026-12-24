@@ -78,7 +78,9 @@ func bindConsoleFlags(flags *pflag.FlagSet) *consoleFlags {
 	flags.StringVar(&opts.LabelFont, "label-font", opts.LabelFont, "Label font family.")
 	flags.Float64Var(&opts.LabelFontSize, "label-font-size", opts.LabelFontSize, "Label font size in points.")
 
-	flags.Float64Var(&opts.Light.Panels, "panel-light", opts.Light.Panels, "Brightness of the shield or holo tiles in --light-output, from 0 to 1, which is as bright as a lamp.")
+	flags.Float64Var(&opts.Light.Lamps, "lamp-light", opts.Light.Lamps, "Brightness of the solid hexagons of the instruments and labels in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Connectors, "connector-light", opts.Light.Connectors, "Brightness of the solid hexagons where the ribbons meet the panels in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Panels, "panel-light", opts.Light.Panels, "Brightness of the shield or holo tiles in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Edges, "edge-light", opts.Light.Edges, "Brightness of the edges of the panels in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Lines, "line-light", opts.Light.Lines, "Brightness of the other lines in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Unpowered, "unpowered-light", opts.Light.Unpowered, "Brightness of the panels without power in --light-output, from 0 to 1. Their color is dim, so even at 1 they are darker than the others.")
