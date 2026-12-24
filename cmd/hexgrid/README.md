@@ -555,7 +555,9 @@ These flags set the light, the glass, and the camera:
 | `--exposure` | `1` | Brightness of the lit parts. The brightest parts turn white. |
 | `--uneven` | `1` | How much the brightness drifts across the picture, from 0 to 2. |
 | `--ambient` | `1` | Light of the room on the parts that give off no light. |
-| `--reflection` | `1` | Strength of the reflections on the glass. |
+| `--reflection` | `1` | Strength of the reflections on the glass. One is a second, faint picture of the screen, and the other is a sheen from the room. |
+| `--reflection-angle` | `55` | Direction in which the glass shifts the second picture, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is down. |
+| `--reflection-distance` | `0.105` | How far the glass shifts the second picture. |
 | `--grime` | `1` | Amount of dirt, hairlines, and specks on the glass, from 0 to 2. |
 | `--grain` | `1` | Strength of the noise of the camera. |
 

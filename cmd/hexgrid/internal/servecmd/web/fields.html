@@ -139,8 +139,11 @@ accentGlowLabel, which label the checkbox that enables the glow.
         <div class="fields">
           {{template "numberField" (number "Screen.Ambient" "Light of the room" 0 100 0.1)}}
           {{template "numberField" (number "Screen.Reflection" "Reflections" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.ReflectionAngle" "Reflection angle (°)" 0 360 5)}}
+          {{template "numberField" (number "Screen.ReflectionDistance" "Reflection offset (in)" 0 5 0.005)}}
           {{template "numberField" (number "Screen.Grime" "Grime (0 to 2)" 0 2 0.1)}}
           {{template "numberField" (number "Screen.Grain" "Camera grain" 0 100 0.1)}}
-        </div>{{end}}
+        </div>
+        <div class="hint">The glass shows a second, faint picture beside the first. An angle of 0 moves it to the right, and 90 moves it down. Raise Reflections to see it more clearly.</div>{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option><option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}

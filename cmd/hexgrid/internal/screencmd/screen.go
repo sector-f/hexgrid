@@ -45,6 +45,8 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 
 	flags.Float64Var(&o.Ambient, "ambient", o.Ambient, "Light of the room on the parts that give off no light.")
 	flags.Float64Var(&o.Reflection, "reflection", o.Reflection, "Strength of the reflections on the glass.")
+	flags.Float64Var(&o.ReflectionAngle, "reflection-angle", o.ReflectionAngle, "Direction in which the glass shifts the reflection of the screen, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is down.")
+	flags.Float64Var(&o.ReflectionDistance, "reflection-distance", o.ReflectionDistance, "How far the glass shifts the reflection of the screen.")
 	flags.Float64Var(&o.Grime, "grime", o.Grime, "Amount of dirt, hairlines, and specks on the glass, from 0 to 2.")
 	flags.Float64Var(&o.Grain, "grain", o.Grain, "Strength of the noise of the camera.")
 	return f

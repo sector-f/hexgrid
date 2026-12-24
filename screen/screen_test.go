@@ -129,6 +129,53 @@ func TestSettings(t *testing.T) {
 	}
 }
 
+// TestReflection checks that the reflection of a lamp lies where the angle and the
+// distance put it, at every resolution.
+func TestReflection(t *testing.T) {
+	for _, dpi := range []int{75, 300} {
+		o := plainOptions(dpi)
+		o.Glow, o.Ambient, o.Reflection = 0, 0, 8
+		for _, test := range []struct{ angle, distance float64 }{
+			{0, 0.5}, {55, 0.105}, {90, 0.31}, {135, 0.333}, {180, 0.25}, {270, 0.4}, {360, 0.2}, {30, 0},
+		} {
+			o.ReflectionAngle, o.ReflectionDistance = test.angle, test.distance
+			design, light := testPictures(dpi)
+			for _, picture := range []*image.RGBA{design, light} {
+				draw.Draw(picture, picture.Rect, image.Black, image.Point{}, draw.Src)
+				lamp := image.Rect(dpi*9/10, dpi*9/10, dpi*11/10, dpi*11/10)
+				draw.Draw(picture, lamp, image.NewUniform(gray), image.Point{}, draw.Src)
+			}
+			with, err := Render(t.Context(), design, light, o)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The reflections of the room depend on the strength, so the picture to
+			// compare with has the reflection of the screen outside the picture.
+			o.ReflectionDistance = 5
+			without, err := Render(t.Context(), design, light, o)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var sum, x, y float64
+			for i := 0; i < len(with.Pix); i += 4 {
+				v := float64(linear[with.Pix[i+2]] - linear[without.Pix[i+2]])
+				sum += v
+				x += v * float64(i%with.Stride/4)
+				y += v * float64(i/with.Stride)
+			}
+			if sum <= 0 {
+				t.Errorf("%d DPI, angle %g, distance %g: there is no reflection", dpi, test.angle, test.distance)
+				continue
+			}
+			sin, cos := math.Sincos(test.angle * math.Pi / 180)
+			gotX, gotY := x/sum/float64(dpi)-1, y/sum/float64(dpi)-1
+			if math.Hypot(gotX-test.distance*cos, gotY-test.distance*sin) > 0.02 {
+				t.Errorf("%d DPI, angle %g, distance %g: the reflection is at %.3f, %.3f, want %.3f, %.3f", dpi, test.angle, test.distance, gotX, gotY, test.distance*cos, test.distance*sin)
+			}
+		}
+	}
+}
+
 func TestAberration(t *testing.T) {
 	const dpi = 150
 	o := plainOptions(dpi)
@@ -231,6 +278,7 @@ func TestValidate(t *testing.T) {
 		"negative glow": func(o *Options) { o.Glow = -1 },
 		"NaN blur":      func(o *Options) { o.Blur = math.NaN() },
 		"spill of 2":    func(o *Options) { o.Spill = 2 },
+		"angle of 361":  func(o *Options) { o.ReflectionAngle = 361 },
 		"narrow pitch":  func(o *Options) { o.ScanLines, o.ScanLinePitch = 0.5, 0.001 },
 	} {
 		o := DefaultOptions()

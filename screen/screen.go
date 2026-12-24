@@ -69,6 +69,12 @@ type Options struct {
 	Ambient float64
 	// Reflection is the strength of the reflections on the glass.
 	Reflection float64
+	// ReflectionAngle is the direction in which the glass shifts the reflection of
+	// the screen, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is
+	// down.
+	ReflectionAngle float64
+	// ReflectionDistance is how far the glass shifts the reflection of the screen.
+	ReflectionDistance float64
 	// Grime is the amount of dirt, hairlines, and specks on the glass, from 0 to 2.
 	Grime float64
 	// Grain is the strength of the noise of the camera.
@@ -79,19 +85,21 @@ type Options struct {
 // scan lines.
 func DefaultOptions() Options {
 	return Options{
-		DPI:           300,
-		Seed:          1,
-		ScanLinePitch: 0.033,
-		Blur:          0.003,
-		Glow:          1.25,
-		Spill:         0.55,
-		Lines:         0.9,
-		Exposure:      1,
-		Uneven:        1,
-		Ambient:       1,
-		Reflection:    1,
-		Grime:         1,
-		Grain:         1,
+		DPI:                300,
+		Seed:               1,
+		ScanLinePitch:      0.033,
+		Blur:               0.003,
+		Glow:               1.25,
+		Spill:              0.55,
+		Lines:              0.9,
+		Exposure:           1,
+		Uneven:             1,
+		Ambient:            1,
+		Reflection:         1,
+		ReflectionAngle:    55,
+		ReflectionDistance: 0.105,
+		Grime:              1,
+		Grain:              1,
 	}
 }
 
@@ -115,6 +123,8 @@ func (o Options) Validate() error {
 		{"uneven", o.Uneven, 2},
 		{"ambient", o.Ambient, 100},
 		{"reflection", o.Reflection, 100},
+		{"reflection angle", o.ReflectionAngle, 360},
+		{"reflection distance", o.ReflectionDistance, 5},
 		{"grime", o.Grime, 2},
 		{"grain", o.Grain, 100},
 	} {
@@ -484,7 +494,7 @@ func (r *renderer) photograph() *image.RGBA {
 	grain := enlarge(grains, size)
 
 	// The glass shows a second, faint picture beside the first.
-	down, right := int(math.Round(26*r.scale)), int(math.Round(18*r.scale))
+	ghosts := r.ghosts()
 	result := image.NewRGBA(image.Rect(0, 0, r.w, r.h))
 	r.rows(r.h, func() func(int) {
 		clears, rooms, dusts, noise, far := r.line(), r.line(), r.line(), r.line(), r.line()
@@ -503,9 +513,17 @@ func (r *renderer) photograph() *image.RGBA {
 					mark := grime * float32(scratches[y*r.w+x]) / 255
 					dst[x] = (picture[x]+glow)*clears[x] + mark*(0.38*glow+0.004) + rooms[x]*roomColor[c] + dusts[x]*dustColor[c]
 				}
-				if y >= down && right < r.w {
-					for x, v := range r.picture[c].row(y - down)[:r.w-right] {
-						dst[x+right] += 0.028 * reflection * v
+				for _, g := range ghosts {
+					if y < g.down || y-g.down >= r.h {
+						continue
+					}
+					// Both parts have the same length, and they are empty if the
+					// ghost lies outside the picture.
+					source := r.picture[c].row(y - g.down)
+					source = source[min(max(-g.right, 0), r.w):max(min(r.w-g.right, r.w), 0)]
+					shifted := dst[min(max(g.right, 0), r.w):]
+					for x, v := range source {
+						shifted[x] += 0.028 * reflection * g.share * v
 					}
 				}
 			}
@@ -518,6 +536,28 @@ func (r *renderer) photograph() *image.RGBA {
 		}
 	})
 	return result
+}
+
+// ghost is a copy of the picture that is a whole number of pixels to the right and
+// down, and that has a share of the light of the reflection.
+type ghost struct {
+	right, down int
+	share       float32
+}
+
+// ghosts returns the copies that make up the reflection of the screen. Its offset
+// is rarely a whole number of pixels, so it mixes the copies at the 4 nearest ones.
+func (r *renderer) ghosts() []ghost {
+	sin, cos := math.Sincos(r.o.ReflectionAngle * math.Pi / 180)
+	distance := r.o.ReflectionDistance * float64(r.o.DPI)
+	right, down := math.Floor(distance*cos), math.Floor(distance*sin)
+	x, y := distance*cos-right, distance*sin-down
+	return []ghost{
+		{int(right), int(down), float32((1 - x) * (1 - y))},
+		{int(right) + 1, int(down), float32(x * (1 - y))},
+		{int(right), int(down) + 1, float32((1 - x) * y)},
+		{int(right) + 1, int(down) + 1, float32(x * y)},
+	}
 }
 
 // develop fits a color into the range of the photo. Bright colors keep their hue
