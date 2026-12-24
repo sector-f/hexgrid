@@ -3,23 +3,20 @@
 package corecmd
 
 import (
-	"errors"
-	"fmt"
-	"os"
-
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/sceneoutput"
 	"github.com/sector-f/hexgrid/generators/core"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
-// coreCLIOptions contains the settings of the core subcommand. Output
+// coreCLIOptions contains the settings of the core subcommand. Files
 // belongs here rather than in core.Options because the generator returns SVG
 // text and performs no file I/O.
 type coreCLIOptions struct {
-	// Output is the path where the subcommand writes the generated SVG.
-	Output string
+	// Files holds the paths of the files that the subcommand writes.
+	sceneoutput.Files
 	// Generator contains the settings used to generate the SVG contents.
 	Generator core.Options
 }
@@ -35,10 +32,10 @@ type coreFlags struct {
 // bindCoreFlags defines the core flags on flags and returns the struct
 // that the flags write into.
 func bindCoreFlags(flags *pflag.FlagSet) *coreFlags {
-	f := &coreFlags{cli: coreCLIOptions{Output: "core.svg", Generator: core.DefaultOptions()}}
+	f := &coreFlags{cli: coreCLIOptions{Files: sceneoutput.Files{Output: "core.svg"}, Generator: core.DefaultOptions()}}
 	opts := &f.cli.Generator
 
-	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
+	f.cli.Bind(flags)
 	optflags.BindCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the wires and the core.", "Color of the wires that carry a signal and of the brightest parts of the core.")
@@ -58,6 +55,15 @@ func bindCoreFlags(flags *pflag.FlagSet) *coreFlags {
 	flags.Float64Var(&opts.Tangle, "tangle", opts.Tangle, "How far the wires run around the core, from 0 to 1.")
 	flags.Float64Var(&opts.AccentShare, "accent-share", opts.AccentShare, "Approximate share of the wires that have the accent color, from 0 to 1.")
 
+	flags.Float64Var(&opts.Light.Signals, "signal-light", opts.Light.Signals, "Brightness of the wires that carry a signal in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Wires, "wire-light", opts.Light.Wires, "Brightness of the other wires in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Pads, "pad-light", opts.Light.Pads, "Brightness of the pins and pads of the other wires in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Hot, "hot-light", opts.Light.Hot, "Brightness of the parts of the core in the accent color in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Warm, "warm-light", opts.Light.Warm, "Brightness of the parts of the core in the base color in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Cold, "cold-light", opts.Light.Cold, "Brightness of the parts of the core in the darker shade in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Edges, "edge-light", opts.Light.Edges, "Brightness of the line around the core and of the rim in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Tiles, "tile-light", opts.Light.Tiles, "Brightness of the shield or holo tiles in --light-output, from 0 to 1.")
+
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different core each run.")
 	return f
 }
@@ -66,8 +72,8 @@ func bindCoreFlags(flags *pflag.FlagSet) *coreFlags {
 // parse the flag set that bindCoreFlags received before it calls options.
 func (f *coreFlags) options() (coreCLIOptions, error) {
 	opts := f.cli
-	if opts.Output == "" {
-		return opts, errors.New("--output cannot be empty")
+	if err := opts.Files.Validate(); err != nil {
+		return opts, err
 	}
 	seed, err := flagvalue.ParseSeed(f.seed)
 	if err != nil {
@@ -92,14 +98,11 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := core.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
+		scene, err := core.GenerateScene(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
-			return fmt.Errorf("write output file: %w", err)
-		}
-		return nil
+		return opts.Write(scene, "core")
 	}
 	return cmd
 }

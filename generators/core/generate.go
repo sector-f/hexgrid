@@ -66,6 +66,7 @@ const (
 	stageWiring
 	stageCore
 	stageStyle
+	stageLight
 )
 
 func stageRand(seed int64, stage int) *rand.Rand {
@@ -128,11 +129,14 @@ func buildCore(ctx context.Context, o Options) (*design, error) {
 		return nil, err
 	}
 
-	d := &drawing{visible: func(p pos) bool { return o.inside(p.Add(l.shift), -o.Pitch) }}
+	d := &drawing{
+		visible: func(p pos) bool { return o.inside(p.Add(l.shift), -o.Pitch) },
+		light:   newLights(o.Light, stageRand(*o.Seed, stageLight)),
+	}
 	rng = stageRand(*o.Seed, stageStyle)
 	pins, end, border := rng.Intn(2) == 0, terminals[rng.Intn(len(terminals))], rng.Intn(3) > 0
 	if border {
-		d.loop(baseLayer, l.hull.grow(1).ring())
+		d.loop(baseLayer, l.hull.grow(1).ring(), d.light.Edges)
 	}
 	d.drawWires(w.wires, pins, end)
 	d.drawCore(o, l.parts, w.times, stageRand(*o.Seed, stageCore))
@@ -140,13 +144,13 @@ func buildCore(ctx context.Context, o Options) (*design, error) {
 		outer := l.hull.grow(l.reach + rimOffset)
 		switch g := outer.ring(); rim {
 		case RimLine:
-			d.loop(baseLayer, g)
+			d.loop(baseLayer, g, d.light.Edges)
 			if rng.Intn(2) == 0 {
-				d.loop(baseLayer, outer.grow(1).ring())
+				d.loop(baseLayer, outer.grow(1).ring(), d.light.Edges)
 			}
 		case RimDots:
 			for i := 0; i < g.length(); i += 2 {
-				d.component(baseLayer, g.at(i), hexgrid.ComponentStyleFilled, rimDot)
+				d.component(baseLayer, g.at(i), hexgrid.ComponentStyleFilled, rimDot, d.light.Edges)
 			}
 		}
 	}

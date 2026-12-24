@@ -94,6 +94,13 @@ type Options struct {
 	// RoutingWeight is for flat, winding traces.
 	RoutingWeight int
 
+	// Light sets how bright the parts of the stack are in the output of
+	// hexgrid.RenderLight. It has no effect on the output of hexgrid.Render. The
+	// zero Light means DefaultLight. Normalization replaces DefaultLight with the
+	// zero Light, and JSON leaves that out, so the metadata of an SVG with the
+	// default light does not change.
+	Light Light `json:",omitzero"`
+
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
 	// new seed for each generation.
 	Seed *int64
@@ -143,6 +150,7 @@ func DefaultOptions() Options {
 		RibbonWeight:    2,
 		MeshWeight:      2,
 		RoutingWeight:   2,
+		Light:           DefaultLight(),
 	}
 }
 
@@ -202,6 +210,10 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if total == 0 {
 		return o, fmt.Errorf("at least one layer weight must be positive")
+	}
+
+	if o.Light, err = o.Light.normalize(); err != nil {
+		return o, err
 	}
 
 	// Every trace ends at a component, and the corners are the smallest ones.

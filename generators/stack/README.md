@@ -66,6 +66,32 @@ The generator supports only the flat orientation, because the links need vertica
 
 The [`hexgrid stack` reference](../../cmd/hexgrid/README.md#hexgrid-stack) lists every flag, and the [examples](examples/README.md) show the commands for several stacks.
 
+## Light
+
+The stack also records how bright each of its parts is. The normal image does not show this, but `--light-output` writes it to a second SVG, in the same place on a black canvas:
+
+```sh
+hexgrid stack --seed 5 --background '#0b0b16' --background-tiles holo -o stack.svg --light-output light.svg
+```
+
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Stack page of `hexgrid serve` shows both in its Light and Screen views. Every layer, block, and link has its own brightness, and a few layers and blocks have little power. The seed chooses these differences.
+
+These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
+
+| Flag | Default | Parts |
+| --- | --- | --- |
+| `--link-light` | `1` | The vertical links. |
+| `--hot-light` | `0.6` | The tops of the processors and the hot spots of the halftones. |
+| `--signal-light` | `0.9` | The other parts in the accent color that lie on the layers. |
+| `--lamp-light` | `0.6` | The solid hexagons in the base color, such as full memory cells and the ends of the traces. |
+| `--edge-light` | `0.5` | The edges of the layers and blocks. |
+| `--detail-light` | `0.5` | The fine traces, the outlined hexagons, and the small dots. |
+| `--tile-light` | `0.4` | The background tiles. Only the `shield` and `holo` tiles give off light. |
+
+The light does not affect the normal image, but the metadata records these settings if you change them. If all seven are 0, the defaults apply.
+
+From Go, pass the scene that `stack.GenerateScene` returns to `hexgrid.RenderLight`.
+
 ## Use the package from Go
 
 ```go

@@ -17,6 +17,17 @@
 {{define "baseGlowLabel"}}Enable glow on the core and its wires{{end}}
 {{define "accentGlowLabel"}}Enable glow on signals{{end}}
 
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The wires and the parts of the core also differ in brightness, and a few wires are almost dark. The core shows its hot parts in the signal color, its warm parts in the core color, and its cold parts in a darker shade. The seed decides whether a core has an outline. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view, and they are darker behind the wires.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Wires" "Other wires" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Pads" "Pads of other wires" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Hot" "Core, hot parts" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Warm" "Core, warm parts" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Cold" "Core, cold parts" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Edges" "Outline and rim" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+
 {{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">

@@ -128,6 +128,13 @@ type Options struct {
 	// from 0 to 1.
 	AccentShare float64
 
+	// Light sets how bright the parts of the core are in the output of
+	// hexgrid.RenderLight. It has no effect on the output of hexgrid.Render. The
+	// zero Light means DefaultLight. Normalization replaces DefaultLight with the
+	// zero Light, and JSON leaves that out, so the metadata of an SVG with the
+	// default light does not change.
+	Light Light `json:",omitzero"`
+
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
 	// new seed for each generation.
 	Seed *int64
@@ -177,6 +184,7 @@ func DefaultOptions() Options {
 		MaxWireSpacing: 4,
 		Tangle:         0.5,
 		AccentShare:    0.25,
+		Light:          DefaultLight(),
 	}
 }
 
@@ -237,6 +245,10 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if !(0 <= o.AccentShare && o.AccentShare <= 1) {
 		return o, fmt.Errorf("accent share must be between 0 and 1")
+	}
+
+	if o.Light, err = o.Light.normalize(); err != nil {
+		return o, err
 	}
 
 	if o.TraceStrokeWidth/2 >= endSize*o.Pitch*sqrt3/2 {

@@ -8,6 +8,8 @@ import (
 // edge is a visible edge of a box between two neighboring positions.
 type edge struct {
 	exists, accent bool
+	// box is the index of the box that the edge belongs to.
+	box int
 	// near holds how near the edge is at its two ends.
 	near [2]int
 }
@@ -47,7 +49,7 @@ func findEdges(v *view) *edges {
 			if e.at[p] == nil {
 				e.at[p], e.walked[p] = new([3]edge), new([3]bool)
 			}
-			e.at[p][i] = edge{true, v.boxes[owner.box-1].accent, depth}
+			e.at[p][i] = edge{true, v.boxes[owner.box-1].accent, int(owner.box) - 1, depth}
 		}
 	}
 	return e
@@ -87,6 +89,8 @@ type joint struct {
 	// corner reports whether the position shows a corner of a box, and accent
 	// reports whether that corner has the accent color.
 	corner, accent bool
+	// box is the index of a box that the corner belongs to.
+	box int
 }
 
 // joint returns how the edges meet at p.
@@ -115,7 +119,7 @@ func (e *edges) joint(p pos) joint {
 		if len(front) == 2 && front[1] == front[0]+3 {
 			j.passes, j.through = first.accent == second.accent, front[0]
 		} else {
-			j.corner = true
+			j.corner, j.box = true, first.box
 			for _, i := range front {
 				found, _ := e.from(p, i)
 				j.accent = j.accent || found.accent
@@ -137,7 +141,7 @@ func (d *drawing) drawEdges() {
 			if j.accent {
 				layer = accentLayer
 			}
-			d.component(layer, start, hexgrid.ComponentStyleFilled, cornerScale)
+			d.component(layer, start, hexgrid.ComponentStyleFilled, cornerScale, d.light.Edges*d.lights[j.box])
 		}
 	}
 	for _, start := range cells {
@@ -169,7 +173,7 @@ func (d *drawing) drawEdges() {
 				}
 				d.stop(layer, p, scale)
 			}
-			d.trace(layer, path)
+			d.trace(layer, path, d.light.Edges*d.lights[first.box])
 			if i%3 == directionZ%3 {
 				for _, p := range path {
 					d.upright[p] = true

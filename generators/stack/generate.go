@@ -67,6 +67,7 @@ const (
 	stageStructure = iota + 1
 	stagePlates
 	stageDetails
+	stageLight
 )
 
 func stageRand(seed int64, stage int) *rand.Rand {
@@ -127,7 +128,7 @@ func buildStack(ctx context.Context, o Options) (*stack, error) {
 	}
 
 	s := &stack{structure: structure, count: layers}
-	s.drawing = newDrawing(o, plates, stageRand(*o.Seed, stageDetails))
+	s.drawing = newDrawing(o, plates, stageRand(*o.Seed, stageDetails), stageRand(*o.Seed, stageLight))
 	minCol, maxCol, minRow2, maxRow2 := extent(s.v.boxes)
 	q := -floorHalf(minCol + maxCol)
 	// Half of q is part of the row.

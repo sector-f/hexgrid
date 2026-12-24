@@ -39,5 +39,13 @@ func (d *design) regions() []hexgrid.Region {
 		}
 	}
 	levels := m.Levels(len(colors), []float64{0.6, 0.25, 0.42, 0.8, 0.12})
-	return m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 { return levels[area] })
+	regions := m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 { return levels[area] })
+	for i := range regions {
+		light := d.drawing.light.Tiles
+		if i >= parts {
+			light *= wiringTiles
+		}
+		regions[i].Dimming = 1 - light
+	}
+	return regions
 }

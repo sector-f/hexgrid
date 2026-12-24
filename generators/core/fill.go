@@ -67,6 +67,11 @@ const (
 	bigPart = 0.84
 )
 
+// cell puts a component into the core.
+func (d *drawing) cell(layer int, p pos, style hexgrid.ComponentStyle, scale float64) {
+	d.component(layer, p, style, scale, d.light.cell(layer))
+}
+
 // fill draws a pattern into one part of the core.
 func (d *drawing) fill(kind string, r region, n noise, rng *rand.Rand) {
 	cells := r.cells()
@@ -76,7 +81,7 @@ func (d *drawing) fill(kind string, r region, n noise, rng *rand.Rand) {
 		deepest = max(deepest, depth)
 	}
 	dot := func(layer int, p pos, size float64) {
-		d.component(layer, p, hexgrid.ComponentStyleFilled, max(smallDot, min(fullDot, size)))
+		d.cell(layer, p, hexgrid.ComponentStyleFilled, max(smallDot, min(fullDot, size)))
 	}
 	switch kind {
 	case FillHalftone:
@@ -87,9 +92,9 @@ func (d *drawing) fill(kind string, r region, n noise, rng *rand.Rand) {
 	case FillHoneycomb:
 		for _, p := range cells {
 			if height := n.at(p); height > 0.1 {
-				d.component(layerAt(height), p, hexgrid.ComponentStyleFilled, cellSize)
+				d.cell(layerAt(height), p, hexgrid.ComponentStyleFilled, cellSize)
 			} else {
-				d.component(dimLayer, p, hexgrid.ComponentStyleSingle, cellSize)
+				d.cell(dimLayer, p, hexgrid.ComponentStyleSingle, cellSize)
 			}
 		}
 	case FillParts:
@@ -104,7 +109,7 @@ func (d *drawing) fill(kind string, r region, n noise, rng *rand.Rand) {
 			case height > 0:
 				style = hexgrid.ComponentStyleDouble
 			}
-			d.component(layerAt(height), p, style, bigPart)
+			d.cell(layerAt(height), p, style, bigPart)
 		}
 	case FillRings:
 		step := 2 + rng.Intn(2)
@@ -160,7 +165,7 @@ func (d *drawing) fillSectors(r region, cells []pos, deepest int, rng *rand.Rand
 				layer = accentLayer
 			}
 		}
-		d.component(layer, p, hexgrid.ComponentStyleFilled, 0.17+0.3*size)
+		d.cell(layer, p, hexgrid.ComponentStyleFilled, 0.17+0.3*size)
 	}
 }
 
@@ -177,11 +182,12 @@ func (d *drawing) fillNested(r region, deepest int, rng *rand.Rand) {
 		if rng.Intn(3) == 0 && depth > 0 {
 			for i := range g.length() {
 				if p := g.at(i); i%2 == 0 {
-					d.component(baseLayer, p, hexgrid.ComponentStyleFilled, 0.34)
+					d.cell(baseLayer, p, hexgrid.ComponentStyleFilled, 0.34)
 				}
 			}
 		} else {
-			d.loop([]int{baseLayer, baseLayer, dimLayer, accentLayer}[rng.Intn(4)], g)
+			layer := []int{baseLayer, baseLayer, dimLayer, accentLayer}[rng.Intn(4)]
+			d.loop(layer, g, d.light.core(layer))
 		}
 		depth += 1 + rng.Intn(max(2, deepest/4))
 	}
@@ -197,7 +203,7 @@ func (d *drawing) fillNested(r region, deepest int, rng *rand.Rand) {
 		if share > 0.35 {
 			layer = accentLayer
 		}
-		d.component(layer, p, hexgrid.ComponentStyleFilled, 0.16+0.32*min(1, share))
+		d.cell(layer, p, hexgrid.ComponentStyleFilled, 0.16+0.32*min(1, share))
 	}
 }
 
@@ -226,11 +232,11 @@ func (d *drawing) fillMeters(r region, cells []pos, rng *rand.Rand) {
 		full := level[c[axis]]
 		switch {
 		case share > full:
-			d.component(dimLayer, p, hexgrid.ComponentStyleFilled, 0.17)
+			d.cell(dimLayer, p, hexgrid.ComponentStyleFilled, 0.17)
 		case share > full-0.18:
-			d.component(accentLayer, p, hexgrid.ComponentStyleFilled, 0.45)
+			d.cell(accentLayer, p, hexgrid.ComponentStyleFilled, 0.45)
 		default:
-			d.component(baseLayer, p, hexgrid.ComponentStyleFilled, 0.4)
+			d.cell(baseLayer, p, hexgrid.ComponentStyleFilled, 0.4)
 		}
 	}
 }

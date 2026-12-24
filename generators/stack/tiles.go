@@ -63,10 +63,14 @@ func (s *stack) regions() []hexgrid.Region {
 	if !bySide {
 		levels = m.Levels(len(areas), []float64{0.3, 0.75, 0.5, 0.95, 0.12})
 	}
-	return m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 {
+	regions := m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 {
 		if bySide {
 			return sideLevels[areas[area].side]
 		}
 		return levels[area]
 	})
+	for i, a := range areas {
+		regions[i].Dimming = 1 - s.light.Tiles*s.lights[a.box-1]
+	}
+	return regions
 }

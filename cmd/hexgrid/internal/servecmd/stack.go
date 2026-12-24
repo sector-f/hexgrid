@@ -40,6 +40,8 @@ type stackRequest struct {
 	// frameOptions holds the frame and the wear, which JSON also leaves out when
 	// they are zero. options copies them into Options.
 	frameOptions
+	// viewOptions adds the light view and the screen view to the page.
+	viewOptions
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -52,7 +54,7 @@ func defaultStackRequest() stackRequest { return newStackRequest(stack.DefaultOp
 
 // newStackRequest returns the request that describes o.
 func newStackRequest(o stack.Options) stackRequest {
-	request := stackRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request := stackRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
 	request.Seed, request.SeedSet = seedText(o.Seed)
 	return request
 }
@@ -85,7 +87,7 @@ func handleStackGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveScene(w, r, "stack image", func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "stack image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return stack.GenerateScene(ctx, options)
 	})
 }

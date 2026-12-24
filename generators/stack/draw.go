@@ -51,6 +51,11 @@ type drawing struct {
 	edges  *edges
 	rng    *rand.Rand
 
+	light Light
+	// lights holds how bright each box is.
+	lights    []float64
+	lightRand *rand.Rand
+
 	layers [layerCount]hexgrid.Layer
 	// placed maps the position of each component to its index in the layer.
 	placed [layerCount]map[pos]int
@@ -77,10 +82,12 @@ func boxesOf(plates []plate) (boxes []box, first []int) {
 	return boxes, first
 }
 
-// newDrawing draws everything that is visible of the plates.
-func newDrawing(o Options, plates []plate, rng *rand.Rand) *drawing {
+// newDrawing draws everything that is visible of the plates. lightRand chooses only
+// how bright the parts are.
+func newDrawing(o Options, plates []plate, rng, lightRand *rand.Rand) *drawing {
 	boxes, first := boxesOf(plates)
 	d := &drawing{
+		light: o.Light.orDefault(), lights: lightBoxes(len(boxes), lightRand), lightRand: lightRand,
 		o: o, plates: plates, v: look(boxes), rng: rng,
 		used: make(map[pos]bool), solid: make(map[pos]bool), upright: make(map[pos]bool),
 	}
@@ -91,9 +98,9 @@ func newDrawing(o Options, plates []plate, rng *rand.Rand) *drawing {
 	d.drawEdges()
 	for i, p := range plates {
 		for j, b := range p.blocks {
-			d.drawRoof(field{d, surface{int32(first[i] + j + 1), roof}, b.box}, b.roof)
+			d.drawRoof(d.field(first[i]+j, b.box), b.roof)
 		}
-		d.drawPlate(field{d, surface{int32(i + 1), roof}, p.box}, p)
+		d.drawPlate(d.field(i, p.box), p)
 	}
 	for i := range plates {
 		d.drawLinks(i)
@@ -101,10 +108,11 @@ func newDrawing(o Options, plates []plate, rng *rand.Rand) *drawing {
 	return d
 }
 
-func (d *drawing) component(layer int, p pos, style hexgrid.ComponentStyle, scale float64) {
+// component puts a component at p. light is how bright it is, from 0 to 1.
+func (d *drawing) component(layer int, p pos, style hexgrid.ComponentStyle, scale, light float64) {
 	l := &d.layers[layer]
 	d.used[p], d.solid[p] = true, true
-	c := hexgrid.GridComponent{Position: p, Style: style, RadiusScale: scale}
+	c := hexgrid.GridComponent{Position: p, Style: style, RadiusScale: scale, Dimming: 1 - light}
 	if i, ok := d.placed[layer][p]; ok {
 		l.Components[i] = c
 		return
@@ -129,13 +137,13 @@ func (d *drawing) stop(layer int, p pos, scale float64) {
 }
 
 // trace adds a line along a path of neighboring positions. Its layer must have a
-// component at both ends.
-func (d *drawing) trace(layer int, path []pos) {
+// component at both ends. light is how bright it is, from 0 to 1.
+func (d *drawing) trace(layer int, path []pos, light float64) {
 	for _, p := range path {
 		d.used[p] = true
 	}
 	l := &d.layers[layer]
-	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: 1, HideTerminal: true})
+	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: 1, HideTerminal: true, Dimming: 1 - light})
 }
 
 // field is the top of a box, on which positions have the coordinates (x, y) from
@@ -144,6 +152,13 @@ type field struct {
 	d *drawing
 	s surface
 	box
+	// light is how bright the box is.
+	light float64
+}
+
+// field returns the top of the box with the given index.
+func (d *drawing) field(i int, b box) field {
+	return field{d, surface{int32(i + 1), roof}, b, d.lights[i]}
 }
 
 func (f field) pos(x, y int) pos { return point{f.x + x, f.y + y, f.top()}.project() }
@@ -156,17 +171,19 @@ func (f field) open(p pos) bool {
 
 func (f field) free(p pos) bool { return !f.d.used[p] && f.open(p) }
 
-// dot puts a component at p if the position is free.
-func (f field) dot(layer int, p pos, style hexgrid.ComponentStyle, scale float64) bool {
+// dot puts a component at p if the position is free. light is how bright it is,
+// relative to the box.
+func (f field) dot(layer int, p pos, style hexgrid.ComponentStyle, scale, light float64) bool {
 	if !f.free(p) {
 		return false
 	}
-	f.d.component(layer, p, style, scale)
+	f.d.component(layer, p, style, scale, light*f.light)
 	return true
 }
 
-// line draws the visible parts of a path through free positions.
-func (f field) line(layer int, path []pos) {
+// line draws the visible parts of a path through free positions. light is how bright
+// it is, relative to the box.
+func (f field) line(layer int, path []pos, light float64) {
 	const shortest = 3
 	for i := 0; i < len(path); i++ {
 		first := i
@@ -178,7 +195,7 @@ func (f field) line(layer int, path []pos) {
 		}
 		f.d.stop(layer, path[first], cornerScale)
 		f.d.stop(layer, path[i-1], cornerScale)
-		f.d.trace(layer, path[first:i])
+		f.d.trace(layer, path[first:i], light*f.light)
 	}
 }
 
@@ -204,7 +221,7 @@ func (d *drawing) drawRoof(f field, kind roofKind) {
 		for x := 1; x < f.dx; x++ {
 			for y := 1; y < f.dy; y++ {
 				distance := math.Hypot(float64(2*x-f.dx)/float64(f.dx), float64(2*y-f.dy)/float64(f.dy))
-				f.dot(accentLayer, f.pos(x, y), hexgrid.ComponentStyleFilled, max(0.12, fullDot*(1-0.7*distance)))
+				f.dot(accentLayer, f.pos(x, y), hexgrid.ComponentStyleFilled, max(0.12, fullDot*(1-0.7*distance)), d.light.Hot*(1-0.3*distance))
 			}
 		}
 	case cellRoof:
@@ -217,16 +234,16 @@ func (d *drawing) drawRoof(f field, kind roofKind) {
 					along = float64(y) / float64(f.dy)
 				}
 				if along < full {
-					f.dot(baseLayer, f.pos(x, y), hexgrid.ComponentStyleFilled, dotScale)
+					f.dot(baseLayer, f.pos(x, y), hexgrid.ComponentStyleFilled, dotScale, d.light.Lamps)
 				} else {
-					f.dot(detailLayer, f.pos(x, y), hexgrid.ComponentStyleFilled, 0.18)
+					f.dot(detailLayer, f.pos(x, y), hexgrid.ComponentStyleFilled, 0.18, d.light.Details)
 				}
 			}
 		}
 	case ventRoof:
 		for x := 2 - f.dx%2; x < f.dx; x += 2 {
 			for y := 2 - f.dy%2; y < f.dy; y += 2 {
-				f.dot(baseLayer, f.pos(x, y), hexgrid.ComponentStyleSingle, 0.45)
+				f.dot(baseLayer, f.pos(x, y), hexgrid.ComponentStyleSingle, 0.45, d.light.Details)
 			}
 		}
 	}
@@ -258,7 +275,7 @@ func (d *drawing) drawFan(f field, chip box) {
 		}
 		path := f.path(from, to)
 		path = path[:len(path)-2-d.rng.Intn(max(1, room/3))]
-		if end := path[len(path)-1]; f.dot(baseLayer, end, hexgrid.ComponentStyleFilled, dotScale) {
+		if end := path[len(path)-1]; f.dot(baseLayer, end, hexgrid.ComponentStyleFilled, dotScale, d.light.Lamps) {
 			d.stop(detailLayer, end, dotScale)
 			// The dot covers the end of the line, so the line has to start again from
 			// there.
@@ -271,7 +288,7 @@ func (d *drawing) drawFan(f field, chip box) {
 			}
 			if len(path) >= 2 {
 				d.stop(detailLayer, path[0], cornerScale)
-				d.trace(detailLayer, append(path, end))
+				d.trace(detailLayer, append(path, end), d.light.Details*f.light)
 			}
 		}
 	}
@@ -301,14 +318,14 @@ func (d *drawing) drawHeat(f field) {
 				heat += math.Exp(-distance * distance / 2)
 			}
 			heat = min(heat, 1)
-			layer := detailLayer
+			layer, light := detailLayer, d.light.Details
 			switch {
 			case heat > 0.8:
-				layer = accentLayer
+				layer, light = accentLayer, d.light.Hot*heat
 			case heat > 0.35:
-				layer = baseLayer
+				layer, light = baseLayer, d.light.Lamps*heat
 			}
-			f.dot(layer, f.pos(x, y), hexgrid.ComponentStyleFilled, 0.13+(fullDot-0.13)*heat)
+			f.dot(layer, f.pos(x, y), hexgrid.ComponentStyleFilled, 0.13+(fullDot-0.13)*heat, light)
 		}
 	}
 }
@@ -330,11 +347,11 @@ func (d *drawing) drawRibbons(f field) {
 		if k%5 > 2 {
 			continue
 		}
-		layer := detailLayer
+		layer, light := detailLayer, d.light.Details
 		if k%10 == 6 || k%20 == 12 {
-			layer = accentLayer
+			layer, light = accentLayer, d.light.Signals
 		}
-		f.line(layer, f.path(at(k, f.dy-2), at(k, k), at(f.dx-2, k)))
+		f.line(layer, f.path(at(k, f.dy-2), at(k, k), at(f.dx-2, k)), light)
 	}
 }
 
@@ -352,17 +369,17 @@ func (d *drawing) drawMesh(f field) {
 			for n := range 6 {
 				room = room && f.free(p.Add(latticepath.Direction(n)))
 			}
-			layer, style := baseLayer, hexgrid.ComponentStyleSingle
+			layer, style, light := baseLayer, hexgrid.ComponentStyleSingle, d.light.Details
 			switch n := d.rng.Intn(10); {
 			case n == 0:
-				layer, style = accentLayer, hexgrid.ComponentStyleFilled
+				layer, style, light = accentLayer, hexgrid.ComponentStyleFilled, d.light.Signals
 			case n < 4:
-				style = hexgrid.ComponentStyleFilled
+				style, light = hexgrid.ComponentStyleFilled, d.light.Lamps
 			}
 			if !room {
 				continue
 			}
-			d.component(layer, p, style, nodeSize)
+			d.component(layer, p, style, nodeSize, light*f.light)
 			for n := range 6 {
 				d.solid[p.Add(latticepath.Direction(n))] = true
 			}
@@ -383,7 +400,7 @@ func (d *drawing) drawMesh(f field) {
 					clear = clear && f.free(p)
 				}
 				if clear {
-					d.trace(detailLayer, path)
+					d.trace(detailLayer, path, d.light.Details*f.light)
 				}
 			}
 		}
@@ -422,14 +439,16 @@ func (d *drawing) drawRouting(f field) {
 			continue
 		}
 		line, dots := detailLayer, baseLayer
+		lineLight, dotLight := d.light.Details*f.light, d.light.Lamps*f.light
 		if d.rng.Intn(8) == 0 {
 			line, dots = accentLayer, accentLayer
+			lineLight, dotLight = d.light.Signals*f.light, d.light.Signals*f.light
 		}
 		for _, p := range []pos{path[0], path[len(path)-1]} {
-			d.component(dots, p, hexgrid.ComponentStyleFilled, dotScale)
+			d.component(dots, p, hexgrid.ComponentStyleFilled, dotScale, dotLight)
 			d.stop(line, p, dotScale)
 		}
-		d.trace(line, path)
+		d.trace(line, path, lineLight)
 	}
 }
 
@@ -438,7 +457,7 @@ func (d *drawing) drawRouting(f field) {
 // that it leads to.
 func (d *drawing) drawLinks(i int) {
 	p := d.plates[i]
-	f := field{d, surface{int32(i + 1), roof}, p.box}
+	f := d.field(i, p.box)
 	rest := above(d.plates, i, i+1)
 	for try, made := 0, 0; try < 60*d.o.LinkCount && made < d.o.LinkCount; try++ {
 		x, y := 2+d.rng.Intn(p.dx-3), 2+d.rng.Intn(p.dy-3)
@@ -447,9 +466,10 @@ func (d *drawing) drawLinks(i int) {
 		}
 		for _, q := range rest {
 			if path := d.climb(point{p.x + x, p.y + y, p.top()}, q); path != nil {
-				d.component(linkLayer, path[0], hexgrid.ComponentStyleFilled, linkDot)
+				light := d.light.Links * (minLinkLight + (1-minLinkLight)*d.lightRand.Float64())
+				d.component(linkLayer, path[0], hexgrid.ComponentStyleFilled, linkDot, light)
 				d.stop(linkLayer, path[len(path)-1], gapScale)
-				d.trace(linkLayer, path)
+				d.trace(linkLayer, path, light)
 				for _, c := range path {
 					d.upright[c] = true
 				}

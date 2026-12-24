@@ -67,6 +67,33 @@ A few combinations are worth knowing:
 
 The [`hexgrid core` reference](../../cmd/hexgrid/README.md#hexgrid-core) lists every flag, and the [examples](examples/README.md) show the commands for several cores.
 
+## Light
+
+The core also records how bright each of its parts is. The normal image does not show this, but `--light-output` writes it to a second SVG, in the same place on a black canvas:
+
+```sh
+hexgrid core --seed 5 --background '#0b0b16' --background-tiles holo -o core.svg --light-output light.svg
+```
+
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Core page of `hexgrid serve` shows both in its Light and Screen views. Every wire, every part of the core, and every cell in it has its own brightness, and a few wires are almost dark. The seed chooses these differences.
+
+These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
+
+| Flag | Default | Parts |
+| --- | --- | --- |
+| `--signal-light` | `1` | The wires that carry a signal, with their pads. |
+| `--wire-light` | `0.3` | The other wires. |
+| `--pad-light` | `0.5` | The pins and pads of the other wires. |
+| `--hot-light` | `0.7` | The parts of the core in the accent color. |
+| `--warm-light` | `0.45` | The parts of the core in the base color. |
+| `--cold-light` | `0.15` | The parts of the core in the darker shade. |
+| `--edge-light` | `0.6` | The line around the core, which some cores do not have, and the rim of an emblem. |
+| `--tile-light` | `0.35` | The background tiles, which are darker behind the wires. Only the `shield` and `holo` tiles give off light. |
+
+The light does not affect the normal image, but the metadata records these settings if you change them. If all eight are 0, the defaults apply.
+
+From Go, pass the scene that `core.GenerateScene` returns to `hexgrid.RenderLight`.
+
 ## Use the package from Go
 
 ```go

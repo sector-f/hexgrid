@@ -29,6 +29,7 @@ type drawing struct {
 	layers [layerCount]hexgrid.Layer
 	// visible reports whether a position is on the canvas or next to it.
 	visible func(pos) bool
+	light   *lights
 	pads    int
 	// placed holds the index of the component at each position of each layer.
 	placed [layerCount]map[pos]int
@@ -51,20 +52,21 @@ func (d *drawing) place(layer int, c hexgrid.GridComponent) {
 	l.Components = append(l.Components, c)
 }
 
-func (d *drawing) component(layer int, p pos, style hexgrid.ComponentStyle, scale float64) {
+// component puts a component at p. light is how bright it is, from 0 to 1.
+func (d *drawing) component(layer int, p pos, style hexgrid.ComponentStyle, scale, light float64) {
 	if d.visible(p) {
-		d.place(layer, hexgrid.GridComponent{Position: p, Style: style, RadiusScale: scale})
+		d.place(layer, hexgrid.GridComponent{Position: p, Style: style, RadiusScale: scale, Dimming: 1 - light})
 	}
 }
 
-// loop draws a line around a ring.
-func (d *drawing) loop(layer int, g ring) {
+// loop draws a line around a ring. light is how bright it is, from 0 to 1.
+func (d *drawing) loop(layer int, g ring, light float64) {
 	if g.length() < 3 {
 		return
 	}
 	path := g.loop()
 	l := &d.layers[layer]
-	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: 1, HideTerminal: true})
+	l.Traces = append(l.Traces, hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: 1, HideTerminal: true, Dimming: 1 - light})
 }
 
 // terminal is what stands at the outer end of a wire.
@@ -90,6 +92,7 @@ func (d *drawing) drawWires(wires []wire, pins bool, end terminal) {
 		if w.lit {
 			layer = accentLayer
 		}
+		light, padLight := d.light.wire(w.lit)
 		stops := w.stops
 		if !pins {
 			stops = []int{0, len(w.path) - 1}
@@ -100,20 +103,20 @@ func (d *drawing) drawWires(wires []wire, pins bool, end terminal) {
 				continue
 			}
 			if i == len(stops)-1 {
-				d.component(layer, p, end.style, end.size)
+				d.component(layer, p, end.style, end.size, padLight)
 				d.pads++
 			} else {
-				d.component(layer, p, hexgrid.ComponentStyleFilled, pinSize)
+				d.component(layer, p, hexgrid.ComponentStyleFilled, pinSize, padLight)
 			}
 		}
 		for i := range stops[1:] {
-			d.line(layer, w.path[stops[i]:stops[i+1]+1])
+			d.line(layer, w.path[stops[i]:stops[i+1]+1], light)
 		}
 	}
 }
 
 // line draws the visible parts of a path that has a component at both ends.
-func (d *drawing) line(layer int, path []pos) {
+func (d *drawing) line(layer int, path []pos, light float64) {
 	l := &d.layers[layer]
 	for i := 0; i < len(path); i++ {
 		first := i
@@ -131,7 +134,7 @@ func (d *drawing) line(layer int, path []pos) {
 		if i < len(path) {
 			d.stop(layer, part[len(part)-1])
 		}
-		l.Traces = append(l.Traces, hexgrid.GridTrace{Start: part[0], Path: latticepath.CompressPath(part), Lines: 1, HideTerminal: true})
+		l.Traces = append(l.Traces, hexgrid.GridTrace{Start: part[0], Path: latticepath.CompressPath(part), Lines: 1, HideTerminal: true, Dimming: 1 - light})
 	}
 }
 
@@ -159,6 +162,9 @@ func (d *drawing) drawCore(o Options, parts []region, times int, rng *rand.Rand)
 		partSeed := seed
 		if times == 1 {
 			partSeed += int64(i)
+		}
+		if len(parts) > 1 {
+			d.light.part = d.light.between(minPartLight)
 		}
 		d.fill(partKind, p, n, rand.New(rand.NewSource(partSeed)))
 	}

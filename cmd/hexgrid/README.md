@@ -269,6 +269,8 @@ Draws an exploded view of a machine. See the [stack README](../../generators/sta
 | `--link-count` | `7` | Number of vertical links that the generator tries to draw from each layer, or from each tile of a layer, to the one above, from 0 to 100. |
 | `--processor-weight`, `--memory-weight`, `--block-weight` | `2`, `2`, `3` | How often these raised kinds of layers appear, relative to the other kinds, from 0 to 1000. |
 | `--heat-weight`, `--ribbon-weight`, `--mesh-weight`, `--routing-weight` | `2`, `2`, `2`, `2` | The same for the flat kinds of layers. |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/stack/README.md#light). |
+| `--link-light`, `--hot-light`, `--signal-light`, `--lamp-light`, `--edge-light`, `--detail-light`, `--tile-light` | `1`, `0.6`, `0.9`, `0.6`, `0.5`, `0.5`, `0.4` | Brightness of the parts of the stack in `--light-output`, from 0 to 1. |
 
 ### `hexgrid truchet`
 
@@ -370,6 +372,8 @@ Draws a processor core inside a tangle of wires. See the [core README](../../gen
 | `--min-wire-spacing`, `--max-wire-spacing` | `2`, `4` | Range of the distance between neighboring pins of the core, from 2 to 12 steps. |
 | `--tangle` | `0.5` | How far the wires run around the core, from 0 to 1. |
 | `--accent-share` | `0.25` | Approximate share of the wires that have the accent color, from 0 to 1. |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/core/README.md#light). |
+| `--signal-light`, `--wire-light`, `--pad-light`, `--hot-light`, `--warm-light`, `--cold-light`, `--edge-light`, `--tile-light` | `1`, `0.3`, `0.5`, `0.7`, `0.45`, `0.15`, `0.6`, `0.35` | Brightness of the parts of the core in `--light-output`, from 0 to 1. |
 
 ### `hexgrid serpent`
 
@@ -522,7 +526,7 @@ The labels need Fontconfig. The generator leaves out any label that would overla
 
 ## `hexgrid screen`
 
-`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console and city generators write the second one:
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, city, stack, and core generators write the second one:
 
 ```sh
 ./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
@@ -583,7 +587,7 @@ A generator page has a control for every flag of the generator, and it redraws t
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors.
 
-The console and city pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
+The console, city, stack, and core pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
 
 | View | Preview | Settings | Extra button |
 | --- | --- | --- | --- |
@@ -678,7 +682,7 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
-The console and city APIs and `POST /api/editor/render` also have these fields:
+The console, city, stack, and core APIs and `POST /api/editor/render` also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.

@@ -17,6 +17,16 @@
 {{define "baseGlowLabel"}}Enable glow on layers{{end}}
 {{define "accentGlowLabel"}}Enable glow on links and hot parts{{end}}
 
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The layers, blocks, and links also differ in brightness, and a few layers and blocks have little power. Lamps are the solid hexagons in the layer color. Signals are the other parts in the link color. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Links" "Links" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Hot" "Processors and hot spots" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Lamps" "Lamps" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Edges" "Layer edges" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Details" "Fine details" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+
 {{define "settings"}}
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
