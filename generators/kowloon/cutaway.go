@@ -17,6 +17,13 @@ const (
 	// from which a room has the furniture of a wide one.
 	narrowRoom = 13
 	wideRoom   = 18
+	// hallHigh is the height of the halls, and wellHigh is that of the stairwells. Their
+	// stairs lead up to stairsHigh.
+	hallHigh   = 26
+	wellHigh   = 24
+	stairsHigh = 12
+	// hallRoom is the width from which a pile has halls and stairwells.
+	hallRoom = 21
 	// outsideShare is the share of the signs that hang on the outside wall, and
 	// outsideGap is the smallest distance between them in the picture.
 	outsideShare = 1.0 / 3
@@ -119,18 +126,22 @@ func (c *cutaway) pile(a0, a1, wall int, corner bool) {
 	n := a1 - a0
 	for z, floor := c.lo-rng.Intn(14), rng.Intn(6); z < c.hi; floor++ {
 		high := 14 + rng.Intn(4)
-		hall := floor%7 == 6 && n >= 20
-		if hall {
-			high = 26
+		var furnish func(*room)
+		switch {
+		case n < hallRoom:
+		case floor%7 == 6:
+			high, furnish = hallHigh, (*room).hall
+		case floor%7 == 3 && rng.Intn(3) > 0:
+			high, furnish = wellHigh, (*room).stairwell
 		}
 		c.slab(house, a0, a1, roomDeep, z-slabThick, z)
-		if spare := n - 2*narrowRoom - 1; !hall && spare >= 0 && rng.Intn(4) > 0 {
+		if spare := n - 2*narrowRoom - 1; furnish == nil && spare >= 0 && rng.Intn(4) > 0 {
 			m := a0 + narrowRoom + rng.Intn(spare+1)
 			c.slab(house, m, m+1, roomDeep, z, z+high)
-			c.room(a0, m, z, high, false)
-			c.room(m+1, a1, z, high, false)
+			c.room(a0, m, z, high, nil)
+			c.room(m+1, a1, z, high, nil)
 		} else {
-			c.room(a0, a1, z, high, hall)
+			c.room(a0, a1, z, high, furnish)
 		}
 		z += high + slabThick
 	}
@@ -157,8 +168,9 @@ type room struct {
 	light float64
 }
 
-func (c *cutaway) room(a0, a1, z, high int, hall bool) {
-	rng := c.rng
+// room opens a room. If furnish is nil, the room gets the next furniture for its width.
+func (c *cutaway) room(a0, a1, z, high int, furnish func(*room)) {
+	rng, tall := c.rng, furnish != nil
 	r := &room{cutaway: c, a0: a0, n: a1 - a0, z: z, high: high, color: base, light: 0.25}
 	c.newObject()
 	c.cut.add(a0, a1, -roomDeep-1, -roomDeep, z, z+high, mark{base, edges, 0.16})
@@ -168,14 +180,14 @@ func (c *cutaway) room(a0, a1, z, high int, hall bool) {
 		return
 	}
 	lively := c.lively(middle)
-	r.lit = rng.Float64() < c.o.Busyness*(0.17+1.35*lively) || hall && c.o.Busyness*lively > 0.15
+	r.lit = rng.Float64() < c.o.Busyness*(0.17+1.35*lively) || tall && c.o.Busyness*lively > 0.15
 	if r.lit {
 		r.color, r.light = amber, 0.42
 		if rng.Intn(5) < 3 {
 			r.color = c.pick()
 		}
 		strength, size := 0.24+0.2*rng.Float64(), 0.5
-		if hall {
+		if tall {
 			strength, size = 0.12, 0.4
 		}
 		c.last = append(c.last, func() {
@@ -186,8 +198,8 @@ func (c *cutaway) room(a0, a1, z, high int, hall bool) {
 			}
 		})
 	}
-	if hall {
-		r.hall()
+	if tall {
+		furnish(r)
 		return
 	}
 	if !r.lit && rng.Intn(7) == 0 {
@@ -209,7 +221,7 @@ var (
 	smallRooms = []func(*room){(*room).bunks, (*room).den, (*room).shrine, (*room).storage, (*room).racks, (*room).table, (*room).bedroom}
 	wideRooms  = []func(*room){
 		(*room).arcade, (*room).bar, (*room).kitchen, (*room).lounge, (*room).barber, (*room).garden,
-		(*room).aquarium, (*room).racks, (*room).workshop, (*room).bunks, (*room).steps,
+		(*room).aquarium, (*room).racks, (*room).workshop, (*room).bunks,
 	}
 )
 
@@ -447,12 +459,24 @@ func (r *room) shrine() {
 	r.dots(amber, 1, 0.7, r.p(1, 6, 2), r.p(7, 6, 2), r.p(3, 5, 3), r.p(5, 5, 3))
 }
 
-// steps lead up to the floor above, beside the wall on the left.
-func (r *room) steps() {
-	count := min(r.free(2)/2, r.high/2-1)
-	for k := range count {
-		r.box(2*k, 2*k+2, 2, 6, 0, 2*(count-k))
+// stairwell has steps that lead up to a landing with a door in the wall on the left.
+func (r *room) stairwell() {
+	const wide, tall = 4, 7 // of the landing and the door
+	r.box(0, wide, 2, 6, 0, stairsHigh)
+	for k := 1; 2*k < stairsHigh; k++ {
+		r.box(wide+2*k-2, wide+2*k, 2, 6, 0, stairsHigh-2*k)
 	}
+	m := mark{r.color, scenery, r.light}
+	if r.lit {
+		m = mark{r.pick(), scenery, 0.9}
+	}
+	door := r.cut.flank(r.a0, 2-roomDeep, 6-roomDeep, r.z+stairsHigh, r.z+stairsHigh+tall)
+	r.later(func() {
+		r.rect(m, door, 0, 0, door.w, door.h)
+		if r.lit {
+			r.fill(mark{m.color, shops, 0.55}, door, 1, 1, door.w-1, door.h-1, 0.5)
+		}
+	})
 }
 
 func (r *room) storage() {
@@ -499,7 +523,7 @@ func (c *cutaway) alley(a0, a1 int) {
 	for z := floor - slabThick; z > c.lo; {
 		const high = 14
 		z -= high
-		c.room(a0, a1, z, high, false)
+		c.room(a0, a1, z, high, nil)
 		z -= slabThick
 		c.slab(ground, a0, a1, roomDeep, z, z+slabThick)
 	}
