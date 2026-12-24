@@ -36,6 +36,15 @@ type, and the color inputs have the ids that a page passes as presetInputs.
     It has the same argument.
   - frameFields renders the fields of genopts.FrameOptions. static/frame.js runs
     them, and a page's request embeds frameOptions. The editor uses it too.
+  - numberField renders the input of any number. Its argument comes from the
+    function number, which takes the name, the label, the minimum, the maximum,
+    and the step. A name with a dot, such as "Light.Edges", is a field inside a
+    field of the request.
+  - viewSwitch renders the switch between the views of a design, and
+    viewSaveButtons renders the buttons that save the light and the screen.
+    static/views.js runs both.
+  - screenSettings renders the sections with the settings of the screen view,
+    which are the fields of screen.Options.
 
 A page that uses paletteColorFields defines baseColorLabel and
 accentColorLabel, which label the two color inputs. A page that uses
@@ -105,5 +114,50 @@ accentGlowLabel, which label the checkbox that enables the glow.
             <div class="hint">Gray text comes from the design and changes with it. Type over a label to use your own text, or hide it with its button. The frame has room for 8 facts.</div>
           </div>
           <div class="field full"><label for="wear">Wear (0 to 1)</label><input id="wear" name="Wear" type="number" min="0" max="1" step="0.05" required><div class="hint">Wear chips and scratches the image like an old print, so that the background shows through. It works with or without a frame.</div></div>{{end}}
+
+{{define "numberField"}}<div class="field"><label for="{{.Name}}">{{.Label}}</label><input id="{{.Name}}" name="{{.Name}}" type="number" min="{{.Min}}" max="{{.Max}}" step="{{.Step}}" required></div>{{end}}
+
+{{define "viewSwitch"}}
+        <div class="view-switch" role="radiogroup" aria-label="View">
+          <label><input type="radio" name="view" value="design" autocomplete="off" checked><span>Design</span></label>
+          <label><input type="radio" name="view" value="light" autocomplete="off"><span>Light</span></label>
+          <label><input type="radio" name="view" value="screen" autocomplete="off"><span>Screen</span></label>
+        </div>{{end}}
+
+{{define "viewSaveButtons"}}
+      <button id="saveLightButton" type="button" class="secondary" data-views="light" hidden disabled>Save light SVG</button>
+      <button id="saveImageButton" type="button" class="secondary" data-views="screen" hidden disabled>Save JPG</button>{{end}}
+
+{{define "screenSettings"}}
+        <div class="section-title">Glow and exposure</div>
+        <div class="fields">
+          {{template "numberField" (number "Screen.Exposure" "Exposure" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.Lines" "Extra light of thin lines" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.Glow" "Glow" 0 100 0.05)}}
+          {{template "numberField" (number "Screen.Spill" "Spill (0 to 1)" 0 1 0.05)}}
+          {{template "numberField" (number "Screen.Uneven" "Unevenness (0 to 2)" 0 2 0.1)}}
+          {{template "numberField" (number "Screen.Seed" "Pattern number" 0 1000000 1)}}
+        </div>
+        <div class="hint">Spill is how much of the glow reaches the dark areas between the lit parts. The pattern number selects where the picture is brighter and darker, and where the marks on the glass are.</div>
+
+        <div class="section-title">Picture tube</div>
+        <div class="fields">
+          {{template "numberField" (number "Screen.Blur" "Blur (in)" 0 0.5 0.0005)}}
+          {{template "numberField" (number "Screen.Aberration" "Color separation (in)" 0 0.5 0.001)}}
+          {{template "numberField" (number "Screen.ScanLines" "Scan lines (0 to 1)" 0 1 0.05)}}
+          {{template "numberField" (number "Screen.ScanLinePitch" "Scan line distance (in)" 0.027 10 0.001)}}
+        </div>
+        <div class="hint">These work independently, and 0 turns each one off. A color separation of 0.008 is subtle. Zoom in to judge these settings, and save a JPG to see them at full sharpness.</div>
+
+        <div class="section-title">Glass and camera</div>
+        <div class="fields">
+          {{template "numberField" (number "Screen.Ambient" "Light of the room" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.Reflection" "Reflections" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.ReflectionAngle" "Reflection angle (°)" 0 360 5)}}
+          {{template "numberField" (number "Screen.ReflectionDistance" "Reflection offset (in)" 0 5 0.005)}}
+          {{template "numberField" (number "Screen.Grime" "Grime (0 to 2)" 0 2 0.1)}}
+          {{template "numberField" (number "Screen.Grain" "Camera grain" 0 100 0.1)}}
+        </div>
+        <div class="hint">The glass shows a second, faint picture beside the first. An angle of 0 moves it to the right, and 90 moves it down. Raise Reflections to see it more clearly.</div>{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option><option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}

@@ -18,6 +18,17 @@ page:
   - previewAlt is the alternative text of the preview image.
   - footerNote is the note below the preview.
 
+If the page's request embeds viewOptions, the page also has a switch between
+the design, its light, and a lit screen. The sidebar then shows the settings of
+the chosen view, and the page defines two more templates:
+
+  - lightFields renders the inputs for the brightness of the design's parts,
+    whose names start with "Light.".
+  - lightHint is the note below them.
+
+An element with a data-views attribute appears only in the views that the
+attribute lists. static/views.js runs the switch.
+
 The layout loads the page's script from web/static/<page>.js, which calls
 createGeneratorPage in web/static/generator.js with the page's own settings.
 */}}
@@ -45,13 +56,28 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
     </div>
     <div class="header-actions">
       <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
+      {{- if .Views}}{{template "viewSaveButtons"}}{{end}}
       <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
     </div>
   </header>
   <main>
     <aside>
       <form id="optionsForm" autocomplete="off">
-        {{template "settings" .}}
+        <div class="settings-group" data-views="design">
+        {{- template "settings" .}}
+        </div>
+        {{- if .Views}}
+        <div class="settings-group" data-views="light screen" hidden>
+        <div class="section-title">Light</div>
+        <div class="fields">
+          {{template "lightFields" .}}
+        </div>
+        <div class="hint">{{template "lightHint"}}</div>
+        </div>
+        <div class="settings-group" data-views="screen" hidden>
+        {{- template "screenSettings"}}
+        </div>
+        {{- end}}
 
         <div class="section-title">Randomness</div>
         <div class="fields">
@@ -69,14 +95,22 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 
     <section class="preview-column" aria-label="Generated SVG preview">
       <div class="preview-toolbar">
+        {{- if .Views}}{{template "viewSwitch"}}{{else}}
         <div class="preview-heading">Live preview</div>
+        {{- end}}
         <div id="status" role="status" aria-live="polite">{{template "initialStatus"}}</div>
       </div>
       <div class="canvas" id="canvas">
         <div class="empty" id="emptyState">{{template "emptyState"}}</div>
         <img id="preview" alt="{{template "previewAlt"}}" hidden>
       </div>
-      <div class="footer-note">{{template "footerNote"}}</div>
+      <div class="footer-notes">
+      <div class="footer-note" data-views="design">{{template "footerNote"}}</div>
+      {{- if .Views}}
+      <div class="footer-note" data-views="light" hidden>This is the light that each part gives off, without any glow. The screen view and the hexgrid screen command make a picture from it. Save SVG still downloads the design.</div>
+      <div class="footer-note" data-views="screen" hidden>The preview has a low resolution. Save JPG renders the picture at 300 pixels per inch, which can take several seconds. Save SVG still downloads the design.</div>
+      {{- end}}
+      </div>
     </section>
   </main>
 
@@ -87,3 +121,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 </body>
 </html>
 {{end}}
+
+{{/* A page without views leaves these out. */}}
+{{define "lightFields"}}{{end}}
+{{define "lightHint"}}{{end}}

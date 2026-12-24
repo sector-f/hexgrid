@@ -92,7 +92,7 @@ func buildConsole(ctx context.Context, o Options) (*console, error) {
 	stream := func(number int) *rand.Rand {
 		return rand.New(rand.NewSource(genutil.AttemptSeed(*o.Seed, number)))
 	}
-	c := &console{o: o, board: newBoard(o), drawing: &drawing{sizes: make(map[pos]float64)}}
+	c := &console{o: o, board: newBoard(o), drawing: &drawing{sizes: make(map[pos]float64), light: o.Light.orDefault()}}
 	if c.board == nil {
 		return nil, errTooSmall
 	}
@@ -164,6 +164,8 @@ func buildConsole(ctx context.Context, o Options) (*console, error) {
 	ribbons := c.board.neighbors(c.panels, o.Gap)
 	bayOf := c.findBays(ribbons, stream(bayStream))
 	raiseAlert(c.panels, bayOf, accent, rng)
+	lightRNG := stream(lightStream)
+	lightPanels(c.panels, lightRNG)
 
 	if err := c.wire(ctx, ribbons, bayOf, stream(wiringStream)); err != nil {
 		return nil, err
@@ -215,7 +217,7 @@ func buildConsole(ctx context.Context, o Options) (*console, error) {
 		if p.label != "" {
 			c.drawing.drawLabel(p, o)
 		}
-		c.drawing.add(p, plain.sketch)
+		c.drawing.add(p, plain.sketch, lightRNG)
 	}
 	c.drawing.finish()
 	return c, nil
@@ -283,7 +285,7 @@ func (c *console) wire(ctx context.Context, ribbons []ribbon, bayOf []int, rng *
 		var starts, ends []pos
 		for _, path := range r.paths {
 			starts, ends = append(starts, path[0]), append(ends, path[len(path)-1])
-			c.drawing.trace(layer, path, 1)
+			c.drawing.trace(layer, path, 1, c.drawing.light.Lines*(a.light+b.light)/2)
 		}
 		a.feeds, b.feeds = append(a.feeds, starts), append(b.feeds, ends)
 	}

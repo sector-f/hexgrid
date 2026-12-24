@@ -1,0 +1,577 @@
+// Package screen renders a design as a lit screen behind glass, as if in a photo.
+//
+// It combines two pictures of the same size: the design, which hexgrid.Render
+// draws, and the light that its parts give off, which hexgrid.RenderLight draws.
+// The package does not read SVG files, so the caller must first convert both to
+// pixels. The glow of the design has no visible effect on the result, so the
+// caller can leave it out.
+package screen
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"image"
+	"image/draw"
+	"math"
+	"math/rand/v2"
+	"sync"
+)
+
+const (
+	// coarseDPI is the resolution at which Render computes everything that has no
+	// fine detail.
+	coarseDPI = 75
+	// MaxDPI is the highest resolution that Render accepts.
+	MaxDPI = 600
+	// lengthsDPI is the resolution that the lengths in this package refer to.
+	lengthsDPI = 300
+)
+
+// Options contains the settings of the effect. The zero value of each setting
+// from Aberration to Grain turns its part of the effect off, except that a picture
+// with an Exposure of zero is dark.
+type Options struct {
+	// DPI is the resolution of both pictures, in pixels per inch. It must be a
+	// multiple of 75, up to MaxDPI. The result looks the same at every
+	// resolution, apart from the finest details.
+	DPI int
+	// Seed selects where the picture is brighter and darker, and where the marks
+	// on the glass are.
+	Seed uint64
+
+	// Aberration is how far the red and the blue light are from their places at
+	// the left and right edges, in inches. The distance falls to zero at the
+	// center.
+	Aberration float64
+	// ScanLines is how dark the gaps between the scan lines are, from 0 to 1.
+	ScanLines float64
+	// ScanLinePitch is the distance between scan lines, in inches.
+	ScanLinePitch float64
+	// Blur is the standard deviation of the blur of the whole picture, in inches.
+	Blur float64
+
+	// Glow is the strength of the light around the lit parts.
+	Glow float64
+	// Spill is the share of the wide glow that reaches the areas that give off no
+	// light, from 0 to 1.
+	Spill float64
+	// Lines is the extra light of thin lines, which would otherwise look weak
+	// beside the lamps.
+	Lines float64
+	// Exposure is the brightness of the lit parts.
+	Exposure float64
+	// Uneven is how much the brightness drifts across the picture, from 0 to 2.
+	Uneven float64
+
+	// Ambient is how much light of the room falls on the parts that give off no
+	// light.
+	Ambient float64
+	// Reflection is the strength of the reflections on the glass.
+	Reflection float64
+	// ReflectionAngle is the direction in which the glass shifts the reflection of
+	// the screen, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is
+	// down.
+	ReflectionAngle float64
+	// ReflectionDistance is how far the glass shifts the reflection of the screen.
+	ReflectionDistance float64
+	// Grime is the amount of dirt, hairlines, and specks on the glass, from 0 to 2.
+	Grime float64
+	// Grain is the strength of the noise of the camera.
+	Grain float64
+}
+
+// DefaultOptions returns the default settings, which have no aberration and no
+// scan lines.
+func DefaultOptions() Options {
+	return Options{
+		DPI:                300,
+		Seed:               1,
+		ScanLinePitch:      0.033,
+		Blur:               0.003,
+		Glow:               1.25,
+		Spill:              0.55,
+		Lines:              0.9,
+		Exposure:           1,
+		Uneven:             1,
+		Ambient:            1,
+		Reflection:         1,
+		ReflectionAngle:    55,
+		ReflectionDistance: 0.105,
+		Grime:              1,
+		Grain:              1,
+	}
+}
+
+// Validate reports whether the options are acceptable.
+func (o Options) Validate() error {
+	if o.DPI < coarseDPI || o.DPI > MaxDPI || o.DPI%coarseDPI != 0 {
+		return fmt.Errorf("the resolution must be a multiple of %d DPI, up to %d", coarseDPI, MaxDPI)
+	}
+	for _, item := range []struct {
+		name       string
+		value, max float64
+	}{
+		{"aberration", o.Aberration, 0.5},
+		{"scan lines", o.ScanLines, 1},
+		{"scan line pitch", o.ScanLinePitch, 10},
+		{"blur", o.Blur, 0.5},
+		{"glow", o.Glow, 100},
+		{"spill", o.Spill, 1},
+		{"lines", o.Lines, 100},
+		{"exposure", o.Exposure, 100},
+		{"uneven", o.Uneven, 2},
+		{"ambient", o.Ambient, 100},
+		{"reflection", o.Reflection, 100},
+		{"reflection angle", o.ReflectionAngle, 360},
+		{"reflection distance", o.ReflectionDistance, 5},
+		{"grime", o.Grime, 2},
+		{"grain", o.Grain, 100},
+	} {
+		// The negated comparison also rejects NaN.
+		if !(0 <= item.value && item.value <= item.max) {
+			return fmt.Errorf("%s must be between 0 and %g", item.name, item.max)
+		}
+	}
+	if o.ScanLines > 0 && o.ScanLinePitch*float64(o.DPI) < 2 {
+		return errors.New("the scan line pitch must be at least 2 pixels")
+	}
+	return nil
+}
+
+// linear holds the amount of light of each 8-bit color value.
+var linear = func() (table [256]float32) {
+	for i := range table {
+		table[i] = float32(math.Pow(float64(i)/255, 2.2))
+	}
+	return table
+}()
+
+// encoded holds the 8-bit color value for the square of i/(len(encoded)-1). The
+// squares put more entries where the eye sees more shades.
+var encoded = func() (table [8192]uint8) {
+	for i := range table {
+		table[i] = uint8(255*math.Pow(float64(i)/float64(len(table)-1), 2/2.2) + 0.5)
+	}
+	return table
+}()
+
+func encode(v float32) uint8 {
+	return encoded[int(float32(math.Sqrt(float64(min(max(v, 0), 1))))*float32(len(encoded)-1)+0.5)]
+}
+
+// smooth rises from 0 at a to 1 at b without corners.
+func smooth(v, a, b float32) float32 {
+	t := min(max((v-a)/(b-a), 0), 1)
+	return t * t * (3 - 2*t)
+}
+
+// overBlack returns the picture on a black background.
+func overBlack(picture image.Image) *image.RGBA {
+	if rgba, ok := picture.(*image.RGBA); ok {
+		return rgba
+	}
+	b := picture.Bounds()
+	rgba := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
+	draw.Draw(rgba, rgba.Bounds(), picture, b.Min, draw.Src)
+	return rgba
+}
+
+// channel returns a source for the light of one color channel of a picture.
+func channel(picture *image.RGBA, c int) source {
+	return func(y int, dst []float32) {
+		row := picture.Pix[y*picture.Stride+c:]
+		for x := range dst {
+			dst[x] = linear[row[4*x]]
+		}
+	}
+}
+
+// brightest returns a source for the largest of three channels.
+func brightest(channels [3]source) source {
+	return func(y int, dst []float32) {
+		other := make([]float32, len(dst))
+		channels[0](y, dst)
+		for _, src := range channels[1:] {
+			src(y, other)
+			for x, v := range other {
+				dst[x] = max(dst[x], v)
+			}
+		}
+	}
+}
+
+// Render returns the picture of the lit screen. Both pictures must have the same
+// size, and transparent areas count as black. A picture of 20 megapixels needs
+// about 1 GB of memory.
+func Render(ctx context.Context, design, light image.Image, o Options) (*image.RGBA, error) {
+	if err := o.Validate(); err != nil {
+		return nil, err
+	}
+	w, h := design.Bounds().Dx(), design.Bounds().Dy()
+	if light.Bounds().Dx() != w || light.Bounds().Dy() != h {
+		return nil, fmt.Errorf("the design has %dx%d pixels, but its light has %dx%d", w, h, light.Bounds().Dx(), light.Bounds().Dy())
+	}
+	if w == 0 || h == 0 {
+		return nil, errors.New("the pictures are empty")
+	}
+	r := &renderer{
+		workspace: workspace{ctx: ctx},
+		o:         o,
+		w:         w,
+		h:         h,
+		coarse:    o.DPI / coarseDPI,
+		scale:     float64(o.DPI) / lengthsDPI,
+	}
+	shapes, lit := overBlack(design), overBlack(light)
+	for c := range 3 {
+		r.design[c], r.light[c] = channel(shapes, c), channel(lit, c)
+	}
+	r.emit()
+	r.tube()
+	result := r.photograph()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+// renderer holds the state of one call of Render. Its lengths and the standard
+// deviations of its blurs are in pixels at 300 DPI, unless a comment says
+// otherwise.
+type renderer struct {
+	workspace
+	o    Options
+	w, h int
+	// coarse is the size of a coarse pixel, in pixels.
+	coarse int
+	// scale is the size of a pixel at 300 DPI, in pixels.
+	scale         float64
+	design, light [3]source
+
+	// grime is a coarse picture of random clouds, which show where the glass is
+	// dirty.
+	grime *plane
+	// picture is the light of the screen, without the glow around the lit parts.
+	picture [3]*plane
+	// near and far are the glow close to the lit parts and far from them.
+	near, far [3]source
+	// scratch is a plane of the size of the picture for temporary values.
+	scratch *plane
+}
+
+// coarsely returns a coarse copy of a picture.
+func (r *renderer) coarsely(src source) *plane {
+	return r.shrink(r.w, r.h, src, r.coarse)
+}
+
+// wide returns a blurred copy of a coarse picture.
+func (r *renderer) wide(p *plane, sigma float64) *plane {
+	return r.shrink(p.w, p.h, r.blur(p.w, p.h, enlarge(p, 1), sigma*coarseDPI/lengthsDPI), 1)
+}
+
+// adjust applies change to each pixel of p and returns p.
+func adjust(p *plane, change func(i int, v float32) float32) *plane {
+	for i, v := range p.pix {
+		p.pix[i] = change(i, v)
+	}
+	return p
+}
+
+// emit computes the light that leaves the screen, and the glow around it.
+func (r *renderer) emit() {
+	exposure, uneven, lines := float32(r.o.Exposure), float32(r.o.Uneven), float32(r.o.Lines)
+	random := func(stream uint64) *rand.Rand { return rand.New(rand.NewPCG(r.o.Seed, stream)) }
+	fine := func(p *plane) source { return enlarge(p, r.coarse) }
+
+	brightness := brightest(r.light)
+	var coarseLight [3]*plane
+	for c := range 3 {
+		coarseLight[c] = r.coarsely(r.light[c])
+	}
+	coarseBrightness := newPlane(coarseLight[0].w, coarseLight[0].h)
+	adjust(coarseBrightness, func(i int, _ float32) float32 {
+		return max(coarseLight[0].pix[i], coarseLight[1].pix[i], coarseLight[2].pix[i])
+	})
+	w, h := coarseBrightness.w, coarseBrightness.h
+	var drift *plane
+	var group sync.WaitGroup
+	group.Go(func() { r.grime = r.clouds(w, h, 1.6, random(grimeStream)) })
+	group.Go(func() { drift = r.clouds(w, h, 2, random(driftStream)) })
+	group.Wait()
+	gain := fine(adjust(drift, func(_ int, v float32) float32 {
+		return 1.75 * exposure * (1 + uneven*0.75*(smooth(v, 0.05, 0.95)-0.5))
+	}))
+
+	// panel is 1 in the areas that give off light. The blur bridges the gaps in
+	// broken tiles.
+	panel := newPlane(w, h)
+	adjust(panel, func(i int, _ float32) float32 {
+		if coarseBrightness.pix[i] > 0.0001 {
+			return 1
+		}
+		return 0
+	})
+	panel = adjust(r.wide(panel, 30), func(_ int, v float32) float32 { return smooth(v, 0.2, 0.42) })
+	unlit := fine(adjust(r.wide(coarseBrightness, 30), func(_ int, v float32) float32 { return 1 - smooth(v, 0.0005, 0.01) }))
+	var haze [3]source
+	for c := range 3 {
+		haze[c] = fine(adjust(r.wide(coarseLight[c], 80), func(i int, v float32) float32 { return 0.1 * v * panel.pix[i] }))
+	}
+
+	// A lamp is a solid area of light, so it stays bright if it is blurred. A line
+	// does not.
+	solid := r.blur(r.w, r.h, brightness, 7*r.scale)
+	bulb := fine(r.wide(coarseBrightness, 26))
+	lamps := func(y int, dst []float32) {
+		blurred := make([]float32, len(dst))
+		brightness(y, dst)
+		solid(y, blurred)
+		for x, v := range dst {
+			dst[x] = 0
+			if v > 0.12 {
+				dst[x] = smooth(blurred[x]/v, 0.55, 0.95) * smooth(v, 0.12, 0.3)
+			}
+		}
+	}
+	rims := r.blur(r.w, r.h, lamps, 8*r.scale)
+	// nearLamps is 1 on the lamps and on their outlines.
+	nearLamps := func(y int, dst []float32) {
+		rims(y, dst)
+		for x, v := range dst {
+			dst[x] = min(max(2.5*v, 0), 1)
+		}
+	}
+
+	for c := range 3 {
+		r.picture[c] = newPlane(r.w, r.h)
+	}
+	r.scratch = newPlane(r.w, r.h)
+	r.rows(r.h, func() func(int) {
+		bright, near, bulbs, gains, hazes := r.line(), r.line(), r.line(), r.line(), r.line()
+		return func(y int) {
+			brightness(y, bright)
+			nearLamps(y, near)
+			bulb(y, bulbs)
+			gain(y, gains)
+			for x, v := range bright {
+				middle := min(max(bulbs[x], 0), 1)
+				bright[x] = 1 + lines*smooth(v, 0.06, 0.2)*(1-near[x]) - near[x]*(0.2-0.75*middle*middle)
+			}
+			for c := range 3 {
+				dst := r.picture[c].row(y)
+				r.light[c](y, dst)
+				haze[c](y, hazes)
+				for x, v := range dst {
+					dst[x] = (v*bright[x] + hazes[x]) * gains[x]
+				}
+			}
+		}
+	})
+
+	// The glow depends only on the light up to here.
+	glow, spill := float32(r.o.Glow), float32(r.o.Spill)
+	for c := range 3 {
+		src := enlarge(r.picture[c], 1)
+		near := r.blur(r.w, r.h, src, 8*r.scale)
+		r.near[c] = func(y int, dst []float32) {
+			near(y, dst)
+			for x := range dst {
+				dst[x] *= 0.32 * glow
+			}
+		}
+		light := r.coarsely(src)
+		wider := r.wide(light, 110)
+		r.far[c] = fine(adjust(r.wide(light, 32), func(i int, v float32) float32 {
+			return (0.34*v + 0.2*wider.pix[i]) * (spill + (1-spill)*panel.pix[i]) * glow
+		}))
+	}
+
+	// The lines and the middles of the lamps are so bright that the photo shows
+	// them almost white. The parts without light still reflect the room.
+	soft := r.shrink(r.w, r.h, brightness, 1)
+	r.gauss(soft, r.scratch, 1.2*r.scale)
+	ambient := 0.11 * float32(r.o.Ambient)
+	r.rows(r.h, func() func(int) {
+		bright, near, bulbs, gains, lamp, dark, shapes := r.line(), r.line(), r.line(), r.line(), r.line(), r.line(), r.line()
+		return func(y int) {
+			brightness(y, bright)
+			lamps(y, lamp)
+			nearLamps(y, near)
+			bulb(y, bulbs)
+			gain(y, gains)
+			unlit(y, dark)
+			for x, v := range bright {
+				middle := min(max(1.15*bulbs[x], 0), 1)
+				middle *= middle
+				bright[x] = gains[x] * (soft.row(y)[x]*smooth(v, 0.06, 0.2)*(1-near[x])*0.42 + lamp[x]*middle*middle*v*0.7)
+			}
+			for c := range 3 {
+				r.design[c](y, shapes)
+				for x := range shapes {
+					r.picture[c].row(y)[x] += bright[x] + ambient*shapes[x]*dark[x]
+				}
+			}
+		}
+	})
+}
+
+// line returns a buffer for one row of the picture.
+func (r *renderer) line() []float32 {
+	return make([]float32, r.w)
+}
+
+// tube applies the faults of an old picture tube.
+func (r *renderer) tube() {
+	dpi := float64(r.o.DPI)
+	if r.o.Aberration > 0 {
+		shift := r.o.Aberration * dpi / (float64(r.w) / 2)
+		r.zoom(r.picture[0], r.scratch, 1-shift)
+		r.zoom(r.picture[2], r.scratch, 1+shift)
+	}
+	for _, p := range r.picture {
+		r.gauss(p, r.scratch, r.o.Blur*dpi)
+	}
+	if r.o.ScanLines == 0 {
+		return
+	}
+	depth := float32(r.o.ScanLines)
+	r.rows(r.h, func() func(int) {
+		return func(y int) {
+			gap := depth * float32(0.5-0.5*math.Cos(2*math.Pi*float64(y)/(r.o.ScanLinePitch*dpi)))
+			red, green, blue := r.picture[0].row(y), r.picture[1].row(y), r.picture[2].row(y)
+			for x := range red {
+				// A brighter beam is wider, so it fills more of the gap.
+				k := (1 - gap*(1-0.55*min(max(red[x], green[x], blue[x]), 1))) * (1 + 0.45*depth)
+				red[x], green[x], blue[x] = red[x]*k, green[x]*k, blue[x]*k
+			}
+		}
+	})
+}
+
+// photograph puts the glass in front of the screen and takes a photo.
+func (r *renderer) photograph() *image.RGBA {
+	r.scratch = nil
+	grime, reflection := float32(r.o.Grime), float32(r.o.Reflection)
+	random := func(stream uint64) *rand.Rand { return rand.New(rand.NewPCG(r.o.Seed, stream)) }
+
+	// Dirt collects near the edges of the glass, where it is hard to clean.
+	w, h := r.grime.w, r.grime.h
+	clear, room, dust := newPlane(w, h), newPlane(w, h), newPlane(w, h)
+	for y := range h {
+		v := 2*float32(y)/float32(h) - 1
+		for x := range w {
+			u, i := 2*float32(x)/float32(w)-1, y*w+x
+			dirt := r.grime.pix[i]
+			side := max(u*u, v*v)
+			edge := smooth(side+0.35*u*u*v*v+0.35*(dirt-0.5), 0.72, 1.45)
+			clear.pix[i] = 1 - grime*(0.52*edge+0.16*(1-dirt))
+			room.pix[i] = reflection * (0.0042*smooth(-(0.8*u+v)+0.15*(dirt-0.5), 0.1, 1.7) + 0.0006)
+			dust.pix[i] = grime * edge * dirt
+		}
+	}
+	fine := func(p *plane) source { return enlarge(p, r.coarse) }
+	clearRow, roomRow, dustRow := fine(clear), fine(room), fine(dust)
+	roomColor, dustColor := [3]float32{0.55, 0.75, 1}, [3]float32{0.004, 0.0032, 0.0023}
+	scratches := marks(r.w, r.h, r.scale, random(markStream))
+
+	// The grains have the same size at every resolution. A pixel at 75 DPI holds 4
+	// of them, so their average varies half as much.
+	size := max((r.o.DPI+coarseDPI)/(2*coarseDPI), 1)
+	strength := float32(r.o.Grain)
+	if r.o.DPI == coarseDPI {
+		strength /= 2
+	}
+	grains := newPlane((r.w+size-1)/size, (r.h+size-1)/size)
+	r.rows(grains.h, func() func(int) {
+		return func(y int) {
+			rng := rand.New(rand.NewPCG(r.o.Seed, grainStream+uint64(y)<<8))
+			for x := range grains.row(y) {
+				grains.row(y)[x] = float32(rng.NormFloat64())
+			}
+		}
+	})
+	grain := enlarge(grains, size)
+
+	// The glass shows a second, faint picture beside the first.
+	ghosts := r.ghosts()
+	result := image.NewRGBA(image.Rect(0, 0, r.w, r.h))
+	r.rows(r.h, func() func(int) {
+		clears, rooms, dusts, noise, far := r.line(), r.line(), r.line(), r.line(), r.line()
+		out := [3][]float32{r.line(), r.line(), r.line()}
+		return func(y int) {
+			clearRow(y, clears)
+			roomRow(y, rooms)
+			dustRow(y, dusts)
+			grain(y, noise)
+			for c, dst := range out {
+				r.near[c](y, dst)
+				r.far[c](y, far)
+				picture := r.picture[c].row(y)
+				for x, near := range dst {
+					glow := near + far[x]
+					mark := grime * float32(scratches[y*r.w+x]) / 255
+					dst[x] = (picture[x]+glow)*clears[x] + mark*(0.38*glow+0.004) + rooms[x]*roomColor[c] + dusts[x]*dustColor[c]
+				}
+				for _, g := range ghosts {
+					if y < g.down || y-g.down >= r.h {
+						continue
+					}
+					// Both parts have the same length, and they are empty if the
+					// ghost lies outside the picture.
+					source := r.picture[c].row(y - g.down)
+					source = source[min(max(-g.right, 0), r.w):max(min(r.w-g.right, r.w), 0)]
+					shifted := dst[min(max(g.right, 0), r.w):]
+					for x, v := range source {
+						shifted[x] += 0.028 * reflection * g.share * v
+					}
+				}
+			}
+			row := result.Pix[y*result.Stride:][:4*r.w]
+			for x := range r.w {
+				red, green, blue := develop(out[0][x], out[1][x], out[2][x])
+				k, base := 1+0.05*strength*noise[x], 0.0007*strength*noise[x]
+				row[4*x], row[4*x+1], row[4*x+2], row[4*x+3] = encode(red*k+base), encode(green*k+base), encode(blue*k+base), 255
+			}
+		}
+	})
+	return result
+}
+
+// ghost is a copy of the picture that is a whole number of pixels to the right and
+// down, and that has a share of the light of the reflection.
+type ghost struct {
+	right, down int
+	share       float32
+}
+
+// ghosts returns the copies that make up the reflection of the screen. Its offset
+// is rarely a whole number of pixels, so it mixes the copies at the 4 nearest ones.
+func (r *renderer) ghosts() []ghost {
+	sin, cos := math.Sincos(r.o.ReflectionAngle * math.Pi / 180)
+	distance := r.o.ReflectionDistance * float64(r.o.DPI)
+	right, down := math.Floor(distance*cos), math.Floor(distance*sin)
+	x, y := distance*cos-right, distance*sin-down
+	return []ghost{
+		{int(right), int(down), float32((1 - x) * (1 - y))},
+		{int(right) + 1, int(down), float32(x * (1 - y))},
+		{int(right), int(down) + 1, float32((1 - x) * y)},
+		{int(right) + 1, int(down) + 1, float32(x * y)},
+	}
+}
+
+// develop fits a color into the range of the photo. Bright colors keep their hue
+// until they are so bright that they turn white.
+func develop(red, green, blue float32) (float32, float32, float32) {
+	peak := max(red, green, blue)
+	if peak <= 0.6 {
+		return red, green, blue
+	}
+	k := float32(0.6+0.4*(1-math.Exp(-float64(peak-0.6)/0.4))) / peak
+	white := float32(0)
+	if peak > 1.05 {
+		white = float32(1 - math.Exp(-0.55*float64(peak-1.05)))
+	}
+	k *= 1 - white
+	return red*k + white, green*k + white, blue*k + white
+}

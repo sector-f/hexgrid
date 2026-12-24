@@ -20,6 +20,9 @@ type Region struct {
 	Color string
 	// Cells lists the cells of the region. A cell belongs to one region at most.
 	Cells []RegionCell
+	// Dimming is how much of its light the region lacks, from 0 to 1. Only
+	// RenderLight uses it.
+	Dimming float64
 }
 
 // RegionCell is one cell of a Region. Q and R count the cell's steps from the
@@ -309,7 +312,9 @@ func drawRegionLight(canvas *svgo.SVG, scene Scene) {
 	width := fmt.Sprintf(`stroke-width="%s"`, formatFloat(math.Round(lineWidth*unitsPerInch*100)/100))
 	draw := func(set *pathSet[ink], attribute string) {
 		for _, key := range set.keys {
-			c, err := parseColor(scene.Regions[key.region].Color)
+			region := scene.Regions[key.region]
+			paint, _ := scene.dimmed(region.Color, region.Dimming)
+			c, err := parseColor(paint)
 			if err != nil {
 				continue
 			}
@@ -326,7 +331,11 @@ func drawRegionLight(canvas *svgo.SVG, scene Scene) {
 		draw(scan.paths(), "stroke")
 		canvas.Gend()
 	}
-	canvas.Group(`id="background-borders"`, `fill="none"`, width, `stroke-linecap="round"`, fmt.Sprintf(`filter="url(#%s)"`, regionGlowFilterID))
+	borderAttributes := []string{`id="background-borders"`, `fill="none"`, width, `stroke-linecap="round"`}
+	if !scene.lightOnly {
+		borderAttributes = append(borderAttributes, fmt.Sprintf(`filter="url(#%s)"`, regionGlowFilterID))
+	}
+	canvas.Group(borderAttributes...)
 	draw(borders, "stroke")
 	canvas.Gend()
 	canvas.Gend()
@@ -335,7 +344,7 @@ func drawRegionLight(canvas *svgo.SVG, scene Scene) {
 // tileDefinitions returns the <defs> element that holds the filter of the
 // region borders, or an empty string if the tiles do not use it.
 func tileDefinitions(scene Scene) string {
-	if scene.Tiles.Style != TileStyleShield && scene.Tiles.Style != TileStyleHolo {
+	if scene.lightOnly || scene.Tiles.Style != TileStyleShield && scene.Tiles.Style != TileStyleHolo {
 		return ""
 	}
 	return "<defs>" + glowFilter(scene, regionGlowFilterID, Layer{GlowBlurRadius: regionBlurScale * scene.Grid.Pitch, GlowOpacity: 1}) + "</defs>"

@@ -95,6 +95,18 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 	return append([]colorPreset{first}, sharedColorPresets...)
 }
 
+// numberField is the argument of the numberField template.
+type numberField struct {
+	Name, Label    string
+	Min, Max, Step float64
+}
+
+// newNumberField returns the argument of the numberField template. The pages call
+// it as number.
+func newNumberField(name, label string, min, max, step float64) numberField {
+	return numberField{Name: name, Label: label, Min: min, Max: max, Step: step}
+}
+
 // newPageTemplate parses a page together with the shared templates that the
 // page includes. The template in page.html holds the style that every page
 // shares, the templates in presets.html render the color preset menu and send
@@ -104,7 +116,7 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 // fields of the options in the genopts package. The pages' scripts are in web/static, and
 // handleStatic serves them.
 func newPageTemplate(name, page string) *template.Template {
-	t := template.Must(template.New(name).Parse(page))
+	t := template.Must(template.New(name).Funcs(template.FuncMap{"number": newNumberField}).Parse(page))
 	template.Must(t.New("pageStyle").Parse(pageStyleHTML))
 	template.Must(t.New("colorPresets").Parse(colorPresetsHTML))
 	template.Must(t.New("generatorNav").Parse(generatorNavHTML))

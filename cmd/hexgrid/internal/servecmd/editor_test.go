@@ -7,7 +7,9 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"os/exec"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -762,5 +764,67 @@ func TestEditorRejectsInvalidRegions(t *testing.T) {
 		if err == nil {
 			t.Errorf("%s: the editor accepted %+v", name, region)
 		}
+	}
+}
+
+// TestEditorDimsLayersAndTiles checks that the brightness of a layer and of the
+// tiles multiplies the brightness of the parts.
+func TestEditorDimsLayersAndTiles(t *testing.T) {
+	r := twoLayerRequest()
+	r.Components[1].Dimming, r.Traces[1].Dimming = 0.5, 0.2
+	r.Layers[1].Dimming = 0.5
+	r.Regions = []editorRegion{{Color: "#ffffff", Runs: []editorRegionRun{{0, 0, 1, 1}}, Dimming: 0.5}}
+	r.TileBrightness = 0.2
+	scene, err := r.scene()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []float64
+	components, traces := drawnByLayer(scene)
+	for i := range components {
+		for _, c := range components[i] {
+			got = append(got, c.Dimming)
+		}
+		for _, trace := range traces[i] {
+			got = append(got, trace.Dimming)
+		}
+	}
+	got = append(got, scene.Regions[0].Dimming)
+	want := []float64{0, 0, 0.75, 0.6, 0.9}
+	if !slices.EqualFunc(got, want, func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }) {
+		t.Errorf("the parts have the dimmings %v, want %v", got, want)
+	}
+}
+
+// TestEditorViews checks that the views do not change the design or what its
+// metadata records.
+func TestEditorViews(t *testing.T) {
+	render := func(view string) editorRenderResponse {
+		request := editorRenderRequest{twoLayerRequest(), defaultViewOptions()}
+		request.Width, request.Height, request.View = 4, 3, view
+		request.Layers[1].Dimming = 0.5
+		body, err := json.Marshal(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return postJSON[editorRenderResponse](t, "/api/editor/render", string(body))
+	}
+	design, light := render(viewDesign), render(viewLight)
+	if design.Light != "" || design.Image != nil || strings.Contains(design.SVG, "Screen") {
+		t.Error("the design view returns or records more than the design")
+	}
+	if light.SVG != design.SVG || !strings.Contains(light.Light, "<svg") || light.Light == light.SVG {
+		t.Error("the light view does not return the design and its light")
+	}
+	w := httptest.NewRecorder()
+	newServeMux().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/editor/render", strings.NewReader(`{"View": "photo"}`)))
+	if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "view must be") {
+		t.Errorf("an unknown view gives status %d and body %s", w.Code, w.Body)
+	}
+	if _, err := exec.LookPath("rsvg-convert"); err != nil {
+		t.Skip("rsvg-convert is not installed")
+	}
+	if screen := render(viewScreen); screen.SVG != design.SVG || !bytes.HasPrefix(screen.Image, []byte("\xff\xd8")) {
+		t.Error("the screen view does not return the design and a JPEG file")
 	}
 }

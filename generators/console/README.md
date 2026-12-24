@@ -61,6 +61,31 @@ The generator supports only the pointy orientation, because the panels need hori
 
 The [`hexgrid console` reference](../../cmd/hexgrid/README.md#hexgrid-console) lists every flag, and the [examples](examples/README.md) show the commands for several consoles.
 
+## Light
+
+The console also records how bright each of its parts is. The normal image does not show this, but `--light-output` writes it to a second SVG, in the same place on a black canvas:
+
+```sh
+hexgrid console --seed 42 --background-tiles holo -o console.svg --light-output light.svg
+```
+
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The main display is the brightest panel. The brightness of the others varies, about one panel in eight is failing, and a few lamps are about to fail. The seed chooses all of this.
+
+These flags set how bright the parts of a panel are, from 0 for no light to 1 for fully lit:
+
+| Flag | Default | Part |
+| --- | --- | --- |
+| `--lamp-light` | `1` | The solid hexagons of the instruments and labels. The text of a label is as bright as its lamp. |
+| `--connector-light` | `1` | The solid hexagons where the ribbons between the panels meet their edges. |
+| `--panel-light` | `0.6` | The tiles behind the instruments. Only the `shield` and `holo` tiles give off light. Lower it if the panels look washed out. |
+| `--edge-light` | `1` | The edges of the panels. |
+| `--line-light` | `0.85` | The other lines, and the ribbons. |
+| `--unpowered-light` | `0.4` | The panels without power. Their color is dim, so even at 1 they are darker than the others. |
+
+The light does not affect the normal image, but the metadata records these settings if you change them. If all six are 0, the defaults apply.
+
+From Go, pass the scene that `console.GenerateScene` returns to `hexgrid.RenderLight`.
+
 ## Use the package from Go
 
 ```go

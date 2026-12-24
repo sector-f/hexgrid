@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io"
 	"io/fs"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -185,7 +186,7 @@ func TestServeReportsAnInvalidAddress(t *testing.T) {
 // that the form names no field that the request lacks, because the server
 // rejects unknown fields.
 func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
-	inputName := regexp.MustCompile(`<(?:input|select)[^>]* name="(\w+)"`)
+	inputName := regexp.MustCompile(`<(?:input|select)[^>]* name="([\w.]+)"`)
 	for _, test := range []struct {
 		path     string
 		defaults any
@@ -244,6 +245,20 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 			// The circuit request has a word list field that the page leaves out.
 			if test.path == "/circuit" {
 				delete(fields, "LabelWordList")
+			}
+			// The view switch and the buttons that save a view set these fields.
+			if _, ok := test.defaults.(interface{ hasViews() }); ok {
+				delete(fields, "View")
+				delete(fields["Screen"].(map[string]any), "DPI")
+			}
+			// The name of the input of a nested field has a dot.
+			for field, value := range maps.Clone(fields) {
+				if nested, ok := value.(map[string]any); ok {
+					delete(fields, field)
+					for name, value := range nested {
+						fields[field+"."+name] = value
+					}
+				}
 			}
 			// frame.js sends the labels of the frame from rows that it creates.
 			delete(fields, "FrameLabels")

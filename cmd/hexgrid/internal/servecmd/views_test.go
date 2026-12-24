@@ -1,0 +1,161 @@
+package servecmd
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"image"
+	_ "image/jpeg"
+	"net/http"
+	"net/http/httptest"
+	"os/exec"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/console"
+)
+
+// viewRequest returns the body of a request for a small console.
+func viewRequest(view, more string) string {
+	return `{"Width": 4, "Height": 3, "Seed": "7", "SeedSet": true, "BackgroundTiles": "holo", "View": "` + view + `"` + more + `}`
+}
+
+func TestViews(t *testing.T) {
+	design := postJSON[generateResponse](t, "/api/console/generate", viewRequest("design", ""))
+	if design.Light != "" || design.Image != nil {
+		t.Error("the design view returns more than the design")
+	}
+
+	light := postJSON[generateResponse](t, "/api/console/generate", viewRequest("light", ""))
+	if light.SVG != design.SVG || light.Image != nil {
+		t.Error("the light view changes the design or returns a picture")
+	}
+	options := console.DefaultOptions()
+	options.Width, options.Height, options.BackgroundTiles, options.Seed = 4, 3, "holo", new(int64(7))
+	scene, err := console.GenerateScene(t.Context(), options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := hexgrid.RenderLight(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if light.Light != want {
+		t.Error("the light view does not return the light of the design")
+	}
+	dark := postJSON[generateResponse](t, "/api/console/generate", viewRequest("light", `, "Light": {"Edges": 0.1}`))
+	if dark.Light == light.Light {
+		t.Error("the light settings have no effect on the light view")
+	}
+
+	if _, err := exec.LookPath("rsvg-convert"); err != nil {
+		t.Skip("rsvg-convert is not installed")
+	}
+	for _, test := range []struct {
+		more          string
+		width, height int
+	}{
+		// A canvas of 12 square inches fits a preview at 300 DPI, which has
+		// 1.1 megapixels.
+		{"", 1200, 900},
+		{`, "Screen": {"DPI": 75, "Glow": 0}`, 300, 225},
+	} {
+		screen := postJSON[generateResponse](t, "/api/console/generate", viewRequest("screen", test.more))
+		if screen.SVG != design.SVG {
+			t.Error("the screen view changes the design")
+		}
+		config, format, err := image.DecodeConfig(bytes.NewReader(screen.Image))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if format != "jpeg" || config.Width != test.width || config.Height != test.height {
+			t.Errorf("the picture is a %s of %dx%d pixels, want a jpeg of %dx%d", format, config.Width, config.Height, test.width, test.height)
+		}
+	}
+}
+
+func TestViewErrors(t *testing.T) {
+	for want, test := range map[string]struct {
+		body   string
+		status int
+	}{
+		"view must be":       {viewRequest("photo", ""), http.StatusBadRequest},
+		"spill must be":      {viewRequest("screen", `, "Screen": {"Spill": 2}`), http.StatusBadRequest},
+		"multiple of 75":     {viewRequest("screen", `, "Screen": {"DPI": 80}`), http.StatusBadRequest},
+		"unknown field":      {viewRequest("screen", `, "Screen": {"Dirt": 2}`), http.StatusBadRequest},
+		"edge light must be": {viewRequest("light", `, "Light": {"Edges": 2}`), http.StatusBadRequest},
+		"megapixels":         {`{"Width": 30, "Height": 20, "Pitch": 0.2, "View": "screen", "Screen": {"DPI": 300}}`, http.StatusUnprocessableEntity},
+	} {
+		w := httptest.NewRecorder()
+		newServeMux().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/console/generate", strings.NewReader(test.body)))
+		if w.Code != test.status || !strings.Contains(w.Body.String(), want) {
+			t.Errorf("status %d and body %s, want status %d and %q", w.Code, w.Body, test.status, want)
+		}
+	}
+}
+
+// TestScreenWaitsForItsTurn checks that a request for a picture gives up at its
+// time limit while another picture renders.
+func TestScreenWaitsForItsTurn(t *testing.T) {
+	screenSlots.Acquire(t.Context())
+	defer screenSlots.Release()
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := screenJPEG(ctx, "", "", 1, 1, defaultViewOptions().Screen); err != context.Canceled {
+		t.Errorf("error = %v, want %v", err, context.Canceled)
+	}
+}
+
+func TestPreviewDPI(t *testing.T) {
+	for _, test := range []struct {
+		width, height float64
+		want          int
+	}{{4, 3, 300}, {10, 8, 150}, {12.6, 17.64, 75}, {100, 100, 75}} {
+		if got := previewDPI(test.width, test.height); got != test.want {
+			t.Errorf("a canvas of %gx%g inches has a preview at %d DPI, want %d", test.width, test.height, got, test.want)
+		}
+	}
+}
+
+// TestPagesHaveViews checks that a page has the view switch exactly if its API
+// knows views, and that each part of such a page belongs to views that exist.
+func TestPagesHaveViews(t *testing.T) {
+	get := func(path string) string {
+		w := httptest.NewRecorder()
+		newServeMux().ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		return w.Body.String()
+	}
+	views := regexp.MustCompile(` data-views="([^"]*)"`)
+	choice := regexp.MustCompile(`<input type="radio" name="view" value="(\w+)"`)
+	for path, want := range map[string][]string{"/console": {viewDesign, viewLight, viewScreen}, "/city": {viewDesign, viewLight, viewScreen}, "/editor": {viewDesign, viewLight, viewScreen}, "/virus": nil} {
+		page := get(path)
+		var choices []string
+		for _, match := range choice.FindAllStringSubmatch(page, -1) {
+			choices = append(choices, match[1])
+		}
+		if !slices.Equal(choices, want) {
+			t.Errorf("%s offers the views %v, want %v", path, choices, want)
+		}
+		for _, match := range views.FindAllStringSubmatch(page, -1) {
+			for name := range strings.FieldsSeq(match[1]) {
+				if want != nil && !slices.Contains(want, name) {
+					t.Errorf("%s has a part for the view %q, which does not exist", path, name)
+				}
+			}
+		}
+		if hasDefaults := strings.Contains(page, `"Screen":`); hasDefaults != (want != nil) {
+			t.Errorf("%s: the default request has screen settings: %t", path, hasDefaults)
+		}
+	}
+	var defaults struct{ Screen struct{ DPI int } }
+	data, err := json.Marshal(defaultConsoleRequest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &defaults); err != nil || defaults.Screen.DPI != 0 {
+		t.Errorf("the default resolution is %d (error %v), want 0", defaults.Screen.DPI, err)
+	}
+}

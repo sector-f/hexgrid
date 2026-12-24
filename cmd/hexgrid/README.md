@@ -1,6 +1,6 @@
 # The `hexgrid` program
 
-`hexgrid` is the command-line program of this repository. It has one subcommand for each generator, which writes one SVG file, and a `serve` subcommand, which runs the web interface and the editor.
+`hexgrid` is the command-line program of this repository. It has one subcommand for each generator, which writes one SVG file. The `screen` subcommand renders a design as a photo of a lit screen, and the `serve` subcommand runs the web interface and the editor.
 
 This document is the reference for the program. It lists the flags of every subcommand, describes the web interface and its API, and explains how the program's source is organized. If you are new to hexgrid, start with the [repository README](../../README.md), which explains the ideas that the flags refer to, and then read the README of the generator that you want to use.
 
@@ -230,6 +230,8 @@ Draws an isometric city. See the [city README](../../generators/city/README.md).
 | `--window-density` | `0.6` | How many of the windows exist, from 0 to 1. |
 | `--outline-lines` | `2` | Number of parallel traces along the edges where a building stands in front of something else, from 1 to 3. |
 | `--highway-lines` | `3` | Number of parallel traces in each highway, from 0 to 3. |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/city/README.md#light). |
+| `--window-light`, `--dark-window-light`, `--lamp-light`, `--power-line-light`, `--highway-light`, `--edge-light`, `--detail-light`, `--ground-light`, `--tile-light` | `1`, `0.1`, `0.6`, `1`, `0.9`, `0.3`, `0.2`, `0.1`, `0.4` | Brightness of the parts of the city in `--light-output`, from 0 to 1. The city README says which parts each flag sets. |
 
 ### `hexgrid console`
 
@@ -237,6 +239,7 @@ Draws the control console of an unknown machine. See the [console README](../../
 
 | Flag | Default | Description |
 | --- | --- | --- |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/console/README.md#light). |
 | `--arrangement` | `auto` | `mosaic`, `hero`, `core`, `cockpit`, or `rack`. With `auto`, the seed chooses one of them. |
 | `--main-display` | `auto` | What the largest panel shows: `radar`, `diagram`, or `scopes`. With `auto`, the seed chooses. A rack has no main display. |
 | `--panel-count` | `22` | Approximate number of panels, from 1 to 1000. |
@@ -251,6 +254,9 @@ Draws the control console of an unknown machine. See the [console README](../../
 | `--patch-weight` | `2` | The same for panels with loose patch cords. `--wiring patch-bays` ignores it and places its own patch bays. |
 | `--labels` | `true` | Gives most of the larger panels a name. Pass `--labels=false` to turn the labels off. |
 | `--label-font`, `--label-font-size` | `monospace`, `7` | Font family and size, in points, of the labels. |
+| `--lamp-light`, `--connector-light` | `1`, `1` | Brightness of the solid hexagons in `--light-output`, from 0 to 1. Lamps belong to the instruments and labels, and connectors are where the ribbons meet the panels. |
+| `--panel-light`, `--edge-light`, `--line-light` | `0.6`, `1`, `0.85` | Brightness of the shield or holo tiles, of the edges of the panels, and of the other lines in `--light-output`, from 0 to 1. |
+| `--unpowered-light` | `0.4` | Brightness of the panels without power in `--light-output`, from 0 to 1. Their color is dim, so even at 1 they are darker than the others. |
 
 ### `hexgrid stack`
 
@@ -514,6 +520,50 @@ Draws a virus that spreads through a network. See the [virus README](../../gener
 
 The labels need Fontconfig. The generator leaves out any label that would overlap a device, a trace, or another label.
 
+## `hexgrid screen`
+
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console and city generators write the second one:
+
+```sh
+./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
+./hexgrid screen console.svg light.svg -o screen.jpg
+```
+
+The subcommand runs `rsvg-convert`, which is part of [librsvg](https://gitlab.gnome.org/GNOME/librsvg). Debian and Ubuntu package it as `librsvg2-bin`, Fedora as `librsvg2-tools`, and Arch Linux and Homebrew as `librsvg`.
+
+A picture of 12.6 by 17.6 inches at 300 DPI takes several seconds and about 1.5 GB of memory. While you adjust the settings, use `--dpi 75` or `--dpi 150`. The picture looks the same apart from the finest details.
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-o`, `--output` | `screen.jpg` | File to write, which must end in `.jpg` or `.png`. It records the resolution. |
+| `--dpi` | `300` | Resolution, a multiple of 75 up to 600. |
+| `--seed` | `1` | Selects where the picture is brighter and darker, and where the marks on the glass are. |
+
+These flags set the faults of the picture tube. Each one is independent of the others, and 0 turns it off:
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--aberration` | `0` | Distance between the red or blue light and its place at the left and right edges. A value of `0.008` is visible but subtle. |
+| `--scan-lines` | `0` | How dark the gaps between the scan lines are, from 0 to 1. |
+| `--scan-line-pitch` | `0.033` | Distance between scan lines, at least 2 pixels. |
+| `--blur` | `0.003` | Blur of the whole picture. |
+
+These flags set the light, the glass, and the camera:
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--glow` | `1.25` | Strength of the light around the lit parts. |
+| `--spill` | `0.55` | Share of the wide glow that reaches the areas that give off no light, such as the gaps between panels, from 0 to 1. |
+| `--lines` | `0.9` | Extra light of thin lines, which would otherwise look weak beside the lamps. |
+| `--exposure` | `1` | Brightness of the lit parts. The brightest parts turn white. |
+| `--uneven` | `1` | How much the brightness drifts across the picture, from 0 to 2. |
+| `--ambient` | `1` | Light of the room on the parts that give off no light. |
+| `--reflection` | `1` | Strength of the reflections on the glass. One is a second, faint picture of the screen, and the other is a sheen from the room. |
+| `--reflection-angle` | `55` | Direction in which the glass shifts the second picture, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is down. |
+| `--reflection-distance` | `0.105` | How far the glass shifts the second picture. |
+| `--grime` | `1` | Amount of dirt, hairlines, and specks on the glass, from 0 to 2. |
+| `--grain` | `1` | Strength of the noise of the camera. |
+
 ## `hexgrid serve`
 
 `hexgrid serve` runs the web interface. Start it, and then open http://127.0.0.1:8080 in a browser:
@@ -531,6 +581,16 @@ A generator page has a control for every flag of the generator, and it redraws t
 - **Save SVG** downloads the image in the preview.
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors.
+
+The console and city pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
+
+| View | Preview | Settings | Extra button |
+| --- | --- | --- | --- |
+| **Design** | The image that Save SVG downloads. | The options of the generator, or the settings of the drawing. | None |
+| **Light** | The light that each part of the design gives off, which `--light-output` writes. | The brightness of the parts. | **Save light SVG** |
+| **Screen** | The design as a photo of a lit screen, as [`hexgrid screen`](#hexgrid-screen) renders it. | The brightness of the parts, and the settings of `hexgrid screen`. | **Save JPG**, which renders the picture at 300 DPI. |
+
+The Screen view needs `rsvg-convert` on the computer that runs the server. Its preview has a resolution of 75, 150, or 300 DPI, depending on the canvas size, so fine details are sharper in the saved picture.
 
 To zoom the preview, use the mouse wheel, a trackpad pinch, or the + and - keys. Drag the preview to pan it, and press 0 or double-click to fit the whole image in the view again.
 
@@ -570,6 +630,16 @@ Layers let you draw in more than one color and stack components on top of each o
 
 The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components, traces, and labels.
 
+#### Brightness
+
+The Light and Screen views show how much light each part of the drawing gives off. The tools work in these views too. A brightness goes from 0 for no light to 1 for fully lit, and you can set it in three places:
+
+- **Components and traces:** The Select tool shows the Brightness of the selected items in the toolbar. The Component and Trace tools have the same setting for new items. A label is as bright as its component.
+- **Layers:** The Layer brightness multiplies the brightness of everything on the layer, so the items keep their differences.
+- **Tiles:** The Tile brightness multiplies the brightness of every region of an imported design. Only the Shield and Holo background tiles give off light.
+
+The layer and tile settings appear in the Light and Screen views. The brightness never changes the image that Save SVG downloads, but the SVG records it. The SVG does not record the settings of the Screen view, which the browser keeps.
+
 #### Saving and opening
 
 The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported image shows the facts that its generator knows, such as the number of infected hosts in a virus image. If you change the components or the traces, the editor cannot check those facts, so the frame leaves them out and shows the number of parts and the new trace length instead. Undoing the change brings the facts back, and text that you typed always stays.
@@ -604,6 +674,11 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
+The console and city APIs and `POST /api/editor/render` also have these fields:
+
+- `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
+- `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.
+
 If a request fails, the response holds a JSON object whose `error` field describes the problem. The server returns status `400` for an invalid request or a request that exceeds a [limit](#limits), and status `422` if the generator cannot produce an image from valid options.
 
 ### Limits
@@ -617,7 +692,9 @@ The server limits how much work one request can cause. It rejects a request with
 - A count, such as the number of components or districts, exceeds the server's limit for that count.
 - An editor drawing has more than 32 layers or more than 10,000 components, traces, or labels, or it has a trace with more than 8 lines, a component larger than 10 times the component radius, or a label longer than 256 characters.
 
-The server runs at most one generation per CPU at a time, across all generators. Each request has 30 seconds to wait for its turn and to finish. The server returns status `503` if the time runs out while the request waits, and status `504` if the time runs out during generation.
+A picture of the screen view can have at most 40 megapixels. The server rejects a larger one with status `422`.
+
+The server runs at most one generation per CPU at a time, across all generators, and it renders one picture of the screen view at a time. Each request has 30 seconds to wait for its turn and to finish. The server returns status `503` if the time runs out while the request waits, and status `504` if the time runs out during generation.
 
 ## Work on the program
 
@@ -627,8 +704,12 @@ The server runs at most one generation per CPU at a time, across all generators.
 | --- | --- |
 | [`main.go`](main.go) | The root command, which adds every subcommand. |
 | `internal/<name>cmd/` | One package for each generator subcommand, such as [`internal/circuitcmd/`](internal/circuitcmd). Each package defines its subcommand's flags, passes the options to the generator, and writes the SVG file. |
+| [`internal/sceneoutput/`](internal/sceneoutput) | The `--output` and `--light-output` flags of the generators that record how bright their parts are, and the code that writes both files. |
 | [`internal/optflags/`](internal/optflags) | The definitions of the shared flags, which every generator subcommand uses. |
 | [`internal/flagvalue/`](internal/flagvalue) | The parsers for seeds and comma-separated lists. |
+| [`internal/screencmd/`](internal/screencmd) | The `screen` subcommand. The effect itself is in the [`screen`](../../screen) package. |
+| [`internal/screenimage/`](internal/screenimage) | The steps from an SVG and its light to a JPEG or PNG file, which the `screen` subcommand and the web interface share. |
+| [`internal/rasterize/`](internal/rasterize) | The conversion of SVGs to pixels, which runs `rsvg-convert`. |
 | [`internal/servecmd/`](internal/servecmd) | The `serve` subcommand: the HTTP routes, the handlers and request type of each page, and the editor's render and import APIs. |
 | [`internal/servecmd/web/`](internal/servecmd/web) | The HTML templates, the scripts in `static/`, and the card images in `images/`. The program embeds these files when you build it. |
 
@@ -636,7 +717,7 @@ The server runs at most one generation per CPU at a time, across all generators.
 
 The server renders each page from a Go template in [`web/`](internal/servecmd/web) and serves the page's script from [`web/static/`](internal/servecmd/web/static). The server's content security policy forbids inline scripts, so the templates contain no JavaScript. When a script needs data from the server, such as the page's default request or its color presets, the template writes the data into a JSON block in the page, and the script reads the block.
 
-All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`.
+All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`. The editor has its own markup and script, and it shares the templates in [`fields.html`](internal/servecmd/web/fields.html) and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the switch between the views.
 
 The color presets that every page offers are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
 
@@ -650,6 +731,14 @@ A new generator package in `generators/` needs these additions to the program:
 4. Add an entry to `generatorPages` in [`landing.go`](internal/servecmd/landing.go), so that the first page and the navigation bar list the page.
 5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs.
 6. Add a command that writes `<name>.svg` to the card-image script, and run the script.
+
+If the generator sets the `Dimming` of its parts, embed `sceneoutput.Files` in the options of its subcommand to add the `--light-output` flag. Its page can also have the Light and Screen views:
+
+1. Embed `viewOptions` in the page's request type, and set it to `defaultViewOptions()` in the default request.
+2. Call `serveView` instead of `serveScene` in the generation handler, and pass it `request.viewOptions`.
+3. Define the `lightFields` and `lightHint` templates in the page's template. The names of the inputs start with `Light.`, as in `Light.Edges`, because `Light` is the field of the generator's `Options` that holds the brightness of the parts.
+
+The shared layout and scripts do the rest. [`console.go`](internal/servecmd/console.go) and [`console.html`](internal/servecmd/web/console.html) are an example.
 
 ### Card images
 

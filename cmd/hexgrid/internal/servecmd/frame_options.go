@@ -2,9 +2,6 @@ package servecmd
 
 import (
 	"cmp"
-	"context"
-	"fmt"
-	"net/http"
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/genopts"
@@ -57,22 +54,4 @@ func frameFieldsOf(f geometry.Frame) []frameField {
 		}
 	}
 	return fields
-}
-
-// serveScene waits for a generation slot, calls generate, and writes either the
-// SVG and a description of its frame or an error to w. name is what the error
-// message calls the design.
-func serveScene(w http.ResponseWriter, r *http.Request, name string, generate func(context.Context) (hexgrid.Scene, error)) {
-	serveInSlot(w, r, func(ctx context.Context) (generateResponse, error) {
-		var notices []string
-		scene, err := generate(genopts.WithNotices(ctx, func(message string) { notices = append(notices, message) }))
-		if err != nil {
-			return generateResponse{}, err
-		}
-		visual, err := hexgrid.BuildGeometry(scene)
-		if err != nil {
-			return generateResponse{}, fmt.Errorf("render %s: %w", name, err)
-		}
-		return generateResponse{SVG: geometry.Render(visual), Notices: notices, Frame: frameFieldsOf(visual.Frame)}, nil
-	})
 }

@@ -17,6 +17,9 @@ type Region struct {
 	// Cells outside the canvas are allowed, and the tiles at the edge of the
 	// canvas need the cells whose centers lie just outside it.
 	Cells []RegionCell
+	// Dimming is how much of their light the tiles of the region lack, from 0
+	// for a fully lit region to 1 for a dark one. Only RenderLight uses it.
+	Dimming float64
 }
 
 // RegionCell is one cell of a Region.
@@ -39,7 +42,10 @@ func buildRegions(layout Scene) ([]geometry.Region, error) {
 		if err := geometry.ValidateTileColor(region.Color); err != nil {
 			return nil, fmt.Errorf("region %d color: %w", i, err)
 		}
-		result[i] = geometry.Region{Color: region.Color, Cells: make([]geometry.RegionCell, len(region.Cells))}
+		if err := validateDimming(region.Dimming); err != nil {
+			return nil, fmt.Errorf("region %d %w", i, err)
+		}
+		result[i] = geometry.Region{Color: region.Color, Cells: make([]geometry.RegionCell, len(region.Cells)), Dimming: region.Dimming}
 		for j, cell := range region.Cells {
 			p := cell.Position
 			if math.IsNaN(cell.Level) || cell.Level < 0 || cell.Level > 1 {

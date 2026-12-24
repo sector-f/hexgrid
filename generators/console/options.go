@@ -147,6 +147,13 @@ type Options struct {
 	// LabelFontSize is the size of the label text, in points (1/72 inch).
 	LabelFontSize float64
 
+	// Light sets how bright the parts of the console are in the output of
+	// hexgrid.RenderLight. It has no effect on the output of hexgrid.Render. The
+	// zero Light means DefaultLight. Normalization replaces DefaultLight with the
+	// zero Light, and JSON leaves that out, so the metadata of an SVG with the
+	// default light does not change.
+	Light Light `json:",omitzero"`
+
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
 	// new seed for each generation.
 	Seed *int64
@@ -211,6 +218,7 @@ func DefaultOptions() Options {
 		Labels:            true,
 		LabelFont:         "monospace",
 		LabelFontSize:     7,
+		Light:             DefaultLight(),
 	}
 }
 
@@ -299,6 +307,10 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if math.IsNaN(o.LabelFontSize) || math.IsInf(o.LabelFontSize, 0) || o.LabelFontSize <= 0 {
 		return o, fmt.Errorf("label font size must be finite and greater than zero")
+	}
+
+	if o.Light, err = o.Light.normalize(); err != nil {
+		return o, err
 	}
 
 	// The widest bundle must fit inside the smallest component that it ends at.

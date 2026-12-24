@@ -154,7 +154,7 @@ func (d *drawing) drawEdges(e *edges) {
 					break
 				}
 			}
-			d.trace(&d.base, path, lines, true)
+			d.trace(&d.base, path, lines, true, d.edgeLight(path))
 			for _, p := range []hexgrid.GridPosition{path[0], path[len(path)-1]} {
 				if at(p).hidden {
 					stops[p] = max(stops[p], d.stopScale(lines))
@@ -183,7 +183,7 @@ func (d *drawing) drawEdges(e *edges) {
 			})
 		}
 		if c := at(p); c.ends && !c.hidden {
-			d.component(&d.base, p, hexgrid.ComponentStyleSingle, cornerScale)
+			d.component(&d.base, p, hexgrid.ComponentStyleSingle, cornerScale, d.cornerLight(p))
 		}
 	}
 }

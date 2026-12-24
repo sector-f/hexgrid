@@ -65,6 +65,7 @@
     .option > label, .option-label { margin: 0; color: #c3c9d6; font-size: 11.5px; white-space: nowrap; }
     .tool-options input, .tool-options select { width: auto; min-height: 32px; height: 32px; padding: 4px 7px; }
     .tool-options input[type="number"] { width: 76px; }
+    .tool-options input[id$="Brightness"] { width: 92px; }
     .tool-options .hint { margin: 0; }
     .choices { display: flex; gap: 4px; }
     /* Tool buttons, choice buttons, and layer buttons drop the cut corner and
@@ -122,6 +123,18 @@
     .layer-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
     .layer-buttons button { padding: 7px 5px; font-size: 10.5px; letter-spacing: .06em; }
 
+    /* Each view has its own save button. The button comes first and the switch
+       last, so that nothing else moves when the view changes. */
+    .editor-actions { display: flex; flex: 0 1 auto; align-self: flex-start; gap: 10px; }
+    .editor-actions .view-switch { flex: 0 0 auto; align-self: flex-start; min-height: 38px; }
+    .check-field:has(input:disabled) { opacity: .45; }
+    /* The buttons of every view fit on one row without the subtitle. */
+    @media (max-width: 1250px) { header .subtitle { display: none; } }
+    @media (max-width: 800px) {
+      .editor-actions { flex-direction: column-reverse; }
+      .editor-actions .view-switch { align-self: flex-end; }
+    }
+    #settingsForm { margin-top: 22px; }
     #canvas { padding: 12px; }
     #editor { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
     #editor[data-tool="select"], #editor[data-tool="fill"], #editor[data-tool="label"] { cursor: pointer; }
@@ -191,7 +204,6 @@
        stays on one row that scrolls sideways. */
     @media (max-width: 700px) {
       main { grid-template-rows: minmax(340px, 68%) minmax(0, 1fr); }
-      header .subtitle { display: none; }
       .toolbar { flex-wrap: nowrap; padding: 6px 10px; overflow-x: auto; scrollbar-width: thin; }
       .toolbar > *, .tool-options, .tool-options [data-options], #selectionFields { flex: 0 0 auto; flex-wrap: nowrap; }
       .options-title, .statusbar #toolHint { display: none; }
@@ -205,10 +217,14 @@
       <h1>Editor</h1>
       <div class="subtitle">Place components on the hexagonal grid and wire them together with traces.</div>
     </div>
-    <div class="header-actions">
+    <div class="editor-actions">
+      <div class="header-actions">
+      {{- template "viewSaveButtons"}}
       <button id="openButton" type="button" class="secondary">Open SVG</button>
       <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
       <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>
+      </div>
+      {{- template "viewSwitch"}}
     </div>
   </header>
   <div class="toolbar" role="toolbar" aria-label="Tools and actions">
@@ -242,6 +258,7 @@
         <span class="hint" id="selectionEmpty">Click a component, trace, or label to select it. Ctrl+click selects more.</span>
         <div id="selectionFields" hidden>
           <span class="option" id="selectionLayerOption"><label for="selectionLayer">Layer</label><select id="selectionLayer"></select></span>
+          <span class="option" id="selectionBrightnessOption"><label for="selectionBrightness">Brightness</label><input id="selectionBrightness" type="number" min="0" max="1" step="0.05" title="From 0 for no light to 1 for fully lit. The Light and Screen views show it."></span>
           <div id="selectionComponent">
             <span class="option"><label for="selectionStyle">Style</label><select id="selectionStyle"><option value="" hidden></option><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option><option value="filled">Filled</option></select></span>
             <span class="option"><label for="selectionScale">Size</label><input id="selectionScale" type="number" min="0.1" max="10" step="0.05"></span>
@@ -267,9 +284,11 @@
           </span>
         </span>
         <span class="option"><label for="componentScale">Size</label><input id="componentScale" type="number" min="0.1" max="10" step="0.05" value="1"></span>
+        <span class="option"><label for="componentBrightness">Brightness</label><input id="componentBrightness" type="number" min="0" max="1" step="0.05" value="1" title="From 0 for no light to 1 for fully lit. The Light and Screen views show it."></span>
       </div>
       <div data-options="trace">
         <span class="option"><label for="traceLines">Lines</label><input id="traceLines" type="number" min="1" max="8" step="1" value="1"></span>
+        <span class="option"><label for="traceBrightness">Brightness</label><input id="traceBrightness" type="number" min="0" max="1" step="0.05" value="1" title="From 0 for no light to 1 for fully lit. The Light and Screen views show it."></span>
         <span class="option">
           <span class="option-label">End at a component</span>
           <span class="choices" role="group" aria-label="End at a component">
@@ -314,14 +333,17 @@
       <div class="fields" id="layerFields">
         <div class="field"><label for="layerName">Layer name</label><input id="layerName" type="text" maxlength="64" spellcheck="false"></div>
         <div class="field"><label for="layerColor">Layer color</label><input id="layerColor" type="color"></div>
-        <div class="field full check-field"><input id="layerGlow" type="checkbox"><label for="layerGlow">Enable glow on this layer</label></div>
-        <div class="field full"><label for="layerGlowStyle">Glow style</label><select id="layerGlowStyle">{{template "glowStyleOptions"}}</select></div>
-        <div class="field"><label for="layerGlowBlurRadius">Glow blur radius (in)</label><input id="layerGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005"></div>
-        <div class="field"><label for="layerGlowOpacity">Glow opacity</label><input id="layerGlowOpacity" type="number" min="0.01" max="1" step="0.05"></div>
+        <div class="field full check-field" data-views="design"><input id="layerGlow" type="checkbox"><label for="layerGlow">Enable glow on this layer</label></div>
+        <div class="field full" data-views="design"><label for="layerGlowStyle">Glow style</label><select id="layerGlowStyle">{{template "glowStyleOptions"}}</select></div>
+        <div class="field" data-views="design"><label for="layerGlowBlurRadius">Glow blur radius (in)</label><input id="layerGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005"></div>
+        <div class="field" data-views="design"><label for="layerGlowOpacity">Glow opacity</label><input id="layerGlowOpacity" type="number" min="0.01" max="1" step="0.05"></div>
+        <div class="field full" data-views="light screen" hidden><label for="layerBrightness">Layer brightness (0 to 1)</label><input id="layerBrightness" type="number" min="0" max="1" step="0.05"></div>
       </div>
-      <div class="hint">The tools draw on the selected layer. Layers higher in the list are drawn on top of the layers below them, and each layer has its own color and glow. A trace can connect components on different layers. The eye button hides a layer, and the saved SVG leaves out hidden layers.</div>
+      <div class="hint" data-views="light screen" hidden>The layer brightness multiplies the brightness of every component and trace on the layer, so they keep their differences. To change single items, select them and set Brightness above the canvas. A label is as bright as its component.</div>
+      <div class="hint" data-views="design">The tools draw on the selected layer. Layers higher in the list are drawn on top of the layers below them, and each layer has its own color and glow. A trace can connect components on different layers. The eye button hides a layer, and the saved SVG leaves out hidden layers.</div>
 
       <form id="settingsForm" autocomplete="off">
+        <div class="settings-group" data-views="design">
         <div class="section-title">Canvas</div>
         <div class="fields">
           <div class="field"><label for="width">Width (in)</label><input id="width" type="number" min="0.1" max="100" step="0.1" required></div>
@@ -384,6 +406,17 @@
           <div class="field"><label for="labelColor">Label color</label><input id="labelColor" type="color"></div>
         </div>
         <div class="hint">The label distance is the gap between a component and a label beside it. The renderer leaves out a label that comes closer than the clearance to a component, trace, or other label, or that crosses the canvas edge, and the editor then marks the label's place in red. The padding adds space around the text of each label before that check. If you do not use one color for every label, each label uses the color of its layer.</div>
+        </div>
+        <div class="settings-group" data-views="light screen" hidden>
+        <div class="section-title">Tiles</div>
+        <div class="fields">
+          <div class="field full"><label for="tileBrightness">Tile brightness (0 to 1)</label><input id="tileBrightness" type="number" min="0" max="1" step="0.05" required></div>
+        </div>
+        <div class="hint">This multiplies the brightness of every region of an imported design. Only the Shield and Holo background tiles give off light, and you choose them in the design view.</div>
+        </div>
+        <div class="settings-group" data-views="screen" hidden>
+        {{- template "screenSettings"}}
+        </div>
       </form>
     </aside>
 

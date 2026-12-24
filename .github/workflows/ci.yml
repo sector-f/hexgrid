@@ -15,9 +15,10 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # The label tests need Fontconfig and DejaVu Sans Mono.
-      - name: Install fonts
-        run: sudo apt-get update && sudo apt-get install -y fontconfig fonts-dejavu-core
+      # The label tests need Fontconfig and DejaVu Sans Mono, and the tests of
+      # "hexgrid screen" need rsvg-convert.
+      - name: Install fonts and librsvg
+        run: sudo apt-get update && sudo apt-get install -y fontconfig fonts-dejavu-core librsvg2-bin
 
       - name: Check formatting
         run: |

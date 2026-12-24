@@ -40,6 +40,8 @@ type cityRequest struct {
 	// frameOptions holds the frame and the wear, which JSON also leaves out when
 	// they are zero. options copies them into Options.
 	frameOptions
+	// viewOptions adds the light view and the screen view to the page.
+	viewOptions
 	// Seed is the text of the seed input, and SeedSet reports whether the
 	// fixed-seed checkbox is checked. options parses Seed into Options.Seed.
 	Seed    string
@@ -50,7 +52,7 @@ type cityRequest struct {
 // city.DefaultOptions.
 func defaultCityRequest() cityRequest {
 	o := city.DefaultOptions()
-	return cityRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	return cityRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
 }
 
 // decodeCityRequest reads one JSON request object from body. The fields that
@@ -81,7 +83,7 @@ func handleCityGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveScene(w, r, "city image", func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "city image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return city.GenerateScene(ctx, options)
 	})
 }

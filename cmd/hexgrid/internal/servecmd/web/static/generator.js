@@ -1,7 +1,10 @@
-import { openInEditor } from './editorlink.js';
+import { download, svgBlob } from './download.js';
+import { generationMetadata, openInEditor } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
+import { fillInput, readInput } from './inputs.js';
 import { applyColorPreset } from './presets.js';
 import { syncTileInputs } from './tiles.js';
+import { createViews } from './views.js';
 import { zoomImage } from './zoom.js';
 
 // createGeneratorPage runs the settings form and the preview of a
@@ -24,6 +27,9 @@ import { zoomImage } from './zoom.js';
 //     reads the input that has the given id.
 //   - editor is optional. A page whose designs the editor cannot open
 //     passes false, and the page then hides the Open in Editor button.
+//
+// If the page has a view switch, createGeneratorPage also asks the server for the
+// chosen view, shows it, and runs the buttons that save it.
 //
 // If the page has the frame settings, createGeneratorPage also runs them and
 // adds the FrameLabels field.
@@ -52,6 +58,9 @@ export function createGeneratorPage(page) {
   let activeController = null;
   let requestNumber = 0;
   let currentSVG = '';
+  // shown holds the options of the current image, with the seed that the server
+  // chose.
+  let shown = null;
   let previewURL = '';
 
   const fields = {
@@ -61,6 +70,17 @@ export function createGeneratorPage(page) {
   };
 
   openInEditorButton.hidden = page.editor === false;
+
+  const views = createViews({
+    filename: page.filename,
+    // Another view of a random design must show the same design.
+    changed: () => {
+      clearTimeout(debounceTimer);
+      generate({ keepDesign: true });
+    },
+    renderPicture: dpi => request({ ...shown, Screen: { ...shown.Screen, DPI: dpi } }),
+    setStatus
+  });
 
   // Only the pages of generators with frames have the frame settings.
   const frameMenu = document.getElementById('frame');
@@ -87,21 +107,13 @@ export function createGeneratorPage(page) {
 
   function applyDefaults() {
     const defaults = JSON.parse(document.getElementById('generatorDefaults').textContent);
-    for (const input of optionInputs) {
-      if (input.type === 'checkbox') input.checked = defaults[input.name];
-      else input.value = defaults[input.name];
-    }
+    for (const input of optionInputs) fillInput(input, defaults);
     applyColorPreset('default', page.presetInputs);
   }
 
   function collectOptions() {
     const options = {};
-    for (const input of optionInputs) {
-      if (input.type === 'checkbox') options[input.name] = input.checked;
-      // A select whose values are numbers has data-type="number".
-      else if (input.type === 'number' || input.dataset.type === 'number') options[input.name] = Number(input.value);
-      else options[input.name] = input.value;
-    }
+    for (const input of optionInputs) readInput(input, options);
     let background = backgroundMode.value;
     if (background === 'custom') background = fields.value('backgroundColor');
     options.Background = background;
@@ -111,6 +123,7 @@ export function createGeneratorPage(page) {
     }
     options.Seed = seedInput.value.trim();
     options.SeedSet = seedSet.checked;
+    if (views.current()) options.View = views.current();
     return options;
   }
 
@@ -128,38 +141,52 @@ export function createGeneratorPage(page) {
     debounceTimer = setTimeout(generate, 300);
   }
 
-  async function generate() {
+  // request posts options to the generator's API and returns the response.
+  async function request(options, signal) {
+    const response = await fetch(page.api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(options),
+      signal
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || 'Generation failed.');
+    if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
+    return body;
+  }
+
+  // generate shows the image that the settings describe. If keepDesign is true, it
+  // keeps the seed of the current image even if the seed is not fixed.
+  async function generate({ keepDesign = false } = {}) {
     const thisRequest = ++requestNumber;
     if (activeController) activeController.abort();
     activeController = new AbortController();
     setStatus('Generating…');
     newImageButton.disabled = true;
+    views.start();
     const options = collectOptions();
+    if (keepDesign && shown && !options.SeedSet) Object.assign(options, { Seed: shown.Seed, SeedSet: true });
 
     try {
-      const response = await fetch(page.api, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(options),
-        signal: activeController.signal
-      });
-      const body = await response.json();
+      const body = await request(options, activeController.signal);
       if (thisRequest !== requestNumber) return;
-      if (!response.ok) throw new Error(body.error || 'Generation failed.');
-      if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
 
-      const nextURL = URL.createObjectURL(new Blob([body.svg], { type: 'image/svg+xml;charset=utf-8' }));
+      const nextURL = URL.createObjectURL(views.image(body));
       const previousURL = previewURL;
       previewURL = nextURL;
       preview.onload = () => {
         if (previousURL) URL.revokeObjectURL(previousURL);
         if (thisRequest !== requestNumber) return;
         currentSVG = body.svg;
+        // The seed can be too large for a JavaScript number, so read its digits.
+        const seed = options.SeedSet ? options.Seed : generationMetadata(body.svg)?.match(/"seed":(-?\d+)/)?.[1];
+        shown = seed === undefined ? null : { ...options, Seed: seed, SeedSet: true };
         if (frameSettings) frameSettings.showFields(body.frame);
         preview.hidden = false;
         emptyState.hidden = true;
         saveButton.disabled = false;
         openInEditorButton.disabled = false;
+        views.finish(body);
         setStatus(body.notices ? `Up to date. ${body.notices.join(' ')}` : 'Up to date');
       };
       preview.onerror = () => {
@@ -211,16 +238,7 @@ export function createGeneratorPage(page) {
   });
 
   saveButton.addEventListener('click', () => {
-    if (!currentSVG) return;
-    const blob = new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = page.filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (currentSVG) download(svgBlob(currentSVG), page.filename);
   });
 
   zoomImage(document.getElementById('canvas'), preview);

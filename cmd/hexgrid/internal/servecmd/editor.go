@@ -69,7 +69,8 @@ var editorColorPresets = func() []colorPreset {
 // the name that the page shows. If Hidden is true, the renderer draws none of
 // the layer's components and traces, but the traces of other layers can still
 // connect to the layer's components. An empty GlowStyle, as in a layout from
-// before the field existed, means a soft glow.
+// before the field existed, means a soft glow. Dimming is how much of their light
+// all parts of the layer lack, in addition to their own dimming.
 type editorLayer struct {
 	Name           string  `json:"name"`
 	Color          string  `json:"color"`
@@ -78,6 +79,7 @@ type editorLayer struct {
 	GlowStyle      string  `json:"glowStyle,omitempty"`
 	GlowBlurRadius float64 `json:"glowBlurRadius"`
 	GlowOpacity    float64 `json:"glowOpacity"`
+	Dimming        float64 `json:"dimming,omitempty"`
 }
 
 // editorPosition is an axial grid position in an editor layout.
@@ -92,25 +94,30 @@ func (p editorPosition) grid() hexgrid.GridPosition {
 
 // editorComponent is one component that the user placed on the grid. Style
 // is "single", "double", "triple", or "filled", Scale is the component's radius scale,
-// and Layer is the index of the layer that draws the component.
+// and Layer is the index of the layer that draws the component. Dimming is how
+// much of its light the component lacks, as in hexgrid.GridComponent. The page
+// shows it as a brightness, which is 1 minus the dimming.
 type editorComponent struct {
-	Q     int     `json:"q"`
-	R     int     `json:"r"`
-	Style string  `json:"style"`
-	Scale float64 `json:"scale"`
-	Layer int     `json:"layer"`
+	Q       int     `json:"q"`
+	R       int     `json:"r"`
+	Style   string  `json:"style"`
+	Scale   float64 `json:"scale"`
+	Layer   int     `json:"layer"`
+	Dimming float64 `json:"dimming,omitempty"`
 }
 
 // editorTrace is one trace that the user drew. It starts at Start and follows
 // Path, as a hexgrid.GridTrace does. Either end can be a component or an empty
 // cell. Layer is the index of the layer that draws the trace. The components at
-// the two ends of the trace can belong to any layer.
+// the two ends of the trace can belong to any layer. Dimming is like that of
+// editorComponent.
 type editorTrace struct {
 	Start        editorPosition   `json:"start"`
 	Path         []editorPosition `json:"path"`
 	Lines        int              `json:"lines"`
 	HideTerminal bool             `json:"hideTerminal"`
 	Layer        int              `json:"layer"`
+	Dimming      float64          `json:"dimming,omitempty"`
 }
 
 // editorLabel is one label that the user placed beside or inside a component.
@@ -137,23 +144,25 @@ type editorLabel struct {
 // The server stores the request in the SVG's metadata, so that the page can
 // open the SVG again later.
 type editorRequest struct {
-	Width                       float64           `json:"width"`
-	Height                      float64           `json:"height"`
-	Orientation                 string            `json:"orientation"`
-	GridColor                   string            `json:"gridColor"`
-	Background                  string            `json:"background"`
-	Pitch                       float64           `json:"pitch"`
-	HexRadius                   float64           `json:"hexRadius"`
-	ShowBackgroundGrid          bool              `json:"showBackgroundGrid"`
-	GridStrokeWidth             float64           `json:"gridStrokeWidth"`
-	OmitPartialHexagons         bool              `json:"omitPartialHexagons"`
-	BackgroundTiles             string            `json:"backgroundTiles"`
-	TileColor                   string            `json:"tileColor"`
-	TileVariation               float64           `json:"tileVariation"`
-	TileScale                   float64           `json:"tileScale"`
-	TileOpacity                 float64           `json:"tileOpacity"`
-	TileDamage                  float64           `json:"tileDamage"`
-	TileSeed                    uint32            `json:"tileSeed"`
+	Width               float64 `json:"width"`
+	Height              float64 `json:"height"`
+	Orientation         string  `json:"orientation"`
+	GridColor           string  `json:"gridColor"`
+	Background          string  `json:"background"`
+	Pitch               float64 `json:"pitch"`
+	HexRadius           float64 `json:"hexRadius"`
+	ShowBackgroundGrid  bool    `json:"showBackgroundGrid"`
+	GridStrokeWidth     float64 `json:"gridStrokeWidth"`
+	OmitPartialHexagons bool    `json:"omitPartialHexagons"`
+	BackgroundTiles     string  `json:"backgroundTiles"`
+	TileColor           string  `json:"tileColor"`
+	TileVariation       float64 `json:"tileVariation"`
+	TileScale           float64 `json:"tileScale"`
+	TileOpacity         float64 `json:"tileOpacity"`
+	TileDamage          float64 `json:"tileDamage"`
+	TileSeed            uint32  `json:"tileSeed"`
+	// TileBrightness scales the light of every region, from 0 to 1.
+	TileBrightness              float64           `json:"tileBrightness"`
 	ComponentRadius             float64           `json:"componentRadius"`
 	ComponentStrokeWidth        float64           `json:"componentStrokeWidth"`
 	ComponentMiddleHexagonScale float64           `json:"componentMiddleHexagonScale"`
@@ -208,6 +217,7 @@ func defaultEditorRequest() editorRequest {
 		TileVariation:               genopts.DefaultTileVariation,
 		TileScale:                   genopts.DefaultTileScale,
 		TileOpacity:                 genopts.DefaultTileOpacity,
+		TileBrightness:              1,
 		ComponentRadius:             o.ComponentRadius,
 		ComponentStrokeWidth:        o.ComponentStrokeWidth,
 		ComponentMiddleHexagonScale: o.ComponentMiddleHexagonScale,
@@ -237,12 +247,24 @@ func defaultEditorRequest() editorRequest {
 	}
 }
 
+// editorRenderRequest is a request to render a layout. The view is not part of the
+// layout, so the metadata of the SVG does not hold it.
+type editorRenderRequest struct {
+	editorRequest
+	viewOptions
+}
+
+func defaultEditorRenderRequest() editorRenderRequest {
+	return editorRenderRequest{editorRequest: defaultEditorRequest(), viewOptions: defaultViewOptions()}
+}
+
 // decodeEditorRequest reads one JSON request object from body. The fields
-// that the object omits keep the values that defaultEditorRequest gives them.
-func decodeEditorRequest(body io.Reader) (editorRequest, error) {
-	request := defaultEditorRequest()
+// that the object omits keep the values that defaultEditorRenderRequest gives
+// them.
+func decodeEditorRequest(body io.Reader) (editorRenderRequest, error) {
+	request := defaultEditorRenderRequest()
 	if err := decodeJSON(body, &request); err != nil {
-		return editorRequest{}, err
+		return editorRenderRequest{}, err
 	}
 	return request, nil
 }
@@ -254,7 +276,8 @@ func handleEditorPage(w http.ResponseWriter, r *http.Request) {
 		Page:       editorTemplate.Name(),
 		Categories: generatorCategories,
 		Editor:     editorPage,
-		Defaults:   defaultEditorRequest(),
+		Views:      true,
+		Defaults:   defaultEditorRenderRequest(),
 	}
 	if err := editorTemplate.Execute(w, data); err != nil {
 		log.Printf("render %s template: %v", editorTemplate.Name(), err)
@@ -286,6 +309,10 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
 		return
 	}
+	if err := request.viewOptions.validate(); err != nil {
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 
 	scene, err := request.scene()
 	if traceErr, ok := errors.AsType[*editorTraceError](err); ok {
@@ -304,7 +331,7 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 	// scene has already checked the frame.
 	_, outdated, _ := request.sceneFrame()
 
-	serveInSlot(w, r, func(context.Context) (editorRenderResponse, error) {
+	serveInSlot(w, r, func(ctx context.Context) (editorRenderResponse, error) {
 		// hexgrid.Render would build the same geometry, and the response
 		// also needs the placed labels from it.
 		visual, err := hexgrid.BuildGeometry(scene)
@@ -315,13 +342,19 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return editorRenderResponse{}, err
 		}
+		svg := geometry.Render(visual)
+		view, err := request.viewOptions.render(ctx, scene, visual, svg)
+		if err != nil {
+			return editorRenderResponse{}, err
+		}
 		return editorRenderResponse{
-			SVG:         geometry.Render(visual),
-			Centerlines: request.traceCenterlines(scene, centerlines),
-			Labels:      request.labelBounds(scene, visual),
-			Design:      placementOf(visual),
-			Frame:       frameFieldsOf(visual.Frame),
-			Notices:     frameNotices(outdated),
+			SVG:          svg,
+			viewResponse: view,
+			Centerlines:  request.traceCenterlines(scene, centerlines),
+			Labels:       request.labelBounds(scene, visual),
+			Design:       placementOf(visual),
+			Frame:        frameFieldsOf(visual.Frame),
+			Notices:      frameNotices(outdated),
 		}, nil
 	})
 }
@@ -343,7 +376,8 @@ func writeEditorItemError(w http.ResponseWriter, body map[string]any) {
 // request. A label that the SVG leaves out has null bounds. The SVG leaves out
 // a label if its layer is hidden or if the label does not fit on its side.
 type editorRenderResponse struct {
-	SVG         string          `json:"svg"`
+	SVG string `json:"svg"`
+	viewResponse
 	Centerlines [][]editorPoint `json:"centerlines"`
 	Labels      []*editorRect   `json:"labels"`
 	// Design is where the SVG shows the design. The centerlines and the bounds of
@@ -396,6 +430,9 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		if c.Layer < 0 || c.Layer >= len(r.Layers) {
 			return hexgrid.Scene{}, fmt.Errorf("component %d belongs to layer %d, which does not exist", i, c.Layer)
 		}
+		if !validDimming(c.Dimming) {
+			return hexgrid.Scene{}, fmt.Errorf("the dimming of component %d must be between 0 and 1", i)
+		}
 		position := hexgrid.GridPosition{Q: c.Q, R: c.R}
 		cell := cellAt[position]
 		if cell == nil {
@@ -406,7 +443,7 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		if _, exists := cell.byLayer[c.Layer]; exists {
 			return hexgrid.Scene{}, fmt.Errorf("multiple components of layer %q occupy grid position (%d, %d)", r.Layers[c.Layer].Name, c.Q, c.R)
 		}
-		cell.byLayer[c.Layer] = hexgrid.GridComponent{Position: position, Style: style, RadiusScale: c.Scale}
+		cell.byLayer[c.Layer] = hexgrid.GridComponent{Position: position, Style: style, RadiusScale: c.Scale, Dimming: dimBoth(c.Dimming, r.Layers[c.Layer].Dimming)}
 		cell.top = max(cell.top, c.Layer)
 	}
 
@@ -418,6 +455,9 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		if t.Lines > maxEditorLines {
 			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d can have at most %d lines", i, maxEditorLines)}
 		}
+		if !validDimming(t.Dimming) {
+			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("the dimming of trace %d must be between 0 and 1", i)}
+		}
 		if len(t.Path) == 0 {
 			return hexgrid.Scene{}, &editorTraceError{Trace: i, Message: fmt.Sprintf("trace %d must contain at least one path position", i)}
 		}
@@ -425,7 +465,7 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 		for j, p := range t.Path {
 			path[j] = p.grid()
 		}
-		traces[i] = hexgrid.GridTrace{Start: t.Start.grid(), Path: path, Lines: t.Lines, HideTerminal: t.HideTerminal}
+		traces[i] = hexgrid.GridTrace{Start: t.Start.grid(), Path: path, Lines: t.Lines, HideTerminal: t.HideTerminal, Dimming: dimBoth(t.Dimming, r.Layers[t.Layer].Dimming)}
 	}
 
 	if err := r.checkLabels(cellAt); err != nil {
@@ -471,6 +511,12 @@ func (r editorRequest) scene() (hexgrid.Scene, error) {
 	scene.Metadata = metadata
 	return scene, nil
 }
+
+func validDimming(dimming float64) bool { return 0 <= dimming && dimming <= 1 }
+
+// dimBoth returns the dimming of a part that two settings dim. The brightness of
+// the part is the product of the two.
+func dimBoth(a, b float64) float64 { return 1 - (1-a)*(1-b) }
 
 // editorCell holds the components at one grid position, with at most one
 // component in each layer. The field top is the highest layer that has a
@@ -829,6 +875,9 @@ func (r editorRequest) checkLimits() error {
 // blaming a trace for an invalid option.
 func (r editorRequest) checkLayers(options hexgrid.Options) error {
 	for i, layer := range r.Layers {
+		if !validDimming(layer.Dimming) {
+			return fmt.Errorf("layer %q: the dimming must be between 0 and 1", layer.Name)
+		}
 		scene := hexgrid.Scene{Options: options, Layers: []hexgrid.Layer{r.sceneLayer(i)}}
 		if _, err := hexgrid.BuildGeometry(scene); err != nil {
 			// A *hexgrid.LayerError names the layer by its name in the scene.

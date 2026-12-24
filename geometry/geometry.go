@@ -93,6 +93,9 @@ type Component struct {
 	X, Y   float64
 	Radius float64
 	Style  ComponentStyle
+	// Dimming is how much of its light the component lacks, from 0 to 1. The
+	// component's label has the same dimming. Only RenderLight uses it.
+	Dimming float64
 }
 
 // Trace is one polyline. A scene may contain traces that cross components or each other;
@@ -117,6 +120,9 @@ type Trace struct {
 	FlatEnds     bool
 	EndCaps      [][]Point
 	Closed       bool
+	// Dimming is how much of its light the trace lacks, from 0 to 1. Only
+	// RenderLight uses it.
+	Dimming float64
 }
 
 // Terminal is a circular trace endpoint. The renderer outlines a circle of the
@@ -128,6 +134,9 @@ type Terminal struct {
 	X, Y   float64
 	Radius float64
 	Solid  bool
+	// Dimming is how much of its light the terminal lacks, from 0 to 1. Only
+	// RenderLight uses it.
+	Dimming float64
 }
 
 // isDisc reports whether the terminal has no hole when a line of the given width
@@ -231,6 +240,9 @@ type Scene struct {
 	// MetadataElementID. Render escapes the text. If Metadata is empty, Render
 	// omits the element.
 	Metadata string
+
+	// lightOnly makes Render draw what RenderLight describes.
+	lightOnly bool
 }
 
 // LabelRequest describes one attempt to place text beside a component or inside it.
@@ -468,7 +480,7 @@ func Render(scene Scene) string {
 		bg != "transparent" && bg != "" {
 		fill := fmt.Sprintf("fill:%s;stroke:none", html.EscapeString(scene.Background))
 		canvas.Group(`id="background-fill"`)
-		if outlined {
+		if outlined && !scene.lightOnly {
 			drawPolygon(canvas, scene.Outline.Polygon(scene.Width, scene.Height), fill)
 		} else {
 			canvas.Rect(0, 0, int(math.Round(viewWidth)), int(math.Round(viewHeight)), fill)
@@ -507,7 +519,9 @@ func Render(scene Scene) string {
 	}
 	if framed {
 		canvas.Gend()
-		drawFrame(canvas, scene)
+		if !scene.lightOnly {
+			drawFrame(canvas, scene)
+		}
 	}
 	if scene.Wear.Amount > 0 {
 		canvas.Gend()
@@ -534,7 +548,7 @@ func drawLayer(canvas *svgo.SVG, scene Scene, layer Layer) {
 	color := layerColor(scene, layer)
 	if layer.hasCore() {
 		drawCoredShapes(canvas, scene, prefix, color, layer)
-		drawLabels(canvas, scene, prefix, color, layer.Labels)
+		drawLabels(canvas, scene, prefix, color, layer)
 		return
 	}
 	filter := ""
@@ -543,13 +557,13 @@ func drawLayer(canvas *svgo.SVG, scene Scene, layer Layer) {
 	}
 	drawTraces(canvas, scene, prefix+"traces", color, filter, layer.Traces)
 	drawComponents(canvas, scene, prefix+"components", color, filter, layer.Components)
-	drawLabels(canvas, scene, prefix, color, layer.Labels)
+	drawLabels(canvas, scene, prefix, color, layer)
 	drawTerminals(canvas, scene, prefix+"terminal-pads", color, filter, layer.Terminals)
 }
 
 // drawLabels draws the labels of one layer, in the color of the layer unless
 // the scene has a label color.
-func drawLabels(canvas *svgo.SVG, scene Scene, prefix, color string, labels []Label) {
+func drawLabels(canvas *svgo.SVG, scene Scene, prefix, color string, layer Layer) {
 	labelColor := scene.LabelColor
 	if labelColor == "" {
 		labelColor = color
@@ -559,11 +573,15 @@ func drawLabels(canvas *svgo.SVG, scene Scene, prefix, color string, labels []La
 		fmt.Sprintf(`fill="%s"`, html.EscapeString(labelColor)),
 		`stroke="none"`,
 	)
-	for _, label := range labels {
+	dimming := layer.labelDimming(scene)
+	for _, label := range layer.Labels {
 		style := fmt.Sprintf(
 			"font-family:%s;font-size:%spx;font-kerning:normal;font-variant-ligatures:none;text-anchor:%s",
 			cssFontFamily(scene.LabelFontFamily), formatFloat(scene.LabelFontSize*unitsPerInch/pointsPerInch), label.Anchor,
 		)
+		if paint, dimmed := scene.dimmed(labelColor, dimming[label.ComponentIndex]); dimmed {
+			style += ";fill:" + paint
+		}
 		canvas.Text(userUnits(label.X), userUnits(label.Y), label.Text, html.EscapeString(style))
 	}
 	canvas.Gend()
@@ -591,21 +609,25 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID, `stroke-linecap="round"`, `stroke-linejoin="round"`)...)
 	for _, trace := range traces {
 		points := trace.Points
+		paint, dimmed := scene.dimmed(color, trace.Dimming)
+		style := ""
+		if dimmed {
+			style = "stroke:" + paint
+		}
 		if trace.Closed {
 			// A polygon repeats its first point implicitly.
-			drawPolygon(canvas, points[:len(points)-1], "")
+			drawPolygon(canvas, points[:len(points)-1], style)
 			continue
 		}
 		if !trace.HideTerminal {
 			points = TrimEndpoint(points, scene.NodeRadius)
 		}
-		style := ""
 		if trace.FlatEnds {
-			style = "stroke-linecap:butt"
+			style = joinStyles("stroke-linecap:butt", style)
 		}
 		drawPolyline(canvas, points, style)
 		for _, endCap := range trace.EndCaps {
-			drawPolygon(canvas, endCap, "fill:"+html.EscapeString(color)+";stroke:none")
+			drawPolygon(canvas, endCap, "fill:"+html.EscapeString(paint)+";stroke:none")
 		}
 	}
 	canvas.Gend()
@@ -618,14 +640,20 @@ func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, c
 	canvas.Group(groupAttributes(id, color, scene.ComponentStrokeWidth, filterID, `stroke-linejoin="round"`)...)
 	for _, component := range components {
 		outline := HexVertices(component.X, component.Y, component.Radius, scene.Orientation)
+		paint, dimmed := scene.dimmed(color, component.Dimming)
+		stroke := ""
+		if dimmed {
+			stroke = "stroke:" + paint
+		}
 		if component.Style == ComponentStyleFilled {
-			drawPolygon(canvas, outline, "fill:"+html.EscapeString(color))
+			drawPolygon(canvas, outline, joinStyles("fill:"+html.EscapeString(paint), stroke))
 			continue
 		}
-		drawPolygon(canvas, outline, "")
+		drawPolygon(canvas, outline, stroke)
 		for _, scale := range componentInnerScales(scene, component) {
 			inner := HexVertices(component.X, component.Y, component.Radius*scale, scene.Orientation)
-			drawPolygon(canvas, inner, fmt.Sprintf("stroke-width:%dpx", userUnits(scene.ComponentStrokeWidth*innerDetailStrokeScale)))
+			width := fmt.Sprintf("stroke-width:%dpx", userUnits(scene.ComponentStrokeWidth*innerDetailStrokeScale))
+			drawPolygon(canvas, inner, joinStyles(width, stroke))
 		}
 	}
 	canvas.Gend()
@@ -638,9 +666,14 @@ func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, c
 func drawTerminals(canvas *svgo.SVG, scene Scene, id, color, filterID string, terminals []Terminal) {
 	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID)...)
 	for _, terminal := range terminals {
+		paint, dimmed := scene.dimmed(color, terminal.Dimming)
 		if terminal.isDisc(scene.TraceStrokeWidth) {
 			canvas.Circle(userUnits(terminal.X), userUnits(terminal.Y), userUnits(terminal.Radius+scene.TraceStrokeWidth/2),
-				fmt.Sprintf("fill:%s;stroke:none", html.EscapeString(color)))
+				fmt.Sprintf("fill:%s;stroke:none", html.EscapeString(paint)))
+			continue
+		}
+		if dimmed {
+			canvas.Circle(userUnits(terminal.X), userUnits(terminal.Y), userUnits(terminal.Radius), "stroke:"+paint)
 			continue
 		}
 		canvas.Circle(userUnits(terminal.X), userUnits(terminal.Y), userUnits(terminal.Radius))

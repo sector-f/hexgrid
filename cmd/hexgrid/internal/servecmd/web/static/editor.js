@@ -1,7 +1,10 @@
+import { download, svgBlob } from './download.js';
 import { editorImportKey } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
+import { fillInput, readInput } from './inputs.js';
 import { applyColorPreset, colorPresets } from './presets.js';
 import { syncTileInputs } from './tiles.js';
+import { createViews } from './views.js';
 import { createZoom } from './zoom.js';
 
 // defaultLayout is the layout that the page starts with if the browser
@@ -22,13 +25,16 @@ const paintPattern = /^(#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?|[A-Za-z]{1,32})$/;
 
 // The settings form holds these inputs. Each input's id is also its
 // field name in the request that the server renders.
-const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileOpacity', 'tileDamage', 'tileSeed', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap', 'wear', 'wearSeed'];
+const numberFields = ['width', 'height', 'pitch', 'hexRadius', 'gridStrokeWidth', 'tileVariation', 'tileScale', 'tileOpacity', 'tileDamage', 'tileSeed', 'tileBrightness', 'componentRadius', 'componentStrokeWidth', 'componentMiddleHexagonScale', 'componentInnerHexagonScale', 'traceStrokeWidth', 'traceSpacing', 'nodeRadius', 'labelFontSize', 'labelGap', 'labelPadding', 'labelObjectGap', 'wear', 'wearSeed'];
 // regionTiles lists the background tiles that show the regions of a design.
 const regionTiles = ['regions', 'shield', 'holo'];
 const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
+// screenInputs holds the inputs of the screen view. Their ids equal their names.
+// The saved SVG does not hold their values.
+const screenInputs = [...document.querySelectorAll('#settingsForm [name^="Screen."]')];
 // settingInputs lists every input of the settings form. An undo step
 // that replaces the settings records the values of these inputs.
-const settingInputs = [...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'backgroundTiles', 'tileColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor', 'frame', 'frameColor', 'frameAccentColor'];
+const settingInputs = [...screenInputs.map(input => input.id), ...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'backgroundTiles', 'tileColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor', 'frame', 'frameColor', 'frameAccentColor'];
 const frameStyles = ['schematic', 'hud'];
 // insideLabelScale is the size of the area at the center of a component
 // where a click of the label tool puts the label inside the component, as
@@ -98,6 +104,8 @@ let lastDragCell = null;
 let geometry = null;
 
 let currentSVG = '';
+// shownRequest is the JSON of the request that the current image shows.
+let shownRequest = '';
 let imageURL = '';
 // renderedCenterlines holds the centerline of each trace in the last image
 // that the server rendered, in inches, and renderedTraces holds the JSON of
@@ -122,6 +130,8 @@ let placement = { x: 0, y: 0, scale: 1 };
 let renderTimer = null;
 let rendering = false;
 let renderPending = false;
+// renderController cancels the running render.
+let renderController = null;
 
 function num(id) { return Number(el(id).value); }
 function sameCell(a, b) { return a.q === b.q && a.r === b.r; }
@@ -131,6 +141,23 @@ function setStatus(message, isError = false) {
   status.textContent = message;
   status.classList.toggle('error', isError);
 }
+
+// views runs the switch between the design, its light, and the lit screen. The
+// tools work in every view.
+const views = createViews({
+  filename: 'editor.svg',
+  changed: () => {
+    el('showGuides').disabled = views.current() === 'screen';
+    drawGuides();
+    scheduleRender();
+  },
+  renderPicture: dpi => {
+    const request = JSON.parse(shownRequest);
+    request.Screen.DPI = dpi;
+    return requestRender(JSON.stringify(request));
+  },
+  setStatus
+});
 
 // frameSettings runs the frame menu and the labels of the frame.
 const frameSettings = createFrameSettings({ changed: () => settingsChanged() });
@@ -234,6 +261,31 @@ function distanceToSegment(p, a, b) {
   let t = lengthSquared ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared : 0;
   t = Math.max(0, Math.min(1, t));
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+// ---- Brightness ----
+
+// The drawing holds how much of its light an item or a layer lacks, and the page
+// shows how much it has. An item without a dimming is fully lit, so a drawing from
+// before the field existed is too. The rounding removes the error of 1 - 0.85.
+const roundLight = value => Math.round(value * 1e4) / 1e4;
+function brightnessOf(item) { return roundLight(1 - (item.dimming || 0)); }
+
+// dimmingFields returns the fields of an item with a brightness.
+function dimmingFields(brightness) {
+  return brightness < 1 ? { dimming: roundLight(1 - brightness) } : {};
+}
+
+function setBrightness(item, brightness) {
+  delete item.dimming;
+  Object.assign(item, dimmingFields(brightness));
+}
+
+// readBrightness returns the value of a brightness input, or null if it is not
+// valid.
+function readBrightness(id) {
+  const value = el(id).value === '' ? NaN : num(id);
+  return value >= 0 && value <= 1 ? value : null;
 }
 
 // ---- The drawing ----
@@ -518,15 +570,17 @@ function placeComponent(cell) {
   if (!insideCanvas(cell)) return false;
   let scale = num('componentScale');
   if (!(scale > 0 && scale <= 10)) scale = 1;
+  const brightness = readBrightness('componentBrightness') ?? 1;
   const properties = { style: componentStyle, scale, layer: currentLayer };
   const i = layerComponentIndex(cell, currentLayer);
   if (i < 0) {
-    doc.components.push({ q: cell.q, r: cell.r, ...properties });
+    doc.components.push({ q: cell.q, r: cell.r, ...properties, ...dimmingFields(brightness) });
     return true;
   }
   const c = doc.components[i];
-  if (c.style === properties.style && c.scale === properties.scale && c.layer === properties.layer) return false;
+  if (c.style === properties.style && c.scale === properties.scale && c.layer === properties.layer && brightnessOf(c) === roundLight(brightness)) return false;
   Object.assign(c, properties);
+  setBrightness(c, brightness);
   return true;
 }
 
@@ -760,6 +814,7 @@ function renderLayers() {
   el('layerGlowBlurRadius').value = layer.glowBlurRadius;
   el('layerGlowOpacity').value = layer.glowOpacity;
   el('layerGlowStyle').value = layer.glowStyle;
+  if (document.activeElement !== el('layerBrightness')) el('layerBrightness').value = brightnessOf(layer);
   el('layerGlowStyle').disabled = !layer.glow;
   // The crisp style has no blur.
   const blurs = layer.glow && layer.glowStyle !== 'crisp';
@@ -880,7 +935,8 @@ function finishDraft() {
       path: draft.path,
       lines,
       hideTerminal: false,
-      layer: currentLayer
+      layer: currentLayer,
+      ...dimmingFields(readBrightness('traceBrightness') ?? 1)
     };
     trace.hideTerminal = isClosedLoop(trace) || (hasComponentAt(draftEnd()) && traceEnd === 'border');
     commit(() => doc.traces.push(trace));
@@ -930,11 +986,11 @@ function endingTraces() {
 }
 
 // updateSelectionPanel shows the options that every selected item has.
-// Components and traces have a layer. Components also have a style and a
+// Components and traces have a layer and a brightness. Components also have a style and a
 // size, traces also have a number of lines and an end, and labels have a
 // text, so those options appear only if every selected item has the same
-// kind. A label stays on the layer of its component, so the layer option
-// is missing if the selection holds a label. An option whose value differs
+// kind. A label stays on the layer of its component and is as bright as the
+// component, so these two options are missing if the selection holds a label. An option whose value differs
 // between the items is blank.
 function updateSelectionPanel() {
   el('selectionEmpty').hidden = selection.length > 0;
@@ -952,9 +1008,11 @@ function updateSelectionPanel() {
   el('selectionTrace').hidden = !onlyTraces;
   el('selectionLabel').hidden = !onlyLabels;
   el('selectionLayerOption').hidden = kinds.has('label');
+  el('selectionBrightnessOption').hidden = kinds.has('label');
   const kind = kinds.size === 1 ? selection[0].kind : 'item';
   el('toolOptionsTitle').textContent = selection.length === 1 ? kind[0].toUpperCase() + kind.slice(1) : plural(selection.length, kind);
   showValue('selectionLayer', commonValue(items, item => item.layer));
+  showValue('selectionBrightness', commonValue(items, brightnessOf));
   if (onlyLabels && document.activeElement !== el('selectionText')) showValue('selectionText', commonValue(items, item => item.text));
   if (onlyComponents) {
     showValue('selectionStyle', commonValue(items, item => item.style));
@@ -1033,9 +1091,10 @@ function cellRadius() {
 // drawGuides outlines the cells of the canvas that are in view, so that
 // the user can see the cells even if the rendered SVG has no background
 // grid. It draws all of the cells as one path, and it skips the guides
-// if more than 20,000 cells are in view.
+// if more than 20,000 cells are in view. The screen view has no guides, because
+// they would spoil the picture.
 function drawGuides() {
-  if (!geometry.valid || !el('showGuides').checked) {
+  if (!geometry.valid || !el('showGuides').checked || views.current() === 'screen') {
     guides.setAttribute('d', '');
     return;
   }
@@ -1309,6 +1368,8 @@ function collectRequest() {
   request.frameAccentColor = el('frameAccentColor').value;
   request.frameLabels = frameSettings.labels();
   request.frameSource = doc.frameSource;
+  request.View = views.current();
+  for (const input of screenInputs) readInput(input, request);
   return request;
 }
 
@@ -1342,6 +1403,11 @@ function loadSettings(layout) {
   // A layout from before the frame existed has no frame and no wear.
   el('frame').value = frameStyles.includes(layout.frame) ? layout.frame : 'none';
   if (typeof layout.wear !== 'number') el('wear').value = 0;
+  // The tiles of a layout from before their brightness existed are fully lit.
+  if (typeof layout.tileBrightness !== 'number') el('tileBrightness').value = 1;
+  // Only the default layout and the one that the browser saved have the settings of
+  // the screen view.
+  if (layout.Screen) for (const input of screenInputs) fillInput(input, layout);
   if (typeof layout.wearSeed !== 'number') el('wearSeed').value = 0;
   el('frameColor').value = layout.frameColor || doc.layers[0].color;
   el('frameAccentColor').value = layout.frameAccentColor || (doc.layers[1] || doc.layers[0]).color;
@@ -1376,6 +1442,7 @@ function frameSourceOf(source) {
 // layout into the drawing. It leaves out a label that has no text or no
 // component, and every label of a component after the first.
 function loadDrawing(layout) {
+  const dimming = item => dimmingFields(1 - Math.min(Math.max(Number(item.dimming) || 0, 0), 1));
   const layers = (Array.isArray(layout.layers) ? layout.layers : []).slice(0, maxLayers).map(l => ({
     name: String(l.name ?? ''),
     color: typeof l.color === 'string' && paintPattern.test(l.color) ? l.color : '#ffffff',
@@ -1384,7 +1451,8 @@ function loadDrawing(layout) {
     // A layer from before the glow style existed has a soft glow.
     glowStyle: ['soft', 'laser', 'crisp'].includes(l.glowStyle) ? l.glowStyle : 'soft',
     glowBlurRadius: Number(l.glowBlurRadius ?? 0.05),
-    glowOpacity: Number(l.glowOpacity ?? 0.55)
+    glowOpacity: Number(l.glowOpacity ?? 0.55),
+    ...dimming(l)
   }));
   if (!layers.length) layers.push({ name: 'Base', color: '#ffffff', hidden: false, glow: false, glowStyle: 'soft', glowBlurRadius: 0.05, glowOpacity: 0.55 });
   const layerIndex = value => Math.min(Math.max(Math.trunc(Number(value)) || 0, 0), layers.length - 1);
@@ -1395,19 +1463,22 @@ function loadDrawing(layout) {
       ...position(c),
       style: ['single', 'double', 'triple', 'filled'].includes(c.style) ? c.style : 'single',
       scale: Number(c.scale) || 1,
-      layer: layerIndex(c.layer)
+      layer: layerIndex(c.layer),
+      ...dimming(c)
     })),
     traces: (Array.isArray(layout.traces) ? layout.traces : []).filter(t => Array.isArray(t.path) && t.path.length).map(t => ({
       start: position(t.start),
       path: t.path.map(position),
       lines: Math.trunc(Number(t.lines)) || 1,
       hideTerminal: !!t.hideTerminal,
-      layer: layerIndex(t.layer)
+      layer: layerIndex(t.layer),
+      ...dimming(t)
     })),
     labels: [],
     regions: (Array.isArray(layout.regions) ? layout.regions : []).filter(region => region && paintPattern.test(region.color)).map(region => ({
       color: region.color,
-      runs: (Array.isArray(region.runs) ? region.runs : []).filter(run => Array.isArray(run) && run.length === 4).map(run => run.map(Number))
+      runs: (Array.isArray(region.runs) ? region.runs : []).filter(run => Array.isArray(run) && run.length === 4).map(run => run.map(Number)),
+      ...dimming(region)
     })),
     frameSource: frameSourceOf(layout.frameSource)
   };
@@ -1427,13 +1498,28 @@ function loadDrawing(layout) {
   selection = [];
 }
 
-// scheduleRender asks the server to render the drawing soon. While a
-// render is running, it waits for that render to finish, so that the
-// preview keeps up with a drag without sending a request for every
-// pointer movement.
+// scheduleRender asks the server to render the drawing soon. It cancels a
+// render that is running, because that render shows an outdated drawing, and a
+// render of the screen view can take seconds.
 function scheduleRender() {
   renderPending = true;
+  views.start();
+  renderController?.abort();
   if (!rendering && !renderTimer) renderTimer = setTimeout(render, 60);
+}
+
+// requestRender posts the JSON of a request and returns the response.
+async function requestRender(body, signal) {
+  const response = await fetch('/api/editor/render', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body,
+    signal
+  });
+  const result = await response.json();
+  if (!response.ok) throw Object.assign(new Error(result.error || 'Rendering failed.'), { trace: result.trace, label: result.label });
+  if (typeof result.svg !== 'string') throw new Error('The server did not return SVG text.');
+  return result;
 }
 
 async function render() {
@@ -1441,35 +1527,27 @@ async function render() {
   if (!renderPending) return;
   renderPending = false;
   rendering = true;
+  renderController = new AbortController();
   const request = collectRequest();
   // request.traces is the drawing's own array, which can change while the
   // request runs, so record the traces as they are sent.
   const sentTraces = request.traces.map(trace => JSON.stringify(trace));
   const sentLabels = request.labels.map(label => JSON.stringify(label));
+  const requestJSON = JSON.stringify(request);
   try {
-    localStorage.setItem(storageKey, JSON.stringify(request));
+    localStorage.setItem(storageKey, requestJSON);
   } catch (error) {
     // The browser may block storage. The page still works without it.
   }
   setStatus('Rendering…');
   try {
-    const response = await fetch('/api/editor/render', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request)
-    });
-    const body = await response.json();
+    const body = await requestRender(requestJSON, renderController.signal);
     if (renderPending) return;
-    if (!response.ok) {
-      errorTrace = typeof body.trace === 'number' ? body.trace : null;
-      errorLabel = typeof body.label === 'number' ? body.label : null;
-      drawMarks();
-      throw new Error(body.error || 'Rendering failed.');
-    }
-    if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
-    await showImage(body.svg, request.width, request.height, body.design);
+    await showImage(views.image(body), request.width, request.height, body.design);
     if (renderPending) return;
     currentSVG = body.svg;
+    shownRequest = requestJSON;
+    views.finish(body);
     renderedCenterlines = Array.isArray(body.centerlines) ? body.centerlines : [];
     renderedTraces = sentTraces;
     renderedLabelBounds = Array.isArray(body.labels) ? body.labels : [];
@@ -1487,19 +1565,24 @@ async function render() {
       setStatus(['Up to date', ...(body.notices || [])].join('. '));
     }
   } catch (error) {
-    if (!renderPending) setStatus(error.message || 'Rendering failed.', true);
+    if (!renderPending) {
+      errorTrace = typeof error.trace === 'number' ? error.trace : null;
+      errorLabel = typeof error.label === 'number' ? error.label : null;
+      drawMarks();
+      setStatus(error.message || 'Rendering failed.', true);
+    }
   } finally {
     rendering = false;
     if (renderPending && !renderTimer) renderTimer = setTimeout(render, 60);
   }
 }
 
-// showImage loads the SVG in the background and then shows it, so that
+// showImage loads an image file in the background and then shows it, so that
 // the canvas does not flicker while the new image loads. design is where the
 // image shows the design.
-function showImage(svg, width, height, design) {
+function showImage(file, width, height, design) {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
       rendered.setAttribute('href', url);
@@ -1782,6 +1865,11 @@ el('selectionScale').addEventListener('change', event => {
   if (scale > 0 && scale <= 10) editSelection(item => { item.scale = scale; });
   else updateSelectionPanel();
 });
+el('selectionBrightness').addEventListener('change', () => {
+  const brightness = readBrightness('selectionBrightness');
+  if (brightness !== null) editSelection(item => setBrightness(item, brightness));
+  else updateSelectionPanel();
+});
 el('selectionLines').addEventListener('change', event => {
   const lines = event.target.value === '' ? NaN : Math.round(Number(event.target.value));
   if (lines >= 1 && lines <= 8) editSelection(item => { item.lines = lines; });
@@ -1828,7 +1916,9 @@ const layerFields = {
   layerGlow: (layer, input) => { layer.glow = input.checked; },
   layerGlowStyle: (layer, input) => { layer.glowStyle = input.value; },
   layerGlowBlurRadius: (layer, input) => { layer.glowBlurRadius = Number(input.value); },
-  layerGlowOpacity: (layer, input) => { layer.glowOpacity = Number(input.value); }
+  layerGlowOpacity: (layer, input) => { layer.glowOpacity = Number(input.value); },
+  // While the field is empty or not valid, the layer keeps its brightness.
+  layerBrightness: layer => { setBrightness(layer, readBrightness('layerBrightness') ?? brightnessOf(layer)); }
 };
 for (const [id, apply] of Object.entries(layerFields)) {
   const input = el(id);
@@ -1845,6 +1935,8 @@ for (const [id, apply] of Object.entries(layerFields)) {
   });
   input.addEventListener('blur', () => { editSnapshot = null; });
 }
+// A value that is not valid gives way to the real one when the edit ends.
+el('layerBrightness').addEventListener('change', () => { el('layerBrightness').value = brightnessOf(doc.layers[currentLayer]); });
 
 el('undoButton').addEventListener('click', undo);
 el('redoButton').addEventListener('click', redo);
@@ -1906,15 +1998,7 @@ el('openFile').addEventListener('change', async event => {
 });
 
 el('saveButton').addEventListener('click', () => {
-  if (!currentSVG) return;
-  const url = URL.createObjectURL(new Blob([currentSVG], { type: 'image/svg+xml;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'editor.svg';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (currentSVG) download(svgBlob(currentSVG), 'editor.svg');
 });
 
 // ---- Zoom ----
