@@ -120,6 +120,10 @@ type GridComponent struct {
 	Style       ComponentStyle
 	RadiusScale float64
 	Hidden      bool
+	// Dimming is how much of its light the component lacks, from 0 for a fully
+	// lit component to 1 for a dark one. The labels of the component have the
+	// same dimming. Only RenderLight uses it.
+	Dimming float64
 }
 
 // GridTrace describes a bundle that starts at Start and follows a sequence of
@@ -184,6 +188,10 @@ type GridTrace struct {
 	Path         []GridPosition
 	Lines        int
 	HideTerminal bool
+	// Dimming is how much of its light the trace lacks, from 0 for a fully lit
+	// trace to 1 for a dark one. The terminal pads of the trace have the same
+	// dimming. Only RenderLight uses it.
+	Dimming float64
 }
 
 // Options contains the physical dimensions and styling used to turn a grid layout
@@ -602,17 +610,21 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 		if !isFinite(radiusScale) || radiusScale <= 0 {
 			return preparedLayer{}, fmt.Errorf("component %d radius scale must be finite and greater than zero", i)
 		}
+		if err := validateDimming(component.Dimming); err != nil {
+			return preparedLayer{}, fmt.Errorf("component %d %w", i, err)
+		}
 		if _, exists := layer.components[component.Position]; exists {
 			return preparedLayer{}, fmt.Errorf("multiple components occupy grid position (%d, %d)", component.Position.Q, component.Position.R)
 		}
 
 		center := gridgeom.PositionToPoint(component.Position.Q, component.Position.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
 		rendered := geometry.Component{
-			Index:  i,
-			X:      center.X,
-			Y:      center.Y,
-			Radius: o.ComponentRadius * radiusScale,
-			Style:  geometryStyle,
+			Index:   i,
+			X:       center.X,
+			Y:       center.Y,
+			Radius:  o.ComponentRadius * radiusScale,
+			Style:   geometryStyle,
+			Dimming: component.Dimming,
 		}
 		layer.components[component.Position] = rendered
 		if !component.Hidden {
@@ -630,6 +642,9 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 		}
 		if len(trace.Path) == 0 {
 			return preparedLayer{}, traceErrorf(traceIndex, "must contain at least one path position")
+		}
+		if err := validateDimming(trace.Dimming); err != nil {
+			return preparedLayer{}, traceErrorf(traceIndex, "%w", err)
 		}
 		destination := trace.Path[len(trace.Path)-1]
 		closed := layer.closes(traceIndex)
@@ -725,8 +740,8 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 		return wall, 0, layer.hollow[position] && o.TraceStrokeWidth > o.ComponentStrokeWidth
 	}
 	hasPads := o.TerminalStyle != TerminalStyleNone
-	terminal := func(point geometry.Point) geometry.Terminal {
-		return geometry.Terminal{X: point.X, Y: point.Y, Radius: o.padRadius(), Solid: o.TerminalStyle != TerminalStyleHollow && o.TerminalStyle != ""}
+	terminal := func(point geometry.Point, dimming float64) geometry.Terminal {
+		return geometry.Terminal{X: point.X, Y: point.Y, Radius: o.padRadius(), Solid: o.TerminalStyle != TerminalStyleHollow && o.TerminalStyle != "", Dimming: dimming}
 	}
 	var traces []geometry.Trace
 	var terminals []geometry.Terminal
@@ -738,7 +753,7 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			for line := 0; line < trace.Lines; line++ {
 				offset := (float64(line) - float64(trace.Lines-1)/2) * o.TraceSpacing
 				track := geometry.OffsetClosedPolyline(plan.centerline, offset)
-				traces = append(traces, geometry.Trace{Points: track, Closed: true})
+				traces = append(traces, geometry.Trace{Points: track, Closed: true, Dimming: trace.Dimming})
 			}
 			continue
 		}
@@ -807,7 +822,7 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			// Flat caps also suit the line's other end. A terminal pad's ring
 			// covers the end of a line that meets the pad, and the layer's
 			// own component covers the end of a line that stops at its wall.
-			traces = append(traces, geometry.Trace{Points: track, HideTerminal: atBorder || !hasPads, FlatEnds: flatEnds, EndCaps: endCaps})
+			traces = append(traces, geometry.Trace{Points: track, HideTerminal: atBorder || !hasPads, FlatEnds: flatEnds, EndCaps: endCaps, Dimming: trace.Dimming})
 			if !atBorder {
 				free = append(free, track[len(track)-1])
 			}
@@ -816,7 +831,7 @@ func drawLayer(o Options, layer preparedLayer, plans []tracePlan) ([]geometry.Tr
 			// wide as the line then rounds the free end.
 			if hasPads || flatEnds {
 				for _, point := range free {
-					terminals = append(terminals, terminal(point))
+					terminals = append(terminals, terminal(point, trace.Dimming))
 				}
 			}
 		}
@@ -843,6 +858,27 @@ func Render(scene Scene) (string, error) {
 		return "", err
 	}
 	return geometry.Render(visual), nil
+}
+
+// RenderLight renders the light that the parts of a scene give off, as an SVG that
+// is as large as the one that Render returns. Every part is in the same place in
+// both. The canvas is black, and each trace, component, terminal pad, and label
+// has its own color, scaled by 1 minus its Dimming in linear light. The region
+// tiles that show light, geometry.TileStyleShield and geometry.TileStyleHolo, are
+// scaled by the Dimming of their Region.
+//
+// RenderLight draws no glow and no white cores, and it omits what gives off no
+// light: the background, the grid, the other tiles, and the frame. It also omits
+// the metadata.
+//
+// A program can combine the two SVGs into a picture of the design as a lit object,
+// such as a screen behind glass.
+func RenderLight(scene Scene) (string, error) {
+	visual, err := BuildGeometry(scene)
+	if err != nil {
+		return "", err
+	}
+	return geometry.RenderLight(visual), nil
 }
 
 // BuildGeometry validates a scene, converts it to physical geometry, and places
@@ -953,6 +989,14 @@ func geometryComponentStyle(style ComponentStyle) (geometry.ComponentStyle, bool
 	default:
 		return 0, false
 	}
+}
+
+// validateDimming returns an error if dimming is not between 0 and 1.
+func validateDimming(dimming float64) error {
+	if math.IsNaN(dimming) || dimming < 0 || dimming > 1 {
+		return fmt.Errorf("dimming must be between 0 and 1")
+	}
+	return nil
 }
 
 func validateGlow(enabled bool, blurRadius, opacity float64) error {

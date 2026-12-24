@@ -230,6 +230,12 @@ func main() {
 
 The trace starts at the first component, runs east to `(2, 0)`, turns, and runs southeast to the second component. `HideTerminal` ends the trace at the second component's outline instead of at a terminal pad inside it. The documentation of the package, which `go doc -all github.com/sector-f/hexgrid` prints, explains the rest of the rules, such as how traces that share a side of a component form one bundle. The [`geometry`](geometry) package draws lower-level shapes at positions in inches instead of grid cells.
 
+### Render the light of a scene
+
+`hexgrid.RenderLight` returns a second SVG of the same scene, which shows only the light that its parts give off, on black. A program can combine it with the SVG from `hexgrid.Render` to make a picture of the design as a lit object, such as a screen behind glass.
+
+The `Dimming` field of a component, a trace, or a region sets how much of its light it lacks, from 0 for a fully lit part to 1 for a dark one. It has no effect on `hexgrid.Render`. Only the `console` generator sets it. The parts of the other generators are all fully lit.
+
 ## Work on the repository
 
 Run `go test ./...` to run the tests. Some tests measure label text, so they need Fontconfig and the DejaVu Sans Mono font.
