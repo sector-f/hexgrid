@@ -203,7 +203,8 @@ type panel struct {
 	kind kind
 
 	accent, unpowered bool
-	// light is how bright the panel is, from 0 to 1.
+	// light is how bright the lamps of the panel are, from 0 to 1. It is 0 if the
+	// panel has no power.
 	light float64
 	// bay marks a patch bay.
 	bay bool

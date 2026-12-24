@@ -167,6 +167,8 @@ type drawing struct {
 	layers [layerCount]hexgrid.Layer
 	// sizes holds the sizes of the components of all layers.
 	sizes map[pos]float64
+	// light is how bright the parts are.
+	light Light
 }
 
 // layerFor returns the index of the layer for a part of p.
@@ -197,10 +199,10 @@ func (d *drawing) trace(layer int, path []pos, lines int, light float64) {
 // add draws the parts of s in the colors of p. rng varies the light of the lamps.
 func (d *drawing) add(p *panel, s *sketch, rng *rand.Rand) {
 	for _, c := range s.marks {
-		d.mark(layerFor(p, c.other), c.at, c.style, c.size, p.partLight(c, rng))
+		d.mark(layerFor(p, c.other), c.at, c.style, c.size, d.light.mark(p, c, rng))
 	}
 	for _, l := range s.lines {
-		d.trace(layerFor(p, l.other), l.path, l.lines, lineLight*p.light)
+		d.trace(layerFor(p, l.other), l.path, l.lines, d.light.of(p, d.light.Lines))
 	}
 }
 
@@ -213,9 +215,10 @@ func (d *drawing) frame(p *panel) {
 			plugs[q] = true
 		}
 	}
+	edges := d.light.of(p, d.light.Edges)
 	corners := p.corners()
 	for i, from := range corners {
-		d.mark(layerFor(p, false), from, hexgrid.ComponentStyleSingle, cornerSize, frameLight*p.light)
+		d.mark(layerFor(p, false), from, hexgrid.ComponentStyleSingle, cornerSize, edges)
 		if len(corners) == 4 && (i == 1 && p.right.rim != 0 || i == 3 && p.left.rim != 0) {
 			continue
 		}
@@ -227,10 +230,10 @@ func (d *drawing) frame(p *panel) {
 				if p.accent {
 					layer = accentPlugLayer
 				}
-				d.mark(layer, side[j], hexgrid.ComponentStyleFilled, plugSize, plugLight*p.light)
+				d.mark(layer, side[j], hexgrid.ComponentStyleFilled, plugSize, d.light.of(p, 1))
 			}
 			if plugs[side[j]] || j == len(side)-1 {
-				d.trace(layerFor(p, false), side[start:j+1], 1, frameLight*p.light)
+				d.trace(layerFor(p, false), side[start:j+1], 1, edges)
 				start = j
 			}
 		}

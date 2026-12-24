@@ -245,6 +245,11 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 			if test.path == "/circuit" {
 				delete(fields, "LabelWordList")
 			}
+			// The page shows only the normal image of a console, on which its light has
+			// no effect.
+			if test.path == "/console" {
+				delete(fields, "Light")
+			}
 			// frame.js sends the labels of the frame from rows that it creates.
 			delete(fields, "FrameLabels")
 			// The PCB, motherboard, and console generators draw only pointy hexagons, and

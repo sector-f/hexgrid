@@ -92,7 +92,7 @@ func buildConsole(ctx context.Context, o Options) (*console, error) {
 	stream := func(number int) *rand.Rand {
 		return rand.New(rand.NewSource(genutil.AttemptSeed(*o.Seed, number)))
 	}
-	c := &console{o: o, board: newBoard(o), drawing: &drawing{sizes: make(map[pos]float64)}}
+	c := &console{o: o, board: newBoard(o), drawing: &drawing{sizes: make(map[pos]float64), light: o.Light.orDefault()}}
 	if c.board == nil {
 		return nil, errTooSmall
 	}
@@ -285,7 +285,7 @@ func (c *console) wire(ctx context.Context, ribbons []ribbon, bayOf []int, rng *
 		var starts, ends []pos
 		for _, path := range r.paths {
 			starts, ends = append(starts, path[0]), append(ends, path[len(path)-1])
-			c.drawing.trace(layer, path, 1, lineLight*(a.light+b.light)/2)
+			c.drawing.trace(layer, path, 1, c.drawing.light.Lines*(a.light+b.light)/2)
 		}
 		a.feeds, b.feeds = append(a.feeds, starts), append(b.feeds, ends)
 	}

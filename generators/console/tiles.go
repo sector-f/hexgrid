@@ -23,7 +23,7 @@ func (c *console) regions() []hexgrid.Region {
 		}
 		areaOf[i+1] = len(colors)
 		colors = append(colors, color)
-		lights = append(lights, p.light)
+		lights = append(lights, c.drawing.light.of(p, c.drawing.light.Panels))
 	}
 	for _, q := range m.Cells {
 		at := c.board.index(q)

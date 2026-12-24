@@ -1,7 +1,9 @@
 package console
 
 import (
+	"math"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/sector-f/hexgrid"
@@ -43,14 +45,15 @@ func TestPanelLight(t *testing.T) {
 	}
 }
 
-// TestSceneRecordsLight checks that the light reaches the scene: lamps are
-// brighter than lines, and the parts of a panel without power give off none.
+// TestSceneRecordsLight checks that the light reaches the scene, and that every
+// field of Light changes its own parts.
 func TestSceneRecordsLight(t *testing.T) {
 	o := DefaultOptions()
 	o.Seed = new(int64(4))
 	o.MinUnpoweredShare, o.MaxUnpoweredShare = 0.3, 0.3
 	o.BackgroundTiles = genopts.BackgroundTilesHolo
 	o.Scale = 1.5
+	o.Light = Light{Panels: 0.25, Edges: 0.5, Lines: 0.125, Unpowered: 0.0625}
 	scene, err := GenerateScene(t.Context(), o)
 	if err != nil {
 		t.Fatal(err)
@@ -73,15 +76,24 @@ func TestSceneRecordsLight(t *testing.T) {
 		switch layer.Name {
 		case "unpowered":
 			unpowered = true
-			if light := slices.Max(slices.Concat(lamps, outlines, lines)); light != 0 {
-				t.Errorf("a part without power has a light of %g", light)
+			for _, light := range slices.Concat(lamps, outlines, lines) {
+				if light != 0.0625 {
+					t.Errorf("a part without power has a light of %g, want 0.0625", light)
+				}
 			}
 		case "base", "accent":
-			if slices.Max(lamps) <= max(slices.Max(outlines), slices.Max(lines)) {
-				t.Errorf("%s: the brightest lamp is not brighter than every line", layer.Name)
+			// The brightest panel has a light of at most 1, and the edges are
+			// brighter than the lines.
+			for name, light := range map[string]float64{"outline": slices.Max(outlines), "line": slices.Max(lines)} {
+				if light <= 0.5*minHealthyLight || light > 0.5 {
+					t.Errorf("%s: the brightest %s has a light of %g, want that of an edge", layer.Name, name, light)
+				}
 			}
-			if slices.Min(lines) <= 0 {
-				t.Errorf("%s: a line with power is dark", layer.Name)
+			if least := slices.Min(lines); least <= 0 || least > 0.125 {
+				t.Errorf("%s: the darkest line has a light of %g, want that of an instrument", layer.Name, least)
+			}
+			if slices.Max(lamps) <= 0.5 {
+				t.Errorf("%s: the brightest lamp is not brighter than the edges", layer.Name)
 			}
 		}
 	}
@@ -91,11 +103,66 @@ func TestSceneRecordsLight(t *testing.T) {
 	dimming := map[float64]bool{}
 	for _, region := range scene.Regions {
 		dimming[region.Dimming] = true
+		if light := 1 - region.Dimming; light <= 0 || light > 0.25 {
+			t.Errorf("a region has a light of %g, want at most 0.25", light)
+		}
 	}
 	if len(dimming) < 2 {
 		t.Errorf("the regions have the dimming %v, want several values", dimming)
 	}
 	if _, err := hexgrid.RenderLight(scene); err != nil {
 		t.Error(err)
+	}
+}
+
+// TestLightDoesNotChangeTheConsole checks that the light changes nothing in the
+// SVG but the metadata, and that the metadata omits only the default light.
+func TestLightDoesNotChangeTheConsole(t *testing.T) {
+	generate := func(light Light) hexgrid.Scene {
+		t.Helper()
+		o := DefaultOptions()
+		o.Seed = new(int64(4))
+		o.Light = light
+		scene, err := GenerateScene(t.Context(), o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return scene
+	}
+	render := func(scene hexgrid.Scene) string {
+		t.Helper()
+		svg, err := hexgrid.Render(scene)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return svg
+	}
+	custom := Light{Panels: 0.1, Edges: 0.2, Lines: 0.3}
+	plain, zero, changed := generate(DefaultLight()), generate(Light{}), generate(custom)
+	if strings.Contains(plain.Metadata, "Light") || render(plain) != render(zero) {
+		t.Error("the default light changes the SVG")
+	}
+	metadata, err := hexgrid.ReadGenerationMetadata([]byte(render(changed)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o, err := OptionsFromMetadata(metadata); err != nil || o.Light != custom {
+		t.Errorf("the metadata holds the light %+v (error %v), want %+v", o.Light, err, custom)
+	}
+	changed.Metadata = plain.Metadata
+	if render(plain) != render(changed) {
+		t.Error("the light changes the design")
+	}
+}
+
+func TestInvalidLight(t *testing.T) {
+	for _, value := range []float64{-0.1, 1.1, math.NaN()} {
+		for name, light := range map[string]Light{"panel": {Panels: value}, "edge": {Edges: value}, "line": {Lines: value}, "unpowered": {Unpowered: value}} {
+			o := DefaultOptions()
+			o.Light = light
+			if err := o.Validate(); err == nil || !strings.Contains(err.Error(), name+" light") {
+				t.Errorf("a %s light of %g gave the error %v", name, value, err)
+			}
+		}
 	}
 }

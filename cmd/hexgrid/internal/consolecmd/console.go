@@ -78,6 +78,11 @@ func bindConsoleFlags(flags *pflag.FlagSet) *consoleFlags {
 	flags.StringVar(&opts.LabelFont, "label-font", opts.LabelFont, "Label font family.")
 	flags.Float64Var(&opts.LabelFontSize, "label-font-size", opts.LabelFontSize, "Label font size in points.")
 
+	flags.Float64Var(&opts.Light.Panels, "panel-light", opts.Light.Panels, "Brightness of the shield or holo tiles in --light-output, from 0 to 1, which is as bright as a lamp.")
+	flags.Float64Var(&opts.Light.Edges, "edge-light", opts.Light.Edges, "Brightness of the edges of the panels in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Lines, "line-light", opts.Light.Lines, "Brightness of the other lines in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Unpowered, "unpowered-light", opts.Light.Unpowered, "Brightness of the panels without power in --light-output, from 0 to 1. Their color is dim, so even at 1 they are darker than the others.")
+
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different console each run.")
 	return f
 }

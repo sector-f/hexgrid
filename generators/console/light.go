@@ -1,6 +1,7 @@
 package console
 
 import (
+	"fmt"
 	"math/rand"
 )
 
@@ -9,12 +10,69 @@ import (
 // design.
 const lightStream = 1 << 20
 
-// These constants are how bright the parts of a panel are, relative to the panel.
+// Light holds how bright the parts of a console are. Each value is from 0, for a
+// part that gives off no light, to 1, for a part as bright as a lamp in the same
+// panel. The panels themselves also differ in brightness, which the seed chooses.
+type Light struct {
+	// Panels is the brightness of the tiles behind the instruments. It has an
+	// effect only if BackgroundTiles is BackgroundTilesShield or
+	// BackgroundTilesHolo, because the other tiles give off no light.
+	Panels float64
+	// Edges is the brightness of the edges of the panels.
+	Edges float64
+	// Lines is the brightness of the lines of the instruments, of the lamps that
+	// are off, and of the ribbons.
+	Lines float64
+	// Unpowered is the brightness of every part of the panels without power. These
+	// parts have a dim color, so even at 1 they are darker than the others.
+	Unpowered float64
+}
+
+// DefaultLight returns the default brightness of the parts of a console.
+func DefaultLight() Light {
+	return Light{Panels: 0.6, Edges: 1, Lines: 0.85, Unpowered: 0.4}
+}
+
+// normalize checks l, and it replaces the default light with the zero Light.
+func (l Light) normalize() (Light, error) {
+	for _, item := range []struct {
+		name  string
+		value float64
+	}{
+		{"panel", l.Panels},
+		{"edge", l.Edges},
+		{"line", l.Lines},
+		{"unpowered", l.Unpowered},
+	} {
+		// The negated comparison also rejects NaN.
+		if !(0 <= item.value && item.value <= 1) {
+			return l, fmt.Errorf("%s light must be between 0 and 1", item.name)
+		}
+	}
+	if l == DefaultLight() {
+		return Light{}, nil
+	}
+	return l, nil
+}
+
+// orDefault returns l, or the default light if l is the zero Light.
+func (l Light) orDefault() Light {
+	if l == (Light{}) {
+		return DefaultLight()
+	}
+	return l
+}
+
+// of returns how bright a part of p is. part is its brightness relative to the
+// lamps of the panel.
+func (l Light) of(p *panel, part float64) float64 {
+	if p.unpowered {
+		return l.Unpowered
+	}
+	return part * p.light
+}
+
 const (
-	lampLight  = 1.0
-	plugLight  = 0.85
-	lineLight  = 0.7
-	frameLight = 0.6
 	// wornLight is the brightness of a lamp that is about to fail.
 	wornLight = 0.35
 	// wornShare is the share of the lamps that are about to fail.
@@ -29,8 +87,9 @@ const (
 	minHealthyLight = 0.6
 )
 
-// lightPanels sets how bright each panel is, from 0 to 1. The main display is the
-// brightest. The others vary, but a panel is as bright as the one that mirrors it.
+// lightPanels sets how bright the lamps of each panel are, from 0 to 1. The main
+// display is the brightest. The others vary, but a panel is as bright as the one
+// that mirrors it.
 // A few panels are failing, far from each other. None of them is in a corner of
 // the console, where a dark panel would look like a fault of the picture instead.
 func lightPanels(panels []*panel, rng *rand.Rand) {
@@ -87,16 +146,16 @@ func lightPanels(panels []*panel, rng *rand.Rand) {
 	}
 }
 
-// partLight returns how bright a component of the instrument of p is. The filled
+// mark returns how bright a component of the instrument of p is. The filled
 // components are the lamps.
-func (p *panel) partLight(m mark, rng *rand.Rand) float64 {
+func (l Light) mark(p *panel, m mark, rng *rand.Rand) float64 {
 	if m.style != filled {
-		return lineLight * p.light
+		return l.of(p, l.Lines)
 	}
 	// Two lamps are never equally bright.
-	light := lampLight - 0.2*rng.Float64()
+	light := 1 - 0.2*rng.Float64()
 	if rng.Float64() < wornShare {
 		light = wornLight
 	}
-	return light * p.light
+	return l.of(p, light)
 }
