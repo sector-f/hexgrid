@@ -185,9 +185,12 @@ func (t *town) gate(o v3) {
 	t.keep(rect{o.x - 4, o.y - 4, o.x + 38, o.y + 6})
 }
 
+// canalBank is where the canal ends and the quay in front of it begins.
+const canalBank = 55
+
 // canal digs a canal that turns in front of the walls.
 func (t *town) canal() {
-	const quay, bank, water = 13, 50, -7
+	const quay, bank, water = 13, canalBank, -7
 	far, rng := t.far, t.rng
 	stone := mark{base, ground, 0.45}
 	t.boxes[0].lo.z, t.boxes[0].hi.z = water-1, water
@@ -218,7 +221,7 @@ func (t *town) canal() {
 		}
 	})
 	// A footbridge over the left arm.
-	w := side{s: t.space, o: v3{0, 58, 0}}
+	w := side{s: t.space, o: v3{0, bank + 5, 0}}
 	const wide, start, end = 9, quay + 3, bank - 4
 	wood := mark{amber, scenery, 0.7}
 	t.newObject()
@@ -244,11 +247,12 @@ func (t *town) canal() {
 		t.shine(w.p(wide, b, 8), color, 12)
 		t.later(func() { t.line3(mark{color, lamps, 0.7}, w.p(wide, b, 3), w.p(wide, b, 10)) })
 	}
-	// The boats keep to the left like the vans, and away from the bend.
-	const near, off = quay + 4, bank - 11
+	// The boats keep to the left like the vans, and away from the bend. They are far enough
+	// from the bank that its railing does not cross them, and from each other.
+	const near, off = quay + 4, bank - 20
 	t.boat(side{s: t.space, onY: true, o: v3{bank + 4, near, water}}, !t.mirrored)
-	t.boat(side{s: t.space, onY: true, o: v3{bank + 14, off, water}}, t.mirrored)
-	t.boat(side{s: t.space, o: v3{off, 78, water}}, !t.mirrored)
+	t.boat(side{s: t.space, onY: true, o: v3{bank + 8, off, water}}, t.mirrored)
+	t.boat(side{s: t.space, o: v3{off, bank + 20, water}}, !t.mirrored)
 }
 
 // boat draws a boat with a cabin that comes toward the viewer or leaves.

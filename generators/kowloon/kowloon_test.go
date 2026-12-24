@@ -616,6 +616,33 @@ func TestClaim(t *testing.T) {
 	}
 }
 
+// TestRailingDoesNotCrossBoats checks that the boats are in open water. The railing of
+// the bank in front of them is see-through, so they would seem to overlap it.
+func TestRailingDoesNotCrossBoats(t *testing.T) {
+	const bank, long = canalBank, 400
+	railings := []shape{
+		shapeOf(v3{bank, bank, 0}, v3{bank, long, 3}),
+		shapeOf(v3{bank, bank, 0}, v3{long, bank, 3}),
+	}
+	for seed := int64(1); seed <= 4; seed++ {
+		tw := testTown(t, testOptions(PlaceCanal, seed))
+		boats := map[int]shape{}
+		for _, b := range tw.boxes {
+			if b.lo.z == -7 && !b.wet { // a hull, which is the lowest part of a boat
+				boats[b.object] = shapeOf(b.lo, b.hi)
+			}
+		}
+		if len(boats) != 3 {
+			t.Errorf("seed %d: there are %d boats, want 3", seed, len(boats))
+		}
+		for _, b := range tw.boxes {
+			if _, ok := boats[b.object]; ok && nearAny(shapeOf(b.lo, b.hi), railings, 1) {
+				t.Errorf("seed %d: the railing crosses a boat at %v", seed, b.lo)
+			}
+		}
+	}
+}
+
 // TestShapes compares the outlines of boxes with the triangles that they cover.
 func TestShapes(t *testing.T) {
 	rng := rand.New(rand.NewSource(1))
