@@ -104,7 +104,7 @@ func settingsReaderFor[O any, R interface{ options() (O, error) }](
 func readOptions[O any](name string, m hexgrid.GenerationMetadata, fromMetadata func(hexgrid.GenerationMetadata) (O, error), mismatch error) (O, []string, error) {
 	options, err := fromMetadata(m)
 	if errors.Is(err, mismatch) {
-		return options, []string{fmt.Sprintf("A different version of the %s generator made this SVG, so the drawing can differ from the image.", name)}, nil
+		return options, []string{fmt.Sprintf("A different version of the %s generator made this SVG, so the drawing on this page can differ from the image in the file.", name)}, nil
 	}
 	return options, nil, err
 }

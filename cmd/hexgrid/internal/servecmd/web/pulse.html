@@ -28,7 +28,7 @@
           {{template "numberField" (number "AccentLines" "Traces per accent ring" 1 3 1)}}
           <div class="field check-field"><input id="align" name="Align" type="checkbox"><label for="align">Align the emitters to a shared lattice</label></div>
         </div>
-        <div class="hint">The generator always places one accent emitter, and it places fewer base emitters if the canvas has no room for more. Each emitter sends out concentric hexagonal rings. If you align the emitters, the sides of all the rings lie on shared lattice lines, so rings of different emitters run together over long stretches.</div>
+        <div class="hint">The generator always places one accent emitter, and it places fewer base emitters if the canvas has no room for more. Each emitter sends out concentric hexagonal rings. If you align the emitters, the sides of all the rings lie on shared lattice lines, so the rings of different emitters run together over long stretches.</div>
         </section>
 
         <section class="section">
@@ -37,13 +37,13 @@
           {{template "numberField" (number "GapMargin" "Gap margin (cells)" 0 3 1)}}
           {{template "numberField" (number "JunctionScale" "Junction size" 0.001 "" 0.01 1)}}
         </div>
-        <div class="hint">Two rings meet in phase if their ring numbers are both even or both odd. Where rings meet in phase, the generator joins them at a small filled junction and bundles their traces wherever they run along the same cells. Where rings meet out of phase, the stronger ring wins and the weaker ring breaks, with terminal pads at the gap. The accent rings always win, and otherwise the ring that is closer to its emitter wins. The gap margin is the number of extra cells that a broken ring gives up on each side of the meeting point. The junction size is the radius of each junction as a fraction of the grid pitch. A smaller junction holds fewer parallel traces, so more of the weaker rings break where several rings meet. Junctions larger than about 0.58 overlap their neighbors.</div>
+        <div class="hint">Two rings meet in phase if their ring numbers are both even or both odd. Where rings meet in phase, the generator joins them at a small filled junction and bundles their traces wherever they run along the same cells. Where rings meet out of phase, the generator keeps the stronger ring and breaks the weaker ring, and it ends the broken traces in terminal pads at the gap. An accent ring is always stronger than a base ring. Otherwise, the ring that is closer to its emitter is stronger. The gap margin is the number of extra cells that the generator removes from a broken ring on each side of the meeting point. The junction size is the radius of each junction as a fraction of the grid pitch. Smaller junctions hold fewer parallel traces, so the generator breaks more of the weaker rings where several rings meet. Junctions that are larger than about 0.58 overlap their neighbors.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing, the widths, and the terminal radius as well, because two rings that run together must fit inside the junctions at the ends of their shared stretch.{{end}}
+{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing, the widths, and the terminal radius as well, because two rings that run together must fit inside the junctions at the ends of their shared stretch.{{end}}
 
-{{define "paletteHint"}}The base color draws the base emitters and their rings, and the accent color draws the accent emitter and its rings. A preset replaces all of these colors, the grid color, and the background. You can then change each one.{{end}}
+{{define "paletteHint"}}The generator draws the base emitters and their rings in the base color, and it draws the accent emitter and its rings in the accent color. When you choose a preset, the page replaces all of these colors, the grid color, and the background. You can then change each color separately.{{end}}

@@ -244,11 +244,11 @@
     <header>
       <div>
         <h1>hexgrid<span class="cursor" aria-hidden="true"></span></h1>
-        <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, play with the settings, and save the SVG when you like what you see. If you would rather draw your own, the editor renders whatever you place on the grid.</p>
+        <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, change its settings, and save the picture when you like what you see. If you would rather draw your own design, open the editor and place components on the grid yourself.</p>
         <div class="open-design">
           <button id="openButton" type="button">Open a saved design</button>
           <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>
-          <span id="status" role="status" aria-live="polite">The SVGs of hexgrid record their settings, so you can go on where you stopped.</span>
+          <span id="status" role="status" aria-live="polite">Every SVG that you save with hexgrid records its settings. You can open the file here and continue working on the design.</span>
         </div>
       </div>
       <a class="card" href="/{{.Editor.Name}}" style="--card: {{.Editor.Color}}">

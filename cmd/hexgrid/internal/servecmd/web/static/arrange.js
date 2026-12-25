@@ -86,8 +86,8 @@ function clearTargets(doc, targets, keep = []) {
 }
 
 // moveItems moves components and traces of doc. The other traces that start or end at a
-// moved component follow it: one that both ends of follow moves as a whole, and one with
-// a single end that follows gets a new route there. A moved component replaces the
+// moved component follow it. If both ends of a trace follow, moveItems moves the whole
+// trace. If only one end follows, moveItems reroutes the trace to the new cell. A moved component replaces the
 // component that its layer has on the new cell.
 export function moveItems(doc, components, traces, shift) {
   const moved = new Set(components);

@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Serpent{{end}}
-{{define "subtitle"}}Let a dragon made of traces and chips chase its pearl through the clouds, stretched out or coiled up.{{end}}
+{{define "subtitle"}}Draw a dragon that is made of traces and chips and chases a pearl through the clouds.{{end}}
 {{define "accentColors"}}--accent: #ff4b5c;
       --accent-hover: #ff808c;
       --accent-border: #b83240;
@@ -26,7 +26,7 @@
           {{template "numberField" (number "Legs" "Most legs" 0 8 1)}}
           <div class="field check-field"><input id="pearl" name="Pearl" type="checkbox"><label for="pearl">Show the pearl</label></div>
         </div>
-        <div class="hint">A dragon that suits the canvas stretches out on a wide canvas and coils on others. Legs need free space, so a dragon can have fewer than you allow. A viper has none.</div>
+        <div class="hint">If you choose the pose Suits the canvas, the generator stretches out the dragon on a wide canvas and coils it up on any other canvas. The generator draws legs only where it finds free space, so a dragon can have fewer legs than you allow. A viper has no legs.</div>
         </section>
 
         <section class="section">
@@ -35,11 +35,11 @@
           {{template "numberField" (number "CloudCover" "Cloud cover" 0 1 0.05)}}
           <div class="field"><label for="cloudStyle">Cloud style</label><select id="cloudStyle" name="CloudStyle"><option value="auto">Chosen by the seed</option><option value="contours">Contour lines</option><option value="halftone">Halftone</option><option value="stripes">Stripes</option></select></div>
         </div>
-        <div class="hint">With a cloud cover of 0, there are no clouds. With the flat orientation, the clouds and the wind slant.</div>
+        <div class="hint">Set the cloud cover to 0 to leave out the clouds. If you choose the flat-top orientation, the clouds and the wind slant.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without "terminals" "spacing")}}
 {{end}}
 
-{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well. The body always has the same width in grid steps, so a larger pitch gives a thicker and shorter dragon.{{end}}
+{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace width as well. The body always has the same width in grid steps, so the dragon becomes thicker and shorter if you choose a larger pitch.{{end}}

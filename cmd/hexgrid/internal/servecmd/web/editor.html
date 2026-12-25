@@ -235,10 +235,10 @@
     <div class="tool-options" id="toolOptions">
       <span class="options-title" id="toolOptionsTitle">Options</span>
       <div data-options="select">
-        <span class="hint" id="selectionEmpty">Click an item to select it, or drag a box around several. Drag the selection to move it.</span>
+        <span class="hint" id="selectionEmpty">Click an item to select it, or drag a box around several items. Drag the selection to move it.</span>
         <div id="selectionFields" hidden>
           <span class="option" id="selectionLayerOption"><label for="selectionLayer">Layer</label><select id="selectionLayer"></select></span>
-          <span class="option" id="selectionBrightnessOption"><label for="selectionBrightness">Brightness</label><input id="selectionBrightness" type="number" min="0" max="1" step="0.05" title="From 0 for no light to 1 for fully lit. The screen preview shows it."></span>
+          <span class="option" id="selectionBrightnessOption"><label for="selectionBrightness">Brightness</label><input id="selectionBrightness" type="number" min="0" max="1" step="0.05" title="Enter a number from 0, which means no light, to 1, which means fully lit. The screen preview shows the result."></span>
           <div id="selectionComponent">
             <span class="option"><label for="selectionStyle">Style</label><select id="selectionStyle"><option value="" hidden></option><option value="single">Single</option><option value="double">Double</option><option value="triple">Triple</option><option value="filled">Filled</option></select></span>
             <span class="option"><label for="selectionScale">Size</label><input id="selectionScale" type="number" min="0.1" max="1000" step="0.05"></span>
@@ -265,11 +265,11 @@
           </span>
         </span>
         <span class="option"><label for="componentScale">Size</label><input id="componentScale" type="number" min="0.1" max="1000" step="0.05" value="1"></span>
-        <span class="option"><label for="componentBrightness">Brightness</label><input id="componentBrightness" type="number" min="0" max="1" step="0.05" value="1" title="From 0 for no light to 1 for fully lit. The screen preview shows it."></span>
+        <span class="option"><label for="componentBrightness">Brightness</label><input id="componentBrightness" type="number" min="0" max="1" step="0.05" value="1" title="Enter a number from 0, which means no light, to 1, which means fully lit. The screen preview shows the result."></span>
       </div>
       <div data-options="trace">
         <span class="option"><label for="traceLines">Lines</label><input id="traceLines" type="number" min="1" max="8" step="1" value="1"></span>
-        <span class="option"><label for="traceBrightness">Brightness</label><input id="traceBrightness" type="number" min="0" max="1" step="0.05" value="1" title="From 0 for no light to 1 for fully lit. The screen preview shows it."></span>
+        <span class="option"><label for="traceBrightness">Brightness</label><input id="traceBrightness" type="number" min="0" max="1" step="0.05" value="1" title="Enter a number from 0, which means no light, to 1, which means fully lit. The screen preview shows the result."></span>
         <span class="option">
           <span class="option-label">End at a component</span>
           <span class="choices" role="group" aria-label="End at a component">
@@ -282,14 +282,14 @@
           <button id="cancelTrace" type="button" class="secondary small">Cancel</button>
         </span>
       </div>
-      <div data-options="label"><span class="hint">Click the side of a component where the label goes, or its center to put the label inside it.</span></div>
-      <div data-options="eraser"><span class="hint">Erasing a component also erases its label. If it leaves the cell empty, the traces of the cell end in terminal pads there.</span></div>
+      <div data-options="label"><span class="hint">Click the side of a component where you want the label, or click the center of the component to put the label inside it.</span></div>
+      <div data-options="eraser"><span class="hint">When you erase a component, the editor also erases its label. If the cell is empty afterward, the editor ends the traces of that cell in terminal pads.</span></div>
       <div data-options="fill"><span class="hint">Click a component or trace to move it to the current layer.</span></div>
       <div data-options="pan"><span class="hint">Drag to move the view.</span></div>
     </div>
     <div class="toolbar-end">
       <div class="toolbar-group">
-        <button id="clearButton" type="button" class="secondary small" title="Erase every component and trace, and keep the settings">Clear</button>
+        <button id="clearButton" type="button" class="secondary small" title="Erase every component and trace but keep the settings">Clear</button>
         <button id="resetButton" type="button" class="secondary small" title="Start over with an empty drawing, one layer, and the default settings">Reset</button>
       </div>
       <div class="toolbar-divider"></div>
@@ -318,7 +318,7 @@
           <button id="lowerLayer" type="button" class="secondary">Lower</button>
           <button id="deleteLayer" type="button" class="secondary">Delete</button>
         </div>
-        <div class="hint">The tools draw on the selected layer. Layers higher in the list are drawn on top of the layers below them, and each layer has its own color and glow. A trace can connect components on different layers. The eye button hides a layer, and the saved SVG leaves out hidden layers.</div>
+        <div class="hint">The tools draw on the layer that you select in this list. The renderer draws the layers from the bottom of the list to the top, so each layer covers the layers below it. Each layer has its own color and glow. A trace can connect components on different layers. Click the eye button to hide a layer. The editor leaves hidden layers out of the image that you export.</div>
         </section>
         <section class="section">
         <div class="section-title">Selected layer</div>
@@ -331,7 +331,7 @@
           <div class="field"><label for="layerGlowBlurRadius">Glow blur radius (in)</label><input id="layerGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" data-slider-max="0.1"></div>
           <div class="field"><label for="layerGlowOpacity">Glow opacity</label><input id="layerGlowOpacity" type="number" min="0.01" max="1" step="0.05"></div>
         </div>
-        <div class="hint">The layer brightness multiplies the brightness of every component and trace on the layer, so they keep their differences. To change single items, select them and set Brightness above the canvas. A label is as bright as its component. The screen preview makes its own glow from this light, so it ignores the glow of the drawing.</div>
+        <div class="hint">The renderer multiplies the brightness of every component and trace on the layer by this number, so bright items stay brighter than dim items. To change the brightness of single items, select them and set Brightness above the canvas. The renderer gives a label the same brightness as its component. The screen preview calculates its own glow from the brightness, so it ignores the glow of the drawing.</div>
         </section>
       </div>
 
@@ -349,7 +349,7 @@
           {{template "plainNumberField" (number "NodeRadius" "Terminal radius (in)" 0.001 "" 0.001)}}
           {{template "terminalStyleField"}}
         </div>
-        <div class="hint">Each component's size multiplies the component radius. The trace spacing is the distance between the lines of a trace with more than one line, and every line of a trace must fit inside the components at its ends. Traces that leave or enter the same side of a component form one bundle, which must fit inside that component.</div>
+        <div class="hint">The size of each component is a multiple of the component radius. The trace spacing is the distance between the lines of a trace that has more than one line, and every line of a trace must fit inside the components at its ends. Traces that leave or enter the same side of a component form one bundle, which must fit inside that component.</div>
         </section>
         <section class="section">
         <div class="section-title">Labels</div>
@@ -362,7 +362,7 @@
           <div class="field check-field"><input id="labelColorEnabled" type="checkbox"><label for="labelColorEnabled">Use one color for every label</label></div>
           <div class="field"><label for="labelColor">Label color</label><input id="labelColor" type="color"></div>
         </div>
-        <div class="hint">The label distance is the gap between a component and a label beside it. The renderer leaves out a label that comes closer than the clearance to a component, trace, or other label, or that crosses the canvas edge, and the editor then marks the label's place in red. The padding adds space around the text of each label before that check. If you do not use one color for every label, each label has the color of its layer.</div>
+        <div class="hint">The label distance is the gap between a component and a label beside it. The renderer leaves out a label if the label crosses the canvas edge or if it comes closer than the clearance to a component, a trace, or another label. The editor then marks the place of the label in red. The renderer adds the padding around the text of each label before it checks the clearance. Unless you use one color for every label, the renderer draws each label in the color of its layer.</div>
         </section>
         </div>
         <div class="settings-group" data-group="backdrop" data-title="Backdrop" hidden>
@@ -372,7 +372,7 @@
           {{template "colorPresetField" .}}
           {{template "backgroundFields"}}
         </div>
-        <div class="hint">A preset replaces the colors of the bottom two layers and of the layers that match them, the grid color, and the background.</div>
+        <div class="hint">When you choose a preset, the editor replaces the grid color, the background, and the colors of the bottom two layers. The editor also recolors every other layer that has the same color as one of these two layers.</div>
         </section>
         <section class="section">
         <div class="section-title">Grid</div>
@@ -385,7 +385,7 @@
           <div class="field check-field"><input id="omitPartialHexagons" type="checkbox"><label for="omitPartialHexagons">Leave out hexagons that cross the edge</label></div>
           </div>
         </div>
-        <div class="hint">The hexagon radius sets the size of the hexagons that the SVG draws around the centers of the cells.</div>
+        <div class="hint">The hexagon radius sets the size of the hexagons that the renderer draws around the centers of the cells.</div>
         </section>
         <section class="section">
         <div class="section-title">Tiles</div>
@@ -394,7 +394,7 @@
           {{template "plainNumberField" (number "TileSeed" "Tile pattern number" 0 4294967295 1)}}
           {{template "numberField" (number "TileBrightness" "Brightness on the screen" 0 1 0.05)}}
         </div>
-        <div class="hint">The mosaic fills each cell with a random shade of the tile color, and each pattern number gives different shades. The regions, shield, and holo tiles color the parts of a design, so they need a design that a generator made with them. The brightness multiplies that of every region, and only the shield and holo tiles give off light.</div>
+        <div class="hint">If you choose the mosaic, the renderer fills each cell with a random shade of the tile color. Change the pattern number to get different shades. The regions, shield, and holo tiles color the parts of a design, so you can use them only with an imported design whose generator drew them. The renderer multiplies the brightness of every region by the brightness that you set here. Only the shield and holo tiles give off light.</div>
         </section>
         </div>
         <div class="settings-group" data-group="canvas" data-title="Canvas" hidden>
@@ -404,7 +404,7 @@
           {{template "canvasFields"}}
           {{template "plainNumberField" (number "Pitch" "Grid pitch (in)" 0.001 "" 0.01)}}
         </div>
-        <div class="hint">The pitch is the distance between the centers of neighboring cells. If you change it, the canvas size, or the orientation, each component keeps its grid position.</div>
+        <div class="hint">The pitch is the distance between the centers of neighboring cells. If you change the pitch, the canvas size, or the orientation, each component stays in the same cell of the grid.</div>
         </section>
         <section class="section">
         <div class="section-title">Frame and wear</div>
@@ -414,7 +414,7 @@
           <div class="field"><label for="frameAccentColor">Frame accent color</label><input id="frameAccentColor" type="color"></div>
           {{template "plainNumberField" (number "WearSeed" "Wear pattern number" 0 4294967295 1)}}
         </div>
-        <div class="hint">The frame shrinks the design to fit inside it, and the canvas keeps its size. If you change an imported design, the frame leaves out the facts that only its generator knows, such as a number of hosts, and undoing the change brings them back. Text that you typed stays. A different pattern number moves the wear.</div>
+        <div class="hint">When you choose a frame, the editor shrinks the design to fit inside the frame and does not change the size of the canvas. If you change an imported design, the editor removes the facts from the frame that only the generator knows, such as the number of hosts. If you undo the change, the editor shows these facts again. The editor always keeps text that you typed. Change the wear pattern number to move the wear to other places.</div>
         </section>
         </div>
         <div class="settings-group" data-group="screen" data-title="Screen" hidden>
@@ -423,7 +423,7 @@
         <section class="section">
         <div class="section-title">Light</div>
         <div class="fields">{{template "lightOnlyField"}}</div>
-        <div class="hint">Each part gives off its own light. The brightness of a layer is under Layers, that of the tiles is under Backdrop, and that of single components and traces is above the canvas while you select them.</div>
+        <div class="hint">You can set the brightness of a layer under Layers and the brightness of the tiles under Backdrop. To set the brightness of single components and traces, select them and set Brightness above the canvas.</div>
         </section>
         {{- template "screenSettings"}}
         </div>

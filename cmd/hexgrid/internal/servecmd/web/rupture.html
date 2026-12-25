@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on calm lines{{end}}
 {{define "accentGlowLabel"}}Enable glow on ruptures{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The bundles of lines and the splinters also differ in brightness. Hexagon outlines and cores appear only in clusters, and large cores look white if they are fully lit. The tiles light up only with the Shield or Holo background tiles, which you choose under Backdrop, and they are darker behind the lines.{{end}}
+{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The generator also varies the brightness of the bundles of lines and of the splinters. Only clusters have hexagon outlines and cores, and large cores look white if they are fully lit. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the lines.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Lines" "Calm lines" 0 1 0.05)}}
           {{template "numberField" (number "Light.HotLines" "Hot lines" 0 1 0.05)}}
@@ -35,7 +35,7 @@
           {{template "numberField" (number "Size" "Size" 0.1 1 0.05)}}
           {{template "numberField" (number "Splinters" "Splinters" 0 1 0.05)}}
         </div>
-        <div class="hint">The size is about how much of the shorter side of the canvas a rupture spans. Several ruptures are smaller, and the generator draws fewer if there is no room for all of them. Splinters are the small hexagons that drift away from a rupture.</div>
+        <div class="hint">The size sets roughly how much of the shorter side of the canvas a rupture spans. If the picture has several ruptures, the generator makes each of them smaller, and it draws fewer ruptures if it has no room for all of them. Splinters are the small hexagons that drift away from a rupture.</div>
         </section>
 
         <section class="section">
@@ -44,14 +44,14 @@
           {{template "rangeField" (range2 "MinLineSpacing" "MaxLineSpacing" "Line spacing" 2 12 1)}}
           {{template "numberField" (number "SecondShare" "Share of second color" 0 1 0.01)}}
         </div>
-        <div class="hint">The seed chooses one spacing between the two for the whole picture. A spacing of 2 puts a line on every second line of the grid. Set both to the same number to choose the spacing yourself.</div>
+        <div class="hint">The generator uses the seed to choose one line spacing between the minimum and the maximum for the whole picture. If the spacing is 2, the generator draws a line on every second line of the grid. To choose the spacing yourself, enter the same number for the minimum and the maximum.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without "terminals" "spacing" "hexagons")}}
 {{end}}
 
-{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well.{{end}}
+{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace width as well.{{end}}
 
 {{define "customBackground"}}#07070f{{end}}
 

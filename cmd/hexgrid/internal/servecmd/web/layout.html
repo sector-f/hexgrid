@@ -77,13 +77,13 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
     <div class="bar-group seed-group" id="seedGroup">
       <label for="seed">Seed</label>
       <input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false" autocomplete="off">
-      <label class="lock" title="Locked: the seed stays while you change settings. Unlocked: every change also picks a new seed."><input id="seedSet" type="checkbox" checked autocomplete="off" aria-label="Keep the seed while changing settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M5.5 11h13v9h-13z"/></svg></label>
+      <label class="lock" title="While the lock is closed, the page keeps this seed when you change settings. While the lock is open, the page picks a new seed after every change."><input id="seedSet" type="checkbox" checked autocomplete="off" aria-label="Keep the seed while changing settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M5.5 11h13v9h-13z"/></svg></label>
       <button id="newImageButton" type="button" title="{{template "newImageLabel"}} (N)">New</button>
-      <button id="variationsButton" type="button" class="secondary" title="Compare the same settings with nine other seeds" aria-expanded="false" aria-controls="variations">Variations</button>
+      <button id="variationsButton" type="button" class="secondary" title="Draw the same settings with nine other seeds so that you can compare the results" aria-expanded="false" aria-controls="variations">Variations</button>
     </div>
     <div class="header-actions">
       {{- template "openButton"}}
-      <button id="openInEditorButton" type="button" class="secondary" disabled title="Open a copy in the editor, in a new tab">Edit by hand</button>
+      <button id="openInEditorButton" type="button" class="secondary" disabled title="Open a copy of this design in the editor, which opens in a new tab">Edit by hand</button>
       {{- template "exportMenu" .Views}}
     </div>
   </header>
@@ -105,13 +105,13 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
           <p class="lead">{{template "subtitle"}}</p>
           <section class="section">
           <div class="section-title">Examples</div>
-          <div class="hint">An example replaces all of the settings. Undo brings yours back.</div>
+          <div class="hint">When you click an example, the page replaces all of your settings with the settings of the example. Click Undo to get your own settings back.</div>
           <div id="examples" class="examples"></div>
           </section>
           <section class="section">
           <div class="section-title">This page</div>
-          <p class="hint">The page remembers your settings, and its address holds them, so you can bookmark or share a design.</p>
-          <button id="startOverButton" type="button" class="secondary small" title="Go back to the default settings">Start over</button>
+          <p class="hint">Your browser saves the settings of this page and restores them when you come back. The address of the page also contains your settings, so you can bookmark the address to keep a design.</p>
+          <button id="startOverButton" type="button" class="secondary small" title="Restore the default settings of this page">Start over</button>
           </section>
         </div>
         <div class="settings-group" data-group="shape" data-title="Shape" hidden>
@@ -119,7 +119,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         </div>
         <div class="settings-group" data-group="color" data-title="Color" hidden>
         {{- if .Views}}
-        <div class="group-notice" data-views="light screen" hidden>The screen preview makes its own glow from the light of the parts, so it ignores the glow settings here.</div>
+        <div class="group-notice" data-views="light screen" hidden>The screen preview calculates its own glow from the brightness of the parts. The glow settings in this group change only the flat drawing.</div>
         {{- end}}
         {{- template "colorSettings" .}}
         </div>
@@ -140,14 +140,14 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
           {{template "sizeFields"}}
           {{template "outlineFields"}}
         </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Another width gives the design slanted sides. {{template "sizeHint"}}</div>
+        <div class="hint">Set the top or bottom width to 0 to use the full width of the canvas. If you enter another width, the generator gives the design slanted sides. {{template "sizeHint"}}</div>
         </section>
         <section class="section">
         <div class="section-title">Frame and wear</div>
         <div class="fields">
           {{template "frameFields"}}
         </div>
-        <div class="hint">Wear chips and scratches the image like an old print, so that the background shows through. It works with or without a frame.</div>
+        <div class="hint">Wear chips and scratches the image so that it looks like an old print and the background shows through. You can use wear with or without a frame.</div>
         </section>
         </div>
         {{- if .Views}}
@@ -181,7 +181,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
       </div>
       <div class="variations" id="variations" hidden>
         <div class="variations-bar">
-          <span>The same settings with other seeds. Pick one.</span>
+          <span>The generator drew these designs with your settings and nine other seeds. Click a design to use its seed.</span>
           <button id="moreVariations" type="button" class="secondary small">More</button>
           <button id="closeVariations" type="button" class="secondary small">Close</button>
         </div>
@@ -208,7 +208,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
           {{template "numberField" (number "Pitch" "Grid pitch (in)" 0.001 "" 0.01)}}
           {{template "scaleFields"}}
         </div>
-        <div class="hint">{{template "detailHint"}} The scale enlarges the whole design on the same canvas, and the line weight changes only the lines.</div>
+        <div class="hint">{{template "detailHint"}} The scale enlarges the whole design but not the canvas. The line weight changes only the lines.</div>
         </section>{{end}}
 {{define "detailHint"}}{{end}}
 
@@ -221,7 +221,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="hint">{{template "advancedHint"}}</div>
         </details>{{end}}
 {{define "extraAdvancedFields"}}{{end}}
-{{define "advancedHint"}}These are the sizes of single lines and parts. The Line weight under Detail changes all lines together.{{end}}
+{{define "advancedHint"}}These settings change the sizes of single lines and parts. To change all lines together, use Line weight under Detail.{{end}}
 
 {{define "colorSettings"}}
         <section class="section">
@@ -248,7 +248,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         {{- template "extraGlowSections"}}
 {{end}}
 {{define "extraColorFields"}}{{end}}
-{{define "paletteHint"}}A preset replaces these colors, the grid color, and the background. You can then change each one.{{end}}
+{{define "paletteHint"}}When you choose a preset, the page replaces all of these colors, the grid color, and the background. You can then change each color separately.{{end}}
 {{define "accentGlowHint"}}{{end}}
 {{define "extraGlowSections"}}{{end}}
 {{/* A page that uses the glow sections defines these four, and the page of the
@@ -266,7 +266,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="fields">
           {{template "gridFields"}}
         </div>
-        <div class="hint">At a scale of 1, the hexagons fill their cells and make a honeycomb.</div>
+        <div class="hint">If you set the hexagon scale to 1, the hexagons fill their cells and form a honeycomb. If you choose a smaller scale, the generator leaves gaps between them.</div>
         </section>{{end}}
 
 {{define "tileSection"}}
@@ -275,7 +275,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="fields">
           {{template "tileFields"}}
         </div>
-        <div class="hint">The mosaic and the regions use the tile color, its variation, and the scale. The shield and holo tiles take their colors from the design, and they give off light in the screen preview. Only the holo tiles have damage.</div>
+        <div class="hint">The generator draws the mosaic and regions tiles with the tile color, the tile variation, and the tile scale. It draws the shield and holo tiles in the colors of the design, and these tiles give off light in the screen preview. The tile damage applies only to the holo tiles.</div>
         </section>{{end}}
 
 {{define "customBackground"}}#0b0b16{{end}}
@@ -291,7 +291,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <input id="settingSearch" type="search" placeholder="Find a setting" aria-label="Find a setting" title="Find a setting (/)" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd>
       </div>
       <div class="group-header"><h2 id="groupTitle"></h2><button id="resetGroupButton" type="button" class="text-button" hidden></button></div>
-      <p class="hint" id="searchEmpty" hidden>No setting has that name.</p>{{end}}
+      <p class="hint" id="searchEmpty" hidden>No setting on this page has a name that contains your search text.</p>{{end}}
 
 {{define "undoIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5L4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-4"/></svg>{{end}}
 {{define "redoIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5L20 9.5 15.5 14M19.5 9.5H10a5.5 5.5 0 0 0 0 11h4"/></svg>{{end}}

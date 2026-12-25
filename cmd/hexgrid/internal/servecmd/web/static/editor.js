@@ -4,6 +4,7 @@ import { editorImportKey } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { fillInput, readInput } from './inputs.js';
 import { createLooks } from './looks.js';
+import { serverError } from './messages.js';
 import { createOpenButton } from './open.js';
 import { createPanel, typesText } from './panel.js';
 import { applyColorPreset, colorPresets, showBackground } from './presets.js';
@@ -54,11 +55,11 @@ const guides = el('guides');
 const status = el('status');
 
 const toolHints = {
-  select: 'Click an item to select it, or drag a box around several. Drag the selection to move it. Ctrl+click adds or removes an item. Ctrl+A selects everything, Ctrl+C, X, and V copy, cut, and paste, Ctrl+D duplicates, and Delete erases.',
-  component: 'Click a cell, or drag across cells, to place components on the current layer. A component replaces the one that the current layer already has on the cell.',
+  select: 'Click an item to select it, or drag a box around several items. Drag the selection to move it. Ctrl+click an item to add it to the selection or to remove it. Press Ctrl+A to select everything, Ctrl+C to copy, Ctrl+X to cut, Ctrl+V to paste, Ctrl+D to duplicate, or Delete to erase the selection.',
+  component: 'Click a cell, or drag across several cells, to place components on the current layer. If the current layer already has a component on the cell, the editor replaces it.',
   trace: 'Click a component or an empty cell to start a trace.',
-  label: 'Point at a component and click the side where the label goes, or its center to put the label inside it. Clicking another side of a labeled component moves its label, and clicking a label edits its text.',
-  eraser: 'Click a component, trace, or label, or drag across them, to erase them.',
+  label: 'Click the side of a component where you want the label, or click the center of the component to put the label inside it. Click another side of a labeled component to move its label there, or click a label to edit its text.',
+  eraser: 'Click a component, trace, or label to erase it, or drag across several items to erase all of them.',
   fill: 'Click a component or trace to move it to the current layer.',
   pan: 'Drag to move the view. With any tool, you can also drag with the right or middle mouse button, or hold Space and drag.'
 };
@@ -994,7 +995,7 @@ function cancelDraft() {
 function draftChanged() {
   el('draftActions').hidden = !draft;
   el('toolHint').textContent = draft
-    ? 'Click to add a corner. Click a component to end the trace there, or double-click or press Enter to end it in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.'
+    ? 'Click to add a corner. Click a component to end the trace there. Double-click, or press Enter, to end the trace in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.'
     : toolHints[tool];
   updateUndoButtons();
   drawMarks();
@@ -1258,7 +1259,7 @@ function freeShift(copy) {
 // that no longer exists, or that is hidden, go to the current layer.
 function paste(copy, shift) {
   if (!shift || !cellsOfCopy(copy).every(cell => insideCanvas(shifted(cell, shift)))) {
-    setStatus('The copy does not fit on the canvas here.', true);
+    setStatus('The copy would extend past the edge of the canvas, so the editor did not paste it.', true);
     return;
   }
   if (!drawingAllowed()) return;
@@ -1763,7 +1764,7 @@ async function requestRender(body, signal) {
     signal
   });
   const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.error || 'Rendering failed.'), { trace: result.trace, label: result.label });
+  if (!response.ok) throw Object.assign(new Error(serverError(result, 'The server could not render the drawing.')), { trace: result.trace, label: result.label });
   if (typeof result.svg !== 'string') throw new Error('The server did not return SVG text.');
   return result;
 }
@@ -1879,7 +1880,7 @@ async function importLayout(metadata, text) {
     body: text
   });
   const body = await response.json();
-  if (!response.ok) throw new Error(body.error || 'The import failed.');
+  if (!response.ok) throw new Error(serverError(body, 'The server could not import the design.'));
   return { layout: body.layout, warnings: body.warnings || [] };
 }
 

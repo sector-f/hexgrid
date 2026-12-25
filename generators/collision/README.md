@@ -28,7 +28,7 @@ The generator also records how bright each part of the picture is. The normal im
 hexgrid collision --seed 2 --background '#07070f' -o collision.svg --light-output light.svg
 ```
 
-The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Collision page of `hexgrid serve` shows both, with its Screen preview and the settings under Screen. The tracks that carry little energy are darker in both images.
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Collision page of `hexgrid serve` shows this picture if you choose Screen above the preview, and it shows the light alone if you also turn on *Preview only the light*. The tracks that carry little energy are darker in both images.
 
 These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
 

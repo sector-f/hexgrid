@@ -21,7 +21,7 @@
           {{template "numberField" (number "CameraTilt" "Tilt (°)" -90 90 1 90)}}
           {{template "numberField" (number "FieldOfView" "Field of view (°)" 1 150 5)}}
         </div>
-        <div class="hint">The camera's position is measured from the middle of the world, and a negative value moves it west or south. Its height is measured from the ground or the water under it. A heading of 0° looks north and 90° looks east. A negative tilt looks down, and the field of view is the angle that the width of the canvas covers.</div>
+        <div class="hint">You enter the position of the camera as its distance from the middle of the world. Enter a negative number to move the camera to the west or to the south of the middle. The height is the distance from the camera down to the ground or to the water below it. If you set the heading to 0°, the camera looks north, and if you set it to 90°, the camera looks east. Enter a negative tilt to make the camera look down. The field of view is the angle that the width of the canvas covers.</div>
         </section>
 
         <section class="section">
@@ -33,7 +33,7 @@
           {{template "numberField" (number "HazeDistance" "Haze distance (km)" 0 10000 1 100)}}
           {{template "numberField" (number "HazeLevels" "Haze colors" 2 32 1)}}
         </div>
-        <div class="hint">The sun direction is a compass heading, like the camera's heading. The sun lights the slopes that face it and casts shadows, and the sky grows brighter around it. The sun size is the angular radius of its disc, and 0 hides the disc but keeps the light. At the haze distance, the haze hides about 63% of the land and the water, and a distance of 0 turns the haze off. The haze colors are the number of steps from the land or water color to the sky color.</div>
+        <div class="hint">The sun direction is a compass heading, like the heading of the camera. The sun lights the slopes that face it and casts shadows, and the sky grows brighter around the sun. The sun size is the angular radius of the disc of the sun. Set it to 0 to hide the disc but keep the light. The haze distance is the distance at which the haze hides about 63% of the land and the water. Set it to 0 to turn off the haze. The haze colors are the number of steps from the color of the land or the water to the color of the sky.</div>
         </section>
 
         <section class="section">
@@ -49,7 +49,7 @@
           {{template "numberField" (number "Detail" "Detail (m)" 0 1000 10)}}
           {{template "numberField" (number "DetailSize" "Detail size (km)" 0.05 10 0.05 3)}}
         </div>
-        <div class="hint">The world area cannot exceed 6,400 square kilometers, because the terrain takes longer to build in a larger world. Beyond the edges of the world, the sea continues to the horizon. The feature size is the size of the largest hills and mountain ranges, and the highest point sets the height of the tallest peak above the sea. Mountains sets the weight of the ranges against the rolling hills, warp bends the landforms, and erosion sets how deeply the rivers cut their valleys. The detail adds fine bumps to the land, so that the ground near the camera does not look smooth.</div>
+        <div class="hint">The world area cannot exceed 6,400 square kilometers, because the generator needs more time to build the terrain of a larger world. Beyond the edges of the world, the sea continues to the horizon. The feature size is the size of the largest hills and mountain ranges, and the highest point is the height of the tallest peak above the sea. The Mountains setting controls how prominent the mountain ranges are compared to the rolling hills. The Warp setting bends the landforms, and the Erosion setting controls how deeply the rivers cut their valleys. The Detail setting adds fine bumps to the land so that the ground near the camera does not look smooth.</div>
         </section>
 
         <section class="section">
@@ -60,7 +60,7 @@
           {{template "numberField" (number "MinLakeArea" "Smallest lake (km²)" 0 1000 0.1 5)}}
           {{template "numberField" (number "Waves" "Waves" 0 1 0.05)}}
         </div>
-        <div class="hint">The water fraction is the fraction of the world under the sea. Island lowers the edges of the world under the sea, and 1 makes the world an island. Each basin without an outlet becomes a lake if it is at least as large as the smallest lake. Waves break up the reflections on the water, so that the sun glitters on it, and 0 leaves the water as flat as a mirror.</div>
+        <div class="hint">The water fraction is the fraction of the world that lies under the sea. The Island setting lowers the edges of the world below the sea, and you can set it to 1 to turn the world into an island. If a basin has no outlet and is at least as large as the smallest lake size, the generator turns the basin into a lake. The Waves setting breaks up the reflections on the water so that the sunlight glitters on it. Set it to 0 to make the water as flat as a mirror.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -72,11 +72,11 @@
           {{template "numberField" (number "Grout" "Grout (in)" 0.001 "" 0.001)}}
           {{template "numberField" (number "ComponentStrokeWidth" "Dot outline width (in)" 0.001 "" 0.001)}}
         </div>
-        <div class="hint">The smallest dot size is a fraction of a full cell. Each dot casts the given number of rays along each side and averages them, so more rays make smoother edges and take longer. The page casts at most 1,500,000 rays for one image. The grout is the dark gap between neighboring dots.</div>
+        <div class="hint">The smallest dot size is a fraction of a full cell. For each dot, the generator casts a square of rays and averages the results, and the rays per side set the size of that square. If you use more rays, the edges become smoother, but the generator needs more time. The generator casts at most 1,500,000 rays for one image. The grout is the dark gap between neighboring dots.</div>
         </details>
 {{end}}
 
-{{define "detailHint"}}The world does not depend on the pitch, so a smaller pitch draws the same scene in more detail, and it takes longer.{{end}}
+{{define "detailHint"}}The world does not depend on the pitch. If you choose a smaller pitch, the generator draws the same scene in more detail but needs more time.{{end}}
 
 {{define "colorSettings"}}
         <section class="section">
@@ -88,7 +88,7 @@
           <div class="field"><label for="skyColor">Sky color</label><input id="skyColor" name="SkyColor" type="color"></div>
           <div class="field"><label for="sunColor">Sun color</label><input id="sunColor" name="SunColor" type="color"></div>
         </div>
-        <div class="hint">A preset replaces the land, water, and background colors, and it leaves the sky and sun colors as they are. The haze mixes the colors of distant land and water into the sky color.</div>
+        <div class="hint">When you choose a preset, the page replaces the land, water, and background colors and keeps the sky and sun colors. The haze mixes the color of the sky into the colors of distant land and water.</div>
         </section>
 
         <section class="section">

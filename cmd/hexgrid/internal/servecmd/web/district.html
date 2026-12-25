@@ -24,7 +24,7 @@
           {{template "numberField" (number "BorderLines" "Border traces" 1 3 1)}}
           {{template "numberField" (number "BorderStep" "Border step (lattice steps)" 1 4 1)}}
         </div>
-        <div class="hint">Each border is a bundle of 1 to 3 parallel traces. The border step is the shortest distance between two turns of a border, so a larger step gives straighter, coarser borders.</div>
+        <div class="hint">The generator draws each border as a bundle of 1 to 3 parallel traces. The border step is the shortest distance between two turns of a border. Increase it to get straighter, coarser borders.</div>
         </section>
 
         <section class="section">
@@ -37,11 +37,11 @@
           {{template "numberField" (number "BuildingDensity" "Building density" 0 1 0.05)}}
           {{template "rangeField" (range2 "MinStreetSpacing" "MaxStreetSpacing" "Street spacing" 2 8 1)}}
         </div>
-        <div class="hint">Each district receives a style at random in proportion to these weights, and at least one weight must be positive. A grid district has a regular street grid, a hub district has a landmark with radiating avenues, an industrial district connects large buildings with trace bundles, and a park has a ringed plaza and trails. Building density applies to grid districts, and the other styles use a fraction of it. Street spacing applies only to grid districts.</div>
+        <div class="hint">The generator picks a style for each district at random in proportion to these weights. At least one weight must be greater than 0. A grid district has a regular street grid, and a hub district has a landmark with radiating avenues. An industrial district has large buildings that are connected by trace bundles, and a park has a ringed plaza and trails. The generator uses the building density for grid districts and a fraction of the building density for the other styles. It uses the street spacing only for grid districts.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the junctions and street intersections.{{end}}
+{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the junctions and street intersections.{{end}}

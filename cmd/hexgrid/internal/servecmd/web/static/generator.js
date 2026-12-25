@@ -6,6 +6,7 @@ import { createGallery } from './gallery.js';
 import { createHistory } from './history.js';
 import { fillInput, readInput } from './inputs.js';
 import { createLooks } from './looks.js';
+import { serverError } from './messages.js';
 import { createOpenButton, takePassedDesign } from './open.js';
 import { createPanel, typesText } from './panel.js';
 import { applyColorPreset, showBackground, showCurrentPreset } from './presets.js';
@@ -182,7 +183,7 @@ export function createGeneratorPage(page) {
     history.record();
     showSettings(settings, hasScreen);
     seedSet.checked = true;
-    if (views.current() && views.current() !== 'design' && !hasScreen) warnings.push('The SVG does not record the settings under Screen, so those stay as they were.');
+    if (views.current() && views.current() !== 'design' && !hasScreen) warnings.push('The SVG does not record any settings for the Screen group, so the page kept your current ones.');
     changedInput = null;
     refresh({ warnings });
   }
@@ -265,7 +266,7 @@ export function createGeneratorPage(page) {
       signal
     });
     const body = await response.json();
-    if (!response.ok) throw new Error(body.error || 'The request failed.');
+    if (!response.ok) throw new Error(serverError(body, 'The server could not process the request.'));
     return body;
   }
 

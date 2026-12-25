@@ -266,11 +266,11 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
     for (const tab of tabs) {
       const count = changed.get(groups.find(group => group.dataset.group === tab.dataset.group)) ?? 0;
       tab.classList.toggle('changed', count > 0);
-      tab.title = count ? `${count} changed` : '';
+      tab.title = count ? `You changed ${count} ${count === 1 ? 'setting' : 'settings'} in this group` : '';
     }
     const count = changed.get(groups.find(group => group.dataset.group === current)) ?? 0;
     resetGroupButton.hidden = count === 0 || form.classList.contains('searching');
-    resetGroupButton.textContent = `Reset ${count} changed`;
+    resetGroupButton.textContent = `Reset ${count} ${count === 1 ? 'change' : 'changes'}`;
   }
 
   resetGroupButton.addEventListener('click', () => {
@@ -381,7 +381,7 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
     if (!field || !form.contains(field)) return;
     const box = element('div', 'field-error', { textContent: message });
     box.setAttribute('role', 'alert');
-    const back = button('text-button', 'Undo', 'Undo the change that caused this');
+    const back = button('text-button', 'Undo', 'Undo the change that caused this error');
     back.addEventListener('click', undo);
     box.append(back);
     field.append(box);

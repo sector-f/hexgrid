@@ -25,7 +25,7 @@
           {{template "numberField" (number "GatesPerWall" "Gates per wall" 1 4 1)}}
           {{template "numberField" (number "WallLines" "Traces per wall" 1 3 1)}}
         </div>
-        <div class="hint">Each vault is a core inside concentric hexagonal walls. Each gate is an opening in a wall, with a post at each side. Each vault is as large as the canvas and the other vaults allow. The generator places fewer vaults, or gives a vault fewer walls, if there is no room for more.</div>
+        <div class="hint">Each vault is a core inside concentric hexagonal walls. Each gate is an opening in a wall and has a post on each side. The generator makes each vault as large as the canvas and the other vaults allow. If there is no room for more, the generator places fewer vaults or gives a vault fewer walls.</div>
         </section>
 
         <section class="section">
@@ -34,7 +34,7 @@
           {{template "numberField" (number "CorridorStep" "Corridor step" 2 4 1)}}
           {{template "numberField" (number "Straightness" "Straightness" 0 1 0.05)}}
         </div>
-        <div class="hint">A maze fills each band between two walls, and its passages are the open space between the maze walls. The maze is built from triangles whose sides are as many lattice steps long as the corridor step, so a larger corridor step gives wider passages. A higher straightness gives longer straight passages, and a lower one gives more twisting passages.</div>
+        <div class="hint">The generator fills each band between two walls with a maze, and the passages of the maze are the open space between its walls. The generator builds the maze from triangles, and the corridor step is the length of the sides of these triangles in lattice steps. Increase the corridor step to get wider passages. Increase the straightness to get longer straight passages, or reduce it to get more twisting passages.</div>
         </section>
 
         <section class="section">
@@ -44,11 +44,11 @@
           {{template "numberField" (number "TrunksPerVault" "Trunk lines per vault" 0 6 1)}}
           {{template "numberField" (number "TrunkLines" "Traces per trunk line" 1 3 1)}}
         </div>
-        <div class="hint">Each intrusion route starts at an access port on the canvas edge, enters a vault through an opening in its outer wall, and follows the passages of the maze to the core without touching a wall. The generator picks the vaults at random, so if you ask for as many routes as there are vaults, every vault gets one. With no routes, each vault looks like an ordinary maze. Trunk lines connect sockets in the outer walls of different vaults, so they appear only on a map with more than one vault. The generator first connects every vault and then adds trunk lines between nearby vaults until each vault has the requested number. It skips a trunk line if it finds no room for it.</div>
+        <div class="hint">Each intrusion route starts at an access port on the canvas edge, enters a vault through an opening in its outer wall, and follows the passages of the maze to the core without touching a wall. The generator picks the vaults at random. If you ask for as many routes as there are vaults, every vault gets one. If you ask for no routes, each vault looks like an ordinary maze. Trunk lines connect sockets in the outer walls of different vaults, so the generator draws them only if the map has more than one vault. The generator first connects every vault and then adds trunk lines between nearby vaults until each vault has the number that you enter. The generator skips a trunk line if it finds no room for it.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest wall or trunk line must fit inside the posts.{{end}}
+{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest wall or trunk line must fit inside the posts.{{end}}

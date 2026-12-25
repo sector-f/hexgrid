@@ -139,17 +139,17 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "TileDamage" "Tile damage" 0 1 0.05)}}{{end}}
 
 {{define "frameFields"}}<div class="field"><label for="frame">Frame</label><select id="frame" name="Frame"><option value="none">None</option><option value="schematic">Schematic (border and title block)</option><option value="hud">HUD (corner brackets and text)</option></select>
-            <div class="hint" id="frameOutlineHint" hidden>A frame needs straight sides. Set the top and bottom widths to 0 to use one.</div></div>
+            <div class="hint" id="frameOutlineHint" hidden>You can use a frame only if the design has straight sides. Set the top and bottom widths to 0 to make the sides straight.</div></div>
           <div class="field stack" id="frameLabelsField" hidden>
             <div class="field-label">Frame labels</div>
             <div id="frameLabels"></div>
             <button id="addFrameLabel" type="button" class="secondary">Add a label</button>
-            <div class="hint">Gray text comes from the design and changes with it. Type over a label to use your own text, or hide it with its button. The frame has room for 8 facts.</div>
+            <div class="hint">The generator writes the gray text and updates it when the design changes. Type over a label to use your own text, or click the button beside a label to hide it. The frame has room for 8 facts.</div>
           </div>
           {{template "numberField" (number "Wear" "Wear" 0 1 0.05)}}{{end}}
 
 {{define "openButton"}}
-      <button id="openButton" type="button" class="secondary" title="Open an SVG that hexgrid saved, with all of its settings">Open</button>
+      <button id="openButton" type="button" class="secondary" title="Open an SVG that you saved with hexgrid, and load all of its settings">Open</button>
       <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>{{end}}
 
 {{define "exportMenu"}}
@@ -157,17 +157,17 @@ accentGlowLabel, which label the checkbox that enables the glow.
         <button id="exportButton" type="button" aria-expanded="false" aria-controls="exportMenu">Export</button>
         <div class="menu" id="exportMenu" hidden>
           <div class="menu-item">
-            <div><strong>Drawing</strong><p>A vector SVG of the flat design. It records every setting, so you can open it again.</p></div>
+            <div><strong>Drawing</strong><p>Saves the flat design as a vector SVG. The file records every setting, so you can open it here again and continue.</p></div>
             <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
           </div>
           {{- if .}}
           <div class="menu-item">
-            <div><strong>Photo of the screen</strong><p>A JPG of the design as a lit screen behind glass, with the settings under Screen.</p>
+            <div><strong>Photo of the screen</strong><p>Saves a JPG that shows the design on a lit screen behind glass. The picture uses the settings under Screen.</p>
               <div class="menu-options"><label for="exportDPI">Resolution</label><select id="exportDPI"><option value="75">75 DPI</option><option value="150">150 DPI</option><option value="300" selected>300 DPI</option><option value="600">600 DPI</option></select><span id="exportSize"></span></div></div>
             <button id="saveImageButton" type="button" class="secondary" disabled>Save JPG</button>
           </div>
           <div class="menu-item">
-            <div><strong>Light</strong><p>A vector SVG of only the light that the parts give off. The hexgrid screen command needs it beside the drawing.</p></div>
+            <div><strong>Light</strong><p>Saves a vector SVG that shows only the light that the parts give off. You need this file together with the drawing if you want to run the hexgrid screen command.</p></div>
             <button id="saveLightButton" type="button" class="secondary" disabled>Save SVG</button>
           </div>
           {{- end}}
@@ -195,7 +195,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <button type="button" class="look" title="{{.Hint}}" aria-pressed="false">{{.Label}}</button>
           {{- end}}
         </div>
-        <div class="hint">A look sets everything under Glow and exposure, Picture tube, and Glass and camera, except for the pattern number. The brightness of the parts stays.</div>
+        <div class="hint">When you choose a look, the page replaces every setting under Glow and exposure, Picture tube, and Glass and camera, except for the pattern number. The page does not change the brightness of the parts.</div>
         </section>{{end}}
 
 {{/* screenLookData sends the looks to static/looks.js. */}}
@@ -213,7 +213,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "Screen.Uneven" "Unevenness" 0 2 0.1)}}
           {{template "plainNumberField" (number "Screen.Seed" "Pattern number" 0 1000000 1)}}
         </div>
-        <div class="hint">If the junctions of traces have another color than the traces, or dark centers, raise Match small hexagons, up to 1. Large hexagons and groups of small ones do not change. Spill is how much of the glow reaches the dark areas between the lit parts. The pattern number selects where the picture is brighter and darker, and where the marks on the glass are.</div>
+        <div class="hint">If the junctions of the traces have dark centers, or if they have a different color than the traces, increase Match small hexagons up to its maximum of 1. That setting does not change large hexagons or groups of small hexagons. Spill sets how much of the glow reaches the dark areas between the lit parts. Change the pattern number to move the brighter and darker areas of the picture and the marks on the glass.</div>
         </section>
 
         <section class="section">
@@ -224,7 +224,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "Screen.ScanLines" "Scan lines" 0 1 0.05)}}
           <div class="fields" data-needs="Screen.ScanLines">{{template "numberField" (number "Screen.ScanLinePitch" "Scan line distance (in)" 0.027 10 0.001 0.12)}}</div>
         </div>
-        <div class="hint">These work independently, and 0 turns each one off. A color separation of 0.008 is subtle. Zoom in to judge these settings, and export a JPG to see them at full sharpness.</div>
+        <div class="hint">You can combine these settings, and you can set any of them to 0 to turn it off. A color separation of 0.008 gives a subtle effect. Zoom in to judge these settings, or export a JPG to see them at full sharpness.</div>
         </section>
 
         <section class="section">
@@ -239,7 +239,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "Screen.Grime" "Grime" 0 2 0.1)}}
           {{template "numberField" (number "Screen.Grain" "Camera grain" 0 100 0.1 4)}}
         </div>
-        <div class="hint">The glass shows a second, faint picture beside the first. An angle of 0 moves it to the right, and 90 moves it down. Raise Reflections to see it more clearly.</div>
+        <div class="hint">The glass reflects a second, faint copy of the picture beside the first one. Set the reflection angle to 0 to move the copy to the right, or set it to 90 to move the copy down. Increase Reflections to see the copy more clearly.</div>
         </section>{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option><option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}

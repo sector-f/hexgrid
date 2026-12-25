@@ -52,7 +52,7 @@
           {{template "numberField" (number "RoutingPitch" "Routing pitch (in)" 0.001 "" 0.01)}}
           {{template "scaleFields"}}
         </div>
-        <div class="hint">The generator calculates the routing pitch from the grid radius, the grid gap, and the grid line width, unless you turn that off.</div>
+        <div class="hint">By default, the generator calculates the routing pitch from the grid radius, the grid gap, and the grid line width. To enter the routing pitch yourself, clear the Calculate the routing pitch checkbox.</div>
         </section>
         <details class="section advanced">
         <summary class="section-title">Advanced</summary>
@@ -67,7 +67,7 @@
           {{template "numberField" (number "RouteAttempts" "Route attempts" 1 1000 1)}}
           {{template "numberField" (number "GenerationAttempts" "Generation attempts" 1 20 1 20)}}
         </div>
-        <div class="hint">The generation attempts are the number of times the generator tries to build a complete layout. The first attempt uses the current seed. If random placement fails, each later attempt uses a fallback seed that the generator derives from the current seed.</div>
+        <div class="hint">The generation attempts are the number of times that the generator tries to build a complete layout. The generator uses the current seed for the first attempt. If random placement fails, the generator derives a fallback seed from the current seed for each later attempt.</div>
         </details>
 {{end}}
 
@@ -81,7 +81,7 @@
           {{template "colorPresetField" .}}
           <div class="field"><label for="color">Stroke color</label><input id="color" name="Color" type="color"></div>
         </div>
-        <div class="hint">A preset replaces the stroke, grid, font, and background colors. You can then change each one. The labels use the font color only if you turn on their custom color under Shape.</div>
+        <div class="hint">When you choose a preset, the page replaces the stroke, grid, font, and background colors. You can then change each color separately. The generator uses the font color for the labels only if you turn on the custom font color under Shape.</div>
         </section>
 {{end}}
 
@@ -93,6 +93,6 @@
           {{template "numberField" (number "GridWidth" "Grid line width (in)" 0 "" 0.001)}}
           <div class="field check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Leave out hexagons that cross the edge</label></div>
         </div>
-        <div class="hint">A line width of 0 hides the grid. The radius and the gap of its hexagons are under Shape, because the parts follow the grid.</div>
+        <div class="hint">Set the line width to 0 to hide the grid. You can change the radius and the gap of the grid hexagons under Shape, because the generator also uses them to place the components.</div>
         </section>
 {{end}}

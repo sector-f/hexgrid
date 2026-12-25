@@ -42,7 +42,7 @@ export function createOpenButton({ open, canOpen, setStatus }) {
     if (!file) return;
     try {
       const metadata = generationMetadata(await file.text());
-      if (!metadata) throw new Error('This file has no hexgrid settings. Only the SVGs of designs from the generators and the editor have them.');
+      if (!metadata) throw new Error('This file does not contain any hexgrid settings. You can open only SVGs that you saved from a hexgrid generator or from the editor.');
       if (canOpen(JSON.parse(metadata).generator)) await open(metadata);
       else passDesign(metadata);
     } catch (error) {

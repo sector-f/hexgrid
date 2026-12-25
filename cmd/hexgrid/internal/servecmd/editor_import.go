@@ -156,7 +156,7 @@ func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 		if encoded, err := json.Marshal(layout); err == nil && len(encoded) > maxRequestBody && len(layout.Regions) > 0 {
 			layout.Regions = []editorRegion{}
 			layout.BackgroundTiles = genopts.BackgroundTilesNone
-			warnings = append(warnings, "The regions of this design have too many tiles for the editor, so it opened without its background tiles.")
+			warnings = append(warnings, "The regions of this design have too many tiles for the editor, so the editor opened the design without its background tiles.")
 		}
 		return editorImportResponse{Layout: layout, Warnings: append(warnings, conversionWarnings...)}, nil
 	})

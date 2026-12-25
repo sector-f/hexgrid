@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on the detector{{end}}
 {{define "accentGlowLabel"}}Enable glow on the jets{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. Bright tracks are the ones that lead to the tallest bars, and the one that curls up. The tiles light up only with the Shield or Holo background tiles, which you choose under Backdrop, and they are darker outside of the wall.{{end}}
+{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The bright tracks are the tracks that lead to the tallest bars and the track that curls up. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker outside the wall.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Tracks" "Tracks" 0 1 0.05)}}
           {{template "numberField" (number "Light.HotTracks" "Bright tracks" 0 1 0.05)}}
@@ -34,7 +34,7 @@
           {{template "numberField" (number "Tracks" "Tracks" 0 1 0.05)}}
           <div class="field check-field"><input id="curl" name="Curl" type="checkbox"><label for="curl">Draw a track that curls up</label></div>
         </div>
-        <div class="hint">A jet is a direction in which much of the energy goes. The tallest bars and the bright tracks are in front of the jets. Pictures with three jets have no track that curls up.</div>
+        <div class="hint">A jet is a direction in which much of the energy goes. The generator draws the tallest bars and the bright tracks in front of the jets. If the picture has three jets, the generator does not draw a track that curls up.</div>
         </section>
 
         <section class="section">
@@ -44,14 +44,14 @@
           {{template "numberField" (number "BarHeight" "Bar height" 0 0.6 0.05)}}
           {{template "numberField" (number "Chambers" "Rows of chambers" 0 5 1)}}
         </div>
-        <div class="hint">The size and the bar height are shares of the shorter side of the canvas. The seed makes both somewhat larger or smaller. Chambers are the faint hexagons outside of the wall.</div>
+        <div class="hint">The size and the bar height are shares of the shorter side of the canvas. The generator uses the seed to make both of them somewhat larger or smaller. The chambers are the faint hexagons outside the wall.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without "terminals" "spacing" "hexagons")}}
 {{end}}
 
-{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well.{{end}}
+{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace width as well.{{end}}
 
 {{define "customBackground"}}#07070f{{end}}
 

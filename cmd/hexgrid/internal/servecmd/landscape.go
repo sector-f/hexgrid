@@ -117,11 +117,11 @@ func (r landscapeRequest) options() (landscape.Options, error) {
 	var seed *int64
 	if r.SeedSet {
 		if strings.TrimSpace(r.Seed) == "" {
-			return landscape.Options{}, fmt.Errorf("enter an integer seed or turn off the fixed-seed option")
+			return landscape.Options{}, fmt.Errorf("the seed is empty, so enter a whole number")
 		}
 		parsedSeed, err := strconv.ParseInt(strings.TrimSpace(r.Seed), 10, 64)
 		if err != nil {
-			return landscape.Options{}, fmt.Errorf("seed must be a signed 64-bit integer")
+			return landscape.Options{}, fmt.Errorf("the seed must be a whole number that fits in a signed 64-bit integer")
 		}
 		seed = &parsedSeed
 	}

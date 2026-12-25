@@ -29,7 +29,7 @@
           {{template "numberField" (number "ComponentMinRadius" "Minimum cluster radius (in)" 0 "" 0.01)}}
           {{template "numberField" (number "ComponentMaxRadius" "Maximum cluster radius (in)" 0 "" 0.01)}}
         </div>
-        <div class="hint">If you set either cluster radius bound, the generator gives every cluster component a random radius between the bounds and uses the cluster base radius for a bound that is 0. If both bounds are 0, the center of each cluster has the full base radius and the other components get random sizes. The power-source contacts use their own radius and do not count toward the component count. Each cluster gets a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
+        <div class="hint">If you set at least one of the two cluster radius bounds, the generator gives every cluster component a random radius between the bounds. If you leave one bound at 0, the generator uses the cluster base radius for that bound. If both bounds are 0, the generator gives the center of each cluster the full base radius and chooses random sizes for the other components. The power contacts have their own radius, and the generator does not count them as components. The generator gives each cluster a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
         </section>
 
         <section class="section">
@@ -49,7 +49,7 @@
         <div class="fields">
           <div class="field check-field"><input id="constrainComponentsToPowerSourceSpan" name="ConstrainComponentsToPowerSourceSpan" type="checkbox"><label for="constrainComponentsToPowerSourceSpan">Keep the parts between the outer active contacts</label></div>
         </div>
-        <div class="hint">The span runs between the leftmost and the rightmost active contacts. The generator keeps every component and route inside it.</div>
+        <div class="hint">The span runs from the leftmost active contact to the rightmost active contact. The generator keeps every component and route inside the span.</div>
         </section>
 
         <section class="section">
@@ -58,7 +58,7 @@
           {{template "numberField" (number "Connections" "Extra intra-cluster connections" 0 1000 1 60)}}
           {{template "numberField" (number "MaxParallel" "Max parallel tracks" 1 3 1)}}
         </div>
-        <div class="hint">A power feed uses fewer tracks than the maximum number of parallel tracks if its source or destination core is too small to hold them all. The generator prefers large cluster components as feed destinations.</div>
+        <div class="hint">The generator draws a power feed with fewer tracks than the maximum number of parallel tracks if the source or the destination of the feed is too small to hold them all. The generator prefers large cluster components as the destinations of the feeds.</div>
         </section>
 
         <section class="section">
@@ -68,7 +68,7 @@
           {{template "numberField" (number "ComponentBranchCount" "Branches to components" 0 1000 1 40)}}
           {{template "numberField" (number "PadBranchCount" "Branches to pads" 0 1000 1 40)}}
         </div>
-        <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace, so a board can end up with no inter-cluster traces. The generator tries to add the requested numbers of branch traces after it routes everything except the decorative traces. A branch leaves a cluster component through the same side as an extra connection or an inter-cluster trace, and it runs beside that trace as part of one bundle. Branches never start at power contacts. At one of the trace's bends, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. A branch has the color of the trace that it splits from. The generator skips a branch if it finds no room for it. Set a count to 0 to turn off that kind of branch.</div>
+        <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace, so a board can end up without any inter-cluster traces. After the generator routes everything except the decorative traces, it tries to add the numbers of branch traces that you enter. A branch leaves a cluster component through the same side as an extra connection or an inter-cluster trace, and it runs beside that trace as part of one bundle. A branch never starts at a power contact. At one of the bends of the trace, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. The generator draws a branch in the color of the trace that it splits from, and it skips a branch if it finds no room for it. Set a count to 0 to turn off that kind of branch.</div>
         </section>
 
         <section class="section">
@@ -80,7 +80,7 @@
           {{template "rangeField" (range2 "DecorativeTraceMinLength" "DecorativeTraceMaxLength" "Length (cells)" 3 100 1 30)}}
           </div>
         </div>
-        <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. Each bundle starts at a leaf component of a cluster, finds the nearest power, inter-cluster, or earlier decorative route within two grid steps, and runs parallel to that route one cell away. The length range and the maximum bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off decorative traces.</div>
+        <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. It starts each bundle at a leaf component of a cluster and finds the nearest power, inter-cluster, or earlier decorative route within two grid steps. It then runs the bundle parallel to that route, one cell away from it. The length range and the maximum number of bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off the decorative traces.</div>
         </section>
 
         {{template "detailSection" .}}

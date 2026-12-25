@@ -130,7 +130,7 @@ func frameNotices(outdated []string) []string {
 	if len(outdated) == 0 {
 		return nil
 	}
-	return []string{fmt.Sprintf("You changed the design, so the frame leaves out %s. You can add your own text for them.", strings.Join(outdated, ", "))}
+	return []string{fmt.Sprintf("You changed the design, so the editor removed these facts from the frame: %s. You can add your own text in their place.", strings.Join(outdated, ", "))}
 }
 
 // importFrame copies the frame and the wear of an imported scene into the

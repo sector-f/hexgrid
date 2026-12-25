@@ -42,11 +42,11 @@ The easiest way to explore the generators is the web interface. Start it with th
 ./hexgrid serve
 ```
 
-The first page shows every generator, and each generator's page starts with examples. Pick one, change its settings, and click Export to save the picture. Nine of the generators can also show their design as a photo of a lit screen behind glass:
+The first page lists every generator. When you open the page of a generator, it shows examples. Click an example to load it, change its settings, and then click Export to save the picture. For nine of the generators, the page can also show the design as a photo of a lit screen behind glass:
 
 ![A design on the Breakout page as a lit screen](docs/images/web-screen.jpg)
 
-The [guide to the web interface](docs/web-interface.md) goes through these steps with pictures.
+The [guide to the web interface](docs/web-interface.md) explains these steps and shows a picture of each one.
 
 To write an SVG file from the command line instead, run the generator's subcommand:
 

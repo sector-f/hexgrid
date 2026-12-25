@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Core{{end}}
-{{define "subtitle"}}Wire up a processor core, as an emblem or as a page that its wires cover from edge to edge.{{end}}
+{{define "subtitle"}}Wire up a processor core, and draw it either as an emblem or as a page that the wires cover from edge to edge.{{end}}
 {{define "accentColors"}}--accent: #ff7a3d;
       --accent-hover: #ffa077;
       --accent-border: #b8532a;
@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on the core and its wires{{end}}
 {{define "accentGlowLabel"}}Enable glow on signals{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The wires and the parts of the core also differ in brightness, and a few wires are almost dark. The core shows its hot parts in the signal color, its warm parts in the core color, and its cold parts in a darker shade. The seed decides whether a core has an outline. The tiles light up only with the Shield or Holo background tiles, which you choose under Backdrop, and they are darker behind the wires.{{end}}
+{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The generator also varies the brightness of the wires and of the parts of the core, and it leaves a few wires almost dark. The generator draws the hot parts of the core in the signal color, the warm parts in the core color, and the cold parts in a darker shade. The generator uses the seed to decide whether a core has an outline. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the wires.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
           {{template "numberField" (number "Light.Wires" "Other wires" 0 1 0.05)}}
@@ -37,7 +37,7 @@
           <div class="field"><label for="rim">Rim</label><select id="rim" name="Rim"><option value="auto">Chosen by the seed</option><option value="none">None</option><option value="line">Lines</option><option value="dots">Dots</option></select></div>
           {{template "rangeField" (range2 "MinCoreSize" "MaxCoreSize" "Core size" 0.1 0.8 0.01)}}
         </div>
-        <div class="hint">An emblem stands in the middle of the canvas, and only an emblem has a rim. On a full page, the core can be anywhere, and the wires run off the edges. The size of the core is a share of the emblem, or of the shorter side of the page.</div>
+        <div class="hint">If you choose an emblem, the generator draws it in the middle of the canvas. Only an emblem can have a rim. If you choose a full page, the generator can place the core anywhere, and it runs the wires off the edges of the canvas. The size of the core is a share of the emblem or, on a full page, a share of the shorter side of the page.</div>
         </section>
 
         <section class="section">
@@ -48,11 +48,11 @@
           {{template "numberField" (number "AccentShare" "Share of signal color" 0 1 0.05)}}
           <div class="field"><label for="symmetry">Symmetry</label><select id="symmetry" name="Symmetry" data-type="number"><option value="0">Chosen by the seed</option><option value="1">None</option><option value="2">Repeats twice</option><option value="3">Repeats three times</option><option value="6">Repeats six times</option></select></div>
         </div>
-        <div class="hint">One step is the grid pitch. The tangle sets how far the wires run around the core before they turn outward. If the shape does not repeat as often as the symmetry asks for, the generator uses the largest number that fits.</div>
+        <div class="hint">One step is the grid pitch. The tangle sets how far the wires run around the core before they turn outward. If the shape cannot repeat as often as the symmetry that you choose, the generator uses the largest number of repetitions that fits.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without "terminals" "spacing")}}
 {{end}}
 
-{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well.{{end}}
+{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace width as well.{{end}}

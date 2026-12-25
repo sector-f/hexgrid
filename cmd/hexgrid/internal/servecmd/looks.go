@@ -21,22 +21,22 @@ var screenLooks = func() []screenLook {
 		return screenLook{Name: name, Label: label, Hint: hint, Screen: o}
 	}
 	return []screenLook{
-		look("monitor", "Monitor", "A lit screen behind slightly dirty glass", func(o *screen.Options) {}),
-		look("clean", "Clean", "Only the glow, without glass or camera", func(o *screen.Options) {
+		look("monitor", "Monitor", "Shows a lit screen behind slightly dirty glass", func(o *screen.Options) {}),
+		look("clean", "Clean", "Shows only the glow and leaves out the effects of the glass and the camera", func(o *screen.Options) {
 			o.Uneven, o.Ambient, o.Reflection, o.Grime, o.Grain = 0, 0, 0, 0, 0
 		}),
-		look("crt", "Old CRT", "Strong scan lines, soft focus, and separated colors", func(o *screen.Options) {
+		look("crt", "Old CRT", "Adds strong scan lines, a soft focus, and separated colors", func(o *screen.Options) {
 			o.ScanLines, o.ScanLinePitch, o.Aberration, o.Blur = 0.9, 0.04, 0.018, 0.007
 			o.Exposure, o.Glow, o.Spill, o.Uneven, o.Grain = 1.3, 1.7, 0.7, 1.4, 1.5
 		}),
-		look("dirty", "Dirty glass", "Smudges, dust, and reflections in a bright room", func(o *screen.Options) {
+		look("dirty", "Dirty glass", "Adds smudges, dust, and the reflections of a bright room", func(o *screen.Options) {
 			o.Grime, o.Ambient, o.Reflection, o.ReflectionDistance = 2, 7, 3, 0.14
 		}),
-		look("overdrive", "Overdrive", "The brightness turned all the way up", func(o *screen.Options) {
+		look("overdrive", "Overdrive", "Makes the picture much brighter and adds a stronger glow", func(o *screen.Options) {
 			o.Exposure, o.Glow, o.Spill, o.Lines = 1.8, 2, 0.85, 1.6
 			o.Aberration = 0.006
 		}),
-		look("dying", "Dying tube", "Dim, blurry, and uneven", func(o *screen.Options) {
+		look("dying", "Dying tube", "Makes the picture dim, blurry, and uneven", func(o *screen.Options) {
 			o.Exposure, o.Glow, o.Blur, o.Aberration = 0.55, 1, 0.012, 0.03
 			o.ScanLines, o.Uneven, o.Grain = 0.8, 2, 4
 		}),

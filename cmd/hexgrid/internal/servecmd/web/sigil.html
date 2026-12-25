@@ -25,7 +25,7 @@
           {{template "numberField" (number "CenterRadius" "Center radius" 0 6 0.1)}}
           {{template "rangeField" (range2 "MinComponentRadius" "MaxComponentRadius" "Component radius" 0.3 4 0.1)}}
         </div>
-        <div class="hint">The generator repeats every component and trace with the rotations and mirror images of the symmetry. Each group adds one component at a random position and a copy at every symmetric image of that position. Radii are multiples of the grid pitch, and a center radius of 0 omits the central component.</div>
+        <div class="hint">The generator repeats every component and trace at each rotation and mirror image of the symmetry that you choose. For each group, the generator places one component at a random position and a copy at every symmetric image of that position. The radii are multiples of the grid pitch. Set the center radius to 0 to leave out the central component.</div>
         </section>
 
         <section class="section">
@@ -37,7 +37,7 @@
           {{template "numberField" (number "AccentProbability" "Accent probability" 0 1 0.05)}}
           <div class="field check-field"><input id="accentCenter" name="AccentCenter" type="checkbox"><label for="accentCenter">Draw the center in the accent color</label></div>
         </div>
-        <div class="hint">Connections grow from the center like a tree, and extra connections form loops. Each connection is a bundle of parallel traces. A group of components can send short rays outward that end at terminal pads.</div>
+        <div class="hint">The generator grows the connections outward from the center like a tree, and the extra connections form loops. The generator draws each connection as a bundle of parallel traces. A group of components can also send out short rays, which point outward and end at terminal pads.</div>
         </section>
 
         <section class="section">
@@ -46,7 +46,7 @@
           {{template "numberField" (number "ComponentBranchGroups" "Branches to components" 0 20 1)}}
           {{template "numberField" (number "PadBranchGroups" "Branches to pads" 0 20 1)}}
         </div>
-        <div class="hint">Each group adds a branch and a copy at every symmetric image. A branch leaves a component beside an existing trace as part of one bundle, and it then turns away to another component or to a terminal pad. Branches that split from a spoke in pairs give the arms of a snowflake their side shoots. The generator skips a group if it finds no room for it.</div>
+        <div class="hint">For each group, the generator adds one branch and a copy at every symmetric image. A branch leaves a component beside an existing trace as part of one bundle, and it then turns away to another component or to a terminal pad. If branches split from a spoke in pairs, they look like the side shoots on the arms of a snowflake. The generator skips a group if it finds no room for it.</div>
         </section>
 
         <section class="section">
@@ -57,14 +57,14 @@
           <div class="fields" data-needs="breaches"><div class="field"><label for="breachColor">Breach color</label><input id="breachColor" name="BreachColor" type="color"></div></div>
           {{template "numberField" (number "Overgrowth" "Overgrowth" 0 1 0.05)}}
         </div>
-        <div class="hint">Corruption removes components and cuts traces at random, which breaks the symmetry. The generator routes each breach from a port on the rim along a new path to the intact traces, and then along those traces to the center. It draws the breaches in the breach color. Breaches require a central component. Overgrowth is the probability that each trace grows one branch without symmetry after the damage and the breaches, so branches can grow from cut traces and spread the breach color.</div>
+        <div class="hint">To corrupt the sigil, the generator removes components and cuts traces at random, which breaks the symmetry. The generator routes each breach from a port on the rim along a new path to the intact traces, and then along those traces to the center. It draws the breaches in the breach color. You can use breaches only if the sigil has a central component. The overgrowth is the probability that each trace grows one branch without symmetry. The generator adds these branches after the damage and the breaches, so a branch can grow from a cut trace or spread the breach color.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must fit inside the smallest component. For a printed patch, increase the pitch and every width together.{{end}}
+{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must fit inside the smallest component. For a printed patch, increase the pitch and every width together.{{end}}
 
 {{define "extraGlowSections"}}
         <section class="section">
