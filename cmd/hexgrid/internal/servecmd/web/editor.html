@@ -136,6 +136,8 @@
     .mark.line.hover { stroke: var(--text); }
     .mark.line.selected { stroke: var(--accent); stroke-dasharray: none; }
     .mark.line.danger { stroke: var(--danger); }
+    .mark.box { stroke: var(--accent); stroke-width: 1px; stroke-dasharray: 4 3; fill: color-mix(in srgb, var(--accent) 8%, transparent); }
+    #editor[data-moving="true"] { cursor: move; }
     .mark.cell { stroke: var(--text); fill: #ffffff12; }
     .mark.ghost { stroke-dasharray: 4 3; opacity: .6; }
     .mark.draft { fill: none; stroke-width: 2px; stroke-linejoin: round; }
@@ -233,7 +235,7 @@
     <div class="tool-options" id="toolOptions">
       <span class="options-title" id="toolOptionsTitle">Options</span>
       <div data-options="select">
-        <span class="hint" id="selectionEmpty">Click a component, trace, or label to select it. Ctrl+click selects more.</span>
+        <span class="hint" id="selectionEmpty">Click an item to select it, or drag a box around several. Drag the selection to move it.</span>
         <div id="selectionFields" hidden>
           <span class="option" id="selectionLayerOption"><label for="selectionLayer">Layer</label><select id="selectionLayer"></select></span>
           <span class="option" id="selectionBrightnessOption"><label for="selectionBrightness">Brightness</label><input id="selectionBrightness" type="number" min="0" max="1" step="0.05" title="From 0 for no light to 1 for fully lit. The screen preview shows it."></span>
@@ -248,6 +250,7 @@
           <div id="selectionLabel">
             <span class="option"><label for="selectionText">Text</label><input id="selectionText" type="text" spellcheck="false" maxlength="256"></span>
           </div>
+          <button id="duplicateSelection" type="button" class="secondary small" title="Duplicate (Ctrl+D)">Duplicate</button>
           <button id="deleteSelection" type="button" class="secondary small">Delete</button>
         </div>
       </div>

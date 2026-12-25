@@ -460,7 +460,7 @@
       main { grid-template-columns: 62px minmax(280px, 320px) minmax(0, 1fr); }
       .preview-column { padding: 14px; }
       .field > input[type="range"], .range-slider { flex-basis: 64px; }
-      .field > select, .field > input[type="text"] { flex-basis: 150px; }
+      .field > select, .field > input[type="text"]:not(.hex) { flex-basis: 150px; }
     }
     /* On a phone, the preview is on top, and the rail is a row below it. */
     @media (max-width: 700px) {

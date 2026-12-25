@@ -1,10 +1,11 @@
+import { cellsOfCopy, copyItems, moveItems, pasteItems } from './arrange.js';
 import { download, svgBlob } from './download.js';
 import { editorImportKey } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { fillInput, readInput } from './inputs.js';
 import { createLooks } from './looks.js';
 import { createOpenButton } from './open.js';
-import { createPanel } from './panel.js';
+import { createPanel, typesText } from './panel.js';
 import { applyColorPreset, colorPresets, showBackground } from './presets.js';
 import { syncTileInputs } from './tiles.js';
 import { createViews } from './views.js';
@@ -53,7 +54,7 @@ const guides = el('guides');
 const status = el('status');
 
 const toolHints = {
-  select: 'Click a component, trace, or label to select it, and Ctrl+click to add items to the selection or remove them. Press Delete to erase the selection.',
+  select: 'Click an item to select it, or drag a box around several. Drag the selection to move it. Ctrl+click adds or removes an item. Ctrl+A selects everything, Ctrl+C, X, and V copy, cut, and paste, Ctrl+D duplicates, and Delete erases.',
   component: 'Click a cell, or drag across cells, to place components on the current layer. A component replaces the one that the current layer already has on the cell.',
   trace: 'Click a component or an empty cell to start a trace.',
   label: 'Point at a component and click the side where the label goes, or its center to put the label inside it. Clicking another side of a labeled component moves its label, and clicking a label edits its text.',
@@ -104,6 +105,15 @@ let labelEditing = null;
 let hoverPoint = null;
 let dragging = false;
 let lastDragCell = null;
+// moving is the drag of the selection: where it started, { point, x, y }, on the canvas
+// and on the screen, the drawing from before it, the indexes of the selected items, and
+// the shift so far. It is null if the user drags nothing.
+let moving = null;
+// box is the rectangle that the user draws around items to select: { from, to, kept },
+// where kept is the selection that the box adds to. It is null if there is none.
+let box = null;
+// copied holds the items of the last copy, as copyItems returns them.
+let copied = null;
 let geometry = null;
 
 let currentSVG = '';
@@ -1035,6 +1045,7 @@ function updateSelectionPanel() {
   el('selectionLabel').hidden = !onlyLabels;
   el('selectionLayerOption').hidden = kinds.has('label');
   el('selectionBrightnessOption').hidden = kinds.has('label');
+  el('duplicateSelection').hidden = onlyLabels;
   const kind = kinds.size === 1 ? selection[0].kind : 'item';
   el('toolOptionsTitle').textContent = selection.length === 1 ? kind[0].toUpperCase() + kind.slice(1) : plural(selection.length, kind);
   showValue('selectionLayer', commonValue(items, item => item.layer));
@@ -1103,6 +1114,177 @@ function selectAt(point, toggle) {
   }
   updateSelectionPanel();
   drawMarks();
+}
+
+// selectItems selects components and traces and shows them.
+function selectItems(components, traces) {
+  selection = [...components.map(item => ({ kind: 'component', item })), ...traces.map(item => ({ kind: 'trace', item }))];
+  updateSelectionPanel();
+  drawMarks();
+}
+
+function selectedItems(kind) { return selection.filter(entry => entry.kind === kind).map(entry => entry.item); }
+
+function selectAll() {
+  setTool('select');
+  selectItems(doc.components.filter(c => layerVisible(c.layer)), doc.traces.filter(t => layerVisible(t.layer)));
+}
+
+// ---- Moving, copying, and pasting ----
+
+// dragDistance is how far, in CSS pixels, the pointer must move to start a drag, so that a
+// click with an unsteady hand moves nothing.
+const dragDistance = 4;
+
+// startSelecting handles a press of the select tool. A press on an item starts to move the
+// selection, and a press beside all items starts a box.
+function startSelecting(event, point) {
+  const toggle = event.ctrlKey || event.metaKey;
+  const hit = itemAt(point);
+  const wasSelected = hit && isSelected(entryOf(hit));
+  // A press on one of several selected items keeps them all, because the user may want to
+  // drag them. If the press turns out to be a click, it selects the item alone.
+  if (toggle || !wasSelected) selectAt(point, toggle);
+  const at = { point, x: event.clientX, y: event.clientY };
+  if (!hit) {
+    box = { ...at, from: point, to: point, kept: toggle ? selection : [] };
+  } else if (!toggle) {
+    moving = {
+      ...at,
+      clicked: wasSelected ? point : null,
+      started: false,
+      base: snapshot(),
+      components: movableComponents().map(item => doc.components.indexOf(item)),
+      traces: selectedItems('trace').map(item => doc.traces.indexOf(item)),
+      shift: { q: 0, r: 0 }
+    };
+  }
+  if (box || moving) editor.setPointerCapture(event.pointerId);
+}
+
+// movableComponents returns the selected components, and the ones whose labels are
+// selected, because a label moves only with its component.
+function movableComponents() {
+  return [...new Set([...selectedItems('component'), ...selectedItems('label').map(label => doc.components.find(c => belongsTo(label, c)))])];
+}
+
+const farEnough = (start, event) => Math.hypot(event.clientX - start.x, event.clientY - start.y) >= dragDistance;
+
+// moveTo shows the drawing with the selection moved by a shift. It starts from the drawing
+// from before the drag each time, so that an item that the selection passes over comes
+// back. It ignores a shift that would move an item off the canvas.
+function moveTo(shift) {
+  if (shift.q === moving.shift.q && shift.r === moving.shift.r) return;
+  const next = JSON.parse(moving.base);
+  const components = moving.components.map(i => next.components[i]);
+  const traces = moving.traces.map(i => next.traces[i]);
+  const cells = () => [...components, ...next.traces.flatMap(traceCells)];
+  // Some designs have items outside of the canvas from the start.
+  const outside = () => cells().filter(cell => !insideCanvas(cell)).length;
+  const before = outside();
+  moveItems(next, components, traces, shift);
+  if (outside() > before) return;
+  moving.shift = shift;
+  doc = next;
+  selectItems(components, traces.filter(trace => next.traces.includes(trace)));
+  drawingChanged();
+}
+
+function endMove(cancelled = false) {
+  const { base, clicked, started } = moving;
+  moving = null;
+  if (cancelled) {
+    doc = JSON.parse(base);
+    selection = [];
+    drawingChanged();
+  } else if (snapshot() !== base) {
+    pushUndo(base);
+    updateUndoButtons();
+  } else if (clicked && !started) {
+    selectAt(clicked, false);
+  }
+  drawMarks();
+}
+
+// selectBox selects the visible items that lie inside the box, in addition to the ones
+// from before the box.
+function selectBox() {
+  const [left, right] = [box.from.x, box.to.x].sort((a, b) => a - b);
+  const [top, bottom] = [box.from.y, box.to.y].sort((a, b) => a - b);
+  const inside = p => p.x >= left && p.x <= right && p.y >= top && p.y <= bottom;
+  const found = [
+    ...doc.components.filter(c => layerVisible(c.layer) && inside(toPoint(c))).map(item => ({ kind: 'component', item })),
+    ...doc.traces.filter(t => layerVisible(t.layer) && traceCells(t).map(toPoint).every(inside)).map(item => ({ kind: 'trace', item }))
+  ];
+  selection = [...box.kept, ...found.filter(entry => !box.kept.some(e => e.item === entry.item))];
+  updateSelectionPanel();
+}
+
+function copySelection() {
+  const components = selectedItems('component');
+  const traces = selectedItems('trace');
+  if (!components.length && !traces.length) return false;
+  copied = copyItems(doc, components, traces);
+  setStatus('Copied ' + [components.length && plural(components.length, 'component'), traces.length && plural(traces.length, 'trace')].filter(Boolean).join(' and '));
+  return true;
+}
+
+const shifted = (cell, shift) => ({ q: cell.q + shift.q, r: cell.r + shift.r });
+
+// freeShift returns the smallest shift that puts a copy beside its original, inside the
+// canvas and not on other components. If there is none, it returns the smallest shift that
+// stays inside the canvas.
+function freeShift(copy) {
+  const cells = cellsOfCopy(copy);
+  const taken = new Set(doc.components.map(c => [c.q, c.r, c.layer].join()));
+  let fits = null;
+  for (let distance = 1; distance <= 40; distance++) {
+    for (const [q, r] of directions) {
+      const shift = { q: q * distance, r: r * distance };
+      if (!cells.every(cell => insideCanvas(shifted(cell, shift)))) continue;
+      fits ??= shift;
+      if (copy.components.every(c => !taken.has([c.q + shift.q, c.r + shift.r, c.layer].join()))) return shift;
+    }
+  }
+  return fits;
+}
+
+// paste adds the copy to the drawing as one undo step and selects it. Items from a layer
+// that no longer exists, or that is hidden, go to the current layer.
+function paste(copy, shift) {
+  if (!shift || !cellsOfCopy(copy).every(cell => insideCanvas(shifted(cell, shift)))) {
+    setStatus('The copy does not fit on the canvas here.', true);
+    return;
+  }
+  if (!drawingAllowed()) return;
+  setTool('select');
+  let added;
+  commit(() => { added = pasteItems(doc, copy, shift, layer => layerVisible(layer) ? layer : currentLayer); });
+  selectItems(added.components, added.traces);
+}
+
+// pasteCopied pastes the last copy around the pointer, or beside the original if the
+// pointer is not on the canvas or has not left the original.
+function pasteCopied() {
+  if (!copied) return;
+  let shift = null;
+  if (hoverPoint) {
+    const points = cellsOfCopy(copied).map(toPoint);
+    const middle = axis => (Math.min(...points.map(p => p[axis])) + Math.max(...points.map(p => p[axis]))) / 2;
+    shift = shiftBetween({ x: middle('x'), y: middle('y') }, hoverPoint);
+  }
+  paste(copied, shift && (shift.q || shift.r) ? shift : freeShift(copied));
+}
+
+// shiftBetween returns the shift that is closest to the distance between two points.
+function shiftBetween(from, to) {
+  const origin = toPoint({ q: 0, r: 0 });
+  return cellAt({ x: origin.x + to.x - from.x, y: origin.y + to.y - from.y });
+}
+
+function duplicateSelection() {
+  const copy = copyItems(doc, selectedItems('component'), selectedItems('trace'));
+  if (cellsOfCopy(copy).length) paste(copy, freeShift(copy));
 }
 
 // ---- Drawing the editor's marks ----
@@ -1284,7 +1466,7 @@ function drawMarks() {
       add(componentMark(component, 'hover'));
       add(wedgeMark({ q: component.q, r: component.r, layer: component.layer, side, inside }, 'hover', layerColor(component.layer)));
     }
-  } else if (hoverPoint && !draft) {
+  } else if (hoverPoint && !draft && !box && !moving?.started) {
     if (tool === 'component') {
       const cell = cellAt(hoverPoint);
       if (insideCanvas(cell)) {
@@ -1308,6 +1490,14 @@ function drawMarks() {
       const item = itemAt(hoverPoint, tool !== 'fill');
       if (item) fragment.append(itemMark(item, tool === 'eraser' ? 'danger' : 'hover'));
     }
+  }
+
+  if (box) {
+    add(svgElement('rect', {
+      class: 'mark box',
+      x: Math.min(box.from.x, box.to.x), y: Math.min(box.from.y, box.to.y),
+      width: Math.abs(box.to.x - box.from.x), height: Math.abs(box.to.y - box.from.y)
+    }));
   }
 
   if (draft) {
@@ -1777,7 +1967,7 @@ editor.addEventListener('pointerdown', event => {
     closeLabelEditor(true);
     labelClick(point);
   } else if (tool === 'select') {
-    selectAt(point, event.ctrlKey || event.metaKey);
+    startSelecting(event, point);
   } else if (tool === 'fill') {
     const item = itemAt(point, false);
     if (item && drawingAllowed()) commit(() => moveToLayer(entryOf(item), currentLayer));
@@ -1798,6 +1988,13 @@ editor.addEventListener('pointermove', event => {
   if (dragging) {
     if (tool === 'component') paintAt(point);
     else if (tool === 'eraser') eraseAt(point);
+  } else if (box) {
+    box.to = point;
+    selectBox();
+  } else if (moving && (moving.started || farEnough(moving, event)) && moving.components.length + moving.traces.length > 0) {
+    moving.started = true;
+    editor.dataset.moving = 'true';
+    moveTo(shiftBetween(moving.point, point));
   }
   const cell = cellAt(point);
   el('cursorCell').textContent = insideCanvas(cell) ? 'q ' + cell.q + ', r ' + cell.r : '—';
@@ -1805,6 +2002,12 @@ editor.addEventListener('pointermove', event => {
 });
 
 function endDrag() {
+  delete editor.dataset.moving;
+  if (moving) endMove();
+  if (box) {
+    box = null;
+    drawMarks();
+  }
   if (!dragging) return;
   dragging = false;
   endEdit();
@@ -1821,7 +2024,7 @@ editor.addEventListener('dblclick', () => { if (tool === 'trace') finishDraft();
 
 document.addEventListener('keydown', event => {
   const target = event.target;
-  const typing = target.matches('input, select, textarea');
+  const typing = typesText(target);
   if ((event.ctrlKey || event.metaKey) && !event.altKey) {
     if (typing) return;
     const key = event.key.toLowerCase();
@@ -1832,12 +2035,27 @@ document.addEventListener('keydown', event => {
     } else if (key === 'y') {
       event.preventDefault();
       redo();
+    } else if (key === 'a') {
+      event.preventDefault();
+      selectAll();
+    } else if (key === 'c' || key === 'x') {
+      // The user may want to copy text of the page.
+      if (!getSelection().isCollapsed || !copySelection()) return;
+      event.preventDefault();
+      if (key === 'x') eraseSelection();
+    } else if (key === 'v' && copied) {
+      event.preventDefault();
+      pasteCopied();
+    } else if (key === 'd') {
+      event.preventDefault();
+      duplicateSelection();
     }
     return;
   }
   if (typing || event.altKey) return;
   if (event.key === 'Escape') {
     if (draft) cancelDraft();
+    else if (moving) endMove(true);
     else if (selection.length) {
       selection = [];
       updateSelectionPanel();
@@ -1912,6 +2130,7 @@ el('selectionText').addEventListener('change', event => {
   if (text) editSelection(item => { item.text = text; });
   else updateSelectionPanel();
 });
+el('duplicateSelection').addEventListener('click', duplicateSelection);
 el('deleteSelection').addEventListener('click', eraseSelection);
 
 const labelEditor = el('labelEditor');
@@ -1953,9 +2172,12 @@ for (const [id, apply] of Object.entries(layerFields)) {
     drawingChanged();
   });
   input.addEventListener('change', () => {
+    if (editSnapshot === null) beginEdit();
     apply(doc.layers[currentLayer], input);
     drawingChanged();
     endEdit();
+    // A slider changes the field without giving it the focus.
+    if (document.activeElement !== input) editSnapshot = null;
   });
   input.addEventListener('blur', () => { editSnapshot = null; });
 }

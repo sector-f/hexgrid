@@ -96,6 +96,21 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
     return String(Math.max(Number(Number(slider.value).toFixed(digits)), Number(input.min)));
   }
 
+  // connect makes a slider act for its input: a change of the slider is a change of the
+  // input. moved is called in between.
+  function connect(slider, input, moved = () => {}) {
+    for (const type of ['input', 'change']) {
+      slider.addEventListener(type, event => {
+        event.stopPropagation();
+        if (type === 'input') {
+          input.value = sliderValue(slider, input);
+          moved();
+        }
+        input.dispatchEvent(new Event(type, { bubbles: true }));
+      });
+    }
+  }
+
   function hasSlider(input) {
     if (input.dataset.slider === 'off' || input.min === '') return false;
     if (input.dataset.sliderMax) return true;
@@ -113,7 +128,7 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
     if (numbers.length === 1) {
       const [slider] = sliders;
       numbers[0].before(slider);
-      slider.addEventListener('input', () => { numbers[0].value = sliderValue(slider, numbers[0]); });
+      connect(slider, numbers[0]);
       slidersOf.set(field, () => {
         follow(slider, numbers[0]);
         slider.style.setProperty('--fill', position(slider));
@@ -123,7 +138,7 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
     const box = element('div', 'range-slider');
     box.append(...sliders);
     numbers[1].before(box);
-    sliders.forEach((slider, i) => slider.addEventListener('input', () => { numbers[i].value = sliderValue(slider, numbers[i]); keepOrder(i); }));
+    sliders.forEach((slider, i) => connect(slider, numbers[i], () => keepOrder(i)));
     slidersOf.set(field, () => {
       sliders.forEach((slider, i) => follow(slider, numbers[i]));
       // If both thumbs are at the right end, the one that can still move is on top.
