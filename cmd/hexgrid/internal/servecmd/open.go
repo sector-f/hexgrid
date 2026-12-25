@@ -85,6 +85,11 @@ func settingsReaderFor[O any, R interface{ options() (O, error) }](
 		if _, err := request.options(); err != nil {
 			return nil, nil, fmt.Errorf("this page cannot use the settings of the SVG: %w", err)
 		}
+		if view, ok := any(&request).(interface{ restoreScreen(json.RawMessage) error }); ok && m.Screen != nil {
+			if err := view.restoreScreen(m.Screen); err != nil {
+				return nil, nil, fmt.Errorf("this page cannot use the screen settings of the SVG: %w", err)
+			}
+		}
 		return request, warnings, nil
 	}
 }
@@ -103,8 +108,11 @@ func readOptions[O any](name string, m hexgrid.GenerationMetadata, fromMetadata 
 // openResponse is the response of the open API: the request that regenerates the
 // SVG, and warnings about ways in which the result can differ from it.
 type openResponse struct {
-	Settings any      `json:"settings"`
-	Warnings []string `json:"warnings,omitempty"`
+	Settings any `json:"settings"`
+	// HasScreen reports whether the SVG records the settings of the screen view. If
+	// it does not, Settings has the default ones.
+	HasScreen bool     `json:"hasScreen"`
+	Warnings  []string `json:"warnings,omitempty"`
 }
 
 // handleOpen returns the settings of an SVG for the page of the generator in the
@@ -133,7 +141,7 @@ func handleOpen(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_ = json.NewEncoder(w).Encode(openResponse{Settings: settings, Warnings: warnings})
+	_ = json.NewEncoder(w).Encode(openResponse{Settings: settings, HasScreen: metadata.Screen != nil, Warnings: warnings})
 }
 
 // wrongPageMessage tells the user which page opens the SVGs of a generator.

@@ -23,6 +23,18 @@ func viewRequest(view, more string) string {
 	return `{"Width": 4, "Height": 3, "Seed": "7", "SeedSet": true, "BackgroundTiles": "holo", "View": "` + view + `"` + more + `}`
 }
 
+var screenRecord = regexp.MustCompile(`,&#34;screen&#34;:\{[^}]*\}`)
+
+// withoutScreen removes the settings of the screen view from the metadata of an SVG
+// that a page made. The command line does not record them.
+func withoutScreen(t *testing.T, svg string) string {
+	t.Helper()
+	if n := len(screenRecord.FindAllString(svg, -1)); n != 1 {
+		t.Errorf("the SVG records the screen settings %d times, want once", n)
+	}
+	return screenRecord.ReplaceAllString(svg, "")
+}
+
 func TestViews(t *testing.T) {
 	design := postJSON[generateResponse](t, "/api/console/generate", viewRequest("design", ""))
 	if design.Light != "" || design.Image != nil {
@@ -64,7 +76,8 @@ func TestViews(t *testing.T) {
 		{`, "Screen": {"DPI": 75, "Glow": 0}`, 300, 225},
 	} {
 		screen := postJSON[generateResponse](t, "/api/console/generate", viewRequest("screen", test.more))
-		if screen.SVG != design.SVG {
+		// The metadata records the settings, and the rest of the SVG stays the same.
+		if drawing := postJSON[generateResponse](t, "/api/console/generate", viewRequest("design", test.more)); screen.SVG != drawing.SVG {
 			t.Error("the screen view changes the design")
 		}
 		config, format, err := image.DecodeConfig(bytes.NewReader(screen.Image))

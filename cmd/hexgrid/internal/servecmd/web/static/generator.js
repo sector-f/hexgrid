@@ -116,15 +116,15 @@ export function createGeneratorPage(page) {
     applyColorPreset('default', page.presetInputs);
   }
 
-  // showSettings fills the page with the settings of an opened SVG. The SVG does not
-  // record the settings of the screen view, so they stay.
-  function showSettings({ View, Screen, Background, Seed, SeedSet, FrameLabels, ...options }) {
-    const inputs = optionInputs.filter(input => !input.name.startsWith('Screen.'));
+  // showSettings fills the page with the settings of an opened SVG. If hasScreen is
+  // false, the SVG does not record the settings of the screen view, so they stay.
+  function showSettings({ View, Background, Seed, SeedSet, FrameLabels, ...options }, hasScreen) {
+    const inputs = optionInputs.filter(input => hasScreen || !input.name.startsWith('Screen.'));
     for (const input of inputs) fillInput(input, options);
     // An optional color that is empty follows the base color.
     const base = document.getElementById([page.presetInputs.base].flat()[0]);
     for (const input of inputs) if (input.type === 'color' && options[input.name] === '') input.value = base.value;
-    const shownNames = new Set(inputs.map(input => input.name.split('.')[0]));
+    const shownNames = new Set(optionInputs.map(input => input.name.split('.')[0]));
     carried = Object.fromEntries(Object.entries(options).filter(([name]) => !shownNames.has(name)));
     showBackground(Background);
     seedInput.value = Seed;
@@ -138,8 +138,9 @@ export function createGeneratorPage(page) {
   // refuses the metadata of another generator.
   async function openDesign(metadata) {
     setStatus('Opening…');
-    const { settings, warnings } = await post(page.api.replace(/generate$/, 'open'), metadata);
-    showSettings(settings);
+    const { settings, hasScreen, warnings = [] } = await post(page.api.replace(/generate$/, 'open'), metadata);
+    showSettings(settings, hasScreen);
+    if (views.current() && !hasScreen) warnings.push('The SVG does not record the settings of the Screen view, so those stay as they were.');
     syncControls();
     clearTimeout(debounceTimer);
     generate({ warnings });

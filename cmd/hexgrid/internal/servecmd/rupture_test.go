@@ -233,7 +233,7 @@ func TestHandleRuptureGenerateReturnsTheSeededSVG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if body.SVG != want {
+	if withoutScreen(t, body.SVG) != want {
 		t.Error("the handler's SVG differs from the generator's SVG for the same options")
 	}
 	if len(slots) != 0 {

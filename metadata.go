@@ -18,6 +18,10 @@ type GenerationMetadata struct {
 	AlgorithmVersion int             `json:"algorithmVersion"`
 	Seed             int64           `json:"seed"`    // the master seed actually used
 	Options          json.RawMessage `json:"options"` // normalized options
+	// Screen holds the settings with which the user viewed the design as a lit
+	// screen, which are a JSON-encoded screen.Options. They do not change the SVG.
+	// It is empty if the program that wrote the SVG has no such view.
+	Screen json.RawMessage `json:"screen,omitempty"`
 }
 
 // ReadGenerationMetadata extracts and decodes the metadata element from an SVG.

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -13,6 +14,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/landscape"
 	"github.com/sector-f/hexgrid/generators/motherboard"
+	"github.com/sector-f/hexgrid/screen"
 )
 
 // TestOpenReproducesEveryGenerator checks that the page of each generator can open
@@ -71,22 +73,134 @@ func TestOpenReproducesEveryGenerator(t *testing.T) {
 	}
 }
 
+// openedSettings is an openResponse whose settings are still JSON.
+type openedSettings struct {
+	Settings  json.RawMessage
+	HasScreen bool
+	Warnings  []string
+}
+
+// TestOpenRestoresLight checks that an SVG of each page with a screen view brings
+// back every setting of the light and of the screen.
+func TestOpenRestoresLight(t *testing.T) {
+	// change gives every number of a struct a new value that is valid for all of the
+	// settings.
+	change := func(fields map[string]any) {
+		i := 0
+		for name, value := range fields {
+			if name != "DPI" {
+				i++
+				fields[name] = value.(float64)/2 + 0.001*float64(i)
+			}
+		}
+		if _, ok := fields["DPI"]; ok {
+			fields["Seed"], fields["ScanLinePitch"] = 17.0, 0.05
+		}
+	}
+	tested := 0
+	for name := range settingsReaders {
+		w := httptest.NewRecorder()
+		newServeMux().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/"+name, nil))
+		if !strings.Contains(w.Body.String(), `"Screen":`) {
+			continue
+		}
+		tested++
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			first := postJSON[openedSettings](t, "/api/"+name+"/open", `{"generator": "`+name+`", "options": {}}`)
+			var settings map[string]any
+			if err := json.Unmarshal(first.Settings, &settings); err != nil {
+				t.Fatal(err)
+			}
+			change(settings["Light"].(map[string]any))
+			change(settings["Screen"].(map[string]any))
+			settings["Seed"], settings["SeedSet"] = "5", true
+			body, err := json.Marshal(settings)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			saved := postJSON[generateResponse](t, "/api/"+name+"/generate", string(body))
+			metadata, err := hexgrid.ReadGenerationMetadata([]byte(saved.SVG))
+			if err != nil {
+				t.Fatal(err)
+			}
+			encoded, err := json.Marshal(metadata)
+			if err != nil {
+				t.Fatal(err)
+			}
+			opened := postJSON[openedSettings](t, "/api/"+name+"/open", string(encoded))
+			if !opened.HasScreen {
+				t.Error("the page does not learn that the SVG records the screen settings")
+			}
+			var got map[string]any
+			if err := json.Unmarshal(opened.Settings, &got); err != nil {
+				t.Fatal(err)
+			}
+			for _, part := range []string{"Light", "Screen"} {
+				if !reflect.DeepEqual(got[part], settings[part]) {
+					t.Errorf("%s = %v, want %v", part, got[part], settings[part])
+				}
+			}
+			if again := postJSON[generateResponse](t, "/api/"+name+"/generate", string(opened.Settings)); again.SVG != saved.SVG {
+				t.Error("the opened settings generate a different SVG")
+			}
+			// The editor accepts the same metadata.
+			postJSON[editorImportResponse](t, "/api/editor/import", string(encoded))
+		})
+	}
+	if tested < 7 {
+		t.Errorf("the test covers %d pages, want at least 7", tested)
+	}
+}
+
+// TestOpenScreenSettings checks how the server reads screen settings that another
+// version of the program recorded.
+func TestOpenScreenSettings(t *testing.T) {
+	open := func(recorded string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		body := `{"generator": "console", "algorithmVersion": 1, "seed": 7, "options": {}, "screen": ` + recorded + `}`
+		newServeMux().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/console/open", strings.NewReader(body)))
+		return w
+	}
+	w := open(`{"DPI": 600, "Glow": 2, "Later": 1}`)
+	var opened struct {
+		Settings struct{ Screen screen.Options }
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &opened); err != nil {
+		t.Fatal(err)
+	}
+	want := defaultViewOptions().Screen
+	want.Glow = 2
+	if opened.Settings.Screen != want {
+		t.Errorf("status %d and screen settings %+v, want %+v", w.Code, opened.Settings.Screen, want)
+	}
+	for _, recorded := range []string{`{"Glow": -1}`, `{"Glow": "high"}`, `3`} {
+		if w := open(recorded); w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), "screen settings") {
+			t.Errorf("%s: status %d and body %s", recorded, w.Code, w.Body)
+		}
+	}
+}
+
 func checkOpen(t *testing.T, generator string, build func() (hexgrid.Scene, error)) {
 	t.Helper()
 	scene, err := build()
 	if err != nil {
 		t.Fatal(err)
 	}
+	opened := postJSON[openedSettings](t, "/api/"+generator+"/open", scene.Metadata)
+	if len(opened.Warnings) > 0 || opened.HasScreen {
+		t.Errorf("warnings = %q and hasScreen = %t, want neither", opened.Warnings, opened.HasScreen)
+	}
+	// The page also records the settings of the screen view.
+	if strings.Contains(string(opened.Settings), `"Screen":`) {
+		if scene.Metadata, err = recordScreen(scene.Metadata, defaultViewOptions().Screen); err != nil {
+			t.Fatal(err)
+		}
+	}
 	want, err := hexgrid.Render(scene)
 	if err != nil {
 		t.Fatal(err)
-	}
-	opened := postJSON[struct {
-		Settings json.RawMessage
-		Warnings []string
-	}](t, "/api/"+generator+"/open", scene.Metadata)
-	if len(opened.Warnings) > 0 {
-		t.Errorf("warnings = %q, want none", opened.Warnings)
 	}
 	if got := postJSON[generateResponse](t, "/api/"+generator+"/generate", string(opened.Settings)); got.SVG != want {
 		t.Error("the settings generate a different SVG")

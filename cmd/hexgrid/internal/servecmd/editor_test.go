@@ -796,13 +796,14 @@ func TestEditorDimsLayersAndTiles(t *testing.T) {
 	}
 }
 
-// TestEditorViews checks that the views do not change the design or what its
-// metadata records.
+// TestEditorViews checks that the views do not change the design, and that its
+// metadata records the settings of the screen view but not the view.
 func TestEditorViews(t *testing.T) {
 	render := func(view string) editorRenderResponse {
 		request := editorRenderRequest{twoLayerRequest(), defaultViewOptions()}
 		request.Width, request.Height, request.View = 4, 3, view
 		request.Layers[1].Dimming = 0.5
+		request.Screen.Glow = 2.5
 		body, err := json.Marshal(request)
 		if err != nil {
 			t.Fatal(err)
@@ -810,8 +811,15 @@ func TestEditorViews(t *testing.T) {
 		return postJSON[editorRenderResponse](t, "/api/editor/render", string(body))
 	}
 	design, light := render(viewDesign), render(viewLight)
-	if design.Light != "" || design.Image != nil || strings.Contains(design.SVG, "Screen") {
+	if design.Light != "" || design.Image != nil || strings.Contains(design.SVG, `"View"`) {
 		t.Error("the design view returns or records more than the design")
+	}
+	metadata, err := hexgrid.ReadGenerationMetadata([]byte(design.SVG))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(metadata.Screen), `"Glow":2.5`) {
+		t.Errorf("the metadata records the screen settings %s, want a glow of 2.5", metadata.Screen)
 	}
 	if light.SVG != design.SVG || !strings.Contains(light.Light, "<svg") || light.Light == light.SVG {
 		t.Error("the light view does not return the design and its light")

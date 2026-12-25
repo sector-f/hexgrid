@@ -248,7 +248,8 @@ func defaultEditorRequest() editorRequest {
 }
 
 // editorRenderRequest is a request to render a layout. The view is not part of the
-// layout, so the metadata of the SVG does not hold it.
+// layout. The metadata of the SVG holds the settings of the screen view beside the
+// layout.
 type editorRenderRequest struct {
 	editorRequest
 	viewOptions
@@ -325,6 +326,11 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	if scene.Metadata, err = recordScreen(scene.Metadata, request.Screen); err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 

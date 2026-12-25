@@ -2,6 +2,7 @@ package servecmd
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 
@@ -86,6 +87,41 @@ func (v viewOptions) render(ctx context.Context, scene hexgrid.Scene, visual geo
 	return viewResponse{Image: picture}, err
 }
 
+// recordScreen adds the settings of the screen view to the metadata of a design. It
+// leaves out the resolution, because the server chooses that for each picture.
+func recordScreen(metadata string, o screen.Options) (string, error) {
+	var m hexgrid.GenerationMetadata
+	if err := json.Unmarshal([]byte(metadata), &m); err != nil {
+		return "", fmt.Errorf("decode generation metadata: %w", err)
+	}
+	o.DPI = 0
+	var err error
+	if m.Screen, err = json.Marshal(o); err != nil {
+		return "", fmt.Errorf("encode screen settings: %w", err)
+	}
+	encoded, err := json.Marshal(m)
+	if err != nil {
+		return "", fmt.Errorf("encode generation metadata: %w", err)
+	}
+	return string(encoded), nil
+}
+
+// restoreScreen replaces the settings of the screen view with the recorded ones. A
+// setting that the record lacks, because it is older than the setting, gets its
+// default value.
+func (v *viewOptions) restoreScreen(recorded json.RawMessage) error {
+	restored := defaultViewOptions()
+	if err := json.Unmarshal(recorded, &restored.Screen); err != nil {
+		return fmt.Errorf("decode screen settings: %w", err)
+	}
+	restored.Screen.DPI = 0
+	if err := restored.validate(); err != nil {
+		return err
+	}
+	v.Screen = restored.Screen
+	return nil
+}
+
 func (v viewOptions) validate() error {
 	switch v.View {
 	case viewDesign, viewLight, viewScreen:
@@ -118,12 +154,25 @@ func previewDPI(width, height float64) int {
 // SVG and a description of its frame or an error to w. name is what the error
 // message calls the design.
 func serveScene(w http.ResponseWriter, r *http.Request, name string, generate func(context.Context) (hexgrid.Scene, error)) {
-	serveView(w, r, name, defaultViewOptions(), generate)
+	serveDesign(w, r, name, defaultViewOptions(), generate)
 }
 
 // serveView does the same as serveScene, and it adds the light or the picture that
-// view asks for to the response.
+// view asks for to the response. The metadata of the SVG records the settings of the
+// screen view.
 func serveView(w http.ResponseWriter, r *http.Request, name string, view viewOptions, generate func(context.Context) (hexgrid.Scene, error)) {
+	serveDesign(w, r, name, view, func(ctx context.Context) (hexgrid.Scene, error) {
+		scene, err := generate(ctx)
+		if err != nil {
+			return hexgrid.Scene{}, err
+		}
+		scene.Metadata, err = recordScreen(scene.Metadata, view.Screen)
+		return scene, err
+	})
+}
+
+// serveDesign does the work of serveScene and serveView.
+func serveDesign(w http.ResponseWriter, r *http.Request, name string, view viewOptions, generate func(context.Context) (hexgrid.Scene, error)) {
 	if err := view.validate(); err != nil {
 		writeJSONError(w, http.StatusBadRequest, err.Error())
 		return

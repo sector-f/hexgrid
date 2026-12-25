@@ -626,7 +626,7 @@ To listen on a different address, pass `--addr`, as in `--addr 0.0.0.0:8080`. Th
 A generator page has a control for every flag of the generator, and it redraws the preview shortly after you change a setting. The page keeps the seed fixed until you click the button next to the seed, so the design stays the same while you adjust the colors and other settings.
 
 - **Save SVG** downloads the image in the preview.
-- **Open SVG** loads the settings and the seed that an SVG of the same generator records, including the brightness of its parts, so that you can go on with a design that you saved or that the command line wrote. The SVG does not record the settings of the Screen view, so those stay as they are. If the SVG comes from another generator or from the editor, the page shows an error and changes nothing. If a different version of the generator made the SVG, the result can differ from the image, and the page shows a warning.
+- **Open SVG** loads the settings and the seed that an SVG of the same generator records, including the brightness of its parts and the settings of the Screen view, so that you can go on with a design that you saved or that the command line wrote. An SVG from the command line or from an older version of the program does not record the settings of the Screen view. The page then keeps its own, and it says so. If the SVG comes from another generator or from the editor, the page shows an error and changes nothing. If a different version of the generator made the SVG, the result can differ from the image, and the page shows a warning.
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has five colors, so it offers its own presets instead.
 
@@ -686,7 +686,7 @@ The Light and Screen views show how much light each part of the drawing gives of
 - **Layers:** The Layer brightness multiplies the brightness of everything on the layer, so the items keep their differences.
 - **Tiles:** The Tile brightness multiplies the brightness of every region of an imported design. Only the Shield and Holo background tiles give off light.
 
-The layer and tile settings appear in the Light and Screen views. The brightness never changes the image that Save SVG downloads, but the SVG records it. The SVG does not record the settings of the Screen view, which the browser keeps.
+The layer and tile settings appear in the Light and Screen views. The brightness never changes the image that Save SVG downloads, but the SVG records it, together with the settings of the Screen view.
 
 #### Saving and opening
 
@@ -719,7 +719,7 @@ curl -X POST http://127.0.0.1:8080/api/pcb/generate \
   -d '{"Seed": "42", "SeedSet": true, "AccentGlow": true}'
 ```
 
-The body of an open request is the JSON text in the `<metadata>` element of an SVG. The `settings` field of the response holds a generate request that makes the same design, and the `warnings` field lists ways in which the result can differ from the SVG.
+The body of an open request is the JSON text in the `<metadata>` element of an SVG. The `settings` field of the response holds a generate request that makes the same design, and the `warnings` field lists ways in which the result can differ from the SVG. If `hasScreen` is `false`, the SVG does not record the settings of the Screen view, and `settings` has the default ones.
 
 The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-separated string, and it uses `FontColor` only if the request also sets `FontColorSpecified` to `true`.
 

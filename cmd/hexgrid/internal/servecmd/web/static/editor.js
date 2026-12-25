@@ -1402,8 +1402,7 @@ function loadSettings(layout) {
   if (typeof layout.wear !== 'number') el('wear').value = 0;
   // The tiles of a layout from before their brightness existed are fully lit.
   if (typeof layout.tileBrightness !== 'number') el('tileBrightness').value = 1;
-  // Only the default layout and the one that the browser saved have the settings of
-  // the screen view.
+  // Not every opened SVG has the settings of the screen view.
   if (layout.Screen) for (const input of screenInputs) fillInput(input, layout);
   if (typeof layout.wearSeed !== 'number') el('wearSeed').value = 0;
   el('frameColor').value = layout.frameColor || doc.layers[0].color;
@@ -1660,6 +1659,8 @@ async function openMetadata(metadata, text, announceReplacement = false) {
   if (metadata.generator !== 'editor') {
     ({ layout, warnings } = await importLayout(metadata, text));
   }
+  // An SVG that records no settings of the screen view leaves them as they are.
+  if (metadata.screen) layout = { ...layout, Screen: { ...defaultLayout.Screen, ...metadata.screen } };
   const before = snapshot();
   const settingsBefore = settingsSnapshot();
   const replaced = doc.components.length > 0 || doc.traces.length > 0 || doc.labels.length > 0;
