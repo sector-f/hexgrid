@@ -62,10 +62,11 @@ Most generators share the following flags. The sections about the individual gen
 
 Not every generator has every shared flag:
 
-- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, kowloon, console, and stack generators has `--orientation`. The city, kowloon, and stack generators always use the flat orientation, and the other three always use the pointy one.
+- Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, kowloon, console, and stack generators has `--orientation`. The city, kowloon, and stack generators always use the flat orientation, and the other three always use the pointy one. The rupture generator uses the flat orientation by default.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
-- The motherboard, breakout, kowloon, console, stack, core, and serpent generators draw no terminal pads, so `--terminal-style` has no effect there. The kowloon, stack, core, and serpent generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The motherboard, breakout, kowloon, console, stack, core, rupture, and serpent generators draw no terminal pads, so `--terminal-style` has no effect there. The kowloon, stack, core, rupture, and serpent generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The kowloon generator has three more colors than the others, with the flags `--second-color`, `--third-color`, and `--lamp-color`. Its accent glow applies to everything that is lit.
+- The rupture generator has a third color with the flag `--second-color`, for some of the lines. The base glow also applies to it. It draws no double or triple components, so `--component-middle-hexagon-scale` and `--component-inner-hexagon-scale` have no effect there.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -93,6 +94,7 @@ Not every generator has every shared flag:
 | contour | 10 × 8 | `#F2B035` | `#3DF2FF` | accent | `0.1` |
 | landscape | 10 × 6 | four colors | | sun | `0.05` |
 | fault | 10 × 8 | `#2B7A8C` | `#FF4D6D` | accent | `0.1` |
+| rupture | 10 × 14 | `#22C4D6` | `#FF3A30` | none | `0.08` |
 | pulse | 10 × 8 | `#2B7A8C` | `#FF4D6D` | accent | `0.12` |
 | virus | 10 × 8 | `#1C71D8` | `#E01B24` | accent | `0.18` |
 
@@ -503,6 +505,22 @@ Draws cracks that break a regular pattern. See the [fault README](../../generato
 | `--trunk-lines` | `2` | Number of parallel traces in a fracture where it leaves an impact point, from 1 to 3. |
 | `--buckle-probability` | `0` | Probability that a damaged substrate component buckles instead of disappearing. |
 
+### `hexgrid rupture`
+
+Draws calm, parallel lines that something breaks through. See the [rupture README](../../generators/rupture/README.md).
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--second-color` | `#FFB43A` | Color of the other lines. |
+| `--second-share` | `0.12` | Approximate share of the lines that have the second color, from 0 to 1. |
+| `--kind` | `auto` | `cluster`, a group of bright hexagons, or `tear`, an empty gap. With `auto`, the seed chooses. |
+| `--count` | `0` | Number of ruptures, from 1 to 8. With 0, the seed chooses. The generator draws fewer if there is no room for all of them. |
+| `--size` | `0.4` | About how much of the shorter side of the canvas a rupture spans, from 0.1 to 1. Several ruptures are smaller. |
+| `--min-line-spacing`, `--max-line-spacing` | `2`, `4` | Range of the distance between neighboring lines, from 2 to 12 lines of the lattice, which are 0.87 times `--pitch` apart. The seed chooses one distance for the whole picture. |
+| `--splinters` | `0.5` | How many small hexagons drift away from the ruptures, from 0 to 1. |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/rupture/README.md#light). |
+| `--line-light`, `--hot-line-light`, `--end-light`, `--body-light`, `--core-light`, `--splinter-light`, `--tile-light` | `1`, `1`, `1`, `1`, `0.6`, `0.85`, `0.35` | Brightness of the parts of the picture in `--light-output`, from 0 to 1. |
+
 ### `hexgrid pulse`
 
 Draws colliding ripples. See the [pulse README](../../generators/pulse/README.md).
@@ -544,7 +562,7 @@ The labels need Fontconfig. The generator leaves out any label that would overla
 
 ## `hexgrid screen`
 
-`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, city, kowloon, stack, and core generators write the second one:
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, city, kowloon, stack, core, and rupture generators write the second one:
 
 ```sh
 ./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
@@ -605,7 +623,7 @@ A generator page has a control for every flag of the generator, and it redraws t
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has five colors, so it offers its own presets instead.
 
-The console, city, kowloon, stack, and core pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
+The console, city, kowloon, stack, core, and rupture pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
 
 | View | Preview | Settings | Extra button |
 | --- | --- | --- | --- |
@@ -700,7 +718,7 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
-The console, city, kowloon, stack, and core APIs and `POST /api/editor/render` also have these fields:
+The console, city, kowloon, stack, core, and rupture APIs and `POST /api/editor/render` also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.
@@ -745,7 +763,7 @@ The server renders each page from a Go template in [`web/`](internal/servecmd/we
 
 All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`. The editor has its own markup and script, and it shares the templates in [`fields.html`](internal/servecmd/web/fields.html) and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the switch between the views.
 
-The color presets that the pages share are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). The kowloon page has its own in [`kowloon.go`](internal/servecmd/kowloon.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
+The color presets that the pages share are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). The kowloon and rupture pages have their own in [`kowloon.go`](internal/servecmd/kowloon.go) and [`rupture.go`](internal/servecmd/rupture.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
 
 ### Add a generator
 

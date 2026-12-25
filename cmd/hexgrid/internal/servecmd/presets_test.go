@@ -112,6 +112,11 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', third: 'thirdColor', lamp: 'lampColor', grid: 'gridColor' }",
 		},
 		{
+			path:    "/rupture",
+			presets: ruptureColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', grid: 'gridColor' }",
+		},
+		{
 			path:    "/console",
 			presets: consoleColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",

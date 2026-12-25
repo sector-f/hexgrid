@@ -25,6 +25,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
+	"github.com/sector-f/hexgrid/generators/rupture"
 	"github.com/sector-f/hexgrid/generators/serpent"
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/stack"
@@ -61,6 +62,7 @@ var sceneImporters = map[string]sceneImporter{
 	"city":        importerFor("city", city.OptionsFromMetadata, city.ErrAlgorithmVersionMismatch, checkCityLimits, city.GenerateScene),
 	"kowloon":     importerFor("kowloon", kowloon.OptionsFromMetadata, kowloon.ErrAlgorithmVersionMismatch, checkKowloonLimits, kowloon.GenerateScene),
 	"console":     importerFor("console", console.OptionsFromMetadata, console.ErrAlgorithmVersionMismatch, checkConsoleLimits, console.GenerateScene),
+	"rupture":     importerFor("rupture", rupture.OptionsFromMetadata, rupture.ErrAlgorithmVersionMismatch, checkRuptureLimits, rupture.GenerateScene),
 	"stack":       importerFor("stack", stack.OptionsFromMetadata, stack.ErrAlgorithmVersionMismatch, checkStackLimits, stack.GenerateScene),
 	"breakout":    importerFor("breakout", breakout.OptionsFromMetadata, breakout.ErrAlgorithmVersionMismatch, checkBreakoutLimits, breakout.GenerateScene),
 	"core":        importerFor("core", core.OptionsFromMetadata, core.ErrAlgorithmVersionMismatch, checkCoreLimits, core.GenerateScene),

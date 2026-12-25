@@ -30,6 +30,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
+	"github.com/sector-f/hexgrid/generators/rupture"
 	"github.com/sector-f/hexgrid/generators/serpent"
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/stack"
@@ -87,6 +88,11 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := breakout.DefaultOptions()
 			o.Seed = &seed
 			return breakout.GenerateScene(ctx, o)
+		},
+		"rupture": func() (hexgrid.Scene, error) {
+			o := rupture.DefaultOptions()
+			o.Seed = &seed
+			return rupture.GenerateScene(ctx, o)
 		},
 		"stack": func() (hexgrid.Scene, error) {
 			o := stack.DefaultOptions()

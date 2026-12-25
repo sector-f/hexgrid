@@ -335,7 +335,7 @@ func TestEditorRequestRejectsInvalidLayouts(t *testing.T) {
 		{"layer name", func(r *editorRequest) { r.Layers[0].Name = strings.Repeat("x", maxEditorLayerName+1) }, "longer than 64 characters"},
 		{"layer glow", func(r *editorRequest) { r.Layers[1].GlowOpacity = 0 }, `layer "Accent": enabled glow requires`},
 		{"component style", func(r *editorRequest) { r.Components[0].Style = "quadruple" }, `unknown style "quadruple"`},
-		{"component size", func(r *editorRequest) { r.Components[0].Scale = 11 }, "component 0 size"},
+		{"component size", func(r *editorRequest) { r.Components[0].Scale = 101 }, "component 0 size"},
 		{"component layer", func(r *editorRequest) { r.Components[1].Layer = 2 }, "component 1 belongs to layer 2"},
 		{"shared position", func(r *editorRequest) { r.Components[1].Q, r.Components[1].Layer = -2, 0 }, `multiple components of layer "Base" occupy grid position (-2, 0)`},
 		{"trace layer", func(r *editorRequest) { r.Traces[1].Layer = -1 }, "trace 1 belongs to layer -1"},

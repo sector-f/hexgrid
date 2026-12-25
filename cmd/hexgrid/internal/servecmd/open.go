@@ -24,6 +24,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/pcb"
 	"github.com/sector-f/hexgrid/generators/pulse"
+	"github.com/sector-f/hexgrid/generators/rupture"
 	"github.com/sector-f/hexgrid/generators/serpent"
 	"github.com/sector-f/hexgrid/generators/sigil"
 	"github.com/sector-f/hexgrid/generators/stack"
@@ -56,6 +57,7 @@ var settingsReaders = map[string]settingsReader{
 	"landscape":   settingsReaderFor("landscape", landscape.OptionsFromMetadata, landscape.ErrAlgorithmVersionMismatch, newLandscapeRequest),
 	"motherboard": settingsReaderFor("motherboard", motherboard.OptionsFromMetadata, motherboard.ErrAlgorithmVersionMismatch, newMotherboardRequest),
 	"pcb":         settingsReaderFor("pcb", pcb.OptionsFromMetadata, pcb.ErrAlgorithmVersionMismatch, newPCBRequest),
+	"rupture":     settingsReaderFor("rupture", rupture.OptionsFromMetadata, rupture.ErrAlgorithmVersionMismatch, newRuptureRequest),
 	"pulse":       settingsReaderFor("pulse", pulse.OptionsFromMetadata, pulse.ErrAlgorithmVersionMismatch, newPulseRequest),
 	"serpent":     settingsReaderFor("serpent", serpent.OptionsFromMetadata, serpent.ErrAlgorithmVersionMismatch, newSerpentRequest),
 	"sigil":       settingsReaderFor("sigil", sigil.OptionsFromMetadata, sigil.ErrAlgorithmVersionMismatch, newSigilRequest),

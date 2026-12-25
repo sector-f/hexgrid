@@ -130,7 +130,7 @@ func TestPagesHaveViews(t *testing.T) {
 	}
 	views := regexp.MustCompile(` data-views="([^"]*)"`)
 	choice := regexp.MustCompile(`<input type="radio" name="view" value="(\w+)"`)
-	for path, want := range map[string][]string{"/console": {viewDesign, viewLight, viewScreen}, "/city": {viewDesign, viewLight, viewScreen}, "/kowloon": {viewDesign, viewLight, viewScreen}, "/stack": {viewDesign, viewLight, viewScreen}, "/core": {viewDesign, viewLight, viewScreen}, "/editor": {viewDesign, viewLight, viewScreen}, "/virus": nil} {
+	for path, want := range map[string][]string{"/console": {viewDesign, viewLight, viewScreen}, "/city": {viewDesign, viewLight, viewScreen}, "/kowloon": {viewDesign, viewLight, viewScreen}, "/stack": {viewDesign, viewLight, viewScreen}, "/rupture": {viewDesign, viewLight, viewScreen}, "/core": {viewDesign, viewLight, viewScreen}, "/editor": {viewDesign, viewLight, viewScreen}, "/virus": nil} {
 		page := get(path)
 		var choices []string
 		for _, match := range choice.FindAllStringSubmatch(page, -1) {

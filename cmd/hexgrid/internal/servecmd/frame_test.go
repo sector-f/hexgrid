@@ -147,7 +147,7 @@ func TestEditorKeepsTheFrame(t *testing.T) {
 func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
 	for _, generator := range []string{
 		"breakout", "circuit", "city", "console", "contour", "core", "dendrite", "district", "drainage", "fault", "hive", "kowloon", "landscape",
-		"motherboard", "pcb", "pulse", "serpent", "sigil", "stack", "truchet", "vault", "virus",
+		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus",
 	} {
 		t.Run(generator, func(t *testing.T) {
 			path := "/api/" + generator + "/generate"

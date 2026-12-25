@@ -76,6 +76,7 @@ var generatorCategories = []generatorCategory{
 	{Label: "Propagation", Generators: []generatorPage{
 		{Name: "pulse", Title: "Pulse", Color: "#ff4d6d", Description: "Hexagonal ripples spread from several emitters, merge where they meet in phase, and tear apart where they meet out of phase."},
 		{Name: "fault", Title: "Fault", Color: "#ff4d6d", Description: "Fractures burst from impact points and tear through a perfectly regular substrate, severing every trace in their way."},
+		{Name: "rupture", Title: "Rupture", Color: "#ff5a4d", Description: "Calm, parallel lines cross the whole canvas until something breaks through them, and the lines in its way bend, light up, and snap."},
 		{Name: "dendrite", Title: "Dendrite", Color: "#a66cff", Description: "Branching trees grow out from their roots and look like lightning, coral, roots, or nerve cells."},
 	}},
 	{Label: "Terrain", Generators: []generatorPage{

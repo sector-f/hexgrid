@@ -132,6 +132,10 @@ dark='#0b0b16'
 ./hexgrid pulse --seed 3 -W 10 -H 6 --background "$dark" \
   -o pulse.svg
 
+./hexgrid rupture --seed 9 -W 10 -H 6 --background "$dark" \
+  --pitch 0.09 --trace-stroke-width 0.016 --accent-glow --accent-glow-blur-radius 0.03 \
+  -o rupture.svg
+
 # The virus card uses a larger pitch than the default, so that its devices
 # are large enough to read on a small card. Its labels name a specific font,
 # because Fontconfig resolves the default family, monospace, to a different
