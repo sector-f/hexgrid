@@ -17,11 +17,15 @@ const (
 	// maxConnectorCount is the largest number of connectors.
 	maxConnectorCount = 50
 	// minChipSizeLimit and maxChipSizeLimit bound the sizes of the chips.
-	minChipSizeLimit, maxChipSizeLimit = 2, 12
+	minChipSizeLimit, maxChipSizeLimit = 2, 30
 	// minSpacingLimit and maxSpacingLimit bound the distances between pads.
 	minSpacingLimit, maxSpacingLimit = 3, 12
 	// maxLineLimit is the largest number of parallel traces in a bundle.
 	maxLineLimit = 5
+	// minReach is the shortest reach.
+	minReach = 0.05
+	// maxRingCount is the largest number of rings. Each ring is a layer of the scene.
+	maxRingCount = 12
 )
 
 // Options contains the settings used to generate a board. All dimensions are
@@ -49,7 +53,7 @@ type Options struct {
 	// The board has fewer if there is no room.
 	MinChips, MaxChips int
 	// MinChipSize and MaxChipSize set the range of the distance from the center of
-	// a chip to its sides, from 2 to 12 steps.
+	// a chip to its sides, from 2 to 30 steps.
 	MinChipSize, MaxChipSize int
 	// ConnectorCount is the number of connectors that the generator tries to place
 	// along the edges of the board, from 0 to 50.
@@ -69,6 +73,30 @@ type Options struct {
 	// AccentShare is the approximate share of the pads that connect to an
 	// accent-colored branch, from 0 to 1.
 	AccentShare float64
+
+	// The options from Reach to Light were added later, and JSON leaves out their
+	// zero values, so that the metadata of the older pictures does not change.
+
+	// Reach is about how far the branches grow from a chip, as a share of the shorter
+	// side of the canvas, from 0.05 to 1. With 0, they grow until they reach the edges
+	// of the board. With a reach, five or six sides of each chip have a branch, the
+	// first chip lies near the middle, and the board has no connectors.
+	Reach float64 `json:",omitzero"`
+	// FilledChips fills the chips with lit cells instead of drawing two more
+	// outlines inside them. It also fills the junctions.
+	FilledChips bool `json:",omitzero"`
+	// RingCount is the number of large hexagons around the first chip, from 0 to 12.
+	// They have a darker shade of AccentColor and lie behind everything else.
+	RingCount int `json:",omitzero"`
+	// Scatter is how many small hexagons lie in the empty parts of the board, from 0
+	// to 1. They have the same color as the rings.
+	Scatter float64 `json:",omitzero"`
+
+	// Light sets how bright the parts of the board are in the output of
+	// hexgrid.RenderLight. It has no effect on the output of hexgrid.Render. The
+	// zero Light means DefaultLight. Normalization replaces DefaultLight with the
+	// zero Light, and JSON leaves that out.
+	Light Light `json:",omitzero"`
 
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
 	// new seed for each generation.
@@ -120,6 +148,7 @@ func DefaultOptions() Options {
 		Wander:         0.5,
 		MaxTraceLines:  4,
 		AccentShare:    0.2,
+		Light:          DefaultLight(),
 	}
 }
 
@@ -165,6 +194,13 @@ func normalizeOptions(o Options) (Options, error) {
 	if o.ConnectorCount < 0 || o.ConnectorCount > maxConnectorCount {
 		return o, fmt.Errorf("connector count must be between 0 and %d", maxConnectorCount)
 	}
+	if o.RingCount < 0 || o.RingCount > maxRingCount {
+		return o, fmt.Errorf("ring count must be between 0 and %d", maxRingCount)
+	}
+	// The negated comparison also rejects NaN.
+	if o.Reach != 0 && !(minReach <= o.Reach && o.Reach <= 1) {
+		return o, fmt.Errorf("reach must be 0 or between %g and 1", minReach)
+	}
 	if o.MaxTraceLines < 1 || o.MaxTraceLines > maxLineLimit {
 		return o, fmt.Errorf("maximum trace lines must be between 1 and %d", maxLineLimit)
 	}
@@ -175,11 +211,16 @@ func normalizeOptions(o Options) (Options, error) {
 		{"part share", o.PartShare},
 		{"wander", o.Wander},
 		{"accent share", o.AccentShare},
+		{"scatter", o.Scatter},
 	} {
 		// The negated comparison also rejects NaN.
 		if !(0 <= item.value && item.value <= 1) {
 			return o, fmt.Errorf("%s must be between 0 and 1", item.name)
 		}
+	}
+
+	if o.Light, err = o.Light.normalize(); err != nil {
+		return o, err
 	}
 
 	if o.TraceStrokeWidth/2 >= bracketEnd*o.Pitch*math.Sqrt(3)/2 {

@@ -61,3 +61,15 @@ This canvas has the shape of a computer screen.
 This patch narrows toward the bottom, like the back of a jacket. It has no glow and no connectors, and its lines are wide enough to print.
 
 ![Back patch](10-back-patch.svg)
+
+## Short tree
+
+With `--reach 0.42`, the branches of a single chip stop before they reach the edges. The chip has lit cells, and rings and small hexagons fill the empty space.
+
+![Short tree](11-short-tree.svg)
+
+## Several short trees
+
+The first chip lies near the middle, and the rings surround it.
+
+![Several short trees](12-several-short-trees.svg)

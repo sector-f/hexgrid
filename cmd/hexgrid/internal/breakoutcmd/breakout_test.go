@@ -52,6 +52,11 @@ func TestBreakoutOptionsSupportsEveryOption(t *testing.T) {
 		"--wander=0.9",
 		"--max-trace-lines=2",
 		"--accent-share=0.6",
+		"--reach=0.4",
+		"--filled-chips",
+		"--ring-count=5",
+		"--scatter=0.7",
+		"--ring-light=0.2",
 		"--pitch=0.3",
 		"--show-background-grid",
 		"--seed=42",
@@ -66,6 +71,8 @@ func TestBreakoutOptionsSupportsEveryOption(t *testing.T) {
 	want.ConnectorCount, want.MinPadSpacing, want.MaxPadSpacing = 6, 4, 7
 	want.PartShare, want.Wander, want.AccentShare = 0.3, 0.9, 0.6
 	want.MaxTraceLines = 2
+	want.Reach, want.FilledChips, want.RingCount, want.Scatter = 0.4, true, 5, 0.7
+	want.Light.Rings = 0.2
 	want.Pitch, want.ShowBackgroundGrid = 0.3, true
 	want.Seed = new(int64(42))
 	if !reflect.DeepEqual(opts.Generator, want) {

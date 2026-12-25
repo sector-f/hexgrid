@@ -34,9 +34,17 @@ type breakoutRequest struct {
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
+	// viewOptions adds the light view and the screen view to the page.
+	viewOptions
 	// TileDamage takes the place of the field of Options, which JSON leaves out
 	// when it is zero. options copies it into Options.
 	TileDamage float64
+	// The next fields hold the options for boards with short branches, which JSON
+	// also leaves out when they are zero. options copies them into Options.
+	Reach       float64
+	FilledChips bool
+	RingCount   int
+	Scatter     float64
 	// frameOptions holds the frame and the wear, which JSON also leaves out when
 	// they are zero. options copies them into Options.
 	frameOptions
@@ -52,7 +60,8 @@ func defaultBreakoutRequest() breakoutRequest { return newBreakoutRequest(breako
 
 // newBreakoutRequest returns the request that describes o.
 func newBreakoutRequest(o breakout.Options) breakoutRequest {
-	request := breakoutRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request := breakoutRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
+	request.Reach, request.FilledChips, request.RingCount, request.Scatter = o.Reach, o.FilledChips, o.RingCount, o.Scatter
 	request.Seed, request.SeedSet = seedText(o.Seed)
 	return request
 }
@@ -85,7 +94,7 @@ func handleBreakoutGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveScene(w, r, "breakout image", func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "breakout image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return breakout.GenerateScene(ctx, options)
 	})
 }
@@ -98,6 +107,7 @@ func (r breakoutRequest) options() (breakout.Options, error) {
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.FrameOptions = r.frameOptions.options()
 	options.TileDamage = r.TileDamage
+	options.Reach, options.FilledChips, options.RingCount, options.Scatter = r.Reach, r.FilledChips, r.RingCount, r.Scatter
 	if err := checkPalette(options.Palette); err != nil {
 		return breakout.Options{}, err
 	}

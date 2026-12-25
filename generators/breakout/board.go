@@ -62,6 +62,9 @@ type board struct {
 	// order lists the cells of the pads in the order in which the router connects
 	// them.
 	order []cell
+	// anchors holds the first trace of each branch of a board with short branches,
+	// from the first cell of the branch to a pad.
+	anchors [][]pos
 
 	tree
 	// lit reports for each branch that starts at a chip whether it has the accent
@@ -284,6 +287,14 @@ func (b *board) placeChips(count int, rng *rand.Rand) {
 			}
 		search:
 			for ; size >= b.o.MinChipSize; size-- {
+				if b.o.Reach > 0 {
+					c, ok := b.spread(rng, func(c gridgeom.Cell) bool { return fits(c, size) })
+					if ok {
+						b.chips = append(b.chips, chip{pos{Q: c.Q, R: c.R}, size})
+						break
+					}
+					continue
+				}
 				for range tries {
 					if c := b.cells[rng.Intn(len(b.cells))]; fits(c, size) {
 						b.chips = append(b.chips, chip{pos{Q: c.Q, R: c.R}, size})
@@ -294,8 +305,9 @@ func (b *board) placeChips(count int, rng *rand.Rand) {
 		}
 	}
 	place(count)
-	if len(b.chips) == 0 {
-		// A small board has room for a chip only near the edge.
+	if len(b.chips) == 0 && b.o.Reach == 0 {
+		// A small board has room for a chip only near the edge. The first traces of
+		// short branches would not fit there.
 		edge = closest
 		place(1)
 	}
@@ -329,6 +341,10 @@ func (b *board) placePads(rng *rand.Rand) {
 		at       cell
 		priority float64
 	}
+	near := b.limbs(rng)
+	if near != nil {
+		b.anchor(near, rng)
+	}
 	var found []candidate
 	for _, c := range b.cells {
 		p := pos{Q: c.Q, R: c.R}
@@ -343,7 +359,7 @@ func (b *board) placePads(rng *rand.Rand) {
 			}
 			moved := p.Add(nearest.shift)
 			const missing = 0.05
-			if moved.Q%nearest.spacing != 0 || moved.R%nearest.spacing != 0 || rng.Float64() < missing || !b.roomy(p) {
+			if moved.Q%nearest.spacing != 0 || moved.R%nearest.spacing != 0 || rng.Float64() < missing || near != nil && !near[p] || !b.roomy(p) {
 				continue
 			}
 			kind = dot

@@ -56,6 +56,15 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.PartShare, o.Wander, o.AccentShare = 0.4, 0.8, 0.5
 			o.MaxTraceLines = 5
 		}},
+		{"short-tree", func(o *Options) {
+			o.MinChips, o.MaxChips, o.MinChipSize, o.MaxChipSize = 1, 1, 6, 10
+			o.Reach, o.FilledChips, o.RingCount, o.Scatter = 0.4, true, 5, 0.5
+		}},
+		{"short-trees", func(o *Options) {
+			o.Orientation = "flat"
+			o.MinPadSpacing, o.MaxPadSpacing = 4, 6
+			o.Reach, o.RingCount, o.Scatter = 0.25, 3, 1
+		}},
 	}
 
 	for _, set := range optionSets {

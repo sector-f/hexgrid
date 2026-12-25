@@ -31,10 +31,18 @@ func (d *design) regions() []hexgrid.Region {
 		}
 	}
 	levels := m.Levels(len(colors), []float64{0.25, 0.6, 0.4, 0.8, 0.12})
-	return m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 {
+	regions := m.Regions(colors, func(_ hexgrid.GridPosition, area int) float64 {
 		if area >= branches {
 			return 1
 		}
 		return levels[area]
 	})
+	for i := range regions {
+		light := o.Light.orDefault().Tiles
+		if i < branches {
+			light *= branchTiles
+		}
+		regions[i].Dimming = 1 - light
+	}
+	return regions
 }

@@ -26,6 +26,8 @@ Then it routes the pads one at a time. Each trace looks for the cheapest way to 
 
 The number of parallel traces in a bundle grows with the number of pads that it leads to: a bundle has one trace for up to 3 pads, two for up to 15, three for up to 63, and four for more. In rare cases, a pad has no way out, and the generator removes it.
 
+With `--reach`, the branches stop growing at a distance from their chip, so that each chip has a tree with empty space around it. The first chip lies near the middle, and the others spread out around it. Each of these chips has five or six branches, and there are no connectors.
+
 At the end, the generator chooses some of the branches and draws them in the accent color, as if they carried a signal.
 
 ## Options to try first
@@ -39,14 +41,51 @@ At the end, the generator chooses some of the branches and draws them in the acc
 | `--max-trace-lines` | `4` | Sets the largest number of parallel traces in a bundle, from 1 to 5. |
 | `--accent-share` | `0.2` | Sets the approximate share of the pads that connect to an accent-colored branch. |
 
+These options suit boards with short trees:
+
+| Flag | Default | Effect |
+| --- | --- | --- |
+| `--reach` | `0` | Sets about how far the branches grow, as a share of the shorter side of the canvas, from 0.05 to 1. With 0, they fill the board. |
+| `--filled-chips` | off | Fills the chips with lit cells, and fills the junctions. |
+| `--ring-count` | `0` | Draws up to 12 large rings around the first chip, in a darker shade of the accent color. |
+| `--scatter` | `0` | Scatters small hexagons in the empty parts of the board, from 0 to 1. |
+
 A few combinations are worth knowing:
 
+- For one glowing tree, use `--min-chips 1 --max-chips 1 --min-chip-size 9 --max-chip-size 12 --reach 0.45 --filled-chips --ring-count 5 --scatter 0.5 --accent-share 0`. The **Layout** menu on the Breakout page has this combination and one for several trees.
 - For a back patch or a T-shirt, use `--min-chips 1 --max-chips 3 --connector-count 0` with `--scale 2`, so that the trees are large and the lines are thick enough to print.
 - For a poster, use `--scale 2`. Without it, a large canvas has thousands of pads.
 - To show which chip each pad belongs to, use `--background-tiles regions`. The area around each branch is a region, in the color of the branch.
 - For connectors on the left and the right, use `--orientation flat`. Connectors follow the straight lines of the grid, so the default orientation has them at the top and the bottom.
 
 The [`hexgrid breakout` reference](../../cmd/hexgrid/README.md#hexgrid-breakout) lists every flag, and the [examples](examples/README.md) show the commands for several boards.
+
+## Light
+
+The generator also records how bright each part of the board is. The normal image does not show this, but `--light-output` writes it to a second SVG, in the same place on a black canvas:
+
+```sh
+hexgrid breakout --seed 3 --background '#07070f' --reach 0.4 --filled-chips --ring-count 5 -o breakout.svg --light-output light.svg
+```
+
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Breakout page of `hexgrid serve` shows both in its Light and Screen views. Every branch, every cell in a chip, and every scattered hexagon has its own brightness, which the seed chooses.
+
+These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
+
+| Flag | Default | Parts |
+| --- | --- | --- |
+| `--trace-light` | `0.8` | The traces in the base color, and the connectors' brackets. |
+| `--signal-light` | `1` | The traces in the accent color. |
+| `--pad-light` | `1` | The pads, the pins, and the junctions. |
+| `--chip-light` | `1` | The outlines of the chips. |
+| `--core-light` | `0.65` | The cells in filled chips. |
+| `--ring-light` | `0.9` | The rings. |
+| `--scatter-light` | `0.8` | The scattered hexagons. |
+| `--tile-light` | `0.35` | The background tiles, which are darker behind the branches. Only the `shield` and `holo` tiles give off light. |
+
+The light does not affect the normal image, but the metadata records these settings if you change them. If all eight are 0, the defaults apply.
+
+From Go, pass the scene that `breakout.GenerateScene` returns to `hexgrid.RenderLight`.
 
 ## Use the package from Go
 

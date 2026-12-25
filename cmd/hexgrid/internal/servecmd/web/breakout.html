@@ -17,7 +17,28 @@
 {{define "baseGlowLabel"}}Enable glow on the board{{end}}
 {{define "accentGlowLabel"}}Enable glow on signals{{end}}
 
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The branches, the cells of filled chips, and the scattered hexagons also differ in brightness. You choose filled chips, rings, and scattered hexagons in the design view. The tiles light up only with the Shield or Holo background tiles, and they are darker behind the branches.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Traces" "Other traces" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Pads" "Pads and junctions" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Chips" "Chip outlines" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Cores" "Chip cells" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Rings" "Rings" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Scatter" "Scattered hexagons" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+
 {{define "settings"}}
+        <div class="section-title">Layout</div>
+        <div class="fields">
+          <div class="field full"><label for="layoutPreset">Use a layout</label><select id="layoutPreset"><option value="" selected>Choose a layout…</option><option value="board">Full board</option><option value="tree">One short tree</option><option value="trees">Several short trees</option></select></div>
+          <div class="field"><label for="reach">Reach (0 = whole board)</label><input id="reach" name="Reach" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="ringCount">Rings</label><input id="ringCount" name="RingCount" type="number" min="0" max="12" step="1" required></div>
+          <div class="field"><label for="scatter">Scattered hexagons</label><input id="scatter" name="Scatter" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field check-field"><input id="filledChips" name="FilledChips" type="checkbox"><label for="filledChips">Fill the chips with cells</label></div>
+        </div>
+        <div class="hint">Choosing a layout replaces the settings in this section and those of the chips, connectors, pads, and routes. It keeps the colors. The reach is about how far the branches grow from a chip, as a share of the shorter side of the canvas. With a reach, the board has no connectors. The rings surround the first chip, and like the scattered hexagons, they have a darker shade of the signal color.</div>
+
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
           {{template "canvasFields"}}
@@ -31,8 +52,8 @@
         <div class="fields">
           <div class="field"><label for="minChips">Minimum chips</label><input id="minChips" name="MinChips" type="number" min="1" max="100" step="1" required></div>
           <div class="field"><label for="maxChips">Maximum chips</label><input id="maxChips" name="MaxChips" type="number" min="1" max="100" step="1" required></div>
-          <div class="field"><label for="minChipSize">Smallest chip (steps)</label><input id="minChipSize" name="MinChipSize" type="number" min="2" max="12" step="1" required></div>
-          <div class="field"><label for="maxChipSize">Largest chip (steps)</label><input id="maxChipSize" name="MaxChipSize" type="number" min="2" max="12" step="1" required></div>
+          <div class="field"><label for="minChipSize">Smallest chip (steps)</label><input id="minChipSize" name="MinChipSize" type="number" min="2" max="30" step="1" required></div>
+          <div class="field"><label for="maxChipSize">Largest chip (steps)</label><input id="maxChipSize" name="MaxChipSize" type="number" min="2" max="30" step="1" required></div>
           <div class="field full"><label for="connectorCount">Connectors</label><input id="connectorCount" name="ConnectorCount" type="number" min="0" max="50" step="1" required></div>
         </div>
         <div class="hint">The seed chooses the number of chips within the range, and the board has fewer if there is no room. With one or two chips, each branch grows into a huge tree. One step is the grid pitch, and the size of a chip is the distance from its center to its sides. The connectors lie along the top and the bottom, or along the left and the right if the hexagons have a flat top.</div>

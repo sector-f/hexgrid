@@ -67,6 +67,8 @@ const (
 	stageChips
 	stagePads
 	stageLight
+	stageGlow
+	stageScatter
 )
 
 func stageRand(seed int64, stage int) *rand.Rand {
@@ -91,7 +93,7 @@ func buildBoard(ctx context.Context, o Options) (*design, error) {
 		if b = newBoard(o, stageRand(*o.Seed, stageGround)); b == nil {
 			break
 		}
-		if connectors {
+		if connectors && o.Reach == 0 {
 			b.placeConnectors(stageRand(*o.Seed, stageConnectors))
 		}
 		rng := stageRand(*o.Seed, stageChips)
@@ -111,7 +113,7 @@ func buildBoard(ctx context.Context, o Options) (*design, error) {
 		return nil, err
 	}
 	b.light(stageRand(*o.Seed, stageLight))
-	return &design{b, b.draw()}, genutil.CheckContext(ctx)
+	return &design{b, b.draw(stageRand(*o.Seed, stageGlow), stageRand(*o.Seed, stageScatter))}, genutil.CheckContext(ctx)
 }
 
 // scene returns the scene that shows d, with metadata stored in it.
@@ -150,15 +152,26 @@ func (d *design) scene(metadata string) hexgrid.Scene {
 		if len(layer.Traces) == 0 && len(layer.Components) == 0 {
 			continue
 		}
-		switch i {
-		case baseLayer:
-			layer.Name, layer.Color = "base", o.BaseColor
-			layer.GlowEnabled, layer.GlowStyle = o.BaseGlow, o.BaseGlowStyle
-			layer.GlowBlurRadius, layer.GlowOpacity = o.BaseGlowBlurRadius, o.BaseGlowOpacity
-		case accentLayer:
+		// The first layers are the rings.
+		switch i -= len(d.layers) - layerCount; {
+		case i < 0:
+			layer.Name, layer.Color = fmt.Sprintf("ring-%d", i+len(d.layers)-layerCount+1), genutil.Shade(o.AccentColor, o.Background, ringShade)
+		case i == scatterLayer:
+			layer.Name, layer.Color = "scatter", genutil.Shade(o.AccentColor, o.Background, scatterShade)
+		case i == accentLayer:
 			layer.Name, layer.Color = "accent", o.AccentColor
 			layer.GlowEnabled, layer.GlowStyle = o.AccentGlow, o.AccentGlowStyle
 			layer.GlowBlurRadius, layer.GlowOpacity = o.AccentGlowBlurRadius, o.AccentGlowOpacity
+		default:
+			layer.Name, layer.Color = layerNames[i], o.BaseColor
+			switch i {
+			case coolLayer:
+				layer.Color = genutil.Shade(o.BaseColor, o.Background, coolShade)
+			case hotLayer:
+				layer.Color = genutil.Shade(o.BaseColor, "#ffffff", hotShade)
+			}
+			layer.GlowEnabled, layer.GlowStyle = o.BaseGlow, o.BaseGlowStyle
+			layer.GlowBlurRadius, layer.GlowOpacity = o.BaseGlowBlurRadius, o.BaseGlowOpacity
 		}
 		scene.Layers = append(scene.Layers, layer)
 	}

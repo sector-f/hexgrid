@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/breakout"
 	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/internal/weblimit"
@@ -127,6 +128,23 @@ func TestBreakoutRequestMapsToOptions(t *testing.T) {
 	}
 }
 
+func TestBreakoutRequestKeepsShortTrees(t *testing.T) {
+	want := breakout.DefaultOptions()
+	want.Reach, want.FilledChips, want.RingCount, want.Scatter = 0.3, true, 4, 0.6
+	want.Seed = new(int64(5))
+	body, err := json.Marshal(newBreakoutRequest(want))
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, err := decodeBreakoutRequest(bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := request.options(); err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("options = %+v (error %v), want %+v", got, err, want)
+	}
+}
+
 func TestEmptyBreakoutRequestDescribesDefaultOptions(t *testing.T) {
 	req, err := decodeBreakoutRequest(bytes.NewBufferString(`{}`))
 	if err != nil {
@@ -171,7 +189,7 @@ func TestBreakoutRequestRejectsInvalidOptions(t *testing.T) {
 		{"invalid seed", func(r *breakoutRequest) { r.Seed = "seed" }},
 		{"unknown orientation", func(r *breakoutRequest) { r.Orientation = "round" }},
 		{"no chips", func(r *breakoutRequest) { r.MinChips = 0 }},
-		{"huge chips", func(r *breakoutRequest) { r.MaxChipSize = 13 }},
+		{"huge chips", func(r *breakoutRequest) { r.MaxChipSize = 31 }},
 		{"too many connectors", func(r *breakoutRequest) { r.ConnectorCount = 51 }},
 		{"pads too close", func(r *breakoutRequest) { r.MinPadSpacing = 2 }},
 		{"wander above one", func(r *breakoutRequest) { r.Wander = 1.1 }},
@@ -252,5 +270,27 @@ func TestHandleBreakoutGenerateReportsATimeout(t *testing.T) {
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))
+	}
+}
+
+// TestEditorKeepsShortTrees checks that the editor draws a board with short trees the
+// same way. The rings, the cells, and the chips share positions, and a trace that ended
+// at the wrong one would have another length in the frame.
+func TestEditorKeepsShortTrees(t *testing.T) {
+	for _, seed := range []string{"1", "2", "3", "4"} {
+		generated := postJSON[generateResponse](t, "/api/breakout/generate", `{"Seed": "`+seed+`", "SeedSet": true, "Frame": "schematic",
+			"Reach": 0.3, "FilledChips": true, "RingCount": 4, "Scatter": 0.5, "MaxChipSize": 9, "AccentShare": 0.4}`)
+		metadata, err := hexgrid.ReadGenerationMetadata([]byte(generated.SVG))
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := json.Marshal(metadata)
+		if err != nil {
+			t.Fatal(err)
+		}
+		layout := postJSON[editorImportResponse](t, "/api/editor/import", string(body)).Layout
+		if response := renderLayout(t, layout); !reflect.DeepEqual(response.Frame, generated.Frame) || len(response.Notices) != 0 {
+			t.Errorf("seed %s: the editor shows %+v and %q, want %+v", seed, response.Frame, response.Notices, generated.Frame)
+		}
 	}
 }

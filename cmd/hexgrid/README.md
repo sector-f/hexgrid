@@ -198,13 +198,19 @@ Draws a circuit board whose traces branch out from a few chips. See the [breakou
 | Flag | Default | Description |
 | --- | --- | --- |
 | `--min-chips`, `--max-chips` | `2`, `8` | Range of the number of chips, from 1 to 100. The board has fewer if there is no room. |
-| `--min-chip-size`, `--max-chip-size` | `2`, `6` | Range of the distance from the center of a chip to its sides, from 2 to 12 steps. |
+| `--min-chip-size`, `--max-chip-size` | `2`, `6` | Range of the distance from the center of a chip to its sides, from 2 to 30 steps. |
 | `--connector-count` | `2` | Number of connectors that the generator tries to place along the edges, from 0 to 50. |
 | `--min-pad-spacing`, `--max-pad-spacing` | `3`, `5` | Range of the distance between neighboring pads, from 3 to 12 steps. Each area of the board has its own distance. |
 | `--part-share` | `0.07` | Share of the pads that are larger parts, from 0 to 1. |
 | `--wander` | `0.5` | How much the traces wander on their way, from 0 to 1. |
 | `--max-trace-lines` | `4` | Largest number of parallel traces in a bundle, from 1 to 5. |
 | `--accent-share` | `0.2` | Approximate share of the pads that connect to an accent-colored branch, from 0 to 1. |
+| `--reach` | `0` | About how far the branches grow from a chip, as a share of the shorter side of the canvas, from 0.05 to 1. With 0, they fill the board. With a reach, the board has no connectors. |
+| `--filled-chips` | `false` | Fills the chips and the junctions with light. |
+| `--ring-count` | `0` | Number of large rings around the first chip, from 0 to 12. |
+| `--scatter` | `0` | How many small hexagons lie in the empty parts of the board, from 0 to 1. |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/breakout/README.md#light). |
+| `--trace-light`, `--signal-light`, `--pad-light`, `--chip-light`, `--core-light`, `--ring-light`, `--scatter-light`, `--tile-light` | `0.8`, `1`, `1`, `1`, `0.65`, `0.9`, `0.8`, `0.35` | Brightness of the parts of the board in `--light-output`, from 0 to 1. |
 
 ### `hexgrid district`
 
@@ -562,7 +568,7 @@ The labels need Fontconfig. The generator leaves out any label that would overla
 
 ## `hexgrid screen`
 
-`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, city, kowloon, stack, core, and rupture generators write the second one:
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, city, kowloon, breakout, stack, core, and rupture generators write the second one:
 
 ```sh
 ./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
@@ -623,7 +629,7 @@ A generator page has a control for every flag of the generator, and it redraws t
 - **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
 - **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has five colors, so it offers its own presets instead.
 
-The console, city, kowloon, stack, core, and rupture pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
+The console, city, kowloon, breakout, stack, core, and rupture pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
 
 | View | Preview | Settings | Extra button |
 | --- | --- | --- | --- |
@@ -718,7 +724,7 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
-The console, city, kowloon, stack, core, and rupture APIs and `POST /api/editor/render` also have these fields:
+The console, city, kowloon, breakout, stack, core, and rupture APIs and `POST /api/editor/render` also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.

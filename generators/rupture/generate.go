@@ -10,7 +10,6 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/genopts"
-	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/genutil"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
@@ -231,15 +230,15 @@ func (p *picture) scene(metadata string) hexgrid.Scene {
 		case litLayer:
 			layer.Color = o.BaseColor
 		case secondLayer:
-			layer.Color = shade(o.SecondColor, o.Background, secondShade)
+			layer.Color = genutil.Shade(o.SecondColor, o.Background, secondShade)
 		case brightLayer:
 			layer.Color = o.SecondColor
 		case emberLayer:
-			layer.Color = shade(o.AccentColor, o.Background, emberShade)
+			layer.Color = genutil.Shade(o.AccentColor, o.Background, emberShade)
 		case hotLayer, coreLayer:
 			layer.Color = o.AccentColor
 		default:
-			layer.Color = shade(o.BaseColor, o.Background, shades[i-calmLayer])
+			layer.Color = genutil.Shade(o.BaseColor, o.Background, shades[i-calmLayer])
 		}
 		if i < emberLayer {
 			layer.GlowEnabled, layer.GlowStyle = o.BaseGlow, o.BaseGlowStyle
@@ -251,17 +250,4 @@ func (p *picture) scene(metadata string) hexgrid.Scene {
 		scene.Layers = append(scene.Layers, layer)
 	}
 	return scene
-}
-
-// shade returns a mix of color and the background with the given share of color. A
-// transparent background counts as nearly black.
-func shade(color, background string, share float64) string {
-	if background == "none" || background == "transparent" {
-		background = "#0b0b16"
-	}
-	mixed, err := geometry.MixColors(color, background, 1-share)
-	if err != nil {
-		return color
-	}
-	return mixed
 }

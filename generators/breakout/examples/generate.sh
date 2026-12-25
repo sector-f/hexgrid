@@ -59,4 +59,18 @@ laser --seed 2 -W 16 -H 9 --min-chips 5 \
   --background "$dark" --base-color '#e8e4d8' --accent-color '#ff3b30' \
   -o 10-back-patch.svg
 
+# short has the options that several boards with short trees share.
+short() {
+  laser --reach 0.42 --filled-chips --ring-count 5 --scatter 0.5 \
+    --min-pad-spacing 4 --max-pad-spacing 6 --part-share 0 "$@"
+}
+
+short --seed 3 -W 10 -H 14 --min-chips 1 --max-chips 1 --min-chip-size 8 --max-chip-size 11 --accent-share 0 \
+  --base-color '#ff5a2a' --accent-color '#2fd86a' \
+  -o 11-short-tree.svg
+
+short --seed 7 -W 16 -H 9 --reach 0.3 --min-chips 4 --max-chips 6 --min-chip-size 3 --max-chip-size 8 --accent-share 0.3 \
+  --base-color '#ff3a94' --accent-color '#7f74ff' \
+  -o 12-several-short-trees.svg
+
 rm hexgrid

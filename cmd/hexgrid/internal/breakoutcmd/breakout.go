@@ -3,23 +3,20 @@
 package breakoutcmd
 
 import (
-	"errors"
-	"fmt"
-	"os"
-
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/sceneoutput"
 	"github.com/sector-f/hexgrid/generators/breakout"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
-// breakoutCLIOptions contains the settings of the breakout subcommand. Output
+// breakoutCLIOptions contains the settings of the breakout subcommand. Files
 // belongs here rather than in breakout.Options because the generator returns SVG
 // text and performs no file I/O.
 type breakoutCLIOptions struct {
-	// Output is the path where the subcommand writes the generated SVG.
-	Output string
+	// Files holds the paths of the files that the subcommand writes.
+	sceneoutput.Files
 	// Generator contains the settings used to generate the SVG contents.
 	Generator breakout.Options
 }
@@ -35,10 +32,10 @@ type breakoutFlags struct {
 // bindBreakoutFlags defines the breakout flags on flags and returns the struct
 // that the flags write into.
 func bindBreakoutFlags(flags *pflag.FlagSet) *breakoutFlags {
-	f := &breakoutFlags{cli: breakoutCLIOptions{Output: "breakout.svg", Generator: breakout.DefaultOptions()}}
+	f := &breakoutFlags{cli: breakoutCLIOptions{Files: sceneoutput.Files{Output: "breakout.svg"}, Generator: breakout.DefaultOptions()}}
 	opts := &f.cli.Generator
 
-	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
+	f.cli.Bind(flags)
 	optflags.BindCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the board.", "Color of the branches that carry a signal.")
@@ -49,7 +46,7 @@ func bindBreakoutFlags(flags *pflag.FlagSet) *breakoutFlags {
 	flags.IntVar(&opts.MinChips, "min-chips", opts.MinChips, "Minimum number of chips. The board has fewer if there is no room.")
 	flags.IntVar(&opts.MaxChips, "max-chips", opts.MaxChips, "Maximum number of chips (at most 100).")
 	flags.IntVar(&opts.MinChipSize, "min-chip-size", opts.MinChipSize, "Smallest distance from the center of a chip to its sides, in lattice steps (at least 2).")
-	flags.IntVar(&opts.MaxChipSize, "max-chip-size", opts.MaxChipSize, "Largest distance from the center of a chip to its sides, in lattice steps (at most 12).")
+	flags.IntVar(&opts.MaxChipSize, "max-chip-size", opts.MaxChipSize, "Largest distance from the center of a chip to its sides, in lattice steps (at most 30).")
 	flags.IntVar(&opts.ConnectorCount, "connector-count", opts.ConnectorCount, "Number of connectors that the generator tries to place along the edges of the board (0-50).")
 	flags.IntVar(&opts.MinPadSpacing, "min-pad-spacing", opts.MinPadSpacing, "Smallest distance between neighboring pads, in lattice steps (at least 3).")
 	flags.IntVar(&opts.MaxPadSpacing, "max-pad-spacing", opts.MaxPadSpacing, "Largest distance between neighboring pads, in lattice steps (at most 12).")
@@ -57,6 +54,20 @@ func bindBreakoutFlags(flags *pflag.FlagSet) *breakoutFlags {
 	flags.Float64Var(&opts.Wander, "wander", opts.Wander, "How much the traces wander on their way, from 0 to 1.")
 	flags.IntVar(&opts.MaxTraceLines, "max-trace-lines", opts.MaxTraceLines, "Largest number of parallel traces in a bundle (1-5).")
 	flags.Float64Var(&opts.AccentShare, "accent-share", opts.AccentShare, "Approximate share of the pads that connect to an accent-colored branch, from 0 to 1.")
+
+	flags.Float64Var(&opts.Reach, "reach", opts.Reach, "About how far the branches grow from a chip, as a share of the shorter side of the canvas, from 0.05 to 1, or 0 to fill the board. With a reach, the board has no connectors.")
+	flags.BoolVar(&opts.FilledChips, "filled-chips", opts.FilledChips, "Fill the chips with lit cells.")
+	flags.IntVar(&opts.RingCount, "ring-count", opts.RingCount, "Number of large rings around the first chip, in a darker shade of the accent color (0-12).")
+	flags.Float64Var(&opts.Scatter, "scatter", opts.Scatter, "How many small hexagons lie in the empty parts of the board, from 0 to 1.")
+
+	flags.Float64Var(&opts.Light.Traces, "trace-light", opts.Light.Traces, "Brightness of the traces in the base color in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Signals, "signal-light", opts.Light.Signals, "Brightness of the traces in the accent color in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Pads, "pad-light", opts.Light.Pads, "Brightness of the pads, the pins, and the junctions in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Chips, "chip-light", opts.Light.Chips, "Brightness of the outlines of the chips in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Cores, "core-light", opts.Light.Cores, "Brightness of the cells in filled chips in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Rings, "ring-light", opts.Light.Rings, "Brightness of the rings in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Scatter, "scatter-light", opts.Light.Scatter, "Brightness of the scattered hexagons in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Tiles, "tile-light", opts.Light.Tiles, "Brightness of the shield or holo tiles in --light-output, from 0 to 1.")
 
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different board each run.")
 	return f
@@ -66,8 +77,8 @@ func bindBreakoutFlags(flags *pflag.FlagSet) *breakoutFlags {
 // parse the flag set that bindBreakoutFlags received before it calls options.
 func (f *breakoutFlags) options() (breakoutCLIOptions, error) {
 	opts := f.cli
-	if opts.Output == "" {
-		return opts, errors.New("--output cannot be empty")
+	if err := opts.Files.Validate(); err != nil {
+		return opts, err
 	}
 	seed, err := flagvalue.ParseSeed(f.seed)
 	if err != nil {
@@ -82,7 +93,7 @@ func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "breakout",
 		Short: "Generate an SVG of a routed circuit board",
-		Long: "Generate a randomized circuit board on which a few large chips connect to hundreds of pads. Bundles of traces leave the sides of the chips and branch again and again, until a single trace reaches each pad.\n\n" +
+		Long: "Generate a randomized circuit board on which a few large chips connect to hundreds of pads. Bundles of traces leave the sides of the chips and branch again and again, until a single trace reaches each pad. With --reach, each chip has a tree of short branches with empty space around it.\n\n" +
 			"All dimension flags use inches.",
 		Args: cobra.NoArgs,
 	}
@@ -92,14 +103,11 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := breakout.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
+		scene, err := breakout.GenerateScene(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
-			return fmt.Errorf("write output file: %w", err)
-		}
-		return nil
+		return opts.Write(scene, "breakout")
 	}
 	return cmd
 }

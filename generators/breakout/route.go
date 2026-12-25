@@ -39,10 +39,17 @@ func newTree(n int) tree {
 	}
 }
 
-// plant starts branches at three or more sides of a chip.
+// plant starts branches at three or more sides of a chip. Short branches show the shape
+// of the whole tree, so a chip with short branches has at least five.
 func (b *board) plant(i int, rng *rand.Rand) {
 	c := b.chips[i]
-	for _, side := range rng.Perm(sidesPerChip)[:3+rng.Intn(4)] {
+	sides := rng.Perm(sidesPerChip)
+	if b.o.Reach > 0 {
+		sides = sides[:5+rng.Intn(2)]
+	} else {
+		sides = sides[:3+rng.Intn(4)]
+	}
+	for _, side := range sides {
 		at := b.index(c.center.Add(times(latticepath.Direction(side), c.size+1)))
 		b.parent[at] = b.index(c.center)
 		b.branch[at] = int32(i*sidesPerChip + side + 1)
@@ -167,6 +174,15 @@ func (b *board) route(ctx context.Context) (int, error) {
 		}
 		r.rest[b.index(p)] = float32(trunkShare * usual * float64(max(0, steps)))
 	}
+	for _, path := range b.anchors {
+		// The states have the direction toward the chip.
+		inward := (int(b.heading[b.index(path[0])]) + 3) % 6
+		states := make([]state, len(path))
+		for i, p := range path {
+			states[i] = state(b.index(p))*headings + state(inward) + 1
+		}
+		r.extend(states)
+	}
 	var missed []cell
 	for i, pad := range b.order {
 		if i%64 == 0 {
@@ -174,7 +190,8 @@ func (b *board) route(ctx context.Context) (int, error) {
 				return 0, err
 			}
 		}
-		if !r.connect(pad, false) {
+		// The anchors already have a trace.
+		if b.branch[pad] == 0 && !r.connect(pad, false) {
 			missed = append(missed, pad)
 		}
 	}

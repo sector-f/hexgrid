@@ -81,8 +81,12 @@ func (b *board) light(rng *rand.Rand) {
 }
 
 // lines returns the number of parallel traces that lead to a cell. It grows by one
-// each time that the number of pads grows four times.
+// each time that the number of pads grows four times, or twice on a board with short
+// branches, which have fewer pads.
 func (b *board) lines(c cell) int {
+	if b.o.Reach > 0 {
+		return min(b.o.MaxTraceLines, bits.Len32(uint32(b.flow[c])))
+	}
 	return min(b.o.MaxTraceLines, 1+(bits.Len32(uint32(b.flow[c]))-1)/2)
 }
 
@@ -107,33 +111,82 @@ func (b *board) stops(c cell) bool { return b.kids[c] != 1 || b.pads[c] != noPad
 
 // The layers of the scene, from bottom to top.
 const (
-	baseLayer = iota
+	scatterLayer = iota
+	// The cells inside the chips have one layer for each shade.
+	coolLayer
+	warmLayer
+	hotLayer
+	baseLayer
 	accentLayer
 	layerCount
 )
 
+// layerNames are the names in the SVG of the layers that have a shade of the base
+// color.
+var layerNames = [layerCount]string{baseLayer: "base", coolLayer: "chips-cool", warmLayer: "chips-warm", hotLayer: "chips-hot"}
+
+// These are the shares of the accent color or the base color in the shades. The rest is
+// the background, except that the hottest cells are a mixture with white.
+const (
+	ringShade    = 0.6
+	scatterShade = 0.55
+	coolShade    = 0.6
+	hotShade     = 0.75
+)
+
 // drawing holds the finished layers.
 type drawing struct {
-	layers [layerCount]hexgrid.Layer
+	// layers holds one layer for each ring, followed by the layers with the constants
+	// above.
+	layers []hexgrid.Layer
 	// junctions counts the places where the traces branch.
 	junctions int
 }
 
 func (d *drawing) component(layer int, c hexgrid.GridComponent) {
-	d.layers[layer].Components = append(d.layers[layer].Components, c)
+	l := &d.layers[len(d.layers)-layerCount+layer]
+	l.Components = append(l.Components, c)
 }
 
-func (d *drawing) trace(layer int, path []pos, lines int) {
-	d.layers[layer].Traces = append(d.layers[layer].Traces, hexgrid.GridTrace{
-		Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: true,
+func (d *drawing) trace(layer int, path []pos, lines int, light float64) {
+	l := &d.layers[len(d.layers)-layerCount+layer]
+	l.Traces = append(l.Traces, hexgrid.GridTrace{
+		Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: true, Dimming: 1 - light,
 	})
 }
 
-// draw turns the board into components and traces.
-func (b *board) draw() *drawing {
+// draw turns the board into components and traces. The random numbers of glow choose the
+// brightness of the parts and the hottest place of each chip.
+func (b *board) draw(glow, scatter *rand.Rand) *drawing {
 	d := &drawing{}
+	light := b.o.Light.orDefault()
+	for _, side := range b.rings() {
+		d.layers = append(d.layers, hexgrid.Layer{Components: []hexgrid.GridComponent{{
+			Position: b.chips[0].center, Style: hexgrid.ComponentStyleSingle, RadiusScale: side * 2 / math.Sqrt(3), Dimming: 1 - light.Rings,
+		}}})
+	}
+	d.layers = append(d.layers, make([]hexgrid.Layer, layerCount)...)
+	for _, s := range b.specks(scatter) {
+		d.component(scatterLayer, hexgrid.GridComponent{Position: s.at, Style: hexgrid.ComponentStyleFilled, RadiusScale: s.scale, Dimming: 1 - light.Scatter*s.light})
+	}
+	branchLight := make([]float64, len(b.lit))
+	for i := range branchLight {
+		branchLight[i] = between(glow, minBranchLight)
+	}
 	for i, c := range b.chips {
-		shape := hexgrid.GridComponent{Position: c.center, Style: hexgrid.ComponentStyleTriple, RadiusScale: chipScale(c.size)}
+		shape := hexgrid.GridComponent{Position: c.center, Style: hexgrid.ComponentStyleTriple, RadiusScale: chipScale(c.size), Dimming: 1 - light.Chips}
+		if b.o.FilledChips {
+			shape.Style = hexgrid.ComponentStyleSingle
+			for _, cell := range b.chipCells(c, glow) {
+				layer := coolLayer
+				if cell.heat > 0.68 {
+					layer = hotLayer
+				} else if cell.heat > 0.34 {
+					layer = warmLayer
+				}
+				d.component(layer, hexgrid.GridComponent{Position: cell.at, Style: hexgrid.ComponentStyleFilled, RadiusScale: cell.scale, Dimming: 1 - light.Cores*cell.light})
+			}
+		}
 		d.component(baseLayer, shape)
 		if slices.Contains(b.lit[i*sidesPerChip:(i+1)*sidesPerChip], true) {
 			// A trace ends at a component of its own layer.
@@ -143,9 +196,9 @@ func (b *board) draw() *drawing {
 	}
 	for _, c := range b.connectors {
 		for _, p := range []pos{c.bracket[0], c.bracket[len(c.bracket)-1]} {
-			d.component(baseLayer, hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleFilled, RadiusScale: bracketEnd})
+			d.component(baseLayer, hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleFilled, RadiusScale: bracketEnd, Dimming: 1 - light.Traces})
 		}
-		d.trace(baseLayer, c.bracket, 1)
+		d.trace(baseLayer, c.bracket, 1, light.Traces)
 	}
 
 	for _, gc := range b.cells {
@@ -154,12 +207,13 @@ func (b *board) draw() *drawing {
 		if b.flow[c] == 0 || !b.stops(c) {
 			continue
 		}
-		layer := baseLayer
+		layer, traceLight := baseLayer, light.Traces
 		if b.lit[b.branch[c]-1] {
-			layer = accentLayer
+			layer, traceLight = accentLayer, light.Signals
 		}
+		own := branchLight[b.branch[c]-1]
 		lines := b.lines(c)
-		shape := hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleSingle, RadiusScale: b.scale(c, lines)}
+		shape := hexgrid.GridComponent{Position: p, Style: hexgrid.ComponentStyleSingle, RadiusScale: b.scale(c, lines), Dimming: 1 - light.Pads*own}
 		switch b.pads[c] {
 		case dot:
 			shape.Style = hexgrid.ComponentStyleFilled
@@ -167,6 +221,9 @@ func (b *board) draw() *drawing {
 			shape.Style = hexgrid.ComponentStyleDouble
 		case pin:
 		default:
+			if b.o.FilledChips {
+				shape.Style = hexgrid.ComponentStyleFilled
+			}
 			d.junctions++
 		}
 		d.component(layer, shape)
@@ -190,7 +247,7 @@ func (b *board) draw() *drawing {
 			}
 		}
 		slices.Reverse(path)
-		d.trace(layer, path, lines)
+		d.trace(layer, path, lines, traceLight*own)
 	}
 	return d
 }
