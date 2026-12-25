@@ -145,6 +145,29 @@
       border-right: 1px solid var(--border);
       background: var(--panel);
     }
+    .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    button.example { display: block; padding: 0; border: 1px solid var(--field-border); background: #0b0b12; color: #c3c9d6; font-size: 11px; font-weight: 400; letter-spacing: 0; text-align: left; text-transform: none; white-space: normal; }
+    .example img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; opacity: .85; }
+    .example span { display: block; padding: 6px 8px 7px; line-height: 1.35; }
+    button.example:hover, button.example:focus-visible { border-color: var(--accent); color: var(--text); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 30%, transparent); }
+    .example:hover img { opacity: 1; }
+    .looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    button.look { padding: 9px 4px; border: 1px solid var(--field-border); background: var(--field); color: #c3c9d6; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    button.look > .button-shape { display: none; }
+    button.look:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--field-border)); }
+    button.look[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--field)); color: var(--accent); box-shadow: inset 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent); }
+    /* The variations take the place of the preview. */
+    .preview-column:has(> .variations:not([hidden])) > .canvas { display: none; }
+    .variations { display: flex; flex: 1 1 0; flex-direction: column; gap: 10px; min-height: 0; }
+    .variations-bar { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .variations-bar > span { margin-right: auto; }
+    .variation-grid { display: grid; flex: 1 1 0; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 10px; min-height: 0; }
+    button.variation { min-width: 0; min-height: 0; padding: 6px; border: 1px solid var(--border); background: #0b0b12; color: var(--muted); font-size: 10.5px; font-weight: 400; letter-spacing: 0; text-transform: none; white-space: normal; }
+    .variation img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .variation > span { position: absolute; left: 6px; bottom: 5px; padding: 1px 5px; background: #0b0b12d0; }
+    button.variation:hover:not(:disabled), button.variation:focus-visible { border-color: var(--accent); color: var(--text); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+    .variation.loading::before { content: ""; position: absolute; inset: calc(50% - 15px) auto auto calc(50% - 13px); width: 26px; height: 30px; background: var(--accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); animation: pulse 1.2s ease-in-out infinite alternate; }
+    @keyframes pulse { from { opacity: .08; } to { opacity: .45; } }
     .panel-search { position: relative; margin: 12px 14px 0; }
     .panel-search input { padding-right: 34px; }
     .panel-search kbd { position: absolute; top: 8px; right: 9px; padding: 0 6px; border: 1px solid var(--field-border); color: var(--muted); font: 11px/17px var(--mono); pointer-events: none; }
@@ -190,6 +213,7 @@
     .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .section { margin-bottom: 24px; }
     .section > .section-title { margin-top: 0; }
+    .section-hint { margin: -4px 0 12px; }
     /* Advanced is a section that stays closed until the user opens it. */
     summary.section-title { cursor: pointer; list-style: none; color: var(--muted); text-shadow: none; }
     summary.section-title::-webkit-details-marker { display: none; }
@@ -461,5 +485,6 @@
     }
     @media (prefers-reduced-motion: reduce) {
       input, select, button, .button-shape polygon { transition: none; }
+      .variation.loading::before { animation: none; opacity: .25; }
     }
   </style>{{end}}

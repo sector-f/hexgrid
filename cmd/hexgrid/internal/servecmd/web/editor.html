@@ -416,6 +416,7 @@
         </div>
         <div class="settings-group" data-group="screen" data-title="Screen" hidden>
         {{- template "viewNotice"}}
+        {{- template "screenLooks" .}}
         <section class="section">
         <div class="section-title">Light</div>
         <div class="fields">{{template "lightOnlyField"}}</div>
@@ -454,6 +455,7 @@
   </main>
 
   {{template "colorPresetData" .}}
+  {{template "screenLookData" .}}
   <script type="application/json" id="editorDefaults">{{.Defaults}}</script>
   <script src="/static/buttons.js"></script>
   <script type="module" src="/static/editor.js"></script>

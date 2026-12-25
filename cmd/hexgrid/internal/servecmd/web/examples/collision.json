@@ -1,0 +1,42 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"collision\",\"algorithmVersion\":1,\"seed\":42,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"none\",\"BaseColor\":\"#1FD0F0\",\"AccentColor\":\"#FF2A86\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"SecondColor\":\"#7D5CFF\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Size\":0.7,\"Jets\":0,\"Tracks\":0.5,\"BarHeight\":0.3,\"Curl\":true,\"Chambers\":3,\"Seed\":42}}"
+ },
+ {
+  "name": "02-two-jets",
+  "title": "Two jets",
+  "metadata": "{\"generator\":\"collision\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#8f5cff\",\"AccentColor\":\"#ffc23a\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ff3fa4\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Size\":0.7,\"Jets\":2,\"Tracks\":0.5,\"BarHeight\":0.3,\"Curl\":true,\"Chambers\":3,\"Seed\":6}}"
+ },
+ {
+  "name": "03-one-jet",
+  "title": "One jet",
+  "metadata": "{\"generator\":\"collision\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#ff3b4e\",\"AccentColor\":\"#2ef2ff\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ff9a2e\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Size\":0.7,\"Jets\":1,\"Tracks\":0.5,\"BarHeight\":0.3,\"Curl\":true,\"Chambers\":3,\"Seed\":3}}"
+ },
+ {
+  "name": "04-many-tracks",
+  "title": "Many tracks",
+  "metadata": "{\"generator\":\"collision\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#1fe08a\",\"AccentColor\":\"#ff35c8\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#2a8cf0\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Size\":0.7,\"Jets\":0,\"Tracks\":1,\"BarHeight\":0.3,\"Curl\":true,\"Chambers\":3,\"Seed\":2}}"
+ },
+ {
+  "name": "05-low-bars",
+  "title": "Low bars",
+  "metadata": "{\"generator\":\"collision\",\"algorithmVersion\":1,\"seed\":9,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#c8f52e\",\"AccentColor\":\"#ff2a6d\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#12b8d0\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Size\":1,\"Jets\":0,\"Tracks\":0.5,\"BarHeight\":0.1,\"Curl\":true,\"Chambers\":3,\"Seed\":9}}"
+ },
+ {
+  "name": "06-pointy",
+  "title": "Pointy",
+  "metadata": "{\"generator\":\"collision\",\"algorithmVersion\":1,\"seed\":8,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"pointy\",\"Background\":\"#07070f\",\"BaseColor\":\"#1FD0F0\",\"AccentColor\":\"#FF2A86\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#7D5CFF\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Size\":0.7,\"Jets\":0,\"Tracks\":0.5,\"BarHeight\":0.3,\"Curl\":true,\"Chambers\":3,\"Seed\":8}}"
+ },
+ {
+  "name": "07-wallpaper",
+  "title": "Wallpaper",
+  "metadata": "{\"generator\":\"collision\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":16,\"Height\":9,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#ffa01e\",\"AccentColor\":\"#5dff6a\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ff5a2e\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"regions\",\"TileColor\":\"#20202a\",\"TileVariation\":0.45,\"TileScale\":0.95,\"Size\":0.7,\"Jets\":0,\"Tracks\":0.5,\"BarHeight\":0.3,\"Curl\":true,\"Chambers\":3,\"Seed\":4}}"
+ },
+ {
+  "name": "08-paper",
+  "title": "Paper",
+  "metadata": "{\"generator\":\"collision\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"flat\",\"Background\":\"#f2ead8\",\"Scale\":1.8,\"LineWeight\":1.3,\"BaseColor\":\"#16213f\",\"AccentColor\":\"#cf2f1f\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"SecondColor\":\"#0a6a72\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Size\":0.7,\"Jets\":0,\"Tracks\":0.5,\"BarHeight\":0.3,\"Curl\":true,\"Chambers\":3,\"Seed\":2}}"
+ }
+]

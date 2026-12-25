@@ -55,6 +55,8 @@ that setting is a cleared checkbox or 0.
     whether the page has the light and the picture. static/views.js runs them.
   - viewSwitch renders the switch between the flat preview and the screen preview,
     which static/views.js runs.
+  - screenLooks renders the buttons that set all of the screen settings at once, which
+    static/looks.js runs. Its argument is the page data.
   - screenSettings renders the sections with the settings of the screen view,
     which are the fields of screen.Options.
 
@@ -184,6 +186,20 @@ accentGlowLabel, which label the checkbox that enables the glow.
         <div class="group-notice" data-views="design"><span>The flat preview does not show these settings.</span><button type="button" class="secondary small" id="showScreenButton">Preview the screen</button></div>{{end}}
 
 {{define "lightOnlyField"}}<div class="field check-field"><input id="lightOnly" type="checkbox" autocomplete="off"><label for="lightOnly">Preview only the light</label></div>{{end}}
+
+{{define "screenLooks"}}
+        <section class="section">
+        <div class="section-title">Look</div>
+        <div class="looks" id="screenLooks" role="group" aria-label="Look">
+          {{- range .Looks}}
+          <button type="button" class="look" title="{{.Hint}}" aria-pressed="false">{{.Label}}</button>
+          {{- end}}
+        </div>
+        <div class="hint">A look sets everything under Glow and exposure, Picture tube, and Glass and camera, except for the pattern number. The brightness of the parts stays.</div>
+        </section>{{end}}
+
+{{/* screenLookData sends the looks to static/looks.js. */}}
+{{define "screenLookData"}}<script type="application/json" id="screenLookData">{{.Looks}}</script>{{end}}
 
 {{define "screenSettings"}}
         <section class="section">

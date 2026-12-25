@@ -1,0 +1,82 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":42,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#3DDC97\",\"AccentColor\":\"#FF2E63\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":42}}"
+ },
+ {
+  "name": "02-neon",
+  "title": "Neon",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":42,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":42}}"
+ },
+ {
+  "name": "03-network",
+  "title": "Network",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":7,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#120824\",\"BaseColor\":\"#b967ff\",\"AccentColor\":\"#ff6ad5\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":4,\"Walls\":3,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":4,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":7}}"
+ },
+ {
+  "name": "04-sprawl",
+  "title": "Sprawl",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":8,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#8fa8ff\",\"AccentColor\":\"#ff6a3d\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":8,\"Walls\":2,\"GatesPerWall\":3,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":3,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":8}}"
+ },
+ {
+  "name": "05-fortress",
+  "title": "Fortress",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ffb347\",\"AccentColor\":\"#39d0ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":8,\"GatesPerWall\":1,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":5}}"
+ },
+ {
+  "name": "06-labyrinth",
+  "title": "Labyrinth",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":6,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.08,\"ComponentStrokeWidth\":0.004,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.004,\"TraceSpacing\":0.01,\"NodeRadius\":0.005,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":6,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.3,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":6}}"
+ },
+ {
+  "name": "07-blocks",
+  "title": "Blocks",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":9,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff8a3d\",\"AccentColor\":\"#c64bff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":2,\"GatesPerWall\":3,\"WallLines\":3,\"CorridorStep\":4,\"Straightness\":0.6,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":9}}"
+ },
+ {
+  "name": "08-flat-orientation",
+  "title": "Flat orientation",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":21,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#7cf7c4\",\"AccentColor\":\"#f7e65c\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":2,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":2,\"TrunksPerVault\":3,\"TrunkLines\":2,\"Seed\":21}}"
+ },
+ {
+  "name": "09-blueprint",
+  "title": "Blueprint",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0e2a5c\",\"BaseColor\":\"#dfe9ff\",\"AccentColor\":\"#ffffff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":true,\"GridColor\":\"#2a4f8f\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":2,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":4}}"
+ },
+ {
+  "name": "10-no-intrusion",
+  "title": "No intrusion route",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":11,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#111315\",\"BaseColor\":\"#9aa3ad\",\"AccentColor\":\"#ffffff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":3,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":0,\"TrunksPerVault\":4,\"TrunkLines\":3,\"Seed\":11}}"
+ },
+ {
+  "name": "11-straightness-0",
+  "title": "Straightness 0",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#3ddc97\",\"AccentColor\":\"#ff2e63\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":17}}"
+ },
+ {
+  "name": "11-straightness-0.5",
+  "title": "Straightness 0.5",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#3ddc97\",\"AccentColor\":\"#ff2e63\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.5,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":17}}"
+ },
+ {
+  "name": "11-straightness-1",
+  "title": "Straightness 1",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#3ddc97\",\"AccentColor\":\"#ff2e63\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":1,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":1,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":17}}"
+ },
+ {
+  "name": "12-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#3ddc97\",\"AccentColor\":\"#ff2e63\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"VaultCount\":3,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":17}}"
+ },
+ {
+  "name": "13-holo",
+  "title": "Holo tiles",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#07070c\",\"BaseColor\":\"#22e6a8\",\"AccentColor\":\"#ff2e63\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.7,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.6,\"TileDamage\":0.3,\"VaultCount\":1,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":17}}"
+ },
+ {
+  "name": "14-schematic",
+  "title": "Schematic frame",
+  "metadata": "{\"generator\":\"vault\",\"algorithmVersion\":5,\"seed\":3,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"Scale\":1.5,\"LineWeight\":1.8,\"BaseColor\":\"#39d98a\",\"AccentColor\":\"#ff3b5c\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.2,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.7,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.4,\"TileDamage\":0.2,\"Frame\":\"schematic\",\"VaultCount\":4,\"Walls\":4,\"GatesPerWall\":2,\"WallLines\":3,\"CorridorStep\":2,\"Straightness\":0.6,\"IntrusionRoutes\":1,\"TrunksPerVault\":2,\"TrunkLines\":2,\"Seed\":3}}"
+ }
+]

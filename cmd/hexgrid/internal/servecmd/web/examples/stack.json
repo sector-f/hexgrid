@@ -1,0 +1,57 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":42,\"options\":{\"Width\":8,\"Height\":12,\"Orientation\":\"flat\",\"Background\":\"none\",\"BaseColor\":\"#7B5CF0\",\"AccentColor\":\"#2FD6A3\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"auto\",\"LayerCount\":5,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":42}}"
+ },
+ {
+  "name": "02-tower",
+  "title": "Tower",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":8,\"Height\":12,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.015,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"tower\",\"LayerCount\":5,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":2}}"
+ },
+ {
+  "name": "03-tiles",
+  "title": "Tiles",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":8,\"Height\":12,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a48bff\",\"AccentColor\":\"#3df2b4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.015,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"tiles\",\"LayerCount\":5,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":2}}"
+ },
+ {
+  "name": "04-stairs",
+  "title": "Stairs",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":12,\"Height\":12,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"Scale\":1.2,\"BaseColor\":\"#f2c14e\",\"AccentColor\":\"#ff4d3d\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.015,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"stairs\",\"LayerCount\":5,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":3}}"
+ },
+ {
+  "name": "05-pyramid",
+  "title": "Pyramid",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":8,\"Height\":12,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff8a3d\",\"AccentColor\":\"#39d0ff\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.015,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"pyramid\",\"LayerCount\":5,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":3}}"
+ },
+ {
+  "name": "06-pair",
+  "title": "Pair",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":8,\"Height\":12,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#e8f06b\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.015,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"pair\",\"LayerCount\":5,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":3}}"
+ },
+ {
+  "name": "07-slabs",
+  "title": "Slabs",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":8,\"Height\":12,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff5c8a\",\"AccentColor\":\"#ffd23f\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.015,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"slabs\",\"LayerCount\":6,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":2}}"
+ },
+ {
+  "name": "08-shaded-poster",
+  "title": "Shaded poster",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"Scale\":2,\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.015,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"regions\",\"TileColor\":\"#20202a\",\"TileVariation\":0.45,\"TileScale\":0.95,\"Structure\":\"tower\",\"LayerCount\":6,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":5}}"
+ },
+ {
+  "name": "09-paper-schematic",
+  "title": "Paper schematic",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":7,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"flat\",\"Background\":\"#f5eedf\",\"Scale\":2,\"LineWeight\":1.5,\"BaseColor\":\"#0a4a52\",\"AccentColor\":\"#d63f17\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Frame\":\"schematic\",\"Structure\":\"pyramid\",\"LayerCount\":5,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":7}}"
+ },
+ {
+  "name": "10-wallpaper",
+  "title": "Wallpaper",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":16,\"Height\":9,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a48bff\",\"AccentColor\":\"#3df2b4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.015,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":true,\"GridColor\":\"#2a2450\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"pair\",\"LayerCount\":3,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":2}}"
+ },
+ {
+  "name": "11-back-patch",
+  "title": "Back patch",
+  "metadata": "{\"generator\":\"stack\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":11,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BottomWidth\":9.5,\"Scale\":2,\"LineWeight\":1.25,\"BaseColor\":\"#e8e4d8\",\"AccentColor\":\"#ff3b30\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.013,\"TraceSpacing\":0.02,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Structure\":\"tower\",\"LayerCount\":4,\"LinkCount\":7,\"ProcessorWeight\":2,\"MemoryWeight\":2,\"BlockWeight\":3,\"HeatWeight\":2,\"RibbonWeight\":2,\"MeshWeight\":2,\"RoutingWeight\":2,\"Seed\":1}}"
+ }
+]

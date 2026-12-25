@@ -1,0 +1,62 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":42,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#D6336C\",\"AccentColor\":\"#F2C230\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":2,\"MaxChips\":8,\"MinChipSize\":2,\"MaxChipSize\":6,\"ConnectorCount\":2,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.2,\"Seed\":42}}"
+ },
+ {
+  "name": "02-neon",
+  "title": "Neon",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":12,\"Height\":9,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff2e63\",\"AccentColor\":\"#ffe14c\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":2,\"MaxChips\":8,\"MinChipSize\":2,\"MaxChipSize\":6,\"ConnectorCount\":2,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.2,\"Seed\":3}}"
+ },
+ {
+  "name": "03-one-chip",
+  "title": "One chip",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ffb02e\",\"AccentColor\":\"#3df2ff\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":1,\"MaxChips\":1,\"MinChipSize\":6,\"MaxChipSize\":6,\"ConnectorCount\":2,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.35,\"Seed\":6}}"
+ },
+ {
+  "name": "04-many-chips",
+  "title": "Many chips",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":8,\"options\":{\"Width\":12,\"Height\":9,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff5a36\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":14,\"MaxChips\":14,\"MinChipSize\":2,\"MaxChipSize\":4,\"ConnectorCount\":2,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.3,\"Seed\":8}}"
+ },
+ {
+  "name": "05-connectors",
+  "title": "Connectors",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#b56cff\",\"AccentColor\":\"#7dff6a\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":2,\"MaxChips\":8,\"MinChipSize\":2,\"MaxChipSize\":6,\"ConnectorCount\":8,\"MinPadSpacing\":5,\"MaxPadSpacing\":9,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.2,\"Seed\":4}}"
+ },
+ {
+  "name": "06-straight",
+  "title": "Straight",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#4c9be8\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":2,\"MaxChips\":8,\"MinChipSize\":2,\"MaxChipSize\":6,\"ConnectorCount\":2,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0,\"MaxTraceLines\":4,\"AccentShare\":0.2,\"Seed\":5}}"
+ },
+ {
+  "name": "07-territories-poster",
+  "title": "Territories poster",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":11,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"Scale\":2,\"BaseColor\":\"#3ddc97\",\"AccentColor\":\"#ff9d2e\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"regions\",\"TileColor\":\"#20202a\",\"TileVariation\":0.45,\"TileScale\":0.95,\"MinChips\":4,\"MaxChips\":8,\"MinChipSize\":2,\"MaxChipSize\":6,\"ConnectorCount\":2,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.2,\"Seed\":11}}"
+ },
+ {
+  "name": "08-paper-schematic",
+  "title": "Paper schematic",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":9,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"pointy\",\"Background\":\"#f5eedf\",\"Scale\":2,\"LineWeight\":1.4,\"BaseColor\":\"#0a4a52\",\"AccentColor\":\"#d63f17\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Frame\":\"schematic\",\"MinChips\":3,\"MaxChips\":8,\"MinChipSize\":2,\"MaxChipSize\":6,\"ConnectorCount\":2,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.2,\"Seed\":9}}"
+ },
+ {
+  "name": "09-wallpaper",
+  "title": "Wallpaper",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":16,\"Height\":9,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff2e63\",\"AccentColor\":\"#3df2ff\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":5,\"MaxChips\":8,\"MinChipSize\":2,\"MaxChipSize\":6,\"ConnectorCount\":2,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.2,\"Seed\":2}}"
+ },
+ {
+  "name": "10-back-patch",
+  "title": "Back patch",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":11,\"Height\":14,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BottomWidth\":9.5,\"Scale\":2,\"LineWeight\":1.1,\"BaseColor\":\"#e8e4d8\",\"AccentColor\":\"#ff3b30\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":1,\"MaxChips\":3,\"MinChipSize\":2,\"MaxChipSize\":6,\"ConnectorCount\":0,\"MinPadSpacing\":3,\"MaxPadSpacing\":5,\"PartShare\":0.07,\"Wander\":0.5,\"MaxTraceLines\":3,\"AccentShare\":0.2,\"Seed\":1}}"
+ },
+ {
+  "name": "11-short-tree",
+  "title": "Short tree",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff5a2a\",\"AccentColor\":\"#2fd86a\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":1,\"MaxChips\":1,\"MinChipSize\":8,\"MaxChipSize\":11,\"ConnectorCount\":2,\"MinPadSpacing\":4,\"MaxPadSpacing\":6,\"PartShare\":0,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0,\"Reach\":0.42,\"FilledChips\":true,\"RingCount\":5,\"Scatter\":0.5,\"Seed\":3}}"
+ },
+ {
+  "name": "12-several-short-trees",
+  "title": "Several short trees",
+  "metadata": "{\"generator\":\"breakout\",\"algorithmVersion\":1,\"seed\":7,\"options\":{\"Width\":16,\"Height\":9,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff3a94\",\"AccentColor\":\"#7f74ff\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.01,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.011,\"TraceSpacing\":0.025,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"MinChips\":4,\"MaxChips\":6,\"MinChipSize\":3,\"MaxChipSize\":8,\"ConnectorCount\":2,\"MinPadSpacing\":4,\"MaxPadSpacing\":6,\"PartShare\":0,\"Wander\":0.5,\"MaxTraceLines\":4,\"AccentShare\":0.3,\"Reach\":0.3,\"FilledChips\":true,\"RingCount\":5,\"Scatter\":0.5,\"Seed\":7}}"
+ }
+]

@@ -1,0 +1,112 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":1}}"
+ },
+ {
+  "name": "02-dark",
+  "title": "Dark background",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":1}}"
+ },
+ {
+  "name": "03-no-traces",
+  "title": "No traces",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":false,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":1}}"
+ },
+ {
+  "name": "04-swarm",
+  "title": "Swarm",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":16,\"LargeClusters\":0,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":90,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":4}}"
+ },
+ {
+  "name": "05-colony",
+  "title": "Colony",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":3,\"LargeClusters\":3,\"MinLargeClusterCells\":500,\"MaxLargeClusterCells\":800,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":5}}"
+ },
+ {
+  "name": "06-honey",
+  "title": "Honey",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":0,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":6}}"
+ },
+ {
+  "name": "07-halftone",
+  "title": "Halftone",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":0,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":6}}"
+ },
+ {
+  "name": "08-outbreak",
+  "title": "Outbreak",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":8,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":4,\"InfectionFraction\":0.6,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":8}}"
+ },
+ {
+  "name": "09-wide-ribbons",
+  "title": "Wide ribbons",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":9,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":8,\"RibbonLines\":1,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":9}}"
+ },
+ {
+  "name": "10-flat-orientation",
+  "title": "Flat orientation",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":10,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":10}}"
+ },
+ {
+  "name": "11-blueprint",
+  "title": "Blueprint",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":11,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0e2a5c\",\"BaseColor\":\"#dfe9ff\",\"AccentColor\":\"#ffffff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":11}}"
+ },
+ {
+  "name": "12-synthwave",
+  "title": "Synthwave",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":12,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#120824\",\"BaseColor\":\"#b967ff\",\"AccentColor\":\"#ff6ad5\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":12}}"
+ },
+ {
+  "name": "13-fine",
+  "title": "Fine",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":13,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":600,\"MaxLargeClusterCells\":900,\"MinClusterCells\":40,\"MaxClusterCells\":150,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.08,\"Grout\":0.012,\"ComponentStrokeWidth\":0.004,\"TraceStrokeWidth\":0.004,\"TraceSpacing\":0.012,\"Seed\":13}}"
+ },
+ {
+  "name": "14-grout-0.006",
+  "title": "Grout 0.006",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":14,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":false,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.006,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":14}}"
+ },
+ {
+  "name": "14-grout-0.012",
+  "title": "Grout 0.012",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":14,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":false,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":14}}"
+ },
+ {
+  "name": "14-grout-0.024",
+  "title": "Grout 0.024",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":14,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":false,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.024,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":14}}"
+ },
+ {
+  "name": "15-loops-0.25",
+  "title": "Loop fill 0.25",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0.25,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":1}}"
+ },
+ {
+  "name": "15-loops-0.5",
+  "title": "Loop fill 0.5",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0.5,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":1}}"
+ },
+ {
+  "name": "15-loops-1",
+  "title": "Loop fill 1",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":1,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":1}}"
+ },
+ {
+  "name": "16-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":1,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":1}}"
+ },
+ {
+  "name": "16-narrow-bottom-flat",
+  "title": "Narrower bottom, flat orientation",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":10,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":1,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":10}}"
+ },
+ {
+  "name": "17-holo",
+  "title": "Holo tiles",
+  "metadata": "{\"generator\":\"hive\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#f2b035\",\"AccentColor\":\"#ff2e63\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.16,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.41,\"AccentGlowStyle\":\"laser\",\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.5,\"TileDamage\":0.2,\"ClusterCount\":8,\"LargeClusters\":2,\"MinLargeClusterCells\":260,\"MaxLargeClusterCells\":420,\"MinClusterCells\":20,\"MaxClusterCells\":70,\"HoneyWeight\":1,\"HalftoneWeight\":1,\"HalftoneMinScale\":0.3,\"HoneyFill\":0.45,\"FringeRings\":2,\"InfectedClusters\":1,\"InfectionFraction\":0.35,\"Traces\":true,\"RibbonTraces\":4,\"RibbonLines\":2,\"LoopFill\":0,\"LoopLines\":3,\"Pitch\":0.12,\"Grout\":0.012,\"ComponentStrokeWidth\":0.006,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.018,\"Seed\":2}}"
+ }
+]

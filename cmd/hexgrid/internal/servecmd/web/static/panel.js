@@ -377,7 +377,7 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
 
   let remembered = null;
   try { remembered = sessionStorage.getItem(storageKey); } catch (error) { /* The page works without storage. */ }
-  show(remembered ?? (tabs.find(tab => tab.dataset.group === 'shape') ?? tabs[0]).dataset.group);
+  show(remembered ?? tabs[0].dataset.group);
 
   // The panel repeats the last sync when another group appears.
   const syncAndRemember = rules => {

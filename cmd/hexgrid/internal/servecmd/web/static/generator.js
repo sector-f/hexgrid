@@ -2,12 +2,15 @@ import { addressSettings, settingsAddress } from './address.js';
 import { download, svgBlob } from './download.js';
 import { openInEditor } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
+import { createGallery } from './gallery.js';
 import { createHistory } from './history.js';
 import { fillInput, readInput } from './inputs.js';
+import { createLooks } from './looks.js';
 import { createOpenButton, takePassedDesign } from './open.js';
 import { createPanel, typesText } from './panel.js';
 import { applyColorPreset, showBackground, showCurrentPreset } from './presets.js';
 import { syncTileInputs } from './tiles.js';
+import { createVariations } from './variations.js';
 import { createViews } from './views.js';
 import { zoomImage } from './zoom.js';
 
@@ -121,7 +124,24 @@ export function createGeneratorPage(page) {
     page: name
   });
 
+  const looks = createLooks({
+    inputs: optionInputs.filter(input => input.name.startsWith('Screen.')),
+    chosen: () => {
+      changedInput = null;
+      // The flat preview would not show the look.
+      if (views.current() === 'design') {
+        views.set('screen');
+        syncControls();
+        history.record();
+      } else {
+        refresh();
+      }
+    }
+  });
+
   function syncControls() {
+    variations.close();
+    looks.sync();
     backgroundColorField.hidden = backgroundMode.value !== 'custom';
     showCurrentPreset(page.presetInputs);
     panel.sync(() => {
@@ -313,10 +333,22 @@ export function createGeneratorPage(page) {
   }
 
   function newDesign() {
+    variations.close();
     seedInput.value = randomSeed();
     changedInput = null;
     refresh();
   }
+
+  const variations = createVariations({
+    render: (seed, signal) => request({ ...collectOptions(), Seed: seed }, signal),
+    randomSeed,
+    choose: seed => {
+      seedInput.value = seed;
+      seedSet.checked = true;
+      changedInput = null;
+      refresh();
+    }
+  });
 
   form.addEventListener('submit', event => event.preventDefault());
   // The color preset can change the inputs only after the change event.
@@ -353,6 +385,7 @@ export function createGeneratorPage(page) {
     }
   });
 
+  createGallery({ generator: name, open: openDesign, setStatus });
   createOpenButton({ open: openDesign, canOpen: generator => generator === name, setStatus });
 
   saveButton.addEventListener('click', () => {
@@ -373,7 +406,7 @@ export function createGeneratorPage(page) {
   zoomImage(document.getElementById('canvas'), preview);
   applyDefaults();
   panel.captureDefaults();
-  usual = collectOptions();
+  usual = { ...defaults, ...collectOptions() };
   const saved = savedSettings();
   if (saved) showSettings(saved);
   history.record();

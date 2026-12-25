@@ -57,6 +57,8 @@ type pageData struct {
 	Editor generatorPage
 	// Views reports whether the page can show the light view and the screen view.
 	Views bool
+	// Looks lists the looks of the screen view.
+	Looks []screenLook
 	// Defaults is the default request of the page's API. A generator page
 	// fills its inputs from it, and the editor starts with it if the browser
 	// has no saved layout.
@@ -151,6 +153,8 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("POST /api/pulse/generate", handlePulseGenerate)
 	mux.HandleFunc("POST /api/virus/generate", handleVirusGenerate)
 	mux.HandleFunc("POST /api/{generator}/open", handleOpen)
+	mux.HandleFunc("GET /api/{generator}/examples", handleExamples)
+	mux.HandleFunc("GET /examples/{generator}/{name}", handleExamplePicture)
 	mux.HandleFunc("POST /api/editor/render", handleEditorRender)
 	mux.HandleFunc("POST /api/editor/import", handleEditorImport)
 	return mux
@@ -188,6 +192,7 @@ func servePage(w http.ResponseWriter, page *template.Template, presets []colorPr
 		Categories: generatorCategories,
 		Editor:     editorPage,
 		Views:      views,
+		Looks:      screenLooks,
 		Defaults:   defaults,
 	}); err != nil {
 		log.Printf("render %s template: %v", page.Name(), err)

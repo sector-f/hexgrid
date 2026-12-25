@@ -278,6 +278,7 @@ func handleEditorPage(w http.ResponseWriter, r *http.Request) {
 		Categories: generatorCategories,
 		Editor:     editorPage,
 		Views:      true,
+		Looks:      screenLooks,
 		Defaults:   defaultEditorRenderRequest(),
 	}
 	if err := editorTemplate.Execute(w, data); err != nil {

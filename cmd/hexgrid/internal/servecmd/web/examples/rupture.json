@@ -1,0 +1,42 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"rupture\",\"algorithmVersion\":1,\"seed\":42,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"none\",\"BaseColor\":\"#22C4D6\",\"AccentColor\":\"#FF3A30\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"SecondColor\":\"#FFB43A\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.015,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.015,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"auto\",\"Count\":0,\"Size\":0.4,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"SecondShare\":0.12,\"Splinters\":0.5,\"Seed\":42}}"
+ },
+ {
+  "name": "02-cluster",
+  "title": "Cluster",
+  "metadata": "{\"generator\":\"rupture\",\"algorithmVersion\":1,\"seed\":9,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#7f74ff\",\"AccentColor\":\"#ff3a94\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#35e6e0\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.015,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.015,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"cluster\",\"Count\":1,\"Size\":0.4,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"SecondShare\":0.12,\"Splinters\":0.5,\"Seed\":9}}"
+ },
+ {
+  "name": "03-tear",
+  "title": "Tear",
+  "metadata": "{\"generator\":\"rupture\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#3a8dff\",\"AccentColor\":\"#ff7a1a\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#7ff0ff\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.015,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.015,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"tear\",\"Count\":1,\"Size\":0.4,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"SecondShare\":0.12,\"Splinters\":0.5,\"Seed\":2}}"
+ },
+ {
+  "name": "04-several-tears",
+  "title": "Several tears",
+  "metadata": "{\"generator\":\"rupture\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#2fd86a\",\"AccentColor\":\"#ff5a1f\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#d2ffb4\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.015,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.015,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"tear\",\"Count\":3,\"Size\":0.4,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"SecondShare\":0.12,\"Splinters\":0.5,\"Seed\":5}}"
+ },
+ {
+  "name": "05-wide-spacing",
+  "title": "Wide spacing",
+  "metadata": "{\"generator\":\"rupture\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#22C4D6\",\"AccentColor\":\"#FF3A30\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#FFB43A\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.015,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.015,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"cluster\",\"Count\":1,\"Size\":0.4,\"MinLineSpacing\":6,\"MaxLineSpacing\":6,\"SecondShare\":0.12,\"Splinters\":0.5,\"Seed\":2}}"
+ },
+ {
+  "name": "06-large-cluster",
+  "title": "Large cluster",
+  "metadata": "{\"generator\":\"rupture\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"pointy\",\"Background\":\"#07070f\",\"BaseColor\":\"#ffa62e\",\"AccentColor\":\"#ff3322\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ffe08a\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.015,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.015,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"cluster\",\"Count\":1,\"Size\":0.8,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"SecondShare\":0.12,\"Splinters\":0.5,\"Seed\":4}}"
+ },
+ {
+  "name": "07-wallpaper",
+  "title": "Wallpaper",
+  "metadata": "{\"generator\":\"rupture\",\"algorithmVersion\":1,\"seed\":11,\"options\":{\"Width\":16,\"Height\":9,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#22C4D6\",\"AccentColor\":\"#FF3A30\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#FFB43A\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.015,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.015,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"regions\",\"TileColor\":\"#20202a\",\"TileVariation\":0.45,\"TileScale\":0.95,\"Kind\":\"cluster\",\"Count\":4,\"Size\":0.4,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"SecondShare\":0.12,\"Splinters\":0.5,\"Seed\":11}}"
+ },
+ {
+  "name": "08-paper",
+  "title": "Paper",
+  "metadata": "{\"generator\":\"rupture\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"flat\",\"Background\":\"#f2ead8\",\"Scale\":1.8,\"LineWeight\":1.3,\"BaseColor\":\"#16213f\",\"AccentColor\":\"#cf2f1f\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"SecondColor\":\"#0a6a72\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.015,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.015,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"tear\",\"Count\":1,\"Size\":0.4,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"SecondShare\":0.12,\"Splinters\":0.5,\"Seed\":6}}"
+ }
+]

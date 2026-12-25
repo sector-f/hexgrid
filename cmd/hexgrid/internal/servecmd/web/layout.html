@@ -79,6 +79,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
       <input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false" autocomplete="off">
       <label class="lock" title="Locked: the seed stays while you change settings. Unlocked: every change also picks a new seed."><input id="seedSet" type="checkbox" checked autocomplete="off" aria-label="Keep the seed while changing settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M5.5 11h13v9h-13z"/></svg></label>
       <button id="newImageButton" type="button" title="{{template "newImageLabel"}} (N)">New</button>
+      <button id="variationsButton" type="button" class="secondary" title="Compare the same settings with nine other seeds" aria-expanded="false" aria-controls="variations">Variations</button>
     </div>
     <div class="header-actions">
       {{- template "openButton"}}
@@ -102,6 +103,11 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
       <form id="optionsForm" autocomplete="off">
         <div class="settings-group" data-group="start" data-title="Start">
           <p class="lead">{{template "subtitle"}}</p>
+          <section class="section">
+          <div class="section-title">Examples</div>
+          <div class="hint">An example replaces all of the settings. Undo brings yours back.</div>
+          <div id="examples" class="examples"></div>
+          </section>
           <section class="section">
           <div class="section-title">This page</div>
           <p class="hint">The page remembers your settings, and its address holds them, so you can bookmark or share a design.</p>
@@ -147,6 +153,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         {{- if .Views}}
         <div class="settings-group" data-group="screen" data-title="Screen" hidden>
         {{- template "viewNotice"}}
+        {{- template "screenLooks" .}}
         <section class="section">
         <div class="section-title">Brightness of the parts</div>
         <div class="fields">
@@ -172,10 +179,21 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="empty" id="emptyState">{{template "emptyState"}}</div>
         <img id="preview" alt="{{template "previewAlt"}}" hidden>
       </div>
+      <div class="variations" id="variations" hidden>
+        <div class="variations-bar">
+          <span>The same settings with other seeds. Pick one.</span>
+          <button id="moreVariations" type="button" class="secondary small">More</button>
+          <button id="closeVariations" type="button" class="secondary small">Close</button>
+        </div>
+        <div class="variation-grid" id="variationGrid"></div>
+      </div>
     </section>
   </main>
 
   {{template "colorPresetData" .}}
+  {{- if .Views}}
+  {{template "screenLookData" .}}
+  {{- end}}
   <script type="application/json" id="generatorDefaults">{{.Defaults}}</script>
   <script src="/static/buttons.js"></script>
   <script type="module" src="/static/{{.Page}}.js"></script>

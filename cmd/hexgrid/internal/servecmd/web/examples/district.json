@@ -1,0 +1,82 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":42,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#396CF8\",\"AccentColor\":\"#E0399A\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":42}}"
+ },
+ {
+  "name": "02-neon",
+  "title": "Neon",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":42,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":42}}"
+ },
+ {
+  "name": "03-downtown",
+  "title": "Downtown",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":7,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#7cf7c4\",\"AccentColor\":\"#f7e65c\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":16,\"BorderLines\":3,\"BorderStep\":3,\"GridWeight\":6,\"HubWeight\":2,\"IndustrialWeight\":0,\"ParkWeight\":0,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":7}}"
+ },
+ {
+  "name": "04-sprawl",
+  "title": "Sprawl",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":1234,\"options\":{\"Width\":16,\"Height\":10,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#8fa8ff\",\"AccentColor\":\"#ff6a3d\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":22,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":1,\"HubWeight\":1,\"IndustrialWeight\":1,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":1234}}"
+ },
+ {
+  "name": "05-flat-orientation",
+  "title": "Flat orientation",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":99,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ffb347\",\"AccentColor\":\"#39d0ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":99}}"
+ },
+ {
+  "name": "06-parks-and-hubs",
+  "title": "Parks and hubs",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#07140d\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#e8f06b\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":1,\"HubWeight\":3,\"IndustrialWeight\":1,\"ParkWeight\":3,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":5}}"
+ },
+ {
+  "name": "07-industrial",
+  "title": "Industrial",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":11,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff8a3d\",\"AccentColor\":\"#c64bff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":7,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":0,\"HubWeight\":0,\"IndustrialWeight\":1,\"ParkWeight\":0,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":11}}"
+ },
+ {
+  "name": "08-blueprint",
+  "title": "Blueprint",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":3,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0e2a5c\",\"BaseColor\":\"#dfe9ff\",\"AccentColor\":\"#ffffff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":true,\"GridColor\":\"#2a4f8f\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":1,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":3}}"
+ },
+ {
+  "name": "09-border-step-1",
+  "title": "Border step 1",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":21,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":1,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":21}}"
+ },
+ {
+  "name": "09-border-step-2",
+  "title": "Border step 2",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":21,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":2,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":21}}"
+ },
+ {
+  "name": "09-border-step-3",
+  "title": "Border step 3",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":21,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":21}}"
+ },
+ {
+  "name": "09-border-step-4",
+  "title": "Border step 4",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":21,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":4,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":21}}"
+ },
+ {
+  "name": "10-large-pitch",
+  "title": "Larger pitch",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":8,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.32,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.036,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":6,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":8}}"
+ },
+ {
+  "name": "11-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":8,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":8}}"
+ },
+ {
+  "name": "12-holo",
+  "title": "Holo tiles",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":3,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.16,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.41,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.5,\"TileDamage\":0.2,\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":3}}"
+ },
+ {
+  "name": "13-hud",
+  "title": "HUD frame",
+  "metadata": "{\"generator\":\"district\",\"algorithmVersion\":2,\"seed\":5,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"Scale\":2.4,\"LineWeight\":2,\"BaseColor\":\"#ffb000\",\"AccentColor\":\"#ff4d2e\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.2,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.22,\"ComponentStrokeWidth\":0.008,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.007,\"TraceSpacing\":0.026,\"NodeRadius\":0.012,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"shield\",\"TileOpacity\":0.4,\"Frame\":\"hud\",\"DistrictCount\":9,\"BorderLines\":2,\"BorderStep\":3,\"GridWeight\":4,\"HubWeight\":2,\"IndustrialWeight\":2,\"ParkWeight\":1,\"BuildingDensity\":0.55,\"MinStreetSpacing\":2,\"MaxStreetSpacing\":4,\"Seed\":5}}"
+ }
+]

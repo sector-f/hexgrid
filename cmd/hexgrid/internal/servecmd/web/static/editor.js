@@ -2,6 +2,7 @@ import { download, svgBlob } from './download.js';
 import { editorImportKey } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { fillInput, readInput } from './inputs.js';
+import { createLooks } from './looks.js';
 import { createOpenButton } from './open.js';
 import { createPanel } from './panel.js';
 import { applyColorPreset, colorPresets, showBackground } from './presets.js';
@@ -165,6 +166,15 @@ const views = createViews({
 
 // frameSettings runs the frame menu and the labels of the frame.
 const frameSettings = createFrameSettings({ changed: () => settingsChanged() });
+
+const looks = createLooks({
+  inputs: screenInputs,
+  chosen: () => {
+    settingsChanged();
+    // The flat preview would not show the look.
+    if (views.current() === 'design') views.set('screen');
+  }
+});
 
 const panel = createPanel({
   form: el('panelBody'),
@@ -1338,6 +1348,7 @@ function syncPanel() {
   el('colorPreset').value = colorPresets.find(preset => preset.background === background
     && same(preset.grid, el('gridColor').value) && same(preset.base, doc.layers[0].color)
     && (!doc.layers[1] || same(preset.accent, doc.layers[1].color)))?.name ?? '';
+  looks.sync();
   panel.sync(() => {
     syncTiles();
     el('labelColor').disabled = !el('labelColorEnabled').checked;

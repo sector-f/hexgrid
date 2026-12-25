@@ -1,0 +1,42 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"landscape\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":6,\"Orientation\":\"pointy\",\"Background\":\"none\",\"LandColor\":\"#F2B035\",\"WaterColor\":\"#3DF2FF\",\"SkyColor\":\"#8C7BFF\",\"SunColor\":\"#FFF4D6\",\"LandGlow\":false,\"WaterGlow\":false,\"SkyGlow\":false,\"SunGlow\":true,\"GlowBlurRadius\":0.03,\"GlowOpacity\":0.35,\"WorldWidth\":40,\"WorldHeight\":40,\"FeatureSize\":8,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"Relief\":2500,\"WaterFraction\":0.2,\"Island\":0,\"MinLakeArea\":0.5,\"Detail\":250,\"DetailSize\":0.8,\"Waves\":0.1,\"CameraX\":0,\"CameraY\":0,\"CameraHeight\":1000,\"CameraHeading\":0,\"CameraTilt\":-6,\"FieldOfView\":60,\"SunAzimuth\":270,\"SunElevation\":20,\"SunSize\":2.5,\"HazeDistance\":20,\"HazeLevels\":8,\"HalftoneMinScale\":0.15,\"Samples\":3,\"Pitch\":0.05,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"Seed\":1}}"
+ },
+ {
+  "name": "02-dark",
+  "title": "Dark background",
+  "metadata": "{\"generator\":\"landscape\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":6,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"LandColor\":\"#F2B035\",\"WaterColor\":\"#3DF2FF\",\"SkyColor\":\"#8C7BFF\",\"SunColor\":\"#FFF4D6\",\"LandGlow\":false,\"WaterGlow\":false,\"SkyGlow\":false,\"SunGlow\":true,\"GlowBlurRadius\":0.03,\"GlowOpacity\":0.35,\"WorldWidth\":40,\"WorldHeight\":40,\"FeatureSize\":8,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"Relief\":2500,\"WaterFraction\":0.2,\"Island\":0,\"MinLakeArea\":0.5,\"Detail\":250,\"DetailSize\":0.8,\"Waves\":0.1,\"CameraX\":0,\"CameraY\":0,\"CameraHeight\":1000,\"CameraHeading\":0,\"CameraTilt\":-6,\"FieldOfView\":60,\"SunAzimuth\":270,\"SunElevation\":20,\"SunSize\":2.5,\"HazeDistance\":20,\"HazeLevels\":8,\"HalftoneMinScale\":0.15,\"Samples\":3,\"Pitch\":0.05,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"Seed\":1}}"
+ },
+ {
+  "name": "03-island-sunset",
+  "title": "Island at sunset",
+  "metadata": "{\"generator\":\"landscape\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":10,\"Height\":6,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"LandColor\":\"#F2B035\",\"WaterColor\":\"#3DF2FF\",\"SkyColor\":\"#8C7BFF\",\"SunColor\":\"#FFF4D6\",\"LandGlow\":false,\"WaterGlow\":false,\"SkyGlow\":false,\"SunGlow\":true,\"GlowBlurRadius\":0.03,\"GlowOpacity\":0.35,\"WorldWidth\":40,\"WorldHeight\":40,\"FeatureSize\":8,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"Relief\":2500,\"WaterFraction\":0.2,\"Island\":1,\"MinLakeArea\":0.5,\"Detail\":250,\"DetailSize\":0.8,\"Waves\":0.1,\"CameraX\":0,\"CameraY\":-13,\"CameraHeight\":400,\"CameraHeading\":180,\"CameraTilt\":-3,\"FieldOfView\":60,\"SunAzimuth\":190,\"SunElevation\":5,\"SunSize\":2.5,\"HazeDistance\":20,\"HazeLevels\":8,\"HalftoneMinScale\":0.15,\"Samples\":3,\"Pitch\":0.05,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"Seed\":3}}"
+ },
+ {
+  "name": "04-lakes-from-above",
+  "title": "Lakes from above",
+  "metadata": "{\"generator\":\"landscape\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":6,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"LandColor\":\"#F2B035\",\"WaterColor\":\"#3DF2FF\",\"SkyColor\":\"#8C7BFF\",\"SunColor\":\"#FFF4D6\",\"LandGlow\":false,\"WaterGlow\":false,\"SkyGlow\":false,\"SunGlow\":true,\"GlowBlurRadius\":0.03,\"GlowOpacity\":0.35,\"WorldWidth\":40,\"WorldHeight\":40,\"FeatureSize\":8,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"Relief\":2500,\"WaterFraction\":0.2,\"Island\":0,\"MinLakeArea\":0.2,\"Detail\":250,\"DetailSize\":0.8,\"Waves\":0.1,\"CameraX\":0,\"CameraY\":0,\"CameraHeight\":4000,\"CameraHeading\":0,\"CameraTilt\":-25,\"FieldOfView\":70,\"SunAzimuth\":270,\"SunElevation\":20,\"SunSize\":2.5,\"HazeDistance\":20,\"HazeLevels\":8,\"HalftoneMinScale\":0.15,\"Samples\":3,\"Pitch\":0.05,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"Seed\":5}}"
+ },
+ {
+  "name": "05-low-camera",
+  "title": "Low camera",
+  "metadata": "{\"generator\":\"landscape\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":10,\"Height\":6,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"LandColor\":\"#F2B035\",\"WaterColor\":\"#3DF2FF\",\"SkyColor\":\"#8C7BFF\",\"SunColor\":\"#FFF4D6\",\"LandGlow\":false,\"WaterGlow\":false,\"SkyGlow\":false,\"SunGlow\":true,\"GlowBlurRadius\":0.03,\"GlowOpacity\":0.35,\"WorldWidth\":40,\"WorldHeight\":40,\"FeatureSize\":8,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"Relief\":2500,\"WaterFraction\":0.2,\"Island\":0,\"MinLakeArea\":0.5,\"Detail\":250,\"DetailSize\":0.8,\"Waves\":0.1,\"CameraX\":0,\"CameraY\":0,\"CameraHeight\":30,\"CameraHeading\":0,\"CameraTilt\":3,\"FieldOfView\":50,\"SunAzimuth\":270,\"SunElevation\":20,\"SunSize\":2.5,\"HazeDistance\":20,\"HazeLevels\":8,\"HalftoneMinScale\":0.15,\"Samples\":3,\"Pitch\":0.05,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"Seed\":6}}"
+ },
+ {
+  "name": "06-clear-air",
+  "title": "Clear air",
+  "metadata": "{\"generator\":\"landscape\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":10,\"Height\":6,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"LandColor\":\"#F2B035\",\"WaterColor\":\"#3DF2FF\",\"SkyColor\":\"#8C7BFF\",\"SunColor\":\"#FFF4D6\",\"LandGlow\":false,\"WaterGlow\":false,\"SkyGlow\":false,\"SunGlow\":true,\"GlowBlurRadius\":0.03,\"GlowOpacity\":0.35,\"WorldWidth\":40,\"WorldHeight\":40,\"FeatureSize\":8,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"Relief\":2500,\"WaterFraction\":0.2,\"Island\":0,\"MinLakeArea\":0.5,\"Detail\":250,\"DetailSize\":0.8,\"Waves\":0.1,\"CameraX\":0,\"CameraY\":0,\"CameraHeight\":1000,\"CameraHeading\":0,\"CameraTilt\":-6,\"FieldOfView\":60,\"SunAzimuth\":270,\"SunElevation\":20,\"SunSize\":2.5,\"HazeDistance\":0,\"HazeLevels\":8,\"HalftoneMinScale\":0.15,\"Samples\":3,\"Pitch\":0.05,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"Seed\":2}}"
+ },
+ {
+  "name": "07-synthwave",
+  "title": "Synthwave colors",
+  "metadata": "{\"generator\":\"landscape\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":6,\"Orientation\":\"pointy\",\"Background\":\"#120824\",\"LandColor\":\"#ff6ad5\",\"WaterColor\":\"#2bd9e6\",\"SkyColor\":\"#b967ff\",\"SunColor\":\"#f7e65c\",\"LandGlow\":false,\"WaterGlow\":false,\"SkyGlow\":false,\"SunGlow\":true,\"GlowBlurRadius\":0.03,\"GlowOpacity\":0.35,\"WorldWidth\":40,\"WorldHeight\":40,\"FeatureSize\":8,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"Relief\":2500,\"WaterFraction\":0.2,\"Island\":1,\"MinLakeArea\":0.5,\"Detail\":250,\"DetailSize\":0.8,\"Waves\":0.1,\"CameraX\":0,\"CameraY\":-16,\"CameraHeight\":600,\"CameraHeading\":160,\"CameraTilt\":-4,\"FieldOfView\":60,\"SunAzimuth\":150,\"SunElevation\":8,\"SunSize\":2.5,\"HazeDistance\":20,\"HazeLevels\":8,\"HalftoneMinScale\":0.15,\"Samples\":3,\"Pitch\":0.05,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"Seed\":4}}"
+ },
+ {
+  "name": "08-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"landscape\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":6,\"Orientation\":\"pointy\",\"Background\":\"#120824\",\"BottomWidth\":6,\"LandColor\":\"#ff6ad5\",\"WaterColor\":\"#2bd9e6\",\"SkyColor\":\"#b967ff\",\"SunColor\":\"#f7e65c\",\"LandGlow\":false,\"WaterGlow\":false,\"SkyGlow\":false,\"SunGlow\":true,\"GlowBlurRadius\":0.03,\"GlowOpacity\":0.35,\"WorldWidth\":40,\"WorldHeight\":40,\"FeatureSize\":8,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"Relief\":2500,\"WaterFraction\":0.2,\"Island\":0,\"MinLakeArea\":0.5,\"Detail\":250,\"DetailSize\":0.8,\"Waves\":0.1,\"CameraX\":0,\"CameraY\":0,\"CameraHeight\":1000,\"CameraHeading\":0,\"CameraTilt\":-6,\"FieldOfView\":60,\"SunAzimuth\":270,\"SunElevation\":20,\"SunSize\":2.5,\"HazeDistance\":20,\"HazeLevels\":8,\"HalftoneMinScale\":0.15,\"Samples\":3,\"Pitch\":0.05,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"Seed\":4}}"
+ }
+]

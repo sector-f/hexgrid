@@ -1,0 +1,42 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"containment\",\"algorithmVersion\":1,\"seed\":42,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"none\",\"BaseColor\":\"#1FD0F0\",\"AccentColor\":\"#FF2A86\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"SecondColor\":\"#7D5CFF\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Specimen\":\"mirrored\",\"Size\":0.5,\"Magnets\":\"auto\",\"Cables\":true,\"Damaged\":-1,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"Seed\":42}}"
+ },
+ {
+  "name": "02-mirrored",
+  "title": "Mirrored creature",
+  "metadata": "{\"generator\":\"containment\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#ff3b4e\",\"AccentColor\":\"#2ef2ff\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ff9a2e\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Specimen\":\"mirrored\",\"Size\":0.5,\"Magnets\":\"auto\",\"Cables\":true,\"Damaged\":0,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"Seed\":17}}"
+ },
+ {
+  "name": "03-six-way",
+  "title": "Six-way creature",
+  "metadata": "{\"generator\":\"containment\",\"algorithmVersion\":1,\"seed\":7,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#1fe08a\",\"AccentColor\":\"#ff35c8\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#2a8cf0\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Specimen\":\"six-way\",\"Size\":0.5,\"Magnets\":\"corners\",\"Cables\":true,\"Damaged\":-1,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"Seed\":7}}"
+ },
+ {
+  "name": "04-crystal",
+  "title": "Crystal",
+  "metadata": "{\"generator\":\"containment\",\"algorithmVersion\":1,\"seed\":15,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#8f5cff\",\"AccentColor\":\"#ffc23a\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ff3fa4\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Specimen\":\"crystal\",\"Size\":0.5,\"Magnets\":\"none\",\"Cables\":true,\"Damaged\":-1,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"Seed\":15}}"
+ },
+ {
+  "name": "05-damaged",
+  "title": "Heavy damage",
+  "metadata": "{\"generator\":\"containment\",\"algorithmVersion\":1,\"seed\":19,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#7fb4d0\",\"AccentColor\":\"#ff7a1a\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ff4a3a\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Specimen\":\"mirrored\",\"Size\":0.5,\"Magnets\":\"auto\",\"Cables\":true,\"Damaged\":4,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"Seed\":19}}"
+ },
+ {
+  "name": "06-large-opening",
+  "title": "Large opening",
+  "metadata": "{\"generator\":\"containment\",\"algorithmVersion\":1,\"seed\":21,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#1FD0F0\",\"AccentColor\":\"#FF2A86\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#7D5CFF\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Specimen\":\"mirrored\",\"Size\":0.8,\"Magnets\":\"auto\",\"Cables\":true,\"Damaged\":-1,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"Seed\":21}}"
+ },
+ {
+  "name": "07-wallpaper",
+  "title": "Wallpaper",
+  "metadata": "{\"generator\":\"containment\",\"algorithmVersion\":1,\"seed\":25,\"options\":{\"Width\":16,\"Height\":9,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#c8f52e\",\"AccentColor\":\"#ff2a6d\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.01,\"BaseGlowOpacity\":0.25,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.02,\"AccentGlowOpacity\":0.6,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#12b8d0\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"regions\",\"TileColor\":\"#20202a\",\"TileVariation\":0.45,\"TileScale\":0.95,\"Specimen\":\"mirrored\",\"Size\":0.7,\"Magnets\":\"auto\",\"Cables\":true,\"Damaged\":-1,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"Seed\":25}}"
+ },
+ {
+  "name": "08-paper",
+  "title": "Paper",
+  "metadata": "{\"generator\":\"containment\",\"algorithmVersion\":1,\"seed\":24,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"flat\",\"Background\":\"#f2ead8\",\"Scale\":1.8,\"LineWeight\":1.3,\"BaseColor\":\"#16213f\",\"AccentColor\":\"#cf2f1f\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"SecondColor\":\"#0a6a72\",\"Pitch\":0.08,\"ComponentStrokeWidth\":0.012,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.012,\"TraceSpacing\":0.028,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Specimen\":\"mirrored\",\"Size\":0.5,\"Magnets\":\"auto\",\"Cables\":true,\"Damaged\":-1,\"MinLineSpacing\":2,\"MaxLineSpacing\":4,\"Seed\":24}}"
+ }
+]

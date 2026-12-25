@@ -1,0 +1,57 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":4,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":false,\"JunctionScale\":0.3,\"Seed\":1}}"
+ },
+ {
+  "name": "02-dark",
+  "title": "Dark background",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":4,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":false,\"JunctionScale\":0.3,\"Seed\":1}}"
+ },
+ {
+  "name": "03-aligned",
+  "title": "Aligned emitters",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":4,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":true,\"JunctionScale\":0.3,\"Seed\":2}}"
+ },
+ {
+  "name": "04-dense",
+  "title": "Dense rings",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":4,\"RingSpacing\":2,\"MinRings\":8,\"MaxRings\":14,\"AccentRings\":18,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":false,\"JunctionScale\":0.3,\"Seed\":3}}"
+ },
+ {
+  "name": "05-wide",
+  "title": "Wide rings",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":2,\"RingSpacing\":4,\"MinRings\":10,\"MaxRings\":14,\"AccentRings\":16,\"BaseLines\":2,\"AccentLines\":3,\"GapMargin\":1,\"Align\":false,\"JunctionScale\":0.42,\"Seed\":4}}"
+ },
+ {
+  "name": "06-neon",
+  "title": "Neon",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":5,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":true,\"JunctionScale\":0.3,\"Seed\":5}}"
+ },
+ {
+  "name": "07-flat",
+  "title": "Flat hexagons",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#8fa8ff\",\"AccentColor\":\"#ffd23f\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":4,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":0,\"Align\":false,\"JunctionScale\":0.3,\"Seed\":6}}"
+ },
+ {
+  "name": "08-grid",
+  "title": "Background grid",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":true,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":4,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":false,\"JunctionScale\":0.3,\"Seed\":1}}"
+ },
+ {
+  "name": "09-large-junctions",
+  "title": "Large junctions",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":4,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":false,\"JunctionScale\":0.5,\"Seed\":1}}"
+ },
+ {
+  "name": "10-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Emitters\":5,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":true,\"JunctionScale\":0.3,\"Seed\":5}}"
+ },
+ {
+  "name": "11-holo",
+  "title": "Holo tiles",
+  "metadata": "{\"generator\":\"pulse\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#7a5cff\",\"AccentColor\":\"#ff9d2e\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.16,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.41,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.12,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.5,\"TileDamage\":0.2,\"Emitters\":4,\"RingSpacing\":3,\"MinRings\":5,\"MaxRings\":10,\"AccentRings\":12,\"BaseLines\":1,\"AccentLines\":2,\"GapMargin\":1,\"Align\":false,\"JunctionScale\":0.3,\"Seed\":5}}"
+ }
+]

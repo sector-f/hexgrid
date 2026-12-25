@@ -1,0 +1,57 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":45,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":2,\"BuckleProbability\":0,\"Seed\":1}}"
+ },
+ {
+  "name": "02-dark",
+  "title": "Dark background",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":45,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":2,\"BuckleProbability\":0,\"Seed\":1}}"
+ },
+ {
+  "name": "03-single-impact",
+  "title": "Single impact",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":1,\"MinRays\":5,\"MaxRays\":6,\"CrackLength\":90,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":2,\"BuckleProbability\":0,\"Seed\":5}}"
+ },
+ {
+  "name": "04-shattered",
+  "title": "Shattered",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":8,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":70,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.12,\"TrunkLines\":2,\"BuckleProbability\":0,\"Seed\":6}}"
+ },
+ {
+  "name": "05-one-axis",
+  "title": "One substrate axis",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":1,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":45,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":2,\"BuckleProbability\":0,\"Seed\":3}}"
+ },
+ {
+  "name": "06-three-axes",
+  "title": "Three substrate axes",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":4,\"SubstrateAxes\":3,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":45,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":2,\"BuckleProbability\":0,\"Seed\":4}}"
+ },
+ {
+  "name": "07-cleavage",
+  "title": "Cleavage",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":7,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#8fa8ff\",\"AccentColor\":\"#ffd23f\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":60,\"TurnProbability\":0,\"BendProbability\":0.2,\"ForkProbability\":0.1,\"TrunkLines\":2,\"BuckleProbability\":0,\"Seed\":7}}"
+ },
+ {
+  "name": "08-neon",
+  "title": "Neon",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":9,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":45,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":3,\"BuckleProbability\":0,\"Seed\":9}}"
+ },
+ {
+  "name": "09-buckled",
+  "title": "Buckled components",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2B7A8C\",\"AccentColor\":\"#FF4D6D\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":45,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":2,\"BuckleProbability\":0.4,\"Seed\":1}}"
+ },
+ {
+  "name": "10-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":9,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":45,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":3,\"BuckleProbability\":0,\"Seed\":9}}"
+ },
+ {
+  "name": "11-holo",
+  "title": "Holo tiles",
+  "metadata": "{\"generator\":\"fault\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#1c71d8\",\"AccentColor\":\"#ff2e63\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.16,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.41,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.1,\"ComponentStrokeWidth\":0.006,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.016,\"NodeRadius\":0.011,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.6,\"TileDamage\":0.2,\"SubstrateSpacing\":3,\"SubstrateAxes\":2,\"Impacts\":3,\"MinRays\":3,\"MaxRays\":5,\"CrackLength\":45,\"TurnProbability\":0.25,\"BendProbability\":0.2,\"ForkProbability\":0.06,\"TrunkLines\":2,\"BuckleProbability\":0,\"Seed\":2}}"
+ }
+]

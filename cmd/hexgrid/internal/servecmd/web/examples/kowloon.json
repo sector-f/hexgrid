@@ -1,0 +1,52 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":42,\"options\":{\"Width\":10,\"Height\":14,\"Orientation\":\"flat\",\"Background\":\"none\",\"BaseColor\":\"#4F6FB0\",\"AccentColor\":\"#FF2F92\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#27E0F0\",\"ThirdColor\":\"#FF4A3A\",\"LampColor\":\"#FFB02E\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"auto\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"faint\",\"Seed\":42}}"
+ },
+ {
+  "name": "02-alley",
+  "title": "Alley",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":11,\"options\":{\"Width\":8,\"Height\":11.2,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#4F6FB0\",\"AccentColor\":\"#FF2F92\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#27E0F0\",\"ThirdColor\":\"#FF4A3A\",\"LampColor\":\"#FFB02E\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"alley\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"faint\",\"Seed\":11}}"
+ },
+ {
+  "name": "03-courtyard",
+  "title": "Courtyard",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":13,\"options\":{\"Width\":8,\"Height\":11.2,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#8c3350\",\"AccentColor\":\"#ff2b4e\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#38dfff\",\"ThirdColor\":\"#ff5a34\",\"LampColor\":\"#ff9d5c\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"courtyard\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"faint\",\"Seed\":13}}"
+ },
+ {
+  "name": "04-canal",
+  "title": "Canal",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":14,\"options\":{\"Width\":8,\"Height\":11.2,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#2f8088\",\"AccentColor\":\"#ff3b30\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#35e8c8\",\"ThirdColor\":\"#ff8a2a\",\"LampColor\":\"#ffe08a\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"canal\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"faint\",\"Seed\":14}}"
+ },
+ {
+  "name": "05-railway",
+  "title": "Railway",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":15,\"options\":{\"Width\":8,\"Height\":11.2,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#6a58b0\",\"AccentColor\":\"#3df2b4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ff5fd2\",\"ThirdColor\":\"#5ab8ff\",\"LampColor\":\"#ffd23f\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"railway\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"faint\",\"Seed\":15}}"
+ },
+ {
+  "name": "06-own-words",
+  "title": "Your own words",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":16,\"options\":{\"Width\":8,\"Height\":11.2,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#4F6FB0\",\"AccentColor\":\"#FF2F92\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#27E0F0\",\"ThirdColor\":\"#FF4A3A\",\"LampColor\":\"#FFB02E\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"stairs\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"none\",\"Words\":[\"HEXAGON\",\"GRID\",\"TRACE\",\"NODE\",\"PITCH\",\"SEED\"],\"Seed\":16}}"
+ },
+ {
+  "name": "07-quiet-market",
+  "title": "Quiet market",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":12,\"options\":{\"Width\":8,\"Height\":11.2,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#4F6FB0\",\"AccentColor\":\"#FF2F92\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#27E0F0\",\"ThirdColor\":\"#FF4A3A\",\"LampColor\":\"#FFB02E\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"market\",\"SignCount\":6,\"Busyness\":0.2,\"Reflections\":\"faint\",\"Seed\":12}}"
+ },
+ {
+  "name": "08-wallpaper",
+  "title": "Wallpaper",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":12.8,\"Height\":7.2,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#4F6FB0\",\"AccentColor\":\"#FF2F92\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#27E0F0\",\"ThirdColor\":\"#FF4A3A\",\"LampColor\":\"#FFB02E\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"inside-corner\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"faint\",\"Seed\":5}}"
+ },
+ {
+  "name": "09-paper",
+  "title": "Paper",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":21,\"options\":{\"Width\":8,\"Height\":11.2,\"Orientation\":\"flat\",\"Background\":\"#f4ecd8\",\"BaseColor\":\"#2f3a56\",\"AccentColor\":\"#c2185b\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#00707f\",\"ThirdColor\":\"#c62f1d\",\"LampColor\":\"#b36b00\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"street-corner\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"none\",\"Seed\":21}}"
+ },
+ {
+  "name": "10-cutaway",
+  "title": "Cutaway",
+  "metadata": "{\"generator\":\"kowloon\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":8,\"Height\":11.2,\"Orientation\":\"flat\",\"Background\":\"#07070f\",\"BaseColor\":\"#6a58b0\",\"AccentColor\":\"#3df2b4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.014,\"AccentGlowOpacity\":0.3,\"AccentGlowStyle\":\"laser\",\"SecondColor\":\"#ff5fd2\",\"ThirdColor\":\"#5ab8ff\",\"LampColor\":\"#ffd23f\",\"Pitch\":0.09,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.018,\"TraceSpacing\":0.024,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Place\":\"cutaway\",\"SignCount\":14,\"Busyness\":0.6,\"Reflections\":\"faint\",\"Seed\":2}}"
+ }
+]

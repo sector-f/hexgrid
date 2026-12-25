@@ -1,0 +1,82 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":42,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#20C4B0\",\"AccentColor\":\"#F2A541\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":42}}"
+ },
+ {
+  "name": "02-neon",
+  "title": "Neon",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":42,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":42}}"
+ },
+ {
+  "name": "03-honeycomb",
+  "title": "Honeycomb",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ffb347\",\"AccentColor\":\"#39d0ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0,\"OuterArcProbability\":0,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":5}}"
+ },
+ {
+  "name": "04-triangles",
+  "title": "Triangles",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#e8f06b\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0,\"OuterArcProbability\":1,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":5}}"
+ },
+ {
+  "name": "05-ribbons",
+  "title": "Ribbons",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":9,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#8fa8ff\",\"AccentColor\":\"#ff6a3d\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.8,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":2,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":9}}"
+ },
+ {
+  "name": "06-synthwave",
+  "title": "Synthwave",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":12,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#120824\",\"BaseColor\":\"#b967ff\",\"AccentColor\":\"#ff6ad5\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.5,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":12}}"
+ },
+ {
+  "name": "07-fine-maze",
+  "title": "Fine maze",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":3,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.1,\"ComponentStrokeWidth\":0.005,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.005,\"TraceSpacing\":0.012,\"NodeRadius\":0.006,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":1,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":3}}"
+ },
+ {
+  "name": "08-flat-orientation",
+  "title": "Flat orientation",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":21,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ffb347\",\"AccentColor\":\"#39d0ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":21}}"
+ },
+ {
+  "name": "09-circuit-board",
+  "title": "Circuit board",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":33,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#111315\",\"BaseColor\":\"#9aa3ad\",\"AccentColor\":\"#ffffff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.15,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.12,\"CenterProbability\":1,\"Seed\":33}}"
+ },
+ {
+  "name": "10-blueprint",
+  "title": "Blueprint",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0e2a5c\",\"BaseColor\":\"#dfe9ff\",\"AccentColor\":\"#ffffff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":true,\"GridColor\":\"#2a4f8f\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":1,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":4}}"
+ },
+ {
+  "name": "11-outer-arcs-0",
+  "title": "Outer-arc probability 0",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#20c4b0\",\"AccentColor\":\"#f2a541\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0,\"OuterArcProbability\":0,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":17}}"
+ },
+ {
+  "name": "11-outer-arcs-0.35",
+  "title": "Outer-arc probability 0.35",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#20c4b0\",\"AccentColor\":\"#f2a541\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":17}}"
+ },
+ {
+  "name": "11-outer-arcs-0.7",
+  "title": "Outer-arc probability 0.7",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#20c4b0\",\"AccentColor\":\"#f2a541\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0,\"OuterArcProbability\":0.7,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":17}}"
+ },
+ {
+  "name": "11-outer-arcs-1",
+  "title": "Outer-arc probability 1",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#20c4b0\",\"AccentColor\":\"#f2a541\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0,\"OuterArcProbability\":1,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":17}}"
+ },
+ {
+  "name": "12-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#20c4b0\",\"AccentColor\":\"#f2a541\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.25,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":17}}"
+ },
+ {
+  "name": "13-holo",
+  "title": "Holo tiles",
+  "metadata": "{\"generator\":\"truchet\",\"algorithmVersion\":2,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#20c4b0\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.16,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.41,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.5,\"StraightProbability\":0.3,\"OuterArcProbability\":0.35,\"EmptyTileProbability\":0.04,\"MinLines\":1,\"MaxLines\":3,\"AccentLoopProbability\":0.5,\"ViaProbability\":0.04,\"CenterProbability\":0.6,\"Seed\":4}}"
+ }
+]

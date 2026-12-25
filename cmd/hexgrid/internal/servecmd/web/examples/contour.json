@@ -1,0 +1,102 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"hillshade\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"dots\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":1}}"
+ },
+ {
+  "name": "02-dark",
+  "title": "Dark background",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"hillshade\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"dots\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":1}}"
+ },
+ {
+  "name": "03-contours",
+  "title": "Contours",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"contours\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":1}}"
+ },
+ {
+  "name": "04-contours-halftone-water",
+  "title": "Contours with halftone water",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":1}}"
+ },
+ {
+  "name": "05-contours-rings",
+  "title": "Contours with rings",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"rings\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":1}}"
+ },
+ {
+  "name": "06-halftone-rings",
+  "title": "Halftone with rings",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"halftone\",\"WaterStyle\":\"rings\",\"RiverStyle\":\"dots\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":1}}"
+ },
+ {
+  "name": "07-no-rivers",
+  "title": "No rivers",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":0,\"LandStyle\":\"contours\",\"WaterStyle\":\"contours\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":1}}"
+ },
+ {
+  "name": "08-archipelago",
+  "title": "Archipelago",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":8,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.55,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":8}}"
+ },
+ {
+  "name": "09-alpine",
+  "title": "Alpine",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":9,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":6,\"Mountains\":2.5,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"hillshade\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"dots\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":9}}"
+ },
+ {
+  "name": "10-lowlands",
+  "title": "Lowlands",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":10,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"traces\",\"ContourLevels\":24,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":10}}"
+ },
+ {
+  "name": "11-erosion-0",
+  "title": "Erosion 0",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":11,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":0,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"hillshade\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"dots\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":11}}"
+ },
+ {
+  "name": "11-erosion-1",
+  "title": "Erosion 1",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":11,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"hillshade\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"dots\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":11}}"
+ },
+ {
+  "name": "11-erosion-4",
+  "title": "Erosion 4",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":11,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":4,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"hillshade\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"dots\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":11}}"
+ },
+ {
+  "name": "12-flat-orientation",
+  "title": "Flat orientation",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":12,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"rings\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":12}}"
+ },
+ {
+  "name": "13-fine",
+  "title": "Fine",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":13,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"hillshade\",\"WaterStyle\":\"halftone\",\"RiverStyle\":\"dots\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.06,\"Grout\":0.006,\"ComponentStrokeWidth\":0.003,\"TraceStrokeWidth\":0.004,\"TraceSpacing\":0.01,\"Seed\":13}}"
+ },
+ {
+  "name": "14-blueprint",
+  "title": "Blueprint",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":14,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0e2a5c\",\"BaseColor\":\"#dfe9ff\",\"AccentColor\":\"#ffffff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"rings\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":14}}"
+ },
+ {
+  "name": "15-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"rings\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":1}}"
+ },
+ {
+  "name": "16-river-traces",
+  "title": "River traces",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":8,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#F2B035\",\"AccentColor\":\"#3DF2FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"rings\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":8}}"
+ },
+ {
+  "name": "17-holo",
+  "title": "Holo tiles",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2fbf9f\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.16,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.41,\"AccentGlowStyle\":\"laser\",\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.6,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"contours\",\"RiverStyle\":\"traces\",\"ContourLevels\":18,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":4}}"
+ },
+ {
+  "name": "18-worn-map",
+  "title": "Worn map",
+  "metadata": "{\"generator\":\"contour\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"pointy\",\"Background\":\"#f5eedf\",\"Scale\":2.4,\"LineWeight\":1.4,\"BaseColor\":\"#0a4a52\",\"AccentColor\":\"#d63f17\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.3,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.04,\"AccentGlowOpacity\":0.35,\"BackgroundTiles\":\"regions\",\"TileColor\":\"#ece3cf\",\"TileVariation\":0.08,\"TileScale\":0.95,\"Frame\":\"schematic\",\"Wear\":0.3,\"FeatureSize\":4,\"Mountains\":0.9,\"Warp\":0.4,\"Erosion\":1,\"WaterFraction\":0.2,\"MinLakeArea\":0.1,\"RiverArea\":1.3,\"LandStyle\":\"contours\",\"WaterStyle\":\"rings\",\"RiverStyle\":\"traces\",\"ContourLevels\":36,\"IndexEvery\":5,\"ContourLines\":1,\"IndexLines\":2,\"WaterInterval\":1,\"WaterLines\":8,\"HalftoneLevels\":8,\"HalftoneMinScale\":0.3,\"HillshadeRelief\":20,\"Pitch\":0.1,\"Grout\":0.01,\"ComponentStrokeWidth\":0.005,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.016,\"Seed\":5}}"
+ }
+]

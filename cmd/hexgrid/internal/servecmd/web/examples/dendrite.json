@@ -1,0 +1,107 @@
+[
+ {
+  "name": "01-defaults",
+  "title": "Default options",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"none\",\"BaseColor\":\"#A66CFF\",\"AccentColor\":\"#7DF9FF\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":1}}"
+ },
+ {
+  "name": "02-neon",
+  "title": "Neon",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a66cff\",\"AccentColor\":\"#7df9ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":1}}"
+ },
+ {
+  "name": "03-lightning",
+  "title": "Lightning",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":3,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#070b1a\",\"BaseColor\":\"#6f8cff\",\"AccentColor\":\"#f4f7ff\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"top\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":3}}"
+ },
+ {
+  "name": "04-coral",
+  "title": "Coral",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":7,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0a1418\",\"BaseColor\":\"#ff7f6a\",\"AccentColor\":\"#ffd166\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.4,\"Stickiness\":0.2,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":7}}"
+ },
+ {
+  "name": "05-four-roots",
+  "title": "Four roots",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":4,\"RootPlacement\":\"edge\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":4,\"Seed\":4}}"
+ },
+ {
+  "name": "06-roots",
+  "title": "Roots",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#07140d\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#e8f06b\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"colonization\",\"RootCount\":3,\"RootPlacement\":\"bottom\",\"GrowthStep\":1,\"Density\":0.1,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":3,\"Seed\":6}}"
+ },
+ {
+  "name": "07-neuron",
+  "title": "Neuron",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":5,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#120824\",\"BaseColor\":\"#b967ff\",\"AccentColor\":\"#ff6ad5\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"colonization\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.1,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":5}}"
+ },
+ {
+  "name": "08-step-2",
+  "title": "Growth step 2",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":9,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#ff8a3d\",\"AccentColor\":\"#c64bff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"colonization\",\"RootCount\":5,\"RootPlacement\":\"scattered\",\"GrowthStep\":2,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":5,\"Seed\":9}}"
+ },
+ {
+  "name": "09-flat-orientation",
+  "title": "Flat orientation",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":21,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"flat\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#8fa8ff\",\"AccentColor\":\"#ff6a3d\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":21}}"
+ },
+ {
+  "name": "10-blueprint",
+  "title": "Blueprint",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":2,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0e2a5c\",\"BaseColor\":\"#dfe9ff\",\"AccentColor\":\"#ffffff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":true,\"GridColor\":\"#2a4f8f\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":2,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":2,\"MaxLines\":2,\"AccentTrees\":1,\"Seed\":2}}"
+ },
+ {
+  "name": "11-stickiness-1",
+  "title": "Stickiness 1",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a66cff\",\"AccentColor\":\"#7df9ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "11-stickiness-0.3",
+  "title": "Stickiness 0.3",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a66cff\",\"AccentColor\":\"#7df9ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":0.3,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "11-stickiness-0.05",
+  "title": "Stickiness 0.05",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a66cff\",\"AccentColor\":\"#7df9ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":0.05,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "12-branch-threshold-1",
+  "title": "Branch threshold 1",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a66cff\",\"AccentColor\":\"#7df9ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":1,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "12-branch-threshold-4",
+  "title": "Branch threshold 4",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a66cff\",\"AccentColor\":\"#7df9ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "12-branch-threshold-16",
+  "title": "Branch threshold 16",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#a66cff\",\"AccentColor\":\"#7df9ff\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":16,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "13-reach-3",
+  "title": "Reach 3",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#e8f06b\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"colonization\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.2,\"Stickiness\":1,\"Reach\":3,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "13-reach-6",
+  "title": "Reach 6",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#e8f06b\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"colonization\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.2,\"Stickiness\":1,\"Reach\":6,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "13-reach-12",
+  "title": "Reach 12",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":17,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#e8f06b\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"colonization\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.2,\"Stickiness\":1,\"Reach\":12,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":17}}"
+ },
+ {
+  "name": "14-narrow-bottom",
+  "title": "Narrower bottom",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BottomWidth\":6,\"BaseColor\":\"#2bd9e6\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.03,\"BaseGlowOpacity\":0.55,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Growth\":\"aggregation\",\"RootCount\":4,\"RootPlacement\":\"edge\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":4,\"Seed\":4}}"
+ },
+ {
+  "name": "15-holo",
+  "title": "Holo tiles",
+  "metadata": "{\"generator\":\"dendrite\",\"algorithmVersion\":1,\"seed\":4,\"options\":{\"Width\":10,\"Height\":8,\"Orientation\":\"pointy\",\"Background\":\"#0b0b16\",\"BaseColor\":\"#76e39a\",\"AccentColor\":\"#ff3fb4\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.011,\"BaseGlowOpacity\":0.16,\"BaseGlowStyle\":\"laser\",\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.011,\"AccentGlowOpacity\":0.41,\"AccentGlowStyle\":\"laser\",\"Pitch\":0.16,\"ComponentStrokeWidth\":0.007,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.006,\"TraceSpacing\":0.02,\"NodeRadius\":0.009,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"BackgroundTiles\":\"holo\",\"TileOpacity\":0.5,\"TileDamage\":0.2,\"Growth\":\"aggregation\",\"RootCount\":1,\"RootPlacement\":\"center\",\"GrowthStep\":1,\"Density\":0.3,\"Stickiness\":1,\"Reach\":5,\"BranchThreshold\":4,\"MaxLines\":3,\"AccentTrees\":1,\"Seed\":4}}"
+ }
+]
