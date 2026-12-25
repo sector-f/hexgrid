@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on the machine{{end}}
 {{define "accentGlowLabel"}}Enable glow on the specimen{{end}}
 
-{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The generator also makes the machine darker toward the edges of the canvas. The settings for the magnets and the cables have an effect only if the picture contains magnets and cables. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the machine.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also makes the machine darker toward the edges of the canvas. The settings for the magnets and the cables have an effect only if the picture contains magnets and cables. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the machine.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Lines" "Lines" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tips" "Line ends" 0 1 0.05)}}
@@ -45,7 +45,7 @@
           {{template "rangeField" (range2 "MinLineSpacing" "MaxLineSpacing" "Line spacing" 2 8 1)}}
           <div class="field check-field"><input id="cables" name="Cables" type="checkbox"><label for="cables">Connect the magnets with thick cables</label></div>
         </div>
-        <div class="hint">The generator leaves most of a damaged section dark, and it draws some of the lines in that section in the color of the specimen. The generator leaves out the magnets if it has no room for them beside the opening. For each kind of section, the generator uses the seed to choose a line spacing between the minimum and the maximum.</div>
+        <div class="hint">Most of a damaged section is dark. Some of its lines have the color of the specimen. The generator leaves out the magnets if it has no room for them beside the opening. For each kind of section, the generator uses the seed to choose a line spacing between the minimum and the maximum.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -54,7 +54,7 @@
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
 
-{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace width as well. The trace spacing is the distance between the three lines of a cable.{{end}}
+{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace width as well. The trace spacing is the distance between the three lines of a cable.{{end}}
 
 {{define "customBackground"}}#07070f{{end}}
 

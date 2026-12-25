@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on the detector{{end}}
 {{define "accentGlowLabel"}}Enable glow on the jets{{end}}
 
-{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The bright tracks are the tracks that lead to the tallest bars and the track that curls up. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker outside the wall.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The bright tracks are the tracks that lead to the tallest bars and the track that curls up. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker outside the wall.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Tracks" "Tracks" 0 1 0.05)}}
           {{template "numberField" (number "Light.HotTracks" "Bright tracks" 0 1 0.05)}}
@@ -51,7 +51,7 @@
         {{template "advancedSection" (without "terminals" "spacing" "hexagons")}}
 {{end}}
 
-{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace width as well.{{end}}
+{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace width as well.{{end}}
 
 {{define "customBackground"}}#07070f{{end}}
 

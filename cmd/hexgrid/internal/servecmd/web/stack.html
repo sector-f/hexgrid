@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Stack{{end}}
-{{define "subtitle"}}Pull a machine apart into floating circuit layers, and choose what each of them shows.{{end}}
+{{define "subtitle"}}Pull a machine apart into floating circuit layers.{{end}}
 {{define "accentColors"}}--accent: #a48bff;
       --accent-hover: #c0aeff;
       --accent-border: #7259cc;
@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on layers{{end}}
 {{define "accentGlowLabel"}}Enable glow on links and hot parts{{end}}
 
-{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The generator also varies the brightness of the layers, blocks, and links, and it gives little power to a few layers and blocks. Lamps are the solid hexagons in the layer color. Signals are the other parts in the link color. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the layers, blocks, and links. A few layers and blocks have little power. Lamps are the solid hexagons in the layer color. Signals are the other parts in the link color. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Links" "Links" 0 1 0.05)}}
           {{template "numberField" (number "Light.Hot" "Processors and hot spots" 0 1 0.05)}}
@@ -34,7 +34,7 @@
           {{template "numberField" (number "LayerCount" "Layer count" 2 12 1)}}
           {{template "numberField" (number "LinkCount" "Links per layer" 0 100 1 30)}}
         </div>
-        <div class="hint">The generator draws fewer layers if they do not all fit on the canvas. If you add more layers, the generator makes every layer smaller, so choose a tall canvas to make room for more of them. If a layer is split into tiles, each tile has its own links.</div>
+        <div class="hint">The generator draws fewer layers if they do not all fit on the canvas. If you add more layers, the generator makes every layer smaller. Choose a tall canvas to make room for more layers. If a layer is split into tiles, each tile has its own links.</div>
         </section>
 
         <section class="section">
@@ -48,7 +48,7 @@
           {{template "numberField" (number "MeshWeight" "Mesh" 0 1000 1 10)}}
           {{template "numberField" (number "RoutingWeight" "Routing" 0 1000 1 10)}}
         </div>
-        <div class="hint">Each number sets how often the generator picks a kind of layer compared to the other kinds. Set a number to 0 to leave out that kind. At least one number must be greater than 0. Processors, memory, and blocks rise from their layer, and the other kinds are flat. The raised parts must be able to support the layers above them. If they cannot, the generator makes that layer flat instead.</div>
+        <div class="hint">Each number sets how often the generator picks a kind of layer compared to the other kinds. Set a number to 0 to leave out that kind. At least one number must be greater than 0. Processors, memory, and blocks rise from their layer. The other kinds are flat. The raised parts must be able to support the layers above them. If they cannot, the generator makes that layer flat instead.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -57,4 +57,4 @@
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
 
-{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace width as well, because every trace must fit inside the small corners of the layers.{{end}}
+{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace width as well so that every trace still fits inside the small corners of the layers.{{end}}

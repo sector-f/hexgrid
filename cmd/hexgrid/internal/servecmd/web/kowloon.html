@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Kowloon{{end}}
-{{define "subtitle"}}Explore the alleys, stairs, and canals of a crowded neighborhood at night, where neon signs spell words in an invented script.{{end}}
+{{define "subtitle"}}Explore the alleys, stairs, and canals of a crowded neighborhood at night.{{end}}
 {{define "accentColors"}}--accent: #ff2f92;
       --accent-hover: #ff6bb2;
       --accent-border: #b81f68;
@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on buildings{{end}}
 {{define "accentGlowLabel"}}Enable glow on signs, lamps, and everything else that is lit{{end}}
 
-{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The number that you enter applies to the brightest parts of each kind. The generator makes the other parts of that kind darker, so some signs and letters look almost burnt out. The Scenery setting applies to the stalls, vans, boats, trains, landmarks, and the furniture in the cutaway. The Details setting applies to the pipes, balconies, aerials, and dark windows. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The number that you enter applies to the brightest parts of each kind. The other parts of that kind are darker. Some signs and letters look almost burnt out. The Scenery setting applies to the stalls, vans, boats, trains, landmarks, and the furniture in the cutaway. The Details setting applies to the pipes, balconies, aerials, and dark windows. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signs" "Signs" 0 1 0.05)}}
           {{template "numberField" (number "Light.Windows" "Lit windows" 0 1 0.05)}}
@@ -39,7 +39,7 @@
           <div class="field"><label for="reflections">Reflections on the ground</label><select id="reflections" name="Reflections"><option value="faint">Faint</option><option value="none">None</option></select></div>
           <div class="field"><label for="words">Words on the signs</label><input id="words" name="Words" type="text" maxlength="2400" placeholder="HOTEL, NOODLES, TEA" autocomplete="off" spellcheck="false"></div>
         </div>
-        <div class="hint">If you choose the cutaway, the picture shows the rooms and alleys inside a block. The generator hangs fewer signs if it has no room for all of them. Busyness sets how much of the walls is lit and open, from 0 to 1. The generator uses the seed to invent an alphabet for the signs, in which each letter stands for a letter from A to Z. To put your own words on the signs, enter the words separated by commas. Each word can have up to 10 letters, but only words of up to 4 letters fit above the shops. If you do not enter any words, the generator uses a built-in list.</div>
+        <div class="hint">If you choose the cutaway, the picture shows the rooms and alleys inside a block. The generator hangs fewer signs if it has no room for all of them. Busyness is the share of the walls that is lit and open. The generator uses the seed to invent an alphabet for the signs. Each letter of that alphabet stands for a letter from A to Z. To put your own words on the signs, enter the words separated by commas. Each word can have up to 10 letters. Only words of up to 4 letters fit above the shops. If you do not enter any words, the generator uses a built-in list.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -48,7 +48,7 @@
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
 
-{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace width as well. If you choose a smaller pitch or a scale below 1, the picture shows more of the neighborhood, mostly in the form of additional floors, and the generator has room for more signs.{{end}}
+{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace width as well. If you choose a smaller pitch or a scale below 1, the picture shows more of the neighborhood. The buildings then have more floors and more room for signs.{{end}}
 
 {{define "customBackground"}}#07070f{{end}}
 

@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Landscape{{end}}
-{{define "subtitle"}}Raise a world of mountains and lakes, place a camera in it, and print the view as a halftone.{{end}}
+{{define "subtitle"}}Print a view of mountains and lakes as a halftone.{{end}}
 {{define "accentColors"}}--accent: #8c7bff;
       --accent-hover: #aea2ff;
       --accent-border: #6a58e0;
@@ -21,7 +21,7 @@
           {{template "numberField" (number "CameraTilt" "Tilt (°)" -90 90 1 90)}}
           {{template "numberField" (number "FieldOfView" "Field of view (°)" 1 150 5)}}
         </div>
-        <div class="hint">You enter the position of the camera as its distance from the middle of the world. Enter a negative number to move the camera to the west or to the south of the middle. The height is the distance from the camera down to the ground or to the water below it. If you set the heading to 0°, the camera looks north, and if you set it to 90°, the camera looks east. Enter a negative tilt to make the camera look down. The field of view is the angle that the width of the canvas covers.</div>
+        <div class="hint">You enter the position of the camera as its distance from the middle of the world. Enter a negative number to move the camera to the west or to the south of the middle. The height is the distance from the camera down to the ground or to the water below it. Set the heading to 0° to look north or to 90° to look east. Enter a negative tilt to make the camera look down. The field of view is the angle that the width of the canvas covers.</div>
         </section>
 
         <section class="section">
@@ -33,7 +33,7 @@
           {{template "numberField" (number "HazeDistance" "Haze distance (km)" 0 10000 1 100)}}
           {{template "numberField" (number "HazeLevels" "Haze colors" 2 32 1)}}
         </div>
-        <div class="hint">The sun direction is a compass heading, like the heading of the camera. The sun lights the slopes that face it and casts shadows, and the sky grows brighter around the sun. The sun size is the angular radius of the disc of the sun. Set it to 0 to hide the disc but keep the light. The haze distance is the distance at which the haze hides about 63% of the land and the water. Set it to 0 to turn off the haze. The haze colors are the number of steps from the color of the land or the water to the color of the sky.</div>
+        <div class="hint">The sun direction is a compass heading like the heading of the camera. The sun lights the slopes that face it and casts shadows. The sky is brighter around the sun. The sun size is the angular radius of the disc of the sun. Set it to 0 to hide the disc but keep the light. The haze distance is the distance at which the haze hides about 63% of the land and the water. Set it to 0 to turn off the haze. The haze colors are the number of steps from the color of the land or the water to the color of the sky.</div>
         </section>
 
         <section class="section">
@@ -49,7 +49,7 @@
           {{template "numberField" (number "Detail" "Detail (m)" 0 1000 10)}}
           {{template "numberField" (number "DetailSize" "Detail size (km)" 0.05 10 0.05 3)}}
         </div>
-        <div class="hint">The world area cannot exceed 6,400 square kilometers, because the generator needs more time to build the terrain of a larger world. Beyond the edges of the world, the sea continues to the horizon. The feature size is the size of the largest hills and mountain ranges, and the highest point is the height of the tallest peak above the sea. The Mountains setting controls how prominent the mountain ranges are compared to the rolling hills. The Warp setting bends the landforms, and the Erosion setting controls how deeply the rivers cut their valleys. The Detail setting adds fine bumps to the land so that the ground near the camera does not look smooth.</div>
+        <div class="hint">The world area cannot exceed 6,400 square kilometers because the terrain of a larger world takes too long to build. Beyond the edges of the world, the sea continues to the horizon. The feature size is the size of the largest hills and mountain ranges. The highest point is the height of the tallest peak above the sea. The Mountains setting controls how prominent the mountain ranges are compared to the rolling hills. The Warp setting bends the landforms. The Erosion setting controls how deeply the rivers cut their valleys. The Detail setting adds fine bumps to the land so that the ground near the camera does not look smooth.</div>
         </section>
 
         <section class="section">
@@ -60,7 +60,7 @@
           {{template "numberField" (number "MinLakeArea" "Smallest lake (km²)" 0 1000 0.1 5)}}
           {{template "numberField" (number "Waves" "Waves" 0 1 0.05)}}
         </div>
-        <div class="hint">The water fraction is the fraction of the world that lies under the sea. The Island setting lowers the edges of the world below the sea, and you can set it to 1 to turn the world into an island. If a basin has no outlet and is at least as large as the smallest lake size, the generator turns the basin into a lake. The Waves setting breaks up the reflections on the water so that the sunlight glitters on it. Set it to 0 to make the water as flat as a mirror.</div>
+        <div class="hint">The water fraction is the fraction of the world that lies under the sea. The Island setting lowers the edges of the world below the sea. Set it to 1 to turn the world into an island. If a basin has no outlet and is at least as large as the smallest lake size, the generator turns the basin into a lake. The Waves setting breaks up the reflections on the water so that the sunlight glitters on it. Set it to 0 to make the water as flat as a mirror.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -72,7 +72,7 @@
           {{template "numberField" (number "Grout" "Grout (in)" 0.001 "" 0.001)}}
           {{template "numberField" (number "ComponentStrokeWidth" "Dot outline width (in)" 0.001 "" 0.001)}}
         </div>
-        <div class="hint">The smallest dot size is a fraction of a full cell. For each dot, the generator casts a square of rays and averages the results, and the rays per side set the size of that square. If you use more rays, the edges become smoother, but the generator needs more time. The generator casts at most 1,500,000 rays for one image. The grout is the dark gap between neighboring dots.</div>
+        <div class="hint">The smallest dot size is a fraction of a full cell. For each dot, the generator casts a square of rays and averages the results. Rays per side is the number of rays along each side of that square. If you use more rays, the edges become smoother but the image takes longer to generate. The generator casts at most 1,500,000 rays for one image. The grout is the dark gap between neighboring dots.</div>
         </details>
 {{end}}
 
@@ -101,7 +101,7 @@
           {{template "numberField" (number "GlowBlurRadius" "Blur radius (in)" 0.001 0.5 0.005)}}
           {{template "numberField" (number "GlowOpacity" "Opacity" 0.01 1 0.05)}}
         </div>
-        <div class="hint">Every glow uses the same blur radius and opacity. Glow on filled dots is much stronger than glow on lines, so the default opacity is low.</div>
+        <div class="hint">Every glow uses the same blur radius and opacity. The default opacity is low because filled dots glow much more strongly than lines.</div>
         </section>
 {{end}}
 

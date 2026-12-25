@@ -77,13 +77,13 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
     <div class="bar-group seed-group" id="seedGroup">
       <label for="seed">Seed</label>
       <input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false" autocomplete="off">
-      <label class="lock" title="While the lock is closed, the page keeps this seed when you change settings. While the lock is open, the page picks a new seed after every change."><input id="seedSet" type="checkbox" checked autocomplete="off" aria-label="Keep the seed while changing settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M5.5 11h13v9h-13z"/></svg></label>
+      <label class="lock" title="Open the lock to get a new seed after every change"><input id="seedSet" type="checkbox" checked autocomplete="off" aria-label="Keep the seed while changing settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M5.5 11h13v9h-13z"/></svg></label>
       <button id="newImageButton" type="button" title="{{template "newImageLabel"}} (N)">New</button>
-      <button id="variationsButton" type="button" class="secondary" title="Draw the same settings with nine other seeds so that you can compare the results" aria-expanded="false" aria-controls="variations">Variations</button>
+      <button id="variationsButton" type="button" class="secondary" title="Compare nine other seeds with the same settings" aria-expanded="false" aria-controls="variations">Variations</button>
     </div>
     <div class="header-actions">
       {{- template "openButton"}}
-      <button id="openInEditorButton" type="button" class="secondary" disabled title="Open a copy of this design in the editor, which opens in a new tab">Edit by hand</button>
+      <button id="openInEditorButton" type="button" class="secondary" disabled title="Edit a copy of this design in a new tab">Edit by hand</button>
       {{- template "exportMenu" .Views}}
     </div>
   </header>
@@ -110,7 +110,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
           </section>
           <section class="section">
           <div class="section-title">This page</div>
-          <p class="hint">Your browser saves the settings of this page and restores them when you come back. The address of the page also contains your settings, so you can bookmark the address to keep a design.</p>
+          <p class="hint">Your browser saves the settings of this page and restores them when you come back. The address of the page also contains your settings. Bookmark the address to keep a design.</p>
           <button id="startOverButton" type="button" class="secondary small" title="Restore the default settings of this page">Start over</button>
           </section>
         </div>
@@ -181,7 +181,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
       </div>
       <div class="variations" id="variations" hidden>
         <div class="variations-bar">
-          <span>The generator drew these designs with your settings and nine other seeds. Click a design to use its seed.</span>
+          <span>These designs have your settings but other seeds. Click one to use it.</span>
           <button id="moreVariations" type="button" class="secondary small">More</button>
           <button id="closeVariations" type="button" class="secondary small">Close</button>
         </div>
@@ -275,7 +275,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="fields">
           {{template "tileFields"}}
         </div>
-        <div class="hint">The generator draws the mosaic and regions tiles with the tile color, the tile variation, and the tile scale. It draws the shield and holo tiles in the colors of the design, and these tiles give off light in the screen preview. The tile damage applies only to the holo tiles.</div>
+        <div class="hint">The tile color, the tile variation, and the tile scale apply to the mosaic and regions tiles. The shield and holo tiles use the colors of the design. They also give off light in the screen preview. The tile damage applies only to the holo tiles.</div>
         </section>{{end}}
 
 {{define "customBackground"}}#0b0b16{{end}}

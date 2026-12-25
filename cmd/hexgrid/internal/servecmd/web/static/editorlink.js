@@ -22,7 +22,7 @@ export function openInEditor(svg) {
   try {
     localStorage.setItem(editorImportKey, metadata);
   } catch (error) {
-    throw new Error('The browser blocks local storage, so this page cannot pass the design to the editor. Save the SVG, and then open it in the editor.');
+    throw new Error('The browser blocks local storage, so this page cannot pass the design to the editor. Save the SVG and open it in the editor instead.');
   }
   window.open('/editor', '_blank', 'noopener');
 }

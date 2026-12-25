@@ -61,7 +61,7 @@ The generator also records how bright each part of the picture is. The normal im
 hexgrid rupture --seed 9 --background '#07070f' -o rupture.svg --light-output light.svg
 ```
 
-The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Rupture page of `hexgrid serve` shows this picture if you choose Screen above the preview, and it shows the light alone if you also turn on *Preview only the light*. The bundles of lines and the splinters differ in brightness, and the seed chooses these differences.
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Rupture page of `hexgrid serve` shows this picture if you choose Screen above the preview. To see the light alone, also turn on *Preview only the light*. The bundles of lines and the splinters differ in brightness, and the seed chooses these differences.
 
 These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
 

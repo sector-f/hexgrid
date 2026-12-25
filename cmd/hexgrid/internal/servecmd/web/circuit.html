@@ -33,7 +33,7 @@
         <div class="section-title">Labels</div>
         <div class="fields">
           <div class="field check-field"><input id="showLabels" name="ShowLabels" type="checkbox"><label for="showLabels">Show component labels</label></div>
-          <div class="field"><label for="labelFont">Font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"><div class="hint">The SVG viewer looks up this font family on its own system, because the SVG does not embed the font.</div></div>
+          <div class="field"><label for="labelFont">Font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"><div class="hint">The SVG does not contain the font. A computer that does not have the font shows the labels in a different one.</div></div>
           {{template "numberField" (number "LabelFontSize" "Font size (pt)" 0.001 "" 0.5)}}
           {{template "numberField" (number "LabelProbability" "Label probability" 0 1 0.01)}}
           {{template "numberField" (number "LabelDistance" "Label distance (in)" 0 "" 0.001)}}
@@ -93,6 +93,6 @@
           {{template "numberField" (number "GridWidth" "Grid line width (in)" 0 "" 0.001)}}
           <div class="field check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Leave out hexagons that cross the edge</label></div>
         </div>
-        <div class="hint">Set the line width to 0 to hide the grid. You can change the radius and the gap of the grid hexagons under Shape, because the generator also uses them to place the components.</div>
+        <div class="hint">Set the line width to 0 to hide the grid. The radius and the gap of the grid hexagons are under Shape because the generator also uses them to place the components.</div>
         </section>
 {{end}}

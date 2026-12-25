@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on the board{{end}}
 {{define "accentGlowLabel"}}Enable glow on signals{{end}}
 
-{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The generator also varies the brightness of the branches, the cells of filled chips, and the scattered hexagons. The design has filled chips, rings, and scattered hexagons only if you turn them on under Shape. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the branches.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the branches, the cells of filled chips, and the scattered hexagons. The design has filled chips, rings, and scattered hexagons only if you turn them on under Shape. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the branches.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
           {{template "numberField" (number "Light.Traces" "Other traces" 0 1 0.05)}}
@@ -37,7 +37,7 @@
           {{template "numberField" (number "Scatter" "Scattered hexagons" 0 1 0.05)}}
           <div class="field check-field"><input id="filledChips" name="FilledChips" type="checkbox"><label for="filledChips">Fill the chips with cells</label></div>
         </div>
-        <div class="hint">When you choose a layout, the page replaces the settings in this section and the settings of the chips, connectors, pads, and routes. The page keeps your colors and does not change whether the first chip is centered. The reach sets roughly how far the branches grow from a chip, as a share of the shorter side of the canvas. On a tall or wide canvas, set the reach above 1 so that the branches get to every edge. If you set the reach above 0, the generator leaves out the connectors. The generator draws the rings around the first chip, and it draws the rings and the scattered hexagons in a darker shade of the signal color.</div>
+        <div class="hint">When you choose a layout, the page replaces the settings in this section and the settings of the chips, connectors, pads, and routes. The page keeps your colors and does not change whether the first chip is centered. The reach is roughly how far the branches grow from a chip. A reach of 1 is as long as the shorter side of the canvas. On a tall or wide canvas, set the reach above 1 so that the branches get to every edge. If you set the reach above 0, the generator leaves out the connectors. The rings surround the first chip. The rings and the scattered hexagons have a darker shade of the signal color.</div>
         </section>
 
         <section class="section">
@@ -48,7 +48,7 @@
           <div class="field check-field"><input id="centerChip" name="CenterChip" type="checkbox"><label for="centerChip">Center the first chip</label></div>
           {{template "numberField" (number "ConnectorCount" "Connectors" 0 50 1 12)}}
         </div>
-        <div class="hint">The generator uses the seed to choose a number of chips within the range, and it places fewer chips if the board has no room for more. If you allow only one or two chips, each branch grows into a huge tree. If you center the first chip and the board has several chips, the generator makes the first chip the largest one and places the others around it. One step is the grid pitch, and the size of a chip is the distance from its center to its sides. The generator places the connectors along the top and bottom edges, or along the left and right edges if the hexagons have a flat top.</div>
+        <div class="hint">The generator uses the seed to choose a number of chips within the range. It places fewer chips if the board has no room for all of them. If you allow only one or two chips, each branch grows into a huge tree. If you center the first chip and the board has several chips, the generator makes the first chip the largest one and places the others around it. One step is the grid pitch. The size of a chip is the distance from its center to its sides. The connectors lie along the top and bottom edges. If the hexagons have a flat top, the connectors lie along the left and right edges instead.</div>
         </section>
 
         <section class="section">
@@ -67,11 +67,11 @@
           {{template "numberField" (number "MaxTraceLines" "Most traces in a bundle" 1 5 1)}}
           {{template "numberField" (number "AccentShare" "Share of signal color" 0 1 0.05)}}
         </div>
-        <div class="hint">Set the wander to 0 to make the traces take the most direct route. The bundles become thicker toward the chips. The generator always colors whole branches in the signal color, so the share of the signal color is approximate.</div>
+        <div class="hint">Set the wander to 0 to make the traces take the most direct route. The bundles become thicker toward the chips. The share of the signal color is approximate because the generator always colors whole branches.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without "terminals")}}
 {{end}}
 
-{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing and width as well, because every bundle must fit inside its junctions.{{end}}
+{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace spacing and width as well so that every bundle still fits inside its junctions.{{end}}

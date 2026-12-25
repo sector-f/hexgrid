@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Hive{{end}}
-{{define "subtitle"}}Grow clusters of honeycomb, wire them together, and watch an infection spread.{{end}}
+{{define "subtitle"}}Grow clusters of honeycomb and watch an infection spread between them.{{end}}
 {{define "accentColors"}}--accent: #f2b035;
       --accent-hover: #f5c463;
       --accent-border: #b98420;
@@ -25,7 +25,7 @@
           {{template "rangeField" (range2 "MinLargeClusterCells" "MaxLargeClusterCells" "Large cluster cells" 1 2000 1 600)}}
           {{template "rangeField" (range2 "MinClusterCells" "MaxClusterCells" "Small cluster cells" 1 2000 1 100)}}
         </div>
-        <div class="hint">The number of clusters includes the large clusters, and the remaining clusters are small satellites. The generator grows each cluster to a random size within the range for its kind, unless the cluster runs out of room. The generator places fewer clusters if the canvas has no room for more.</div>
+        <div class="hint">The number of clusters includes the large clusters. The remaining clusters are small satellites. Each cluster grows to a random size within the range for its kind unless it runs out of room. The generator places fewer clusters if the canvas has no room for more.</div>
         </section>
 
         <section class="section">
@@ -37,7 +37,7 @@
           {{template "numberField" (number "FringeRings" "Fringe rings" 0 8 1)}}
           {{template "numberField" (number "HalftoneMinScale" "Smallest cell size" 0.1 1 0.05)}}
         </div>
-        <div class="hint">The weights set how often the generator uses each style. A honey cluster looks like a comb that is partly filled with honey. The generator fills the cells of a honey cluster in a few patches until it reaches the honey fill fraction, and it draws the other cells as outlines. The fringe rings are the outer rings of a honey cluster in which the generator shrinks the cells. Set the fringe rings to 0 to turn off the fringe. In a halftone cluster, the generator fills every cell and shrinks the cells toward the edge of the cluster. The smallest cell size is the size of the cells at the edge of a halftone cluster and at the rim of a fringe, as a fraction of the full size.</div>
+        <div class="hint">The weights set how often the generator uses each style. A honey cluster looks like a comb that is partly filled with honey. The honey fill is the fraction of the cells that are filled. The filled cells form a few patches, and the other cells are outlines. The fringe rings are the outer rings of a honey cluster in which the generator shrinks the cells. Set the fringe rings to 0 to turn off the fringe. In a halftone cluster, the generator fills every cell and shrinks the cells toward the edge of the cluster. The smallest cell size applies to the edge of a halftone cluster and to the rim of a fringe. You enter it as a fraction of the full size.</div>
         </section>
 
         <section class="section">
@@ -47,7 +47,7 @@
           {{template "numberField" (number "RibbonTraces" "Traces per ribbon (max)" 2 8 1)}}
           {{template "numberField" (number "RibbonLines" "Lines per trace" 1 4 1)}}
         </div>
-        <div class="hint">A ribbon is a row of parallel traces that bend together. The generator tries to connect every pair of neighboring clusters, and it skips a pair if every possible ribbon would cross another ribbon or a cluster. The generator draws a ribbon with fewer traces if the clusters have no room for more.</div>
+        <div class="hint">A ribbon is a row of parallel traces that bend together. The generator tries to connect every pair of neighboring clusters. It skips a pair if every possible ribbon would cross another ribbon or a cluster. The generator draws a ribbon with fewer traces if the clusters have no room for more.</div>
         </section>
 
         <section class="section">
@@ -56,7 +56,7 @@
           {{template "numberField" (number "LoopFill" "Loop fill" 0 1 0.05)}}
           <div class="fields" data-needs="loopFill">{{template "numberField" (number "LoopLines" "Lines per loop" 1 4 1)}}</div>
         </div>
-        <div class="hint">Loops are closed traces that fill the empty space between the clusters and the ribbons with concentric rings. Each loop starts and ends at a cell outline. The loop fill is the fraction of each space that the generator fills with rings, starting from the edge of the space. Set the loop fill to 1 to fill each space completely, or set it to 0 to turn off the loops.</div>
+        <div class="hint">Loops are closed traces that fill the empty space between the clusters and the ribbons with concentric rings. Each loop starts and ends at a cell outline. The loop fill is the fraction of each space that the generator fills with rings, starting from the edge of the space. Set the loop fill to 1 to fill each space completely. Set it to 0 to turn off the loops.</div>
         </section>
 
         <section class="section">
@@ -65,7 +65,7 @@
           {{template "numberField" (number "InfectedClusters" "Infected clusters" 0 16 1 8)}}
           {{template "numberField" (number "InfectionFraction" "Infection fraction" 0 1 0.05)}}
         </div>
-        <div class="hint">The infection enters a cluster at the place where a ribbon ends, and it spreads from there. The infection fraction is the fraction of the cells in each infected cluster that the infection covers. If the hive has no ribbons, the infection starts at a random cell on the rim of a cluster. Set the infection fraction to 0 to turn off the infection.</div>
+        <div class="hint">The infection enters a cluster where a ribbon ends and spreads from there. The infection fraction is the fraction of the cells in each infected cluster that the infection covers. If the hive has no ribbons, the infection starts at a random cell on the rim of a cluster. Set the infection fraction to 0 to turn off the infection.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -81,8 +81,8 @@
         </details>
 {{end}}
 
-{{define "detailHint"}}If you reduce the pitch, reduce the trace spacing and widths under Advanced as well, because each trace of a ribbon must fit inside a cell.{{end}}
+{{define "detailHint"}}If you reduce the pitch, also reduce the trace spacing and widths under Advanced so that each trace of a ribbon still fits inside a cell.{{end}}
 
-{{define "accentGlowHint"}}Glow on filled cells is much stronger than glow on outlines, so the hive uses lower glow opacities than the other generators.{{end}}
+{{define "accentGlowHint"}}The default glow opacities are low because filled cells glow much more strongly than outlines.{{end}}
 
 {{define "gridSection"}}{{/* The hive has no background grid. */}}<!-- no grid -->{{end}}

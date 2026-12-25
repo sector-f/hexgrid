@@ -55,13 +55,13 @@ const guides = el('guides');
 const status = el('status');
 
 const toolHints = {
-  select: 'Click an item to select it, or drag a box around several items. Drag the selection to move it. Ctrl+click an item to add it to the selection or to remove it. Press Ctrl+A to select everything, Ctrl+C to copy, Ctrl+X to cut, Ctrl+V to paste, Ctrl+D to duplicate, or Delete to erase the selection.',
-  component: 'Click a cell, or drag across several cells, to place components on the current layer. If the current layer already has a component on the cell, the editor replaces it.',
+  select: 'Click an item to select it. Drag a box to select several items. Drag the selection to move it. Ctrl+click an item to add it to the selection or to remove it. Press Ctrl+A to select everything, Ctrl+C to copy, Ctrl+X to cut, Ctrl+V to paste, Ctrl+D to duplicate, or Delete to erase the selection.',
+  component: 'Click a cell to place a component on the current layer. Drag across several cells to place a component on each of them. If the current layer already has a component on the cell, the editor replaces it.',
   trace: 'Click a component or an empty cell to start a trace.',
-  label: 'Click the side of a component where you want the label, or click the center of the component to put the label inside it. Click another side of a labeled component to move its label there, or click a label to edit its text.',
-  eraser: 'Click a component, trace, or label to erase it, or drag across several items to erase all of them.',
+  label: 'Click the side of a component where you want the label. Click the center of the component to put the label inside it. Click another side of a labeled component to move its label there. Click a label to edit its text.',
+  eraser: 'Click an item to erase it. Drag across several items to erase all of them.',
   fill: 'Click a component or trace to move it to the current layer.',
-  pan: 'Drag to move the view. With any tool, you can also drag with the right or middle mouse button, or hold Space and drag.'
+  pan: 'Drag to move the view. While you use another tool, you can move the view by dragging with the right or middle mouse button. You can also hold Space while you drag.'
 };
 const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', label: 'Label', eraser: 'Eraser', fill: 'Move to layer', pan: 'Pan' };
 
@@ -995,7 +995,7 @@ function cancelDraft() {
 function draftChanged() {
   el('draftActions').hidden = !draft;
   el('toolHint').textContent = draft
-    ? 'Click to add a corner. Click a component to end the trace there. Double-click, or press Enter, to end the trace in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.'
+    ? 'Click to add a corner. Click a component to end the trace there. Double-click or press Enter to end the trace in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.'
     : toolHints[tool];
   updateUndoButtons();
   drawMarks();

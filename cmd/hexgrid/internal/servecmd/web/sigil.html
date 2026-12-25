@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Sigil{{end}}
-{{define "subtitle"}}Design a symmetric emblem, and then wreck the symmetry if you get bored of it.{{end}}
+{{define "subtitle"}}Design a symmetric emblem and break its symmetry if you like.{{end}}
 {{define "accentColors"}}--accent: #f2c14e;
       --accent-hover: #f6d27a;
       --accent-border: #b88a22;
@@ -37,7 +37,7 @@
           {{template "numberField" (number "AccentProbability" "Accent probability" 0 1 0.05)}}
           <div class="field check-field"><input id="accentCenter" name="AccentCenter" type="checkbox"><label for="accentCenter">Draw the center in the accent color</label></div>
         </div>
-        <div class="hint">The generator grows the connections outward from the center like a tree, and the extra connections form loops. The generator draws each connection as a bundle of parallel traces. A group of components can also send out short rays, which point outward and end at terminal pads.</div>
+        <div class="hint">The generator grows the connections outward from the center like a tree. The extra connections form loops. The generator draws each connection as a bundle of parallel traces. A group of components can also send out short rays that end at terminal pads.</div>
         </section>
 
         <section class="section">
@@ -46,7 +46,7 @@
           {{template "numberField" (number "ComponentBranchGroups" "Branches to components" 0 20 1)}}
           {{template "numberField" (number "PadBranchGroups" "Branches to pads" 0 20 1)}}
         </div>
-        <div class="hint">For each group, the generator adds one branch and a copy at every symmetric image. A branch leaves a component beside an existing trace as part of one bundle, and it then turns away to another component or to a terminal pad. If branches split from a spoke in pairs, they look like the side shoots on the arms of a snowflake. The generator skips a group if it finds no room for it.</div>
+        <div class="hint">For each group, the generator adds one branch and a copy at every symmetric image. A branch leaves a component beside an existing trace as part of one bundle. It then turns away to another component or to a terminal pad. If branches split from a spoke in pairs, they look like the side shoots on the arms of a snowflake. The generator skips a group if it finds no room for it.</div>
         </section>
 
         <section class="section">
@@ -57,14 +57,14 @@
           <div class="fields" data-needs="breaches"><div class="field"><label for="breachColor">Breach color</label><input id="breachColor" name="BreachColor" type="color"></div></div>
           {{template "numberField" (number "Overgrowth" "Overgrowth" 0 1 0.05)}}
         </div>
-        <div class="hint">To corrupt the sigil, the generator removes components and cuts traces at random, which breaks the symmetry. The generator routes each breach from a port on the rim along a new path to the intact traces, and then along those traces to the center. It draws the breaches in the breach color. You can use breaches only if the sigil has a central component. The overgrowth is the probability that each trace grows one branch without symmetry. The generator adds these branches after the damage and the breaches, so a branch can grow from a cut trace or spread the breach color.</div>
+        <div class="hint">To break the symmetry, the generator removes random components and cuts random traces. Each breach starts at a port on the rim and takes a new path to the intact traces. It then follows those traces to the center. All breaches have the breach color. You can use breaches only if the sigil has a central component. The overgrowth is the probability that each trace grows one branch without symmetry. The generator adds these branches after the damage and the breaches. A branch can therefore grow from a cut trace or spread the breach color.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must fit inside the smallest component. For a printed patch, increase the pitch and every width together.{{end}}
+{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace spacing and widths as well so that the widest bundle still fits inside the smallest component. For a printed patch, increase the pitch and every width together.{{end}}
 
 {{define "extraGlowSections"}}
         <section class="section">

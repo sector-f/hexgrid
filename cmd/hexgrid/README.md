@@ -649,11 +649,13 @@ These flags set the light, the glass, and the camera:
 
 ## `hexgrid serve`
 
-`hexgrid serve` runs the web interface. Start it, and then open http://127.0.0.1:8080 in a browser:
+`hexgrid serve` runs the web interface. Start it with this command:
 
 ```sh
 ./hexgrid serve
 ```
+
+Then open http://127.0.0.1:8080 in a browser.
 
 To listen on a different address, pass `--addr`, as in `--addr 0.0.0.0:8080`. The first page links to a page for each generator and to the editor.
 
@@ -663,14 +665,14 @@ The [guide to the web interface](../../docs/web-interface.md) shows how to make 
 
 A generator page redraws the preview shortly after you change a setting. Click one of the buttons on the left to open a group of settings:
 
-- **Start** shows the examples of the generator. When you click an example, the page replaces all of your settings with the settings of the example, and you can click Undo to get your own settings back. Click Start over to restore the default settings.
+- **Start** shows the examples of the generator. When you click an example, the page replaces all of your settings with the settings of the example. Click Undo to get your own settings back. Click Start over to restore the default settings.
 - **Shape** has the options of the generator. The Detail and Advanced sections at the end of the group contain the pitch, the widths of the lines, and similar sizes. If a generator accepts a shared flag but never uses it, the page leaves out that setting.
-- **Color** has the palette and the glow of the drawing. When you choose a **Color preset**, such as Neon or Blueprint, the page replaces its colors with the colors of the preset and keeps the other settings. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has five colors, so it offers its own presets instead.
+- **Color** has the palette and the glow of the drawing. When you choose a **Color preset**, the page replaces its colors and keeps the other settings. The Paper and Print presets have a cream background. They also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts. They also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has its own presets because it has five colors.
 - **Backdrop** has the background, the grid, and the tiles.
 - **Canvas** has the size, the frame, and the wear.
 - **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts and the pattern number. Only the console, city, kowloon, breakout, stack, core, rupture, containment, and collision pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
 
-When you change a setting, the page colors the name of the setting and shows a button that resets it. The page also puts a dot on the button of every group that contains a changed setting. If a setting has no effect at the moment, the page grays it out. For example, the page grays out the color of the grid while the grid is off. Each slider covers only the range of values that is usually useful, and you can type a larger number into the field beside the slider. If the generator rejects a setting, the page shows the error below that setting.
+When you change a setting, the page colors the name of the setting and shows a button that resets it. The page also puts a dot on the button of every group that contains a changed setting. If a setting has no effect at the moment, the page grays it out. For example, the page grays out the color of the grid while the grid is off. Each slider covers only the range of values that is usually useful. You can type a larger number into the field beside the slider. If the generator rejects a setting, the page shows the error below that setting.
 
 The bar at the top has these controls:
 
@@ -678,11 +680,11 @@ The bar at the top has these controls:
 - **Seed** is the seed of the preview. While the lock is closed, the page keeps the seed when you change a setting. While the lock is open, the page chooses a new seed after every change of a setting. When you type a seed, the page closes the lock.
 - **New** chooses a new seed, whether the lock is open or closed.
 - **Variations** draws the current settings with nine other seeds. Click one of these designs to use its seed.
-- **Open** loads the settings and the seed that an SVG records, including the brightness of its parts and the settings under Screen, so that you can continue working on a design that you saved in the browser or created with the command line. If the SVG comes from another generator or from the editor, the browser goes to the page that can open it. If the SVG comes from the command line or from an older version of the program, it does not record the settings under Screen, and the page keeps its current ones. If a different version of the generator made the SVG, the result can differ from the image, and the page shows a warning.
-- **Edit by hand** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
-- **Export** opens a menu that saves the drawing as an SVG. If the page has the Screen group, the menu can also save the photo of the screen as a JPG at 75, 150, 300, or 600 DPI, and it can save the light of the parts as the same SVG that `--light-output` writes. You can save each of these files no matter which preview you have chosen.
+- **Open** loads the seed and all of the settings that an SVG records. You can open SVGs from the web interface and from the command line. If the SVG comes from another generator or from the editor, the browser goes to the page that can open it. SVGs from the command line and from older versions of the program do not record the settings under Screen. When you open such an SVG, the page keeps its current screen settings. If a different version of the generator made the SVG, the page warns you that the result can differ from the image.
+- **Edit by hand** opens the image in the [editor](#editor) in a new tab. The landscape page does not have this button because a landscape holds more dots than the editor can hold.
+- **Export** opens a menu that saves the drawing as an SVG. If the page has the Screen group, the menu can also save the photo of the screen as a JPG at 75, 150, 300, or 600 DPI. It can also save the light of the parts as the same SVG that `--light-output` writes. You can save each of these files no matter which preview you have chosen.
 
-If the page has the Screen group, you can use the switch above the preview to choose between the flat drawing and the lit screen. The switch does not change any setting. If you turn on *Preview only the light* under Screen, the preview shows the light of the parts and leaves out the glow and the glass. The screen preview needs `rsvg-convert` on the computer that runs the server. The server renders this preview at 75, 150, or 300 DPI, depending on the canvas size, so fine details can look sharper in the exported picture.
+If the page has the Screen group, you can use the switch above the preview to choose between the flat drawing and the lit screen. The switch does not change any setting. If you turn on *Preview only the light* under Screen, the preview shows the light of the parts and leaves out the glow and the glass. The screen preview needs `rsvg-convert` on the computer that runs the server. The server renders this preview at 75, 150, or 300 DPI depending on the canvas size. Fine details can look sharper in the exported picture.
 
 Each time a page shows a new image, the browser saves the settings of that page and restores them when you come back. The address of the page also contains the seed and every setting that differs from its default, as in `/breakout#Seed=7&MinChips=3`. If you open an address that contains settings, the page uses them instead of the saved ones.
 
@@ -694,11 +696,11 @@ Each time a page shows a new image, the browser saves the settings of that page 
 | Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Undo and redo. |
 | +, -, 0 | Zoom in, zoom out, and fit the image. |
 
-You can also zoom with the mouse wheel or a trackpad pinch. Drag the preview to pan it, and double-click it to fit the whole image in the view again.
+You can also zoom with the mouse wheel or a trackpad pinch. Drag the preview to pan it. Double-click it to fit the whole image in the view again.
 
 ### Editor
 
-The editor lets you draw a design by hand with the components, traces, and labels that the generators use. After each change, the page sends the drawing to the server, which renders it with `hexgrid.Render`, so the editor shows exactly the image that a Go program would get from the library.
+The editor lets you draw a design by hand with the components, traces, and labels that the generators use. After each change, the server renders the drawing with `hexgrid.Render`. The editor therefore shows exactly the image that a Go program would get from the library.
 
 #### Tools
 
@@ -706,12 +708,12 @@ Choose a tool in the toolbar, either with the mouse or with the key in parenthes
 
 | Tool | Use |
 | --- | --- |
-| Select (S) | Click an item to select it, or drag a box around several components and traces. Ctrl+click an item (Command+click on a Mac) to add it to the selection or to remove it. Hold Ctrl while you drag a box to add the items inside the box to the selection. Drag the selection to move it. When you change a setting in the toolbar, the editor applies the change to every selected item. Press Delete to erase the selection. |
-| Component (C) | Click a cell, or drag across cells, to place components. A new component replaces the component that the current layer already has on that cell. |
-| Trace (T) | Click a component or an empty cell to start a trace, and click to add each corner. The editor moves each corner onto one of the grid's three directions. Click a component to finish the trace there, or double-click or press Enter to end it at a terminal pad. Ending a trace at the empty cell where it started draws a closed loop. Backspace removes the last corner, and Escape discards the trace. |
-| Label (L) | Point at a component, and click the side where the label goes, or the center of the component to put the label inside it. Type the text, and press Enter to place the label or Escape to cancel. |
-| Eraser (E) | Click an item, or drag across several, to erase them. Erasing a component also erases its label, and the traces that ended at it then end at terminal pads. |
-| Pan (H) | Drag to move the view. With any tool, you can also pan by dragging with the right or middle mouse button, or while you hold the space bar. |
+| Select (S) | Click an item to select it. Drag a box to select several components and traces. Ctrl+click an item (Command+click on a Mac) to add it to the selection or to remove it. Hold Ctrl while you drag a box to add the items inside the box to the selection. Drag the selection to move it. When you change a setting in the toolbar, the editor applies the change to every selected item. Press Delete to erase the selection. |
+| Component (C) | Click a cell to place a component. Drag across several cells to place a component on each of them. A new component replaces the component that the current layer already has on that cell. |
+| Trace (T) | Click a component or an empty cell to start a trace. Click again to add each corner. The editor moves each corner onto one of the grid's three directions. Click a component to finish the trace there. Double-click or press Enter to end it at a terminal pad. Ending a trace at the empty cell where it started draws a closed loop. Press Backspace to remove the last corner. Press Escape to discard the trace. |
+| Label (L) | Click the side of a component where you want the label. Click the center of the component to put the label inside it. Type the text and press Enter to place the label. Press Escape to cancel. |
+| Eraser (E) | Click an item to erase it. Drag across several items to erase all of them. When you erase a component, the editor also erases its label and ends its traces at terminal pads. |
+| Pan (H) | Drag to move the view. While you use another tool, you can pan by dragging with the right or middle mouse button. You can also hold the space bar while you drag. |
 | Move to layer (F) | Click a component or trace to move it to the current layer. |
 
 When you move a component, the editor also moves its label and the ends of the traces that are connected to it. If you move the component at only one end of a trace, the editor keeps the rest of the route and adds a corner if the trace needs one. If you move or paste a component onto a cell where its layer already has a component, the editor replaces that component. The editor does not move an item past the edge of the canvas.
@@ -721,47 +723,47 @@ These keys work with every tool:
 | Key | Action |
 | --- | --- |
 | Ctrl+A | Select every component and trace of the visible layers. |
-| Ctrl+C, Ctrl+X | Copy or cut the selected components, with their labels, and the selected traces. |
+| Ctrl+C, Ctrl+X | Copy or cut the selection. The editor includes the labels of the selected components. |
 | Ctrl+V | Paste the copy at the position of the pointer. |
 | Ctrl+D | Duplicate the selection and place the duplicate beside the original. |
 
-A component's size is a multiple of the Component radius setting, which does not depend on the grid's pitch, so a large component can cover several cells of a fine grid.
+A component's size is a multiple of the Component radius setting. This radius does not depend on the pitch of the grid. A large component can therefore cover several cells of a fine grid.
 
-When a trace ends at a component, the trace tool's "End at a component" setting decides how it ends. Pad ends the trace at a terminal pad inside the component, and Border stops the trace at the component's outline.
+When a trace ends at a component, the trace tool's "End at a component" setting decides how it ends. Choose Pad to end the trace at a terminal pad inside the component. Choose Border to stop the trace at the component's outline.
 
-Traces that leave the same side of a component form one bundle, and the renderer orders them so that they do not cross. `go doc github.com/sector-f/hexgrid.GridTrace` prints the rules. If the renderer rejects part of the drawing, for example because a trace has more lines than a small component can hold, the editor outlines the trace in red, shows the error, and keeps showing the last image that rendered.
+Traces that leave the same side of a component form one bundle. The renderer orders them so that they do not cross. `go doc github.com/sector-f/hexgrid.GridTrace` prints the rules. If the renderer rejects part of the drawing, for example because a trace has more lines than a small component can hold, the editor outlines the trace in red, shows the error, and keeps showing the last image that rendered.
 
 #### Labels
 
-Each component can have one label. A click on another side of a labeled component moves the label there, and a click on the label opens its text for editing. Clearing the text erases the label. A filled component cannot hold a label inside it.
+Each component can have one label. Click another side of a labeled component to move the label there. Click the label to edit its text. Clear the text to erase the label. A filled component cannot hold a label inside it.
 
-The renderer places each label exactly where you put it, but it leaves out a label that would come closer than the Label clearance setting to another item or the canvas edge. The editor then marks the label's place in red and names the label below the canvas. The Labels settings also set the font, the size, the distance from the component, and an optional color for every label. If you set no color, each label uses the color of its layer.
+The renderer places each label exactly where you put it. It leaves out a label that would come closer than the Label clearance setting to another item or the canvas edge. The editor then marks the label's place in red and names the label below the canvas. The Labels settings also set the font, the size, the distance from the component, and an optional color for every label. If you set no color, each label uses the color of its layer.
 
 #### Layers
 
-Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 32 layers, and each layer has a name, a color, and an optional glow in one of the glow styles. The tools draw on the layer that you select in the Layers list. The server draws the layers in order from the bottom of the list to the top, so a small component on a higher layer can sit inside a larger component on a lower layer. A trace attaches to a cell rather than to a component, so a trace on one layer can end at a component on another layer.
+Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 32 layers. Each layer has a name, a color, and an optional glow in one of the glow styles. The tools draw on the layer that you select in the Layers list. The server draws the layers in order from the bottom of the list to the top. A small component on a higher layer can therefore sit inside a larger component on a lower layer. A trace attaches to a cell instead of a component. A trace on one layer can end at a component on another layer.
 
 Click the eye button to hide a layer. The editor leaves hidden layers out of the images that you export. When you delete a layer, the editor also erases the components, traces, and labels of that layer.
 
 #### Brightness
 
-The screen preview shows how much light each part of the drawing gives off. The tools work in this preview too. A brightness is a number from 0, which means no light, to 1, which means fully lit. You can set the brightness in three places:
+The screen preview shows how much light each part of the drawing gives off. The tools work in this preview too. Set a brightness to 0 for no light or to 1 for full light. You can set the brightness in three places:
 
-- **Components and traces:** Select items with the Select tool, and then set their Brightness in the toolbar. To set the brightness of new items, use the same setting of the Component and Trace tools. The renderer gives a label the same brightness as its component.
-- **Layers:** Set the brightness of a layer under Layers. The renderer multiplies the brightness of everything on the layer by this number, so bright items stay brighter than dim items.
+- **Components and traces:** Select items with the Select tool and set their Brightness in the toolbar. To set the brightness of new items, use the same setting of the Component and Trace tools. The renderer gives a label the same brightness as its component.
+- **Layers:** Set the brightness of a layer under Layers. The renderer multiplies the brightness of everything on the layer by this number.
 - **Tiles:** Set the brightness of the tiles under Backdrop. The renderer multiplies the brightness of every region of an imported design by this number. Only the Shield and Holo background tiles give off light.
 
-The brightness does not change how the flat drawing looks when you export it. The SVG still records the brightness and the settings under Screen, so the editor can restore them when you open the file.
+The brightness does not change how the flat drawing looks when you export it. The SVG still records the brightness and the settings under Screen. The editor restores them when you open the file.
 
 #### Saving and opening
 
-The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported image shows the facts that its generator knows, such as the number of infected hosts in a virus image. If you change the components or the traces, the editor cannot check those facts, so the frame leaves them out and shows the number of parts and the new trace length instead. If you undo the change, the editor shows the facts again. The editor always keeps text that you typed.
+The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported image shows the facts that its generator knows, such as the number of infected hosts in a virus image. If you change the components or the traces, the editor cannot check those facts anymore. The frame then shows the number of parts and the new trace length instead. If you undo the change, the editor shows the facts again. The editor always keeps text that you typed.
 
-The editor has the same Export menu as the pages of the generators. The SVG that you export also records the drawing, so you can load it back into the editor with Open.
+The editor has the same Export menu as the pages of the generators. The SVG that you export also records the drawing. Click Open to load it back into the editor.
 
-You can also open an image from any generator except the landscape generator. If you open an SVG from the landscape generator, the browser goes to the page of that generator instead. The server runs the generator again with the options and the seed that the SVG records, and it converts the result into layers. If a different version of the generator made the SVG, the result can differ from the image, and the editor shows a warning. Some generators end traces at cells that hold no visible component. The editor then puts invisible components on those cells, in a hidden layer named "Hidden anchors", so that the traces still end where they ended in the image.
+You can also open an image from any generator except the landscape generator. If you open an SVG from the landscape generator, the browser goes to the page of that generator instead. The server runs the generator again with the options and the seed that the SVG records. It then converts the result into layers. If a different version of the generator made the SVG, the editor warns you that the result can differ from the image. Some generators end traces at cells that hold no visible component. The editor then puts invisible components on those cells so that the traces still end where they ended in the image. These components are on a hidden layer named "Hidden anchors".
 
-Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) work for every change to the drawing, the layers, and the settings. Click Clear to erase the drawing and keep the settings. Click Reset to also restore the default settings and layers. You can undo both of these actions. The editor keeps the drawing in the browser's local storage, so reloading the page does not lose it.
+Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) work for every change to the drawing, the layers, and the settings. Click Clear to erase the drawing and keep the settings. Click Reset to also restore the default settings and layers. You can undo both of these actions. The editor keeps the drawing in the browser's local storage. You can reload the page without losing it.
 
 ### HTTP API
 
@@ -772,7 +774,7 @@ The pages call the following routes, and you can call them directly:
 | `GET /` | The first page. |
 | `GET /<generator>`, `GET /editor` | The page of a generator, such as `/sigil`, and the editor. |
 | `GET /images/<name>`, `GET /static/<name>` | The card images of the first page and the pages' scripts. |
-| `GET /api/<generator>/examples`, `GET /examples/<generator>/<name>.jpg` | The first route returns the list of a generator's examples, which includes the generation record of each example. The second route returns the picture of an example. |
+| `GET /api/<generator>/examples`, `GET /examples/<generator>/<name>.jpg` | The first route returns the title and the generation record of each example of a generator. The second route returns the picture of an example. |
 | `POST /api/<generator>/generate` | Generates an image. |
 | `POST /api/<generator>/open` | Converts the generation record of the generator's SVG into a generate request. |
 | `POST /api/editor/render` | Renders an editor drawing. |
@@ -836,7 +838,7 @@ The server renders each page from a Go template in [`web/`](internal/servecmd/we
 
 All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The server parses the page's template last. If the page defines a template that the shared files also define, the server uses the definition of the page. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`.
 
-[`fields.html`](internal/servecmd/web/fields.html) holds the templates of the settings. These templates contain only the plain inputs. The script [`static/panel.js`](internal/servecmd/web/static/panel.js) adds the sliders, the reset buttons, the explanations, and the search to the page. The editor has its own markup and script, and it shares these templates, the panel, and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the preview switch and the Export menu.
+[`fields.html`](internal/servecmd/web/fields.html) holds the templates of the settings. These templates contain only the plain inputs. The script [`static/panel.js`](internal/servecmd/web/static/panel.js) adds the sliders, the reset buttons, the explanations, and the search to the page. The editor has its own markup and script. It shares these templates, the panel, and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the preview switch and the Export menu.
 
 The looks of the Screen group are in `screenLooks` in [`looks.go`](internal/servecmd/looks.go).
 
@@ -848,7 +850,7 @@ A new generator package in `generators/` needs these additions to the program:
 
 1. Add a package `internal/<name>cmd/` that defines the subcommand, and add the subcommand to the root command in [`main.go`](main.go).
 2. Add `internal/servecmd/<name>.go` with the page's request type and its page and generation handlers, and register both routes in [`serve.go`](internal/servecmd/serve.go).
-3. Add the page's template as `web/<name>.html`, and define `shapeSettings` in it with the options of the generator. Add the page's script as `web/static/<name>.js`.
+3. Add the page's template as `web/<name>.html`. Define `shapeSettings` in the template with the options of the generator. Add the page's script as `web/static/<name>.js`.
 4. Add an entry to `generatorCategories` in [`landing.go`](internal/servecmd/landing.go), so that the first page and the navigation bar list the page.
 5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs, and to `settingsReaders` in [`open.go`](internal/servecmd/open.go), so that its own page can.
 6. Add a command that writes `<name>.svg` to the card-image script, and run the script.

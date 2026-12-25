@@ -74,7 +74,7 @@ The stack also records how bright each of its parts is. The normal image does no
 hexgrid stack --seed 5 --background '#0b0b16' --background-tiles holo -o stack.svg --light-output light.svg
 ```
 
-The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Stack page of `hexgrid serve` shows this picture if you choose Screen above the preview, and it shows the light alone if you also turn on *Preview only the light*. Every layer, block, and link has its own brightness, and a few layers and blocks have little power. The seed chooses these differences.
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Stack page of `hexgrid serve` shows this picture if you choose Screen above the preview. To see the light alone, also turn on *Preview only the light*. Every layer, block, and link has its own brightness, and a few layers and blocks have little power. The seed chooses these differences.
 
 These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
 

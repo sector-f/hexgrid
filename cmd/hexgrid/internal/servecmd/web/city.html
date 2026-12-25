@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}City{{end}}
-{{define "subtitle"}}Build an isometric city out of traces and components, and choose which kinds of districts it has.{{end}}
+{{define "subtitle"}}Build an isometric city out of traces and components.{{end}}
 {{define "accentColors"}}--accent: #2bd9e6;
       --accent-hover: #6ae8f1;
       --accent-border: #1a98a2;
@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on buildings{{end}}
 {{define "accentGlowLabel"}}Enable glow on highways and power lines{{end}}
 
-{{define "lightHint"}}Each brightness is a number from 0, which means no light, to 1, which means fully lit. The generator also varies the brightness of the buildings, and it leaves a few of them almost dark. Lamps are the small solid hexagons on the walls and cables. The Ground setting applies to the cables, pipes, tanks, trees, and ponds. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the buildings. A few buildings are almost dark. Lamps are the small solid hexagons on the walls and cables. The Ground setting applies to the cables, pipes, tanks, trees, and ponds. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Windows" "Lit windows" 0 1 0.05)}}
           {{template "numberField" (number "Light.DarkWindows" "Dark windows" 0 1 0.05)}}
@@ -38,7 +38,7 @@
           {{template "rangeField" (range2 "MinBuildings" "MaxBuildings" "Buildings per district" 1 1000 1 40)}}
           {{template "rangeField" (range2 "MinHeight" "MaxHeight" "Height (steps)" 2 120 1 60)}}
         </div>
-        <div class="hint">The generator chooses a number of buildings within the range for each district, and it places fewer if the district has no room for more. Only downtown districts use the whole range of heights. One step is the grid pitch. To draw a single building, choose the layout One block on a base, set the district count and the number of buildings to 1, and set every share except Downtown to 0.</div>
+        <div class="hint">The generator chooses a number of buildings within the range for each district. It places fewer buildings if the district has no room for all of them. Only downtown districts use the whole range of heights. One step is the grid pitch. To draw a single building, choose the layout One block on a base. Set the district count and the number of buildings to 1. Set every share except Downtown to 0.</div>
         </section>
 
         <section class="section">
@@ -50,7 +50,7 @@
           {{template "numberField" (number "DataWeight" "Data center" 0 1000 1 10)}}
           {{template "numberField" (number "ParkWeight" "Park" 0 1000 1 10)}}
         </div>
-        <div class="hint">Each number is a share of the ground. For example, a kind of district with a share of 2 covers twice as much ground as a kind with a share of 1. Set a share to 0 to leave out that kind of district. At least one share must be greater than 0. Downtown districts have tall towers, and housing districts have rows of similar blocks. Industrial districts have halls, chimneys, and tanks. Data centers have rows of racks, and parks have trees and ponds. Parks and other low districts hide less of the highways.</div>
+        <div class="hint">Each number is a share of the ground. For example, a kind of district with a share of 2 covers twice as much ground as a kind with a share of 1. Set a share to 0 to leave out that kind of district. At least one share must be greater than 0. Downtown districts have tall towers. Housing districts have rows of similar blocks. Industrial districts have halls, chimneys, and tanks. Data centers have rows of racks. Parks have trees and ponds. Parks and other low districts hide less of the highways.</div>
         </section>
 
         <section class="section">
@@ -69,4 +69,4 @@
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
 
-{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the corners of the buildings.{{end}}
+{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace spacing and widths as well so that every bundle still fits inside the corners of the buildings.{{end}}

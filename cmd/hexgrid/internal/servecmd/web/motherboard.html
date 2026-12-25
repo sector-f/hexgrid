@@ -24,7 +24,7 @@
           {{template "rangeField" (range2 "MinComponentsPerCluster" "MaxComponentsPerCluster" "Components per cluster" 1 "" 1 40)}}
           {{template "rangeField" (range2 "ComponentMinSize" "ComponentMaxSize" "Component size" 0.01 "" 0.01 1)}}
         </div>
-        <div class="hint">The generator divides the board into one region for each cluster, and it gives a larger region to a cluster with more components. The generator spreads the components of each cluster over the whole region, so the components cover the board evenly. The generator chooses a random number of components for each cluster. If the region fills up, the generator places fewer components, but never fewer than the minimum. If the board has no room for the minimum, the generator reports an error. The component sizes are radii, and you enter them as fractions of the grid pitch, which you can change under Detail. A component with a size of about 0.58 fills a grid cell. To get smaller components that are packed more tightly, reduce the grid pitch.</div>
+        <div class="hint">The generator divides the board into one region for each cluster. A cluster with more components gets a larger region. The components of each cluster spread over the whole region and cover the board evenly. The generator chooses a random number of components for each cluster. If the region fills up, the generator places fewer components but at least the minimum. If the board has no room for the minimum, the generator reports an error. The component sizes are radii. You enter them as fractions of the grid pitch. A component with a size of about 0.58 fills a grid cell. To get smaller components that are packed more tightly, reduce the grid pitch.</div>
         </section>
 
         <section class="section">
@@ -36,7 +36,7 @@
           {{template "numberField" (number "PowerSourceSize" "Contact size" 0.01 "" 0.01)}}
           <div class="field check-field"><input id="separatePowerSources" name="SeparatePowerSources" type="checkbox"><label for="separatePowerSources">Separate the contacts</label></div>
         </div>
-        <div class="hint">The generator centers each row of contacts on the canvas. It spaces the contacts evenly and places them as close together as their size and the separation allow. If the generator cannot center the contacts in the row at the edge, it moves them one row toward the middle. The region of each cluster reaches the edge at a group of neighboring contacts, and the power feeds of the cluster start at those contacts. The generator gives each cluster a random number of feeds between the minimum and the maximum, but no more than the group has contacts. Set the minimum to 0 to allow clusters without power. If the board has more clusters than contacts, the generator starts the extra clusters inside the board and gives them no power. If you separate the contacts, the generator keeps at least one empty cell between them, and it keeps more empty cells between larger contacts. The contact size is a fraction of the grid pitch.</div>
+        <div class="hint">The generator centers each row of contacts on the canvas. It spaces the contacts evenly and places them as close together as their size and the separation allow. If the generator cannot center the contacts in the row at the edge, it moves them one row toward the middle. The region of each cluster reaches the edge at a group of neighboring contacts. The power feeds of the cluster start at those contacts. The generator gives each cluster a random number of feeds between the minimum and the maximum. A cluster cannot have more feeds than its group has contacts. Set the minimum to 0 to allow clusters without power. If the board has more clusters than contacts, the generator starts the extra clusters inside the board and gives them no power. If you separate the contacts, the generator keeps at least one empty cell between them. Larger contacts have more empty cells between them. The contact size is a fraction of the grid pitch.</div>
         </section>
 
         <section class="section">
@@ -46,7 +46,7 @@
           {{template "numberField" (number "InterClusterTraces" "Inter-cluster traces" 0 "" 1 30)}}
           {{template "numberField" (number "MaxParallel" "Max parallel lines" 1 "" 1 8)}}
         </div>
-        <div class="hint">Signal traces connect the components of each cluster. They stay inside the region of the cluster unless the region is so narrow that the generator has no other way to connect the cluster. The extra connections are additional signal traces between nearby components of the same cluster. The inter-cluster traces connect components of neighboring clusters, and the generator draws them in the power color. The generator adds as many traces of both kinds as fit, up to the numbers that you enter. The generator draws a trace with fewer lines than the maximum if the components at its ends are too small to hold them all.</div>
+        <div class="hint">Signal traces connect the components of each cluster. They stay inside the region of the cluster unless the region is so narrow that the generator has no other way to connect the cluster. The extra connections are additional signal traces between nearby components of the same cluster. The inter-cluster traces connect components of neighboring clusters. They have the power color. The generator adds fewer traces than you enter if they do not all fit. The generator draws a trace with fewer lines than the maximum if the components at its ends are too small to hold them all.</div>
         </section>
 
         <section class="section">
@@ -60,7 +60,7 @@
           {{template "numberField" (number "FillerHueVariation" "Filler hue variation (degrees)" 0 "" 1 180)}}
           </div>
         </div>
-        <div class="hint">Filler traces fill the empty space of the board. Each filler trace runs between two small hexagons, which are called vias, and does not connect any components. The via size is a fraction of the grid pitch. Set the density to 1 to add every filler trace that fits, or set it to 0 to add none. The generator gives each filler trace a random number of lines, up to the maximum. The generator draws all filler traces in the filler color and rotates the hue of that color once by a random amount, up to the hue variation in either direction. When you choose a preset, the page sets the filler color to the base color of the preset.</div>
+        <div class="hint">Filler traces fill the empty space of the board. Each filler trace runs between two small hexagons called vias. It does not connect any components. The via size is a fraction of the grid pitch. Set the density to 1 to add every filler trace that fits. Set it to 0 to add none. Each filler trace has a random number of lines that does not exceed the maximum. All filler traces have the same color. The generator makes this color by rotating the hue of the filler color by a random amount. The hue variation is the largest rotation in either direction. When you choose a preset, the page sets the filler color to the base color of the preset.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -69,8 +69,8 @@
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
 
-{{define "detailHint"}}You enter the sizes of the components, contacts, and vias as fractions of the grid pitch, so they grow and shrink when you change the pitch. The inner hex scale must be smaller than the middle hex scale.{{end}}
+{{define "detailHint"}}The sizes of the components, contacts, and vias are fractions of the grid pitch. They change when you change the pitch. The inner hex scale must be smaller than the middle hex scale.{{end}}
 
 {{define "extraColorFields"}}{{template "numberField" (number "ClusterHueVariation" "Cluster hue variation (degrees)" 0 "" 1 180)}}{{end}}
 
-{{define "paletteHint"}}The generator draws the contacts in the base color. It also draws each cluster in the base color, but it rotates the hue by a random amount, up to the hue variation in either direction. Set the hue variation to 0 to draw every cluster in the base color. The generator draws the power feeds and the inter-cluster traces in the power color. When you choose a preset, the page replaces all of these colors, the grid color, and the background. You can then change each color separately.{{end}}
+{{define "paletteHint"}}The generator draws the contacts in the base color. It makes the color of each cluster by rotating the hue of the base color by a random amount. The hue variation is the largest rotation in either direction. Set the hue variation to 0 to draw every cluster in the base color. The generator draws the power feeds and the inter-cluster traces in the power color. When you choose a preset, the page replaces all of these colors, the grid color, and the background. You can then change each color separately.{{end}}

@@ -24,7 +24,7 @@
           {{template "numberField" (number "OuterArcProbability" "Outer-arc probability" 0 1 0.01)}}
           {{template "numberField" (number "EmptyTileProbability" "Empty-tile probability" 0 1 0.01)}}
         </div>
-        <div class="hint">A tile with a straight line joins two opposite sides through its center and joins its other four sides with two arcs. Every other tile has three arcs. An outer arc follows the tile's edge, and an inner arc curves around the tile's center. The generator uses an inner arc wherever an outer arc would make a sharp turn. Curves that reach an empty tile end at terminal pads.</div>
+        <div class="hint">A tile with a straight line joins two opposite sides through its center and joins its other four sides with two arcs. Every other tile has three arcs. An outer arc follows the tile's edge. An inner arc curves around the tile's center. The generator uses an inner arc wherever an outer arc would make a sharp turn. Curves that reach an empty tile end at terminal pads.</div>
         </section>
 
         <section class="section">
@@ -35,11 +35,11 @@
           {{template "numberField" (number "ViaProbability" "Via probability" 0 1 0.01)}}
           {{template "numberField" (number "CenterProbability" "Tile-center probability" 0 1 0.01)}}
         </div>
-        <div class="hint">The generator draws each curve as a bundle of parallel traces, and it can draw closed loops in the accent color. Vias are small components that split a curve. Every closed loop has at least one via, but an open curve can have none. If the center of a tile is free, the generator can place a component there, and it makes the component large if no arc passes next to it.</div>
+        <div class="hint">The generator draws each curve as a bundle of parallel traces. It can draw closed loops in the accent color. Vias are small components that split a curve. Every closed loop has at least one via. An open curve can have none. If the center of a tile is free, the generator can place a component there. The component is large if no arc passes next to it.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}The tile centers are four pitches apart. The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must leave a gap to the neighboring curve.{{end}}
+{{define "detailHint"}}The tile centers are four pitches apart. When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace spacing and widths as well so that the widest bundle still leaves a gap to the neighboring curve.{{end}}

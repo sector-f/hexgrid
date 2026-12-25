@@ -29,7 +29,7 @@
           {{template "numberField" (number "ComponentMinRadius" "Minimum cluster radius (in)" 0 "" 0.01)}}
           {{template "numberField" (number "ComponentMaxRadius" "Maximum cluster radius (in)" 0 "" 0.01)}}
         </div>
-        <div class="hint">If you set at least one of the two cluster radius bounds, the generator gives every cluster component a random radius between the bounds. If you leave one bound at 0, the generator uses the cluster base radius for that bound. If both bounds are 0, the generator gives the center of each cluster the full base radius and chooses random sizes for the other components. The power contacts have their own radius, and the generator does not count them as components. The generator gives each cluster a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
+        <div class="hint">If you set at least one of the two cluster radius bounds, the generator gives every cluster component a random radius between the bounds. If you leave one bound at 0, the generator uses the cluster base radius for that bound. If both bounds are 0, the generator gives the center of each cluster the full base radius and chooses random sizes for the other components. The power contacts have their own radius. They do not count as components. The generator gives each cluster a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
         </section>
 
         <section class="section">
@@ -41,7 +41,7 @@
           <div class="field"><label for="powerSourceStyle">Contact style</label><select id="powerSourceStyle" name="PowerSourceStyle"><option value="single">Single hexagon</option><option value="double">Double hexagon</option></select></div>
           {{template "numberField" (number "ConnectorInset" "Edge inset (in)" 0.001 "" 0.01)}}
         </div>
-        <div class="hint">The generator draws every contact, including the contacts that no feed uses. It assigns the active contacts to clusters within the minimum and maximum feed counts, so the two rows together need at least as many contacts as the cluster count multiplied by the minimum feed count.</div>
+        <div class="hint">The generator draws every contact, including the contacts that no feed uses. It assigns the active contacts to clusters within the minimum and maximum feed counts. The two rows together need at least as many contacts as the cluster count multiplied by the minimum feed count.</div>
         </section>
 
         <section class="section">
@@ -68,7 +68,7 @@
           {{template "numberField" (number "ComponentBranchCount" "Branches to components" 0 1000 1 40)}}
           {{template "numberField" (number "PadBranchCount" "Branches to pads" 0 1000 1 40)}}
         </div>
-        <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace, so a board can end up without any inter-cluster traces. After the generator routes everything except the decorative traces, it tries to add the numbers of branch traces that you enter. A branch leaves a cluster component through the same side as an extra connection or an inter-cluster trace, and it runs beside that trace as part of one bundle. A branch never starts at a power contact. At one of the bends of the trace, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. The generator draws a branch in the color of the trace that it splits from, and it skips a branch if it finds no room for it. Set a count to 0 to turn off that kind of branch.</div>
+        <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace. A board can therefore end up without any inter-cluster traces. After the generator routes everything except the decorative traces, it tries to add the numbers of branch traces that you enter. A branch leaves a cluster component through the same side as an extra connection or an inter-cluster trace. It runs beside that trace as part of one bundle. A branch never starts at a power contact. At one of the bends of the trace, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. A branch has the color of the trace that it splits from. The generator skips a branch if it finds no room for it. Set a count to 0 to turn off that kind of branch.</div>
         </section>
 
         <section class="section">
@@ -80,7 +80,7 @@
           {{template "rangeField" (range2 "DecorativeTraceMinLength" "DecorativeTraceMaxLength" "Length (cells)" 3 100 1 30)}}
           </div>
         </div>
-        <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. It starts each bundle at a leaf component of a cluster and finds the nearest power, inter-cluster, or earlier decorative route within two grid steps. It then runs the bundle parallel to that route, one cell away from it. The length range and the maximum number of bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off the decorative traces.</div>
+        <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. It starts each bundle at a leaf component of a cluster and finds the nearest power, inter-cluster, or earlier decorative route within two grid steps. It then runs the bundle parallel to that route at a distance of one cell. The length range and the maximum number of bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off the decorative traces.</div>
         </section>
 
         {{template "detailSection" .}}

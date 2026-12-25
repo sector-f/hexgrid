@@ -23,7 +23,7 @@
           {{template "numberField" (number "SubstrateSpacing" "Component spacing" 3 6 1)}}
           {{template "numberField" (number "SubstrateAxes" "Trace axes" 1 3 1)}}
         </div>
-        <div class="hint">The substrate is a regular lattice of small components, and the component spacing is the number of lattice steps between neighboring components. Straight traces connect each component to its neighbors along one, two, or all three lattice axes.</div>
+        <div class="hint">The substrate is a regular lattice of small components. The component spacing is the number of lattice steps between neighboring components. Straight traces connect each component to its neighbors along one, two, or all three lattice axes.</div>
         </section>
 
         <section class="section">
@@ -38,11 +38,11 @@
           {{template "numberField" (number "ForkProbability" "Fork probability" 0 1 0.01)}}
           {{template "numberField" (number "BuckleProbability" "Buckle probability" 0 1 0.01)}}
         </div>
-        <div class="hint">Each impact point clears a crater in the substrate and sends out fractures in different directions. A fracture zigzags around its heading. The turn probability is the chance that a fracture, at each step, turns away from its heading or back toward it. The bend probability is the chance that a fracture keeps its new direction instead of turning back. A fracture stops before it touches another fracture, and it cuts every substrate trace that it crosses. The buckle probability is the chance that a component in the path of a fracture buckles into a larger component. If the component does not buckle, the generator removes it and ends the traces that led to it in terminal pads beside the fracture. The generator draws each fracture that leaves an impact point with the number of traces that you enter under Traces per trunk, and it draws the branches with one trace. The generator places fewer impact points if the canvas has no room for more.</div>
+        <div class="hint">Each impact point clears a crater in the substrate and sends out fractures in different directions. A fracture zigzags around its heading. The turn probability is the chance that a fracture, at each step, turns away from its heading or back toward it. The bend probability is the chance that a fracture keeps its new direction instead of turning back. A fracture cuts every substrate trace that it crosses. It stops before it touches another fracture. The buckle probability is the chance that a component in the path of a fracture buckles into a larger component. If the component does not buckle, the generator removes it and ends the traces that led to it in terminal pads beside the fracture. Traces per trunk is the number of traces in each fracture that leaves an impact point. The branches of a fracture have one trace. The generator places fewer impact points if the canvas has no room for more.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}The generator scales the components with the grid pitch, but it does not change the width or the spacing of the lines. If you reduce the pitch, reduce the trace spacing, the widths, and the terminal radius as well, because the widest fracture must leave a gap to the terminal pads beside it.{{end}}
+{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace spacing, the widths, and the terminal radius as well so that the widest fracture still leaves a gap to the terminal pads beside it.{{end}}

@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Contour{{end}}
-{{define "subtitle"}}Raise mountains, let rivers carve their valleys, and map the land and the sea.{{end}}
+{{define "subtitle"}}Map a random landscape of mountains, rivers, and sea.{{end}}
 {{define "accentColors"}}--accent: #3df2ff;
       --accent-hover: #7af6ff;
       --accent-border: #1fb0bb;
@@ -24,7 +24,7 @@
           <div class="field"><label for="waterStyle">Water</label><select id="waterStyle" name="WaterStyle"><option value="contours">Depth contours</option><option value="rings">Shore rings</option><option value="halftone">Halftone of depth</option></select></div>
           <div class="field"><label for="riverStyle">Rivers</label><select id="riverStyle" name="RiverStyle"><option value="auto">Match the land</option><option value="dots">Rows of dots</option><option value="traces">Lines</option></select></div>
         </div>
-        <div class="hint">Contour lines run around the land at evenly spaced heights. If you choose the halftone of height, the generator draws larger dots on higher ground. If you choose the hillshade, the generator draws larger dots on the slopes that face a light from the northwest. In the water, depth contours run at evenly spaced depths, and shore rings follow the shore at any depth. If you choose the halftone of depth, the generator draws larger dots in deeper water. The generator draws rivers either as rows of dots that grow with the flow or as lines that follow the course of the water.</div>
+        <div class="hint">Contour lines run around the land at evenly spaced heights. If you choose the halftone of height, the generator draws larger dots on higher ground. If you choose the hillshade, the generator draws larger dots on the slopes that face a light from the northwest. Depth contours run through the water at evenly spaced depths. Shore rings follow the shore at any depth. If you choose the halftone of depth, the generator draws larger dots in deeper water. The generator draws rivers either as rows of dots that grow with the flow or as lines that follow the course of the water.</div>
         </section>
 
         <section class="section">
@@ -35,7 +35,7 @@
           {{template "numberField" (number "Warp" "Warp" 0 2 0.1)}}
           {{template "numberField" (number "Erosion" "Erosion" 0 10 0.25 5)}}
         </div>
-        <div class="hint">The feature size is the size of the largest hills and mountain ranges. The Mountains setting controls how prominent the mountain ranges are compared to the rolling hills, and you can set it to 0 to get only hills. The Warp setting bends the landforms so that they branch instead of looking like round blobs. The Erosion setting controls how deeply the rivers cut their valleys, and you can set it to 0 to turn off the erosion.</div>
+        <div class="hint">The feature size is the size of the largest hills and mountain ranges. The Mountains setting controls how prominent the mountain ranges are compared to the rolling hills. Set it to 0 to get only hills. The Warp setting bends the landforms so that they branch instead of looking like round blobs. The Erosion setting controls how deeply the rivers cut their valleys. Set it to 0 to turn off the erosion.</div>
         </section>
 
         <section class="section">
@@ -45,7 +45,7 @@
           {{template "numberField" (number "MinLakeArea" "Smallest lake (sq in)" 0 100 0.05 2)}}
           {{template "numberField" (number "RiverArea" "River drainage area (sq in)" 0 1000 0.1 10)}}
         </div>
-        <div class="hint">The water fraction is the fraction of the map that lies under the sea, and the map always shows some water. The generator fills in every lake that is smaller than the smallest lake size. It also fills in every body of sea water that is smaller than that size, except for the largest one. The generator draws a river through a cell if the land that drains through the cell covers at least the river drainage area. Reduce the drainage area to get more rivers and longer rivers, or set it to 0 to turn off the rivers.</div>
+        <div class="hint">The water fraction is the fraction of the map that lies under the sea. The map always shows some water. The generator fills in every lake that is smaller than the smallest lake size. It also fills in every body of sea water that is smaller than that size, except for the largest one. The generator draws a river through a cell if the land that drains through the cell covers at least the river drainage area. Reduce the drainage area to get more rivers and longer rivers. Set it to 0 to turn off the rivers.</div>
         </section>
 
         <section class="section">
@@ -58,7 +58,7 @@
           {{template "numberField" (number "WaterInterval" "Depth interval" 0.1 10 0.1 5)}}
           {{template "numberField" (number "WaterLines" "Lines in the water (max)" 1 100 1 20)}}
         </div>
-        <div class="hint">The generator divides the height from the sea to the highest point into equal intervals, and the contour levels set the number of intervals. An index line is a contour line that has more parallel lines than the others. If you enter 5 under Index line every, for example, the generator draws every fifth line as an index line. Enter 0 to draw no such index lines. The generator also draws the shore as an index line. The depth interval is the spacing of the depth contours and of the steps of the depth halftone, and you enter it as a multiple of the contour interval on land. The generator draws at most the number of depth contours or shore rings that you enter under Lines in the water, and it counts the shore as one of them.</div>
+        <div class="hint">The contour levels are the number of equal intervals between the sea and the highest point. An index line is a contour line that has more parallel lines than the others. If you enter 5 under Index line every, for example, the generator draws every fifth line as an index line. Enter 0 to draw no such index lines. The generator also draws the shore as an index line. The depth interval is the spacing of the depth contours and of the steps of the depth halftone. You enter it as a multiple of the contour interval on land. Lines in the water is the largest number of depth contours or shore rings that the generator draws. The shore counts as one of them.</div>
         </section>
 
         <section class="section">
@@ -68,7 +68,7 @@
           {{template "numberField" (number "HalftoneMinScale" "Smallest dot size" 0.1 1 0.05)}}
           {{template "numberField" (number "HillshadeRelief" "Hillshade relief" 1 200 1 60)}}
         </div>
-        <div class="hint">The height steps are the number of dot sizes in the height halftone. The smallest dot size is a fraction of a full cell, and the generator uses it for every halftone and for the rivers. The hillshade relief exaggerates the slopes before the generator shades them. Increase it to get deeper shadows.</div>
+        <div class="hint">The height steps are the number of dot sizes in the height halftone. The smallest dot size is a fraction of a full cell. It applies to every halftone and to the rivers. The hillshade relief exaggerates the slopes before the generator shades them. Increase it to get deeper shadows.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -86,8 +86,8 @@
 
 {{define "detailHint"}}The terrain does not depend on the pitch. If you choose a smaller pitch, the generator draws the same landscape in more detail. If you reduce the pitch, reduce the line spacing and the line width under Advanced as well.{{end}}
 
-{{define "sizeHint"}}The canvas area cannot exceed 2,500 square inches, because the generator needs more time to build the terrain for a larger canvas.{{end}}
+{{define "sizeHint"}}The canvas area cannot exceed 2,500 square inches because the terrain for a larger canvas takes too long to build.{{end}}
 
-{{define "accentGlowHint"}}Glow on filled dots is much stronger than glow on lines, so the default glow opacities are low.{{end}}
+{{define "accentGlowHint"}}The default glow opacities are low because filled dots glow much more strongly than lines.{{end}}
 
 {{define "gridSection"}}<!-- no grid -->{{end}}
