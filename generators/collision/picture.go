@@ -25,6 +25,9 @@ const (
 	vertexSize = 7
 	// maxCurlJets is the largest number of jets in a picture with a curl.
 	maxCurlJets = MaxJets - 1
+	// centered is the angle to the middle line of a section below which a jet aims at both
+	// sides of it.
+	centered = 0.12
 	// hotShare is where the hot part of a bar begins, as a share of the greatest height.
 	hotShare = 0.42
 )
@@ -33,7 +36,12 @@ const (
 type spot struct{ section, channel int }
 
 // jet is a direction in which much of the energy goes.
-type jet struct{ angle, width, power float64 }
+type jet struct {
+	angle, width, power float64
+	// side is the side of the middle line of its section at which the jet aims, which is
+	// 1 or -1 like the sign of the channels there, or 0 for both sides.
+	side int
+}
 
 // picture is a finished picture.
 type picture struct {
@@ -46,8 +54,9 @@ type picture struct {
 	wall  int
 	rings []int
 	jets  []jet
-	// hot reports which sections have a jet. Only they have hot bars and hot tracks.
-	hot   [sections]bool
+	// hot holds the sides of each section at which jets aim. Only they have hot bars and
+	// hot tracks.
+	hot   [sections]map[int]bool
 	spots []spot
 	// bars holds the numbers of cells of the bars, and tallest is the greatest height that
 	// the bars are measured against, also in cells.
@@ -96,7 +105,9 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	return p, genutil.CheckContext(ctx)
 }
 
-// aim chooses the directions of the jets.
+// aim chooses the directions of the jets. A jet aims at one side of the middle line of its
+// section, or at the middle line. The second jet never aims at the same side as the first,
+// so that the bright tracks cannot all bend the same way and seem to spin.
 func (p *picture) aim(rng *rand.Rand) {
 	count := []int{1, 2, 2, 3, 3}[rng.Intn(5)]
 	if p.o.Jets != 0 {
@@ -115,16 +126,33 @@ func (p *picture) aim(rng *rand.Rand) {
 		if i == 0 {
 			j.power = 1
 		}
+		section, off := p.section(j.angle)
+		side := 0
+		if math.Abs(off) >= centered {
+			side = int(math.Copysign(1, off))
+		}
+		if i == 1 && p.jets[0].side != 0 {
+			side = -p.jets[0].side
+		}
+		j.side = side
+		j.angle += float64(side)*max(math.Abs(off), centered) - off
 		p.jets = append(p.jets, j)
-		p.hot[p.section(j)] = true
+		if p.hot[section] == nil {
+			p.hot[section] = map[int]bool{}
+		}
+		p.hot[section][side] = true
 	}
+}
+
+// canBeHot reports whether a spot is on the side of its section at which a jet aims.
+func (p *picture) canBeHot(s spot) bool {
+	sides := p.hot[s.section]
+	return sides[0] || sides[1] && s.channel > 0 || sides[-1] && s.channel < 0
 }
 
 // room returns how many cells a bar in the direction of an angle can have.
 func (p *picture) room(angle float64) int {
-	section := p.section(jet{angle: angle})
-	step := sixfold.Directions[section]
-	off := math.Remainder(angle-math.Atan2(step.Y(), step.X()), 2*math.Pi)
+	section, off := p.section(angle)
 	channel := int(math.Round(math.Tan(off) * float64(p.wall) / (math.Sqrt(3) / 2)))
 	cells := 0
 	for p.fits(spot{section, channel}, cells) {
@@ -138,15 +166,16 @@ func (p *picture) fits(s spot, cell int) bool {
 	return p.o.inside(sixfold.Channel(s.section, s.channel, p.wall+barGap+2*cell), edgeMargin*p.o.Pitch)
 }
 
-// section returns the section at which a jet aims.
-func (p *picture) section(j jet) int {
+// section returns the section that holds an angle, and the angle between its middle line
+// and that angle.
+func (p *picture) section(angle float64) (int, float64) {
 	best, least := 0, math.Inf(1)
 	for d, step := range sixfold.Directions {
-		if off := math.Abs(math.Remainder(j.angle-math.Atan2(step.Y(), step.X()), 2*math.Pi)); off < least {
+		if off := math.Remainder(angle-math.Atan2(step.Y(), step.X()), 2*math.Pi); math.Abs(off) < math.Abs(least) {
 			best, least = d, off
 		}
 	}
-	return best
+	return best, least
 }
 
 // energy returns how much energy arrives in the direction of a point.
@@ -185,7 +214,7 @@ func (p *picture) drawBars() {
 			continue
 		}
 		cells := int(noise + factor*float64(p.tallest)*p.energy(sixfold.Channel(s.section, s.channel, p.wall)))
-		if !p.hot[s.section] {
+		if !p.canBeHot(s) {
 			cells = min(cells, p.hotFrom())
 		}
 		// The bars stay whole.

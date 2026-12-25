@@ -121,6 +121,7 @@ type picture struct {
 	damaged    [Sections]bool
 	magnets    []magnet
 	cables     [][]sixfold.Point
+	cableCells map[sixfold.Point]bool
 	emitters   int
 }
 
@@ -129,7 +130,7 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 		return nil, err
 	}
 	short := min(o.Width, o.Height) / o.Pitch
-	p := &picture{o: o, light: o.Light.orDefault(), unit: short / span}
+	p := &picture{o: o, light: o.Light.orDefault(), unit: short / span, cableCells: map[sixfold.Point]bool{}}
 	p.Drawing = sixfold.NewDrawing(func(at sixfold.Point) bool { return o.inside(at, -beyondEdge*o.Pitch) })
 	p.reach = int(math.Hypot(o.Width, o.Height)/o.Pitch/2) + beyondEdge + 1
 

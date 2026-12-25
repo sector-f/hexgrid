@@ -259,9 +259,13 @@ func (p *picture) covered(at sixfold.Point, size float64) bool {
 			return true
 		}
 	}
-	for _, cable := range p.cables {
-		for _, q := range cable {
-			if sixfold.Apart(at, q) < (cableWidth+size)/2+0.3 {
+	// Only the lattice points this close to at can be near enough.
+	reach := (cableWidth+size)/2 + 0.3
+	columns, rows := int(reach/0.75)+1, int(reach/0.43)+1
+	for column := -columns; column <= columns && len(p.cableCells) > 0; column++ {
+		for row := -rows; row <= rows; row++ {
+			q := at.Add(sixfold.Point{Column: column, Row: row})
+			if p.cableCells[q] && sixfold.Apart(at, q) < reach {
 				return true
 			}
 		}
@@ -315,6 +319,9 @@ func (p *picture) placeMagnets(ctx context.Context) {
 		for _, m := range p.magnets {
 			if cable := p.cable(m, place == MagnetsCorners); cable != nil {
 				p.cables = append(p.cables, cable)
+				for _, q := range cable {
+					p.cableCells[q] = true
+				}
 			}
 		}
 	}

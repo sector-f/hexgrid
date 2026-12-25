@@ -175,7 +175,7 @@ func TestHotTracksLeadToHotBars(t *testing.T) {
 			}
 			hot++
 			sectionsWithHotBars[s.section] = true
-			if !p.hot[s.section] {
+			if !p.canBeHot(s) {
 				t.Errorf("the hot bar at %v is not in front of a jet", s)
 			}
 			if p.tracks[s] == nil {
@@ -250,6 +250,47 @@ func TestBrightLinesLeaveInThreeDirections(t *testing.T) {
 	})
 	if curls == 0 {
 		t.Error("no picture has a curl")
+	}
+}
+
+// TestBrightTracksDoNotSpin checks that the bright tracks of a picture do not all bend the
+// same way. A track bends to the side of its section on which it ends.
+func TestBrightTracksDoNotSpin(t *testing.T) {
+	threeSections := 0
+	for seed := range int64(300) {
+		o := DefaultOptions()
+		o.Seed, o.Jets = &seed, 2+int(seed%2)
+		p, err := newPicture(t.Context(), o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sides := map[int]map[int]bool{}
+		for s := range p.tracks {
+			if p.isHot(s) {
+				if sides[s.section] == nil {
+					sides[s.section] = map[int]bool{}
+				}
+				sides[s.section][min(1, max(-1, s.channel))] = true
+			}
+		}
+		left, right := 0, 0
+		for _, side := range sides {
+			if !side[1] {
+				left++
+			}
+			if !side[-1] {
+				right++
+			}
+		}
+		if len(sides) == 3 {
+			threeSections++
+		}
+		if left > 2 || right > 2 {
+			t.Errorf("seed %d: all bright tracks bend the same way", seed)
+		}
+	}
+	if threeSections == 0 {
+		t.Error("no picture has bright tracks in three sections")
 	}
 }
 

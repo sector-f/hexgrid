@@ -22,8 +22,8 @@ func (p *picture) regions() []hexgrid.Region {
 	inside := len(colors)
 	// outside holds the region of each section, or -1.
 	var outside []int
-	for _, hot := range p.hot {
-		if hot {
+	for _, sides := range p.hot {
+		if sides != nil {
 			outside = append(outside, len(colors))
 			colors = append(colors, o.AccentColor)
 		} else {
