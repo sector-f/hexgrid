@@ -59,6 +59,11 @@ type Options struct {
 	// Lines is the extra light of thin lines, which would otherwise look weak
 	// beside the lamps.
 	Lines float64
+	// MatchSmall is how much the small solid shapes that stand alone, such as the
+	// junctions of traces, look like the lines around them, from 0 to 1. With 0, the
+	// effect treats them partly as lamps, so that their middles are darker than their
+	// sides. Large shapes and groups of small ones are always lamps.
+	MatchSmall float64
 	// Exposure is the brightness of the lit parts.
 	Exposure float64
 	// Uneven is how much the brightness drifts across the picture, from 0 to 2.
@@ -119,6 +124,7 @@ func (o Options) Validate() error {
 		{"glow", o.Glow, 100},
 		{"spill", o.Spill, 1},
 		{"lines", o.Lines, 100},
+		{"small shape match", o.MatchSmall, 1},
 		{"exposure", o.Exposure, 100},
 		{"uneven", o.Uneven, 2},
 		{"ambient", o.Ambient, 100},
@@ -323,14 +329,37 @@ func (r *renderer) emit() {
 	// does not.
 	solid := r.blur(r.w, r.h, brightness, 7*r.scale)
 	bulb := fine(r.wide(coarseBrightness, 26))
-	lamps := func(y int, dst []float32) {
-		blurred := make([]float32, len(dst))
-		brightness(y, dst)
-		solid(y, blurred)
-		for x, v := range dst {
-			dst[x] = 0
-			if v > 0.12 {
-				dst[x] = smooth(blurred[x]/v, 0.55, 0.95) * smooth(v, 0.12, 0.3)
+	solidity := func(low, high float32) source {
+		return func(y int, dst []float32) {
+			blurred := make([]float32, len(dst))
+			brightness(y, dst)
+			solid(y, blurred)
+			for x, v := range dst {
+				dst[x] = 0
+				if v > 0.12 {
+					dst[x] = smooth(blurred[x]/v, low, high) * smooth(v, 0.12, 0.3)
+				}
+			}
+		}
+	}
+	lamps := solidity(0.55, 0.95)
+	if match := float32(r.o.MatchSmall); match > 0 {
+		// Only a large shape has a core, and the blur reaches from there to its sides.
+		// Small shapes that are close together, such as the cells of a chip, have much
+		// light around them.
+		cores := r.blur(r.w, r.h, solidity(0.93, 0.98), 14*r.scale)
+		partly := lamps
+		lamps = func(y int, dst []float32) {
+			core, around, v := make([]float32, len(dst)), make([]float32, len(dst)), make([]float32, len(dst))
+			partly(y, dst)
+			cores(y, core)
+			bulb(y, around)
+			brightness(y, v)
+			for x := range dst {
+				if dst[x] > 0 {
+					lamp := max(min(12*core[x], 1), smooth(around[x]/v[x], 0.4, 0.55))
+					dst[x] *= 1 - match*(1-lamp)
+				}
 			}
 		}
 	}

@@ -40,6 +40,7 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 	flags.Float64Var(&o.Glow, "glow", o.Glow, "Strength of the light around the lit parts.")
 	flags.Float64Var(&o.Spill, "spill", o.Spill, "Share of the wide glow that reaches the areas that give off no light, from 0 to 1.")
 	flags.Float64Var(&o.Lines, "lines", o.Lines, "Extra light of thin lines, which would otherwise look weak beside the lamps.")
+	flags.Float64Var(&o.MatchSmall, "match-small", o.MatchSmall, "How much small solid hexagons that stand alone, such as the junctions of traces, look like the lines around them, from 0 to 1.")
 	flags.Float64Var(&o.Exposure, "exposure", o.Exposure, "Brightness of the lit parts.")
 	flags.Float64Var(&o.Uneven, "uneven", o.Uneven, "How much the brightness drifts across the picture, from 0 to 2.")
 

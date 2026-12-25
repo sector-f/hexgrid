@@ -138,12 +138,13 @@ accentGlowLabel, which label the checkbox that enables the glow.
         <div class="fields">
           {{template "numberField" (number "Screen.Exposure" "Exposure" 0 100 0.1)}}
           {{template "numberField" (number "Screen.Lines" "Extra light of thin lines" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.MatchSmall" "Match small hexagons" 0 1 0.1)}}
           {{template "numberField" (number "Screen.Glow" "Glow" 0 100 0.05)}}
           {{template "numberField" (number "Screen.Spill" "Spill (0 to 1)" 0 1 0.05)}}
           {{template "numberField" (number "Screen.Uneven" "Unevenness (0 to 2)" 0 2 0.1)}}
           {{template "numberField" (number "Screen.Seed" "Pattern number" 0 1000000 1)}}
         </div>
-        <div class="hint">Spill is how much of the glow reaches the dark areas between the lit parts. The pattern number selects where the picture is brighter and darker, and where the marks on the glass are.</div>
+        <div class="hint">If the junctions of traces have another color than the traces, or dark centers, raise Match small hexagons, up to 1. Large hexagons and groups of small ones do not change. Spill is how much of the glow reaches the dark areas between the lit parts. The pattern number selects where the picture is brighter and darker, and where the marks on the glass are.</div>
 
         <div class="section-title">Picture tube</div>
         <div class="fields">

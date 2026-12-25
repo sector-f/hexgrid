@@ -601,6 +601,7 @@ These flags set the light, the glass, and the camera:
 | `--glow` | `1.25` | Strength of the light around the lit parts. |
 | `--spill` | `0.55` | Share of the wide glow that reaches the areas that give off no light, such as the gaps between panels, from 0 to 1. |
 | `--lines` | `0.9` | Extra light of thin lines, which would otherwise look weak beside the lamps. |
+| `--match-small` | `0` | How much small solid hexagons that stand alone, such as the junctions of traces, look like the lines around them, from 0 to 1. With 0, some of them have darker centers. Large hexagons and groups of small ones do not change. |
 | `--exposure` | `1` | Brightness of the lit parts. The brightest parts turn white. |
 | `--uneven` | `1` | How much the brightness drifts across the picture, from 0 to 2. |
 | `--ambient` | `1` | Light of the room on the parts that give off no light. |

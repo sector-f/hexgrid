@@ -129,6 +129,46 @@ func TestSettings(t *testing.T) {
 	}
 }
 
+// TestMatchSmall checks that the setting makes a small shape that stands alone even,
+// and that it changes neither a large shape nor a group of small ones.
+func TestMatchSmall(t *testing.T) {
+	const dpi = 300
+	orange := color.RGBA{255, 90, 42, 255}
+	picture := image.NewRGBA(image.Rect(0, 0, 2*dpi, 2*dpi))
+	draw.Draw(picture, picture.Rect, image.Black, image.Point{}, draw.Src)
+	square := func(x, y, size int) {
+		draw.Draw(picture, image.Rect(x-size/2, y-size/2, x+size/2, y+size/2), image.NewUniform(orange), image.Point{}, draw.Src)
+	}
+	square(150, 150, 26)
+	square(450, 150, 120)
+	for i := range 81 {
+		square(300+30*(i%9-4), 440+30*(i/9-4), 26)
+	}
+	// paleness returns how much white the middle and the side of a square have.
+	paleness := func(match float64, x, y, size int) (middle, side int) {
+		o := plainOptions(dpi)
+		o.MatchSmall, o.Reflection = match, 0
+		result, err := Render(t.Context(), picture, picture, o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return int(result.RGBAAt(x, y).B), int(result.RGBAAt(x-size/2+3, y).B)
+	}
+	if middle, side := paleness(0, 150, 150, 26); middle >= side-10 {
+		t.Errorf("without the setting, the middle has %d and the side %d, want a darker middle", middle, side)
+	}
+	if middle, side := paleness(1, 150, 150, 26); middle < side-5 {
+		t.Errorf("with the setting, the middle has %d and the side %d, want an even color", middle, side)
+	}
+	for name, at := range map[string][3]int{"large shape": {450, 150, 120}, "shape in a group": {300, 440, 26}} {
+		middle0, side0 := paleness(0, at[0], at[1], at[2])
+		middle1, side1 := paleness(1, at[0], at[1], at[2])
+		if max(middle0-middle1, middle1-middle0, side0-side1, side1-side0) > 3 {
+			t.Errorf("the setting changes a %s from %d and %d to %d and %d", name, middle0, side0, middle1, side1)
+		}
+	}
+}
+
 // TestReflection checks that the reflection of a lamp lies where the angle and the
 // distance put it, at every resolution.
 func TestReflection(t *testing.T) {
@@ -277,6 +317,7 @@ func TestValidate(t *testing.T) {
 		"DPI of 675":    func(o *Options) { o.DPI = 675 },
 		"negative glow": func(o *Options) { o.Glow = -1 },
 		"NaN blur":      func(o *Options) { o.Blur = math.NaN() },
+		"match of 2":    func(o *Options) { o.MatchSmall = 2 },
 		"spill of 2":    func(o *Options) { o.Spill = 2 },
 		"angle of 361":  func(o *Options) { o.ReflectionAngle = 361 },
 		"narrow pitch":  func(o *Options) { o.ScanLines, o.ScanLinePitch = 0.5, 0.001 },
