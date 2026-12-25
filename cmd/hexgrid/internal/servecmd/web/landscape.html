@@ -1,99 +1,110 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Landscape Generator{{end}}
+{{define "title"}}Landscape{{end}}
 {{define "subtitle"}}Raise a world of mountains and lakes, place a camera in it, and print the view as a halftone.{{end}}
 {{define "accentColors"}}--accent: #8c7bff;
       --accent-hover: #aea2ff;
       --accent-border: #6a58e0;
       --accent-ink: #0f0a2a;{{end}}
 {{define "newImageLabel"}}Generate new landscape{{end}}
-{{define "seedHint"}}A fixed seed keeps the same world while you move the camera, the sun, and the colors. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial landscape…{{end}}
 {{define "emptyState"}}The generated landscape will appear here.{{end}}
 {{define "previewAlt"}}Generated landscape SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector landscape currently shown in the preview. Each update takes a few seconds, because the generator builds the world and casts several rays through every dot.{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and colors</div>
+{{define "shapeSettings"}}
+        <section class="section">
+        <div class="section-title">Camera</div>
         <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
+          {{template "numberField" (number "CameraX" "East of the middle (km)" -20 20 0.5)}}
+          {{template "numberField" (number "CameraY" "North of the middle (km)" -20 20 0.5)}}
+          {{template "numberField" (number "CameraHeight" "Height (m)" 1 100000 10 5000)}}
+          {{template "numberField" (number "CameraHeading" "Heading (°)" -360 360 5 360)}}
+          {{template "numberField" (number "CameraTilt" "Tilt (°)" -90 90 1 90)}}
+          {{template "numberField" (number "FieldOfView" "Field of view (°)" 1 150 5)}}
+        </div>
+        <div class="hint">The camera's position is measured from the middle of the world, and a negative value moves it west or south. Its height is measured from the ground or the water under it. A heading of 0° looks north and 90° looks east. A negative tilt looks down, and the field of view is the angle that the width of the canvas covers.</div>
+        </section>
+
+        <section class="section">
+        <div class="section-title">Sun and haze</div>
+        <div class="fields">
+          {{template "numberField" (number "SunAzimuth" "Sun direction (°)" -360 360 5 360)}}
+          {{template "numberField" (number "SunElevation" "Sun elevation (°)" -10 90 1)}}
+          {{template "numberField" (number "SunSize" "Sun size (°)" 0 20 0.5 10)}}
+          {{template "numberField" (number "HazeDistance" "Haze distance (km)" 0 10000 1 100)}}
+          {{template "numberField" (number "HazeLevels" "Haze colors" 2 32 1)}}
+        </div>
+        <div class="hint">The sun direction is a compass heading, like the camera's heading. The sun lights the slopes that face it and casts shadows, and the sky grows brighter around it. The sun size is the angular radius of its disc, and 0 hides the disc but keeps the light. At the haze distance, the haze hides about 63% of the land and the water, and a distance of 0 turns the haze off. The haze colors are the number of steps from the land or water color to the sky color.</div>
+        </section>
+
+        <section class="section">
+        <div class="section-title">World</div>
+        <div class="fields">
+          {{template "numberField" (number "WorldWidth" "World width (km)" 1 500 1 100)}}
+          {{template "numberField" (number "WorldHeight" "World height (km)" 1 500 1 100)}}
+          {{template "numberField" (number "FeatureSize" "Feature size (km)" 1 200 0.5 40)}}
+          {{template "numberField" (number "Relief" "Highest point (m)" 10 10000 100)}}
+          {{template "numberField" (number "Mountains" "Mountains" 0 4 0.1)}}
+          {{template "numberField" (number "Warp" "Warp" 0 2 0.1)}}
+          {{template "numberField" (number "Erosion" "Erosion" 0 10 0.25 5)}}
+          {{template "numberField" (number "Detail" "Detail (m)" 0 1000 10)}}
+          {{template "numberField" (number "DetailSize" "Detail size (km)" 0.05 10 0.05 3)}}
+        </div>
+        <div class="hint">The world area cannot exceed 6,400 square kilometers, because the terrain takes longer to build in a larger world. Beyond the edges of the world, the sea continues to the horizon. The feature size is the size of the largest hills and mountain ranges, and the highest point sets the height of the tallest peak above the sea. Mountains sets the weight of the ranges against the rolling hills, warp bends the landforms, and erosion sets how deeply the rivers cut their valleys. The detail adds fine bumps to the land, so that the ground near the camera does not look smooth.</div>
+        </section>
+
+        <section class="section">
+        <div class="section-title">Water</div>
+        <div class="fields">
+          {{template "numberField" (number "WaterFraction" "Water fraction" 0 0.9 0.05)}}
+          {{template "numberField" (number "Island" "Island" 0 1 0.1)}}
+          {{template "numberField" (number "MinLakeArea" "Smallest lake (km²)" 0 1000 0.1 5)}}
+          {{template "numberField" (number "Waves" "Waves" 0 1 0.05)}}
+        </div>
+        <div class="hint">The water fraction is the fraction of the world under the sea. Island lowers the edges of the world under the sea, and 1 makes the world an island. Each basin without an outlet becomes a lake if it is at least as large as the smallest lake. Waves break up the reflections on the water, so that the sun glitters on it, and 0 leaves the water as flat as a mirror.</div>
+        </section>
+
+        {{template "detailSection" .}}
+        <details class="section advanced">
+        <summary class="section-title">Advanced</summary>
+        <div class="fields">
+          {{template "numberField" (number "HalftoneMinScale" "Smallest dot size" 0.1 1 0.05)}}
+          {{template "numberField" (number "Samples" "Rays per side" 1 6 1)}}
+          {{template "numberField" (number "Grout" "Grout (in)" 0.001 "" 0.001)}}
+          {{template "numberField" (number "ComponentStrokeWidth" "Dot outline width (in)" 0.001 "" 0.001)}}
+        </div>
+        <div class="hint">The smallest dot size is a fraction of a full cell. Each dot casts the given number of rays along each side and averages them, so more rays make smoother edges and take longer. The page casts at most 1,500,000 rays for one image. The grout is the dark gap between neighboring dots.</div>
+        </details>
+{{end}}
+
+{{define "detailHint"}}The world does not depend on the pitch, so a smaller pitch draws the same scene in more detail, and it takes longer.{{end}}
+
+{{define "colorSettings"}}
+        <section class="section">
+        <div class="section-title">Palette</div>
+        <div class="fields">
           {{template "colorPresetField" .}}
           <div class="field"><label for="landColor">Land color</label><input id="landColor" name="LandColor" type="color"></div>
           <div class="field"><label for="waterColor">Water color</label><input id="waterColor" name="WaterColor" type="color"></div>
           <div class="field"><label for="skyColor">Sky color</label><input id="skyColor" name="SkyColor" type="color"></div>
           <div class="field"><label for="sunColor">Sun color</label><input id="sunColor" name="SunColor" type="color"></div>
-          {{template "backgroundFields" "#0b0b16"}}
         </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the land, water, and background colors, and it leaves the sky and sun colors as they are. The haze mixes the colors of distant land and water into the sky color.</div>
+        <div class="hint">A preset replaces the land, water, and background colors, and it leaves the sky and sun colors as they are. The haze mixes the colors of distant land and water into the sky color.</div>
+        </section>
 
-        <div class="section-title">Camera</div>
-        <div class="fields">
-          <div class="field"><label for="cameraX">East of the middle (km)</label><input id="cameraX" name="CameraX" type="number" step="0.5" required></div>
-          <div class="field"><label for="cameraY">North of the middle (km)</label><input id="cameraY" name="CameraY" type="number" step="0.5" required></div>
-          <div class="field"><label for="cameraHeight">Height (m)</label><input id="cameraHeight" name="CameraHeight" type="number" min="1" max="100000" step="10" required></div>
-          <div class="field"><label for="cameraHeading">Heading (°)</label><input id="cameraHeading" name="CameraHeading" type="number" min="-360" max="360" step="5" required></div>
-          <div class="field"><label for="cameraTilt">Tilt (°)</label><input id="cameraTilt" name="CameraTilt" type="number" min="-90" max="90" step="1" required></div>
-          <div class="field"><label for="fieldOfView">Field of view (°)</label><input id="fieldOfView" name="FieldOfView" type="number" min="1" max="150" step="5" required></div>
-        </div>
-        <div class="hint">The camera's position is measured from the middle of the world, and a negative value moves it west or south. Its height is measured from the ground or the water under it. A heading of 0° looks north and 90° looks east. A negative tilt looks down, and the field of view is the angle that the width of the canvas covers.</div>
-
-        <div class="section-title">Sun and haze</div>
-        <div class="fields">
-          <div class="field"><label for="sunAzimuth">Sun direction (°)</label><input id="sunAzimuth" name="SunAzimuth" type="number" min="-360" max="360" step="5" required></div>
-          <div class="field"><label for="sunElevation">Sun elevation (°)</label><input id="sunElevation" name="SunElevation" type="number" min="-10" max="90" step="1" required></div>
-          <div class="field"><label for="sunSize">Sun size (°)</label><input id="sunSize" name="SunSize" type="number" min="0" max="20" step="0.5" required></div>
-          <div class="field"><label for="hazeDistance">Haze distance (km)</label><input id="hazeDistance" name="HazeDistance" type="number" min="0" max="10000" step="1" required></div>
-          <div class="field full"><label for="hazeLevels">Haze colors</label><input id="hazeLevels" name="HazeLevels" type="number" min="2" max="32" step="1" required></div>
-        </div>
-        <div class="hint">The sun direction is a compass heading, like the camera's heading. The sun lights the slopes that face it and casts shadows, and the sky grows brighter around it. The sun size is the angular radius of its disc, and 0 hides the disc but keeps the light. At the haze distance, the haze hides about 63% of the land and the water, and a distance of 0 turns the haze off. The haze colors are the number of steps from the land or water color to the sky color.</div>
-
-        <div class="section-title">World</div>
-        <div class="fields">
-          <div class="field"><label for="worldWidth">World width (km)</label><input id="worldWidth" name="WorldWidth" type="number" min="1" max="500" step="1" required></div>
-          <div class="field"><label for="worldHeight">World height (km)</label><input id="worldHeight" name="WorldHeight" type="number" min="1" max="500" step="1" required></div>
-          <div class="field"><label for="featureSize">Feature size (km)</label><input id="featureSize" name="FeatureSize" type="number" min="1" max="200" step="0.5" required></div>
-          <div class="field"><label for="relief">Highest point (m)</label><input id="relief" name="Relief" type="number" min="10" max="10000" step="100" required></div>
-          <div class="field"><label for="mountains">Mountains</label><input id="mountains" name="Mountains" type="number" min="0" max="4" step="0.1" required></div>
-          <div class="field"><label for="warp">Warp</label><input id="warp" name="Warp" type="number" min="0" max="2" step="0.1" required></div>
-          <div class="field"><label for="erosion">Erosion</label><input id="erosion" name="Erosion" type="number" min="0" max="10" step="0.25" required></div>
-          <div class="field"><label for="detail">Detail (m)</label><input id="detail" name="Detail" type="number" min="0" max="1000" step="10" required></div>
-          <div class="field full"><label for="detailSize">Detail size (km)</label><input id="detailSize" name="DetailSize" type="number" min="0.05" max="10" step="0.05" required></div>
-        </div>
-        <div class="hint">The world area cannot exceed 6,400 square kilometers, because the terrain takes longer to build in a larger world. Beyond the edges of the world, the sea continues to the horizon. The feature size is the size of the largest hills and mountain ranges, and the highest point sets the height of the tallest peak above the sea. Mountains sets the weight of the ranges against the rolling hills, warp bends the landforms, and erosion sets how deeply the rivers cut their valleys. The detail adds fine bumps to the land, so that the ground near the camera does not look smooth.</div>
-
-        <div class="section-title">Water</div>
-        <div class="fields">
-          <div class="field"><label for="waterFraction">Water fraction</label><input id="waterFraction" name="WaterFraction" type="number" min="0" max="0.9" step="0.05" required></div>
-          <div class="field"><label for="island">Island</label><input id="island" name="Island" type="number" min="0" max="1" step="0.1" required></div>
-          <div class="field"><label for="minLakeArea">Smallest lake (km²)</label><input id="minLakeArea" name="MinLakeArea" type="number" min="0" max="1000" step="0.1" required></div>
-          <div class="field"><label for="waves">Waves</label><input id="waves" name="Waves" type="number" min="0" max="1" step="0.05" required></div>
-        </div>
-        <div class="hint">The water fraction is the fraction of the world under the sea. Island lowers the edges of the world under the sea, and 1 makes the world an island. Each basin without an outlet becomes a lake if it is at least as large as the smallest lake. Waves break up the reflections on the water, so that the sun glitters on it, and 0 leaves the water as flat as a mirror.</div>
-
-        <div class="section-title">Halftone and grid</div>
-        <div class="fields">
-          <div class="field"><label for="halftoneMinScale">Smallest dot size</label><input id="halftoneMinScale" name="HalftoneMinScale" type="number" min="0.1" max="1" step="0.05" required></div>
-          <div class="field"><label for="samples">Rays per side</label><input id="samples" name="Samples" type="number" min="1" max="6" step="1" required></div>
-          <div class="field"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
-          <div class="field"><label for="grout">Grout (in)</label><input id="grout" name="Grout" type="number" min="0.001" step="0.001" required></div>
-          <div class="field full"><label for="componentStrokeWidth">Dot outline width (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
-        </div>
-        <div class="hint">The smallest dot size is a fraction of a full cell. Each dot casts the given number of rays along each side and averages them, so more rays make smoother edges and take longer. The world does not depend on the pitch, so a smaller pitch draws the same scene in more detail. The page casts at most 1,500,000 rays for one image. The grout is the dark gap between neighboring dots.</div>
-
+        <section class="section">
         <div class="section-title">Glow</div>
         <div class="fields">
           <div class="field check-field"><input id="landGlow" name="LandGlow" type="checkbox"><label for="landGlow">Land</label></div>
           <div class="field check-field"><input id="waterGlow" name="WaterGlow" type="checkbox"><label for="waterGlow">Water</label></div>
           <div class="field check-field"><input id="skyGlow" name="SkyGlow" type="checkbox"><label for="skyGlow">Sky</label></div>
           <div class="field check-field"><input id="sunGlow" name="SunGlow" type="checkbox"><label for="sunGlow">Sun</label></div>
-          <div class="field"><label for="glowBlurRadius">Blur radius (in)</label><input id="glowBlurRadius" name="GlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="glowOpacity">Opacity</label><input id="glowOpacity" name="GlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>
+          {{template "numberField" (number "GlowBlurRadius" "Blur radius (in)" 0.001 0.5 0.005)}}
+          {{template "numberField" (number "GlowOpacity" "Opacity" 0.01 1 0.05)}}
         </div>
         <div class="hint">Every glow uses the same blur radius and opacity. Glow on filled dots is much stronger than glow on lines, so the default opacity is low.</div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        </section>
 {{end}}
+
+{{define "gridSection"}}<!-- no grid -->{{end}}
+
+{{define "tileSection"}}<!-- no tiles -->{{end}}

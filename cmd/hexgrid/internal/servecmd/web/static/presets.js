@@ -45,3 +45,13 @@ function applyTiles(preset) {
   tileColor.value = tiles.tileColor;
   document.getElementById('tileVariation').value = tiles.tileVariation;
 }
+
+// showCurrentPreset selects the preset whose colors the inputs have in the color
+// preset menu, or the option for custom colors if no preset has them.
+export function showCurrentPreset(inputs) {
+  const value = id => document.getElementById(id).value.toLowerCase();
+  const background = value('backgroundMode') === 'custom' ? value('backgroundColor') : '';
+  const matches = preset => preset.background === background
+    && Object.entries(inputs).every(([color, ids]) => [].concat(ids).every(id => value(id) === preset[color]));
+  document.getElementById('colorPreset').value = colorPresets.find(matches)?.name ?? '';
+}

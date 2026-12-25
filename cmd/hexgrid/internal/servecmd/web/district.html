@@ -1,75 +1,47 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}District Map Generator{{end}}
+{{define "title"}}District Map{{end}}
 {{define "subtitle"}}Carve a city into districts and fill each one with streets and buildings.{{end}}
 {{define "accentColors"}}--accent: #e0399a;
       --accent-hover: #ec5cad;
       --accent-border: #a82a73;
       --accent-ink: #1b1318;{{end}}
 {{define "newImageLabel"}}Generate new map{{end}}
-{{define "seedHint"}}A fixed seed keeps the same districts while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial map…{{end}}
 {{define "emptyState"}}The generated district map will appear here.{{end}}
 {{define "previewAlt"}}Generated district map SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector map currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Building color{{end}}
 {{define "accentColorLabel"}}Border color{{end}}
 {{define "baseGlowLabel"}}Enable glow on buildings and streets{{end}}
 {{define "accentGlowLabel"}}Enable glow on borders and junctions{{end}}
+{{define "baseGlowTitle"}}Building glow{{end}}
+{{define "accentGlowTitle"}}Border glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#0b0b16"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the building, border, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Districts and borders</div>
         <div class="fields">
-          <div class="field"><label for="districtCount">District count</label><input id="districtCount" name="DistrictCount" type="number" min="1" max="200" step="1" required></div>
-          <div class="field"><label for="borderLines">Border traces</label><input id="borderLines" name="BorderLines" type="number" min="1" max="3" step="1" required></div>
-          <div class="field full"><label for="borderStep">Border step (lattice steps)</label><input id="borderStep" name="BorderStep" type="number" min="1" max="4" step="1" required></div>
+          {{template "numberField" (number "DistrictCount" "District count" 1 200 1 30)}}
+          {{template "numberField" (number "BorderLines" "Border traces" 1 3 1)}}
+          {{template "numberField" (number "BorderStep" "Border step (lattice steps)" 1 4 1)}}
         </div>
         <div class="hint">Each border is a bundle of 1 to 3 parallel traces. The border step is the shortest distance between two turns of a border, so a larger step gives straighter, coarser borders.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">District styles</div>
         <div class="fields">
-          <div class="field"><label for="gridWeight">Grid weight</label><input id="gridWeight" name="GridWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="hubWeight">Hub weight</label><input id="hubWeight" name="HubWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="industrialWeight">Industrial weight</label><input id="industrialWeight" name="IndustrialWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="parkWeight">Park weight</label><input id="parkWeight" name="ParkWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field full"><label for="buildingDensity">Building density</label><input id="buildingDensity" name="BuildingDensity" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field"><label for="minStreetSpacing">Minimum street spacing</label><input id="minStreetSpacing" name="MinStreetSpacing" type="number" min="2" max="8" step="1" required></div>
-          <div class="field"><label for="maxStreetSpacing">Maximum street spacing</label><input id="maxStreetSpacing" name="MaxStreetSpacing" type="number" min="2" max="8" step="1" required></div>
+          {{template "numberField" (number "GridWeight" "Grid weight" 0 1000 1 10)}}
+          {{template "numberField" (number "HubWeight" "Hub weight" 0 1000 1 10)}}
+          {{template "numberField" (number "IndustrialWeight" "Industrial weight" 0 1000 1 10)}}
+          {{template "numberField" (number "ParkWeight" "Park weight" 0 1000 1 10)}}
+          {{template "numberField" (number "BuildingDensity" "Building density" 0 1 0.05)}}
+          {{template "rangeField" (range2 "MinStreetSpacing" "MaxStreetSpacing" "Street spacing" 2 8 1)}}
         </div>
         <div class="hint">Each district receives a style at random in proportion to these weights, and at least one weight must be positive. A grid district has a regular street grid, a hub district has a landmark with radiating avenues, an industrial district connects large buildings with trace bundles, and a park has a ringed plaza and trails. Building density applies to grid districts, and the other styles use a fraction of it. Street spacing applies only to grid districts.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the junctions and street intersections.</div>
-
-        <div class="section-title">Building glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Border glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without)}}
 {{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the junctions and street intersections.{{end}}

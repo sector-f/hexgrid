@@ -25,6 +25,8 @@
   const POLYGON_CUT = CUT - 2 * INSET + Math.SQRT1_2;
 
   function drawShape(button, width, height) {
+    // A button in a closed menu has no size yet.
+    if (width === 0) return;
     const right = width - INSET;
     const bottom = height - INSET;
     const points = [

@@ -1,23 +1,20 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Collision Generator{{end}}
+{{define "title"}}Collision{{end}}
 {{define "subtitle"}}Smash two particles together and see what the detector records.{{end}}
 {{define "accentColors"}}--accent: #35d6ee;
       --accent-hover: #7ce8f7;
       --accent-border: #1a8ea1;
       --accent-ink: #04171b;{{end}}
 {{define "newImageLabel"}}Generate new collision{{end}}
-{{define "seedHint"}}A fixed seed keeps the same collision while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial collision…{{end}}
 {{define "emptyState"}}The generated collision will appear here.{{end}}
 {{define "previewAlt"}}Generated collision SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector picture currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Detector color{{end}}
 {{define "accentColorLabel"}}Jet color{{end}}
 {{define "baseGlowLabel"}}Enable glow on the detector{{end}}
 {{define "accentGlowLabel"}}Enable glow on the jets{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. Bright tracks are the ones that lead to the tallest bars, and the one that curls up. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view, and they are darker outside of the wall.{{end}}
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. Bright tracks are the ones that lead to the tallest bars, and the one that curls up. The tiles light up only with the Shield or Holo background tiles, which you choose under Backdrop, and they are darker outside of the wall.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Tracks" "Tracks" 0 1 0.05)}}
           {{template "numberField" (number "Light.HotTracks" "Bright tracks" 0 1 0.05)}}
@@ -26,57 +23,36 @@
           {{template "numberField" (number "Light.Bars" "Bars" 0 1 0.05)}}
           {{template "numberField" (number "Light.Chambers" "Chambers" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Detector glow{{end}}
+{{define "accentGlowTitle"}}Jet glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          <div class="field full"><label for="secondColor">Second bar color</label><input id="secondColor" name="SecondColor" type="color"></div>
-          {{template "backgroundFields" "#07070f"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the three colors of the design, the grid color, and the background. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Collision</div>
         <div class="fields">
           <div class="field"><label for="jets">Jets</label><select id="jets" name="Jets" data-type="number"><option value="0">Chosen by the seed</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
-          <div class="field"><label for="tracks">Tracks</label><input id="tracks" name="Tracks" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field full check-field"><input id="curl" name="Curl" type="checkbox"><label for="curl">Draw a track that curls up</label></div>
+          {{template "numberField" (number "Tracks" "Tracks" 0 1 0.05)}}
+          <div class="field check-field"><input id="curl" name="Curl" type="checkbox"><label for="curl">Draw a track that curls up</label></div>
         </div>
         <div class="hint">A jet is a direction in which much of the energy goes. The tallest bars and the bright tracks are in front of the jets. Pictures with three jets have no track that curls up.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Detector</div>
         <div class="fields">
-          <div class="field"><label for="size">Size</label><input id="size" name="Size" type="number" min="0.3" max="1" step="0.05" required></div>
-          <div class="field"><label for="barHeight">Bar height</label><input id="barHeight" name="BarHeight" type="number" min="0" max="0.6" step="0.05" required></div>
-          <div class="field full"><label for="chambers">Rows of chambers</label><input id="chambers" name="Chambers" type="number" min="0" max="5" step="1" required></div>
+          {{template "numberField" (number "Size" "Size" 0.3 1 0.05)}}
+          {{template "numberField" (number "BarHeight" "Bar height" 0 0.6 0.05)}}
+          {{template "numberField" (number "Chambers" "Rows of chambers" 0 5 1)}}
         </div>
         <div class="hint">The size and the bar height are shares of the shorter side of the canvas. The seed makes both somewhat larger or smaller. Chambers are the faint hexagons outside of the wall.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well. The drawing has no bundles of traces, no terminal pads, and no double or triple components, so the trace spacing, the terminal settings, and the inner hexagon scales have no effect.</div>
-
-        <div class="section-title">Detector glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Jet glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without "terminals" "spacing" "hexagons")}}
 {{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well.{{end}}
+
+{{define "customBackground"}}#07070f{{end}}
+
+{{define "extraColorFields"}}<div class="field"><label for="secondColor">Second bar color</label><input id="secondColor" name="SecondColor" type="color"></div>{{end}}

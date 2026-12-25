@@ -1,93 +1,72 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Virus Generator{{end}}
+{{define "title"}}Virus{{end}}
 {{define "subtitle"}}Release a virus into a simulated network and watch it spread from device to device.{{end}}
 {{define "accentColors"}}--accent: #e01b24;
       --accent-hover: #ff4f57;
       --accent-border: #b8141c;
       --accent-ink: #2a0507;{{end}}
 {{define "newImageLabel"}}Generate a new network{{end}}
-{{define "seedHint"}}A fixed seed keeps the same network and the same outbreak while you change colors and drawing settings. With a fixed seed, a larger step count shows the same outbreak later on. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating the initial outbreak…{{end}}
 {{define "emptyState"}}The generated outbreak will appear here.{{end}}
 {{define "previewAlt"}}Generated virus SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector image currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Network color{{end}}
 {{define "accentColorLabel"}}Virus color{{end}}
 {{define "baseGlowLabel"}}Enable glow on the network{{end}}
 {{define "accentGlowLabel"}}Enable glow on the virus{{end}}
+{{define "baseGlowTitle"}}Network glow{{end}}
+{{define "accentGlowTitle"}}Virus glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#0b0b16"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. The network color draws the devices and the links that the virus has not used, and the virus color draws everything that the virus has reached. The generator also derives a brighter color for recent infections and a darker color for old infections from the virus color. Choosing a preset replaces the network, virus, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Network</div>
         <div class="fields">
-          <div class="field full"><label for="subnets">Subnets</label><input id="subnets" name="Subnets" type="number" min="1" step="1" required></div>
-          <div class="field full check-field"><input id="growFromCenter" name="GrowFromCenter" type="checkbox"><label for="growFromCenter">Grow the network from the center</label></div>
-          <div class="field"><label for="minDevices">Min devices per subnet</label><input id="minDevices" name="MinDevices" type="number" min="2" step="1" required></div>
-          <div class="field"><label for="maxDevices">Max devices per subnet</label><input id="maxDevices" name="MaxDevices" type="number" min="2" step="1" required></div>
-          <div class="field"><label for="iotReduction">IoT reduction</label><input id="iotReduction" name="IoTReduction" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field"><label for="deviceSpacing">Device spacing (in)</label><input id="deviceSpacing" name="DeviceSpacing" type="number" min="0" step="0.01" required></div>
+          {{template "numberField" (number "Subnets" "Subnets" 1 "" 1 40)}}
+          <div class="field check-field"><input id="growFromCenter" name="GrowFromCenter" type="checkbox"><label for="growFromCenter">Grow the network from the center</label></div>
+          {{template "rangeField" (range2 "MinDevices" "MaxDevices" "Devices per subnet" 2 "" 1 120)}}
+          {{template "numberField" (number "IoTReduction" "IoT reduction" 0 1 0.05)}}
+          {{template "numberField" (number "DeviceSpacing" "Device spacing (in)" 0 "" 0.01)}}
         </div>
         <div class="hint">The generator divides the canvas into subnets, and it places fewer subnets if the canvas has no room for more. Each subnet holds a random number of devices in the range, counting its firewall and its distribution switch, as far as they fit. If the network grows from the center, each subnet claims the room that its devices need, so the network leaves empty space around itself. Each subnet holds switches, servers, workstations, and smaller devices, and a backbone links the subnets to the core router at the center. The printers, cameras, and sensors are the small filled hexagons. The IoT reduction, from 0 to 1, is the fraction of them that the generator replaces with other devices. The device spacing is the smallest extra room between any two devices. If the network grows from the center, a larger spacing makes the subnets larger and keeps their device counts. Otherwise, the devices of each subnet spread out to fill the subnet, and a spacing that is too large for a subnet leaves it with fewer devices.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Outbreak</div>
         <div class="fields">
-          <div class="field"><label for="steps">Steps</label><input id="steps" name="Steps" type="number" min="0" step="1" required></div>
-          <div class="field"><label for="virulence">Virulence</label><input id="virulence" name="Virulence" type="number" min="0.01" step="0.1" required></div>
+          {{template "numberField" (number "Steps" "Steps" 0 "" 1 150)}}
+          {{template "numberField" (number "Virulence" "Virulence" 0.01 "" 0.1 4)}}
         </div>
-        <div class="hint">The virus starts at one workstation in the subnet farthest from the core. In each step, every infected device infects each of its neighbors with a chance that depends on the neighbor's kind. The virulence multiplies every one of those chances.</div>
+        <div class="hint">The virus starts at one workstation in the subnet farthest from the core. In each step, every infected device infects each of its neighbors with a chance that depends on the neighbor's kind. The virulence multiplies every one of those chances. With the same seed, a larger step count shows the same outbreak later on.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Drawing the outbreak</div>
         <div class="fields">
-          <div class="field full check-field"><input id="ageRings" name="AgeRings" type="checkbox"><label for="ageRings">Show the age of each infection</label></div>
-          <div class="field full check-field"><input id="flowLines" name="FlowLines" type="checkbox"><label for="flowLines">Widen the links that carried the virus farther</label></div>
-          <div class="field full check-field"><input id="packets" name="Packets" type="checkbox"><label for="packets">Show the payloads in transit</label></div>
-          <div class="field full check-field"><input id="heat" name="Heat" type="checkbox"><label for="heat">Make recent infections glow</label></div>
+          <div class="field check-field"><input id="ageRings" name="AgeRings" type="checkbox"><label for="ageRings">Show the age of each infection</label></div>
+          <div class="field check-field"><input id="flowLines" name="FlowLines" type="checkbox"><label for="flowLines">Widen the links that carried the virus farther</label></div>
+          <div class="field check-field"><input id="packets" name="Packets" type="checkbox"><label for="packets">Show the payloads in transit</label></div>
+          <div class="field check-field"><input id="heat" name="Heat" type="checkbox"><label for="heat">Make recent infections glow</label></div>
         </div>
-        <div class="hint">With the age shown, a device that the virus infected earlier gets a larger overlay with more rings. A link that carried the virus to many devices gets up to three traces. A payload in transit is a short stub beside a link, with a terminal pad at its tip, and its length shows how far the payload has traveled. The terminal radius below sets the size of the pad. With glowing recent infections, the front of the outbreak glows and old infections fade to a dark color.</div>
+        <div class="hint">With the age shown, a device that the virus infected earlier gets a larger overlay with more rings. A link that carried the virus to many devices gets up to three traces. A payload in transit is a short stub beside a link, with a terminal pad at its tip, and its length shows how far the payload has traveled. The terminal radius under Advanced sets the size of the pad. With glowing recent infections, the front of the outbreak glows and old infections fade to a dark color.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Labels</div>
         <div class="fields">
-          <div class="field full"><label for="originLabel">Origin label</label><input id="originLabel" name="OriginLabel" type="text" spellcheck="false"></div>
-          <div class="field full check-field"><input id="subnetLabels" name="SubnetLabels" type="checkbox"><label for="subnetLabels">Label the subnets with address ranges</label></div>
-          <div class="field full check-field"><input id="hostLabels" name="HostLabels" type="checkbox"><label for="hostLabels">Label the switches and databases</label></div>
-          <div class="field full"><label for="labelFont">Label font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"><div class="hint">The SVG viewer looks up this font family on its own system, because the SVG does not embed the font.</div></div>
-          <div class="field full"><label for="labelFontSize">Label font size (pt)</label><input id="labelFontSize" name="LabelFontSize" type="number" min="0.5" step="0.5" required></div>
+          <div class="field"><label for="originLabel">Origin label</label><input id="originLabel" name="OriginLabel" type="text" spellcheck="false"></div>
+          <div class="field check-field"><input id="subnetLabels" name="SubnetLabels" type="checkbox"><label for="subnetLabels">Label the subnets with address ranges</label></div>
+          <div class="field check-field"><input id="hostLabels" name="HostLabels" type="checkbox"><label for="hostLabels">Label the switches and databases</label></div>
+          <div class="field"><label for="labelFont">Label font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"><div class="hint">The SVG viewer looks up this font family on its own system, because the SVG does not embed the font.</div></div>
+          {{template "numberField" (number "LabelFontSize" "Label font size (pt)" 0.5 "" 0.5)}}
         </div>
         <div class="hint">The origin label marks the device where the outbreak started. Leave it empty to leave that device unlabeled. The subnet labels name each firewall's /24 and each router's range. Every subnet is one /24 behind its firewall, such as 10.5.3.0/24. A router joins subnets behind it and holds a range that contains their ranges, such as 10.5.2.0/23 for a router that joins 10.5.2.0/24 and 10.5.3.0/24. A router that links directly to the core holds a /16, such as 10.5.0.0/16. The host labels name the switches and databases after their subnet's /24, such as SW-5.4.1 or DB-5.4.1 in 10.5.4.0/24. The generator leaves out any label that would overlap something, so a larger device spacing leaves room for more labels.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Device sizes scale with the pitch. A smaller pitch fits more devices on the same canvas. The generator draws a link that carried the virus with fewer traces wherever the devices at its ends are too small to hold all of them.</div>
-
-        <div class="section-title">Network glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Virus glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-        <div class="hint">If recent infections glow, their glow is wider and stronger than these settings, and old infections do not glow.</div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without)}}
 {{end}}
+
+{{define "detailHint"}}Device sizes scale with the pitch. A smaller pitch fits more devices on the same canvas. The generator draws a link that carried the virus with fewer traces wherever the devices at its ends are too small to hold all of them.{{end}}
+
+{{define "paletteHint"}}The network color draws the devices and the links that the virus has not used, and the virus color draws everything that the virus has reached. The generator also derives a brighter color for recent infections and a darker color for old infections from the virus color. A preset replaces all of these colors, the grid color, and the background. You can then change each one.{{end}}
+
+{{define "accentGlowHint"}}If recent infections glow, their glow is wider and stronger than these settings, and old infections do not glow.{{end}}

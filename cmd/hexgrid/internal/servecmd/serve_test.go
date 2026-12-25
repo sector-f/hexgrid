@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -36,30 +37,30 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodGet, "/images/missing.svg", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/generate.sh", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/", "", http.StatusNotFound, nil},
-		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"Circuit Motif Generator", `src="/static/circuit.js"`}},
-		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"PCB Layout Generator", `src="/static/pcb.js"`}},
+		{http.MethodGet, "/circuit", "", http.StatusOK, []string{"<h1>Circuit", `src="/static/circuit.js"`}},
+		{http.MethodGet, "/pcb", "", http.StatusOK, []string{"<h1>PCB", `src="/static/pcb.js"`}},
 		{http.MethodPost, "/api/circuit/generate", "{}", http.StatusOK, []string{`"svg"`}},
-		{http.MethodGet, "/city", "", http.StatusOK, []string{"City Generator", `src="/static/city.js"`}},
-		{http.MethodGet, "/kowloon", "", http.StatusOK, []string{"Kowloon Generator", `src="/static/kowloon.js"`}},
-		{http.MethodGet, "/rupture", "", http.StatusOK, []string{"Rupture Generator", `src="/static/rupture.js"`}},
-		{http.MethodGet, "/console", "", http.StatusOK, []string{"Console Generator", `src="/static/console.js"`}},
-		{http.MethodGet, "/stack", "", http.StatusOK, []string{"Stack Generator", `src="/static/stack.js"`}},
-		{http.MethodGet, "/breakout", "", http.StatusOK, []string{"Breakout Generator", `src="/static/breakout.js"`}},
-		{http.MethodGet, "/core", "", http.StatusOK, []string{"Core Generator", `src="/static/core.js"`}},
-		{http.MethodGet, "/serpent", "", http.StatusOK, []string{"Serpent Generator", `src="/static/serpent.js"`}},
-		{http.MethodGet, "/district", "", http.StatusOK, []string{"District Map Generator", `src="/static/district.js"`}},
-		{http.MethodGet, "/truchet", "", http.StatusOK, []string{"Truchet Tile Generator", `src="/static/truchet.js"`}},
-		{http.MethodGet, "/drainage", "", http.StatusOK, []string{"Drainage Network Generator", `src="/static/drainage.js"`}},
-		{http.MethodGet, "/dendrite", "", http.StatusOK, []string{"Dendrite Generator", `src="/static/dendrite.js"`}},
-		{http.MethodGet, "/vault", "", http.StatusOK, []string{"Data Vault Generator", `src="/static/vault.js"`}},
-		{http.MethodGet, "/sigil", "", http.StatusOK, []string{"Sigil Generator", `src="/static/sigil.js"`}},
-		{http.MethodGet, "/hive", "", http.StatusOK, []string{"Hive Generator", `src="/static/hive.js"`}},
-		{http.MethodGet, "/contour", "", http.StatusOK, []string{"Contour Generator", `src="/static/contour.js"`}},
-		{http.MethodGet, "/landscape", "", http.StatusOK, []string{"Landscape Generator", `src="/static/landscape.js"`}},
-		{http.MethodGet, "/fault", "", http.StatusOK, []string{"Fault Generator", `src="/static/fault.js"`}},
-		{http.MethodGet, "/pulse", "", http.StatusOK, []string{"Pulse Generator", `src="/static/pulse.js"`}},
-		{http.MethodGet, "/virus", "", http.StatusOK, []string{"Virus Generator", `src="/static/virus.js"`}},
-		{http.MethodGet, "/motherboard", "", http.StatusOK, []string{"Motherboard Generator", `src="/static/motherboard.js"`}},
+		{http.MethodGet, "/city", "", http.StatusOK, []string{"<h1>City", `src="/static/city.js"`}},
+		{http.MethodGet, "/kowloon", "", http.StatusOK, []string{"<h1>Kowloon", `src="/static/kowloon.js"`}},
+		{http.MethodGet, "/rupture", "", http.StatusOK, []string{"<h1>Rupture", `src="/static/rupture.js"`}},
+		{http.MethodGet, "/console", "", http.StatusOK, []string{"<h1>Console", `src="/static/console.js"`}},
+		{http.MethodGet, "/stack", "", http.StatusOK, []string{"<h1>Stack", `src="/static/stack.js"`}},
+		{http.MethodGet, "/breakout", "", http.StatusOK, []string{"<h1>Breakout", `src="/static/breakout.js"`}},
+		{http.MethodGet, "/core", "", http.StatusOK, []string{"<h1>Core", `src="/static/core.js"`}},
+		{http.MethodGet, "/serpent", "", http.StatusOK, []string{"<h1>Serpent", `src="/static/serpent.js"`}},
+		{http.MethodGet, "/district", "", http.StatusOK, []string{"<h1>District Map", `src="/static/district.js"`}},
+		{http.MethodGet, "/truchet", "", http.StatusOK, []string{"<h1>Truchet Tile", `src="/static/truchet.js"`}},
+		{http.MethodGet, "/drainage", "", http.StatusOK, []string{"<h1>Drainage Network", `src="/static/drainage.js"`}},
+		{http.MethodGet, "/dendrite", "", http.StatusOK, []string{"<h1>Dendrite", `src="/static/dendrite.js"`}},
+		{http.MethodGet, "/vault", "", http.StatusOK, []string{"<h1>Data Vault", `src="/static/vault.js"`}},
+		{http.MethodGet, "/sigil", "", http.StatusOK, []string{"<h1>Sigil", `src="/static/sigil.js"`}},
+		{http.MethodGet, "/hive", "", http.StatusOK, []string{"<h1>Hive", `src="/static/hive.js"`}},
+		{http.MethodGet, "/contour", "", http.StatusOK, []string{"<h1>Contour", `src="/static/contour.js"`}},
+		{http.MethodGet, "/landscape", "", http.StatusOK, []string{"<h1>Landscape", `src="/static/landscape.js"`}},
+		{http.MethodGet, "/fault", "", http.StatusOK, []string{"<h1>Fault", `src="/static/fault.js"`}},
+		{http.MethodGet, "/pulse", "", http.StatusOK, []string{"<h1>Pulse", `src="/static/pulse.js"`}},
+		{http.MethodGet, "/virus", "", http.StatusOK, []string{"<h1>Virus", `src="/static/virus.js"`}},
+		{http.MethodGet, "/motherboard", "", http.StatusOK, []string{"<h1>Motherboard", `src="/static/motherboard.js"`}},
 		{http.MethodGet, "/editor", "", http.StatusOK, []string{"Editor", `src="/static/editor.js"`, `"layers":[{"name":"Base"`}},
 		{http.MethodGet, "/static/truchet.js", "", http.StatusOK, []string{"'/api/truchet/generate'"}},
 		{http.MethodGet, "/static/editor.js", "", http.StatusOK, []string{"'/api/editor/render'"}},
@@ -280,6 +281,12 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 			}
 
 			for field := range fields {
+				if slices.Contains(unusedFields[strings.TrimPrefix(test.path, "/")], field) {
+					if named[field] {
+						t.Errorf("the form has an input named %q, which has no effect", field)
+					}
+					continue
+				}
 				if !named[field] {
 					t.Errorf("the form has no input named %q", field)
 				}
@@ -287,6 +294,48 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 			for name := range named {
 				if _, ok := fields[name]; !ok {
 					t.Errorf("the form names %q, which is not a field of the request", name)
+				}
+			}
+		})
+	}
+}
+
+// unusedFields lists the fields of genopts.Lattice that a generator accepts and never
+// uses. The pages leave them out.
+var unusedFields = map[string][]string{
+	"breakout":    {"NodeRadius", "TerminalStyle"},
+	"console":     {"NodeRadius", "TerminalStyle"},
+	"containment": {"NodeRadius", "TerminalStyle", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},
+	"collision":   {"NodeRadius", "TerminalStyle", "TraceSpacing", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},
+	"rupture":     {"NodeRadius", "TerminalStyle", "TraceSpacing", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},
+	"stack":       {"NodeRadius", "TerminalStyle", "TraceSpacing", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},
+	"core":        {"NodeRadius", "TerminalStyle", "TraceSpacing"},
+	"kowloon":     {"NodeRadius", "TerminalStyle", "TraceSpacing"},
+	"serpent":     {"NodeRadius", "TerminalStyle", "TraceSpacing"},
+}
+
+// TestUnusedFieldsHaveNoEffect checks that the settings that the pages leave out do not
+// change the drawing.
+func TestUnusedFieldsHaveNoEffect(t *testing.T) {
+	values := map[string]string{"NodeRadius": "0.031", "TerminalStyle": `"solid"`, "TraceSpacing": "0.017", "ComponentMiddleHexagonScale": "0.8", "ComponentInnerHexagonScale": "0.2"}
+	metadata := regexp.MustCompile(`(?s)<metadata.*?</metadata>`)
+	for name, fields := range unusedFields {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			draw := func(changes string) string {
+				body := `{"Width": 9, "Height": 8, "Seed": "7", "SeedSet": true` + changes + `}`
+				w := httptest.NewRecorder()
+				newServeMux().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/"+name+"/generate", strings.NewReader(body)))
+				var response generateResponse
+				if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil || response.SVG == "" {
+					t.Fatalf("status %d: %s", w.Code, w.Body)
+				}
+				return metadata.ReplaceAllString(response.SVG, "")
+			}
+			usual := draw("")
+			for _, field := range fields {
+				if draw(`, "`+field+`": `+values[field]) != usual {
+					t.Errorf("%s changes the drawing", field)
 				}
 			}
 		})

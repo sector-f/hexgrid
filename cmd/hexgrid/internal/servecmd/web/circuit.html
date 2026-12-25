@@ -1,88 +1,98 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Circuit Motif Generator{{end}}
+{{define "title"}}Circuit Motif{{end}}
 {{define "subtitle"}}Wire hexagonal components together with traces and terminal pads.{{end}}
 {{define "accentColors"}}--accent: #d2915c;
       --accent-hover: #e1a775;
       --accent-border: #a86d40;
       --accent-ink: #1b1713;{{end}}
 {{define "newImageLabel"}}Generate new image with these parameters{{end}}
-{{define "seedHint"}}With a fixed seed, changing settings keeps the same random layout where the settings permit it. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial image…{{end}}
 {{define "emptyState"}}The generated SVG will appear here.{{end}}
 {{define "previewAlt"}}Generated circuit motif SVG preview{{end}}
-{{define "footerNote"}}The preview is vector artwork. Save SVG downloads the image currently shown here.{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "colorPresetField" .}}
-          <div class="field"><label for="color">Stroke color</label><input id="color" name="Color" type="color"></div>
-          {{template "backgroundFields" "#17191b"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the stroke, grid, font, and background colors. You can adjust each color afterward. Labels use the font color only if you select "Use a custom font color."</div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
-          <div class="field"><label for="gridRadius">Grid radius (in)</label><input id="gridRadius" name="GridRadius" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="gridGap">Grid gap (in)</label><input id="gridGap" name="GridGap" type="number" min="0" step="0.001" required></div>
-          <div class="field"><label for="gridWidth">Grid line width (in)</label><input id="gridWidth" name="GridWidth" type="number" min="0" step="0.001" required></div>
-          <div class="field"><label for="routingPitch">Routing pitch (in)</label><input id="routingPitch" name="RoutingPitch" type="number" min="0.001" step="0.01" required></div>
-          <div class="field full check-field"><input id="autoRoutingPitch" name="AutoRoutingPitch" type="checkbox"><label for="autoRoutingPitch">Calculate routing pitch automatically</label></div>
-          <div class="field full check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Omit partial grid hexagons at edges</label></div>
-        </div>
-        <div class="hint">If automatic pitch is on, the generator calculates the routing pitch from the grid radius, the grid gap, and the grid line width.</div>
-
-        <div class="section-title">Background tiles</div>
-        <div class="fields">
-          {{template "tileFields"}}
-        </div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Components</div>
         <div class="fields">
-          <div class="field"><label for="componentCount">Component count</label><input id="componentCount" name="ComponentCount" type="number" min="0" max="500" step="1" required></div>
-          <div class="field"><label for="componentRadius">Component radius (in)</label><input id="componentRadius" name="ComponentRadius" type="number" min="0.001" step="0.01" required></div>
+          {{template "numberField" (number "ComponentCount" "Component count" 0 500 1 60)}}
+          {{template "numberField" (number "ComponentRadius" "Component radius (in)" 0.001 "" 0.01)}}
+          {{template "numberField" (number "DetailProb" "Detail probability" 0 1 0.01)}}
         </div>
+        </section>
 
+        <section class="section">
+        <div class="section-title">Traces</div>
+        <div class="fields">
+          {{template "numberField" (number "Connections" "Connection target" 0 1000 1 60)}}
+          {{template "numberField" (number "MaxParallel" "Max parallel tracks" 1 12 1)}}
+          <div class="field"><label for="trackCountWeights">Track-count weights (%)</label><input id="trackCountWeights" name="TrackCountWeights" type="text" spellcheck="false" required><div class="hint">Enter one weight for each track count from 1 to the maximum number of parallel tracks, separated by commas. The weights must add up to 100.</div></div>
+        </div>
+        </section>
+
+        <section class="section">
         <div class="section-title">Labels</div>
         <div class="fields">
-          <div class="field full check-field"><input id="showLabels" name="ShowLabels" type="checkbox"><label for="showLabels">Show component labels</label></div>
-          <div class="field full"><label for="labelFont">Font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"><div class="hint">The SVG viewer looks up this font family on its own system, because the SVG does not embed the font.</div></div>
-          <div class="field"><label for="labelFontSize">Font size (pt)</label><input id="labelFontSize" name="LabelFontSize" type="number" min="0.001" step="0.5" required></div>
-          <div class="field"><label for="labelProbability">Label probability</label><input id="labelProbability" name="LabelProbability" type="number" min="0" max="1" step="0.01" required></div>
-          <div class="field"><label for="labelDistance">Label distance (in)</label><input id="labelDistance" name="LabelDistance" type="number" min="0" step="0.001" required></div>
+          <div class="field check-field"><input id="showLabels" name="ShowLabels" type="checkbox"><label for="showLabels">Show component labels</label></div>
+          <div class="field"><label for="labelFont">Font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"><div class="hint">The SVG viewer looks up this font family on its own system, because the SVG does not embed the font.</div></div>
+          {{template "numberField" (number "LabelFontSize" "Font size (pt)" 0.001 "" 0.5)}}
+          {{template "numberField" (number "LabelProbability" "Label probability" 0 1 0.01)}}
+          {{template "numberField" (number "LabelDistance" "Label distance (in)" 0 "" 0.001)}}
           <div class="field check-field"><input id="labelInsideComponents" name="LabelInsideComponents" type="checkbox"><label for="labelInsideComponents">Allow labels inside components</label></div>
-          <div class="field full check-field"><input id="fontColorSpecified" name="FontColorSpecified" type="checkbox"><label for="fontColorSpecified">Use a custom font color</label></div>
-          <div class="field full" id="fontColorField"><label for="fontColor">Font color</label><input id="fontColor" name="FontColor" type="color"><div class="hint">If you clear the custom font color checkbox, the generator draws labels in the stroke color.</div></div>
+          <div class="field check-field"><input id="fontColorSpecified" name="FontColorSpecified" type="checkbox"><label for="fontColorSpecified">Use a custom font color</label></div>
+          <div class="field" id="fontColorField"><label for="fontColor">Font color</label><input id="fontColor" name="FontColor" type="color"><div class="hint">If you clear the custom font color checkbox, the generator draws labels in the stroke color.</div></div>
         </div>
+        </section>
 
-        <div class="section-title">Traces and terminals</div>
+        <section class="section">
+        <div class="section-title">Detail</div>
         <div class="fields">
-          <div class="field"><label for="connections">Connection target</label><input id="connections" name="Connections" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" name="MaxParallel" type="number" min="1" max="12" step="1" required></div>
-          <div class="field full"><label for="trackCountWeights">Track-count weights (%)</label><input id="trackCountWeights" name="TrackCountWeights" type="text" spellcheck="false" required><div class="hint">Enter one weight for each track count from 1 to the maximum number of parallel tracks, separated by commas. The weights must add up to 100.</div></div>
-          <div class="field"><label for="parallelSpacing">Parallel spacing (in)</label><input id="parallelSpacing" name="ParallelSpacing" type="number" min="0" step="0.001" required></div>
-          <div class="field"><label for="strokeWidth">Component stroke (in)</label><input id="strokeWidth" name="StrokeWidth" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="traceWidth">Trace width (in)</label><input id="traceWidth" name="TraceWidth" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
-          {{template "terminalStyleField" "full"}}
-          <div class="field full"><label for="traceClearance">Trace clearance (in)</label><input id="traceClearance" name="TraceClearance" type="number" min="0" step="0.001" required></div>
+          {{template "numberField" (number "GridRadius" "Grid radius (in)" 0.001 "" 0.001)}}
+          {{template "numberField" (number "GridGap" "Grid gap (in)" 0 "" 0.001)}}
+          <div class="field check-field"><input id="autoRoutingPitch" name="AutoRoutingPitch" type="checkbox"><label for="autoRoutingPitch">Calculate the routing pitch</label></div>
+          {{template "numberField" (number "RoutingPitch" "Routing pitch (in)" 0.001 "" 0.01)}}
+          {{template "scaleFields"}}
         </div>
+        <div class="hint">The generator calculates the routing pitch from the grid radius, the grid gap, and the grid line width, unless you turn that off.</div>
+        </section>
+        <details class="section advanced">
+        <summary class="section-title">Advanced</summary>
+        <div class="fields">
+          {{template "numberField" (number "StrokeWidth" "Component stroke (in)" 0.001 "" 0.001)}}
+          {{template "numberField" (number "TraceWidth" "Trace width (in)" 0.001 "" 0.001)}}
+          {{template "numberField" (number "ParallelSpacing" "Parallel spacing (in)" 0 "" 0.001)}}
+          {{template "numberField" (number "NodeRadius" "Terminal radius (in)" 0.001 "" 0.001)}}
+          {{template "terminalStyleField"}}
+          {{template "numberField" (number "TraceClearance" "Trace clearance (in)" 0 "" 0.001)}}
+          {{template "numberField" (number "MaxRouteSteps" "Max route steps" 1 1000 1)}}
+          {{template "numberField" (number "RouteAttempts" "Route attempts" 1 1000 1)}}
+          {{template "numberField" (number "GenerationAttempts" "Generation attempts" 1 20 1 20)}}
+        </div>
+        <div class="hint">The generation attempts are the number of times the generator tries to build a complete layout. The first attempt uses the current seed. If random placement fails, each later attempt uses a fallback seed that the generator derives from the current seed.</div>
+        </details>
+{{end}}
 
-        <div class="section-title">Routing and details</div>
-        <div class="fields">
-          <div class="field"><label for="detailProb">Detail probability</label><input id="detailProb" name="DetailProb" type="number" min="0" max="1" step="0.01" required></div>
-          <div class="field"><label for="maxRouteSteps">Max route steps</label><input id="maxRouteSteps" name="MaxRouteSteps" type="number" min="1" max="1000" step="1" required></div>
-          <div class="field"><label for="routeAttempts">Route attempts</label><input id="routeAttempts" name="RouteAttempts" type="number" min="1" max="1000" step="1" required></div>
-          <div class="field"><label for="generationAttempts">Generation attempts</label><input id="generationAttempts" name="GenerationAttempts" type="number" min="1" max="20" step="1" required></div>
-          <div class="field full"><div class="hint">The number of times the generator tries to build a complete layout. The first attempt uses the current seed. If random placement fails, each later attempt uses a fallback seed that the generator derives from the current seed.</div></div>
-        </div>
 
-        <div class="section-title">Frame and wear</div>
+{{define "customBackground"}}#17191b{{end}}
+
+{{define "colorSettings"}}
+        <section class="section">
+        <div class="section-title">Palette</div>
         <div class="fields">
-          {{template "frameFields"}}
+          {{template "colorPresetField" .}}
+          <div class="field"><label for="color">Stroke color</label><input id="color" name="Color" type="color"></div>
         </div>
+        <div class="hint">A preset replaces the stroke, grid, font, and background colors. You can then change each one. The labels use the font color only if you turn on their custom color under Shape.</div>
+        </section>
+{{end}}
+
+{{define "gridSection"}}
+        <section class="section">
+        <div class="section-title">Grid</div>
+        <div class="fields">
+          <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
+          {{template "numberField" (number "GridWidth" "Grid line width (in)" 0 "" 0.001)}}
+          <div class="field check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Leave out hexagons that cross the edge</label></div>
+        </div>
+        <div class="hint">A line width of 0 hides the grid. The radius and the gap of its hexagons are under Shape, because the parts follow the grid.</div>
+        </section>
 {{end}}

@@ -3,6 +3,7 @@ import { editorImportKey } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { fillInput, readInput } from './inputs.js';
 import { createOpenButton } from './open.js';
+import { createPanel } from './panel.js';
 import { applyColorPreset, colorPresets, showBackground } from './presets.js';
 import { syncTileInputs } from './tiles.js';
 import { createViews } from './views.js';
@@ -35,7 +36,7 @@ const checkFields = ['showBackgroundGrid', 'omitPartialHexagons'];
 const screenInputs = [...document.querySelectorAll('#settingsForm [name^="Screen."]')];
 // settingInputs lists every input of the settings form. An undo step
 // that replaces the settings records the values of these inputs.
-const settingInputs = [...screenInputs.map(input => input.id), ...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'colorPreset', 'backgroundMode', 'backgroundColor', 'gridColor', 'backgroundTiles', 'tileColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor', 'frame', 'frameColor', 'frameAccentColor'];
+const settingInputs = [...screenInputs.map(input => input.id), ...numberFields, ...checkFields, 'orientation', 'terminalStyle', 'backgroundMode', 'backgroundColor', 'gridColor', 'backgroundTiles', 'tileColor', 'labelFontFamily', 'labelColorEnabled', 'labelColor', 'frame', 'frameColor', 'frameAccentColor'];
 const frameStyles = ['schematic', 'hud'];
 // insideLabelScale is the size of the area at the center of a component
 // where a click of the label tool puts the label inside the component, as
@@ -152,16 +153,29 @@ const views = createViews({
     drawGuides();
     scheduleRender();
   },
-  renderPicture: dpi => {
+  renderView: (view, dpi) => {
     const request = JSON.parse(shownRequest);
+    request.View = view;
     request.Screen.DPI = dpi;
     return requestRender(JSON.stringify(request));
   },
+  size: () => [num('width'), num('height')],
   setStatus
 });
 
 // frameSettings runs the frame menu and the labels of the frame.
 const frameSettings = createFrameSettings({ changed: () => settingsChanged() });
+
+const panel = createPanel({
+  form: el('panelBody'),
+  inputs: settingInputs.map(el),
+  otherSettings: [{
+    group: 'canvas',
+    changed: () => frameSettings.labels().length > 0,
+    reset: () => frameSettings.setLabels([])
+  }],
+  page: 'editor'
+});
 
 // ---- Grid geometry ----
 
@@ -825,6 +839,7 @@ function renderLayers() {
   el('raiseLayer').disabled = currentLayer >= doc.layers.length - 1;
   el('lowerLayer').disabled = currentLayer <= 0;
   el('deleteLayer').disabled = doc.layers.length <= 1;
+  syncPanel();
 }
 
 // ---- Traces ----
@@ -1316,10 +1331,22 @@ function syncTiles() {
   syncTileInputs();
 }
 
+// syncPanel brings the panel up to date with the settings and with the current layer.
+function syncPanel() {
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const background = el('backgroundMode').value === 'custom' ? el('backgroundColor').value : '';
+  el('colorPreset').value = colorPresets.find(preset => preset.background === background
+    && same(preset.grid, el('gridColor').value) && same(preset.base, doc.layers[0].color)
+    && (!doc.layers[1] || same(preset.accent, doc.layers[1].color)))?.name ?? '';
+  panel.sync(() => {
+    syncTiles();
+    el('labelColor').disabled = !el('labelColorEnabled').checked;
+  });
+}
+
 function settingsChanged() {
-  syncTiles();
   el('backgroundColorField').hidden = el('backgroundMode').value !== 'custom';
-  el('labelColor').disabled = !el('labelColorEnabled').checked;
+  syncPanel();
   frameSettings.sync();
   geometry = readGeometry();
   if (geometry.valid) {
@@ -1941,7 +1968,6 @@ el('resetButton').addEventListener('click', () => {
   const before = snapshot();
   const settingsBefore = settingsSnapshot();
   loadLayout({ ...defaultLayout, layers: defaultLayout.layers.slice(0, 1) });
-  el('colorPreset').value = '';
   if (snapshot() === before && JSON.stringify(settingsSnapshot()) === JSON.stringify(settingsBefore)) return;
   pushUndo(before, settingsBefore);
   settingsChanged();
@@ -1972,6 +1998,8 @@ el('colorPreset').addEventListener('change', event => {
 
 el('dismissNotice').addEventListener('click', () => showNotice([]));
 createOpenButton({
+  // A landscape has more dots and layers than the editor can hold.
+  canOpen: generator => generator !== 'landscape',
   open: async text => {
     const metadata = parseMetadata(text);
     if (!metadata) throw new Error('The editor cannot read the settings of this SVG.');
@@ -1981,6 +2009,7 @@ createOpenButton({
 });
 
 el('saveButton').addEventListener('click', () => {
+  views.closeMenu();
   if (currentSVG) download(svgBlob(currentSVG), 'editor.svg');
 });
 
@@ -2012,6 +2041,7 @@ const zoom = createZoom({
 // layout that the browser saved, if there is one. Fields that the saved
 // layout lacks keep their default values.
 loadLayout(defaultLayout);
+panel.captureDefaults();
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved && typeof saved === 'object') loadLayout(saved);

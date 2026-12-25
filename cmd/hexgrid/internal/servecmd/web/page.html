@@ -1,5 +1,5 @@
 {{define "pageStyle"}}<style>
-    /* This style is shared by every generator page. Each page defines its
+    /* This style is shared by every generator page and the editor. Each page defines its
        own --accent, --accent-hover, --accent-border, and --accent-ink colors
        before it includes this template. The page background, the grid, and
        the monospace type match the landing page. */
@@ -34,15 +34,47 @@
         linear-gradient(90deg, #ffffff06 1px, transparent 1px) 0 0 / 32px 100%,
         var(--page);
     }
+    /* Some of the elements that the scripts hide also set display, which would
+       otherwise override the hidden attribute. */
+    [hidden] { display: none !important; }
+    /* The bar below the navigation has the page's name, the seed, and the actions.
+       It wraps onto a second row if the window is too narrow for one. */
     header {
       display: flex;
       flex: 0 0 auto;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      padding: 18px 24px;
+      gap: 10px 22px;
+      padding: 12px 20px;
       border-bottom: 1px solid var(--border);
     }
+    header > .header-actions { margin-left: auto; }
+    .bar-group { display: flex; align-items: center; gap: 8px; }
+    .bar-group > label:first-child { margin: 0; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    #seed { width: 21ch; min-height: 34px; height: 34px; }
+    /* The lock is a checkbox that shows a padlock. */
+    .lock { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin: 0; border: 1px solid var(--field-border); background: var(--field); color: var(--muted); cursor: pointer; }
+    .lock input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .lock svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; pointer-events: none; }
+    .lock:has(:checked) { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); }
+    .lock:has(:checked) svg { filter: drop-shadow(0 0 4px var(--accent)); }
+    .lock:not(:has(:checked)) .shackle { transform: translate(5px, -1px) rotate(18deg); transform-origin: 8px 11px; }
+    .lock:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 1px; }
+    button.icon-button, button.text-button, button.help, button.reset-field, button.badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid transparent;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+    button.icon-button > .button-shape, button.text-button > .button-shape, button.badge > .button-shape, button.rail-tab > .button-shape { display: none; }
+    button.icon-button { width: 34px; height: 34px; border-color: var(--field-border); background: var(--field); }
+    button.icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    button.icon-button:hover:not(:disabled), button.text-button:hover { color: var(--accent); }
+    button.text-button { font-size: 11px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-transform: none; }
+    button.small { padding: 6px 12px 6px 10px; font-size: 11px; }
     h1 {
       margin: 0;
       font-size: 20px;
@@ -51,33 +83,89 @@
       text-transform: uppercase;
       text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
     }
-    .subtitle { color: var(--muted); margin-top: 4px; font-size: 12px; }
     .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-    /* On a generator page, the buttons stay on one row, so that they do not move
-       when the save button of a view appears. The subtitle gives up the space. */
-    header:has(> .header-actions) > div:first-child { min-width: 0; }
-    header:has(> .header-actions) .subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    header > .header-actions { flex: 0 0 auto; }
-    @media (max-width: 850px) {
-      header:has(> .header-actions) { flex-direction: column; align-items: stretch; gap: 10px; }
+    header button:not(.icon-button) { padding-top: 8px; padding-bottom: 8px; }
+    /* A menu opens below its button, over the preview. */
+    .menu-anchor { position: relative; }
+    #exportButton::after { content: "\25BE"; margin-left: 8px; }
+    .menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 15;
+      width: min(460px, calc(100vw - 24px));
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      background: #0b0c16f7;
+      box-shadow: 0 14px 40px #000c, 0 0 24px color-mix(in srgb, var(--accent) 14%, transparent);
     }
+    .menu-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 16px; }
+    .menu-item + .menu-item { border-top: 1px solid var(--border); }
+    .menu-item strong { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+    .menu-item p { margin: 3px 0 0; color: var(--muted); font-size: 11.5px; }
+    .menu-options { display: flex; align-items: center; gap: 9px; margin-top: 9px; color: var(--muted); font-size: 11px; }
+    .menu-options label { margin: 0; }
+    .menu-options select { width: auto; min-height: 30px; padding: 3px 7px; }
+    /* The rail chooses a group of settings, and the panel shows it. */
     main {
       display: grid;
-      grid-template-columns: minmax(330px, 400px) minmax(0, 1fr);
+      grid-template-columns: 78px minmax(320px, 376px) minmax(0, 1fr);
       flex: 1 1 auto;
       min-height: 0;
     }
+    .rail { display: flex; flex-direction: column; gap: 4px; min-height: 0; padding: 12px 0; border-right: 1px solid var(--border); background: #05050acc; overflow-y: auto; scrollbar-width: none; }
+    button.rail-tab {
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      padding: 11px 2px 9px;
+      border-left: 2px solid transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+    .rail-tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+    button.rail-tab:hover { color: var(--text); }
+    button.rail-tab[aria-selected="true"] {
+      border-left-color: var(--accent);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 20%, transparent), transparent);
+      color: var(--accent);
+      text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+    }
+    .rail-tab[aria-selected="true"] svg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 75%, transparent)); }
+    /* The dot marks a group with changed settings, and turns red for an error. */
+    .rail-tab.changed::after, .rail-tab.has-error::after { content: ""; position: absolute; top: 8px; right: 16px; width: 7px; height: 8px; background: var(--accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+    .rail-tab.has-error::after { background: var(--danger); }
     aside {
-      padding: 18px;
-      border-right: 1px solid var(--border);
-      background: var(--panel);
+      display: flex;
+      flex-direction: column;
       min-width: 0;
       min-height: 0;
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .panel-search { position: relative; margin: 12px 14px 0; }
+    .panel-search input { padding-right: 34px; }
+    .panel-search kbd { position: absolute; top: 8px; right: 9px; padding: 0 6px; border: 1px solid var(--field-border); color: var(--muted); font: 11px/17px var(--mono); pointer-events: none; }
+    .panel-search input:focus + kbd, .panel-search input:not(:placeholder-shown) + kbd { display: none; }
+    .group-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; margin: 12px 14px 8px; }
+    .group-header h2 { margin: 0; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
+    .group-header h2::before { content: "// "; color: var(--accent); }
+    aside > form, .panel-body {
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 4px 14px 28px;
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
+      scrollbar-width: thin;
       scrollbar-color: var(--field-border) transparent;
     }
+    #searchEmpty { margin: 6px 14px; }
+    .lead { margin: 0 0 18px; color: #c3c9d6; font-size: 12.5px; }
+    .group-notice { margin-bottom: 16px; padding: 9px 11px; border-left: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: #c3c9d6; font-size: 11.5px; }
+    .group-notice button { display: block; margin-top: 8px; }
     .preview-column {
       min-width: 0;
       min-height: 0;
@@ -100,19 +188,76 @@
       text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
     }
     .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-    .section-title:first-child { margin-top: 0; }
-    .settings-group:not([hidden]) ~ .settings-group > .section-title:first-child { margin-top: 22px; }
-    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
-    .field { min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
-    label, .field-label { display: block; margin-bottom: 5px; font-size: 11.5px; color: #c3c9d6; }
+    .section { margin-bottom: 24px; }
+    .section > .section-title { margin-top: 0; }
+    /* Advanced is a section that stays closed until the user opens it. */
+    summary.section-title { cursor: pointer; list-style: none; color: var(--muted); text-shadow: none; }
+    summary.section-title::-webkit-details-marker { display: none; }
+    summary.section-title::before { content: "\25B8"; }
+    details[open] > summary.section-title::before { content: "\25BE"; }
+    summary.section-title:hover { color: var(--accent); }
+    summary.section-title:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+    /* Each setting is one row: the label, the slider, and the input. */
+    .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+    .field { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-width: 0; min-height: 32px; }
+    label, .field-label { display: block; font-size: 12px; line-height: 1.3; color: #c3c9d6; }
+    .field > label, .field > .field-label { flex: 1 1 96px; min-width: 0; }
+    .field > input[type="number"] { flex: 0 0 74px; width: 74px; }
+    .field > select, .field > input[type="text"] { flex: 0 0 190px; width: 190px; }
+    .field.stack { display: block; }
+    .field.stack > .field-label { margin-bottom: 6px; }
+    .field > .hint { flex: 1 0 100%; margin-top: 0; }
+    .range-field > input[type="number"] { flex: 0 0 54px; width: 54px; padding-left: 5px; padding-right: 5px; text-align: center; }
+    .field > input[type="color"] { flex: 0 0 44px; width: 44px; }
+    .field > input.hex { flex: 0 0 82px; width: 82px; text-transform: lowercase; }
+    .field:has(> input:disabled, > select:disabled):not(:has(> input:enabled, > select:enabled)) > :is(label, .field-label) { opacity: .45; }
+    .field.changed > :is(label, .field-label) { color: var(--accent); }
+    .field.has-error > input, .field.has-error > select { border-color: var(--danger); }
+    .field-error { flex: 1 0 100%; padding: 7px 9px; border-left: 2px solid var(--danger); background: #ff6b8b14; color: #ffb3c3; font-size: 11.5px; }
+    .field-error button { display: inline; margin-left: 8px; color: var(--text); }
+    /* The button that resets a field appears in the margin beside it. */
+    button.reset-field { position: absolute; left: -13px; width: 13px; height: 24px; color: var(--accent); font-size: 13px; font-weight: 400; }
+    button.reset-field:hover { color: var(--text); }
+    button.help { flex: 0 0 auto; width: 17px; height: 17px; border-color: var(--field-border); border-radius: 50%; font-size: 10px; text-shadow: none; }
+    button.help:hover, button.help[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+    .field > button.help { margin-right: auto; }
+    /* A slider is a thin line that glows up to its thumb, which is a hexagon. */
+    input[type="range"] {
+      --fill: 0%;
+      appearance: none;
+      flex: 0 0 92px;
+      width: 92px;
+      min-height: 0;
+      height: 22px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: linear-gradient(90deg, var(--accent) var(--fill), var(--field-border) var(--fill)) center / 100% 2px no-repeat;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-track { background: none; }
+    input[type="range"]::-moz-range-thumb { width: 13px; height: 15px; border: 0; border-radius: 0; background: var(--accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+    input[type="range"]::-webkit-slider-thumb { appearance: none; width: 13px; height: 15px; background: var(--accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+    input[type="range"]:focus { box-shadow: none; }
+    input[type="range"]:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+    /* The two sliders of a range lie on top of each other, and only their thumbs
+       react to the pointer. */
+    .range-slider { --low: 0%; --high: 100%; position: relative; flex: 0 0 92px; height: 22px; background: linear-gradient(90deg, var(--field-border) var(--low), var(--accent) var(--low), var(--accent) var(--high), var(--field-border) var(--high)) center / 100% 2px no-repeat; }
+    .range-slider input[type="range"] { position: absolute; inset: 0; width: 100%; background: none; pointer-events: none; }
+    .range-slider input[type="range"]::-moz-range-thumb { pointer-events: auto; }
+    .range-slider input[type="range"]::-webkit-slider-thumb { pointer-events: auto; }
+    /* A search shows the matching settings of all groups. */
+    .searching .settings-group:not(.search-miss) { display: block !important; }
+    .searching .search-miss { display: none !important; }
+    .group-name { display: none; margin: 0 0 12px; color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+    .searching .group-name { display: block; }
     input, select {
       width: 100%;
       min-width: 0;
-      min-height: 35px;
+      min-height: 30px;
       border: 1px solid var(--field-border);
       border-radius: 2px;
-      padding: 7px 9px;
+      padding: 4px 8px;
       background: var(--field);
       color: var(--text);
       font: inherit;
@@ -126,9 +271,8 @@
     }
     input:disabled, select:disabled { opacity: .45; cursor: not-allowed; }
     input[type="checkbox"] { width: 16px; min-height: 16px; height: 16px; accent-color: var(--accent); }
-    input[type="color"] { min-height: 35px; height: 35px; padding: 3px; cursor: pointer; }
-    .check-field { display: flex; align-items: center; gap: 8px; min-height: 35px; }
-    .check-field label { margin: 0; color: var(--text); }
+    input[type="color"] { min-height: 30px; height: 30px; padding: 3px; cursor: pointer; }
+    .field.check-field > input { flex: 0 0 16px; order: -1; }
     .hint { color: var(--muted); font-size: 11px; margin-top: 6px; }
     /* Each row of the frame settings holds the name of a label, its text, and a
        button. The button drops the cut corner of the shared button style. */
@@ -142,11 +286,6 @@
     .frame-label-button:hover { background: var(--panel-raised); color: var(--text); }
     .frame-label-button[aria-pressed="false"] { opacity: .55; }
     .frame-label-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-    /* The seed row puts the button beside the seed field, or below the field
-       at full width if the panel is too narrow for both. */
-    .seed-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-    .seed-row > div { flex: 1 1 180px; min-width: 0; }
-    .seed-row > button { flex: 1 0 auto; }
     /* Buttons have a cut corner at the bottom right, like the landing page's
        cards. The script static/buttons.js gives each button an SVG polygon
        that draws the fill and the 1px outline as a single shape, so the
@@ -290,32 +429,35 @@
     .zoom-controls button:hover:not(:disabled) { background-color: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
     .zoom-level { display: grid; place-items: center; min-width: 52px; color: var(--muted); font-size: 11.5px; }
     .empty { max-width: 340px; color: var(--muted); text-align: center; }
-    /* The notes of all views share one place, which has room for the longest, so
-       that the preview keeps its size if the view changes. */
-    .footer-notes { display: grid; }
-    .footer-note { grid-area: 1 / 1; font-size: 11px; color: var(--muted); }
-    .footer-note[hidden] { display: block; visibility: hidden; }
-    @media (max-width: 900px) {
-      main { grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); }
-      aside { padding: 14px; }
+    .empty[hidden] { display: none; }
+    button.badge { padding: 5px 10px; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: 11px; font-weight: 700; }
+    .preview-toolbar > #status { flex: 1 1 auto; }
+    @media (max-width: 1000px) {
+      main { grid-template-columns: 62px minmax(280px, 320px) minmax(0, 1fr); }
       .preview-column { padding: 14px; }
+      .field > input[type="range"], .range-slider { flex-basis: 64px; }
+      .field > select, .field > input[type="text"] { flex-basis: 150px; }
     }
+    /* On a phone, the preview is on top, and the rail is a row below it. */
     @media (max-width: 700px) {
-      header { padding: 12px 15px; }
+      header { padding: 9px 12px; gap: 8px 12px; }
       h1 { font-size: 16px; }
+      #seed { width: 13ch; }
+      header button:not(.icon-button) { padding-left: 9px; padding-right: 11px; font-size: 11px; }
       main {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: minmax(180px, 42%) minmax(0, 1fr);
+        grid-template-rows: minmax(180px, 44%) auto minmax(0, 1fr);
       }
-      .preview-column { grid-row: 1; padding: 10px; gap: 8px; }
-      aside {
-        grid-row: 2;
-        border-right: 0;
-        border-top: 1px solid var(--border);
-      }
+      .preview-column { grid-row: 1; padding: 8px; gap: 6px; }
+      .rail { grid-row: 2; flex-direction: row; padding: 0; border-right: 0; border-top: 1px solid var(--border); overflow-x: auto; }
+      button.rail-tab { flex: 1 0 58px; padding: 7px 2px; border-left: 0; border-bottom: 2px solid transparent; }
+      button.rail-tab[aria-selected="true"] { border-bottom-color: var(--accent); }
+      .rail-tab svg { width: 19px; height: 19px; }
+      aside { grid-row: 3; border-right: 0; border-top: 1px solid var(--border); }
+      .panel-search { margin-top: 8px; }
+      .group-header { margin-top: 6px; margin-bottom: 4px; }
       .canvas { padding: 8px; }
-      .footer-notes { display: none; }
-      #status { max-width: 55%; }
+      .menu { position: fixed; top: 90px; right: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
       input, select, button, .button-shape polygon { transition: none; }

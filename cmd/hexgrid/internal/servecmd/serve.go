@@ -6,13 +6,12 @@ package servecmd
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"html/template"
 	"io"
 	"log"
+	"math/rand/v2"
 	"net/http"
 	"regexp"
 	"runtime"
@@ -177,16 +176,13 @@ func securityHeaders(next http.Handler) http.Handler {
 // The name of page must match an entry in generatorPages so that the
 // navigation bar can mark the current page.
 func servePage(w http.ResponseWriter, page *template.Template, presets []colorPreset, defaults any) {
-	seed, err := randomSeed()
-	if err != nil {
-		http.Error(w, "could not initialize random seed", http.StatusInternalServerError)
-		return
-	}
+	// The page accepts larger seeds, but a short one is easier to write down.
+	seed := rand.Uint32()
 
 	_, views := defaults.(interface{ hasViews() })
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := page.Execute(w, pageData{
-		Seed:       strconv.FormatInt(seed, 10),
+		Seed:       strconv.FormatUint(uint64(seed), 10),
 		Presets:    presets,
 		Page:       page.Name(),
 		Categories: generatorCategories,
@@ -245,14 +241,6 @@ func serveInSlot[T any](w http.ResponseWriter, r *http.Request, work func(contex
 func runInSlot[T any](ctx context.Context, work func(context.Context) (T, error)) (T, error) {
 	defer generationSlots.Release()
 	return work(ctx)
-}
-
-func randomSeed() (int64, error) {
-	var data [8]byte
-	if _, err := rand.Read(data[:]); err != nil {
-		return 0, err
-	}
-	return int64(binary.LittleEndian.Uint64(data[:])), nil
 }
 
 func writeJSONError(w http.ResponseWriter, status int, message string) {

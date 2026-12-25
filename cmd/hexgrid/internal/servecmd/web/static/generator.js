@@ -1,9 +1,12 @@
+import { addressSettings, settingsAddress } from './address.js';
 import { download, svgBlob } from './download.js';
-import { generationMetadata, openInEditor } from './editorlink.js';
+import { openInEditor } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
+import { createHistory } from './history.js';
 import { fillInput, readInput } from './inputs.js';
-import { createOpenButton } from './open.js';
-import { applyColorPreset, showBackground } from './presets.js';
+import { createOpenButton, takePassedDesign } from './open.js';
+import { createPanel, typesText } from './panel.js';
+import { applyColorPreset, showBackground, showCurrentPreset } from './presets.js';
 import { syncTileInputs } from './tiles.js';
 import { createViews } from './views.js';
 import { zoomImage } from './zoom.js';
@@ -11,39 +14,39 @@ import { zoomImage } from './zoom.js';
 // createGeneratorPage runs the settings form and the preview of a
 // generator page. When the user changes a setting, it waits briefly,
 // posts the options to the generator's API, and shows the SVG that the
-// server returns. It also handles the controls that every generator page
-// has: the seed, the background, the color preset menu, Save SVG, Open SVG, Open in
-// Editor, and zooming and panning the preview.
+// server returns. It also runs the controls that every generator page
+// has: the seed, undo and redo, the background, the color preset menu, opening and
+// exporting files, and zooming and panning the preview.
 //
 // The page argument describes the generator page:
 //
 //   - api is the path of the generator's API, which ends in "/generate". The
 //     page opens an SVG with the path that ends in "/open".
-//   - filename is the name of the file that Save SVG downloads.
+//   - filename is the name of the SVG that the page exports.
 //   - presetInputs maps the names of the colors of a preset, such as "base",
 //     "accent", and "grid", to the ids of the color inputs that a color preset
 //     fills in. A page without one of those colors leaves it out.
 //   - syncControls is optional. If the page passes it, it enables or
 //     disables the page's own inputs after each change. It receives an
 //     object with the functions value, number, and checked, each of which
-//     reads the input that has the given id.
+//     reads the input that has the given id. An input that needs only a checkbox
+//     or a number other than 0 does not need it, because the page's markup can say
+//     so with a data-needs attribute.
 //   - editor is optional. A page whose designs the editor cannot open
-//     passes false, and the page then hides the Open in Editor button.
-//
-// If the page has a view switch, createGeneratorPage also asks the server for the
-// chosen view, shows it, and runs the buttons that save it.
-//
-// If the page has the frame settings, createGeneratorPage also runs them and
-// adds the FrameLabels field.
+//     passes false, and the page then hides the button that opens the editor.
 //
 // The name of each option input is the name of a field of the
 // generator's request, which is the field's name in the generator's
 // Options type. createGeneratorPage sends the value of every named input
 // in the form, and it adds the Background, Seed, and SeedSet fields from
-// the background and seed controls. When the page starts, it fills the
-// named inputs from the generatorDefaults block, which holds the default
-// request that the server sends with the page. It then applies the
-// default color preset, which also chooses the background.
+// the background and seed controls. The page always chooses the seed itself, so the
+// seed field shows the seed of the preview.
+//
+// When the page starts, it fills the named inputs from the generatorDefaults block,
+// which holds the default request that the server sends with the page, and applies the
+// default color preset, which also chooses the background. It then restores the settings
+// from the address of the page, or, if that has none, the last settings that the browser
+// saved for the page.
 export function createGeneratorPage(page) {
   const form = document.getElementById('optionsForm');
   const preview = document.getElementById('preview');
@@ -51,22 +54,28 @@ export function createGeneratorPage(page) {
   const status = document.getElementById('status');
   const saveButton = document.getElementById('saveButton');
   const openInEditorButton = document.getElementById('openInEditorButton');
-  const newImageButton = document.getElementById('newImageButton');
   const seedSet = document.getElementById('seedSet');
   const seedInput = document.getElementById('seed');
   const backgroundMode = document.getElementById('backgroundMode');
   const backgroundColorField = document.getElementById('backgroundColorField');
+  const name = page.api.split('/')[2];
+  const storageKey = `hexgrid-page-${name}`;
+  const defaults = JSON.parse(document.getElementById('generatorDefaults').textContent);
   let debounceTimer = null;
   let activeController = null;
   let requestNumber = 0;
   let currentSVG = '';
-  // shown holds the options of the current image, with the seed that the server
-  // chose.
+  // shown holds the options of the current image.
   let shown = null;
   // carried holds the settings of an opened SVG that have no input. The command line
   // can set some options that the pages do not show.
   let carried = {};
   let previewURL = '';
+  // changedInput is the input that the user changed last since the last image.
+  let changedInput = null;
+  // usual holds the options that the page starts with. The color preset has changed the
+  // colors of the default request.
+  let usual = null;
 
   const fields = {
     value: id => document.getElementById(id).value,
@@ -78,60 +87,71 @@ export function createGeneratorPage(page) {
 
   const views = createViews({
     filename: page.filename,
-    // Another view of a random design must show the same design.
     changed: () => {
       clearTimeout(debounceTimer);
-      generate({ keepDesign: true });
+      generate();
     },
-    renderPicture: dpi => request({ ...shown, Screen: { ...shown.Screen, DPI: dpi } }),
+    renderView: (view, dpi) => request({ ...shown, View: view, Screen: { ...shown.Screen, DPI: dpi } }),
+    size: () => [shown?.Width ?? fields.number('width'), shown?.Height ?? fields.number('height')],
     setStatus
   });
 
-  // Only the pages of generators with frames have the frame settings.
   const frameMenu = document.getElementById('frame');
-  const frameSettings = frameMenu ? createFrameSettings({ changed: () => scheduleGenerate() }) : null;
+  const frameSettings = createFrameSettings({ changed: () => settingsChanged(frameMenu) });
 
   // A frame needs a design with straight sides.
   function syncFrame() {
-    if (!frameSettings) return;
     const narrow = id => fields.number(id) > 0 && fields.number(id) < fields.number('width');
     frameMenu.disabled = narrow('topWidth') || narrow('bottomWidth');
     document.getElementById('frameOutlineHint').hidden = !frameMenu.disabled;
     frameSettings.sync();
   }
 
-  function syncControls() {
-    syncFrame();
-    seedInput.disabled = !seedSet.checked;
-    backgroundColorField.hidden = backgroundMode.value !== 'custom';
-    syncTileInputs();
-    if (page.syncControls) page.syncControls(fields);
-  }
-
   const optionInputs = [...form.elements].filter(element => element.name);
+  const backgroundColor = document.getElementById('backgroundColor');
+
+  const panel = createPanel({
+    form,
+    inputs: [...optionInputs, backgroundMode, backgroundColor],
+    otherSettings: [{
+      group: 'canvas',
+      changed: () => frameSettings.labels().length > 0,
+      reset: () => frameSettings.setLabels([])
+    }],
+    page: name
+  });
+
+  function syncControls() {
+    backgroundColorField.hidden = backgroundMode.value !== 'custom';
+    showCurrentPreset(page.presetInputs);
+    panel.sync(() => {
+      syncFrame();
+      syncTileInputs();
+      if (page.syncControls) page.syncControls(fields);
+    });
+  }
 
   function applyDefaults() {
-    const defaults = JSON.parse(document.getElementById('generatorDefaults').textContent);
     for (const input of optionInputs) fillInput(input, defaults);
+    frameSettings.setLabels([]);
     applyColorPreset('default', page.presetInputs);
+    carried = {};
   }
 
-  // showSettings fills the page with the settings of an opened SVG. If hasScreen is
-  // false, the SVG does not record the settings of the screen view, so they stay.
-  function showSettings({ View, Background, Seed, SeedSet, FrameLabels, ...options }, hasScreen) {
+  // showSettings fills the page with options. If hasScreen is false, they do not have
+  // the settings of the screen view, so those stay.
+  function showSettings({ View, Background, Seed, SeedSet, FrameLabels, ...options }, hasScreen = true) {
     const inputs = optionInputs.filter(input => hasScreen || !input.name.startsWith('Screen.'));
     for (const input of inputs) fillInput(input, options);
     // An optional color that is empty follows the base color.
     const base = document.getElementById([page.presetInputs.base].flat()[0]);
     for (const input of inputs) if (input.type === 'color' && options[input.name] === '') input.value = base.value;
     const shownNames = new Set(optionInputs.map(input => input.name.split('.')[0]));
-    carried = Object.fromEntries(Object.entries(options).filter(([name]) => !shownNames.has(name)));
+    // Settings that the browser saved can have a field that no longer exists.
+    carried = Object.fromEntries(Object.entries(options).filter(([name]) => !shownNames.has(name) && name in defaults));
     showBackground(Background);
     seedInput.value = Seed;
-    seedSet.checked = SeedSet;
-    if (frameSettings) frameSettings.setLabels(FrameLabels.map(label => ({ name: label.Name, text: label.Text })));
-    // The colors do not come from a preset.
-    document.getElementById('colorPreset').value = '';
+    frameSettings.setLabels((FrameLabels ?? []).map(label => ({ name: label.name ?? label.Name, text: label.text ?? label.Text })));
   }
 
   // openDesign shows the design that the metadata of an SVG describes. The server
@@ -139,27 +159,54 @@ export function createGeneratorPage(page) {
   async function openDesign(metadata) {
     setStatus('Opening…');
     const { settings, hasScreen, warnings = [] } = await post(page.api.replace(/generate$/, 'open'), metadata);
+    history.record();
     showSettings(settings, hasScreen);
-    if (views.current() && !hasScreen) warnings.push('The SVG does not record the settings of the Screen view, so those stay as they were.');
-    syncControls();
-    clearTimeout(debounceTimer);
-    generate({ warnings });
+    seedSet.checked = true;
+    if (views.current() && views.current() !== 'design' && !hasScreen) warnings.push('The SVG does not record the settings under Screen, so those stay as they were.');
+    changedInput = null;
+    refresh({ warnings });
   }
 
   function collectOptions() {
     const options = structuredClone(carried);
     for (const input of optionInputs) readInput(input, options);
-    let background = backgroundMode.value;
-    if (background === 'custom') background = fields.value('backgroundColor');
-    options.Background = background;
-    if (frameSettings) {
-      if (frameMenu.disabled) options.Frame = 'none';
-      options.FrameLabels = options.Frame === 'none' ? [] : frameSettings.labels();
-    }
+    options.Background = backgroundMode.value === 'custom' ? backgroundColor.value : 'none';
+    if (frameMenu.disabled) options.Frame = 'none';
+    options.FrameLabels = options.Frame === 'none' ? [] : frameSettings.labels();
     options.Seed = seedInput.value.trim();
-    options.SeedSet = seedSet.checked;
-    if (views.current()) options.View = views.current();
+    options.SeedSet = true;
     return options;
+  }
+
+  const history = createHistory({
+    read: () => JSON.stringify(collectOptions()),
+    write: text => {
+      showSettings(JSON.parse(text));
+      changedInput = null;
+      refresh();
+    }
+  });
+
+  // save remembers the settings of a design that the server could generate, in the
+  // browser and in the address of the page.
+  function save(options) {
+    const { View, ...settings } = options;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(settings));
+    } catch (error) {
+      // The page works without storage.
+    }
+    window.history.replaceState(null, '', '#' + settingsAddress(settings, usual, optionInputs));
+  }
+
+  function savedSettings() {
+    const fromAddress = addressSettings(location.hash, usual, optionInputs);
+    if (fromAddress) return fromAddress;
+    try {
+      return JSON.parse(localStorage.getItem(storageKey));
+    } catch (error) {
+      return null;
+    }
   }
 
   function setStatus(message, isError = false) {
@@ -167,13 +214,26 @@ export function createGeneratorPage(page) {
     status.classList.toggle('error', isError);
   }
 
-  // scheduleGenerate syncs the controls at once, so that a change to any
-  // input enables or disables the inputs that depend on it before the
-  // page waits to generate.
-  function scheduleGenerate() {
+  // settingsChanged runs after the user changes the input. It syncs the controls at
+  // once, so that a change to any input enables or disables the inputs that depend on
+  // it before the page waits to generate.
+  function settingsChanged(input) {
+    if (!seedSet.checked && input !== seedInput) seedInput.value = randomSeed();
+    changedInput = input;
     syncControls();
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(generate, 300);
+    debounceTimer = setTimeout(() => {
+      history.record(input);
+      generate();
+    }, 300);
+  }
+
+  // refresh shows settings that did not come from the user's typing, without waiting.
+  function refresh(options) {
+    clearTimeout(debounceTimer);
+    syncControls();
+    history.record();
+    generate(options);
   }
 
   // post sends JSON to the server and returns the response.
@@ -196,18 +256,16 @@ export function createGeneratorPage(page) {
     return body;
   }
 
-  // generate shows the image that the settings describe. If keepDesign is true, it
-  // keeps the seed of the current image even if the seed is not fixed. The status
-  // shows the warnings after the image appears.
-  async function generate({ keepDesign = false, warnings = [] } = {}) {
+  // generate shows the image that the settings describe. The status shows the
+  // warnings after the image appears.
+  async function generate({ warnings = [] } = {}) {
     const thisRequest = ++requestNumber;
     if (activeController) activeController.abort();
     activeController = new AbortController();
     setStatus('Generating…');
-    newImageButton.disabled = true;
     views.start();
     const options = collectOptions();
-    if (keepDesign && shown && !options.SeedSet) Object.assign(options, { Seed: shown.Seed, SeedSet: true });
+    if (views.current()) options.View = views.current();
 
     try {
       const body = await request(options, activeController.signal);
@@ -220,15 +278,16 @@ export function createGeneratorPage(page) {
         if (previousURL) URL.revokeObjectURL(previousURL);
         if (thisRequest !== requestNumber) return;
         currentSVG = body.svg;
-        // The seed can be too large for a JavaScript number, so read its digits.
-        const seed = options.SeedSet ? options.Seed : generationMetadata(body.svg)?.match(/"seed":(-?\d+)/)?.[1];
-        shown = seed === undefined ? null : { ...options, Seed: seed, SeedSet: true };
-        if (frameSettings) frameSettings.showFields(body.frame);
+        shown = options;
+        changedInput = null;
+        panel.clearError();
+        frameSettings.showFields(body.frame);
         preview.hidden = false;
         emptyState.hidden = true;
         saveButton.disabled = false;
         openInEditorButton.disabled = false;
-        views.finish(body);
+        views.finish();
+        save(options);
         const notices = [...warnings, ...(body.notices || [])];
         setStatus(notices.length ? `Up to date. ${notices.join(' ')}` : 'Up to date');
       };
@@ -237,38 +296,52 @@ export function createGeneratorPage(page) {
         URL.revokeObjectURL(nextURL);
         if (previewURL === nextURL) previewURL = '';
         setStatus('Could not display the generated SVG.', true);
-        newImageButton.disabled = false;
       };
       preview.src = nextURL;
     } catch (error) {
       if (error.name === 'AbortError' || thisRequest !== requestNumber) return;
-      setStatus(error.message || 'Generation failed.', true);
-    } finally {
-      if (thisRequest === requestNumber) newImageButton.disabled = false;
+      const message = error.message || 'Generation failed.';
+      setStatus(message, true);
+      panel.showError(changedInput, message, history.undo);
     }
   }
 
+  // randomSeed returns a new seed. The server accepts larger ones, but a short seed
+  // is easier to write down.
   function randomSeed() {
-    if (window.crypto && window.crypto.getRandomValues && typeof BigInt === 'function') {
-      const words = new Uint32Array(2);
-      window.crypto.getRandomValues(words);
-      return BigInt.asIntN(64, (BigInt(words[0]) << 32n) | BigInt(words[1])).toString();
-    }
-    return String(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
+    return String(window.crypto.getRandomValues(new Uint32Array(1))[0]);
+  }
+
+  function newDesign() {
+    seedInput.value = randomSeed();
+    changedInput = null;
+    refresh();
   }
 
   form.addEventListener('submit', event => event.preventDefault());
-  form.addEventListener('input', scheduleGenerate);
-  form.addEventListener('change', scheduleGenerate);
+  // The color preset can change the inputs only after the change event.
+  form.addEventListener('input', event => { if (event.target.id !== 'colorPreset') settingsChanged(event.target); });
+  form.addEventListener('change', event => settingsChanged(event.target));
   // The change event reaches the select before it bubbles to the form, so
-  // this listener applies the preset before scheduleGenerate shows or hides
+  // this listener applies the preset before settingsChanged shows or hides
   // the background color field.
   document.getElementById('colorPreset').addEventListener('change', event => applyColorPreset(event.target.value, page.presetInputs));
 
-  newImageButton.addEventListener('click', () => {
-    if (seedSet.checked) seedInput.value = randomSeed();
-    clearTimeout(debounceTimer);
-    generate();
+  // A seed that the user types stays.
+  seedInput.addEventListener('input', () => {
+    seedSet.checked = true;
+    settingsChanged(seedInput);
+  });
+  document.getElementById('newImageButton').addEventListener('click', newDesign);
+  document.addEventListener('keydown', event => {
+    if (event.key.toLowerCase() !== 'n' || event.ctrlKey || event.metaKey || event.altKey || typesText(event.target)) return;
+    newDesign();
+  });
+
+  document.getElementById('startOverButton').addEventListener('click', () => {
+    applyDefaults();
+    changedInput = null;
+    refresh();
   });
 
   openInEditorButton.addEventListener('click', () => {
@@ -280,14 +353,37 @@ export function createGeneratorPage(page) {
     }
   });
 
-  createOpenButton({ open: openDesign, setStatus });
+  createOpenButton({ open: openDesign, canOpen: generator => generator === name, setStatus });
 
   saveButton.addEventListener('click', () => {
+    views.closeMenu();
     if (currentSVG) download(svgBlob(currentSVG), page.filename);
+  });
+
+  // The user can type another address, or go to one from a bookmark, while the page
+  // is open.
+  window.addEventListener('hashchange', () => {
+    const options = addressSettings(location.hash, usual, optionInputs);
+    if (!options) return;
+    showSettings(options);
+    changedInput = null;
+    refresh();
   });
 
   zoomImage(document.getElementById('canvas'), preview);
   applyDefaults();
-  syncControls();
-  generate();
+  panel.captureDefaults();
+  usual = collectOptions();
+  const saved = savedSettings();
+  if (saved) showSettings(saved);
+  history.record();
+  const passed = takePassedDesign();
+  if (passed) {
+    syncControls();
+    openDesign(passed).catch(error => {
+      refresh({ warnings: [error.message] });
+    });
+  } else {
+    refresh();
+  }
 }

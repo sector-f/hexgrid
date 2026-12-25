@@ -1,23 +1,20 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}City Generator{{end}}
+{{define "title"}}City{{end}}
 {{define "subtitle"}}Build an isometric city out of traces and components, and choose which kinds of districts it has.{{end}}
 {{define "accentColors"}}--accent: #2bd9e6;
       --accent-hover: #6ae8f1;
       --accent-border: #1a98a2;
       --accent-ink: #061517;{{end}}
 {{define "newImageLabel"}}Generate new city{{end}}
-{{define "seedHint"}}A fixed seed keeps the same city while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial city…{{end}}
 {{define "emptyState"}}The generated city will appear here.{{end}}
 {{define "previewAlt"}}Generated city SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector city currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Building color{{end}}
 {{define "accentColorLabel"}}Highway color{{end}}
 {{define "baseGlowLabel"}}Enable glow on buildings{{end}}
 {{define "accentGlowLabel"}}Enable glow on highways and power lines{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The buildings also differ in brightness, and a few of them are almost dark. Lamps are the small solid hexagons on the walls and cables. Ground sets the cables, pipes, tanks, trees, and ponds. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view.{{end}}
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The buildings also differ in brightness, and a few of them are almost dark. Lamps are the small solid hexagons on the walls and cables. Ground sets the cables, pipes, tanks, trees, and ponds. The tiles light up only with the Shield or Holo background tiles, which you choose under Backdrop.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Windows" "Lit windows" 0 1 0.05)}}
           {{template "numberField" (number "Light.DarkWindows" "Dark windows" 0 1 0.05)}}
@@ -28,70 +25,48 @@
           {{template "numberField" (number "Light.Details" "Walls and roofs" 0 1 0.05)}}
           {{template "numberField" (number "Light.Ground" "Ground" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Building glow{{end}}
+{{define "accentGlowTitle"}}Highway and power line glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasSizeFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#0b0b16"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the building, highway, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">City</div>
         <div class="fields">
-          <div class="field full"><label for="layout">Layout</label><select id="layout" name="Layout"><option value="page">Fill the page</option><option value="block">One block on a base</option></select></div>
-          <div class="field"><label for="districtCount">District count</label><input id="districtCount" name="DistrictCount" type="number" min="1" max="200" step="1" required></div>
-          <div class="field"><label for="streetWidth">Street width (steps)</label><input id="streetWidth" name="StreetWidth" type="number" min="2" max="8" step="1" required></div>
-          <div class="field"><label for="minBuildings">Minimum buildings</label><input id="minBuildings" name="MinBuildings" type="number" min="1" max="1000" step="1" required></div>
-          <div class="field"><label for="maxBuildings">Maximum buildings</label><input id="maxBuildings" name="MaxBuildings" type="number" min="1" max="1000" step="1" required></div>
-          <div class="field"><label for="minHeight">Minimum height (steps)</label><input id="minHeight" name="MinHeight" type="number" min="2" max="120" step="1" required></div>
-          <div class="field"><label for="maxHeight">Maximum height (steps)</label><input id="maxHeight" name="MaxHeight" type="number" min="2" max="120" step="1" required></div>
+          <div class="field"><label for="layout">Layout</label><select id="layout" name="Layout"><option value="page">Fill the page</option><option value="block">One block on a base</option></select></div>
+          {{template "numberField" (number "DistrictCount" "District count" 1 200 1 30)}}
+          {{template "numberField" (number "StreetWidth" "Street width (steps)" 2 8 1)}}
+          {{template "rangeField" (range2 "MinBuildings" "MaxBuildings" "Buildings per district" 1 1000 1 40)}}
+          {{template "rangeField" (range2 "MinHeight" "MaxHeight" "Height (steps)" 2 120 1 60)}}
         </div>
         <div class="hint">The number of buildings applies to each district, and a district gets fewer if it has no room for more. Only downtown uses the whole range of heights. One step is the grid pitch. For a single building, choose one block with one district, one building, and only a downtown share.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">District shares</div>
         <div class="fields">
-          <div class="field"><label for="downtownWeight">Downtown</label><input id="downtownWeight" name="DowntownWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="housingWeight">Housing</label><input id="housingWeight" name="HousingWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="industrialWeight">Industrial</label><input id="industrialWeight" name="IndustrialWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="dataWeight">Data center</label><input id="dataWeight" name="DataWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field full"><label for="parkWeight">Park</label><input id="parkWeight" name="ParkWeight" type="number" min="0" max="1000" step="1" required></div>
+          {{template "numberField" (number "DowntownWeight" "Downtown" 0 1000 1 10)}}
+          {{template "numberField" (number "HousingWeight" "Housing" 0 1000 1 10)}}
+          {{template "numberField" (number "IndustrialWeight" "Industrial" 0 1000 1 10)}}
+          {{template "numberField" (number "DataWeight" "Data center" 0 1000 1 10)}}
+          {{template "numberField" (number "ParkWeight" "Park" 0 1000 1 10)}}
         </div>
         <div class="hint">Each number is a share of the ground, so 2 covers twice as much as 1, and 0 turns a kind of district off. At least one share must be positive. Downtown has tall towers, housing has rows of similar blocks, industrial has halls, chimneys, and tanks, data center has rows of racks, and a park has trees and ponds. Parks and other low districts leave more of the highways visible.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Buildings and highways</div>
         <div class="fields">
-          <div class="field full"><label for="windowDensity">Window density</label><input id="windowDensity" name="WindowDensity" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field"><label for="outlineLines">Outline traces</label><input id="outlineLines" name="OutlineLines" type="number" min="1" max="3" step="1" required></div>
-          <div class="field"><label for="highwayLines">Highway traces</label><input id="highwayLines" name="HighwayLines" type="number" min="0" max="3" step="1" required></div>
+          {{template "numberField" (number "WindowDensity" "Window density" 0 1 0.05)}}
+          {{template "numberField" (number "OutlineLines" "Outline traces" 1 3 1)}}
+          {{template "numberField" (number "HighwayLines" "Highway traces" 0 3 1)}}
         </div>
         <div class="hint">The outline is where a building stands in front of something else. With 0 highway traces, there are no highways.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the corners of the buildings.</div>
-
-        <div class="section-title">Building glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Highway and power line glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without)}}
 {{end}}
+
+{{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the corners of the buildings.{{end}}

@@ -1,113 +1,103 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}PCB Layout Generator{{end}}
+{{define "title"}}PCB Layout{{end}}
 {{define "subtitle"}}Lay out clusters of components and run power to them from the contact rows.{{end}}
 {{define "accentColors"}}--accent: #d2915c;
       --accent-hover: #e1a775;
       --accent-border: #a86d40;
       --accent-ink: #1b1713;{{end}}
 {{define "newImageLabel"}}Generate new layout{{end}}
-{{define "seedHint"}}A fixed seed keeps the same random layout while you change settings, as far as the new settings allow. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial layout…{{end}}
 {{define "emptyState"}}The generated PCB layout will appear here.{{end}}
 {{define "previewAlt"}}Generated PCB layout SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector layout currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Base color{{end}}
 {{define "accentColorLabel"}}Power color{{end}}
 {{define "baseGlowLabel"}}Enable glow on base-color components and signal traces{{end}}
 {{define "accentGlowLabel"}}Enable glow on accent-color power and inter-cluster traces{{end}}
+{{define "baseGlowTitle"}}Base-color glow{{end}}
+{{define "accentGlowTitle"}}Accent-color glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasSizeFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#141314"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. The contact rows fit inside the top and bottom widths. Choosing a preset replaces the base, power, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Component clusters</div>
         <div class="fields">
-          <div class="field"><label for="componentCount">Component count</label><input id="componentCount" name="ComponentCount" type="number" min="1" max="500" step="1" required></div>
-          <div class="field"><label for="clusterCount">Cluster count</label><input id="clusterCount" name="ClusterCount" type="number" min="1" max="50" step="1" required></div>
-          <div class="field"><label for="minPowerSourcesPerCluster">Minimum power feeds</label><input id="minPowerSourcesPerCluster" name="MinPowerSourcesPerCluster" type="number" min="0" max="6" step="1" required></div>
-          <div class="field"><label for="maxPowerSourcesPerCluster">Maximum power feeds</label><input id="maxPowerSourcesPerCluster" name="MaxPowerSourcesPerCluster" type="number" min="0" max="6" step="1" required></div>
-          <div class="field full"><label for="minComponentsPerCluster">Minimum components</label><input id="minComponentsPerCluster" name="MinComponentsPerCluster" type="number" min="1" max="500" step="1" required></div>
-          <div class="field"><label for="componentRadius">Cluster base radius (in)</label><input id="componentRadius" name="ComponentRadius" type="number" min="0.001" step="0.01" required></div>
-          <div class="field"><label for="powerSourceComponentRadius">Power-source component radius (in)</label><input id="powerSourceComponentRadius" name="PowerSourceComponentRadius" type="number" min="0.001" step="0.01" required></div>
-          <div class="field"><label for="componentMinRadius">Minimum cluster radius (in)</label><input id="componentMinRadius" name="ComponentMinRadius" type="number" min="0" step="0.01" required></div>
-          <div class="field"><label for="componentMaxRadius">Maximum cluster radius (in)</label><input id="componentMaxRadius" name="ComponentMaxRadius" type="number" min="0" step="0.01" required></div>
+          {{template "numberField" (number "ComponentCount" "Component count" 1 500 1 120)}}
+          {{template "numberField" (number "ClusterCount" "Cluster count" 1 50 1 20)}}
+          {{template "rangeField" (range2 "MinPowerSourcesPerCluster" "MaxPowerSourcesPerCluster" "Power feeds per cluster" 0 6 1)}}
+          {{template "numberField" (number "MinComponentsPerCluster" "Minimum components" 1 500 1 40)}}
+          {{template "numberField" (number "ComponentRadius" "Cluster base radius (in)" 0.001 "" 0.01)}}
+          {{template "numberField" (number "PowerSourceComponentRadius" "Power-source component radius (in)" 0.001 "" 0.01)}}
+          {{template "numberField" (number "ComponentMinRadius" "Minimum cluster radius (in)" 0 "" 0.01)}}
+          {{template "numberField" (number "ComponentMaxRadius" "Maximum cluster radius (in)" 0 "" 0.01)}}
         </div>
         <div class="hint">If you set either cluster radius bound, the generator gives every cluster component a random radius between the bounds and uses the cluster base radius for a bound that is 0. If both bounds are 0, the center of each cluster has the full base radius and the other components get random sizes. The power-source contacts use their own radius and do not count toward the component count. Each cluster gets a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Power-source rows</div>
         <div class="fields">
-          <div class="field"><label for="topPowerSourceCount">Top contacts</label><input id="topPowerSourceCount" name="TopPowerSourceCount" type="number" min="0" max="100" step="1" required></div>
-          <div class="field"><label for="bottomPowerSourceCount">Bottom contacts</label><input id="bottomPowerSourceCount" name="BottomPowerSourceCount" type="number" min="0" max="100" step="1" required></div>
+          {{template "numberField" (number "TopPowerSourceCount" "Top contacts" 0 100 1 30)}}
+          {{template "numberField" (number "BottomPowerSourceCount" "Bottom contacts" 0 100 1 30)}}
           <div class="field"><label for="powerSourceSpacing">Contact spacing</label><select id="powerSourceSpacing" name="PowerSourceSpacing"><option value="separated">Separated</option><option value="adjacent">Adjacent</option></select></div>
           <div class="field"><label for="powerSourceStyle">Contact style</label><select id="powerSourceStyle" name="PowerSourceStyle"><option value="single">Single hexagon</option><option value="double">Double hexagon</option></select></div>
-          <div class="field full"><label for="connectorInset">Edge inset (in)</label><input id="connectorInset" name="ConnectorInset" type="number" min="0.001" step="0.01" required></div>
+          {{template "numberField" (number "ConnectorInset" "Edge inset (in)" 0.001 "" 0.01)}}
         </div>
         <div class="hint">The generator draws every contact, including the contacts that no feed uses. It assigns the active contacts to clusters within the minimum and maximum feed counts, so the two rows together need at least as many contacts as the cluster count multiplied by the minimum feed count.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Placement constraints</div>
         <div class="fields">
-          <div class="field full check-field"><input id="constrainComponentsToPowerSourceSpan" name="ConstrainComponentsToPowerSourceSpan" type="checkbox"><label for="constrainComponentsToPowerSourceSpan">Constrain components and routes to active-source horizontal span</label></div>
+          <div class="field check-field"><input id="constrainComponentsToPowerSourceSpan" name="ConstrainComponentsToPowerSourceSpan" type="checkbox"><label for="constrainComponentsToPowerSourceSpan">Keep the parts between the outer active contacts</label></div>
         </div>
         <div class="hint">The span runs between the leftmost and the rightmost active contacts. The generator keeps every component and route inside it.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Routing</div>
         <div class="fields">
-          <div class="field"><label for="connections">Extra intra-cluster connections</label><input id="connections" name="Connections" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="maxParallel">Max parallel tracks</label><input id="maxParallel" name="MaxParallel" type="number" min="1" max="3" step="1" required></div>
-          <div class="field"><label for="routeAttempts">Power-route attempts</label><input id="routeAttempts" name="RouteAttempts" type="number" min="1" max="1000" step="1" required></div>
-          <div class="field"><label for="generationAttempts">Generation seed attempts</label><input id="generationAttempts" name="GenerationAttempts" type="number" min="1" max="20" step="1" required></div>
+          {{template "numberField" (number "Connections" "Extra intra-cluster connections" 0 1000 1 60)}}
+          {{template "numberField" (number "MaxParallel" "Max parallel tracks" 1 3 1)}}
         </div>
-        <div class="hint">The power-route attempts are the number of times that the generator tries to route every power feed for one component placement. Each attempt routes the feeds in a new random order. The generation seed attempts are the number of times that the generator tries to build a complete board. If placement or routing fails, the generator tries again with a seed that it derives from the current seed. A power feed uses fewer tracks than the maximum number of parallel tracks if its source or destination core is too small to hold them all. The generator prefers large cluster components as feed destinations.</div>
+        <div class="hint">A power feed uses fewer tracks than the maximum number of parallel tracks if its source or destination core is too small to hold them all. The generator prefers large cluster components as feed destinations.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Inter-cluster traces and branches</div>
         <div class="fields">
-          <div class="field full check-field"><input id="interClusterTraces" name="InterClusterTraces" type="checkbox"><label for="interClusterTraces">Generate occasional inter-cluster traces (accent color)</label></div>
-          <div class="field"><label for="componentBranchCount">Branches to components</label><input id="componentBranchCount" name="ComponentBranchCount" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="padBranchCount">Branches to pads</label><input id="padBranchCount" name="PadBranchCount" type="number" min="0" max="1000" step="1" required></div>
+          <div class="field check-field"><input id="interClusterTraces" name="InterClusterTraces" type="checkbox"><label for="interClusterTraces">Link some clusters (accent color)</label></div>
+          {{template "numberField" (number "ComponentBranchCount" "Branches to components" 0 1000 1 40)}}
+          {{template "numberField" (number "PadBranchCount" "Branches to pads" 0 1000 1 40)}}
         </div>
         <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace, so a board can end up with no inter-cluster traces. The generator tries to add the requested numbers of branch traces after it routes everything except the decorative traces. A branch leaves a cluster component through the same side as an extra connection or an inter-cluster trace, and it runs beside that trace as part of one bundle. Branches never start at power contacts. At one of the trace's bends, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. A branch has the color of the trace that it splits from. The generator skips a branch if it finds no room for it. Set a count to 0 to turn off that kind of branch.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Decorative traces</div>
         <div class="fields">
-          <div class="field"><label for="decorativeTraceCount">Decorative traces</label><input id="decorativeTraceCount" name="DecorativeTraceCount" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="decorativeTraceMaxBends">Maximum bends</label><input id="decorativeTraceMaxBends" name="DecorativeTraceMaxBends" type="number" min="1" max="10" step="1" required></div>
-          <div class="field"><label for="decorativeTraceMinLength">Minimum length (cells)</label><input id="decorativeTraceMinLength" name="DecorativeTraceMinLength" type="number" min="3" max="100" step="1" required></div>
-          <div class="field"><label for="decorativeTraceMaxLength">Maximum length (cells)</label><input id="decorativeTraceMaxLength" name="DecorativeTraceMaxLength" type="number" min="3" max="100" step="1" required></div>
+          {{template "numberField" (number "DecorativeTraceCount" "Decorative traces" 0 1000 1 60)}}
+          <div class="fields" data-needs="decorativeTraceCount">
+          {{template "numberField" (number "DecorativeTraceMaxBends" "Maximum bends" 1 10 1)}}
+          {{template "rangeField" (range2 "DecorativeTraceMinLength" "DecorativeTraceMaxLength" "Length (cells)" 3 100 1 30)}}
+          </div>
         </div>
         <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. Each bundle starts at a leaf component of a cluster, finds the nearest power, inter-cluster, or earlier decorative route within two grid steps, and runs parallel to that route one cell away. The length range and the maximum bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off decorative traces.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">The inner hex scale must be smaller than the middle hex scale.</div>
-
-        <div class="section-title">Base-color glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Accent-color glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-        <div class="hint">The base layer and the accent layer have separate glow settings. The glow does not affect the background grid.</div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-          <div class="field full check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Omit partial grid hexagons at canvas edges</label></div>
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without)}}
 {{end}}
+
+{{define "extraAdvancedFields"}}{{template "numberField" (number "RouteAttempts" "Power-route attempts" 1 1000 1)}}
+          {{template "numberField" (number "GenerationAttempts" "Generation seed attempts" 1 20 1)}}{{end}}
+
+{{define "advancedHint"}}The inner hex scale must be smaller than the middle hex scale. The power-route attempts are the number of times that the generator tries to route every power feed for one component placement. Each attempt routes the feeds in a new random order. The generation seed attempts are the number of times that the generator tries to build a complete board. If placement or routing fails, the generator tries again with a seed that it derives from the current seed.{{end}}
+
+{{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
+
+{{define "customBackground"}}#141314{{end}}
+
+{{define "sizeHint"}}The contact rows fit inside the top and bottom widths.{{end}}
+
+{{define "accentGlowHint"}}The glow does not affect the background grid.{{end}}
+
+{{define "extraGridFields"}}<div class="field check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Leave out hexagons that cross the edge</label></div>{{end}}

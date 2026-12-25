@@ -1,75 +1,49 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Pulse Generator{{end}}
+{{define "title"}}Pulse{{end}}
 {{define "subtitle"}}Send hexagonal wavefronts across the canvas and watch them reinforce and cancel where they meet.{{end}}
 {{define "accentColors"}}--accent: #ff4d6d;
       --accent-hover: #ff7a90;
       --accent-border: #d93453;
       --accent-ink: #2a0a10;{{end}}
 {{define "newImageLabel"}}Generate new wavefronts{{end}}
-{{define "seedHint"}}A fixed seed keeps the same emitters and rings while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial wavefronts…{{end}}
 {{define "emptyState"}}The generated wavefronts will appear here.{{end}}
 {{define "previewAlt"}}Generated pulse SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector image currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Base color{{end}}
 {{define "accentColorLabel"}}Accent color{{end}}
 {{define "baseGlowLabel"}}Enable glow on the base emitters and rings{{end}}
 {{define "accentGlowLabel"}}Enable glow on the accent emitter and rings{{end}}
+{{define "baseGlowTitle"}}Base glow{{end}}
+{{define "accentGlowTitle"}}Accent glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#0b0b16"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. The base color draws the base emitters and their rings, and the accent color draws the accent emitter and its rings. Choosing a preset replaces the base, accent, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Emitters and rings</div>
         <div class="fields">
-          <div class="field"><label for="emitters">Base emitters</label><input id="emitters" name="Emitters" type="number" min="0" max="12" step="1" required></div>
-          <div class="field"><label for="ringSpacing">Ring spacing (steps)</label><input id="ringSpacing" name="RingSpacing" type="number" min="2" max="6" step="1" required></div>
-          <div class="field"><label for="minRings">Minimum base rings</label><input id="minRings" name="MinRings" type="number" min="1" max="40" step="1" required></div>
-          <div class="field"><label for="maxRings">Maximum base rings</label><input id="maxRings" name="MaxRings" type="number" min="1" max="40" step="1" required></div>
-          <div class="field full"><label for="accentRings">Accent rings</label><input id="accentRings" name="AccentRings" type="number" min="1" max="40" step="1" required></div>
-          <div class="field"><label for="baseLines">Traces per base ring</label><input id="baseLines" name="BaseLines" type="number" min="1" max="3" step="1" required></div>
-          <div class="field"><label for="accentLines">Traces per accent ring</label><input id="accentLines" name="AccentLines" type="number" min="1" max="3" step="1" required></div>
-          <div class="field full check-field"><input id="align" name="Align" type="checkbox"><label for="align">Align the emitters to a shared lattice</label></div>
+          {{template "numberField" (number "Emitters" "Base emitters" 0 12 1)}}
+          {{template "numberField" (number "RingSpacing" "Ring spacing (steps)" 2 6 1)}}
+          {{template "rangeField" (range2 "MinRings" "MaxRings" "Rings per base emitter" 1 40 1)}}
+          {{template "numberField" (number "AccentRings" "Accent rings" 1 40 1)}}
+          {{template "numberField" (number "BaseLines" "Traces per base ring" 1 3 1)}}
+          {{template "numberField" (number "AccentLines" "Traces per accent ring" 1 3 1)}}
+          <div class="field check-field"><input id="align" name="Align" type="checkbox"><label for="align">Align the emitters to a shared lattice</label></div>
         </div>
         <div class="hint">The generator always places one accent emitter, and it places fewer base emitters if the canvas has no room for more. Each emitter sends out concentric hexagonal rings. If you align the emitters, the sides of all the rings lie on shared lattice lines, so rings of different emitters run together over long stretches.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Interference</div>
         <div class="fields">
-          <div class="field"><label for="gapMargin">Gap margin (cells)</label><input id="gapMargin" name="GapMargin" type="number" min="0" max="3" step="1" required></div>
-          <div class="field"><label for="junctionScale">Junction size</label><input id="junctionScale" name="JunctionScale" type="number" min="0.001" step="0.01" required></div>
+          {{template "numberField" (number "GapMargin" "Gap margin (cells)" 0 3 1)}}
+          {{template "numberField" (number "JunctionScale" "Junction size" 0.001 "" 0.01 1)}}
         </div>
         <div class="hint">Two rings meet in phase if their ring numbers are both even or both odd. Where rings meet in phase, the generator joins them at a small filled junction and bundles their traces wherever they run along the same cells. Where rings meet out of phase, the stronger ring wins and the weaker ring breaks, with terminal pads at the gap. The accent rings always win, and otherwise the ring that is closer to its emitter wins. The gap margin is the number of extra cells that a broken ring gives up on each side of the meeting point. The junction size is the radius of each junction as a fraction of the grid pitch. A smaller junction holds fewer parallel traces, so more of the weaker rings break where several rings meet. Junctions larger than about 0.58 overlap their neighbors.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing, the widths, and the terminal radius as well, because two rings that run together must fit inside the junctions at the ends of their shared stretch.</div>
-
-        <div class="section-title">Base glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Accent glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without)}}
 {{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing, the widths, and the terminal radius as well, because two rings that run together must fit inside the junctions at the ends of their shared stretch.{{end}}
+
+{{define "paletteHint"}}The base color draws the base emitters and their rings, and the accent color draws the accent emitter and its rings. A preset replaces all of these colors, the grid color, and the background. You can then change each one.{{end}}

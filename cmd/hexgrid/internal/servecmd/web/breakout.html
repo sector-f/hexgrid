@@ -1,23 +1,20 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Breakout Generator{{end}}
+{{define "title"}}Breakout{{end}}
 {{define "subtitle"}}Route a circuit board on which bundles of traces leave a few chips and branch out to hundreds of pads.{{end}}
 {{define "accentColors"}}--accent: #ff5c8a;
       --accent-hover: #ff8fb0;
       --accent-border: #b83e61;
       --accent-ink: #1c060d;{{end}}
 {{define "newImageLabel"}}Generate new board{{end}}
-{{define "seedHint"}}A fixed seed keeps the same board while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial board…{{end}}
 {{define "emptyState"}}The generated board will appear here.{{end}}
 {{define "previewAlt"}}Generated board SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector board currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Board color{{end}}
 {{define "accentColorLabel"}}Signal color{{end}}
 {{define "baseGlowLabel"}}Enable glow on the board{{end}}
 {{define "accentGlowLabel"}}Enable glow on signals{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The branches, the cells of filled chips, and the scattered hexagons also differ in brightness. You choose filled chips, rings, and scattered hexagons in the design view. The tiles light up only with the Shield or Holo background tiles, and they are darker behind the branches.{{end}}
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The branches, the cells of filled chips, and the scattered hexagons also differ in brightness. You choose filled chips, rings, and scattered hexagons under Shape. The tiles light up only with the Shield or Holo background tiles, and they are darker behind the branches.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
           {{template "numberField" (number "Light.Traces" "Other traces" 0 1 0.05)}}
@@ -27,77 +24,54 @@
           {{template "numberField" (number "Light.Rings" "Rings" 0 1 0.05)}}
           {{template "numberField" (number "Light.Scatter" "Scattered hexagons" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Board glow{{end}}
+{{define "accentGlowTitle"}}Signal glow{{end}}
 
-{{define "settings"}}
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Layout</div>
         <div class="fields">
-          <div class="field full"><label for="layoutPreset">Use a layout</label><select id="layoutPreset"><option value="" selected>Choose a layout…</option><option value="board">Full board</option><option value="tree">One short tree</option><option value="trees">Several short trees</option></select></div>
-          <div class="field"><label for="reach">Reach (0 = whole board)</label><input id="reach" name="Reach" type="number" min="0" max="3" step="0.05" required></div>
-          <div class="field"><label for="ringCount">Rings</label><input id="ringCount" name="RingCount" type="number" min="0" max="12" step="1" required></div>
-          <div class="field"><label for="scatter">Scattered hexagons</label><input id="scatter" name="Scatter" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="layoutPreset">Use a layout</label><select id="layoutPreset"><option value="" selected>Choose a layout…</option><option value="board">Full board</option><option value="tree">One short tree</option><option value="trees">Several short trees</option></select></div>
+          {{template "numberField" (number "Reach" "Reach (0 = whole board)" 0 3 0.05)}}
+          {{template "numberField" (number "RingCount" "Rings" 0 12 1)}}
+          {{template "numberField" (number "Scatter" "Scattered hexagons" 0 1 0.05)}}
           <div class="field check-field"><input id="filledChips" name="FilledChips" type="checkbox"><label for="filledChips">Fill the chips with cells</label></div>
         </div>
         <div class="hint">Choosing a layout replaces the settings in this section and those of the chips, connectors, pads, and routes. It keeps the colors, and whether the first chip is centered. The reach is about how far the branches grow from a chip, as a share of the shorter side of the canvas. On a tall or wide canvas, the branches need a reach of more than 1 to get to all edges. With a reach, the board has no connectors. The rings surround the first chip, and like the scattered hexagons, they have a darker shade of the signal color.</div>
+        </section>
 
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#0b0b16"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the board, signal, grid, and background colors. You can adjust each color afterward.</div>
-
+        <section class="section">
         <div class="section-title">Chips and connectors</div>
         <div class="fields">
-          <div class="field"><label for="minChips">Minimum chips</label><input id="minChips" name="MinChips" type="number" min="1" max="100" step="1" required></div>
-          <div class="field"><label for="maxChips">Maximum chips</label><input id="maxChips" name="MaxChips" type="number" min="1" max="100" step="1" required></div>
-          <div class="field"><label for="minChipSize">Smallest chip (steps)</label><input id="minChipSize" name="MinChipSize" type="number" min="2" max="30" step="1" required></div>
-          <div class="field"><label for="maxChipSize">Largest chip (steps)</label><input id="maxChipSize" name="MaxChipSize" type="number" min="2" max="30" step="1" required></div>
-          <div class="field full check-field"><input id="centerChip" name="CenterChip" type="checkbox"><label for="centerChip">Center the first chip</label></div>
-          <div class="field full"><label for="connectorCount">Connectors</label><input id="connectorCount" name="ConnectorCount" type="number" min="0" max="50" step="1" required></div>
+          {{template "rangeField" (range2 "MinChips" "MaxChips" "Chips" 1 100 1 20)}}
+          {{template "rangeField" (range2 "MinChipSize" "MaxChipSize" "Chip size (steps)" 2 30 1 16)}}
+          <div class="field check-field"><input id="centerChip" name="CenterChip" type="checkbox"><label for="centerChip">Center the first chip</label></div>
+          {{template "numberField" (number "ConnectorCount" "Connectors" 0 50 1 12)}}
         </div>
         <div class="hint">The seed chooses the number of chips within the range, and the board has fewer if there is no room. With one or two chips, each branch grows into a huge tree. If you center the first chip and there are several, it is the largest one, and the others lie around it. One step is the grid pitch, and the size of a chip is the distance from its center to its sides. The connectors lie along the top and the bottom, or along the left and the right if the hexagons have a flat top.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Pads</div>
         <div class="fields">
-          <div class="field"><label for="minPadSpacing">Smallest spacing (steps)</label><input id="minPadSpacing" name="MinPadSpacing" type="number" min="3" max="12" step="1" required></div>
-          <div class="field"><label for="maxPadSpacing">Largest spacing (steps)</label><input id="maxPadSpacing" name="MaxPadSpacing" type="number" min="3" max="12" step="1" required></div>
-          <div class="field full"><label for="partShare">Share of larger parts</label><input id="partShare" name="PartShare" type="number" min="0" max="1" step="0.01" required></div>
+          {{template "rangeField" (range2 "MinPadSpacing" "MaxPadSpacing" "Pad spacing (steps)" 3 12 1)}}
+          {{template "numberField" (number "PartShare" "Share of larger parts" 0 1 0.01)}}
         </div>
         <div class="hint">Each area of the board has its own distance between the pads, which the seed chooses within the range.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Routes</div>
         <div class="fields">
-          <div class="field"><label for="wander">Wander</label><input id="wander" name="Wander" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field"><label for="maxTraceLines">Most traces in a bundle</label><input id="maxTraceLines" name="MaxTraceLines" type="number" min="1" max="5" step="1" required></div>
-          <div class="field full"><label for="accentShare">Share of signal color</label><input id="accentShare" name="AccentShare" type="number" min="0" max="1" step="0.05" required></div>
+          {{template "numberField" (number "Wander" "Wander" 0 1 0.05)}}
+          {{template "numberField" (number "MaxTraceLines" "Most traces in a bundle" 1 5 1)}}
+          {{template "numberField" (number "AccentShare" "Share of signal color" 0 1 0.05)}}
         </div>
         <div class="hint">With a wander of 0, the traces take the most direct way. The bundles become thicker toward the chips. The signal color always covers whole branches, so its share is approximate.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and width as well, because every bundle must fit inside its junctions. The board has no terminal pads, so the terminal settings have no effect.</div>
-
-        <div class="section-title">Board glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Signal glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without "terminals")}}
 {{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and width as well, because every bundle must fit inside its junctions.{{end}}

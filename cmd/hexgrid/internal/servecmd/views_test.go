@@ -149,6 +149,10 @@ func TestPagesHaveViews(t *testing.T) {
 		for _, match := range choice.FindAllStringSubmatch(page, -1) {
 			choices = append(choices, match[1])
 		}
+		// The light view is a setting of the screen group instead of a choice.
+		if strings.Contains(page, `id="lightOnly"`) {
+			choices = slices.Insert(choices, min(1, len(choices)), viewLight)
+		}
 		if !slices.Equal(choices, want) {
 			t.Errorf("%s offers the views %v, want %v", path, choices, want)
 		}

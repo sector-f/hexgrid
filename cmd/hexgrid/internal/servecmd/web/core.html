@@ -1,23 +1,20 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Core Generator{{end}}
+{{define "title"}}Core{{end}}
 {{define "subtitle"}}Wire up a processor core, as an emblem or as a page that its wires cover from edge to edge.{{end}}
 {{define "accentColors"}}--accent: #ff7a3d;
       --accent-hover: #ffa077;
       --accent-border: #b8532a;
       --accent-ink: #1c0c05;{{end}}
 {{define "newImageLabel"}}Generate new core{{end}}
-{{define "seedHint"}}A fixed seed keeps the same core while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial core…{{end}}
 {{define "emptyState"}}The generated core will appear here.{{end}}
 {{define "previewAlt"}}Generated core SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector core currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Core color{{end}}
 {{define "accentColorLabel"}}Signal color{{end}}
 {{define "baseGlowLabel"}}Enable glow on the core and its wires{{end}}
 {{define "accentGlowLabel"}}Enable glow on signals{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The wires and the parts of the core also differ in brightness, and a few wires are almost dark. The core shows its hot parts in the signal color, its warm parts in the core color, and its cold parts in a darker shade. The seed decides whether a core has an outline. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view, and they are darker behind the wires.{{end}}
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The wires and the parts of the core also differ in brightness, and a few wires are almost dark. The core shows its hot parts in the signal color, its warm parts in the core color, and its cold parts in a darker shade. The seed decides whether a core has an outline. The tiles light up only with the Shield or Holo background tiles, which you choose under Backdrop, and they are darker behind the wires.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
           {{template "numberField" (number "Light.Wires" "Other wires" 0 1 0.05)}}
@@ -27,61 +24,35 @@
           {{template "numberField" (number "Light.Cold" "Core, cold parts" 0 1 0.05)}}
           {{template "numberField" (number "Light.Edges" "Outline and rim" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Core glow{{end}}
+{{define "accentGlowTitle"}}Signal glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#0b0b16"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the core, signal, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Core</div>
         <div class="fields">
           <div class="field"><label for="layout">Layout</label><select id="layout" name="Layout"><option value="auto">Chosen by the seed</option><option value="emblem">Emblem</option><option value="page">Full page</option></select></div>
           <div class="field"><label for="shape">Shape</label><select id="shape" name="Shape"><option value="auto">Chosen by the seed</option><option value="hexagon">Hexagon</option><option value="triangle">Triangle</option><option value="bar">Bar</option><option value="diamond">Diamond</option><option value="row">Row of hexagons</option><option value="triad">Three hexagons</option><option value="flower">Seven hexagons</option><option value="split">Split hexagon</option></select></div>
           <div class="field"><label for="fill">Pattern</label><select id="fill" name="Fill"><option value="auto">Chosen by the seed</option><option value="halftone">Halftone</option><option value="honeycomb">Honeycomb</option><option value="parts">Large parts</option><option value="rings">Rings of dots</option><option value="sectors">Sectors</option><option value="nested">Nested outlines</option><option value="meters">Meters</option></select></div>
           <div class="field"><label for="rim">Rim</label><select id="rim" name="Rim"><option value="auto">Chosen by the seed</option><option value="none">None</option><option value="line">Lines</option><option value="dots">Dots</option></select></div>
-          <div class="field"><label for="minCoreSize">Smallest core size</label><input id="minCoreSize" name="MinCoreSize" type="number" min="0.1" max="0.8" step="0.01" required></div>
-          <div class="field"><label for="maxCoreSize">Largest core size</label><input id="maxCoreSize" name="MaxCoreSize" type="number" min="0.1" max="0.8" step="0.01" required></div>
+          {{template "rangeField" (range2 "MinCoreSize" "MaxCoreSize" "Core size" 0.1 0.8 0.01)}}
         </div>
         <div class="hint">An emblem stands in the middle of the canvas, and only an emblem has a rim. On a full page, the core can be anywhere, and the wires run off the edges. The size of the core is a share of the emblem, or of the shorter side of the page.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Wires</div>
         <div class="fields">
-          <div class="field"><label for="minWireSpacing">Smallest pin spacing (steps)</label><input id="minWireSpacing" name="MinWireSpacing" type="number" min="2" max="12" step="1" required></div>
-          <div class="field"><label for="maxWireSpacing">Largest pin spacing (steps)</label><input id="maxWireSpacing" name="MaxWireSpacing" type="number" min="2" max="12" step="1" required></div>
-          <div class="field"><label for="tangle">Tangle</label><input id="tangle" name="Tangle" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field"><label for="accentShare">Share of signal color</label><input id="accentShare" name="AccentShare" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field full"><label for="symmetry">Symmetry</label><select id="symmetry" name="Symmetry" data-type="number"><option value="0">Chosen by the seed</option><option value="1">None</option><option value="2">Repeats twice</option><option value="3">Repeats three times</option><option value="6">Repeats six times</option></select></div>
+          {{template "rangeField" (range2 "MinWireSpacing" "MaxWireSpacing" "Pin spacing (steps)" 2 12 1)}}
+          {{template "numberField" (number "Tangle" "Tangle" 0 1 0.05)}}
+          {{template "numberField" (number "AccentShare" "Share of signal color" 0 1 0.05)}}
+          <div class="field"><label for="symmetry">Symmetry</label><select id="symmetry" name="Symmetry" data-type="number"><option value="0">Chosen by the seed</option><option value="1">None</option><option value="2">Repeats twice</option><option value="3">Repeats three times</option><option value="6">Repeats six times</option></select></div>
         </div>
         <div class="hint">One step is the grid pitch. The tangle sets how far the wires run around the core before they turn outward. If the shape does not repeat as often as the symmetry asks for, the generator uses the largest number that fits.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well. The core has no bundles of traces and no terminal pads, so the trace spacing and the terminal settings have no effect.</div>
-
-        <div class="section-title">Core glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Signal glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without "terminals" "spacing")}}
 {{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well.{{end}}

@@ -1,5 +1,5 @@
-{{define "colorPresetField"}}<div class="field full"><label for="colorPreset">Color preset</label><select id="colorPreset">
-            <option value="">Choose a preset…</option>
+{{define "colorPresetField"}}<div class="field"><label for="colorPreset">Color preset</label><select id="colorPreset">
+            <option value="" hidden>Custom colors</option>
             {{- range .Presets}}
             <option value="{{.Name}}">{{.Label}}</option>
             {{- end}}

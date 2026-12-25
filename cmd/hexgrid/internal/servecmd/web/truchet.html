@@ -1,73 +1,45 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Truchet Tile Generator{{end}}
+{{define "title"}}Truchet Tile{{end}}
 {{define "subtitle"}}Tile the canvas with hexagons and watch the arcs join up into curves and loops.{{end}}
 {{define "accentColors"}}--accent: #20c4b0;
       --accent-hover: #4fd8c7;
       --accent-border: #168a7c;
       --accent-ink: #0f1d1b;{{end}}
 {{define "newImageLabel"}}Generate new pattern{{end}}
-{{define "seedHint"}}A fixed seed keeps the same tiles while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial pattern…{{end}}
 {{define "emptyState"}}The generated Truchet pattern will appear here.{{end}}
 {{define "previewAlt"}}Generated Truchet pattern SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector pattern currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Curve color{{end}}
 {{define "accentColorLabel"}}Accent loop color{{end}}
 {{define "baseGlowLabel"}}Enable glow on the curves and components{{end}}
 {{define "accentGlowLabel"}}Enable glow on the accent loops{{end}}
+{{define "baseGlowTitle"}}Curve glow{{end}}
+{{define "accentGlowTitle"}}Accent glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#0b0b16"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the curve, accent, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Tiles</div>
         <div class="fields">
-          <div class="field"><label for="straightProbability">Straight-line probability</label><input id="straightProbability" name="StraightProbability" type="number" min="0" max="1" step="0.01" required></div>
-          <div class="field"><label for="outerArcProbability">Outer-arc probability</label><input id="outerArcProbability" name="OuterArcProbability" type="number" min="0" max="1" step="0.01" required></div>
-          <div class="field full"><label for="emptyTileProbability">Empty-tile probability</label><input id="emptyTileProbability" name="EmptyTileProbability" type="number" min="0" max="1" step="0.01" required></div>
+          {{template "numberField" (number "StraightProbability" "Straight-line probability" 0 1 0.01)}}
+          {{template "numberField" (number "OuterArcProbability" "Outer-arc probability" 0 1 0.01)}}
+          {{template "numberField" (number "EmptyTileProbability" "Empty-tile probability" 0 1 0.01)}}
         </div>
         <div class="hint">A tile with a straight line joins two opposite sides through its center and joins its other four sides with two arcs. Every other tile has three arcs. An outer arc follows the tile's edge, and an inner arc curves around the tile's center. The generator uses an inner arc wherever an outer arc would make a sharp turn. Curves that reach an empty tile end at terminal pads.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Curves and decorations</div>
         <div class="fields">
-          <div class="field"><label for="minLines">Minimum traces per curve</label><input id="minLines" name="MinLines" type="number" min="1" max="3" step="1" required></div>
-          <div class="field"><label for="maxLines">Maximum traces per curve</label><input id="maxLines" name="MaxLines" type="number" min="1" max="3" step="1" required></div>
-          <div class="field"><label for="accentLoopProbability">Accent-loop probability</label><input id="accentLoopProbability" name="AccentLoopProbability" type="number" min="0" max="1" step="0.01" required></div>
-          <div class="field"><label for="viaProbability">Via probability</label><input id="viaProbability" name="ViaProbability" type="number" min="0" max="1" step="0.01" required></div>
-          <div class="field full"><label for="centerProbability">Tile-center probability</label><input id="centerProbability" name="CenterProbability" type="number" min="0" max="1" step="0.01" required></div>
+          {{template "rangeField" (range2 "MinLines" "MaxLines" "Traces per curve" 1 3 1)}}
+          {{template "numberField" (number "AccentLoopProbability" "Accent-loop probability" 0 1 0.01)}}
+          {{template "numberField" (number "ViaProbability" "Via probability" 0 1 0.01)}}
+          {{template "numberField" (number "CenterProbability" "Tile-center probability" 0 1 0.01)}}
         </div>
         <div class="hint">Each curve is a bundle of parallel traces. A closed loop can use the accent color. Vias are small components that split each curve. Every closed loop has at least one via, but an open curve can have none. A free tile center can hold a component, which is large when no arc passes next to it.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Tile centers are four pitches apart, and component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must leave a gap to the neighboring curve.</div>
-
-        <div class="section-title">Curve glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Accent glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without)}}
 {{end}}
+
+{{define "detailHint"}}Tile centers are four pitches apart, and component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because the widest bundle must leave a gap to the neighboring curve.{{end}}

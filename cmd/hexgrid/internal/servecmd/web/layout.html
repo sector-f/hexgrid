@@ -1,32 +1,52 @@
 {{/*
 The generatorLayout template is the markup that every generator page shares:
-the head, the navigation bar, the header with the buttons that open and save SVGs, the settings form with its Randomness section, the preview, and the
-data that the page's script reads. Each page file executes generatorLayout
-and defines these templates, which fill in the parts that differ from page to
-page:
+the head, the navigation bar, the bar with the seed and the actions, the panel
+with the settings, the preview, and the data that the page's script reads.
+
+The panel sorts the settings into groups, which the buttons of the rail choose:
+
+  - Start has examples to begin with, and the button that resets the page.
+  - Shape has the options of the generator, which decide what it draws.
+  - Color has the palette and the glow of the flat drawing.
+  - Backdrop has the background, the grid, and the tiles.
+  - Canvas has the size, the frame, and the wear.
+  - Screen has the settings of the picture of a lit screen. Only a page whose
+    request embeds viewOptions has it.
+
+Each page file executes generatorLayout and defines these templates, which fill in
+the parts that differ from page to page:
 
   - title is the page's title and heading.
-  - subtitle is the line below the heading.
+  - subtitle describes the generator, at the top of the Start group.
   - accentColors sets the --accent, --accent-hover, --accent-border, and
     --accent-ink colors that the shared style in page.html uses.
-  - settings holds the sections of the settings form above Randomness.
-  - newImageLabel is the label of the button that chooses a new seed.
-  - seedHint explains what a fixed seed keeps.
-  - initialStatus is the status text while the first image generates.
+  - shapeSettings holds the sections of the Shape group. Most pages end it with
+    detailSection and advancedSection.
+  - newImageLabel describes the button that chooses a new seed.
   - emptyState is the text that the preview shows before the first image.
   - previewAlt is the alternative text of the preview image.
-  - footerNote is the note below the preview.
 
-If the page's request embeds viewOptions, the page also has a switch between
-the design, its light, and a lit screen. The sidebar then shows the settings of
-the chosen view, and the page defines two more templates:
+The other groups have the same settings on almost every page. A page that differs
+defines one of the following templates again. newPageTemplate parses the page after
+this file, so the definition of the page replaces the one below:
 
-  - lightFields renders the inputs for the brightness of the design's parts,
-    whose names start with "Light.".
-  - lightHint is the note below them.
+  - paletteHint, detailHint, advancedHint, sizeHint, and accentGlowHint are notes
+    about a section.
+  - baseGlowTitle and accentGlowTitle are the titles of the glow sections.
+  - extraColorFields, extraGridFields, and extraAdvancedFields add fields to a
+    section, and extraGlowSections adds sections to the Color group.
+  - sizeFields holds the fields of the canvas size.
+  - customBackground is the first custom background color.
+  - colorSettings, gridSection, and tileSection replace whole parts. A page
+    that has no such part defines it as an HTML comment, because a template that
+    is empty does not replace another one.
+
+A page with the Screen group also defines lightFields, which renders the inputs for
+the brightness of the design's parts, and lightHint, which is the note about them.
+The names of these inputs start with "Light.".
 
 An element with a data-views attribute appears only in the views that the
-attribute lists. static/views.js runs the switch.
+attribute lists. static/views.js runs the switch between them.
 
 The layout loads the page's script from web/static/<page>.js, which calls
 createGeneratorPage in web/static/generator.js with the page's own settings.
@@ -36,7 +56,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{template "title"}}</title>
+  <title>{{template "title"}} · hexgrid</title>
   <style>
     /* The shared style in page.html uses these accent colors. */
     :root {
@@ -49,67 +69,108 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 <body>
   {{template "generatorNav" .}}
   <header>
-    <div>
-      <h1>{{template "title"}}</h1>
-      <div class="subtitle">{{template "subtitle"}}</div>
+    <h1>{{template "title"}}</h1>
+    <div class="bar-group">
+      <button id="undoButton" type="button" class="icon-button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>{{template "undoIcon"}}</button>
+      <button id="redoButton" type="button" class="icon-button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>{{template "redoIcon"}}</button>
+    </div>
+    <div class="bar-group seed-group" id="seedGroup">
+      <label for="seed">Seed</label>
+      <input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false" autocomplete="off">
+      <label class="lock" title="Locked: the seed stays while you change settings. Unlocked: every change also picks a new seed."><input id="seedSet" type="checkbox" checked autocomplete="off" aria-label="Keep the seed while changing settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M5.5 11h13v9h-13z"/></svg></label>
+      <button id="newImageButton" type="button" title="{{template "newImageLabel"}} (N)">New</button>
     </div>
     <div class="header-actions">
-      {{- if .Views}}{{template "viewSaveButtons"}}{{end}}
       {{- template "openButton"}}
-      <button id="openInEditorButton" type="button" class="secondary" disabled>Open in Editor</button>
-      <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
+      <button id="openInEditorButton" type="button" class="secondary" disabled title="Open a copy in the editor, in a new tab">Edit by hand</button>
+      {{- template "exportMenu" .Views}}
     </div>
   </header>
   <main>
-    <aside>
+    <div class="rail" role="tablist" aria-label="Setting groups" aria-orientation="vertical">
+      <button type="button" class="rail-tab" role="tab" data-group="start">{{template "startIcon"}}<span>Start</span></button>
+      <button type="button" class="rail-tab" role="tab" data-group="shape">{{template "shapeIcon"}}<span>Shape</span></button>
+      <button type="button" class="rail-tab" role="tab" data-group="color">{{template "colorIcon"}}<span>Color</span></button>
+      <button type="button" class="rail-tab" role="tab" data-group="backdrop">{{template "backdropIcon"}}<span>Backdrop</span></button>
+      <button type="button" class="rail-tab" role="tab" data-group="canvas">{{template "canvasIcon"}}<span>Canvas</span></button>
+      {{- if .Views}}
+      <button type="button" class="rail-tab" role="tab" data-group="screen">{{template "screenIcon"}}<span>Screen</span></button>
+      {{- end}}
+    </div>
+    <aside aria-label="Settings">
+      {{template "panelSearch"}}
       <form id="optionsForm" autocomplete="off">
-        <div class="settings-group" data-views="design">
-        {{- template "settings" .}}
+        <div class="settings-group" data-group="start" data-title="Start">
+          <p class="lead">{{template "subtitle"}}</p>
+          <section class="section">
+          <div class="section-title">This page</div>
+          <p class="hint">The page remembers your settings, and its address holds them, so you can bookmark or share a design.</p>
+          <button id="startOverButton" type="button" class="secondary small" title="Go back to the default settings">Start over</button>
+          </section>
+        </div>
+        <div class="settings-group" data-group="shape" data-title="Shape" hidden>
+        {{- template "shapeSettings" .}}
+        </div>
+        <div class="settings-group" data-group="color" data-title="Color" hidden>
+        {{- if .Views}}
+        <div class="group-notice" data-views="light screen" hidden>The screen preview makes its own glow from the light of the parts, so it ignores the glow settings here.</div>
+        {{- end}}
+        {{- template "colorSettings" .}}
+        </div>
+        <div class="settings-group" data-group="backdrop" data-title="Backdrop" hidden>
+        <section class="section">
+        <div class="section-title">Background</div>
+        <div class="fields">
+          {{template "backgroundFields"}}
+        </div>
+        </section>
+        {{- template "gridSection" .}}
+        {{- template "tileSection" .}}
+        </div>
+        <div class="settings-group" data-group="canvas" data-title="Canvas" hidden>
+        <section class="section">
+        <div class="section-title">Size</div>
+        <div class="fields">
+          {{template "sizeFields"}}
+          {{template "outlineFields"}}
+        </div>
+        <div class="hint">A top or bottom width of 0 uses the full canvas width. Another width gives the design slanted sides. {{template "sizeHint"}}</div>
+        </section>
+        <section class="section">
+        <div class="section-title">Frame and wear</div>
+        <div class="fields">
+          {{template "frameFields"}}
+        </div>
+        <div class="hint">Wear chips and scratches the image like an old print, so that the background shows through. It works with or without a frame.</div>
+        </section>
         </div>
         {{- if .Views}}
-        <div class="settings-group" data-views="light screen" hidden>
-        <div class="section-title">Light</div>
+        <div class="settings-group" data-group="screen" data-title="Screen" hidden>
+        {{- template "viewNotice"}}
+        <section class="section">
+        <div class="section-title">Brightness of the parts</div>
         <div class="fields">
+          {{template "lightOnlyField"}}
           {{template "lightFields" .}}
         </div>
         <div class="hint">{{template "lightHint"}}</div>
-        </div>
-        <div class="settings-group" data-views="screen" hidden>
+        </section>
         {{- template "screenSettings"}}
         </div>
         {{- end}}
-
-        <div class="section-title">Randomness</div>
-        <div class="fields">
-          <div class="field full check-field"><input id="seedSet" type="checkbox" checked><label for="seedSet">Keep a fixed seed while adjusting settings</label></div>
-          <div class="field full">
-            <div class="seed-row">
-              <div><label for="seed">Seed</label><input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false"></div>
-              <button id="newImageButton" type="button">{{template "newImageLabel"}}</button>
-            </div>
-            <div class="hint">{{template "seedHint"}}</div>
-          </div>
-        </div>
       </form>
     </aside>
 
-    <section class="preview-column" aria-label="Generated SVG preview">
+    <section class="preview-column" aria-label="Preview">
       <div class="preview-toolbar">
         {{- if .Views}}{{template "viewSwitch"}}{{else}}
         <div class="preview-heading">Live preview</div>
         {{- end}}
-        <div id="status" role="status" aria-live="polite">{{template "initialStatus"}}</div>
+        <div id="status" role="status" aria-live="polite">Generating…</div>
       </div>
       <div class="canvas" id="canvas">
         <div class="empty" id="emptyState">{{template "emptyState"}}</div>
         <img id="preview" alt="{{template "previewAlt"}}" hidden>
-      </div>
-      <div class="footer-notes">
-      <div class="footer-note" data-views="design">{{template "footerNote"}}</div>
-      {{- if .Views}}
-      <div class="footer-note" data-views="light" hidden>This is the light that each part gives off, without any glow. The screen view and the hexgrid screen command make a picture from it. Save SVG still downloads the design.</div>
-      <div class="footer-note" data-views="screen" hidden>The preview has a low resolution. Save JPG renders the picture at 300 pixels per inch, which can take several seconds. Save SVG still downloads the design.</div>
-      {{- end}}
       </div>
     </section>
   </main>
@@ -122,6 +183,104 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 </html>
 {{end}}
 
-{{/* A page without views leaves these out. */}}
+{{/* These are the parts that are the same on most pages. */}}
+{{define "detailSection"}}<section class="section">
+        <div class="section-title">Detail</div>
+        <div class="fields">
+          {{template "numberField" (number "Pitch" "Grid pitch (in)" 0.001 "" 0.01)}}
+          {{template "scaleFields"}}
+        </div>
+        <div class="hint">{{template "detailHint"}} The scale enlarges the whole design on the same canvas, and the line weight changes only the lines.</div>
+        </section>{{end}}
+{{define "detailHint"}}{{end}}
+
+{{define "advancedSection"}}<details class="section advanced">
+        <summary class="section-title">Advanced</summary>
+        <div class="fields">
+          {{template "latticeFields" .}}
+          {{template "extraAdvancedFields"}}
+        </div>
+        <div class="hint">{{template "advancedHint"}}</div>
+        </details>{{end}}
+{{define "extraAdvancedFields"}}{{end}}
+{{define "advancedHint"}}These are the sizes of single lines and parts. The Line weight under Detail changes all lines together.{{end}}
+
+{{define "colorSettings"}}
+        <section class="section">
+        <div class="section-title">Palette</div>
+        <div class="fields">
+          {{template "paletteColorFields" .}}
+          {{template "extraColorFields"}}
+        </div>
+        <div class="hint">{{template "paletteHint"}}</div>
+        </section>
+        <section class="section">
+        <div class="section-title">{{template "baseGlowTitle"}}</div>
+        <div class="fields">
+          {{template "baseGlowFields"}}
+        </div>
+        </section>
+        <section class="section">
+        <div class="section-title">{{template "accentGlowTitle"}}</div>
+        <div class="fields">
+          {{template "accentGlowFields"}}
+        </div>
+        <div class="hint">{{template "accentGlowHint"}}</div>
+        </section>
+        {{- template "extraGlowSections"}}
+{{end}}
+{{define "extraColorFields"}}{{end}}
+{{define "paletteHint"}}A preset replaces these colors, the grid color, and the background. You can then change each one.{{end}}
+{{define "accentGlowHint"}}{{end}}
+{{define "extraGlowSections"}}{{end}}
+{{/* A page that uses the glow sections defines these four, and the page of the
+     landscape generator, which has other colors, does not. */}}
+{{define "baseGlowTitle"}}{{end}}
+{{define "accentGlowTitle"}}{{end}}
+{{define "baseColorLabel"}}{{end}}
+{{define "accentColorLabel"}}{{end}}
+{{define "baseGlowLabel"}}{{end}}
+{{define "accentGlowLabel"}}{{end}}
+
+{{define "gridSection"}}
+        <section class="section">
+        <div class="section-title">Grid</div>
+        <div class="fields">
+          {{template "gridFields"}}
+        </div>
+        <div class="hint">At a scale of 1, the hexagons fill their cells and make a honeycomb.</div>
+        </section>{{end}}
+
+{{define "tileSection"}}
+        <section class="section">
+        <div class="section-title">Tiles</div>
+        <div class="fields">
+          {{template "tileFields"}}
+        </div>
+        <div class="hint">The mosaic and the regions use the tile color, its variation, and the scale. The shield and holo tiles take their colors from the design, and they give off light in the screen preview. Only the holo tiles have damage.</div>
+        </section>{{end}}
+
+{{define "customBackground"}}#0b0b16{{end}}
+
+{{define "sizeFields"}}{{template "canvasFields"}}{{end}}
+{{define "sizeHint"}}{{end}}
+
+{{/* A page without the Screen group leaves these out. */}}
 {{define "lightFields"}}{{end}}
 {{define "lightHint"}}{{end}}
+
+{{define "panelSearch"}}<div class="panel-search">
+        <input id="settingSearch" type="search" placeholder="Find a setting" aria-label="Find a setting" title="Find a setting (/)" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd>
+      </div>
+      <div class="group-header"><h2 id="groupTitle"></h2><button id="resetGroupButton" type="button" class="text-button" hidden></button></div>
+      <p class="hint" id="searchEmpty" hidden>No setting has that name.</p>{{end}}
+
+{{define "undoIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5L4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-4"/></svg>{{end}}
+{{define "redoIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5L20 9.5 15.5 14M19.5 9.5H10a5.5 5.5 0 0 0 0 11h4"/></svg>{{end}}
+{{define "startIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3.5l3.5 2v4l-3.5 2-3.5-2v-4zM16.5 3.5l3.5 2v4l-3.5 2-3.5-2v-4zM12 11.5l3.5 2v4l-3.5 2-3.5-2v-4z"/></svg>{{end}}
+{{define "shapeIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5l4.5 2.6v5.2L8 13.9l-4.5-2.6V6.1zM12.5 11.3l4 2.3v4M16.5 17.6h0"/><circle cx="16.5" cy="19.4" r="1.8"/></svg>{{end}}
+{{define "colorIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l6 7.2c1.6 4.8-1.6 9.3-6 9.3s-7.6-4.5-6-9.300z"/><path d="M9 14.500c.4 1.6 1.4 2.5 3 2.7"/></svg>{{end}}
+{{define "backdropIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l4 2.300v4.700l-4 2.3-4-2.300V4.800zM8 9.500l4 2.300v4.700l-4 2.3-4-2.300v-4.700zM16 9.500l4 2.300v4.700l-4 2.3-4-2.3"/></svg>{{end}}
+{{define "canvasIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500V4h4.500M15.5 4H20v4.500M20 15.500V20h-4.500M8.5 20H4v-4.5"/><path d="M8.5 8.500h7v7h-7z"/></svg>{{end}}
+{{define "screenIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.500h17v12h-17zM8.5 20h7M12 16.500V20"/><path d="M6.5 9.500l3-2.500M6.5 13l7-6"/></svg>{{end}}
+{{define "layersIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l8.5 4.5-8.5 4.500L3.5 8zM3.5 12l8.5 4.5 8.5-4.500M3.5 16l8.5 4.5 8.5-4.5"/></svg>{{end}}

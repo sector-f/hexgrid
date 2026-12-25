@@ -1,23 +1,20 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Rupture Generator{{end}}
+{{define "title"}}Rupture{{end}}
 {{define "subtitle"}}Break through a field of calm, parallel lines with clusters of bright hexagons or empty tears.{{end}}
 {{define "accentColors"}}--accent: #ff5a4d;
       --accent-hover: #ff8a80;
       --accent-border: #b83a30;
       --accent-ink: #1c0706;{{end}}
 {{define "newImageLabel"}}Generate new rupture{{end}}
-{{define "seedHint"}}A fixed seed keeps the same rupture while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial rupture…{{end}}
 {{define "emptyState"}}The generated rupture will appear here.{{end}}
 {{define "previewAlt"}}Generated rupture SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector picture currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Line color{{end}}
 {{define "accentColorLabel"}}Rupture color{{end}}
 {{define "baseGlowLabel"}}Enable glow on calm lines{{end}}
 {{define "accentGlowLabel"}}Enable glow on ruptures{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The bundles of lines and the splinters also differ in brightness. Hexagon outlines and cores appear only in clusters, and large cores look white if they are fully lit. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view, and they are darker behind the lines.{{end}}
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The bundles of lines and the splinters also differ in brightness. Hexagon outlines and cores appear only in clusters, and large cores look white if they are fully lit. The tiles light up only with the Shield or Holo background tiles, which you choose under Backdrop, and they are darker behind the lines.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Lines" "Calm lines" 0 1 0.05)}}
           {{template "numberField" (number "Light.HotLines" "Hot lines" 0 1 0.05)}}
@@ -26,58 +23,36 @@
           {{template "numberField" (number "Light.Bodies" "Hexagon outlines" 0 1 0.05)}}
           {{template "numberField" (number "Light.Cores" "Hexagon cores" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Line glow{{end}}
+{{define "accentGlowTitle"}}Rupture glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          <div class="field full"><label for="secondColor">Second line color</label><input id="secondColor" name="SecondColor" type="color"></div>
-          {{template "backgroundFields" "#07070f"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the line, rupture, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Ruptures</div>
         <div class="fields">
           <div class="field"><label for="kind">Kind</label><select id="kind" name="Kind"><option value="auto">Chosen by the seed</option><option value="cluster">Cluster of hexagons</option><option value="tear">Empty tear</option></select></div>
           <div class="field"><label for="count">Number</label><select id="count" name="Count" data-type="number"><option value="0">Chosen by the seed</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
-          <div class="field"><label for="size">Size</label><input id="size" name="Size" type="number" min="0.1" max="1" step="0.05" required></div>
-          <div class="field"><label for="splinters">Splinters</label><input id="splinters" name="Splinters" type="number" min="0" max="1" step="0.05" required></div>
+          {{template "numberField" (number "Size" "Size" 0.1 1 0.05)}}
+          {{template "numberField" (number "Splinters" "Splinters" 0 1 0.05)}}
         </div>
         <div class="hint">The size is about how much of the shorter side of the canvas a rupture spans. Several ruptures are smaller, and the generator draws fewer if there is no room for all of them. Splinters are the small hexagons that drift away from a rupture.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Lines</div>
         <div class="fields">
-          <div class="field"><label for="minLineSpacing">Smallest line spacing</label><input id="minLineSpacing" name="MinLineSpacing" type="number" min="2" max="12" step="1" required></div>
-          <div class="field"><label for="maxLineSpacing">Largest line spacing</label><input id="maxLineSpacing" name="MaxLineSpacing" type="number" min="2" max="12" step="1" required></div>
-          <div class="field full"><label for="secondShare">Share of second color</label><input id="secondShare" name="SecondShare" type="number" min="0" max="1" step="0.01" required></div>
+          {{template "rangeField" (range2 "MinLineSpacing" "MaxLineSpacing" "Line spacing" 2 12 1)}}
+          {{template "numberField" (number "SecondShare" "Share of second color" 0 1 0.01)}}
         </div>
         <div class="hint">The seed chooses one spacing between the two for the whole picture. A spacing of 2 puts a line on every second line of the grid. Set both to the same number to choose the spacing yourself.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well. The drawing has no bundles of traces, no terminal pads, and no double or triple components, so the trace spacing, the terminal settings, and the inner hexagon scales have no effect.</div>
-
-        <div class="section-title">Line glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Rupture glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without "terminals" "spacing" "hexagons")}}
 {{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well.{{end}}
+
+{{define "customBackground"}}#07070f{{end}}
+
+{{define "extraColorFields"}}<div class="field"><label for="secondColor">Second line color</label><input id="secondColor" name="SecondColor" type="color"></div>{{end}}

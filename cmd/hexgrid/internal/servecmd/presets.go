@@ -3,6 +3,7 @@ package servecmd
 import (
 	"cmp"
 	_ "embed"
+	"fmt"
 	"html/template"
 	"strings"
 
@@ -99,16 +100,62 @@ func pageColorPresets(defaults colorPreset) []colorPreset {
 	return append([]colorPreset{first}, sharedColorPresets...)
 }
 
-// numberField is the argument of the numberField template.
+// numberField is the argument of the numberField and rangeField templates.
 type numberField struct {
-	Name, Label    string
-	Min, Max, Step float64
+	// Name is the field of the request, and ID is the id of the input.
+	Name, ID string
+	// MaxName and MaxID belong to the second number of a range.
+	MaxName, MaxID string
+	Label          string
+	// Limits holds the attributes with the minimum, the maximum, and the step.
+	Limits template.HTMLAttr
 }
 
 // newNumberField returns the argument of the numberField template. The pages call
-// it as number.
-func newNumberField(name, label string, min, max, step float64) numberField {
-	return numberField{Name: name, Label: label, Min: min, Max: max, Step: step}
+// it as number. A limit that is "" does not exist. sliderMax is optional. It is the
+// right end of the slider, for a number whose useful values are far below its
+// maximum. The user can still type a larger number.
+func newNumberField(name, label string, min, max any, step float64, sliderMax ...float64) numberField {
+	limits := ""
+	if min != "" {
+		limits += fmt.Sprintf(` min="%v"`, min)
+	}
+	if max != "" {
+		limits += fmt.Sprintf(` max="%v"`, max)
+	}
+	limits += fmt.Sprintf(` step="%v"`, step)
+	if len(sliderMax) > 0 {
+		limits += fmt.Sprintf(` data-slider-max="%v"`, sliderMax[0])
+	}
+	return numberField{Name: name, ID: inputID(name), Label: label, Limits: template.HTMLAttr(limits)}
+}
+
+// newRangeField returns the argument of the rangeField template. The pages call it
+// as range2.
+func newRangeField(name, maxName, label string, min, max any, step float64, sliderMax ...float64) numberField {
+	field := newNumberField(name, label, min, max, step, sliderMax...)
+	field.MaxName, field.MaxID = maxName, inputID(maxName)
+	return field
+}
+
+// inputID returns the id of the input for a field of a request: the name with a
+// small first letter, or the whole name for a field inside a field, such as
+// "Light.Edges".
+func inputID(name string) string {
+	if strings.Contains(name, ".") {
+		return name
+	}
+	return strings.ToLower(name[:1]) + name[1:]
+}
+
+// without returns the argument of the latticeFields template: the parts whose
+// settings the page leaves out, because its generator never draws them.
+func without(parts ...string) map[string]bool {
+	omitted := map[string]bool{}
+	for _, part := range parts {
+		omitted[part] = true
+	}
+	return omitted
 }
 
 // newPageTemplate parses a page together with the shared templates that the
@@ -119,12 +166,19 @@ func newNumberField(name, label string, min, max, step float64) numberField {
 // generator pages share, and the templates in fields.html render the form
 // fields of the options in the genopts package. The pages' scripts are in web/static, and
 // handleStatic serves them.
+//
+// newPageTemplate parses the page last, so that the page can define a shared
+// template again to replace it.
 func newPageTemplate(name, page string) *template.Template {
-	t := template.Must(template.New(name).Funcs(template.FuncMap{"number": newNumberField}).Parse(page))
-	template.Must(t.New("pageStyle").Parse(pageStyleHTML))
-	template.Must(t.New("colorPresets").Parse(colorPresetsHTML))
-	template.Must(t.New("generatorNav").Parse(generatorNavHTML))
-	template.Must(t.New("generatorLayout").Parse(generatorLayoutHTML))
-	template.Must(t.New("sharedFields").Parse(sharedFieldsHTML))
-	return t
+	t := template.New(name).Funcs(template.FuncMap{"number": newNumberField, "range2": newRangeField, "without": without})
+	for _, shared := range []struct{ name, text string }{
+		{"pageStyle", pageStyleHTML},
+		{"colorPresets", colorPresetsHTML},
+		{"generatorNav", generatorNavHTML},
+		{"sharedFields", sharedFieldsHTML},
+		{"generatorLayout", generatorLayoutHTML},
+	} {
+		template.Must(t.New(shared.name).Parse(shared.text))
+	}
+	return template.Must(t.Parse(page))
 }

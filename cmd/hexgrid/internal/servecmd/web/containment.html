@@ -1,23 +1,20 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Containment Generator{{end}}
+{{define "title"}}Containment{{end}}
 {{define "subtitle"}}Point a strict machine from all six sides at something that it must not touch.{{end}}
 {{define "accentColors"}}--accent: #ff5fa6;
       --accent-hover: #ff94c4;
       --accent-border: #b8306e;
       --accent-ink: #1c0611;{{end}}
 {{define "newImageLabel"}}Generate new containment{{end}}
-{{define "seedHint"}}A fixed seed keeps the same containment while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial containment…{{end}}
 {{define "emptyState"}}The generated containment will appear here.{{end}}
 {{define "previewAlt"}}Generated containment SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector picture currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Machine color{{end}}
 {{define "accentColorLabel"}}Specimen color{{end}}
 {{define "baseGlowLabel"}}Enable glow on the machine{{end}}
 {{define "accentGlowLabel"}}Enable glow on the specimen{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The machine also gets darker toward the edges of the canvas. Magnets and cables light up only in pictures that have them. The tiles light up only with the Shield or Holo background tiles, which you choose in the design view, and they are darker behind the machine.{{end}}
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. The machine also gets darker toward the edges of the canvas. Magnets and cables light up only in pictures that have them. The tiles light up only with the Shield or Holo background tiles, which you choose under Backdrop, and they are darker behind the machine.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Lines" "Lines" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tips" "Line ends" 0 1 0.05)}}
@@ -27,58 +24,38 @@
           {{template "numberField" (number "Light.Body" "Body" 0 1 0.05)}}
           {{template "numberField" (number "Light.Limbs" "Limbs" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Machine glow{{end}}
+{{define "accentGlowTitle"}}Specimen glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasSizeFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          <div class="field full"><label for="secondColor">Magnet color</label><input id="secondColor" name="SecondColor" type="color"></div>
-          {{template "backgroundFields" "#07070f"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the three colors of the design, the grid color, and the background. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Specimen</div>
         <div class="fields">
           <div class="field"><label for="specimen">Kind</label><select id="specimen" name="Specimen"><option value="auto">Chosen by the seed</option><option value="mirrored">Creature, mirrored</option><option value="three-way">Creature, three-way</option><option value="six-way">Creature, six-way</option><option value="crystal">Crystal</option></select></div>
-          <div class="field"><label for="size">Size of the opening</label><input id="size" name="Size" type="number" min="0.2" max="0.9" step="0.05" required></div>
+          {{template "numberField" (number "Size" "Size of the opening" 0.2 0.9 0.05)}}
         </div>
         <div class="hint">The left and right sides of a mirrored creature match. The others look the same from three or six directions. The size is about how much of the shorter side of the canvas the opening in the machine spans.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Machine</div>
         <div class="fields">
           <div class="field"><label for="magnets">Magnets</label><select id="magnets" name="Magnets"><option value="auto">Chosen by the seed</option><option value="sides">On the sides</option><option value="corners">On the corners</option><option value="none">None</option></select></div>
           <div class="field"><label for="damaged">Damaged sections</label><select id="damaged" name="Damaged" data-type="number"><option value="-1">Chosen by the seed</option><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
-          <div class="field"><label for="minLineSpacing">Smallest line spacing</label><input id="minLineSpacing" name="MinLineSpacing" type="number" min="2" max="8" step="1" required></div>
-          <div class="field"><label for="maxLineSpacing">Largest line spacing</label><input id="maxLineSpacing" name="MaxLineSpacing" type="number" min="2" max="8" step="1" required></div>
-          <div class="field full check-field"><input id="cables" name="Cables" type="checkbox"><label for="cables">Connect the magnets with thick cables</label></div>
+          {{template "rangeField" (range2 "MinLineSpacing" "MaxLineSpacing" "Line spacing" 2 8 1)}}
+          <div class="field check-field"><input id="cables" name="Cables" type="checkbox"><label for="cables">Connect the magnets with thick cables</label></div>
         </div>
         <div class="hint">Most of a damaged section is dark, and some of its lines have the specimen's color. The machine has no magnets if there is no room for them beside the opening. The seed chooses a line spacing between the two for each kind of section.</div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well. The trace spacing is the distance between the three lines of a cable. The drawing has no terminal pads and no double or triple components, so the terminal settings and the inner hexagon scales have no effect.</div>
-
-        <div class="section-title">Machine glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Specimen glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without "terminals" "hexagons")}}
 {{end}}
+
+{{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace width as well. The trace spacing is the distance between the three lines of a cable.{{end}}
+
+{{define "customBackground"}}#07070f{{end}}
+
+{{define "extraColorFields"}}<div class="field"><label for="secondColor">Magnet color</label><input id="secondColor" name="SecondColor" type="color"></div>{{end}}

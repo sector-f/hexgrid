@@ -1,23 +1,20 @@
 {{template "generatorLayout" .}}
 
-{{define "title"}}Console Generator{{end}}
+{{define "title"}}Console{{end}}
 {{define "subtitle"}}Build the control console of an unknown machine, and choose its panels, its wiring, and what is on alert.{{end}}
 {{define "accentColors"}}--accent: #ffb02e;
       --accent-hover: #ffc766;
       --accent-border: #b87a14;
       --accent-ink: #1a1203;{{end}}
 {{define "newImageLabel"}}Generate new console{{end}}
-{{define "seedHint"}}A fixed seed keeps the same console while you change colors and drawing settings. Clear the checkbox to use a new seed for each update.{{end}}
-{{define "initialStatus"}}Generating initial console…{{end}}
 {{define "emptyState"}}The generated console will appear here.{{end}}
 {{define "previewAlt"}}Generated console SVG preview{{end}}
-{{define "footerNote"}}Save SVG downloads the vector console currently shown in the preview.{{end}}
 {{define "baseColorLabel"}}Panel color{{end}}
 {{define "accentColorLabel"}}Alert color{{end}}
 {{define "baseGlowLabel"}}Enable glow on most panels{{end}}
 {{define "accentGlowLabel"}}Enable glow on the panels on alert{{end}}
 
-{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. Lamps are the solid hexagons of the instruments and labels, and the text of a label is as bright as its lamp. Connectors are the solid hexagons where the ribbons between the panels meet their edges. The panel backgrounds light up only with the Shield or Holo background tiles, which you choose in the design view.{{end}}
+{{define "lightHint"}}Each brightness is from 0 for no light to 1 for fully lit. Lamps are the solid hexagons of the instruments and labels, and the text of a label is as bright as its lamp. Connectors are the solid hexagons where the ribbons between the panels meet their edges. The panel backgrounds light up only with the Shield or Holo background tiles, which you choose under Backdrop.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Lamps" "Lamps" 0 1 0.05)}}
           {{template "numberField" (number "Light.Connectors" "Connectors" 0 1 0.05)}}
@@ -25,89 +22,71 @@
           {{template "numberField" (number "Light.Edges" "Panel edges" 0 1 0.05)}}
           {{template "numberField" (number "Light.Lines" "Other lines" 0 1 0.05)}}
           {{template "numberField" (number "Light.Unpowered" "Panels without power" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Panel glow{{end}}
+{{define "accentGlowTitle"}}Alert glow{{end}}
 
-{{define "settings"}}
-        <div class="section-title">Canvas and appearance</div>
-        <div class="fields">
-          {{template "canvasSizeFields"}}
-          {{template "outlineFields"}}
-          {{template "paletteColorFields" .}}
-          {{template "backgroundFields" "#0b0b16"}}
-        </div>
-        <div class="hint">A top or bottom width of 0 uses the full canvas width. Choosing a preset replaces the panel, alert, grid, and background colors. You can adjust each color afterward.</div>
-
+{{define "shapeSettings"}}
+        <section class="section">
         <div class="section-title">Console</div>
         <div class="fields">
-          <div class="field full"><label for="arrangement">Arrangement</label><select id="arrangement" name="Arrangement"><option value="auto">Chosen by the seed</option><option value="mosaic">Mosaic (panels of many sizes)</option><option value="hero">Hero (one huge display)</option><option value="core">Core (hexagonal display in the middle)</option><option value="cockpit">Cockpit (left and right mirror each other)</option><option value="rack">Rack (rows of the same instrument)</option></select></div>
-          <div class="field full"><label for="mainDisplay">Main display</label><select id="mainDisplay" name="MainDisplay"><option value="auto">Chosen by the seed</option><option value="radar">Radar</option><option value="diagram">System diagram</option><option value="scopes">Scopes</option></select></div>
-          <div class="field"><label for="panelCount">Panel count</label><input id="panelCount" name="PanelCount" type="number" min="1" max="200" step="1" required></div>
-          <div class="field"><label for="gap">Gap (rows)</label><input id="gap" name="Gap" type="number" min="2" max="10" step="1" required></div>
+          <div class="field"><label for="arrangement">Arrangement</label><select id="arrangement" name="Arrangement"><option value="auto">Chosen by the seed</option><option value="mosaic">Mosaic (panels of many sizes)</option><option value="hero">Hero (one huge display)</option><option value="core">Core (hexagonal display in the middle)</option><option value="cockpit">Cockpit (left and right mirror each other)</option><option value="rack">Rack (rows of the same instrument)</option></select></div>
+          <div class="field"><label for="mainDisplay">Main display</label><select id="mainDisplay" name="MainDisplay"><option value="auto">Chosen by the seed</option><option value="radar">Radar</option><option value="diagram">System diagram</option><option value="scopes">Scopes</option></select></div>
+          {{template "numberField" (number "PanelCount" "Panel count" 1 200 1 60)}}
+          {{template "numberField" (number "Gap" "Gap (rows)" 2 10 1)}}
         </div>
         <div class="hint">The panel count is approximate. A rack has no main display. If an arrangement does not fit on the canvas, the panels form a mosaic.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Wiring</div>
         <div class="fields">
-          <div class="field full"><label for="wiring">Ribbons</label><select id="wiring" name="Wiring"><option value="patch-bays">From the panels to patch bays</option><option value="all">Between all neighbors</option><option value="none">None</option></select></div>
-          <div class="field full"><label for="ribbonLines">Traces per ribbon</label><input id="ribbonLines" name="RibbonLines" type="number" min="1" max="6" step="1" required></div>
+          <div class="field"><label for="wiring">Ribbons</label><select id="wiring" name="Wiring"><option value="patch-bays">From the panels to patch bays</option><option value="all">Between all neighbors</option><option value="none">None</option></select></div>
+          {{template "numberField" (number "RibbonLines" "Traces per ribbon" 1 6 1)}}
         </div>
         <div class="hint">The ribbons run through the gaps. A ribbon has fewer traces if there is no room, so wide ribbons need a wide gap.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Alert and power</div>
         <div class="fields">
-          <div class="field"><label for="minAccentShare">Minimum on alert</label><input id="minAccentShare" name="MinAccentShare" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field"><label for="maxAccentShare">Maximum on alert</label><input id="maxAccentShare" name="MaxAccentShare" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field"><label for="minUnpoweredShare">Minimum unpowered</label><input id="minUnpoweredShare" name="MinUnpoweredShare" type="number" min="0" max="1" step="0.05" required></div>
-          <div class="field"><label for="maxUnpoweredShare">Maximum unpowered</label><input id="maxUnpoweredShare" name="MaxUnpoweredShare" type="number" min="0" max="1" step="0.05" required></div>
+          {{template "rangeField" (range2 "MinAccentShare" "MaxAccentShare" "Share on alert" 0 1 0.05)}}
+          {{template "rangeField" (range2 "MinUnpoweredShare" "MaxUnpoweredShare" "Share without power" 0 1 0.05)}}
         </div>
         <div class="hint">These are shares from 0 to 1, and the seed chooses a value between each minimum and maximum. Panels on alert have the alert color. Panels without power are dim and have no ribbons, and about half of the seeds use the minimum for them.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Instruments</div>
         <div class="fields">
-          <div class="field"><label for="buttonWeight">Buttons</label><input id="buttonWeight" name="ButtonWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="keypadWeight">Keypads</label><input id="keypadWeight" name="KeypadWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="lampWeight">Lamps</label><input id="lampWeight" name="LampWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="meterWeight">Meters</label><input id="meterWeight" name="MeterWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="barWeight">Bars</label><input id="barWeight" name="BarWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="sliderWeight">Sliders</label><input id="sliderWeight" name="SliderWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="scopeWeight">Scopes</label><input id="scopeWeight" name="ScopeWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="radarWeight">Radars</label><input id="radarWeight" name="RadarWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="diagramWeight">Diagrams</label><input id="diagramWeight" name="DiagramWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="logWeight">Text logs</label><input id="logWeight" name="LogWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="ventWeight">Vents</label><input id="ventWeight" name="VentWeight" type="number" min="0" max="1000" step="1" required></div>
-          <div class="field"><label for="patchWeight">Patch cords</label><input id="patchWeight" name="PatchWeight" type="number" min="0" max="1000" step="1" required></div>
+          {{template "numberField" (number "ButtonWeight" "Buttons" 0 1000 1 10)}}
+          {{template "numberField" (number "KeypadWeight" "Keypads" 0 1000 1 10)}}
+          {{template "numberField" (number "LampWeight" "Lamps" 0 1000 1 10)}}
+          {{template "numberField" (number "MeterWeight" "Meters" 0 1000 1 10)}}
+          {{template "numberField" (number "BarWeight" "Bars" 0 1000 1 10)}}
+          {{template "numberField" (number "SliderWeight" "Sliders" 0 1000 1 10)}}
+          {{template "numberField" (number "ScopeWeight" "Scopes" 0 1000 1 10)}}
+          {{template "numberField" (number "RadarWeight" "Radars" 0 1000 1 10)}}
+          {{template "numberField" (number "DiagramWeight" "Diagrams" 0 1000 1 10)}}
+          {{template "numberField" (number "LogWeight" "Text logs" 0 1000 1 10)}}
+          {{template "numberField" (number "VentWeight" "Vents" 0 1000 1 10)}}
+          {{template "numberField" (number "PatchWeight" "Patch cords" 0 1000 1 10)}}
         </div>
         <div class="hint">Each number is how often an instrument appears compared to the others, and 0 turns it off. At least one number must be positive. Patch cords have no effect if the ribbons run to patch bays, because the wiring then places the bays. A small panel that has no room for any chosen instrument shows something else.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Labels</div>
         <div class="fields">
-          <div class="field full check-field"><input id="labels" name="Labels" type="checkbox"><label for="labels">Name the larger panels</label></div>
-          <div class="field full"><label for="labelFont">Label font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"></div>
-          <div class="field full"><label for="labelFontSize">Label font size (pt)</label><input id="labelFontSize" name="LabelFontSize" type="number" min="0.5" step="0.5" required></div>
+          <div class="field check-field"><input id="labels" name="Labels" type="checkbox"><label for="labels">Name the larger panels</label></div>
+          <div class="field"><label for="labelFont">Label font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"></div>
+          {{template "numberField" (number "LabelFontSize" "Label font size (pt)" 0.5 "" 0.5)}}
         </div>
+        </section>
 
-        <div class="section-title">Grid and traces</div>
-        <div class="fields">
-          {{template "latticeFields"}}
-        </div>
-        <div class="hint">Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the components that it ends at. A console has no terminal pads, so the terminal settings have no effect.</div>
-
-        <div class="section-title">Panel glow</div>
-        <div class="fields">
-          {{template "baseGlowFields"}}
-        </div>
-
-        <div class="section-title">Alert glow</div>
-        <div class="fields">
-          {{template "accentGlowFields"}}
-        </div>
-
-        <div class="section-title">Background grid</div>
-        <div class="fields">
-          {{template "backgroundGridFields"}}
-        </div>
-
-        <div class="section-title">Frame and wear</div>
-        <div class="fields">
-          {{template "frameFields"}}
-        </div>
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without "terminals")}}
 {{end}}
+
+{{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
+
+{{define "detailHint"}}Component sizes scale with the pitch. If you reduce the pitch, reduce the trace spacing and widths as well, because every bundle must fit inside the components that it ends at.{{end}}

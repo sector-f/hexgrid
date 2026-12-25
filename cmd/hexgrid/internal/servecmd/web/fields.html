@@ -1,20 +1,35 @@
 {{/*
 These templates render the form fields of the options that the generators
 share through the genopts package. Each template renders only the fields, so
-a page puts them inside its own <div class="fields"> and adds its own section
-title and hint. The id and name of each input match what generator.js and
-presets.js expect: the name is the field's name in the generator's Options
-type, and the color inputs have the ids that a page passes as presetInputs.
+a page puts them inside its own <div class="fields">. The id and name of each
+input match what the scripts expect: the name is the field's name in the
+generator's Options type, and the id is the name with a small first letter.
 
+A field is one row: its label, and then its control. static/panel.js adds a
+slider to each number field, a text input for the hex code to each color field,
+and a button that resets the field after the user changes it.
+
+An element with a data-needs attribute holds settings that have an effect only
+with another setting, whose id the attribute gives. The page turns them off while
+that setting is a cleared checkbox or 0.
+
+  - numberField renders the input of any number. Its argument comes from the
+    function number, which takes the name, the label, the minimum, the maximum,
+    and the step. A limit that is "" does not exist. A name with a dot, such as
+    "Light.Edges", is a field inside a field of the request, and it is also the id.
+  - plainNumberField is the same without a slider, for a number that a slider
+    cannot choose well, such as the width of the canvas.
+  - rangeField renders two numbers that are the ends of a range. Its argument comes
+    from the function range2, which takes the names of the minimum and the maximum
+    and then the same arguments as number.
   - canvasFields renders the width, the height, and the hexagon
     orientation of genopts.Canvas.
   - canvasSizeFields renders only the width and the height, for a page
     whose generator has a fixed orientation.
-  - outlineFields renders the top and bottom widths of genopts.Canvas. A
-    page includes them only if its generator supports an outline, and its
-    request embeds outlineWidths.
+  - outlineFields renders the top and bottom widths of genopts.Canvas.
+  - scaleFields renders the scale and the line weight of genopts.Canvas.
   - backgroundFields renders the background menu and the custom background
-    color of genopts.Canvas. Its argument is the color that the custom
+    color of genopts.Canvas. customBackground is the color that the custom
     background input shows until the user or a preset changes it.
   - paletteColorFields renders the color preset menu and the base and
     accent colors of genopts.Palette. Its argument is the page data, which
@@ -23,27 +38,23 @@ type, and the color inputs have the ids that a page passes as presetInputs.
     glow settings of the generators and for the layer settings of the editor.
   - baseGlowFields and accentGlowFields render the glow settings of
     genopts.Palette.
-  - latticeFields renders the fields of genopts.Lattice.
-  - terminalStyleField renders only the terminal style. latticeFields includes
-    it, and the circuit page and the editor, which have their own size fields,
-    include it directly. Its argument is "full" for a field that spans both
-    columns, and a page leaves it out for a field that fills one column.
-  - backgroundGridFields renders the fields of genopts.BackgroundGrid. Its
-    argument is "regions" for a generator whose designs have regions, and the
-    fields then include the tiles that show them.
+  - latticeFields renders the fields of genopts.Lattice except for the pitch. Its
+    argument comes from the function without, which takes the parts that the
+    generator never draws: "terminals", "spacing" for the distance between the
+    traces of a bundle, and "hexagons" for the inner outlines of double and
+    triple components.
+  - terminalStyleField renders only the terminal style.
+  - gridFields renders the background grid of genopts.BackgroundGrid, and
+    tileFields renders its tiles.
   - backgroundTilesOptions renders the options of the menu of background
-    tiles, for backgroundGridFields and for the grid settings of the editor.
-    It has the same argument.
+    tiles, for tileFields and for the settings of the editor.
   - frameFields renders the fields of genopts.FrameOptions. static/frame.js runs
     them, and a page's request embeds frameOptions. The editor uses it too.
-  - numberField renders the input of any number. Its argument comes from the
-    function number, which takes the name, the label, the minimum, the maximum,
-    and the step. A name with a dot, such as "Light.Edges", is a field inside a
-    field of the request.
   - openButton renders the button that opens an SVG, which static/open.js runs.
-  - viewSwitch renders the switch between the views of a design, and
-    viewSaveButtons renders the buttons that save the light and the screen.
-    static/views.js runs both.
+  - exportMenu renders the menu of the files that a page can save. Its argument is
+    whether the page has the light and the picture. static/views.js runs them.
+  - viewSwitch renders the switch between the flat preview and the screen preview,
+    which static/views.js runs.
   - screenSettings renders the sections with the settings of the screen view,
     which are the fields of screen.Options.
 
@@ -52,19 +63,26 @@ accentColorLabel, which label the two color inputs. A page that uses
 baseGlowFields or accentGlowFields defines baseGlowLabel or
 accentGlowLabel, which label the checkbox that enables the glow.
 */}}
-{{define "canvasSizeFields"}}<div class="field"><label for="width">Width (in)</label><input id="width" name="Width" type="number" min="0.1" max="100" step="0.1" required></div>
-          <div class="field"><label for="height">Height (in)</label><input id="height" name="Height" type="number" min="0.1" max="100" step="0.1" required></div>{{end}}
+{{define "numberField"}}<div class="field"><label for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" name="{{.Name}}" type="number"{{.Limits}} required></div>{{end}}
+
+{{define "plainNumberField"}}<div class="field"><label for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" name="{{.Name}}" type="number"{{.Limits}} data-slider="off" required></div>{{end}}
+
+{{define "rangeField"}}<div class="field range-field" role="group" aria-label="{{.Label}}"><span class="field-label">{{.Label}}</span><input id="{{.ID}}" name="{{.Name}}" type="number"{{.Limits}} aria-label="{{.Label}}, minimum" required><input id="{{.MaxID}}" name="{{.MaxName}}" type="number"{{.Limits}} aria-label="{{.Label}}, maximum" required></div>{{end}}
+
+{{define "canvasSizeFields"}}{{template "plainNumberField" (number "Width" "Width (in)" 0.1 100 0.1)}}
+          {{template "plainNumberField" (number "Height" "Height (in)" 0.1 100 0.1)}}{{end}}
 
 {{define "canvasFields"}}{{template "canvasSizeFields"}}
-          <div class="field full"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>{{end}}
+          <div class="field"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>{{end}}
 
-{{define "outlineFields"}}<div class="field"><label for="topWidth">Top width (in)</label><input id="topWidth" name="TopWidth" type="number" min="0" max="100" step="0.1" required></div>
-          <div class="field"><label for="bottomWidth">Bottom width (in)</label><input id="bottomWidth" name="BottomWidth" type="number" min="0" max="100" step="0.1" required></div>
-          <div class="field"><label for="scale">Scale (larger parts)</label><input id="scale" name="Scale" type="number" min="0.1" max="20" step="0.1" required></div>
-          <div class="field"><label for="lineWeight">Line weight (thicker lines)</label><input id="lineWeight" name="LineWeight" type="number" min="0.1" max="20" step="0.1" required></div>{{end}}
+{{define "outlineFields"}}{{template "plainNumberField" (number "TopWidth" "Top width (in)" 0 100 0.1)}}
+          {{template "plainNumberField" (number "BottomWidth" "Bottom width (in)" 0 100 0.1)}}{{end}}
+
+{{define "scaleFields"}}{{template "numberField" (number "Scale" "Scale" 0.1 20 0.1 4)}}
+          {{template "numberField" (number "LineWeight" "Line weight" 0.1 20 0.1 4)}}{{end}}
 
 {{define "backgroundFields"}}<div class="field"><label for="backgroundMode">Background</label><select id="backgroundMode"><option value="none">None (transparent)</option><option value="custom">Custom color</option></select></div>
-          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="{{.}}"></div>{{end}}
+          <div class="field" id="backgroundColorField" hidden><label for="backgroundColor">Background color</label><input id="backgroundColor" type="color" value="{{template "customBackground"}}"></div>{{end}}
 
 {{define "paletteColorFields"}}{{template "colorPresetField" .}}
           <div class="field"><label for="baseColor">{{template "baseColorLabel"}}</label><input id="baseColor" name="BaseColor" type="color"></div>
@@ -72,98 +90,140 @@ accentGlowLabel, which label the checkbox that enables the glow.
 
 {{define "glowStyleOptions"}}<option value="soft">Soft (blur behind the lines)</option><option value="laser">Laser (white lines with a glowing edge)</option><option value="crisp">Crisp (laser without the blur)</option>{{end}}
 
-{{define "baseGlowFields"}}<div class="field full check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">{{template "baseGlowLabel"}}</label></div>
-          <div class="field full"><label for="baseGlowStyle">Glow style</label><select id="baseGlowStyle" name="BaseGlowStyle">{{template "glowStyleOptions"}}</select></div>
-          <div class="field"><label for="baseGlowBlurRadius">Blur radius (in)</label><input id="baseGlowBlurRadius" name="BaseGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="baseGlowOpacity">Opacity</label><input id="baseGlowOpacity" name="BaseGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>{{end}}
+{{define "baseGlowFields"}}<div class="field check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">{{template "baseGlowLabel"}}</label></div>
+          <div class="fields" data-needs="baseGlowEnabled">
+          <div class="field"><label for="baseGlowStyle">Glow style</label><select id="baseGlowStyle" name="BaseGlowStyle">{{template "glowStyleOptions"}}</select></div>
+          {{template "numberField" (number "BaseGlowBlurRadius" "Blur radius (in)" 0.001 0.5 0.005 0.1)}}
+          {{template "numberField" (number "BaseGlowOpacity" "Opacity" 0.01 1 0.05)}}
+          </div>{{end}}
 
-{{define "accentGlowFields"}}<div class="field full check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">{{template "accentGlowLabel"}}</label></div>
-          <div class="field full"><label for="accentGlowStyle">Glow style</label><select id="accentGlowStyle" name="AccentGlowStyle">{{template "glowStyleOptions"}}</select></div>
-          <div class="field"><label for="accentGlowBlurRadius">Blur radius (in)</label><input id="accentGlowBlurRadius" name="AccentGlowBlurRadius" type="number" min="0.001" max="0.5" step="0.005" required></div>
-          <div class="field"><label for="accentGlowOpacity">Opacity</label><input id="accentGlowOpacity" name="AccentGlowOpacity" type="number" min="0.01" max="1" step="0.05" required></div>{{end}}
+{{define "accentGlowFields"}}<div class="field check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">{{template "accentGlowLabel"}}</label></div>
+          <div class="fields" data-needs="accentGlowEnabled">
+          <div class="field"><label for="accentGlowStyle">Glow style</label><select id="accentGlowStyle" name="AccentGlowStyle">{{template "glowStyleOptions"}}</select></div>
+          {{template "numberField" (number "AccentGlowBlurRadius" "Blur radius (in)" 0.001 0.5 0.005 0.1)}}
+          {{template "numberField" (number "AccentGlowOpacity" "Opacity" 0.01 1 0.05)}}
+          </div>{{end}}
 
-{{define "latticeFields"}}<div class="field full"><label for="pitch">Grid pitch (in)</label><input id="pitch" name="Pitch" type="number" min="0.001" step="0.01" required></div>
-          <div class="field"><label for="componentStrokeWidth">Component stroke (in)</label><input id="componentStrokeWidth" name="ComponentStrokeWidth" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="traceStrokeWidth">Trace width (in)</label><input id="traceStrokeWidth" name="TraceStrokeWidth" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="componentMiddleHexagonScale">Middle hex scale</label><input id="componentMiddleHexagonScale" name="ComponentMiddleHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
-          <div class="field"><label for="componentInnerHexagonScale">Inner hex scale</label><input id="componentInnerHexagonScale" name="ComponentInnerHexagonScale" type="number" min="0.001" max="0.999" step="0.01" required></div>
-          <div class="field"><label for="traceSpacing">Trace spacing (in)</label><input id="traceSpacing" name="TraceSpacing" type="number" min="0.001" step="0.001" required></div>
-          <div class="field"><label for="nodeRadius">Terminal radius (in)</label><input id="nodeRadius" name="NodeRadius" type="number" min="0.001" step="0.001" required></div>
-          {{template "terminalStyleField" "full"}}{{end}}
+{{define "latticeFields"}}{{template "numberField" (number "ComponentStrokeWidth" "Component stroke (in)" 0.001 "" 0.001)}}
+          {{template "numberField" (number "TraceStrokeWidth" "Trace width (in)" 0.001 "" 0.001)}}
+          {{- if not .spacing}}
+          {{template "numberField" (number "TraceSpacing" "Trace spacing (in)" 0.001 "" 0.001)}}
+          {{- end}}
+          {{- if not .hexagons}}
+          {{template "numberField" (number "ComponentMiddleHexagonScale" "Middle hex scale" 0.001 0.999 0.01)}}
+          {{template "numberField" (number "ComponentInnerHexagonScale" "Inner hex scale" 0.001 0.999 0.01)}}
+          {{- end}}
+          {{- if not .terminals}}
+          {{template "numberField" (number "NodeRadius" "Terminal radius (in)" 0.001 "" 0.001)}}
+          {{template "terminalStyleField"}}
+          {{- end}}{{end}}
 
-{{define "terminalStyleField"}}<div class="field{{with .}} {{.}}{{end}}"><label for="terminalStyle">Terminal style</label><select id="terminalStyle" name="TerminalStyle"><option value="hollow">Hollow</option><option value="solid">Solid</option><option value="none">None</option></select></div>{{end}}
+{{define "terminalStyleField"}}<div class="field"><label for="terminalStyle">Terminal style</label><select id="terminalStyle" name="TerminalStyle"><option value="hollow">Hollow</option><option value="solid">Solid</option><option value="none">None</option></select></div>{{end}}
 
-{{define "backgroundGridFields"}}<div class="field full check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show background hexagonal grid</label></div>
+{{define "gridFields"}}<div class="field check-field"><input id="showBackgroundGrid" name="ShowBackgroundGrid" type="checkbox"><label for="showBackgroundGrid">Show the grid</label></div>
+          <div class="fields" data-needs="showBackgroundGrid">
           <div class="field"><label for="gridColor">Grid color</label><input id="gridColor" name="GridColor" type="color"></div>
-          <div class="field"><label for="gridStrokeWidth">Grid line width (in)</label><input id="gridStrokeWidth" name="GridStrokeWidth" type="number" min="0" step="0.001" required></div>
-          <div class="field full"><label for="gridScale">Grid hexagon scale (1 fills the cell)</label><input id="gridScale" name="GridScale" type="number" min="0.01" step="0.01" required></div>
-          {{template "tileFields"}}{{end}}
+          {{template "numberField" (number "GridStrokeWidth" "Grid line width (in)" 0 "" 0.001)}}
+          {{template "numberField" (number "GridScale" "Hexagon scale" 0.01 "" 0.01 1)}}
+          {{template "extraGridFields"}}
+          </div>{{end}}
+{{define "extraGridFields"}}{{end}}
 
 {{define "tileFields"}}<div class="field"><label for="backgroundTiles">Background tiles</label><select id="backgroundTiles" name="BackgroundTiles">{{template "backgroundTilesOptions"}}</select></div>
           <div class="field"><label for="tileColor">Tile color</label><input id="tileColor" name="TileColor" type="color"></div>
-          <div class="field"><label for="tileVariation">Tile variation (0 to 1)</label><input id="tileVariation" name="TileVariation" type="number" min="0.01" max="1" step="0.01" required></div>
-          <div class="field"><label for="tileScale">Tile scale (1 fills the cell)</label><input id="tileScale" name="TileScale" type="number" min="0.01" step="0.01" required></div>
-          <div class="field"><label for="tileOpacity">Tile opacity (0 to 1)</label><input id="tileOpacity" name="TileOpacity" type="number" min="0.05" max="1" step="0.05" required></div>
-          <div class="field"><label for="tileDamage">Tile damage (0 to 1)</label><input id="tileDamage" name="TileDamage" type="number" min="0" max="1" step="0.05" required></div>{{end}}
+          {{template "numberField" (number "TileVariation" "Tile variation" 0.01 1 0.01)}}
+          {{template "numberField" (number "TileScale" "Tile scale" 0.01 "" 0.01 1)}}
+          {{template "numberField" (number "TileOpacity" "Tile opacity" 0.05 1 0.05)}}
+          {{template "numberField" (number "TileDamage" "Tile damage" 0 1 0.05)}}{{end}}
 
-{{define "frameFields"}}<div class="field full"><label for="frame">Frame</label><select id="frame" name="Frame"><option value="none">None</option><option value="schematic">Schematic (border and title block)</option><option value="hud">HUD (corner brackets and text)</option></select>
+{{define "frameFields"}}<div class="field"><label for="frame">Frame</label><select id="frame" name="Frame"><option value="none">None</option><option value="schematic">Schematic (border and title block)</option><option value="hud">HUD (corner brackets and text)</option></select>
             <div class="hint" id="frameOutlineHint" hidden>A frame needs straight sides. Set the top and bottom widths to 0 to use one.</div></div>
-          <div class="field full" id="frameLabelsField" hidden>
+          <div class="field stack" id="frameLabelsField" hidden>
             <div class="field-label">Frame labels</div>
             <div id="frameLabels"></div>
             <button id="addFrameLabel" type="button" class="secondary">Add a label</button>
             <div class="hint">Gray text comes from the design and changes with it. Type over a label to use your own text, or hide it with its button. The frame has room for 8 facts.</div>
           </div>
-          <div class="field full"><label for="wear">Wear (0 to 1)</label><input id="wear" name="Wear" type="number" min="0" max="1" step="0.05" required><div class="hint">Wear chips and scratches the image like an old print, so that the background shows through. It works with or without a frame.</div></div>{{end}}
-
-{{define "numberField"}}<div class="field"><label for="{{.Name}}">{{.Label}}</label><input id="{{.Name}}" name="{{.Name}}" type="number" min="{{.Min}}" max="{{.Max}}" step="{{.Step}}" required></div>{{end}}
+          {{template "numberField" (number "Wear" "Wear" 0 1 0.05)}}{{end}}
 
 {{define "openButton"}}
-      <button id="openButton" type="button" class="secondary">Open SVG</button>
+      <button id="openButton" type="button" class="secondary" title="Open an SVG that hexgrid saved, with all of its settings">Open</button>
       <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>{{end}}
 
-{{define "viewSwitch"}}
-        <div class="view-switch" role="radiogroup" aria-label="View">
-          <label><input type="radio" name="view" value="design" autocomplete="off" checked><span>Design</span></label>
-          <label><input type="radio" name="view" value="light" autocomplete="off"><span>Light</span></label>
-          <label><input type="radio" name="view" value="screen" autocomplete="off"><span>Screen</span></label>
-        </div>{{end}}
+{{define "exportMenu"}}
+      <div class="menu-anchor">
+        <button id="exportButton" type="button" aria-expanded="false" aria-controls="exportMenu">Export</button>
+        <div class="menu" id="exportMenu" hidden>
+          <div class="menu-item">
+            <div><strong>Drawing</strong><p>A vector SVG of the flat design. It records every setting, so you can open it again.</p></div>
+            <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
+          </div>
+          {{- if .}}
+          <div class="menu-item">
+            <div><strong>Photo of the screen</strong><p>A JPG of the design as a lit screen behind glass, with the settings under Screen.</p>
+              <div class="menu-options"><label for="exportDPI">Resolution</label><select id="exportDPI"><option value="75">75 DPI</option><option value="150">150 DPI</option><option value="300" selected>300 DPI</option><option value="600">600 DPI</option></select><span id="exportSize"></span></div></div>
+            <button id="saveImageButton" type="button" class="secondary" disabled>Save JPG</button>
+          </div>
+          <div class="menu-item">
+            <div><strong>Light</strong><p>A vector SVG of only the light that the parts give off. The hexgrid screen command needs it beside the drawing.</p></div>
+            <button id="saveLightButton" type="button" class="secondary" disabled>Save SVG</button>
+          </div>
+          {{- end}}
+        </div>
+      </div>{{end}}
 
-{{define "viewSaveButtons"}}
-      <button id="saveLightButton" type="button" class="secondary" data-views="light" hidden disabled>Save light SVG</button>
-      <button id="saveImageButton" type="button" class="secondary" data-views="screen" hidden disabled>Save JPG</button>{{end}}
+{{define "viewSwitch"}}
+        <div class="view-switch" role="radiogroup" aria-label="Preview" title="Switch the preview (V)">
+          <label><input type="radio" name="view" value="design" autocomplete="off" checked><span>Flat</span></label>
+          <label><input type="radio" name="view" value="screen" autocomplete="off"><span>Screen</span></label>
+        </div>
+        <button id="lightOnlyBadge" type="button" class="badge" title="Show the whole screen again" hidden>Only the light ×</button>{{end}}
+
+{{/* viewNotice tells the user that the flat preview does not show the settings of the Screen group. */}}
+{{define "viewNotice"}}
+        <div class="group-notice" data-views="design"><span>The flat preview does not show these settings.</span><button type="button" class="secondary small" id="showScreenButton">Preview the screen</button></div>{{end}}
+
+{{define "lightOnlyField"}}<div class="field check-field"><input id="lightOnly" type="checkbox" autocomplete="off"><label for="lightOnly">Preview only the light</label></div>{{end}}
 
 {{define "screenSettings"}}
+        <section class="section">
         <div class="section-title">Glow and exposure</div>
         <div class="fields">
-          {{template "numberField" (number "Screen.Exposure" "Exposure" 0 100 0.1)}}
-          {{template "numberField" (number "Screen.Lines" "Extra light of thin lines" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.Exposure" "Exposure" 0 100 0.1 4)}}
+          {{template "numberField" (number "Screen.Glow" "Glow" 0 100 0.05 2)}}
+          {{template "numberField" (number "Screen.Spill" "Spill" 0 1 0.05)}}
+          {{template "numberField" (number "Screen.Lines" "Extra light of thin lines" 0 100 0.1 4)}}
           {{template "numberField" (number "Screen.MatchSmall" "Match small hexagons" 0 1 0.1)}}
-          {{template "numberField" (number "Screen.Glow" "Glow" 0 100 0.05)}}
-          {{template "numberField" (number "Screen.Spill" "Spill (0 to 1)" 0 1 0.05)}}
-          {{template "numberField" (number "Screen.Uneven" "Unevenness (0 to 2)" 0 2 0.1)}}
-          {{template "numberField" (number "Screen.Seed" "Pattern number" 0 1000000 1)}}
+          {{template "numberField" (number "Screen.Uneven" "Unevenness" 0 2 0.1)}}
+          {{template "plainNumberField" (number "Screen.Seed" "Pattern number" 0 1000000 1)}}
         </div>
         <div class="hint">If the junctions of traces have another color than the traces, or dark centers, raise Match small hexagons, up to 1. Large hexagons and groups of small ones do not change. Spill is how much of the glow reaches the dark areas between the lit parts. The pattern number selects where the picture is brighter and darker, and where the marks on the glass are.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Picture tube</div>
         <div class="fields">
-          {{template "numberField" (number "Screen.Blur" "Blur (in)" 0 0.5 0.0005)}}
-          {{template "numberField" (number "Screen.Aberration" "Color separation (in)" 0 0.5 0.001)}}
-          {{template "numberField" (number "Screen.ScanLines" "Scan lines (0 to 1)" 0 1 0.05)}}
-          {{template "numberField" (number "Screen.ScanLinePitch" "Scan line distance (in)" 0.027 10 0.001)}}
+          {{template "numberField" (number "Screen.Blur" "Blur (in)" 0 0.5 0.0005 0.02)}}
+          {{template "numberField" (number "Screen.Aberration" "Color separation (in)" 0 0.5 0.001 0.04)}}
+          {{template "numberField" (number "Screen.ScanLines" "Scan lines" 0 1 0.05)}}
+          <div class="fields" data-needs="Screen.ScanLines">{{template "numberField" (number "Screen.ScanLinePitch" "Scan line distance (in)" 0.027 10 0.001 0.12)}}</div>
         </div>
-        <div class="hint">These work independently, and 0 turns each one off. A color separation of 0.008 is subtle. Zoom in to judge these settings, and save a JPG to see them at full sharpness.</div>
+        <div class="hint">These work independently, and 0 turns each one off. A color separation of 0.008 is subtle. Zoom in to judge these settings, and export a JPG to see them at full sharpness.</div>
+        </section>
 
+        <section class="section">
         <div class="section-title">Glass and camera</div>
         <div class="fields">
-          {{template "numberField" (number "Screen.Ambient" "Light of the room" 0 100 0.1)}}
-          {{template "numberField" (number "Screen.Reflection" "Reflections" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.Ambient" "Light of the room" 0 100 0.1 4)}}
+          {{template "numberField" (number "Screen.Reflection" "Reflections" 0 100 0.1 4)}}
+          <div class="fields" data-needs="Screen.Reflection">
           {{template "numberField" (number "Screen.ReflectionAngle" "Reflection angle (°)" 0 360 5)}}
-          {{template "numberField" (number "Screen.ReflectionDistance" "Reflection offset (in)" 0 5 0.005)}}
-          {{template "numberField" (number "Screen.Grime" "Grime (0 to 2)" 0 2 0.1)}}
-          {{template "numberField" (number "Screen.Grain" "Camera grain" 0 100 0.1)}}
+          {{template "numberField" (number "Screen.ReflectionDistance" "Reflection offset (in)" 0 5 0.005 0.2)}}
+          </div>
+          {{template "numberField" (number "Screen.Grime" "Grime" 0 2 0.1)}}
+          {{template "numberField" (number "Screen.Grain" "Camera grain" 0 100 0.1 4)}}
         </div>
-        <div class="hint">The glass shows a second, faint picture beside the first. An angle of 0 moves it to the right, and 90 moves it down. Raise Reflections to see it more clearly.</div>{{end}}
+        <div class="hint">The glass shows a second, faint picture beside the first. An angle of 0 moves it to the right, and 90 moves it down. Raise Reflections to see it more clearly.</div>
+        </section>{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option><option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}
