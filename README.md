@@ -42,7 +42,11 @@ The easiest way to explore the generators is the web interface. Start it with th
 ./hexgrid serve
 ```
 
-The first page shows every generator. Each generator's page has a control for every option, and it redraws the picture shortly after you change one. The page keeps the seed fixed until you click the button next to the seed, so you can adjust the other settings without losing a design that you like. The Color preset menu applies a ready-made palette, such as Neon or Blueprint. When you are happy with the picture, click Save SVG to download it.
+The first page shows every generator, and each generator's page starts with examples. Pick one, change its settings, and click Export to save the picture. Nine of the generators can also show their design as a photo of a lit screen behind glass:
+
+![A design on the Breakout page as a lit screen](docs/images/web-screen.jpg)
+
+The [guide to the web interface](docs/web-interface.md) goes through these steps with pictures.
 
 To write an SVG file from the command line instead, run the generator's subcommand:
 
@@ -163,7 +167,7 @@ Keep these points in mind when you prepare an image for a physical print:
 
 ## Edit an image by hand
 
-The web interface also has an editor, which you open from the first page of `hexgrid serve`. In the editor, you place components on the grid, connect them with traces, add labels, and stack several colored layers. To start from a generated image, click Open in Editor on the generator's page, or open a saved SVG with the editor's Open SVG button. The [editor section of the command reference](cmd/hexgrid/README.md#editor) describes the tools.
+The web interface also has an editor, which you open from the first page of `hexgrid serve`. In the editor, you place components on the grid, connect them with traces, add labels, and stack several colored layers. To start from a generated image, click Edit by hand on the generator's page, or open a saved SVG with the editor's Open button. The [editor section of the command reference](cmd/hexgrid/README.md#editor) describes the tools.
 
 ## Use the Go packages
 

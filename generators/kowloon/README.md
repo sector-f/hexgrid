@@ -81,7 +81,7 @@ The picture also records how bright each of its parts is. The normal image does 
 hexgrid kowloon --seed 5 --background '#07070f' --accent-glow -o kowloon.svg --light-output light.svg
 ```
 
-The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Kowloon page of `hexgrid serve` shows both in its Light and Screen views. A few signs and letters are almost burnt out, and the seed chooses which.
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The Kowloon page of `hexgrid serve` shows both, with its Screen preview and the settings under Screen. A few signs and letters are almost burnt out, and the seed chooses which.
 
 These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
 

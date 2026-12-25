@@ -46,7 +46,7 @@ The landscape generator measures its world in kilometers and meters and its angl
 
 Each of the four colors has its own glow flag, such as `--sun-glow`, and only the sun glows by default. The [`hexgrid landscape` reference](../../cmd/hexgrid/README.md#hexgrid-landscape) lists every flag, and the [examples](examples/README.md) show the commands for several scenes.
 
-A landscape holds too many dots for the editor, so its page in `hexgrid serve` has no Open in Editor button.
+A landscape holds too many dots for the editor, so its page in `hexgrid serve` has no Edit by hand button.
 
 ## Use the package from Go
 

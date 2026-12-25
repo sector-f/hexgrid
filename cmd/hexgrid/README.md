@@ -659,24 +659,41 @@ To listen on a different address, pass `--addr`, as in `--addr 0.0.0.0:8080`. Th
 
 ### Generator pages
 
-A generator page has a control for every flag of the generator, and it redraws the preview shortly after you change a setting. The page keeps the seed fixed until you click the button next to the seed, so the design stays the same while you adjust the colors and other settings.
+The [guide to the web interface](../../docs/web-interface.md) shows how to make a picture step by step. This section describes the controls.
 
-- **Save SVG** downloads the image in the preview.
-- **Open SVG** loads the settings and the seed that an SVG of the same generator records, including the brightness of its parts and the settings of the Screen view, so that you can go on with a design that you saved or that the command line wrote. An SVG from the command line or from an older version of the program does not record the settings of the Screen view. The page then keeps its own, and it says so. If the SVG comes from another generator or from the editor, the page shows an error and changes nothing. If a different version of the generator made the SVG, the result can differ from the image, and the page shows a warning.
-- **Open in Editor** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
-- **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has five colors, so it offers its own presets instead.
+A generator page redraws the preview shortly after you change a setting. The buttons on the left choose a group of settings:
 
-The console, city, kowloon, breakout, stack, core, rupture, containment, and collision pages and the [editor](#editor) also have a switch, which chooses between three views. The settings beside the preview change with the view. The seed of a generator page stays in all of them:
+- **Start** shows the examples of the generator. A click on one loads its settings, and Undo brings yours back. Start over restores the default settings.
+- **Shape** has the options of the generator. Detail and Advanced at its end hold the pitch, the widths of the lines, and similar sizes. A page leaves out the shared flags that its generator accepts and never uses.
+- **Color** has the palette and the glow of the drawing. **Color preset** fills in the page's colors from a palette, such as Neon or Blueprint, and leaves the other settings alone. The Paper and Print presets have a cream background, so they also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts, and they also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has five colors, so it offers its own presets instead.
+- **Backdrop** has the background, the grid, and the tiles.
+- **Canvas** has the size, the frame, and the wear.
+- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). A look sets everything except for the brightness of the parts and the pattern number. Only the console, city, kowloon, breakout, stack, core, rupture, containment, and collision pages and the [editor](#editor) have this group. The first page marks these generators.
 
-| View | Preview | Settings | Extra button |
-| --- | --- | --- | --- |
-| **Design** | The image that Save SVG downloads. | The options of the generator, or the settings of the drawing. | None |
-| **Light** | The light that each part of the design gives off, which `--light-output` writes. | The brightness of the parts. | **Save light SVG** |
-| **Screen** | The design as a photo of a lit screen, as [`hexgrid screen`](#hexgrid-screen) renders it. | The brightness of the parts, and the settings of `hexgrid screen`. | **Save JPG**, which renders the picture at 300 DPI. |
+A setting that you changed has a colored name and a button that resets it, and a dot marks its group. A setting that has no effect at the moment is gray, for example the color of a grid that is off. A slider covers the useful values, and you can type a larger number beside it. If the generator cannot use a setting, the error appears below it.
 
-The Screen view needs `rsvg-convert` on the computer that runs the server. Its preview has a resolution of 75, 150, or 300 DPI, depending on the canvas size, so fine details are sharper in the saved picture.
+The bar at the top has these controls:
 
-To zoom the preview, use the mouse wheel, a trackpad pinch, or the + and - keys. Drag the preview to pan it, and press 0 or double-click to fit the whole image in the view again.
+- **Undo** and **Redo** cover every change of the settings and of the seed.
+- **Seed** is the seed of the preview. While the lock is closed, the seed stays the same. While it is open, every change of a setting also chooses a new seed. **New** chooses a new seed in both cases, and typing a seed closes the lock.
+- **Variations** draws the current settings with nine other seeds. A click on one uses it.
+- **Open** loads the settings and the seed that an SVG records, including the brightness of its parts and the settings under Screen, so that you can go on with a design that you saved or that the command line wrote. If the SVG comes from another generator or from the editor, its page opens. An SVG from the command line or from an older version of the program does not record the settings under Screen. The page then keeps its own. If a different version of the generator made the SVG, the result can differ from the image, and the page shows a warning.
+- **Edit by hand** opens the image in the [editor](#editor) in a new tab. The landscape page has no such button, because a landscape holds more dots than the editor can hold.
+- **Export** saves the drawing as an SVG. On a page with the Screen group, it also saves the photo of the screen as a JPG at 75, 150, 300, or 600 DPI, and the light of the parts as the SVG that `--light-output` writes. All of them work in every preview.
+
+If the page has the Screen group, a switch above the preview chooses between the flat drawing and the screen. It does not change any setting. *Preview only the light*, under Screen, shows the light without the glow and the glass. The screen preview needs `rsvg-convert` on the computer that runs the server. It has a resolution of 75, 150, or 300 DPI, depending on the canvas size, so fine details are sharper in the exported picture.
+
+The browser remembers the last settings of each page that made an image. The address of the page also holds the seed and every setting that differs from its default, as in `/breakout#Seed=7&MinChips=3`. The settings in an address take precedence over the remembered ones.
+
+| Key | Action |
+| --- | --- |
+| N | Choose a new seed. |
+| V | Switch between the flat preview and the screen preview. |
+| / | Find a setting. |
+| Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Undo and redo. |
+| +, -, 0 | Zoom in, zoom out, and fit the image. |
+
+You can also zoom with the mouse wheel or a trackpad pinch. Drag the preview to pan it, and double-click it to fit the whole image in the view again.
 
 ### Editor
 
@@ -688,13 +705,24 @@ Choose a tool in the toolbar, either with the mouse or with the key in parenthes
 
 | Tool | Use |
 | --- | --- |
-| Select (S) | Click an item to select it, or Ctrl+click (Command+click on a Mac) to add it to the selection or remove it. A change in the toolbar applies to every selected item, and Delete erases the selection. |
+| Select (S) | Click an item to select it, or drag a box around several components and traces. Ctrl+click (Command+click on a Mac) adds an item to the selection or removes it, and a box that you draw with Ctrl adds what is inside it. Drag the selection to move it. A change in the toolbar applies to every selected item, and Delete erases the selection. |
 | Component (C) | Click a cell, or drag across cells, to place components. A new component replaces the component that the current layer already has on that cell. |
 | Trace (T) | Click a component or an empty cell to start a trace, and click to add each corner. The editor moves each corner onto one of the grid's three directions. Click a component to finish the trace there, or double-click or press Enter to end it at a terminal pad. Ending a trace at the empty cell where it started draws a closed loop. Backspace removes the last corner, and Escape discards the trace. |
 | Label (L) | Point at a component, and click the side where the label goes, or the center of the component to put the label inside it. Type the text, and press Enter to place the label or Escape to cancel. |
 | Eraser (E) | Click an item, or drag across several, to erase them. Erasing a component also erases its label, and the traces that ended at it then end at terminal pads. |
 | Pan (H) | Drag to move the view. With any tool, you can also pan by dragging with the right or middle mouse button, or while you hold the space bar. |
 | Move to layer (F) | Click a component or trace to move it to the current layer. |
+
+If you move a component, its label and the traces that end at it follow. A trace that only one moved component holds keeps the rest of its route and gets a new corner if it needs one. A moved or pasted component replaces the component that its layer has on the cell. The editor does not move an item off the canvas.
+
+These keys work with every tool:
+
+| Key | Action |
+| --- | --- |
+| Ctrl+A | Select every component and trace of the visible layers. |
+| Ctrl+C, Ctrl+X | Copy or cut the selected components, with their labels, and the selected traces. |
+| Ctrl+V | Paste the copy around the pointer. |
+| Ctrl+D | Duplicate the selection beside itself. |
 
 A component's size is a multiple of the Component radius setting, which does not depend on the grid's pitch, so a large component can cover several cells of a fine grid.
 
@@ -712,27 +740,27 @@ The renderer places each label exactly where you put it, but it leaves out a lab
 
 Layers let you draw in more than one color and stack components on top of each other. A drawing can have up to 32 layers, and each layer has a name, a color, and an optional glow in one of the glow styles. The tools draw on the layer that you select in the Layers list. The server draws the layers in order from the bottom of the list to the top, so a small component on a higher layer can sit inside a larger component on a lower layer. A trace attaches to a cell rather than to a component, so a trace on one layer can end at a component on another layer.
 
-The eye button hides a layer, and Save SVG leaves hidden layers out of the image. Deleting a layer erases its components, traces, and labels.
+The eye button hides a layer, and an exported image leaves hidden layers out. Deleting a layer erases its components, traces, and labels.
 
 #### Brightness
 
-The Light and Screen views show how much light each part of the drawing gives off. The tools work in these views too. A brightness goes from 0 for no light to 1 for fully lit, and you can set it in three places:
+The screen preview shows how much light each part of the drawing gives off. The tools work in this preview too. A brightness goes from 0 for no light to 1 for fully lit, and you can set it in three places:
 
 - **Components and traces:** The Select tool shows the Brightness of the selected items in the toolbar. The Component and Trace tools have the same setting for new items. A label is as bright as its component.
-- **Layers:** The Layer brightness multiplies the brightness of everything on the layer, so the items keep their differences.
-- **Tiles:** The Tile brightness multiplies the brightness of every region of an imported design. Only the Shield and Holo background tiles give off light.
+- **Layers:** The brightness of a layer, under Layers, multiplies the brightness of everything on the layer, so the items keep their differences.
+- **Tiles:** The brightness of the tiles, under Backdrop, multiplies the brightness of every region of an imported design. Only the Shield and Holo background tiles give off light.
 
-The layer and tile settings appear in the Light and Screen views. The brightness never changes the image that Save SVG downloads, but the SVG records it, together with the settings of the Screen view.
+The brightness never changes the drawing that you export, but the SVG records it, together with the settings under Screen.
 
 #### Saving and opening
 
 The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported image shows the facts that its generator knows, such as the number of infected hosts in a virus image. If you change the components or the traces, the editor cannot check those facts, so the frame leaves them out and shows the number of parts and the new trace length instead. Undoing the change brings the facts back, and text that you typed always stays.
 
-Save SVG downloads the rendered image, and the SVG also records the drawing, so Open SVG can load the file back into the editor.
+The Export menu is the same as on the pages of the generators. The SVG also records the drawing, so Open can load the file back into the editor.
 
-Open SVG also opens an image from any generator except the landscape generator. The server runs the generator again with the options and the seed that the SVG records, and it converts the result into layers. If a different version of the generator made the SVG, the result can differ from the image, and the editor shows a warning. Some generators end traces at cells that hold no visible component. The editor then puts invisible components on those cells, in a hidden layer named "Hidden anchors", so that the traces still end where they ended in the image.
+Open also opens an image from any generator except the landscape generator, whose SVGs open on their own page. The server runs the generator again with the options and the seed that the SVG records, and it converts the result into layers. If a different version of the generator made the SVG, the result can differ from the image, and the editor shows a warning. Some generators end traces at cells that hold no visible component. The editor then puts invisible components on those cells, in a hidden layer named "Hidden anchors", so that the traces still end where they ended in the image.
 
-Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing and the layers, but not changes in the settings panel. Clear erases the drawing and keeps the settings. Reset also restores the default settings and layers, and Undo can reverse it. The editor keeps the drawing in the browser's local storage, so reloading the page does not lose it.
+Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) cover every change to the drawing, the layers, and the settings. Clear erases the drawing and keeps the settings. Reset also restores the default settings and layers, and Undo can reverse it. The editor keeps the drawing in the browser's local storage, so reloading the page does not lose it.
 
 ### HTTP API
 
@@ -743,6 +771,7 @@ The pages call the following routes, and you can call them directly:
 | `GET /` | The first page. |
 | `GET /<generator>`, `GET /editor` | The page of a generator, such as `/sigil`, and the editor. |
 | `GET /images/<name>`, `GET /static/<name>` | The card images of the first page and the pages' scripts. |
+| `GET /api/<generator>/examples`, `GET /examples/<generator>/<name>.jpg` | The list of a generator's examples, with the generation record of each one, and their pictures. |
 | `POST /api/<generator>/generate` | Generates an image. |
 | `POST /api/<generator>/open` | Converts the generation record of the generator's SVG into a generate request. |
 | `POST /api/editor/render` | Renders an editor drawing. |
@@ -755,7 +784,7 @@ curl -X POST http://127.0.0.1:8080/api/pcb/generate \
   -d '{"Seed": "42", "SeedSet": true, "AccentGlow": true}'
 ```
 
-The body of an open request is the JSON text in the `<metadata>` element of an SVG. The `settings` field of the response holds a generate request that makes the same design, and the `warnings` field lists ways in which the result can differ from the SVG. If `hasScreen` is `false`, the SVG does not record the settings of the Screen view, and `settings` has the default ones.
+The body of an open request is the JSON text in the `<metadata>` element of an SVG. The `settings` field of the response holds a generate request that makes the same design, and the `warnings` field lists ways in which the result can differ from the SVG. If `hasScreen` is `false`, the SVG does not record the settings of the screen view, and `settings` has the default ones.
 
 The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-separated string, and it uses `FontColor` only if the request also sets `FontColorSpecified` to `true`.
 
@@ -804,7 +833,11 @@ The server runs at most one generation per CPU at a time, across all generators,
 
 The server renders each page from a Go template in [`web/`](internal/servecmd/web) and serves the page's script from [`web/static/`](internal/servecmd/web/static). The server's content security policy forbids inline scripts, so the templates contain no JavaScript. When a script needs data from the server, such as the page's default request or its color presets, the template writes the data into a JSON block in the page, and the script reads the block.
 
-All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`. The editor has its own markup and script, and it shares the templates in [`fields.html`](internal/servecmd/web/fields.html) and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the switch between the views.
+All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The server parses the page's template last, so the page can define a shared template again to replace it. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`.
+
+[`fields.html`](internal/servecmd/web/fields.html) holds the templates of the settings. A template writes only the plain inputs, and [`static/panel.js`](internal/servecmd/web/static/panel.js) adds the sliders, the reset buttons, the explanations, and the search. The editor has its own markup and script, and it shares these templates, the panel, and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the preview switch and the Export menu.
+
+The looks of the Screen group are in `screenLooks` in [`looks.go`](internal/servecmd/looks.go).
 
 The color presets that the pages share are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). The kowloon and rupture pages have their own in [`kowloon.go`](internal/servecmd/kowloon.go) and [`rupture.go`](internal/servecmd/rupture.go), and the containment and collision pages share theirs in [`containment.go`](internal/servecmd/containment.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
 
@@ -814,21 +847,23 @@ A new generator package in `generators/` needs these additions to the program:
 
 1. Add a package `internal/<name>cmd/` that defines the subcommand, and add the subcommand to the root command in [`main.go`](main.go).
 2. Add `internal/servecmd/<name>.go` with the page's request type and its page and generation handlers, and register both routes in [`serve.go`](internal/servecmd/serve.go).
-3. Add the page's template as `web/<name>.html` and its script as `web/static/<name>.js`.
-4. Add an entry to `generatorPages` in [`landing.go`](internal/servecmd/landing.go), so that the first page and the navigation bar list the page.
+3. Add the page's template, whose `shapeSettings` hold the options of the generator, as `web/<name>.html` and its script as `web/static/<name>.js`.
+4. Add an entry to `generatorCategories` in [`landing.go`](internal/servecmd/landing.go), so that the first page and the navigation bar list the page.
 5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs, and to `settingsReaders` in [`open.go`](internal/servecmd/open.go), so that its own page can.
 6. Add a command that writes `<name>.svg` to the card-image script, and run the script.
+7. If the generator has examples, run [`web/examples/generate.go`](internal/servecmd/web/examples/generate.go), which makes the pictures for the Start group.
 
-If the generator sets the `Dimming` of its parts, embed `sceneoutput.Files` in the options of its subcommand to add the `--light-output` flag. Its page can also have the Light and Screen views:
+If the generator sets the `Dimming` of its parts, embed `sceneoutput.Files` in the options of its subcommand to add the `--light-output` flag. Its page can also have the Screen group:
 
 1. Embed `viewOptions` in the page's request type, and set it to `defaultViewOptions()` in the default request.
 2. Call `serveView` instead of `serveScene` in the generation handler, and pass it `request.viewOptions`.
 3. Define the `lightFields` and `lightHint` templates in the page's template. The names of the inputs start with `Light.`, as in `Light.Edges`, because `Light` is the field of the generator's `Options` that holds the brightness of the parts.
+4. Set `Screen` in the entry of `generatorCategories`, so that the first page marks the generator.
 
 The shared layout and scripts do the rest. [`console.go`](internal/servecmd/console.go) and [`console.html`](internal/servecmd/web/console.html) are an example.
 
 ### Card images
 
-The cards on the first page show SVG files from [`web/images/`](internal/servecmd/web/images). The program embeds these files, so after you change a generator's output, regenerate them with [`generate.sh`](internal/servecmd/web/images/generate.sh) and rebuild `hexgrid`. `make images` in the repository root regenerates these images together with the examples of every generator.
+The cards on the first page show SVG files from [`web/images/`](internal/servecmd/web/images). The program embeds these files, so after you change a generator's output, regenerate them with [`generate.sh`](internal/servecmd/web/images/generate.sh) and rebuild `hexgrid`. `make images` in the repository root regenerates these images together with the examples of every generator and the small pictures of the examples in [`web/examples/`](internal/servecmd/web/examples).
 
-The script does not regenerate `editor.svg`, because no generator draws that image. It is a drawing that was saved from the editor. To change it, open it in the editor with Open SVG, edit it, and save it back to `editor.svg`.
+The script does not regenerate `editor.svg`, because no generator draws that image. It is a drawing that was saved from the editor. To change it, open it in the editor, edit it, and save it back to `editor.svg`.
