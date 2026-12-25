@@ -150,7 +150,7 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 
 		// Every generator page can open its design in the editor.
 		if page != editorPage && !strings.Contains(body, `id="openInEditorButton"`) {
-			t.Errorf("/%s: the page has no Open in Editor button", page.Name)
+			t.Errorf("/%s: the page has no Edit by hand button", page.Name)
 		}
 
 		image := "/images/" + page.Name + ".svg"

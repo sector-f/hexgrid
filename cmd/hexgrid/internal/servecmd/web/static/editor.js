@@ -77,10 +77,14 @@ const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace'
 let doc = { layers: [], components: [], traces: [], labels: [], regions: [], frameSource: null };
 // Each entry of the undo and redo stacks is { doc, settings }, where doc
 // is a snapshot of the drawing. Most steps change only the drawing, and
-// their settings are null. A step that replaces the settings too, such as
+// their settings are null. A step that changes the settings too, such as
 // Reset, records the settings in the form that settingsSnapshot returns.
 let undoStack = [];
 let redoStack = [];
+// knownSettings holds the settings from before the user's next change of them, and
+// lastSettingsEdit is the last change, { input, time }.
+let knownSettings = null;
+let lastSettingsEdit = null;
 // editSnapshot is the copy of doc from before the current drag or field
 // edit began. The whole drag or edit becomes one undo step.
 let editSnapshot = null;
@@ -175,12 +179,12 @@ const views = createViews({
 });
 
 // frameSettings runs the frame menu and the labels of the frame.
-const frameSettings = createFrameSettings({ changed: () => settingsChanged() });
+const frameSettings = createFrameSettings({ changed: () => settingsEdited(null) });
 
 const looks = createLooks({
   inputs: screenInputs,
   chosen: () => {
-    settingsChanged();
+    settingsEdited(null);
     // The flat preview would not show the look.
     if (views.current() === 'design') views.set('screen');
   }
@@ -637,6 +641,7 @@ function restoreSettings(settings) {
     else el(id).value = settings[id];
   }
   frameSettings.setLabels(settings.frameLabels);
+  knownSettings = settings;
 }
 
 // pushUndo adds an undo step that restores the drawing snapshot state. If
@@ -1531,6 +1536,22 @@ function syncTiles() {
   syncTileInputs();
 }
 
+// settingsEdited runs after the user changes a setting. The change becomes an undo step,
+// and changes of one input that follow each other quickly, such as those of a slider that
+// moves, become one step.
+function settingsEdited(input) {
+  const settings = settingsSnapshot();
+  if (JSON.stringify(settings) !== JSON.stringify(knownSettings)) {
+    const now = Date.now();
+    const continues = input && lastSettingsEdit?.input === input && now - lastSettingsEdit.time < 1200;
+    if (!continues) pushUndo(snapshot(), knownSettings);
+    lastSettingsEdit = { input, time: now };
+    knownSettings = settings;
+    updateUndoButtons();
+  }
+  settingsChanged();
+}
+
 // syncPanel brings the panel up to date with the settings and with the current layer.
 function syncPanel() {
   const same = (a, b) => a.toLowerCase() === b.toLowerCase();
@@ -1644,6 +1665,7 @@ function loadSettings(layout) {
     el('labelColorEnabled').checked = paintPattern.test(layout.labelColor);
     el('labelColor').value = el('labelColorEnabled').checked ? layout.labelColor : doc.layers[0].color;
   }
+  knownSettings = settingsSnapshot();
 }
 
 // frameSourceOf copies what the generator of a design told about it, or returns
@@ -2209,24 +2231,25 @@ el('resetButton').addEventListener('click', () => {
 el('showGuides').addEventListener('change', drawGuides);
 
 form.addEventListener('submit', event => event.preventDefault());
-form.addEventListener('input', settingsChanged);
-form.addEventListener('change', settingsChanged);
+form.addEventListener('input', event => { if (event.target.id !== 'colorPreset') settingsEdited(event.target); });
+form.addEventListener('change', event => settingsEdited(event.target));
 // The change event reaches the select before it bubbles to the form, so
-// this listener applies the preset before settingsChanged reads the
-// background. The preset's base and accent colors go to the bottom two
+// this listener applies the preset before settingsEdited reads the
+// background. The colors of the settings and of the layers become one undo step. The preset's base and accent colors go to the bottom two
 // layers, and to the other layers that had the same color as one of them.
 el('colorPreset').addEventListener('change', event => {
   const preset = colorPresets.find(p => p.name === event.target.value);
   if (!preset) return;
+  pushUndo(snapshot(), knownSettings);
   applyColorPreset(preset.name, { grid: 'gridColor', base: 'frameColor', accent: 'frameAccentColor' });
-  commit(() => {
-    const [base, accent] = doc.layers.map(layer => layer.color.toLowerCase());
-    doc.layers.forEach((layer, i) => {
-      const color = layer.color.toLowerCase();
-      if (i === 1 || (i > 1 && color === accent)) layer.color = preset.accent;
-      else if (i === 0 || color === base) layer.color = preset.base;
-    });
+  knownSettings = settingsSnapshot();
+  const [base, accent] = doc.layers.map(layer => layer.color.toLowerCase());
+  doc.layers.forEach((layer, i) => {
+    const color = layer.color.toLowerCase();
+    if (i === 1 || (i > 1 && color === accent)) layer.color = preset.accent;
+    else if (i === 0 || color === base) layer.color = preset.base;
   });
+  drawingChanged();
 });
 
 el('dismissNotice').addEventListener('click', () => showNotice([]));
@@ -2289,7 +2312,7 @@ setChoice('end', traceEnd);
 setTool('component');
 drawingChanged();
 
-// The Open in Editor button of a generator page passes the metadata of
+// The Edit by hand button of a generator page passes the metadata of
 // its design through local storage. The editor removes the metadata at
 // once, so that a reload does not open the design again.
 let passedMetadata = null;

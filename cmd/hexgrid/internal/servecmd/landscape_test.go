@@ -217,7 +217,7 @@ func TestHandleLandscapeGenerateReportsATimeout(t *testing.T) {
 
 // TestEditorRefusesLandscapes checks that the editor reports that it cannot
 // import a landscape. A default landscape has more dots and layers than the
-// editor holds, so the landscape page hides its Open in Editor button.
+// editor holds, so the landscape page hides its Edit by hand button.
 func TestEditorRefusesLandscapes(t *testing.T) {
 	body := `{"generator":"landscape","algorithmVersion":1,"seed":1,"options":{}}`
 	request := httptest.NewRequest(http.MethodPost, "/api/editor/import", bytes.NewBufferString(body))
