@@ -538,7 +538,7 @@ func planScene(layout Scene) (layers []preparedLayer, plans [][]tracePlan, err e
 		layers = append(layers, layer)
 	}
 
-	for l, walls := range lowerWalls(layers) {
+	for l, walls := range lowerWalls(o, layers) {
 		layers[l].walls = walls
 		layers[l].hollow = make(map[GridPosition]bool)
 		for position, component := range layers[l].components {
@@ -683,13 +683,35 @@ func prepareLayer(o Options, gridComponents []GridComponent, gridTraces []GridTr
 // at least the same size. A smaller component of a higher layer lies inside the
 // wall, so it does not hide a trace that covers the wall. If several lower
 // layers draw a component at a position, the largest of them has the outermost
-// wall, which a trace reaches first.
-func lowerWalls(layers []preparedLayer) []map[GridPosition]geometry.Component {
+// wall, which a trace reaches first. The exception is a component that surrounds a
+// whole trace, such as a large ring, because the trace never reaches its wall. The
+// traces then stop at the component that has the size of the layer's own hidden one.
+func lowerWalls(o Options, layers []preparedLayer) []map[GridPosition]geometry.Component {
 	result := make([]map[GridPosition]geometry.Component, len(layers))
-	below := make(map[GridPosition]geometry.Component)
+	below := make(map[GridPosition][]geometry.Component)
 	for l, layer := range layers {
 		walls := make(map[GridPosition]geometry.Component)
-		for position, component := range below {
+		// ends holds the traces that start or end at each position.
+		ends := make(map[GridPosition][]int)
+		for i, positions := range layer.positions {
+			for _, end := range []GridPosition{positions[0], positions[len(positions)-1]} {
+				ends[end] = append(ends[end], i)
+			}
+		}
+		for position, components := range below {
+			component := components[0]
+			for _, lower := range components[1:] {
+				if lower.Radius >= component.Radius-epsilon {
+					component = lower
+				}
+			}
+			if own, exists := layer.components[position]; exists && len(components) > 1 && surroundsTrace(o, layer, ends[position], component) {
+				for _, lower := range components {
+					if math.Abs(lower.Radius-own.Radius) < epsilon {
+						component = lower
+					}
+				}
+			}
 			_, covered := layer.drawn[position]
 			for _, higher := range layers[l+1:] {
 				if above, drawn := higher.drawn[position]; drawn && above.Radius >= component.Radius-epsilon {
@@ -703,12 +725,24 @@ func lowerWalls(layers []preparedLayer) []map[GridPosition]geometry.Component {
 		}
 		result[l] = walls
 		for position, component := range layer.drawn {
-			if lower, drawn := below[position]; !drawn || component.Radius >= lower.Radius-epsilon {
-				below[position] = component
-			}
+			below[position] = append(below[position], component)
 		}
 	}
 	return result
+}
+
+// surroundsTrace reports whether one of the given traces of layer lies inside
+// component, at a distance from its wall.
+func surroundsTrace(o Options, layer preparedLayer, traces []int, component geometry.Component) bool {
+	center := geometry.Point{X: component.X, Y: component.Y}
+	return slices.ContainsFunc(traces, func(i int) bool {
+		// The lines of the trace lie on both sides of its path.
+		margin := o.Grid.Pitch + float64(layer.traces[i].Lines-1)/2*o.TraceSpacing
+		return !slices.ContainsFunc(layer.positions[i], func(p GridPosition) bool {
+			point := gridgeom.PositionToPoint(p.Q, p.R, o.Width, o.Height, o.Grid.Pitch, o.Orientation)
+			return !geometry.PointInsideHexWithMargin(point, center, component.Radius, geometry.OrientationBaseAngle(o.Orientation), margin)
+		})
+	})
 }
 
 // drawLayer converts the traces of a prepared layer to physical geometry. Each

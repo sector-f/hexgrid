@@ -261,6 +261,11 @@ func TestLayerTraceStopsOutsideLowerWalls(t *testing.T) {
 		{"smaller components of a lower layer in between", func(s *Scene) {
 			s.Layers = slices.Insert(s.Layers, 1, Layer{Name: "between", Color: "#00ff00", Components: smaller})
 		}, outside, true},
+		{"larger component around one that the trace's layer hides", func(s *Scene) {
+			ring := []GridComponent{{Position: left, Style: ComponentStyleSingle, RadiusScale: 9}}
+			s.Layers = slices.Insert(s.Layers, 0, Layer{Name: "ring", Color: "#00ff00", Components: ring})
+			s.Layers[2].Components = hidden
+		}, outside, true},
 		{"wide trace at components of its layer", func(s *Scene) {
 			s.Options.TraceStrokeWidth = 2 * o.ComponentStrokeWidth
 			s.Layers[1].Components = s.Layers[0].Components
