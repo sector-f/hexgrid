@@ -167,6 +167,12 @@ func TestPagesHaveViews(t *testing.T) {
 			t.Errorf("%s: the default request has screen settings: %t", path, hasDefaults)
 		}
 	}
+	// The landing page marks the generators that have the screen view.
+	for _, generator := range generatorPages {
+		if has := strings.Contains(get("/"+generator.Name), `id="lightOnly"`); has != generator.Screen {
+			t.Errorf("%s: Screen is %t, but the page has the screen view: %t", generator.Name, generator.Screen, has)
+		}
+	}
 	var defaults struct{ Screen struct{ DPI int } }
 	data, err := json.Marshal(defaultConsoleRequest())
 	if err != nil {

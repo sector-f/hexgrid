@@ -168,6 +168,36 @@
       text-shadow: 0 0 18px color-mix(in srgb, var(--card) 60%, transparent);
     }
     .card p { margin: 0; max-width: 46ch; color: #c3c9d6; font-size: 13px; }
+    .open-design { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; color: var(--muted); font-size: 12px; }
+    .open-design button {
+      padding: 11px 24px 11px 18px;
+      border: 0;
+      background: var(--cyan);
+      color: #041114;
+      font: 800 12px/1.2 var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+      cursor: pointer;
+    }
+    .open-design button:hover { background: #7deaf2; }
+    .open-design button:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+    #status { flex: 1 1 260px; }
+    /* The badge marks the generators that have the screen view. */
+    .card > .badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 3px 9px;
+      border: 1px solid color-mix(in srgb, var(--card) 70%, transparent);
+      background: #07070dcc;
+      color: var(--card);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px color-mix(in srgb, var(--card) 70%, transparent);
+    }
     .launch {
       display: inline-flex;
       align-items: center;
@@ -215,6 +245,11 @@
       <div>
         <h1>hexgrid<span class="cursor" aria-hidden="true"></span></h1>
         <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, play with the settings, and save the SVG when you like what you see. If you would rather draw your own, the editor renders whatever you place on the grid.</p>
+        <div class="open-design">
+          <button id="openButton" type="button">Open a saved design</button>
+          <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>
+          <span id="status" role="status" aria-live="polite">The SVGs of hexgrid record their settings, so you can go on where you stopped.</span>
+        </div>
       </div>
       <a class="card" href="/{{.Editor.Name}}" style="--card: {{.Editor.Color}}">
         <span class="face" aria-hidden="true"><span class="art" style="background-image: url('/images/{{.Editor.Name}}.svg')"></span></span>
@@ -231,6 +266,9 @@
         {{- range $g := $cat.Generators}}
         <a class="card" href="/{{$g.Name}}" style="--card: {{$g.Color}}">
           <span class="face" aria-hidden="true"><span class="art" style="background-image: url('/images/{{$g.Name}}.svg')"></span></span>
+          {{- if $g.Screen}}
+          <span class="badge" title="This generator can also show its design as a lit screen behind glass">Screen</span>
+          {{- end}}
           <h2>{{$g.Title}}</h2>
           <p>{{$g.Description}}</p>
           <span class="launch">Open</span>
@@ -241,5 +279,6 @@
     {{- end}}
     <footer>You can also run each generator from the command line with <code>hexgrid &lt;generator&gt;</code>.</footer>
   </div>
+  <script type="module" src="/static/landing.js"></script>
 </body>
 </html>
