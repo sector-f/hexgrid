@@ -168,7 +168,7 @@ func (p *picture) section(section int) {
 		ink := func(color int, radius int, gain float64) sixfold.Ink {
 			switch {
 			case dead:
-				return sixfold.Ink{Color: color, Shade: sixfold.Dead}
+				return sixfold.Ink{Color: baseColor, Shade: sixfold.Dead}
 			case burning:
 				color = accentColor
 			}

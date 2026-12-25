@@ -12,7 +12,9 @@ import (
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/breakoutcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/circuitcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/citycmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/collisioncmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/consolecmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/containmentcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/contourcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/corecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/dendritecmd"
@@ -43,7 +45,7 @@ func newRootCommand() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "hexgrid",
 		Short: "Generate hexagonal artwork as SVG",
-		Long:  "hexgrid generates hexagonal circuit-board, PCB, motherboard, routed-board, district-map, isometric-city, night-street, control-console, exploded-machine, Truchet-tile, drainage-network, dendrite, data-vault, sigil, processor-core, dragon, honeycomb, topographic-map, landscape, fractured-substrate, ruptured-line, wavefront-interference, and network-outbreak artwork as SVG files. It can also render a design as a photo of a lit screen.",
+		Long:  "hexgrid generates hexagonal circuit-board, PCB, motherboard, routed-board, district-map, isometric-city, night-street, control-console, exploded-machine, Truchet-tile, drainage-network, dendrite, data-vault, sigil, processor-core, dragon, honeycomb, topographic-map, landscape, fractured-substrate, ruptured-line, containment-machine, particle-collision, wavefront-interference, and network-outbreak artwork as SVG files. It can also render a design as a photo of a lit screen.",
 		// Cobra would otherwise print the flag list when generation or file
 		// output fails.
 		SilenceUsage:      true,
@@ -71,6 +73,8 @@ func newRootCommand() *cobra.Command {
 		landscapecmd.NewCommand(),
 		faultcmd.NewCommand(),
 		rupturecmd.NewCommand(),
+		containmentcmd.NewCommand(),
+		collisioncmd.NewCommand(),
 		pulsecmd.NewCommand(),
 		viruscmd.NewCommand(),
 		screencmd.NewCommand(),

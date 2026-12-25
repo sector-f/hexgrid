@@ -79,6 +79,10 @@ var generatorCategories = []generatorCategory{
 		{Name: "rupture", Title: "Rupture", Color: "#ff5a4d", Description: "Calm, parallel lines cross the whole canvas until something breaks through them, and the lines in its way bend, light up, and snap."},
 		{Name: "dendrite", Title: "Dendrite", Color: "#a66cff", Description: "Branching trees grow out from their roots and look like lightning, coral, roots, or nerve cells."},
 	}},
+	{Label: "Laboratory", Generators: []generatorPage{
+		{Name: "containment", Title: "Containment", Color: "#ff5fa6", Description: "A strict machine points inward from all six sides at a creature or a crystal in the middle, and nothing touches it."},
+		{Name: "collision", Title: "Collision", Color: "#35d6ee", Description: "Two particles collide inside a detector, tracks fly out from the middle, and bars on the wall show how much energy arrives there."},
+	}},
 	{Label: "Terrain", Generators: []generatorPage{
 		{Name: "contour", Title: "Contour", Color: "#3df2ff", Description: "Rivers carve valleys into a random landscape, and the map shows its land and sea as contour lines or halftone dots."},
 		{Name: "drainage", Title: "Drainage", Color: "#4c9be8", Description: "Rain falls on random terrain and runs off the edge of the canvas in rivers, and the generator lights up the biggest ones."},

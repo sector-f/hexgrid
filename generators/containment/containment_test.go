@@ -327,6 +327,7 @@ func TestSeedsVary(t *testing.T) {
 	for seed := range int64(60) {
 		o := DefaultOptions()
 		o.Seed, o.Specimen = &seed, SpecimenAuto
+		o.Damaged = int(seed%8) - 1
 		p, err := newPicture(t.Context(), o)
 		if err != nil {
 			t.Fatal(err)
@@ -336,7 +337,30 @@ func TestSeedsVary(t *testing.T) {
 			t.Errorf("seed %d gives %d layers, want at most %d", seed, n, maxLayers)
 		}
 	}
-	if len(specimens) != 4 || len(magnets) != 2 || len(damaged) != 2 {
+	if len(specimens) != 4 || len(magnets) != 2 || len(damaged) != Sections+1 {
 		t.Errorf("60 seeds give the specimens %v, magnets %v, and damaged sections %v", specimens, magnets, damaged)
 	}
+}
+
+// TestLinesStopAtTheFrontHexagon checks that the largest hexagon at the end of a line is
+// in front of the others, because the editor stops the line at the front one.
+func TestLinesStopAtTheFrontHexagon(t *testing.T) {
+	each(t, func(t *testing.T, p *picture) {
+		front := map[hexgrid.GridPosition]float64{}
+		layers := p.scene("").Layers
+		for _, layer := range layers {
+			for _, c := range layer.Components {
+				if !c.Hidden {
+					front[c.Position] = c.RadiusScale
+				}
+			}
+		}
+		for _, layer := range layers {
+			for _, c := range layer.Components {
+				if c.Hidden && front[c.Position] != c.RadiusScale {
+					t.Errorf("a line stops at a hexagon of the size %g at %v, but the front one has the size %g", c.RadiusScale, c.Position, front[c.Position])
+				}
+			}
+		}
+	})
 }

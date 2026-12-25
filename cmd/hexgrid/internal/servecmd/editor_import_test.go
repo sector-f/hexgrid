@@ -17,7 +17,9 @@ import (
 	"github.com/sector-f/hexgrid/generators/breakout"
 	"github.com/sector-f/hexgrid/generators/circuit"
 	"github.com/sector-f/hexgrid/generators/city"
+	"github.com/sector-f/hexgrid/generators/collision"
 	"github.com/sector-f/hexgrid/generators/console"
+	"github.com/sector-f/hexgrid/generators/containment"
 	"github.com/sector-f/hexgrid/generators/contour"
 	"github.com/sector-f/hexgrid/generators/core"
 	"github.com/sector-f/hexgrid/generators/dendrite"
@@ -93,6 +95,16 @@ func defaultScenes() map[string]func() (hexgrid.Scene, error) {
 			o := rupture.DefaultOptions()
 			o.Seed = &seed
 			return rupture.GenerateScene(ctx, o)
+		},
+		"containment": func() (hexgrid.Scene, error) {
+			o := containment.DefaultOptions()
+			o.Seed = &seed
+			return containment.GenerateScene(ctx, o)
+		},
+		"collision": func() (hexgrid.Scene, error) {
+			o := collision.DefaultOptions()
+			o.Seed = &seed
+			return collision.GenerateScene(ctx, o)
 		},
 		"stack": func() (hexgrid.Scene, error) {
 			o := stack.DefaultOptions()

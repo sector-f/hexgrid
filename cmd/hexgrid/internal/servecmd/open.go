@@ -11,7 +11,9 @@ import (
 	"github.com/sector-f/hexgrid/generators/breakout"
 	"github.com/sector-f/hexgrid/generators/circuit"
 	"github.com/sector-f/hexgrid/generators/city"
+	"github.com/sector-f/hexgrid/generators/collision"
 	"github.com/sector-f/hexgrid/generators/console"
+	"github.com/sector-f/hexgrid/generators/containment"
 	"github.com/sector-f/hexgrid/generators/contour"
 	"github.com/sector-f/hexgrid/generators/core"
 	"github.com/sector-f/hexgrid/generators/dendrite"
@@ -58,6 +60,8 @@ var settingsReaders = map[string]settingsReader{
 	"motherboard": settingsReaderFor("motherboard", motherboard.OptionsFromMetadata, motherboard.ErrAlgorithmVersionMismatch, newMotherboardRequest),
 	"pcb":         settingsReaderFor("pcb", pcb.OptionsFromMetadata, pcb.ErrAlgorithmVersionMismatch, newPCBRequest),
 	"rupture":     settingsReaderFor("rupture", rupture.OptionsFromMetadata, rupture.ErrAlgorithmVersionMismatch, newRuptureRequest),
+	"containment": settingsReaderFor("containment", containment.OptionsFromMetadata, containment.ErrAlgorithmVersionMismatch, newContainmentRequest),
+	"collision":   settingsReaderFor("collision", collision.OptionsFromMetadata, collision.ErrAlgorithmVersionMismatch, newCollisionRequest),
 	"pulse":       settingsReaderFor("pulse", pulse.OptionsFromMetadata, pulse.ErrAlgorithmVersionMismatch, newPulseRequest),
 	"serpent":     settingsReaderFor("serpent", serpent.OptionsFromMetadata, serpent.ErrAlgorithmVersionMismatch, newSerpentRequest),
 	"sigil":       settingsReaderFor("sigil", sigil.OptionsFromMetadata, sigil.ErrAlgorithmVersionMismatch, newSigilRequest),

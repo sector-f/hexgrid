@@ -228,6 +228,31 @@ func TestDotsKeepTheirDistance(t *testing.T) {
 	})
 }
 
+// TestBrightLinesLeaveInThreeDirections checks that the hot tracks and the curl leave the
+// middle in three directions at most.
+func TestBrightLinesLeaveInThreeDirections(t *testing.T) {
+	curls := 0
+	each(t, func(t *testing.T, p *picture) {
+		directions := map[int]bool{}
+		for s := range p.tracks {
+			if p.isHot(s) {
+				directions[s.section] = true
+			}
+		}
+		n := len(directions)
+		if p.curled {
+			curls++
+			n++
+		}
+		if n > 3 {
+			t.Errorf("bright lines leave in %d directions", n)
+		}
+	})
+	if curls == 0 {
+		t.Error("no picture has a curl")
+	}
+}
+
 // TestCurlIsWhole checks that the curl fits inside the wall in every direction.
 func TestCurlIsWhole(t *testing.T) {
 	each(t, func(t *testing.T, p *picture) {
@@ -245,6 +270,27 @@ func TestCurlIsWhole(t *testing.T) {
 			}
 		}
 	})
+}
+
+// TestFirstJetHasRoom checks that every default picture has a hot bar.
+func TestFirstJetHasRoom(t *testing.T) {
+	for seed := range int64(100) {
+		o := DefaultOptions()
+		o.Seed = &seed
+		p, err := newPicture(t.Context(), o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		hot := 0
+		for _, s := range p.spots {
+			if p.isHot(s) {
+				hot++
+			}
+		}
+		if hot == 0 {
+			t.Errorf("seed %d has no hot bar", seed)
+		}
+	}
 }
 
 func TestJets(t *testing.T) {
@@ -269,4 +315,27 @@ func TestJets(t *testing.T) {
 	if len(counts) != MaxJets {
 		t.Errorf("the seeds give the numbers of jets %v, want 1 to %d", counts, MaxJets)
 	}
+}
+
+// TestLinesStopAtTheFrontHexagon checks that the largest hexagon at the end of a line is
+// in front of the others, because the editor stops the line at the front one.
+func TestLinesStopAtTheFrontHexagon(t *testing.T) {
+	each(t, func(t *testing.T, p *picture) {
+		front := map[hexgrid.GridPosition]float64{}
+		layers := p.scene("").Layers
+		for _, layer := range layers {
+			for _, c := range layer.Components {
+				if !c.Hidden {
+					front[c.Position] = c.RadiusScale
+				}
+			}
+		}
+		for _, layer := range layers {
+			for _, c := range layer.Components {
+				if c.Hidden && front[c.Position] != c.RadiusScale {
+					t.Errorf("a line stops at a hexagon of the size %g at %v, but the front one has the size %g", c.RadiusScale, c.Position, front[c.Position])
+				}
+			}
+		}
+	})
 }

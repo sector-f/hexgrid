@@ -44,6 +44,22 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
+		"containment": func() (genopts.Canvas, error) {
+			r, err := decodeContainmentRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
+		"collision": func() (genopts.Canvas, error) {
+			r, err := decodeCollisionRequest(strings.NewReader(body))
+			if err != nil {
+				return genopts.Canvas{}, err
+			}
+			o, err := r.options()
+			return o.Canvas, err
+		},
 		"console": func() (genopts.Canvas, error) {
 			r, err := decodeConsoleRequest(strings.NewReader(body))
 			if err != nil {

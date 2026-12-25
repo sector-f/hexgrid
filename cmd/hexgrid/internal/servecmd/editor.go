@@ -36,7 +36,7 @@ const (
 	maxEditorComponents  = 10_000
 	maxEditorTraces      = 10_000
 	maxEditorLines       = 8
-	maxEditorRadiusScale = 100
+	maxEditorRadiusScale = 1000
 	maxEditorLayerName   = 64
 	maxEditorLabelText   = 256
 	maxEditorFontFamily  = 256

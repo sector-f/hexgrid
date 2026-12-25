@@ -117,6 +117,16 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', grid: 'gridColor' }",
 		},
 		{
+			path:    "/containment",
+			presets: containmentColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', grid: 'gridColor' }",
+		},
+		{
+			path:    "/collision",
+			presets: collisionColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', grid: 'gridColor' }",
+		},
+		{
 			path:    "/console",
 			presets: consoleColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",

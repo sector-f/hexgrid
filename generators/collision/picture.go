@@ -17,10 +17,14 @@ const (
 	// barGap is the distance from the wall to the first cell of a bar, in pitches, and
 	// cellSize is the size of the cells, which are 2 pitches apart.
 	barGap, cellSize = 4, 1.45
+	// edgeMargin is how far the bars stay away from the edge of the canvas, in pitches.
+	edgeMargin = 2.5
 	// borderMargin is how far the bars stay away from the borders of their section.
 	borderMargin = 1
 	// vertexSize is the size of the hexagon in the middle.
 	vertexSize = 7
+	// maxCurlJets is the largest number of jets in a picture with a curl.
+	maxCurlJets = MaxJets - 1
 	// hotShare is where the hot part of a bar begins, as a share of the greatest height.
 	hotShare = 0.42
 )
@@ -52,6 +56,8 @@ type picture struct {
 	// tracks holds the paths of the tracks, and hits counts the dots on them.
 	tracks map[spot][]sixfold.Point
 	dots   []sixfold.Point
+	// curled reports whether the picture has a curl.
+	curled bool
 }
 
 func newPicture(ctx context.Context, o Options) (*picture, error) {
@@ -96,15 +102,40 @@ func (p *picture) aim(rng *rand.Rand) {
 	if p.o.Jets != 0 {
 		count = p.o.Jets
 	}
-	first := within(rng, 0, 2*math.Pi)
+	// The first jet aims where its bars have room. The others have fixed angles to it.
+	first, most := 0.0, -1
+	for range 12 {
+		angle := within(rng, 0, 2*math.Pi)
+		if room := min(p.room(angle), p.tallest); room > most {
+			first, most = angle, room
+		}
+	}
 	for i := range count {
-		j := jet{angle: first + 2*math.Pi*float64(i)/float64(count) + within(rng, -0.35, 0.35), width: within(rng, 0.1, 0.32), power: within(rng, 0.45, 1)}
+		j := jet{angle: first + 2*math.Pi*float64(i)/float64(count) + within(rng, -0.35, 0.35)*min(1, float64(i)), width: within(rng, 0.1, 0.32), power: within(rng, 0.45, 1)}
 		if i == 0 {
 			j.power = 1
 		}
 		p.jets = append(p.jets, j)
 		p.hot[p.section(j)] = true
 	}
+}
+
+// room returns how many cells a bar in the direction of an angle can have.
+func (p *picture) room(angle float64) int {
+	section := p.section(jet{angle: angle})
+	step := sixfold.Directions[section]
+	off := math.Remainder(angle-math.Atan2(step.Y(), step.X()), 2*math.Pi)
+	channel := int(math.Round(math.Tan(off) * float64(p.wall) / (math.Sqrt(3) / 2)))
+	cells := 0
+	for p.fits(spot{section, channel}, cells) {
+		cells++
+	}
+	return cells
+}
+
+// fits reports whether a cell of a bar is on the canvas and not too close to its edge.
+func (p *picture) fits(s spot, cell int) bool {
+	return p.o.inside(sixfold.Channel(s.section, s.channel, p.wall+barGap+2*cell), edgeMargin*p.o.Pitch)
 }
 
 // section returns the section at which a jet aims.
@@ -157,10 +188,9 @@ func (p *picture) drawBars() {
 		if !p.hot[s.section] {
 			cells = min(cells, p.hotFrom())
 		}
+		// The bars stay whole.
 		for i := range cells + 1 {
-			at := sixfold.Channel(s.section, s.channel, p.wall+barGap+2*i)
-			// The bars end before the edge of the canvas, so that they stay whole.
-			if !p.o.inside(at, 0.8*p.o.Pitch) {
+			if !p.fits(s, i) {
 				cells = i
 				break
 			}
@@ -180,7 +210,7 @@ func (p *picture) drawBars() {
 			}
 			p.Solid(partDepth, ink, sixfold.Channel(s.section, s.channel, p.wall+barGap+2*i), cellSize, p.light.Bars)
 		}
-		if at := sixfold.Channel(s.section, s.channel, p.wall+barGap+2*cells); cells > 2 && p.o.inside(at, 0.8*p.o.Pitch) {
+		if at := sixfold.Channel(s.section, s.channel, p.wall+barGap+2*cells); cells > 2 && p.fits(s, cells) {
 			p.Outline(partDepth, sixfold.Ink{Color: baseColor, Shade: sixfold.Faint}, at, cellSize, p.light.Bars)
 		}
 	}
@@ -276,7 +306,8 @@ func (p *picture) hits(path []sixfold.Point, color int, shade sixfold.Shade, lig
 func (p *picture) drawCurl() {
 	rng := stageRand(*p.o.Seed, stageCurl)
 	longest, order := 8+rng.Intn(max(1, p.wall/4)), rng.Perm(2*sections)
-	if !p.o.Curl {
+	// Bright lines leave the middle in three directions at most, so that it stays calm.
+	if !p.o.Curl || len(p.jets) > maxCurlJets {
 		return
 	}
 	hot := map[sixfold.Point]bool{}
@@ -301,6 +332,7 @@ func (p *picture) drawCurl() {
 			best, least = path, touches
 		}
 	}
+	p.curled = true
 	p.Line(hotDepth, sixfold.Ink{Color: accentColor, Shade: sixfold.Lit}, best, 1, p.light.HotTracks)
 	p.Solid(dotDepth, sixfold.Ink{Color: accentColor, Shade: sixfold.Bright}, best[len(best)-1], 1.2, p.light.HotTracks)
 }

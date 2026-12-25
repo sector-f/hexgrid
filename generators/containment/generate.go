@@ -98,11 +98,12 @@ const (
 	accentColor
 )
 
-// The depths of the parts of the picture, from back to front.
+// The depths of the parts of the picture, from back to front. An outline is in front of
+// what is inside it, because the editor stops a line at the front hexagon at its end.
 const (
 	ringDepth = iota
-	lineDepth
 	coreDepth
+	lineDepth
 )
 
 // picture is a finished picture.

@@ -136,6 +136,15 @@ dark='#0b0b16'
   --pitch 0.09 --trace-stroke-width 0.016 --accent-glow --accent-glow-blur-radius 0.03 \
   -o rupture.svg
 
+./hexgrid containment --seed 6 -W 10 -H 6 --background "$dark" \
+  --size 0.75 --trace-stroke-width 0.014 --accent-glow --accent-glow-blur-radius 0.03 \
+  --base-color '#8f5cff' --accent-color '#ffc23a' --second-color '#ff3fa4' \
+  -o containment.svg
+
+./hexgrid collision --seed 8 -W 10 -H 6 --background "$dark" \
+  --trace-stroke-width 0.014 --accent-glow --accent-glow-blur-radius 0.03 \
+  -o collision.svg
+
 # The virus card uses a larger pitch than the default, so that its devices
 # are large enough to read on a small card. Its labels name a specific font,
 # because Fontconfig resolves the default family, monospace, to a different

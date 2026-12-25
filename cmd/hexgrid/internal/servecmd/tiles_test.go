@@ -14,7 +14,7 @@ import (
 // result.
 func TestEveryPageOffersTheTiles(t *testing.T) {
 	for _, generator := range []string{
-		"breakout", "circuit", "city", "console", "contour", "core", "dendrite", "district", "drainage", "fault", "hive", "kowloon",
+		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "hive", "kowloon",
 		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus",
 	} {
 		t.Run(generator, func(t *testing.T) {

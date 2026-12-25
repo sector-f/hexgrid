@@ -54,7 +54,8 @@ type Options struct {
 	// BarHeight is about how high the tallest bars can be, as a share of the shorter side
 	// of the canvas, from 0 to 0.6. The seed makes them up to a quarter higher or lower.
 	BarHeight float64
-	// Curl draws a track that curls up inside the detector.
+	// Curl draws a track that curls up inside the detector. A picture with three jets has
+	// none, because its middle would be too crowded.
 	Curl bool
 	// Chambers is the number of rows of faint hexagons outside of the wall, up to
 	// MaxChambers.
