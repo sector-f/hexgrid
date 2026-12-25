@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 	"github.com/sector-f/hexgrid/internal/latticepath"
 )
@@ -265,6 +266,8 @@ func (b *board) placeChips(count int, rng *rand.Rand) {
 		taken = append(taken, c.bracket...)
 		taken = append(taken, c.pins...)
 	}
+	// center is the lattice position 0, 0.
+	center := gridgeom.Cell{Center: geometry.Point{X: b.o.Width / 2, Y: b.o.Height / 2}}
 	outline := b.o.Outline()
 	fits := func(c gridgeom.Cell, size int) bool {
 		p := pos{Q: c.Q, R: c.R}
@@ -284,19 +287,35 @@ func (b *board) placeChips(count int, rng *rand.Rand) {
 			if i == 0 {
 				// The first chip is one of the larger ones.
 				size = max(size, (b.o.MinChipSize+b.o.MaxChipSize+1)/2)
+				if b.o.CenterChip && count > 1 {
+					size = b.o.MaxChipSize
+				}
 			}
 		search:
 			for ; size >= b.o.MinChipSize; size-- {
+				centered := b.o.CenterChip && len(b.chips) == 0
+				if centered && !fits(center, size) {
+					continue
+				}
+				// A centered chip uses the random numbers of its other place as well, so
+				// that it has the same branches there.
 				if b.o.Reach > 0 {
 					c, ok := b.spread(rng, func(c gridgeom.Cell) bool { return fits(c, size) })
+					if centered {
+						c, ok = center, true
+					}
 					if ok {
 						b.chips = append(b.chips, chip{pos{Q: c.Q, R: c.R}, size})
 						break
 					}
 					continue
 				}
-				for range tries {
-					if c := b.cells[rng.Intn(len(b.cells))]; fits(c, size) {
+				for try := range tries {
+					c := b.cells[rng.Intn(len(b.cells))]
+					if fits(c, size) || centered && try == tries-1 {
+						if centered {
+							c = center
+						}
 						b.chips = append(b.chips, chip{pos{Q: c.Q, R: c.R}, size})
 						break search
 					}

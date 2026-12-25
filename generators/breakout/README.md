@@ -26,7 +26,7 @@ Then it routes the pads one at a time. Each trace looks for the cheapest way to 
 
 The number of parallel traces in a bundle grows with the number of pads that it leads to: a bundle has one trace for up to 3 pads, two for up to 15, three for up to 63, and four for more. In rare cases, a pad has no way out, and the generator removes it.
 
-With `--reach`, the branches stop growing at a distance from their chip, so that each chip has a tree with empty space around it. The first chip lies near the middle, and the others spread out around it. Each of these chips has five or six branches, and there are no connectors.
+With `--reach`, the branches stop growing at a distance from their chip, so that each chip has a tree with empty space around it. The first chip lies near the middle, or exactly there with `--center-chip`, and the others spread out around it. Each of these chips has five or six branches, and there are no connectors.
 
 At the end, the generator chooses some of the branches and draws them in the accent color, as if they carried a signal.
 
@@ -45,7 +45,8 @@ These options suit boards with short trees:
 
 | Flag | Default | Effect |
 | --- | --- | --- |
-| `--reach` | `0` | Sets about how far the branches grow, as a share of the shorter side of the canvas, from 0.05 to 1. With 0, they fill the board. |
+| `--reach` | `0` | Sets about how far the branches grow, as a share of the shorter side of the canvas, from 0.05 to 3. With 0, they fill the board. On a tall or wide canvas, the branches need more than 1 to get to all edges: about 1.6 suits a poster. |
+| `--center-chip` | off | Puts the first chip at the center of the canvas. If there are several chips, it is the largest one, and the others lie around it. |
 | `--filled-chips` | off | Fills the chips with lit cells, and fills the junctions. |
 | `--ring-count` | `0` | Draws up to 12 large rings around the first chip, in a darker shade of the accent color. |
 | `--scatter` | `0` | Scatters small hexagons in the empty parts of the board, from 0 to 1. |

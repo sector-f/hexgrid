@@ -22,8 +22,9 @@ const (
 	minSpacingLimit, maxSpacingLimit = 3, 12
 	// maxLineLimit is the largest number of parallel traces in a bundle.
 	maxLineLimit = 5
-	// minReach is the shortest reach.
+	// minReach is the shortest reach, and maxReach is the longest one.
 	minReach = 0.05
+	maxReach = 3
 	// maxRingCount is the largest number of rings. Each ring is a layer of the scene.
 	maxRingCount = 12
 )
@@ -78,10 +79,13 @@ type Options struct {
 	// zero values, so that the metadata of the older pictures does not change.
 
 	// Reach is about how far the branches grow from a chip, as a share of the shorter
-	// side of the canvas, from 0.05 to 1. With 0, they grow until they reach the edges
+	// side of the canvas, from 0.05 to 3. With 0, they grow until they reach the edges
 	// of the board. With a reach, five or six sides of each chip have a branch, the
 	// first chip lies near the middle, and the board has no connectors.
 	Reach float64 `json:",omitzero"`
+	// CenterChip puts the first chip at the center of the canvas. If there are
+	// several chips, it is the largest one, and the others lie around it.
+	CenterChip bool `json:",omitzero"`
 	// FilledChips fills the chips with lit cells instead of drawing two more
 	// outlines inside them. It also fills the junctions.
 	FilledChips bool `json:",omitzero"`
@@ -198,8 +202,8 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, fmt.Errorf("ring count must be between 0 and %d", maxRingCount)
 	}
 	// The negated comparison also rejects NaN.
-	if o.Reach != 0 && !(minReach <= o.Reach && o.Reach <= 1) {
-		return o, fmt.Errorf("reach must be 0 or between %g and 1", minReach)
+	if o.Reach != 0 && !(minReach <= o.Reach && o.Reach <= maxReach) {
+		return o, fmt.Errorf("reach must be 0 or between %g and %d", minReach, maxReach)
 	}
 	if o.MaxTraceLines < 1 || o.MaxTraceLines > maxLineLimit {
 		return o, fmt.Errorf("maximum trace lines must be between 1 and %d", maxLineLimit)

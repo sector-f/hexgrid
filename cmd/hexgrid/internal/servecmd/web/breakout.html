@@ -32,12 +32,12 @@
         <div class="section-title">Layout</div>
         <div class="fields">
           <div class="field full"><label for="layoutPreset">Use a layout</label><select id="layoutPreset"><option value="" selected>Choose a layout…</option><option value="board">Full board</option><option value="tree">One short tree</option><option value="trees">Several short trees</option></select></div>
-          <div class="field"><label for="reach">Reach (0 = whole board)</label><input id="reach" name="Reach" type="number" min="0" max="1" step="0.05" required></div>
+          <div class="field"><label for="reach">Reach (0 = whole board)</label><input id="reach" name="Reach" type="number" min="0" max="3" step="0.05" required></div>
           <div class="field"><label for="ringCount">Rings</label><input id="ringCount" name="RingCount" type="number" min="0" max="12" step="1" required></div>
           <div class="field"><label for="scatter">Scattered hexagons</label><input id="scatter" name="Scatter" type="number" min="0" max="1" step="0.05" required></div>
           <div class="field check-field"><input id="filledChips" name="FilledChips" type="checkbox"><label for="filledChips">Fill the chips with cells</label></div>
         </div>
-        <div class="hint">Choosing a layout replaces the settings in this section and those of the chips, connectors, pads, and routes. It keeps the colors. The reach is about how far the branches grow from a chip, as a share of the shorter side of the canvas. With a reach, the board has no connectors. The rings surround the first chip, and like the scattered hexagons, they have a darker shade of the signal color.</div>
+        <div class="hint">Choosing a layout replaces the settings in this section and those of the chips, connectors, pads, and routes. It keeps the colors, and whether the first chip is centered. The reach is about how far the branches grow from a chip, as a share of the shorter side of the canvas. On a tall or wide canvas, the branches need a reach of more than 1 to get to all edges. With a reach, the board has no connectors. The rings surround the first chip, and like the scattered hexagons, they have a darker shade of the signal color.</div>
 
         <div class="section-title">Canvas and appearance</div>
         <div class="fields">
@@ -54,9 +54,10 @@
           <div class="field"><label for="maxChips">Maximum chips</label><input id="maxChips" name="MaxChips" type="number" min="1" max="100" step="1" required></div>
           <div class="field"><label for="minChipSize">Smallest chip (steps)</label><input id="minChipSize" name="MinChipSize" type="number" min="2" max="30" step="1" required></div>
           <div class="field"><label for="maxChipSize">Largest chip (steps)</label><input id="maxChipSize" name="MaxChipSize" type="number" min="2" max="30" step="1" required></div>
+          <div class="field full check-field"><input id="centerChip" name="CenterChip" type="checkbox"><label for="centerChip">Center the first chip</label></div>
           <div class="field full"><label for="connectorCount">Connectors</label><input id="connectorCount" name="ConnectorCount" type="number" min="0" max="50" step="1" required></div>
         </div>
-        <div class="hint">The seed chooses the number of chips within the range, and the board has fewer if there is no room. With one or two chips, each branch grows into a huge tree. One step is the grid pitch, and the size of a chip is the distance from its center to its sides. The connectors lie along the top and the bottom, or along the left and the right if the hexagons have a flat top.</div>
+        <div class="hint">The seed chooses the number of chips within the range, and the board has fewer if there is no room. With one or two chips, each branch grows into a huge tree. If you center the first chip and there are several, it is the largest one, and the others lie around it. One step is the grid pitch, and the size of a chip is the distance from its center to its sides. The connectors lie along the top and the bottom, or along the left and the right if the hexagons have a flat top.</div>
 
         <div class="section-title">Pads</div>
         <div class="fields">

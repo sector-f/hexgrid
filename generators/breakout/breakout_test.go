@@ -113,7 +113,7 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"wander is not a number", func(o *Options) { o.Wander = math.NaN() }},
 		{"negative accent share", func(o *Options) { o.AccentShare = -0.1 }},
 		{"tiny reach", func(o *Options) { o.Reach = 0.01 }},
-		{"reach above one", func(o *Options) { o.Reach = 1.1 }},
+		{"reach above three", func(o *Options) { o.Reach = 3.1 }},
 		{"reach is not a number", func(o *Options) { o.Reach = math.NaN() }},
 		{"negative rings", func(o *Options) { o.RingCount = -1 }},
 		{"too many rings", func(o *Options) { o.RingCount = maxRingCount + 1 }},

@@ -42,6 +42,7 @@ type breakoutRequest struct {
 	// The next fields hold the options for boards with short branches, which JSON
 	// also leaves out when they are zero. options copies them into Options.
 	Reach       float64
+	CenterChip  bool
 	FilledChips bool
 	RingCount   int
 	Scatter     float64
@@ -61,7 +62,8 @@ func defaultBreakoutRequest() breakoutRequest { return newBreakoutRequest(breako
 // newBreakoutRequest returns the request that describes o.
 func newBreakoutRequest(o breakout.Options) breakoutRequest {
 	request := breakoutRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
-	request.Reach, request.FilledChips, request.RingCount, request.Scatter = o.Reach, o.FilledChips, o.RingCount, o.Scatter
+	request.Reach, request.CenterChip = o.Reach, o.CenterChip
+	request.FilledChips, request.RingCount, request.Scatter = o.FilledChips, o.RingCount, o.Scatter
 	request.Seed, request.SeedSet = seedText(o.Seed)
 	return request
 }
@@ -107,7 +109,8 @@ func (r breakoutRequest) options() (breakout.Options, error) {
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.FrameOptions = r.frameOptions.options()
 	options.TileDamage = r.TileDamage
-	options.Reach, options.FilledChips, options.RingCount, options.Scatter = r.Reach, r.FilledChips, r.RingCount, r.Scatter
+	options.Reach, options.CenterChip = r.Reach, r.CenterChip
+	options.FilledChips, options.RingCount, options.Scatter = r.FilledChips, r.RingCount, r.Scatter
 	if err := checkPalette(options.Palette); err != nil {
 		return breakout.Options{}, err
 	}

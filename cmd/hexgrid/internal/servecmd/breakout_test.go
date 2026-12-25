@@ -130,7 +130,7 @@ func TestBreakoutRequestMapsToOptions(t *testing.T) {
 
 func TestBreakoutRequestKeepsShortTrees(t *testing.T) {
 	want := breakout.DefaultOptions()
-	want.Reach, want.FilledChips, want.RingCount, want.Scatter = 0.3, true, 4, 0.6
+	want.Reach, want.CenterChip, want.FilledChips, want.RingCount, want.Scatter = 1.3, true, true, 4, 0.6
 	want.Seed = new(int64(5))
 	body, err := json.Marshal(newBreakoutRequest(want))
 	if err != nil {

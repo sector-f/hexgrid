@@ -205,7 +205,8 @@ Draws a circuit board whose traces branch out from a few chips. See the [breakou
 | `--wander` | `0.5` | How much the traces wander on their way, from 0 to 1. |
 | `--max-trace-lines` | `4` | Largest number of parallel traces in a bundle, from 1 to 5. |
 | `--accent-share` | `0.2` | Approximate share of the pads that connect to an accent-colored branch, from 0 to 1. |
-| `--reach` | `0` | About how far the branches grow from a chip, as a share of the shorter side of the canvas, from 0.05 to 1. With 0, they fill the board. With a reach, the board has no connectors. |
+| `--reach` | `0` | About how far the branches grow from a chip, as a share of the shorter side of the canvas, from 0.05 to 3. With 0, they fill the board. On a tall or wide canvas, the branches need more than 1 to get to all edges. With a reach, the board has no connectors. |
+| `--center-chip` | `false` | Puts the first chip at the center of the canvas. If there are several chips, it is the largest one. |
 | `--filled-chips` | `false` | Fills the chips and the junctions with light. |
 | `--ring-count` | `0` | Number of large rings around the first chip, from 0 to 12. |
 | `--scatter` | `0` | How many small hexagons lie in the empty parts of the board, from 0 to 1. |

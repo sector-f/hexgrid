@@ -65,6 +65,11 @@ func TestOutputHashesGolden(t *testing.T) {
 			o.MinPadSpacing, o.MaxPadSpacing = 4, 6
 			o.Reach, o.RingCount, o.Scatter = 0.25, 3, 1
 		}},
+		{"centered", func(o *Options) {
+			o.Width, o.Height, o.MinPadSpacing, o.MaxPadSpacing = 6, 9, 4, 6
+			o.MinChips, o.MaxChips = 1, 3
+			o.Reach, o.CenterChip = 1.6, true
+		}},
 	}
 
 	for _, set := range optionSets {

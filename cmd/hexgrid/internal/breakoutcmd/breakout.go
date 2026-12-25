@@ -55,7 +55,8 @@ func bindBreakoutFlags(flags *pflag.FlagSet) *breakoutFlags {
 	flags.IntVar(&opts.MaxTraceLines, "max-trace-lines", opts.MaxTraceLines, "Largest number of parallel traces in a bundle (1-5).")
 	flags.Float64Var(&opts.AccentShare, "accent-share", opts.AccentShare, "Approximate share of the pads that connect to an accent-colored branch, from 0 to 1.")
 
-	flags.Float64Var(&opts.Reach, "reach", opts.Reach, "About how far the branches grow from a chip, as a share of the shorter side of the canvas, from 0.05 to 1, or 0 to fill the board. With a reach, the board has no connectors.")
+	flags.Float64Var(&opts.Reach, "reach", opts.Reach, "About how far the branches grow from a chip, as a share of the shorter side of the canvas, from 0.05 to 3, or 0 to fill the board. On a tall or wide canvas, the branches need more than 1 to reach all edges. With a reach, the board has no connectors.")
+	flags.BoolVar(&opts.CenterChip, "center-chip", opts.CenterChip, "Put the first chip at the center of the canvas. If there are several chips, it is the largest one.")
 	flags.BoolVar(&opts.FilledChips, "filled-chips", opts.FilledChips, "Fill the chips with lit cells.")
 	flags.IntVar(&opts.RingCount, "ring-count", opts.RingCount, "Number of large rings around the first chip, in a darker shade of the accent color (0-12).")
 	flags.Float64Var(&opts.Scatter, "scatter", opts.Scatter, "How many small hexagons lie in the empty parts of the board, from 0 to 1.")

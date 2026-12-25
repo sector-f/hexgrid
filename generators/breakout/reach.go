@@ -28,6 +28,7 @@ func (b *board) limbs(rng *rand.Rand) map[pos]bool {
 	if reach == 0 {
 		return nil
 	}
+	short := min(b.o.Width, b.o.Height) / b.o.Pitch
 	near := map[pos]bool{}
 	mark := func(p pos, w int) {
 		for q := -w; q <= w; q++ {
@@ -45,8 +46,10 @@ func (b *board) limbs(rng *rand.Rand) map[pos]bool {
 				continue
 			}
 			length := int(float64(reach) * (0.65 + 0.5*rng.Float64()))
+			// A limb that is longer than the canvas has no larger gaps between its spurs.
+			gap := max(1, min(length, int(1.15*short))/6)
 			heading, hand := side, 1+4*rng.Intn(2)
-			next := 3 + rng.Intn(max(1, length/6))
+			next := 3 + rng.Intn(gap)
 			for i := range length {
 				if i%5 == 4 {
 					heading = (side + rng.Intn(3) + 5) % 6
@@ -63,7 +66,7 @@ func (b *board) limbs(rng *rand.Rand) map[pos]bool {
 					mark(spur, wide)
 				}
 				hand = 6 - hand
-				next = i + 3 + rng.Intn(max(1, length/6))
+				next = i + 3 + rng.Intn(gap)
 			}
 		}
 	}
@@ -83,7 +86,8 @@ const (
 // branch gets one. anchor removes the surroundings of the traces from near, which holds
 // the positions for the other pads.
 func (b *board) anchor(near map[pos]bool, rng *rand.Rand) {
-	reach := b.o.reach()
+	// A straight trace that crosses the whole canvas would look out of place.
+	reach := min(b.o.reach(), int(min(b.o.Width, b.o.Height)/b.o.Pitch))
 	taken := map[pos]bool{}
 	for i, c := range b.chips {
 		for side := range sidesPerChip {
