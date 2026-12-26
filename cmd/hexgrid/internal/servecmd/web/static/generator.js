@@ -74,7 +74,9 @@ export function createGeneratorPage(page) {
   // shown holds the options of the current image.
   let shown = null;
   // carried holds the settings of an opened SVG that have no input. The command line
-  // can set some options that the pages do not show.
+  // can set some options that the pages do not show. It leaves out those with their
+  // default values, which the server fills in. The same design therefore always has the
+  // same settings, whether the user opened, restored, or made it.
   let carried = {};
   // changedInput is the input that the user changed last since the last image.
   let changedInput = null;
@@ -198,7 +200,10 @@ export function createGeneratorPage(page) {
     for (const input of inputs) if (input.type === 'color' && options[input.name] === '') input.value = base.value;
     const shownNames = new Set(optionInputs.map(input => input.name.split('.')[0]));
     // Settings that the browser saved can have a field that no longer exists.
-    carried = Object.fromEntries(Object.entries(options).filter(([name]) => !shownNames.has(name) && name in defaults));
+    carried = {};
+    for (const [name, value] of Object.entries(defaults)) {
+      if (name in options && !shownNames.has(name) && JSON.stringify(options[name]) !== JSON.stringify(value)) carried[name] = options[name];
+    }
     showBackground(Background);
     seedInput.value = Seed;
     frameSettings.setLabels((FrameLabels ?? []).map(label => ({ name: label.name ?? label.Name, text: label.text ?? label.Text })));

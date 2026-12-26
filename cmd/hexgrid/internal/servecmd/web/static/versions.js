@@ -41,11 +41,13 @@ const hasFields = value => value !== null && typeof value === 'object' && !Array
 
 // update returns settings that an older or newer page stored, with the fields that this
 // page has. shape holds these fields in their order. A field that the stored settings lack
-// gets its value from usual. A field that is only in usual is a setting without an input,
-// and such fields come first.
+// gets its value from usual. A field that is only in usual is a setting without an input.
+// Such fields come first, and the page has them only if they differ from usual.
 function update(stored, shape, usual) {
   const result = {};
-  for (const name of Object.keys(stored)) if (!(name in shape) && usual && name in usual) result[name] = stored[name];
+  for (const [name, value] of Object.entries(usual ?? {})) {
+    if (!(name in shape) && name in stored && JSON.stringify(stored[name]) !== JSON.stringify(value)) result[name] = stored[name];
+  }
   for (const [name, value] of Object.entries(shape)) {
     if (!(name in stored)) result[name] = usual?.[name] ?? value;
     else if (hasFields(value) && hasFields(stored[name])) result[name] = update(stored[name], value, usual?.[name]);
