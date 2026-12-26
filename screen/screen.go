@@ -59,11 +59,15 @@ type Options struct {
 	// Lines is the extra light of thin lines, which would otherwise look weak
 	// beside the lamps.
 	Lines float64
-	// MatchSmall is how much the small solid shapes that stand alone, such as the
-	// junctions of traces, look like the lines around them, from 0 to 1. With 0, the
-	// effect treats them partly as lamps, so that their middles are darker than their
-	// sides. Large shapes and groups of small ones are always lamps.
-	MatchSmall float64
+	// LineSize is the size of the largest solid shape that the effect draws like a
+	// line, which is almost white. The size of a hexagon is the distance from its center
+	// to a corner, in inches. Larger shapes are lamps, which keep their color. With 0,
+	// every solid shape is a lamp, and the middles of small ones are darker than their
+	// sides.
+	LineSize float64
+	// AllLines makes the effect draw every shape like a line, so that LineSize has no
+	// effect.
+	AllLines bool
 	// Exposure is the brightness of the lit parts.
 	Exposure float64
 	// Uneven is how much the brightness drifts across the picture, from 0 to 2.
@@ -97,6 +101,7 @@ func DefaultOptions() Options {
 		Glow:               1.25,
 		Spill:              0.55,
 		Lines:              0.9,
+		LineSize:           0.125,
 		Exposure:           1,
 		Uneven:             1,
 		Ambient:            1,
@@ -124,7 +129,7 @@ func (o Options) Validate() error {
 		{"glow", o.Glow, 100},
 		{"spill", o.Spill, 1},
 		{"lines", o.Lines, 100},
-		{"small shape match", o.MatchSmall, 1},
+		{"line size", o.LineSize, 100},
 		{"exposure", o.Exposure, 100},
 		{"uneven", o.Uneven, 2},
 		{"ambient", o.Ambient, 100},
@@ -352,7 +357,74 @@ func (r *renderer) surround() *Surroundings {
 		s.haze[c] = adjust(r.wide(coarseLight[c], 80), func(i int, v float32) float32 { return 0.1 * v * s.panel.pix[i] })
 	}
 	s.bulb = r.wide(coarseBrightness, 26)
+	s.large = r.largeShapes()
 	return s
+}
+
+// largeShapes returns a coarse picture that is 1 on the shapes that are larger than
+// LineSize and right beside them, and 0 elsewhere. It decides for a shape as a whole,
+// because a shape that is partly a lamp has a visible spot in its middle.
+func (r *renderer) largeShapes() *plane {
+	brightness := brightest(r.light)
+	// covered is the share of each pixel that is lit, however dim the light is.
+	covered := r.coarsely(func(y int, dst []float32) {
+		brightness(y, dst)
+		for x, v := range dst {
+			dst[x] = smooth(v, 0.03, 0.12)
+		}
+	})
+	if r.o.LineSize == 0 || r.o.AllLines {
+		return adjust(covered, func(int, float32) float32 { return 1 })
+	}
+
+	// In the center of a circle with the radius a, a blur with the standard deviation s
+	// leaves 1-exp(-a*a/(2*s*s)) of the light. A hexagon behaves like the circle with the
+	// same area. The blur here leaves the share core in the center of a hexagon of the
+	// size LineSize, so only larger shapes have pixels above that.
+	const core = 0.9
+	size := r.o.LineSize * coarseDPI
+	radius := size * math.Sqrt(1.5*math.Sqrt(3)/math.Pi)
+	sigma := radius / math.Sqrt(-2*math.Log(1-core))
+	w, h := covered.w, covered.h
+
+	// The cells of a solid area have narrow gaps between them. This step closes such gaps,
+	// so that the area counts as one shape.
+	r.gauss(covered, newPlane(w, h), 0.6)
+	adjust(covered, func(_ int, v float32) float32 { return smooth(v, 0.4, 0.75) })
+	blurred := r.shrink(w, h, r.blur(w, h, enlarge(covered, 1), sigma), 1)
+
+	// The area grows from the cores to the sides of their shapes. It follows the lit
+	// pixels, so it does not reach other shapes. source holds the core that each pixel
+	// belongs to, or -1.
+	source, queue := make([]int32, w*h), []int32(nil)
+	for i, v := range blurred.pix {
+		source[i] = -1
+		if v > core && covered.pix[i] > 0.5 {
+			source[i] = int32(i)
+			queue = append(queue, int32(i))
+		}
+	}
+	// A corner is farther from the core than a side. The added pixel allows for rounding.
+	reach := size + 1
+	large := newPlane(w, h)
+	for len(queue) > 0 {
+		at := queue[0]
+		queue = queue[1:]
+		x, y := int(at)%w, int(at)/w
+		fromX, fromY := int(source[at])%w, int(source[at])/w
+		for ny := max(y-1, 0); ny <= min(y+1, h-1); ny++ {
+			for nx := max(x-1, 0); nx <= min(x+1, w-1); nx++ {
+				// The pixels beside the shape belong to the area, because its sides cross them.
+				i := ny*w + nx
+				large.pix[i] = 1
+				if source[i] < 0 && covered.pix[i] > 0.5 && math.Hypot(float64(nx-fromX), float64(ny-fromY)) <= reach {
+					source[i] = source[at]
+					queue = append(queue, int32(i))
+				}
+			}
+		}
+	}
+	return large
 }
 
 // glass computes the dirt on the glass and the reflections of the room. clouds is a
@@ -406,25 +478,18 @@ func (r *renderer) emit() {
 			}
 		}
 	}
-	lamps := solidity(0.55, 0.95)
-	if match := float32(r.o.MatchSmall); match > 0 {
-		// Only a large shape has a core, and the blur reaches from there to its sides.
-		// Small shapes that are close together, such as the cells of a chip, have much
-		// light around them.
-		cores := r.blur(r.w, r.h, solidity(0.93, 0.98), 14*r.scale)
-		partly := lamps
-		lamps = func(y int, dst []float32) {
-			core, around, v := make([]float32, len(dst)), make([]float32, len(dst)), make([]float32, len(dst))
-			partly(y, dst)
-			cores(y, core)
-			bulb(y, around)
-			brightness(y, v)
-			for x := range dst {
-				if dst[x] > 0 {
-					lamp := max(min(12*core[x], 1), smooth(around[x]/v[x], 0.4, 0.55))
-					dst[x] *= 1 - match*(1-lamp)
-				}
-			}
+	large, partly := r.fine(r.around.large), solidity(0.55, 0.95)
+	lamps := func(y int, dst []float32) {
+		if r.o.AllLines {
+			clear(dst)
+			return
+		}
+		inside := make([]float32, len(dst))
+		partly(y, dst)
+		large(y, inside)
+		for x, v := range inside {
+			// The value is 1/2 at the border of the area, which lies outside of the shape.
+			dst[x] *= min(max(2*v, 0), 1)
 		}
 	}
 	rims := r.blur(r.w, r.h, lamps, 8*r.scale)

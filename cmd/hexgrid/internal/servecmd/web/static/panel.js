@@ -245,7 +245,10 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
   function sync(applyRules = () => {}) {
     for (const container of form.querySelectorAll('[data-needs]')) {
       const off = [];
-      for (let e = container; e && e !== form; e = e.parentElement.closest('[data-needs]')) off.push(isOff(document.getElementById(e.dataset.needs)));
+      for (let e = container; e && e !== form; e = e.parentElement.closest('[data-needs]')) {
+        const id = e.dataset.needs.replace(/^!/, '');
+        off.push(isOff(document.getElementById(id)) === (id === e.dataset.needs));
+      }
       for (const input of container.querySelectorAll('input, select')) {
         if (input.closest('[data-needs]') === container) input.disabled = off.includes(true);
       }

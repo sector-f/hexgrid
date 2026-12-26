@@ -87,11 +87,13 @@ type openedSettings struct {
 // back every setting of the light and of the screen.
 func TestOpenRestoresLight(t *testing.T) {
 	// change gives every number of a struct a new value that is valid for all of the
-	// settings.
+	// settings, and it turns every other setting on or off.
 	change := func(fields map[string]any) {
 		i := 0
 		for name, value := range fields {
-			if name != "DPI" {
+			if on, ok := value.(bool); ok {
+				fields[name] = !on
+			} else if name != "DPI" {
 				i++
 				fields[name] = value.(float64)/2 + 0.001*float64(i)
 			}

@@ -15,8 +15,9 @@ type Surroundings struct {
 	// o holds the settings of the picture.
 	o Options
 	// gain is how bright the screen is, unlit is 1 in the areas that give off no light,
-	// and bulb is the light around each point.
-	gain, unlit, bulb *plane
+	// bulb is the light around each point, and large is 1 on the shapes that are too
+	// large to look like lines.
+	gain, unlit, bulb, large *plane
 	// panel is 1 in the areas that give off light. Only emit uses it.
 	panel *plane
 	// haze is the faint light between the lit parts, and far is the wide glow.
@@ -28,7 +29,7 @@ type Surroundings struct {
 
 // Bytes returns the size of the surroundings in memory.
 func (s *Surroundings) Bytes() int {
-	const planes = 12
+	const planes = 13
 	return planes * 4 * len(s.gain.pix)
 }
 
@@ -48,12 +49,9 @@ type Part struct {
 func (s *Surroundings) Area(p Part) image.Rectangle {
 	// These lengths are in pixels at 300 DPI. Each blur reaches 3 standard deviations,
 	// and the renderer computes it from blocks of up to 8 pixels at 600 DPI. The
-	// blurs of solid, rims, and cores in emit decide how bright a pixel is.
+	// blurs of solid and rims in emit decide how bright a pixel is.
 	const block = 12
 	reach := 3*7 + 3*8 + 2*block
-	if s.o.MatchSmall > 0 {
-		reach += 3*14 + block
-	}
 	// The near glow follows. The faults of the tube move the light, too.
 	tube := (3*s.o.Blur+s.o.Aberration)*lengthsDPI + 4
 	margin := int(math.Ceil((float64(reach) + max(3*8+block, tube)) * float64(p.DPI) / lengthsDPI))

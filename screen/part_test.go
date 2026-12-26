@@ -38,7 +38,7 @@ func TestRenderPart(t *testing.T) {
 	for name, change := range map[string]func(o *Options){
 		"default": func(*Options) {},
 		"faults": func(o *Options) {
-			o.Aberration, o.ScanLines, o.ScanLinePitch, o.Blur, o.MatchSmall = 0.06, 0.6, 0.04, 0.01, 1
+			o.Aberration, o.ScanLines, o.ScanLinePitch, o.Blur, o.LineSize = 0.06, 0.6, 0.04, 0.01, 0
 		},
 		"glass": func(o *Options) {
 			o.Seed, o.Grime, o.Uneven, o.Reflection, o.ReflectionAngle, o.ReflectionDistance = 9, 2, 2, 5, 200, 0.3

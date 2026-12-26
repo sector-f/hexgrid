@@ -11,7 +11,8 @@ and a button that resets the field after the user changes it.
 
 An element with a data-needs attribute holds settings that have an effect only
 with another setting, whose id the attribute gives. The page turns them off while
-that setting is a cleared checkbox or 0.
+that setting is a cleared checkbox or 0. If a ! stands before the id, the page turns
+them off while that setting is on instead.
 
   - numberField renders the input of any number. Its argument comes from the
     function number, which takes the name, the label, the minimum, the maximum,
@@ -241,11 +242,12 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "Screen.Glow" "Glow" 0 100 0.05 2)}}
           {{template "numberField" (number "Screen.Spill" "Spill" 0 1 0.05)}}
           {{template "numberField" (number "Screen.Lines" "Extra light of thin lines" 0 100 0.1 4)}}
-          {{template "numberField" (number "Screen.MatchSmall" "Match small hexagons" 0 1 0.1)}}
+          <div class="field check-field"><input id="Screen.AllLines" name="Screen.AllLines" type="checkbox"><label for="Screen.AllLines">Draw every shape like a line</label></div>
+          <div class="fields" data-needs="!Screen.AllLines">{{template "plainNumberField" (number "Screen.LineSize" "Largest shape to draw like a line (in)" 0 100 0.005)}}</div>
           {{template "numberField" (number "Screen.Uneven" "Unevenness" 0 2 0.1)}}
           {{template "plainNumberField" (number "Screen.Seed" "Pattern number" 0 1000000 1)}}
         </div>
-        <div class="hint">Increase Match small hexagons if the junctions of the traces have dark centers or a different color than the traces. That setting does not change large hexagons or groups of small hexagons. Spill sets how much of the glow reaches the dark areas between the lit parts. Change the pattern number to move the brighter and darker areas of the picture and the marks on the glass.</div>
+        <div class="hint">The page draws lines almost white. It draws small solid hexagons in the same way, and it keeps the color of larger shapes. The size of a hexagon is the distance from its center to a corner. If a shape has a spot in its middle, increase the size of the largest shape until the spot disappears. Spill sets how much of the glow reaches the dark areas between the lit parts. Change the pattern number to move the brighter and darker areas of the picture and the marks on the glass.</div>
         </section>
 
         <section class="section">
