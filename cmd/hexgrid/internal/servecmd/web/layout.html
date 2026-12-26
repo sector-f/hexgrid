@@ -88,6 +88,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
     </div>
   </header>
   <main>
+    {{template "showSidebarButton"}}
     <div class="rail" role="tablist" aria-label="Setting groups" aria-orientation="vertical">
       <button type="button" class="rail-tab" role="tab" data-group="start">{{template "startIcon"}}<span>Start</span></button>
       <button type="button" class="rail-tab" role="tab" data-group="shape">{{template "shapeIcon"}}<span>Shape</span></button>
@@ -208,6 +209,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
   {{template "screenLookData" .}}
   {{- end}}
   <script type="application/json" id="generatorDefaults">{{.Defaults}}</script>
+  <script src="/static/sidebar.js"></script>
   <script src="/static/buttons.js"></script>
   <script type="module" src="/static/{{.Page}}.js"></script>
 </body>
@@ -300,9 +302,13 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 {{define "lightFields"}}{{end}}
 {{define "lightHint"}}{{end}}
 
-{{define "panelSearch"}}<div class="panel-search">
+{{/* sidebarEdge, showSidebarButton, and the button in panelSearch belong to static/sidebar.js. */}}
+{{define "sidebarEdge"}}<div class="sidebar-edge" id="sidebarEdge" role="separator" aria-orientation="vertical" aria-label="Width of the settings" tabindex="0" title="Drag to resize the settings. Double-click to restore the usual width."></div>{{end}}
+{{define "showSidebarButton"}}<button id="showSidebarButton" type="button" class="sidebar-bar" title="Show the settings" aria-label="Show the settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M12 6l6 6-6 6"/></svg><span aria-hidden="true">Settings</span></button>{{end}}
+
+{{define "panelSearch"}}{{template "sidebarEdge"}}<div class="panel-top"><div class="panel-search">
         <input id="settingSearch" type="search" placeholder="Find a setting" aria-label="Find a setting" title="Find a setting (/)" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd>
-      </div>
+      </div><button id="hideSidebarButton" type="button" class="icon-button" title="Hide the settings" aria-label="Hide the settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-6 6 6 6M12 6l-6 6 6 6"/></svg></button></div>
       <div class="group-header"><h2 id="groupTitle"></h2><button id="resetGroupButton" type="button" class="text-button" hidden></button></div>
       <p class="hint" id="searchEmpty" hidden>No setting on this page has a name that contains your search text.</p>{{end}}
 

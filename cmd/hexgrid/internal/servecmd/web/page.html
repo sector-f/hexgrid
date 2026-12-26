@@ -113,10 +113,16 @@
     /* The rail chooses a group of settings, and the panel shows it. */
     main {
       display: grid;
-      grid-template-columns: 78px minmax(320px, 376px) minmax(0, 1fr) auto;
+      /* static/sidebar.js sets --sidebar-width when the user drags the edge of the panel. */
+      grid-template-columns: 78px clamp(300px, var(--sidebar-width, 376px), 100vw - 780px) minmax(0, 1fr) auto;
       flex: 1 1 auto;
       min-height: 0;
     }
+    /* The first row fits every window except a narrow one, whose rules are further below. */
+    .rail, .sidebar-bar { grid-column: 1; grid-row: 1; }
+    aside { grid-column: 2; grid-row: 1; }
+    .preview-column { grid-column: 3; grid-row: 1; }
+    .versions { grid-column: 4; grid-row: 1; }
     .rail { display: flex; flex-direction: column; gap: 4px; min-height: 0; padding: 12px 0; border-right: 1px solid var(--border); background: #05050acc; overflow-y: auto; scrollbar-width: none; }
     button.rail-tab {
       display: grid;
@@ -143,6 +149,10 @@
     .rail-tab.changed::after, .rail-tab.has-error::after { content: ""; position: absolute; top: 8px; right: 16px; width: 7px; height: 8px; background: var(--accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
     .rail-tab.has-error::after { background: var(--danger); }
     aside {
+      position: relative;
+      /* The edge of the panel lies over the preview. */
+      z-index: 2;
+      container-type: inline-size;
       display: flex;
       flex-direction: column;
       min-width: 0;
@@ -150,7 +160,18 @@
       border-right: 1px solid var(--border);
       background: var(--panel);
     }
-    .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .sidebar-edge { position: absolute; top: 0; bottom: 0; right: -5px; width: 9px; cursor: col-resize; touch-action: none; }
+    .sidebar-edge::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; }
+    .sidebar-edge:hover::after, .sidebar-edge:focus-visible::after, [data-sidebar-moving] .sidebar-edge::after { left: 3px; width: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .sidebar-edge:focus-visible { outline: none; }
+    [data-sidebar-moving], [data-sidebar-moving] * { cursor: col-resize !important; user-select: none; }
+    /* This bar takes the place of the settings while they are hidden. */
+    button.sidebar-bar { display: none; flex-direction: column; align-items: center; gap: 12px; padding: 16px 0; border-right: 1px solid var(--border); background: #05050acc; color: var(--muted); font-size: 10px; }
+    .sidebar-bar > .button-shape { display: none; }
+    .sidebar-bar > svg:not(.button-shape) { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sidebar-bar > span { writing-mode: vertical-rl; letter-spacing: .16em; }
+    button.sidebar-bar:hover { background: color-mix(in srgb, var(--accent) 14%, #05050a); color: var(--accent); }
+    .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
     button.example { display: block; padding: 0; border: 1px solid var(--field-border); background: #0b0b12; color: #c3c9d6; font-size: 11px; font-weight: 400; letter-spacing: 0; text-align: left; text-transform: none; white-space: normal; }
     .example img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; opacity: .85; }
     .example span { display: block; padding: 6px 8px 7px; line-height: 1.35; }
@@ -173,7 +194,9 @@
     button.variation:hover:not(:disabled), button.variation:focus-visible { border-color: var(--accent); color: var(--text); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
     .variation.loading::before { content: ""; position: absolute; inset: calc(50% - 15px) auto auto calc(50% - 13px); width: 26px; height: 30px; background: var(--accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); animation: pulse 1.2s ease-in-out infinite alternate; }
     @keyframes pulse { from { opacity: .08; } to { opacity: .45; } }
-    .panel-search { position: relative; margin: 12px 14px 0; }
+    .panel-top { display: flex; gap: 8px; margin: 12px 14px 0; }
+    .panel-top > .icon-button { flex: 0 0 30px; width: 30px; height: 30px; }
+    .panel-search { position: relative; flex: 1 1 0; }
     .panel-search input { padding-right: 34px; }
     .panel-search kbd { position: absolute; top: 8px; right: 9px; padding: 0 6px; border: 1px solid var(--field-border); color: var(--muted); font: 11px/17px var(--mono); pointer-events: none; }
     .panel-search input:focus + kbd, .panel-search input:not(:placeholder-shown) + kbd { display: none; }
@@ -226,7 +249,10 @@
     details[open] > summary.section-title::before { content: "\25BE"; }
     summary.section-title:hover { color: var(--accent); }
     summary.section-title:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
-    /* Each setting is one row: the label, the slider, and the input. */
+    /* Each setting is one row: the label, the slider, and the input. The sliders and the
+       menus get longer if the user makes the panel wider. */
+    aside .field > input[type="range"], aside .range-slider { flex-basis: clamp(60px, 92px + (100cqw - 375px) * .6, 260px); }
+    aside .field > select, aside .field > input[type="text"]:not(.hex) { flex-basis: clamp(150px, 190px + (100cqw - 375px) * .6, 340px); }
     .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
     .field { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-width: 0; min-height: 32px; }
     label, .field-label { display: block; font-size: 12px; line-height: 1.3; color: #c3c9d6; }
@@ -513,11 +539,16 @@
     .empty[hidden] { display: none; }
     button.badge { padding: 5px 10px; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: 11px; font-weight: 700; }
     .preview-toolbar > #status { flex: 1 1 auto; }
+    @media (min-width: 701px) {
+      [data-sidebar-hidden] main { grid-template-columns: 30px 0 minmax(0, 1fr) auto; }
+      [data-sidebar-hidden] :is(.rail, aside) { display: none; }
+      [data-sidebar-hidden] button.sidebar-bar { display: flex; }
+    }
     /* In a narrow window, the versions are in a row below the preview. */
     @media (max-width: 1200px) {
-      main { grid-template-rows: minmax(0, 1fr) auto; }
-      .rail, aside { grid-row: 1 / span 2; }
-      .versions { grid-column: 3; flex-direction: row; width: auto; padding: 10px 20px; border-top: 1px solid var(--border); border-left: 0; }
+      main { grid-template-columns: 78px clamp(300px, var(--sidebar-width, 376px), 100vw - 480px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+      .rail, .sidebar-bar, aside { grid-row: 1 / span 2; }
+      .versions { grid-column: 3; grid-row: 2; flex-direction: row; width: auto; padding: 10px 20px; border-top: 1px solid var(--border); border-left: 0; }
       .versions h2 { display: none; }
       .versions-bar { flex: 0 0 104px; align-content: start; }
       #wipeButton { flex: 1; }
@@ -526,10 +557,8 @@
       .version { flex: 0 0 210px; }
     }
     @media (max-width: 1000px) {
-      main { grid-template-columns: 62px minmax(280px, 320px) minmax(0, 1fr); }
+      main { grid-template-columns: 62px clamp(300px, var(--sidebar-width, 320px), 100vw - 480px) minmax(0, 1fr); }
       .preview-column { padding: 14px; }
-      .field > input[type="range"], .range-slider { flex-basis: 64px; }
-      .field > select, .field > input[type="text"]:not(.hex) { flex-basis: 150px; }
     }
     /* On a phone, the preview is on top, and the rail is a row below it. */
     @media (max-width: 700px) {
@@ -541,6 +570,8 @@
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(180px, 44%) auto auto minmax(0, 1fr);
       }
+      .rail, aside, .preview-column { grid-column: 1; }
+      .sidebar-edge, #hideSidebarButton { display: none; }
       .preview-column { grid-row: 1; padding: 8px; gap: 6px; }
       .versions { grid-column: 1; grid-row: 2; padding: 6px 8px; }
       .version-list { max-height: 112px; }
@@ -549,7 +580,7 @@
       button.rail-tab[aria-selected="true"] { border-bottom-color: var(--accent); }
       .rail-tab svg { width: 19px; height: 19px; }
       aside { grid-row: 4; border-right: 0; border-top: 1px solid var(--border); }
-      .panel-search { margin-top: 8px; }
+      .panel-top { margin-top: 8px; }
       .group-header { margin-top: 6px; margin-bottom: 4px; }
       .canvas { padding: 8px; }
       .menu { position: fixed; top: 90px; right: 12px; }

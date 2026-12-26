@@ -299,6 +299,7 @@
     </div>
   </div>
   <main>
+    {{template "showSidebarButton"}}
 
     <div class="rail" role="tablist" aria-label="Setting groups" aria-orientation="vertical">
       <button type="button" class="rail-tab" role="tab" data-group="layers">{{template "layersIcon"}}<span>Layers</span></button>
@@ -468,6 +469,7 @@
   {{template "colorPresetData" .}}
   {{template "screenLookData" .}}
   <script type="application/json" id="editorDefaults">{{.Defaults}}</script>
+  <script src="/static/sidebar.js"></script>
   <script src="/static/buttons.js"></script>
   <script type="module" src="/static/editor.js"></script>
 </body>

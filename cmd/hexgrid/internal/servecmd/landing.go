@@ -17,7 +17,8 @@ var landingHTML string
 var cardImages embed.FS
 
 // staticFiles holds the scripts of the pages. Each script is an ES module,
-// except buttons.js, which is a classic script that runs before the first paint.
+// except buttons.js and sidebar.js, which are classic scripts that run before the first
+// paint.
 //
 //go:embed web/static/*.js
 var staticFiles embed.FS

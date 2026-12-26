@@ -365,6 +365,7 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
   document.addEventListener('keydown', event => {
     if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || typesText(event.target)) return;
     event.preventDefault();
+    if (search.offsetParent === null) document.getElementById('showSidebarButton').click();
     search.focus();
     search.select();
   });

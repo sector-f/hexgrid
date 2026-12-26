@@ -33,6 +33,8 @@ The buttons on the left side of the page open the groups of settings:
 | **Canvas** | The size, the frame, and the wear. |
 | **Screen** | The look of the design on a lit screen. Only some generators have this group. |
 
+To make the settings wider or narrower, drag their right edge. To hide them and see a larger preview, click the button with the two arrows beside the search field. Click the thin bar on the left side of the window to show them again.
+
 ![The Shape group of the Breakout page after five settings were changed](images/web-shape.jpg)
 
 When you change a setting, the page colors the name of the setting and shows an arrow beside it. Click the arrow to reset the setting. The page also puts a dot on the button of every group that contains a changed setting. If you do not know where a setting is, press / and type a part of its name. Click the ? beside a title to read an explanation of that section.
