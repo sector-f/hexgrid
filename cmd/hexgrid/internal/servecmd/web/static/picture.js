@@ -33,13 +33,15 @@ function loadImage(image, url) {
 // img element that holds it. placed returns the bounds of the design,
 // { x, y, width, height }, in the units of the view.
 // The promise of show ends when the page shows the file, or when a newer call of show
-// replaces it. It does not wait for the server to render a sharper part.
+// replaces it.
 //
 // sharpen is optional, and only a file that is not an SVG uses it. The picture calls it
 // with a part of the design, { x, y, width, height } in shares of the design from 0 to 1,
 // with the number of pixels that the screen needs for the whole width of the design, and
 // with a signal that cancels the request. Its promise returns { file, part }, where part
 // is what the file shows, or null if there is no sharper file.
+// While show waits for the sharper part of a new file, the page keeps the old picture. If
+// the view moves in that time, the page shows the new file without the part.
 //
 // place moves the picture to a view, which has the form that createZoom describes.
 export function createPicture(layer, image) {
@@ -63,7 +65,14 @@ export function createPicture(layer, image) {
   let shows = 0;
   let settles = 0;
   let timer = null;
+  // replaced tells the running call of show that a newer one replaces it, and moved tells it
+  // that the view moves.
   let replaced = () => {};
+  let moved = () => {};
+  // held is true while the page still shows the picture before the current file, and
+  // showsPicture is true once it shows any picture.
+  let held = false;
+  let showsPicture = false;
 
   // put places an element that shows an area.
   function put(element, area) {
@@ -77,7 +86,8 @@ export function createPicture(layer, image) {
 
   // arrange shows the drawings, and also the image if it is not an SVG.
   function arrange() {
-    if (!view || !bounds) return;
+    if (!view || !bounds || held) return;
+    showsPicture = true;
     image.classList.toggle('drawn', isSVG);
     if (!isSVG) put(image, bounds);
     const drawings = [whole, detail].filter(Boolean);
@@ -194,13 +204,18 @@ export function createPicture(layer, image) {
     return ++settles;
   }
 
+  // needsPart reports whether the image has too few pixels for a target.
+  function needsPart(target) {
+    return Boolean(target && sharpen && target.scale * bounds.width > source.naturalWidth);
+  }
+
   // settle makes the visible part sharp.
   async function settle() {
     const thisSettle = stop();
     const target = file && visible();
     if (!target) return;
     if (!isSVG) {
-      if (!sharpen || target.scale * bounds.width <= source.naturalWidth) {
+      if (!needsPart(target)) {
         detail = null;
       } else if (!isCurrent(detail, target)) {
         const part = await requestPart(target);
@@ -229,36 +244,65 @@ export function createPicture(layer, image) {
     view = nextView;
     arrange();
     if (!file) return;
+    moved();
     stop();
     timer = setTimeout(settle, settleDelay);
   }
 
   async function show(nextFile, placed, nextSharpen = null) {
     const thisShow = ++shows;
-    replaced();
-    const nextIsSVG = nextFile.type.startsWith('image/svg');
-    const loaded = nextIsSVG ? new Image() : image;
     const nextURL = URL.createObjectURL(nextFile);
     try {
-      await Promise.race([loadImage(loaded, nextURL), new Promise(resolve => { replaced = resolve; })]);
+      const loaded = new Image();
+      await loadImage(loaded, nextURL);
+      if (thisShow !== shows) return;
+      replaced();
+      let isReplaced = false;
+      const replacement = new Promise(resolve => { replaced = () => { isReplaced = true; resolve(); }; });
+
+      // The page keeps the old picture until the new one is ready.
+      held = true;
+      file = nextFile;
+      isSVG = nextFile.type.startsWith('image/svg');
+      source = loaded;
+      crop = null;
+      sharpen = nextSharpen;
+      bounds = placed(loaded);
+      stop();
+      if (isSVG) {
+        // There is nothing to draw while the page hides the view. The next call of place
+        // draws the design.
+        if (!visible()) whole = detail = null;
+        held = false;
+        arrange();
+        await settle();
+        return;
+      }
+
+      // If the image is too blurry for the view, the page shows it together with its sharp
+      // part. If the view moves before that, the page shows the image at once.
+      let isMoved = false;
+      let drawTarget = null;
+      const target = visible();
+      if (showsPicture && needsPart(target)) {
+        const move = new Promise(resolve => { moved = () => { isMoved = true; resolve(); }; });
+        const part = requestPart(target).then(answer => answer && drawPart(target, answer)).catch(() => null);
+        drawTarget = await Promise.race([part, move, replacement]);
+        if (isReplaced) return;
+        moved = () => {};
+      }
+      await Promise.race([loadImage(image, nextURL), replacement]);
+      if (isReplaced) return;
+      whole = null;
+      detail = drawTarget ? drawTarget() : null;
+      held = false;
+      arrange();
+      // Without a sharp part, this call asks for it again, or it reports why there is none.
+      if (!isMoved) settle();
     } finally {
       // The browser keeps an image after the page revokes its URL.
       URL.revokeObjectURL(nextURL);
     }
-    if (thisShow !== shows) return;
-    stop();
-    file = nextFile;
-    isSVG = nextIsSVG;
-    source = loaded;
-    crop = null;
-    sharpen = nextSharpen;
-    bounds = placed(loaded);
-    // There is nothing to draw while the page hides the view. The next call of place
-    // draws the design.
-    if (!isSVG || !visible()) whole = detail = null;
-    arrange();
-    const settled = settle();
-    if (isSVG) await settled;
   }
 
   return { place, show };

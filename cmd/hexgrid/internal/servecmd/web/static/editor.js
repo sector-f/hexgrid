@@ -1800,7 +1800,9 @@ async function render() {
     const body = await requestRender(requestJSON, signal);
     if (signal.aborted) return;
     views.answered();
-    await showImage(views.image(body), views.sharpener(body), request.width, request.height, body.design);
+    // The next render does not wait until this image is sharp.
+    const aborted = new Promise(resolve => signal.addEventListener('abort', resolve));
+    await Promise.race([showImage(views.image(body), views.sharpener(body), request.width, request.height, body.design), aborted]);
     if (signal.aborted) return;
     currentSVG = body.svg;
     shownRequest = requestJSON;
