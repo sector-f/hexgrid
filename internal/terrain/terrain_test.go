@@ -1,6 +1,10 @@
 package terrain
 
-import "testing"
+import (
+	"math/rand/v2"
+	"slices"
+	"testing"
+)
 
 func TestDrainageVisitsOutletsFirst(t *testing.T) {
 	m := &Heightmap{w: 4, h: 3, v: []float64{
@@ -48,5 +52,36 @@ func TestFloodQueuePopsLowestFirst(t *testing.T) {
 	}
 	if want := []string{"a", "b", "c"}; len(got) != 3 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
 		t.Errorf("order = %v, want %v", got, want)
+	}
+}
+
+// TestFloodQueueSortsLikeAStableSort mixes pushes and pops of levels that often repeat.
+func TestFloodQueueSortsLikeAStableSort(t *testing.T) {
+	type entry struct {
+		value int
+		level float64
+	}
+	rng := rand.New(rand.NewPCG(1, 2))
+	var q FloodQueue[int]
+	var want []entry // in the order in which the queue must return them
+	for i := range 5000 {
+		if q.Len() == 0 || rng.IntN(5) < 3 {
+			level := float64(rng.IntN(40))
+			q.Push(i, level)
+			at := len(want)
+			for at > 0 && want[at-1].level > level {
+				at--
+			}
+			want = slices.Insert(want, at, entry{i, level})
+			continue
+		}
+		value, level := q.Pop()
+		if got := (entry{value, level}); got != want[0] {
+			t.Fatalf("step %d: Pop returned %+v, want %+v", i, got, want[0])
+		}
+		want = want[1:]
+	}
+	if q.Len() != len(want) {
+		t.Errorf("the queue holds %d values, want %d", q.Len(), len(want))
 	}
 }
