@@ -219,7 +219,7 @@ func serveDendrite(t *testing.T, ctx context.Context, req dendriteRequest) *http
 
 func TestHandleDendriteGenerateReturnsTheSeededSVG(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := serveDendrite(t, t.Context(), validDendriteRequest())
 	if response.Code != http.StatusOK {
@@ -243,13 +243,13 @@ func TestHandleDendriteGenerateReturnsTheSeededSVG(t *testing.T) {
 	}
 }
 
-func TestHandleDendriteGenerateReportsATimeout(t *testing.T) {
+func TestHandleDendriteGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := serveDendrite(t, t.Context(), validDendriteRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := serveDendrite(t, cancelledContext(t), validDendriteRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))

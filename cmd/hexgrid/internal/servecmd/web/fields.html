@@ -163,7 +163,8 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{- if .}}
           <div class="menu-item">
             <div><strong>Photo of the screen</strong><p>Saves a JPG that shows the design on a lit screen behind glass. The picture uses the settings under Screen.</p>
-              <div class="menu-options"><label for="exportDPI">Resolution</label><select id="exportDPI"><option value="75">75 DPI</option><option value="150">150 DPI</option><option value="300" selected>300 DPI</option><option value="600">600 DPI</option></select><span id="exportSize"></span></div></div>
+              <div class="menu-options"><label for="exportDPI">Resolution</label><select id="exportDPI"><option value="75">75 DPI</option><option value="150">150 DPI</option><option value="300" selected>300 DPI</option><option value="600">600 DPI</option></select><span id="exportSize"></span></div>
+              <p id="exportMemory"></p><p id="exportTooLarge" hidden></p></div>
             <button id="saveImageButton" type="button" class="secondary" disabled>Save JPG</button>
           </div>
           <div class="menu-item">
@@ -173,6 +174,9 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{- end}}
         </div>
       </div>{{end}}
+
+{{/* views.js shows this button while the page waits for the server. */}}
+{{define "cancelButton"}}<button id="cancelButton" type="button" class="secondary small" hidden><span>Cancel</span></button>{{end}}
 
 {{define "viewSwitch"}}
         <div class="view-switch" role="radiogroup" aria-label="Preview" title="Switch the preview (V)">

@@ -20,8 +20,12 @@ import (
 // unitsPerInch is the number of units of the viewBox of an SVG in an inch.
 const unitsPerInch = 1000
 
-// maxPixels is the size of the largest picture that SVG draws.
-const maxPixels = 200_000_000
+const (
+	// maxPixels is the size of the largest picture that SVG draws.
+	maxPixels = 200_000_000
+	// maxSide is the longest side of a picture that librsvg can draw, in pixels.
+	maxSide = 32767
+)
 
 // glowFilter matches the attribute that turns on a glow in an SVG of hexgrid.
 var glowFilter = regexp.MustCompile(` filter="url\(#[^"]*glow\)"`)
@@ -32,14 +36,27 @@ func WithoutGlow(svg []byte) []byte {
 	return glowFilter.ReplaceAll(svg, nil)
 }
 
+// CheckSize returns an error if a picture of the given size, which is in inches, has
+// too many pixels for SVG.
+func CheckSize(width, height float64, dpi int) error {
+	w, h := math.Round(width*float64(dpi)), math.Round(height*float64(dpi))
+	if w*h > maxPixels || max(w, h) > maxSide {
+		return fmt.Errorf("a picture of this canvas at %d DPI has %.0fx%.0f pixels, and the limit is %d megapixels and %d pixels on each side; reduce the canvas size or the resolution", dpi, w, h, maxPixels/1_000_000, maxSide)
+	}
+	return nil
+}
+
 // SVG draws an SVG of hexgrid at a resolution in pixels per inch.
 func SVG(ctx context.Context, svg []byte, dpi int) (image.Image, error) {
 	width, height, err := size(svg)
 	if err != nil {
 		return nil, err
 	}
+	if err := CheckSize(width, height, dpi); err != nil {
+		return nil, err
+	}
 	w, h := math.Round(width*float64(dpi)), math.Round(height*float64(dpi))
-	if !(w >= 1 && h >= 1 && w*h <= maxPixels) {
+	if !(w >= 1 && h >= 1) {
 		return nil, fmt.Errorf("cannot draw a picture of %gx%g inches at %d DPI", width, height, dpi)
 	}
 

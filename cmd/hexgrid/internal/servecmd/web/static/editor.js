@@ -169,11 +169,18 @@ const views = createViews({
     drawGuides();
     scheduleRender();
   },
-  renderView: (view, dpi) => {
+  cancel: () => {
+    clearTimeout(renderTimer);
+    renderTimer = null;
+    renderPending = false;
+    renderController?.abort();
+  },
+  retry: scheduleRender,
+  renderView: (view, dpi, signal) => {
     const request = JSON.parse(shownRequest);
     request.View = view;
     request.Screen.DPI = dpi;
-    return requestRender(JSON.stringify(request));
+    return requestRender(JSON.stringify(request), signal);
   },
   size: () => [num('width'), num('height')],
   setStatus
@@ -1775,6 +1782,9 @@ async function render() {
   renderPending = false;
   rendering = true;
   renderController = new AbortController();
+  // A newer render or the Cancel button aborts the signal. The page then ignores the
+  // result.
+  const { signal } = renderController;
   const request = collectRequest();
   // request.traces is the drawing's own array, which can change while the
   // request runs, so record the traces as they are sent.
@@ -1788,13 +1798,14 @@ async function render() {
   }
   setStatus('Rendering…');
   try {
-    const body = await requestRender(requestJSON, renderController.signal);
-    if (renderPending) return;
+    const body = await requestRender(requestJSON, signal);
+    if (signal.aborted) return;
+    views.answered();
     await showImage(views.image(body), request.width, request.height, body.design);
-    if (renderPending) return;
+    if (signal.aborted) return;
     currentSVG = body.svg;
     shownRequest = requestJSON;
-    views.finish(body);
+    views.finish();
     renderedCenterlines = Array.isArray(body.centerlines) ? body.centerlines : [];
     renderedTraces = sentTraces;
     renderedLabelBounds = Array.isArray(body.labels) ? body.labels : [];
@@ -1809,10 +1820,11 @@ async function render() {
     } else if (misplaced.length > 1) {
       setStatus(misplaced.length + ' labels do not fit where you placed them, so the renderer leaves them out of the image.', true);
     } else {
-      setStatus(['Up to date', ...(body.notices || [])].join('. '));
+      setStatus(views.taskMessage() ?? ['Up to date', ...(body.notices || [])].join('. '));
     }
   } catch (error) {
-    if (!renderPending) {
+    if (!signal.aborted) {
+      views.answered();
       errorTrace = typeof error.trace === 'number' ? error.trace : null;
       errorLabel = typeof error.label === 'number' ? error.label : null;
       drawMarks();
@@ -1873,15 +1885,17 @@ function showNotice(messages) {
 // the nearest JavaScript number. A rounded seed would regenerate a different
 // drawing.
 async function importLayout(metadata, text) {
-  setStatus('Importing the ' + metadata.generator + ' drawing…');
-  const response = await fetch('/api/editor/import', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: text
+  return views.run('Importing the ' + metadata.generator + ' drawing…', 'You cancelled the import.', async signal => {
+    const response = await fetch('/api/editor/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: text,
+      signal
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(serverError(body, 'The server could not import the design.'));
+    return { layout: body.layout, warnings: body.warnings || [] };
   });
-  const body = await response.json();
-  if (!response.ok) throw new Error(serverError(body, 'The server could not import the design.'));
-  return { layout: body.layout, warnings: body.warnings || [] };
 }
 
 // parseMetadata decodes the generation metadata that an SVG holds. It
@@ -2326,7 +2340,7 @@ try {
 if (passedMetadata) {
   const metadata = parseMetadata(passedMetadata);
   if (metadata) {
-    openMetadata(metadata, passedMetadata, true).catch(error => setStatus(error.message || 'Could not open the design.', true));
+    openMetadata(metadata, passedMetadata, true).catch(error => setStatus(error.message || 'Could not open the design.', error.name !== 'AbortError'));
   } else {
     setStatus('The generator page passed a design that the editor cannot read.', true);
   }

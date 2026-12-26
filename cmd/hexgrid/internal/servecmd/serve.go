@@ -30,9 +30,6 @@ var (
 	// generationSlots limits the number of generations that run at the same time.
 	// All generators share these slots.
 	generationSlots = weblimit.NewSlots(runtime.NumCPU())
-	// generationTimeout is the time limit of one generation request, including
-	// the wait for a slot. Tests shorten it.
-	generationTimeout = weblimit.Timeout
 )
 
 type generateResponse struct {
@@ -74,12 +71,13 @@ func NewCommand() *cobra.Command {
 		Long:  "Serve the web interfaces of the circuit, pcb, motherboard, breakout, district, city, kowloon, console, stack, truchet, drainage, dendrite, vault, sigil, core, serpent, hive, contour, landscape, fault, rupture, containment, collision, pulse, and virus generators over HTTP, together with the editor, where you draw your own components and traces.",
 		Args:  cobra.NoArgs,
 		RunE: func(*cobra.Command, []string) error {
+			// The server has no WriteTimeout, because that would also limit how long a
+			// generation can take.
 			server := &http.Server{
 				Addr:              addr,
 				Handler:           securityHeaders(newServeMux()),
 				ReadHeaderTimeout: 5 * time.Second,
 				ReadTimeout:       15 * time.Second,
-				WriteTimeout:      90 * time.Second,
 				IdleTimeout:       60 * time.Second,
 			}
 
@@ -215,18 +213,15 @@ func decodeJSON(body io.Reader, request any) error {
 }
 
 // serveInSlot waits for a generation slot, calls work, and writes either the
-// JSON form of its result or an error to w. The request's time limit covers
-// both the wait and the work.
+// JSON form of its result or an error to w. It has no time limit. If the client
+// closes the connection, which a page does when the user cancels, serveInSlot stops
+// the wait or the work and writes nothing.
 func serveInSlot[T any](w http.ResponseWriter, r *http.Request, work func(context.Context) (T, error)) {
-	ctx, cancel := context.WithTimeout(r.Context(), generationTimeout)
-	defer cancel()
-	if !generationSlots.Acquire(ctx) {
-		writeJSONError(w, http.StatusServiceUnavailable, "the server is busy; try again later")
+	if !generationSlots.Acquire(r.Context()) {
 		return
 	}
-	result, err := runInSlot(ctx, work)
-	if errors.Is(err, context.DeadlineExceeded) {
-		writeJSONError(w, http.StatusGatewayTimeout, "generation took longer than the server allows; reduce the size of the layout")
+	result, err := runInSlot(r.Context(), work)
+	if errors.Is(err, context.Canceled) {
 		return
 	}
 	if err != nil {

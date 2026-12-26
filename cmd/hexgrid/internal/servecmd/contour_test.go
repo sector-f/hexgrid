@@ -170,7 +170,7 @@ func serveContour(t *testing.T, ctx context.Context, req contourRequest) *httpte
 
 func TestHandleContourGenerateReturnsTheSeededSVG(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := serveContour(t, t.Context(), validContourRequest())
 	if response.Code != http.StatusOK {
@@ -195,13 +195,13 @@ func TestHandleContourGenerateReturnsTheSeededSVG(t *testing.T) {
 	}
 }
 
-func TestHandleContourGenerateReportsATimeout(t *testing.T) {
+func TestHandleContourGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := serveContour(t, t.Context(), validContourRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := serveContour(t, cancelledContext(t), validContourRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))

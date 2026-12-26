@@ -217,7 +217,7 @@ func serveVault(t *testing.T, ctx context.Context, req vaultRequest) *httptest.R
 
 func TestHandleVaultGenerateReturnsTheSeededSVG(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := serveVault(t, t.Context(), validVaultRequest())
 	if response.Code != http.StatusOK {
@@ -241,13 +241,13 @@ func TestHandleVaultGenerateReturnsTheSeededSVG(t *testing.T) {
 	}
 }
 
-func TestHandleVaultGenerateReportsATimeout(t *testing.T) {
+func TestHandleVaultGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := serveVault(t, t.Context(), validVaultRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := serveVault(t, cancelledContext(t), validVaultRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))

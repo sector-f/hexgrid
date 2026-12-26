@@ -95,7 +95,12 @@ export function createGeneratorPage(page) {
       clearTimeout(debounceTimer);
       generate();
     },
-    renderView: (view, dpi) => request({ ...shown, View: view, Screen: { ...shown.Screen, DPI: dpi } }),
+    cancel: () => {
+      requestNumber++;
+      activeController.abort();
+    },
+    renderView: (view, dpi, signal) => request({ ...shown, View: view, Screen: { ...shown.Screen, DPI: dpi } }, signal),
+    retry: () => generate(),
     size: () => [shown?.Width ?? fields.number('width'), shown?.Height ?? fields.number('height')],
     setStatus
   });
@@ -291,6 +296,7 @@ export function createGeneratorPage(page) {
     try {
       const body = await request(options, activeController.signal);
       if (thisRequest !== requestNumber) return;
+      views.answered();
 
       const nextURL = URL.createObjectURL(views.image(body));
       const previousURL = previewURL;
@@ -310,7 +316,7 @@ export function createGeneratorPage(page) {
         views.finish();
         save(options);
         const notices = [...warnings, ...(body.notices || [])];
-        setStatus(notices.length ? `Up to date. ${notices.join(' ')}` : 'Up to date');
+        setStatus(views.taskMessage() ?? (notices.length ? `Up to date. ${notices.join(' ')}` : 'Up to date'));
       };
       preview.onerror = () => {
         if (thisRequest !== requestNumber) return;
@@ -321,6 +327,7 @@ export function createGeneratorPage(page) {
       preview.src = nextURL;
     } catch (error) {
       if (error.name === 'AbortError' || thisRequest !== requestNumber) return;
+      views.answered();
       const message = error.message || 'Generation failed.';
       setStatus(message, true);
       panel.showError(changedInput, message, history.undo);

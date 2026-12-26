@@ -1,6 +1,7 @@
 package servecmd
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"io/fs"
@@ -11,17 +12,23 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/sector-f/hexgrid/internal/weblimit"
 )
 
-// setLimits replaces the generation limits until the test ends.
-func setLimits(t *testing.T, slots weblimit.Slots, timeout time.Duration) {
+// setSlots replaces the generation slots until the test ends.
+func setSlots(t *testing.T, slots weblimit.Slots) {
 	t.Helper()
-	previousSlots, previousTimeout := generationSlots, generationTimeout
-	t.Cleanup(func() { generationSlots, generationTimeout = previousSlots, previousTimeout })
-	generationSlots, generationTimeout = slots, timeout
+	previous := generationSlots
+	t.Cleanup(func() { generationSlots = previous })
+	generationSlots = slots
+}
+
+// cancelledContext returns the context of a request whose client is gone.
+func cancelledContext(t *testing.T) context.Context {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	return ctx
 }
 
 func TestServeMuxRoutes(t *testing.T) {
@@ -84,8 +91,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodPost, "/api/sigil/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/hive/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/contour/generate", "{}", http.StatusOK, []string{`"svg"`}},
-		// The default landscape takes several seconds, and longer than the
-		// server's timeout under the race detector, so this request is small.
+		// The default landscape takes several seconds, so this request is small.
 		{http.MethodPost, "/api/landscape/generate", `{"Width":3,"Height":2,"Pitch":0.1,"WorldWidth":12,"WorldHeight":12}`, http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/fault/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/pulse/generate", "{}", http.StatusOK, []string{`"svg"`}},

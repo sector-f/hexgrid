@@ -181,7 +181,7 @@ func serveVirus(t *testing.T, ctx context.Context, req virusRequest) *httptest.R
 
 func TestHandleVirusGenerateReturnsTheSeededSVG(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := serveVirus(t, t.Context(), validVirusRequest())
 	if response.Code != http.StatusOK {
@@ -205,13 +205,13 @@ func TestHandleVirusGenerateReturnsTheSeededSVG(t *testing.T) {
 	}
 }
 
-func TestHandleVirusGenerateReportsATimeout(t *testing.T) {
+func TestHandleVirusGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := serveVirus(t, t.Context(), validVirusRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := serveVirus(t, cancelledContext(t), validVirusRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))

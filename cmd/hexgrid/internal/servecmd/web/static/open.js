@@ -46,7 +46,7 @@ export function createOpenButton({ open, canOpen, setStatus }) {
       if (canOpen(JSON.parse(metadata).generator)) await open(metadata);
       else passDesign(metadata);
     } catch (error) {
-      setStatus(error.message || 'Could not open the SVG.', true);
+      setStatus(error.message || 'Could not open the SVG.', error.name !== 'AbortError');
     }
   });
 }

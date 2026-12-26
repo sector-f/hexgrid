@@ -613,7 +613,7 @@ The labels need Fontconfig. The generator leaves out any label that would overla
 
 The subcommand runs `rsvg-convert`, which is part of [librsvg](https://gitlab.gnome.org/GNOME/librsvg). Debian and Ubuntu package it as `librsvg2-bin`, Fedora as `librsvg2-tools`, and Arch Linux and Homebrew as `librsvg`.
 
-A picture of 12.6 by 17.6 inches at 300 DPI takes several seconds and about 1.5 GB of memory. While you adjust the settings, use `--dpi 75` or `--dpi 150`. The picture looks the same apart from the finest details.
+A picture of 12.6 by 17.6 inches at 300 DPI takes several seconds and up to about 1.5 GB of memory. At 600 DPI, the same picture needs up to about 5 GB. A picture can have at most 200 megapixels, and each side can have at most 32,767 pixels. While you adjust the settings, use `--dpi 75` or `--dpi 150`. The picture looks the same apart from the finest details.
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -682,7 +682,9 @@ The bar at the top has these controls:
 - **Variations** draws the current settings with nine other seeds. Click one of these designs to use its seed.
 - **Open** loads the seed and all of the settings that an SVG records. You can open SVGs from the web interface and from the command line. If the SVG comes from another generator or from the editor, the browser goes to the page that can open it. SVGs from the command line and from older versions of the program do not record the settings under Screen. When you open such an SVG, the page keeps its current screen settings. If a different version of the generator made the SVG, the page warns you that the result can differ from the image.
 - **Edit by hand** opens the image in the [editor](#editor) in a new tab. The landscape page does not have this button because a landscape holds more dots than the editor can hold.
-- **Export** opens a menu that saves the drawing as an SVG. If the page has the Screen group, the menu can also save the photo of the screen as a JPG at 75, 150, 300, or 600 DPI. It can also save the light of the parts as the same SVG that `--light-output` writes. You can save each of these files no matter which preview you have chosen.
+- **Export** opens a menu that saves the drawing as an SVG. If the page has the Screen group, the menu can also save the photo of the screen as a JPG at 75, 150, 300, or 600 DPI. It can also save the light of the parts as the same SVG that `--light-output` writes. You can save each of these files no matter which preview you have chosen. The menu shows about how much memory the server uses at most while it renders the photo.
+
+If the server needs more than a moment for an image or a file, the page shows a **Cancel** button above the preview. When you click it, the server stops the work, and the preview keeps the previous image. If you cancelled an image, you can click **Try again** to generate it after all. The server also stops when you close the page.
 
 If the page has the Screen group, you can use the switch above the preview to choose between the flat drawing and the lit screen. The switch does not change any setting. If you turn on *Preview only the light* under Screen, the preview shows the light of the parts and leaves out the glow and the glass. The screen preview needs `rsvg-convert` on the computer that runs the server. The server renders this preview at 75, 150, or 300 DPI depending on the canvas size. Fine details can look sharper in the exported picture.
 
@@ -811,9 +813,9 @@ The server limits how much work one request can cause. It rejects a request with
 - A count, such as the number of components or districts, exceeds the server's limit for that count.
 - An editor drawing has more than 32 layers or more than 10,000 components, traces, or labels, or it has a trace with more than 8 lines, a component larger than 1,000 times the component radius, or a label longer than 256 characters.
 
-A picture of the screen view can have at most 40 megapixels. The server rejects a larger one with status `422`.
+A picture of the screen view can have at most 200 megapixels, and each side can have at most 32,767 pixels. The server rejects a larger one with status `422`. The server uses up to about 0.3 GB of memory plus 60 bytes for each pixel while it renders a picture. For example, it uses up to about 3.3 GB for a picture of 10 by 14 inches at 600 DPI.
 
-The server runs at most one generation per CPU at a time, across all generators, and it renders one picture of the screen view at a time. Each request has 30 seconds to wait for its turn and to finish. The server returns status `503` if the time runs out while the request waits, and status `504` if the time runs out during generation.
+The server runs at most one generation per CPU at a time, across all generators, and it renders one picture of the screen view at a time. A request has no time limit. To cancel a request, close its connection. The server then stops the work.
 
 ## Work on the program
 

@@ -210,7 +210,7 @@ func serveDrainage(t *testing.T, ctx context.Context, req drainageRequest) *http
 
 func TestHandleDrainageGenerateReturnsTheSeededSVG(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := serveDrainage(t, t.Context(), validDrainageRequest())
 	if response.Code != http.StatusOK {
@@ -234,13 +234,13 @@ func TestHandleDrainageGenerateReturnsTheSeededSVG(t *testing.T) {
 	}
 }
 
-func TestHandleDrainageGenerateReportsATimeout(t *testing.T) {
+func TestHandleDrainageGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := serveDrainage(t, t.Context(), validDrainageRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := serveDrainage(t, cancelledContext(t), validDrainageRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))

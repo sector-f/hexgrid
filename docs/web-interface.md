@@ -60,7 +60,7 @@ The glow settings in the Color group change only the flat drawing. The screen pr
 Click **Export** to open a menu with the three files that you can save:
 
 - **Drawing** saves the flat drawing as an SVG. The file records every setting, including the settings of the Screen group. To continue working on the design later, click **Open** and choose this file.
-- **Photo of the screen** saves the picture of the lit screen as a JPG with the resolution that you choose.
+- **Photo of the screen** saves the picture of the lit screen as a JPG with the resolution that you choose. The menu shows about how much memory the server uses at most for the picture. If a large picture takes too long, click **Cancel** above the preview.
 - **Light** saves an SVG of the light that the parts give off. You need this file only if you want to run the [`hexgrid screen`](../cmd/hexgrid/README.md#hexgrid-screen) command.
 
 Your browser also saves the last settings of each page and restores them when you come back. The address of the page also contains the settings. Bookmark the address to keep a design.

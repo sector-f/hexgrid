@@ -347,7 +347,7 @@ func servePCB(t *testing.T, ctx context.Context, req pcbRequest) *httptest.Respo
 
 func TestHandlePCBGenerateReleasesItsSlot(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := servePCB(t, t.Context(), validPCBRequest())
 	if response.Code != http.StatusOK {
@@ -358,28 +358,26 @@ func TestHandlePCBGenerateReleasesItsSlot(t *testing.T) {
 	}
 }
 
-func TestHandlePCBGenerateReportsABusyServer(t *testing.T) {
+func TestHandlePCBGenerateStopsWaitingWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 	if !slots.Acquire(t.Context()) {
 		t.Fatal("could not take the only slot")
 	}
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
 
-	response := servePCB(t, ctx, validPCBRequest())
-	if response.Code != http.StatusServiceUnavailable {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusServiceUnavailable, response.Body)
+	response := servePCB(t, cancelledContext(t), validPCBRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 }
 
-func TestHandlePCBGenerateReportsATimeout(t *testing.T) {
+func TestHandlePCBGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := servePCB(t, t.Context(), validPCBRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := servePCB(t, cancelledContext(t), validPCBRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))

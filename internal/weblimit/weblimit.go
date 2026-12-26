@@ -5,15 +5,11 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"time"
 
 	"github.com/sector-f/hexgrid/internal/gridgeom"
 )
 
 const (
-	// Timeout is the longest time that a request may spend waiting for a
-	// generation slot and then generating.
-	Timeout = 30 * time.Second
 	// MaxLatticeCells is the largest estimated number of lattice cells that a
 	// request may ask for.
 	MaxLatticeCells = 250_000

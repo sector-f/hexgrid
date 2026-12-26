@@ -217,7 +217,7 @@ func serveFault(t *testing.T, ctx context.Context, req faultRequest) *httptest.R
 
 func TestHandleFaultGenerateReturnsTheSeededSVG(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := serveFault(t, t.Context(), validFaultRequest())
 	if response.Code != http.StatusOK {
@@ -241,13 +241,13 @@ func TestHandleFaultGenerateReturnsTheSeededSVG(t *testing.T) {
 	}
 }
 
-func TestHandleFaultGenerateReportsATimeout(t *testing.T) {
+func TestHandleFaultGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := serveFault(t, t.Context(), validFaultRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := serveFault(t, cancelledContext(t), validFaultRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))

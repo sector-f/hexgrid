@@ -63,6 +63,25 @@ func TestSVGErrors(t *testing.T) {
 	}
 }
 
+func TestCheckSize(t *testing.T) {
+	for _, test := range []struct {
+		width, height float64
+		dpi           int
+		fits          bool
+	}{
+		{10, 14, 600, true},
+		{20, 27.7, 600, true},
+		{20, 27.8, 600, false},
+		{54.6, 2, 600, true},
+		{2, 54.7, 600, false},
+		{100, 100, 75, true},
+	} {
+		if err := CheckSize(test.width, test.height, test.dpi); (err == nil) != test.fits {
+			t.Errorf("%gx%g inches at %d DPI: error = %v, want fits = %t", test.width, test.height, test.dpi, err, test.fits)
+		}
+	}
+}
+
 func TestMissingProgram(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	if _, err := SVG(t.Context(), []byte(square), 75); err == nil || !strings.Contains(err.Error(), "librsvg") {

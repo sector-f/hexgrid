@@ -293,7 +293,7 @@ func serveCircuit(t *testing.T, ctx context.Context, req circuitRequest) *httpte
 
 func TestHandleCircuitGenerateReleasesItsSlot(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := serveCircuit(t, t.Context(), validCircuitRequest())
 	if response.Code != http.StatusOK {
@@ -304,28 +304,26 @@ func TestHandleCircuitGenerateReleasesItsSlot(t *testing.T) {
 	}
 }
 
-func TestHandleCircuitGenerateReportsABusyServer(t *testing.T) {
+func TestHandleCircuitGenerateStopsWaitingWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 	if !slots.Acquire(t.Context()) {
 		t.Fatal("could not take the only slot")
 	}
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
 
-	response := serveCircuit(t, ctx, validCircuitRequest())
-	if response.Code != http.StatusServiceUnavailable {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusServiceUnavailable, response.Body)
+	response := serveCircuit(t, cancelledContext(t), validCircuitRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 }
 
-func TestHandleCircuitGenerateReportsATimeout(t *testing.T) {
+func TestHandleCircuitGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := serveCircuit(t, t.Context(), validCircuitRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := serveCircuit(t, cancelledContext(t), validCircuitRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))

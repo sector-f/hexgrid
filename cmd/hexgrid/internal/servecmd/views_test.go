@@ -100,7 +100,7 @@ func TestViewErrors(t *testing.T) {
 		"multiple of 75":     {viewRequest("screen", `, "Screen": {"DPI": 80}`), http.StatusBadRequest},
 		"unknown field":      {viewRequest("screen", `, "Screen": {"Dirt": 2}`), http.StatusBadRequest},
 		"edge light must be": {viewRequest("light", `, "Light": {"Edges": 2}`), http.StatusBadRequest},
-		"megapixels":         {`{"Width": 30, "Height": 20, "Pitch": 0.2, "View": "screen", "Screen": {"DPI": 300}}`, http.StatusUnprocessableEntity},
+		"megapixels":         {`{"Width": 30, "Height": 20, "Pitch": 0.2, "View": "screen", "Screen": {"DPI": 600}}`, http.StatusUnprocessableEntity},
 	} {
 		w := httptest.NewRecorder()
 		newServeMux().ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/console/generate", strings.NewReader(test.body)))
@@ -110,8 +110,8 @@ func TestViewErrors(t *testing.T) {
 	}
 }
 
-// TestScreenWaitsForItsTurn checks that a request for a picture gives up at its
-// time limit while another picture renders.
+// TestScreenWaitsForItsTurn checks that the user can cancel a request for a picture
+// while another picture renders.
 func TestScreenWaitsForItsTurn(t *testing.T) {
 	screenSlots.Acquire(t.Context())
 	defer screenSlots.Release()

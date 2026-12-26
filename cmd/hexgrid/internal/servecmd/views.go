@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/rasterize"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/screenimage"
 	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/geometry"
@@ -28,9 +29,6 @@ const (
 	// maxPreviewPixels is the size of the largest preview of the screen view that
 	// has more than the lowest resolution.
 	maxPreviewPixels = 2_500_000
-	// maxScreenPixels is the size of the largest picture that the screen view
-	// renders. The picture needs about 70 bytes of memory for each pixel.
-	maxScreenPixels = 40_000_000
 )
 
 // screenSlots limits how many pictures the screen view renders at the same time.
@@ -199,8 +197,8 @@ func screenJPEG(ctx context.Context, design, light string, width, height float64
 	if o.DPI == 0 {
 		o.DPI = previewDPI(width, height)
 	}
-	if pixels := width * height * float64(o.DPI*o.DPI); pixels > maxScreenPixels {
-		return nil, fmt.Errorf("a picture of this canvas at %d DPI has %.0f megapixels, and the limit is %d; reduce the canvas size, or use the hexgrid screen command", o.DPI, pixels/1e6, maxScreenPixels/1_000_000)
+	if err := rasterize.CheckSize(width, height, o.DPI); err != nil {
+		return nil, err
 	}
 	if !screenSlots.Acquire(ctx) {
 		return nil, ctx.Err()

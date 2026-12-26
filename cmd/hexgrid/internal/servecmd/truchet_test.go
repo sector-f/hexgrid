@@ -209,7 +209,7 @@ func serveTruchet(t *testing.T, ctx context.Context, req truchetRequest) *httpte
 
 func TestHandleTruchetGenerateReturnsTheSeededSVG(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, weblimit.Timeout)
+	setSlots(t, slots)
 
 	response := serveTruchet(t, t.Context(), validTruchetRequest())
 	if response.Code != http.StatusOK {
@@ -233,13 +233,13 @@ func TestHandleTruchetGenerateReturnsTheSeededSVG(t *testing.T) {
 	}
 }
 
-func TestHandleTruchetGenerateReportsATimeout(t *testing.T) {
+func TestHandleTruchetGenerateStopsWhenCancelled(t *testing.T) {
 	slots := weblimit.NewSlots(1)
-	setLimits(t, slots, 0)
+	setSlots(t, slots)
 
-	response := serveTruchet(t, t.Context(), validTruchetRequest())
-	if response.Code != http.StatusGatewayTimeout {
-		t.Errorf("status = %d, want %d; body: %s", response.Code, http.StatusGatewayTimeout, response.Body)
+	response := serveTruchet(t, cancelledContext(t), validTruchetRequest())
+	if response.Body.Len() != 0 {
+		t.Errorf("the handler answered a cancelled request with status %d and body %s", response.Code, response.Body)
 	}
 	if len(slots) != 0 {
 		t.Errorf("%d slots are still taken", len(slots))
