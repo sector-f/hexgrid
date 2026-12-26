@@ -493,6 +493,8 @@
     .version-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow-wrap: anywhere; }
     .version-text strong { display: block; color: #c3c9d6; font-size: 11px; }
     [aria-pressed="true"] .version-text strong { color: var(--accent); }
+    /* The button that deletes the version lies on top of the title's line. */
+    .version:has(> .version-remove) strong { padding-right: 20px; }
     button.version-remove { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; padding: 0; color: var(--muted); font-size: 14px; font-weight: 400; letter-spacing: 0; }
     button.version-remove:hover { color: var(--danger); }
     .empty { max-width: 340px; color: var(--muted); text-align: center; }

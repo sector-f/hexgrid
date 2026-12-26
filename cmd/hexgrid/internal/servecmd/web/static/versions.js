@@ -140,7 +140,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     const text = document.createElement('span');
     text.className = 'version-text';
     const heading = document.createElement('strong');
-    heading.textContent = title(version) + (version && version === left ? ' · left' : '');
+    heading.textContent = title(version);
     const previous = version ? versions[versions.indexOf(version) - 1] : lastViewed ?? versions.at(-1);
     const changes = previous ? differences(previous.settings, version?.settings ?? unstaged) : [];
     const seed = JSON.parse(version?.settings ?? unstaged).Seed;
