@@ -423,7 +423,12 @@
     }
     .canvas::before { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
     .canvas::after { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
-    #preview { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; }
+    /* static/picture.js puts the image and the canvases of a design into this layer and
+       sets their positions. The image is invisible while the canvases show an SVG, but
+       screen readers can still find it. */
+    .picture { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+    .picture > * { position: absolute; max-width: none; }
+    .picture > img.drawn { opacity: 0; }
     /* Once the view is zoomed in, dragging the preview pans it. */
     .canvas[data-zoomed="true"] { cursor: grab; }
     .canvas[data-panning="true"] { cursor: grabbing; }

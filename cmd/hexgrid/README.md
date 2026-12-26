@@ -842,6 +842,8 @@ All generator pages share one layout. [`layout.html`](internal/servecmd/web/layo
 
 [`fields.html`](internal/servecmd/web/fields.html) holds the templates of the settings. These templates contain only the plain inputs. The script [`static/panel.js`](internal/servecmd/web/static/panel.js) adds the sliders, the reset buttons, the explanations, and the search to the page. The editor has its own markup and script. It shares these templates, the panel, and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the preview switch and the Export menu.
 
+[`static/picture.js`](internal/servecmd/web/static/picture.js) shows the design in the preview and in the editor. A browser can need seconds to draw a large SVG, especially if it glows, so the script draws the SVG into canvases. While you zoom or pan, the browser only scales these canvases. When you stop, the script draws the visible part again at full sharpness. [`static/crop.js`](internal/servecmd/web/static/crop.js) makes an SVG of only that part for it.
+
 The looks of the Screen group are in `screenLooks` in [`looks.go`](internal/servecmd/looks.go).
 
 The color presets that the pages share are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). The kowloon and rupture pages have their own in [`kowloon.go`](internal/servecmd/kowloon.go) and [`rupture.go`](internal/servecmd/rupture.go), and the containment and collision pages share theirs in [`containment.go`](internal/servecmd/containment.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.

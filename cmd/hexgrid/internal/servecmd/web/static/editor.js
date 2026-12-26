@@ -7,6 +7,7 @@ import { createLooks } from './looks.js';
 import { serverError } from './messages.js';
 import { createOpenButton } from './open.js';
 import { createPanel, typesText } from './panel.js';
+import { createPicture } from './picture.js';
 import { applyColorPreset, colorPresets, showBackground } from './presets.js';
 import { syncTileInputs } from './tiles.js';
 import { createViews } from './views.js';
@@ -49,7 +50,6 @@ const insideLabelScale = 0.4;
 const el = id => document.getElementById(id);
 const form = el('settingsForm');
 const editor = el('editor');
-const rendered = el('rendered');
 const marks = el('marks');
 const guides = el('guides');
 const status = el('status');
@@ -124,7 +124,6 @@ let geometry = null;
 let currentSVG = '';
 // shownRequest is the JSON of the request that the current image shows.
 let shownRequest = '';
-let imageURL = '';
 // renderedCenterlines holds the centerline of each trace in the last image
 // that the server rendered, in inches, and renderedTraces holds the JSON of
 // each trace as the page sent it for that image. A trace that shares a
@@ -1836,28 +1835,13 @@ async function render() {
   }
 }
 
-// showImage loads an image file in the background and then shows it, so that
-// the canvas does not flicker while the new image loads. design is where the
-// image shows the design.
+// showImage shows an image file. design is where the image shows the design.
 function showImage(file, width, height, design) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const image = new Image();
-    image.onload = () => {
-      rendered.setAttribute('href', url);
-      const moved = JSON.stringify(design) !== JSON.stringify(placement);
-      placement = design;
-      for (const [name, value] of Object.entries(pageBounds(width, height))) rendered.setAttribute(name, value);
-      if (moved && geometry.valid) showPage();
-      if (imageURL) URL.revokeObjectURL(imageURL);
-      imageURL = url;
-      resolve();
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('Could not display the rendered SVG.'));
-    };
-    image.src = url;
+  return picture.show(file, () => {
+    const moved = JSON.stringify(design) !== JSON.stringify(placement);
+    placement = design;
+    if (moved && geometry.valid) showPage();
+    return pageBounds(width, height);
   });
 }
 
@@ -2286,11 +2270,12 @@ el('saveButton').addEventListener('click', () => {
 
 // ---- Zoom ----
 
-// The editor zooms by changing the SVG's viewBox, so that the rendered
-// image, the guides, and the marks all zoom together. The left mouse
+// picture shows the rendered image below the SVG with the guides and the
+// marks. The editor zooms that SVG by changing its viewBox. The left mouse
 // button belongs to the tools, so the right and middle buttons, the
 // space bar, and the pan tool pan the view. createZoom handles the
 // right button itself.
+const picture = createPicture(el('picture'), el('rendered'));
 const zoom = createZoom({
   viewport: editor,
   controlsParent: el('canvas'),
@@ -2299,6 +2284,7 @@ const zoom = createZoom({
   apply: visible => {
     view = visible;
     editor.setAttribute('viewBox', [visible.x, visible.y, visible.width, visible.height].join(' '));
+    picture.place(visible);
     drawGuides();
     // The width of a trace's mark depends on the zoom.
     drawMarks();

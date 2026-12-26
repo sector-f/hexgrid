@@ -1,3 +1,5 @@
+import { createPicture } from './picture.js';
+
 // createZoom adds zooming and panning to a view of a design. The viewport
 // element shows the design, and its content box, inside its padding, is
 // the visible area. The design measures contentWidth by contentHeight in
@@ -14,9 +16,10 @@
 //
 // After each change, createZoom calls apply with the visible area in the
 // design's units: x and y are the coordinates of its top-left corner,
-// width and height are its size, and scale is the number of CSS pixels
-// per unit. paddingLeft and paddingTop are the viewport's padding in CSS
-// pixels.
+// width and height are its size, scale is the number of CSS pixels per
+// unit, and zoom is the zoom. paddingLeft and paddingTop are the
+// viewport's padding in CSS pixels. While the user turns the wheel or
+// drags, createZoom calls apply at most once per frame.
 export function createZoom({ viewport, controlsParent, apply, panWith, spacePan = false, maxZoom = 32 }) {
   let contentWidth = 0;
   let contentHeight = 0;
@@ -26,6 +29,7 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
   let center = { x: 0, y: 0 };
   let pan = null;
   let spaceHeld = false;
+  let frame = 0;
 
   const controls = document.createElement('div');
   controls.className = 'zoom-controls';
@@ -83,6 +87,8 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
   }
 
   function update() {
+    cancelAnimationFrame(frame);
+    frame = 0;
     if (!(contentWidth > 0 && contentHeight > 0)) return;
     const a = area();
     if (a.width <= 0 || a.height <= 0) return;
@@ -94,6 +100,7 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
       width: a.width / scale,
       height: a.height / scale,
       scale,
+      zoom,
       paddingLeft: a.padding.left,
       paddingTop: a.padding.top
     });
@@ -102,6 +109,10 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
     fit.disabled = zoom <= 1;
     zoomIn.disabled = zoom >= maxZoom;
     viewport.dataset.zoomed = String(zoom > 1);
+  }
+
+  function updateSoon() {
+    frame ||= requestAnimationFrame(update);
   }
 
   // zoomAt multiplies the zoom by factor and keeps the point of the
@@ -117,7 +128,7 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
     zoom = Math.min(Math.max(zoom * factor, 1), maxZoom);
     const after = fitScale(a) * zoom;
     center = { x: point.x - (px - a.width / 2) / after, y: point.y - (py - a.height / 2) / after };
-    update();
+    updateSoon();
   }
 
   function reset() {
@@ -164,7 +175,7 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
     center.y -= (event.clientY - pan.y) / scale;
     pan.x = event.clientX;
     pan.y = event.clientY;
-    update();
+    updateSoon();
   }, true);
   const endPan = event => {
     if (!pan || event.pointerId !== pan.id) return;
@@ -217,35 +228,27 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
   };
 }
 
-// zoomImage adds zooming and panning to the preview image of a generator
-// page. It sizes the image itself instead of scaling it, so that the
-// browser draws the SVG sharply at every zoom. Dragging the image pans,
-// and double-clicking it fits it again.
-export function zoomImage(frame, image) {
-  // The longer side of the design measures 1000 units, whatever the resolution of
-  // the image is. The view therefore stays in place if an image with another
-  // resolution replaces this one.
-  const size = () => {
-    const unit = 1000 / Math.max(image.naturalWidth, image.naturalHeight);
-    return { width: image.naturalWidth * unit, height: image.naturalHeight * unit };
-  };
+// zoomImage adds zooming and panning to the preview of a generator page. Dragging the
+// preview pans it, and double-clicking it fits it again. frame shows the picture, which
+// consists of the elements layer and image, as createPicture describes. zoomImage returns
+// a function that shows a file.
+export function zoomImage(frame, layer, image) {
+  const picture = createPicture(layer, image);
   image.draggable = false;
   const zoom = createZoom({
     viewport: frame,
     controlsParent: frame,
     panWith: event => event.button === 0 || event.button === 1,
-    apply: view => {
-      Object.assign(image.style, {
-        position: 'absolute',
-        maxWidth: 'none',
-        maxHeight: 'none',
-        width: size().width * view.scale + 'px',
-        height: size().height * view.scale + 'px',
-        left: view.paddingLeft - view.x * view.scale + 'px',
-        top: view.paddingTop - view.y * view.scale + 'px'
-      });
-    }
+    apply: picture.place
   });
-  image.addEventListener('load', () => zoom.setContent(size().width, size().height));
   frame.addEventListener('dblclick', () => zoom.reset());
+  return file => picture.show(file, ({ naturalWidth, naturalHeight }) => {
+    // The longer side of the design measures 1000 units, whatever the resolution of the
+    // image is. The view therefore stays in place if an image with another resolution
+    // replaces this one.
+    const unit = 1000 / Math.max(naturalWidth, naturalHeight);
+    const size = { width: naturalWidth * unit, height: naturalHeight * unit };
+    zoom.setContent(size.width, size.height);
+    return { x: 0, y: 0, ...size };
+  });
 }

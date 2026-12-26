@@ -119,7 +119,9 @@
     .layer-buttons button { padding: 7px 5px; font-size: 10.5px; letter-spacing: .06em; }
 
     #canvas { padding: 12px; }
-    #editor { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
+    /* The picture of the drawing lies below the SVG with the editor's own marks. */
+    #picture { inset: 12px; }
+    #editor { position: relative; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
     #editor[data-tool="select"], #editor[data-tool="fill"], #editor[data-tool="label"] { cursor: pointer; }
     #editor[data-tool="pan"], #editor[data-space-pan="true"] { cursor: grab; }
     #editor[data-panning="true"] { cursor: grabbing; }
@@ -442,8 +444,8 @@
         <button id="dismissNotice" type="button" class="secondary small">Dismiss</button>
       </div>
       <div class="canvas" id="canvas">
+        <div class="picture" id="picture"><img id="rendered" alt=""></div>
         <svg id="editor" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Drawing canvas">
-          <image id="rendered" x="0" y="0" preserveAspectRatio="none"/>
           <rect id="pageOutline" x="0" y="0"/>
           <path id="guides"/>
           <g id="marks"></g>

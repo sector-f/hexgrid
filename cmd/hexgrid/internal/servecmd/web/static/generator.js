@@ -74,7 +74,6 @@ export function createGeneratorPage(page) {
   // carried holds the settings of an opened SVG that have no input. The command line
   // can set some options that the pages do not show.
   let carried = {};
-  let previewURL = '';
   // changedInput is the input that the user changed last since the last image.
   let changedInput = null;
   // usual holds the options that the page starts with. The color preset has changed the
@@ -88,6 +87,8 @@ export function createGeneratorPage(page) {
   };
 
   openInEditorButton.hidden = page.editor === false;
+
+  const showImage = zoomImage(document.getElementById('canvas'), document.getElementById('picture'), preview);
 
   const views = createViews({
     filename: page.filename,
@@ -298,33 +299,21 @@ export function createGeneratorPage(page) {
       if (thisRequest !== requestNumber) return;
       views.answered();
 
-      const nextURL = URL.createObjectURL(views.image(body));
-      const previousURL = previewURL;
-      previewURL = nextURL;
-      preview.onload = () => {
-        if (previousURL) URL.revokeObjectURL(previousURL);
-        if (thisRequest !== requestNumber) return;
-        currentSVG = body.svg;
-        shown = options;
-        changedInput = null;
-        panel.clearError();
-        frameSettings.showFields(body.frame);
-        preview.hidden = false;
-        emptyState.hidden = true;
-        saveButton.disabled = false;
-        openInEditorButton.disabled = false;
-        views.finish();
-        save(options);
-        const notices = [...warnings, ...(body.notices || [])];
-        setStatus(views.taskMessage() ?? (notices.length ? `Up to date. ${notices.join(' ')}` : 'Up to date'));
-      };
-      preview.onerror = () => {
-        if (thisRequest !== requestNumber) return;
-        URL.revokeObjectURL(nextURL);
-        if (previewURL === nextURL) previewURL = '';
-        setStatus('Could not display the generated SVG.', true);
-      };
-      preview.src = nextURL;
+      await showImage(views.image(body));
+      preview.hidden = false;
+      emptyState.hidden = true;
+      if (thisRequest !== requestNumber) return;
+      currentSVG = body.svg;
+      shown = options;
+      changedInput = null;
+      panel.clearError();
+      frameSettings.showFields(body.frame);
+      saveButton.disabled = false;
+      openInEditorButton.disabled = false;
+      views.finish();
+      save(options);
+      const notices = [...warnings, ...(body.notices || [])];
+      setStatus(views.taskMessage() ?? (notices.length ? `Up to date. ${notices.join(' ')}` : 'Up to date'));
     } catch (error) {
       if (error.name === 'AbortError' || thisRequest !== requestNumber) return;
       views.answered();
@@ -411,7 +400,6 @@ export function createGeneratorPage(page) {
     refresh();
   });
 
-  zoomImage(document.getElementById('canvas'), preview);
   applyDefaults();
   panel.captureDefaults();
   usual = { ...defaults, ...collectOptions() };
