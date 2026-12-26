@@ -468,8 +468,8 @@
        like the thumb of the slider below the preview, which moves it too. */
     .wipe { position: absolute; top: 0; bottom: 0; z-index: 1; width: 0; pointer-events: none; }
     .wipe[hidden] { display: none; }
-    .wipe::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    .wipe-handle { position: absolute; top: 0; bottom: 0; left: -11px; width: 22px; pointer-events: auto; cursor: ew-resize; touch-action: none; }
+    .wipe::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--accent); box-shadow: 0 0 0 1px #000b, 0 0 10px var(--accent); }
+    .wipe-handle { position: absolute; top: 0; bottom: 0; left: -11px; width: 22px; pointer-events: auto; cursor: ew-resize; touch-action: none; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000); }
     .wipe-handle::after { content: ""; position: absolute; top: calc(50% - 13px); left: 0; width: 22px; height: 26px; background: var(--accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
     .wipe > span { position: absolute; top: 12px; padding: 2px 8px; background: #0b0b12d0; color: var(--text); font-size: 11px; white-space: nowrap; }
     #wipeLeftLabel { right: 12px; }

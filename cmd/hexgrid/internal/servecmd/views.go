@@ -258,6 +258,10 @@ func serveDesign(w http.ResponseWriter, r *http.Request, name string, request an
 		return
 	}
 	serveInSlot(w, r, func(ctx context.Context) (generateResponse, error) {
+		// The generator checks this too, but the server can remember the design.
+		if err := ctx.Err(); err != nil {
+			return generateResponse{}, err
+		}
 		key := ""
 		if request != nil {
 			key = designKey(name, request)

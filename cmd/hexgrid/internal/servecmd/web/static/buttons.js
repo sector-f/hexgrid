@@ -37,6 +37,9 @@
       [INSET, bottom],
     ];
     const polygon = button.querySelector(':scope > .button-shape polygon');
+    // A script that replaces the text of a button also removes the shape. Only buttons
+    // without a cut corner get a new text that way.
+    if (!polygon) return;
     polygon.setAttribute('points', points.map(point => point.join(',')).join(' '));
   }
 
