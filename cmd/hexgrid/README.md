@@ -868,7 +868,7 @@ A new generator package in `generators/` needs these additions to the program:
 4. Add an entry to `generatorCategories` in [`landing.go`](internal/servecmd/landing.go), so that the first page and the navigation bar list the page.
 5. Add the generator to `sceneImporters` in [`editor_import.go`](internal/servecmd/editor_import.go), so that the editor can open its SVGs, and to `settingsReaders` in [`open.go`](internal/servecmd/open.go), so that its own page can.
 6. Add a command that writes `<name>.svg` to the card-image script, and run the script.
-7. If the generator has examples, run [`web/examples/generate.go`](internal/servecmd/web/examples/generate.go) to create the pictures for the Start group.
+7. If the generator has examples, run `make example-pictures` in the repository root to create the pictures for the Start group.
 
 If the generator sets the `Dimming` of its parts, embed `sceneoutput.Files` in the options of its subcommand to add the `--light-output` flag. Its page can also have the Screen group:
 
@@ -881,6 +881,6 @@ The shared layout and scripts do the rest. [`console.go`](internal/servecmd/cons
 
 ### Card images
 
-The cards on the first page show SVG files from [`web/images/`](internal/servecmd/web/images). The program embeds these files, so after you change a generator's output, regenerate them with [`generate.sh`](internal/servecmd/web/images/generate.sh) and rebuild `hexgrid`. `make images` in the repository root regenerates these images together with the examples of every generator and the small pictures of the examples in [`web/examples/`](internal/servecmd/web/examples).
+The cards on the first page show SVG files from [`web/images/`](internal/servecmd/web/images). The program embeds these files, so after you change a generator's output, regenerate them with [`generate.sh`](internal/servecmd/web/images/generate.sh) and rebuild `hexgrid`. `make images` in the repository root regenerates these images together with the examples of every generator. After the examples change, run `make example-pictures` to regenerate their small pictures in [`web/examples/`](internal/servecmd/web/examples). That command needs `rsvg-convert`.
 
 The script does not regenerate `editor.svg`, because no generator draws that image. It is a drawing that was saved from the editor. To change it, open it in the editor, edit it, and save it back to `editor.svg`.

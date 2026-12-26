@@ -5,116 +5,116 @@
      width="960.000"
      height="576.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;containment&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:6,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:6,&#34;Orientation&#34;:&#34;flat&#34;,&#34;Background&#34;:&#34;#07070f&#34;,&#34;BaseColor&#34;:&#34;#8f5cff&#34;,&#34;AccentColor&#34;:&#34;#ffc23a&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.02,&#34;BaseGlowOpacity&#34;:0.4,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.03,&#34;AccentGlowOpacity&#34;:0.6,&#34;SecondColor&#34;:&#34;#ff3fa4&#34;,&#34;Pitch&#34;:0.08,&#34;ComponentStrokeWidth&#34;:0.012,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.014,&#34;TraceSpacing&#34;:0.028,&#34;NodeRadius&#34;:0.007,&#34;TerminalStyle&#34;:&#34;hollow&#34;,&#34;ShowBackgroundGrid&#34;:false,&#34;GridColor&#34;:&#34;&#34;,&#34;GridStrokeWidth&#34;:0.003,&#34;GridScale&#34;:0.92,&#34;Specimen&#34;:&#34;mirrored&#34;,&#34;Size&#34;:0.75,&#34;Magnets&#34;:&#34;auto&#34;,&#34;Cables&#34;:true,&#34;Damaged&#34;:-1,&#34;MinLineSpacing&#34;:2,&#34;MaxLineSpacing&#34;:4,&#34;Seed&#34;:6}}</metadata><defs><filter id="part-11-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="part-12-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="part-13-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="part-21-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="part-22-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;containment&#34;,&#34;algorithmVersion&#34;:1,&#34;seed&#34;:6,&#34;options&#34;:{&#34;Width&#34;:10,&#34;Height&#34;:6,&#34;Orientation&#34;:&#34;flat&#34;,&#34;Background&#34;:&#34;#0b0b16&#34;,&#34;BaseColor&#34;:&#34;#8f5cff&#34;,&#34;AccentColor&#34;:&#34;#ffc23a&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.02,&#34;BaseGlowOpacity&#34;:0.4,&#34;AccentGlow&#34;:true,&#34;AccentGlowBlurRadius&#34;:0.03,&#34;AccentGlowOpacity&#34;:0.6,&#34;SecondColor&#34;:&#34;#ff3fa4&#34;,&#34;Pitch&#34;:0.08,&#34;ComponentStrokeWidth&#34;:0.012,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.014,&#34;TraceSpacing&#34;:0.028,&#34;NodeRadius&#34;:0.007,&#34;TerminalStyle&#34;:&#34;hollow&#34;,&#34;ShowBackgroundGrid&#34;:false,&#34;GridColor&#34;:&#34;&#34;,&#34;GridStrokeWidth&#34;:0.003,&#34;GridScale&#34;:0.92,&#34;Specimen&#34;:&#34;mirrored&#34;,&#34;Size&#34;:0.75,&#34;Magnets&#34;:&#34;auto&#34;,&#34;Cables&#34;:true,&#34;Damaged&#34;:-1,&#34;MinLineSpacing&#34;:2,&#34;MaxLineSpacing&#34;:4,&#34;Seed&#34;:6}}</metadata><defs><filter id="part-11-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="part-12-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="part-13-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="part-21-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="part-22-hexgrid-neon-glow" x="-120.000" y="-120.000" width="10240.000" height="6240.000" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="30.000" result="blur"/><feComponentTransfer in="blur" result="glow"><feFuncA type="linear" slope="0.600"/></feComponentTransfer><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <g id="background-fill" >
-<rect x="0" y="0" width="10000" height="6000" style="fill:#07070f;stroke:none" />
+<rect x="0" y="0" width="10000" height="6000" style="fill:#0b0b16;stroke:none" />
 </g>
-<g id="part-1-traces" fill="none" stroke="#1b1433" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-1-traces" fill="none" stroke="#1f1739" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-1-components" fill="none" stroke="#1b1433" stroke-width="12" stroke-linejoin="round" >
+<g id="part-1-components" fill="none" stroke="#1f1739" stroke-width="12" stroke-linejoin="round" >
 <polygon points="10541,3000 7770,7799 2230,7799 -541,3000 2230,-1799 7770,-1799" />
 </g>
-<g id="part-1-component-labels" fill="#1b1433" stroke="none" >
+<g id="part-1-component-labels" fill="#1f1739" stroke="none" >
 </g>
-<g id="part-1-terminal-pads" fill="none" stroke="#1b1433" stroke-width="14" >
+<g id="part-1-terminal-pads" fill="none" stroke="#1f1739" stroke-width="14" >
 </g>
-<g id="part-2-traces" fill="none" stroke="#33225c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-2-traces" fill="none" stroke="#352561" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-2-components" fill="none" stroke="#33225c" stroke-width="12" stroke-linejoin="round" >
+<g id="part-2-components" fill="none" stroke="#352561" stroke-width="12" stroke-linejoin="round" >
 <polygon points="7125,3000 6062,4840 3938,4840 2875,3000 3938,1160 6062,1160" />
 </g>
-<g id="part-2-component-labels" fill="#33225c" stroke="none" >
+<g id="part-2-component-labels" fill="#352561" stroke="none" >
 </g>
-<g id="part-2-terminal-pads" fill="none" stroke="#33225c" stroke-width="14" >
+<g id="part-2-terminal-pads" fill="none" stroke="#352561" stroke-width="14" >
 </g>
-<g id="part-3-traces" fill="none" stroke="#33225c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-3-traces" fill="none" stroke="#352561" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-3-components" fill="none" stroke="#33225c" stroke-width="12" stroke-linejoin="round" >
+<g id="part-3-components" fill="none" stroke="#352561" stroke-width="12" stroke-linejoin="round" >
 <polygon points="7682,3000 6341,5323 3659,5323 2318,3000 3659,677 6341,677" />
 </g>
-<g id="part-3-component-labels" fill="#33225c" stroke="none" >
+<g id="part-3-component-labels" fill="#352561" stroke="none" >
 </g>
-<g id="part-3-terminal-pads" fill="none" stroke="#33225c" stroke-width="14" >
+<g id="part-3-terminal-pads" fill="none" stroke="#352561" stroke-width="14" >
 </g>
-<g id="part-4-traces" fill="none" stroke="#33225c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-4-traces" fill="none" stroke="#352561" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-4-components" fill="none" stroke="#33225c" stroke-width="12" stroke-linejoin="round" >
+<g id="part-4-components" fill="none" stroke="#352561" stroke-width="12" stroke-linejoin="round" >
 <polygon points="9559,3000 7280,6949 2720,6949 441,3000 2720,-949 7280,-949" />
 </g>
-<g id="part-4-component-labels" fill="#33225c" stroke="none" >
+<g id="part-4-component-labels" fill="#352561" stroke="none" >
 </g>
-<g id="part-4-terminal-pads" fill="none" stroke="#33225c" stroke-width="14" >
+<g id="part-4-terminal-pads" fill="none" stroke="#352561" stroke-width="14" >
 </g>
-<g id="part-5-traces" fill="none" stroke="#33225c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-5-traces" fill="none" stroke="#352561" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-5-components" fill="none" stroke="#33225c" stroke-width="12" stroke-linejoin="round" >
-<polygon points="-87,2920 -107,2955 -147,2955 -167,2920 -147,2885 -107,2885" style="fill:#33225c" />
-<polygon points="-87,3080 -107,3115 -147,3115 -167,3080 -147,3045 -107,3045" style="fill:#33225c" />
-<polygon points="98,5880 55,5954 -31,5954 -74,5880 -31,5806 55,5806" style="fill:#33225c" />
-<polygon points="329,3080 309,3115 269,3115 249,3080 269,3045 309,3045" style="fill:#33225c" />
-<polygon points="468,2920 448,2955 407,2955 387,2920 407,2885 448,2885" style="fill:#33225c" />
-<polygon points="746,3080 725,3116 684,3116 663,3080 684,3044 725,3044" style="fill:#33225c" />
-<polygon points="1023,2920 1003,2956 961,2956 940,2920 961,2884 1003,2884" style="fill:#33225c" />
-<polygon points="1162,3080 1141,3116 1099,3116 1078,3080 1099,3044 1141,3044" style="fill:#33225c" />
-<polygon points="8922,3080 8901,3116 8859,3116 8838,3080 8859,3044 8901,3044" style="fill:#33225c" />
-<polygon points="9060,2920 9039,2956 8997,2956 8977,2920 8997,2884 9039,2884" style="fill:#33225c" />
-<polygon points="9337,3080 9316,3116 9275,3116 9254,3080 9275,3044 9316,3044" style="fill:#33225c" />
-<polygon points="9613,2920 9593,2955 9552,2955 9532,2920 9552,2885 9593,2885" style="fill:#33225c" />
-<polygon points="9751,3080 9731,3115 9691,3115 9671,3080 9691,3045 9731,3045" style="fill:#33225c" />
-<polygon points="10074,5880 10031,5954 9945,5954 9902,5880 9945,5806 10031,5806" style="fill:#33225c" />
-<polygon points="10167,2920 10147,2955 10107,2955 10087,2920 10107,2885 10147,2885" style="fill:#33225c" />
-<polygon points="10167,3080 10147,3115 10107,3115 10087,3080 10107,3045 10147,3045" style="fill:#33225c" />
+<g id="part-5-components" fill="none" stroke="#352561" stroke-width="12" stroke-linejoin="round" >
+<polygon points="-87,2920 -107,2955 -147,2955 -167,2920 -147,2885 -107,2885" style="fill:#352561" />
+<polygon points="-87,3080 -107,3115 -147,3115 -167,3080 -147,3045 -107,3045" style="fill:#352561" />
+<polygon points="98,5880 55,5954 -31,5954 -74,5880 -31,5806 55,5806" style="fill:#352561" />
+<polygon points="329,3080 309,3115 269,3115 249,3080 269,3045 309,3045" style="fill:#352561" />
+<polygon points="468,2920 448,2955 407,2955 387,2920 407,2885 448,2885" style="fill:#352561" />
+<polygon points="746,3080 725,3116 684,3116 663,3080 684,3044 725,3044" style="fill:#352561" />
+<polygon points="1023,2920 1003,2956 961,2956 940,2920 961,2884 1003,2884" style="fill:#352561" />
+<polygon points="1162,3080 1141,3116 1099,3116 1078,3080 1099,3044 1141,3044" style="fill:#352561" />
+<polygon points="8922,3080 8901,3116 8859,3116 8838,3080 8859,3044 8901,3044" style="fill:#352561" />
+<polygon points="9060,2920 9039,2956 8997,2956 8977,2920 8997,2884 9039,2884" style="fill:#352561" />
+<polygon points="9337,3080 9316,3116 9275,3116 9254,3080 9275,3044 9316,3044" style="fill:#352561" />
+<polygon points="9613,2920 9593,2955 9552,2955 9532,2920 9552,2885 9593,2885" style="fill:#352561" />
+<polygon points="9751,3080 9731,3115 9691,3115 9671,3080 9691,3045 9731,3045" style="fill:#352561" />
+<polygon points="10074,5880 10031,5954 9945,5954 9902,5880 9945,5806 10031,5806" style="fill:#352561" />
+<polygon points="10167,2920 10147,2955 10107,2955 10087,2920 10107,2885 10147,2885" style="fill:#352561" />
+<polygon points="10167,3080 10147,3115 10107,3115 10087,3080 10107,3045 10147,3045" style="fill:#352561" />
 </g>
-<g id="part-5-component-labels" fill="#33225c" stroke="none" >
+<g id="part-5-component-labels" fill="#352561" stroke="none" >
 </g>
-<g id="part-5-terminal-pads" fill="none" stroke="#33225c" stroke-width="14" >
+<g id="part-5-terminal-pads" fill="none" stroke="#352561" stroke-width="14" >
 </g>
-<g id="part-6-traces" fill="none" stroke="#523693" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-6-traces" fill="none" stroke="#543896" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-6-components" fill="none" stroke="#523693" stroke-width="12" stroke-linejoin="round" >
-<polygon points="1580,2920 1558,2958 1514,2958 1492,2920 1514,2882 1558,2882" style="fill:#523693" />
-<polygon points="1580,3080 1558,3118 1514,3118 1492,3080 1514,3042 1558,3042" style="fill:#523693" />
-<polygon points="2157,3760 2089,3878 1953,3878 1885,3760 1953,3642 2089,3642" style="fill:#523693" />
-<polygon points="2226,2280 2158,2398 2022,2398 1954,2280 2022,2162 2158,2162" style="fill:#523693" />
-<polygon points="2572,4480 2504,4598 2369,4598 2301,4480 2369,4362 2504,4362" style="fill:#523693" />
-<polygon points="2642,1560 2574,1678 2438,1678 2370,1560 2438,1442 2574,1442" style="fill:#523693" />
-<polygon points="2833,4040 2808,4083 2758,4083 2733,4040 2758,3997 2808,3997" style="fill:#523693" />
-<polygon points="3057,840 2989,958 2854,958 2786,840 2854,722 2989,722" style="fill:#523693" />
-<polygon points="3041,4400 3016,4443 2966,4443 2941,4400 2966,4357 3016,4357" style="fill:#523693" />
-<polygon points="3178,4800 3154,4842 3105,4842 3081,4800 3105,4758 3154,4758" style="fill:#523693" />
-<polygon points="3243,40 3221,78 3177,78 3155,40 3177,2 3221,2" style="fill:#523693" />
-<polygon points="3243,5960 3221,5998 3177,5998 3155,5960 3177,5922 3221,5922" style="fill:#523693" />
-<polygon points="3381,-40 3359,-2 3315,-2 3293,-40 3315,-78 3359,-78" style="fill:#523693" />
-<polygon points="3381,6040 3359,6078 3315,6078 3293,6040 3315,6002 3359,6002" style="fill:#523693" />
-<polygon points="4304,40 4237,158 4101,158 4033,40 4101,-78 4237,-78" style="fill:#523693" />
-<polygon points="4304,5880 4237,5998 4101,5998 4033,5880 4101,5762 4237,5762" style="fill:#523693" />
-<polygon points="4425,480 4401,522 4352,522 4328,480 4352,438 4401,438" style="fill:#523693" />
-<polygon points="4842,560 4817,603 4767,603 4742,560 4767,517 4817,517" style="fill:#523693" />
-<polygon points="5136,40 5068,158 4932,158 4864,40 4932,-78 5068,-78" style="fill:#523693" />
-<polygon points="5136,5880 5068,5998 4932,5998 4864,5880 4932,5762 5068,5762" style="fill:#523693" />
-<polygon points="5258,560 5233,603 5183,603 5158,560 5183,517 5233,517" style="fill:#523693" />
-<polygon points="5672,480 5648,522 5599,522 5575,480 5599,438 5648,438" style="fill:#523693" />
-<polygon points="5967,40 5899,158 5763,158 5696,40 5763,-78 5899,-78" style="fill:#523693" />
-<polygon points="5967,5880 5899,5998 5763,5998 5696,5880 5763,5762 5899,5762" style="fill:#523693" />
-<polygon points="6707,-40 6685,-2 6641,-2 6619,-40 6641,-78 6685,-78" style="fill:#523693" />
-<polygon points="6707,6040 6685,6078 6641,6078 6619,6040 6641,6002 6685,6002" style="fill:#523693" />
-<polygon points="6845,40 6823,78 6779,78 6757,40 6779,2 6823,2" style="fill:#523693" />
-<polygon points="6845,5960 6823,5998 6779,5998 6757,5960 6779,5922 6823,5922" style="fill:#523693" />
-<polygon points="6919,4800 6895,4842 6846,4842 6822,4800 6846,4758 6895,4758" style="fill:#523693" />
-<polygon points="7059,4400 7034,4443 6984,4443 6959,4400 6984,4357 7034,4357" style="fill:#523693" />
-<polygon points="7284,5200 7216,5318 7080,5318 7012,5200 7080,5082 7216,5082" style="fill:#523693" />
-<polygon points="7267,4040 7242,4083 7192,4083 7167,4040 7192,3997 7242,3997" style="fill:#523693" />
-<polygon points="7630,1560 7562,1678 7426,1678 7358,1560 7426,1442 7562,1442" style="fill:#523693" />
-<polygon points="7543,3720 7519,3762 7470,3762 7445,3720 7470,3678 7519,3678" style="fill:#523693" />
-<polygon points="7699,4480 7631,4598 7496,4598 7428,4480 7496,4362 7631,4362" style="fill:#523693" />
-<polygon points="8046,2280 7978,2398 7842,2398 7774,2280 7842,2162 7978,2162" style="fill:#523693" />
-<polygon points="8115,3760 8047,3878 7911,3878 7843,3760 7911,3642 8047,3642" style="fill:#523693" />
-<polygon points="8508,2920 8486,2958 8442,2958 8420,2920 8442,2882 8486,2882" style="fill:#523693" />
-<polygon points="8508,3080 8486,3118 8442,3118 8420,3080 8442,3042 8486,3042" style="fill:#523693" />
+<g id="part-6-components" fill="none" stroke="#543896" stroke-width="12" stroke-linejoin="round" >
+<polygon points="1580,2920 1558,2958 1514,2958 1492,2920 1514,2882 1558,2882" style="fill:#543896" />
+<polygon points="1580,3080 1558,3118 1514,3118 1492,3080 1514,3042 1558,3042" style="fill:#543896" />
+<polygon points="2157,3760 2089,3878 1953,3878 1885,3760 1953,3642 2089,3642" style="fill:#543896" />
+<polygon points="2226,2280 2158,2398 2022,2398 1954,2280 2022,2162 2158,2162" style="fill:#543896" />
+<polygon points="2572,4480 2504,4598 2369,4598 2301,4480 2369,4362 2504,4362" style="fill:#543896" />
+<polygon points="2642,1560 2574,1678 2438,1678 2370,1560 2438,1442 2574,1442" style="fill:#543896" />
+<polygon points="2833,4040 2808,4083 2758,4083 2733,4040 2758,3997 2808,3997" style="fill:#543896" />
+<polygon points="3057,840 2989,958 2854,958 2786,840 2854,722 2989,722" style="fill:#543896" />
+<polygon points="3041,4400 3016,4443 2966,4443 2941,4400 2966,4357 3016,4357" style="fill:#543896" />
+<polygon points="3178,4800 3154,4842 3105,4842 3081,4800 3105,4758 3154,4758" style="fill:#543896" />
+<polygon points="3243,40 3221,78 3177,78 3155,40 3177,2 3221,2" style="fill:#543896" />
+<polygon points="3243,5960 3221,5998 3177,5998 3155,5960 3177,5922 3221,5922" style="fill:#543896" />
+<polygon points="3381,-40 3359,-2 3315,-2 3293,-40 3315,-78 3359,-78" style="fill:#543896" />
+<polygon points="3381,6040 3359,6078 3315,6078 3293,6040 3315,6002 3359,6002" style="fill:#543896" />
+<polygon points="4304,40 4237,158 4101,158 4033,40 4101,-78 4237,-78" style="fill:#543896" />
+<polygon points="4304,5880 4237,5998 4101,5998 4033,5880 4101,5762 4237,5762" style="fill:#543896" />
+<polygon points="4425,480 4401,522 4352,522 4328,480 4352,438 4401,438" style="fill:#543896" />
+<polygon points="4842,560 4817,603 4767,603 4742,560 4767,517 4817,517" style="fill:#543896" />
+<polygon points="5136,40 5068,158 4932,158 4864,40 4932,-78 5068,-78" style="fill:#543896" />
+<polygon points="5136,5880 5068,5998 4932,5998 4864,5880 4932,5762 5068,5762" style="fill:#543896" />
+<polygon points="5258,560 5233,603 5183,603 5158,560 5183,517 5233,517" style="fill:#543896" />
+<polygon points="5672,480 5648,522 5599,522 5575,480 5599,438 5648,438" style="fill:#543896" />
+<polygon points="5967,40 5899,158 5763,158 5696,40 5763,-78 5899,-78" style="fill:#543896" />
+<polygon points="5967,5880 5899,5998 5763,5998 5696,5880 5763,5762 5899,5762" style="fill:#543896" />
+<polygon points="6707,-40 6685,-2 6641,-2 6619,-40 6641,-78 6685,-78" style="fill:#543896" />
+<polygon points="6707,6040 6685,6078 6641,6078 6619,6040 6641,6002 6685,6002" style="fill:#543896" />
+<polygon points="6845,40 6823,78 6779,78 6757,40 6779,2 6823,2" style="fill:#543896" />
+<polygon points="6845,5960 6823,5998 6779,5998 6757,5960 6779,5922 6823,5922" style="fill:#543896" />
+<polygon points="6919,4800 6895,4842 6846,4842 6822,4800 6846,4758 6895,4758" style="fill:#543896" />
+<polygon points="7059,4400 7034,4443 6984,4443 6959,4400 6984,4357 7034,4357" style="fill:#543896" />
+<polygon points="7284,5200 7216,5318 7080,5318 7012,5200 7080,5082 7216,5082" style="fill:#543896" />
+<polygon points="7267,4040 7242,4083 7192,4083 7167,4040 7192,3997 7242,3997" style="fill:#543896" />
+<polygon points="7630,1560 7562,1678 7426,1678 7358,1560 7426,1442 7562,1442" style="fill:#543896" />
+<polygon points="7543,3720 7519,3762 7470,3762 7445,3720 7470,3678 7519,3678" style="fill:#543896" />
+<polygon points="7699,4480 7631,4598 7496,4598 7428,4480 7496,4362 7631,4362" style="fill:#543896" />
+<polygon points="8046,2280 7978,2398 7842,2398 7774,2280 7842,2162 7978,2162" style="fill:#543896" />
+<polygon points="8115,3760 8047,3878 7911,3878 7843,3760 7911,3642 8047,3642" style="fill:#543896" />
+<polygon points="8508,2920 8486,2958 8442,2958 8420,2920 8442,2882 8486,2882" style="fill:#543896" />
+<polygon points="8508,3080 8486,3118 8442,3118 8420,3080 8442,3042 8486,3042" style="fill:#543896" />
 </g>
-<g id="part-6-component-labels" fill="#523693" stroke="none" >
+<g id="part-6-component-labels" fill="#543896" stroke="none" >
 </g>
-<g id="part-6-terminal-pads" fill="none" stroke="#523693" stroke-width="14" >
+<g id="part-6-terminal-pads" fill="none" stroke="#543896" stroke-width="14" >
 </g>
 <g id="part-7-traces" fill="none" stroke="#b695ff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
@@ -169,40 +169,40 @@
 </g>
 <g id="part-7-terminal-pads" fill="none" stroke="#b695ff" stroke-width="14" >
 </g>
-<g id="part-8-traces" fill="none" stroke="#56193f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-8-traces" fill="none" stroke="#591c43" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-8-components" fill="none" stroke="#56193f" stroke-width="12" stroke-linejoin="round" >
-<polygon points="316,2800 268,2883 171,2883 123,2800 171,2717 268,2717" style="fill:#56193f" />
-<polygon points="466,3520 412,3614 304,3614 250,3520 304,3426 412,3426" style="fill:#56193f" />
-<polygon points="593,2320 545,2403 449,2403 400,2320 449,2237 545,2237" style="fill:#56193f" />
-<polygon points="743,4080 689,4174 581,4174 527,4080 581,3986 689,3986" style="fill:#56193f" />
-<polygon points="870,1840 822,1923 726,1923 678,1840 726,1757 822,1757" style="fill:#56193f" />
-<polygon points="1147,1360 1099,1443 1003,1443 955,1360 1003,1277 1099,1277" style="fill:#56193f" />
-<polygon points="1367,5160 1313,5254 1205,5254 1151,5160 1205,5066 1313,5066" style="fill:#56193f" />
-<polygon points="1424,880 1376,963 1280,963 1232,880 1280,797 1376,797" style="fill:#56193f" />
-<polygon points="1701,400 1653,483 1557,483 1509,400 1557,317 1653,317" style="fill:#56193f" />
-<polygon points="1713,5680 1659,5774 1551,5774 1497,5680 1551,5586 1659,5586" style="fill:#56193f" />
-<polygon points="1979,-80 1930,3 1834,3 1786,-80 1834,-163 1930,-163" style="fill:#56193f" />
-<polygon points="8214,-80 8166,3 8070,3 8021,-80 8070,-163 8166,-163" style="fill:#56193f" />
-<polygon points="8491,400 8443,483 8347,483 8299,400 8347,317 8443,317" style="fill:#56193f" />
-<polygon points="8503,5680 8449,5774 8341,5774 8287,5680 8341,5586 8449,5586" style="fill:#56193f" />
-<polygon points="8768,880 8720,963 8624,963 8576,880 8624,797 8720,797" style="fill:#56193f" />
-<polygon points="8849,5160 8795,5254 8687,5254 8633,5160 8687,5066 8795,5066" style="fill:#56193f" />
-<polygon points="9045,1360 8997,1443 8901,1443 8853,1360 8901,1277 8997,1277" style="fill:#56193f" />
-<polygon points="9127,4600 9072,4694 8964,4694 8910,4600 8964,4506 9072,4506" style="fill:#56193f" />
-<polygon points="9322,1840 9274,1923 9178,1923 9130,1840 9178,1757 9274,1757" style="fill:#56193f" />
-<polygon points="9473,4080 9419,4174 9311,4174 9257,4080 9311,3986 9419,3986" style="fill:#56193f" />
-<polygon points="9600,2320 9551,2403 9455,2403 9407,2320 9455,2237 9551,2237" style="fill:#56193f" />
-<polygon points="9750,3520 9696,3614 9588,3614 9534,3520 9588,3426 9696,3426" style="fill:#56193f" />
-<polygon points="9877,2800 9829,2883 9732,2883 9684,2800 9732,2717 9829,2717" style="fill:#56193f" />
+<g id="part-8-components" fill="none" stroke="#591c43" stroke-width="12" stroke-linejoin="round" >
+<polygon points="316,2800 268,2883 171,2883 123,2800 171,2717 268,2717" style="fill:#591c43" />
+<polygon points="466,3520 412,3614 304,3614 250,3520 304,3426 412,3426" style="fill:#591c43" />
+<polygon points="593,2320 545,2403 449,2403 400,2320 449,2237 545,2237" style="fill:#591c43" />
+<polygon points="743,4080 689,4174 581,4174 527,4080 581,3986 689,3986" style="fill:#591c43" />
+<polygon points="870,1840 822,1923 726,1923 678,1840 726,1757 822,1757" style="fill:#591c43" />
+<polygon points="1147,1360 1099,1443 1003,1443 955,1360 1003,1277 1099,1277" style="fill:#591c43" />
+<polygon points="1367,5160 1313,5254 1205,5254 1151,5160 1205,5066 1313,5066" style="fill:#591c43" />
+<polygon points="1424,880 1376,963 1280,963 1232,880 1280,797 1376,797" style="fill:#591c43" />
+<polygon points="1701,400 1653,483 1557,483 1509,400 1557,317 1653,317" style="fill:#591c43" />
+<polygon points="1713,5680 1659,5774 1551,5774 1497,5680 1551,5586 1659,5586" style="fill:#591c43" />
+<polygon points="1979,-80 1930,3 1834,3 1786,-80 1834,-163 1930,-163" style="fill:#591c43" />
+<polygon points="8214,-80 8166,3 8070,3 8021,-80 8070,-163 8166,-163" style="fill:#591c43" />
+<polygon points="8491,400 8443,483 8347,483 8299,400 8347,317 8443,317" style="fill:#591c43" />
+<polygon points="8503,5680 8449,5774 8341,5774 8287,5680 8341,5586 8449,5586" style="fill:#591c43" />
+<polygon points="8768,880 8720,963 8624,963 8576,880 8624,797 8720,797" style="fill:#591c43" />
+<polygon points="8849,5160 8795,5254 8687,5254 8633,5160 8687,5066 8795,5066" style="fill:#591c43" />
+<polygon points="9045,1360 8997,1443 8901,1443 8853,1360 8901,1277 8997,1277" style="fill:#591c43" />
+<polygon points="9127,4600 9072,4694 8964,4694 8910,4600 8964,4506 9072,4506" style="fill:#591c43" />
+<polygon points="9322,1840 9274,1923 9178,1923 9130,1840 9178,1757 9274,1757" style="fill:#591c43" />
+<polygon points="9473,4080 9419,4174 9311,4174 9257,4080 9311,3986 9419,3986" style="fill:#591c43" />
+<polygon points="9600,2320 9551,2403 9455,2403 9407,2320 9455,2237 9551,2237" style="fill:#591c43" />
+<polygon points="9750,3520 9696,3614 9588,3614 9534,3520 9588,3426 9696,3426" style="fill:#591c43" />
+<polygon points="9877,2800 9829,2883 9732,2883 9684,2800 9732,2717 9829,2717" style="fill:#591c43" />
 </g>
-<g id="part-8-component-labels" fill="#56193f" stroke="none" >
+<g id="part-8-component-labels" fill="#591c43" stroke="none" >
 </g>
-<g id="part-8-terminal-pads" fill="none" stroke="#56193f" stroke-width="14" >
+<g id="part-8-terminal-pads" fill="none" stroke="#591c43" stroke-width="14" >
 </g>
-<g id="part-9-traces" fill="none" stroke="#8f2661" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-9-traces" fill="none" stroke="#912864" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-9-components" fill="none" stroke="#8f2661" stroke-width="12" stroke-linejoin="round" >
+<g id="part-9-components" fill="none" stroke="#912864" stroke-width="12" stroke-linejoin="round" >
 <polygon points="2352,3000 2221,3227 1959,3227 1828,3000 1959,2773 2221,2773" />
 <polygon points="3807,480 3676,707 3414,707 3283,480 3414,253 3676,253" />
 <polygon points="3807,5520 3676,5747 3414,5747 3283,5520 3414,5293 3676,5293" />
@@ -210,63 +210,63 @@
 <polygon points="6717,5520 6586,5747 6324,5747 6193,5520 6324,5293 6586,5293" />
 <polygon points="8172,3000 8041,3227 7779,3227 7648,3000 7779,2773 8041,2773" />
 </g>
-<g id="part-9-component-labels" fill="#8f2661" stroke="none" >
+<g id="part-9-component-labels" fill="#912864" stroke="none" >
 </g>
-<g id="part-9-terminal-pads" fill="none" stroke="#8f2661" stroke-width="14" >
+<g id="part-9-terminal-pads" fill="none" stroke="#912864" stroke-width="14" >
 </g>
-<g id="part-10-traces" fill="none" stroke="#da378e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-10-traces" fill="none" stroke="#da378f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-10-components" fill="none" stroke="#da378e" stroke-width="12" stroke-linejoin="round" >
-<polygon points="2199,3000 2145,3094 2036,3094 1981,3000 2036,2906 2145,2906" style="fill:#da378e" />
-<polygon points="3654,480 3600,574 3491,574 3436,480 3491,386 3600,386" style="fill:#da378e" />
-<polygon points="3654,5520 3600,5614 3491,5614 3436,5520 3491,5426 3600,5426" style="fill:#da378e" />
-<polygon points="6564,480 6509,574 6400,574 6346,480 6400,386 6509,386" style="fill:#da378e" />
-<polygon points="6564,5520 6509,5614 6400,5614 6346,5520 6400,5426 6509,5426" style="fill:#da378e" />
-<polygon points="8019,3000 7964,3094 7855,3094 7801,3000 7855,2906 7964,2906" style="fill:#da378e" />
+<g id="part-10-components" fill="none" stroke="#da378f" stroke-width="12" stroke-linejoin="round" >
+<polygon points="2199,3000 2145,3094 2036,3094 1981,3000 2036,2906 2145,2906" style="fill:#da378f" />
+<polygon points="3654,480 3600,574 3491,574 3436,480 3491,386 3600,386" style="fill:#da378f" />
+<polygon points="3654,5520 3600,5614 3491,5614 3436,5520 3491,5426 3600,5426" style="fill:#da378f" />
+<polygon points="6564,480 6509,574 6400,574 6346,480 6400,386 6509,386" style="fill:#da378f" />
+<polygon points="6564,5520 6509,5614 6400,5614 6346,5520 6400,5426 6509,5426" style="fill:#da378f" />
+<polygon points="8019,3000 7964,3094 7855,3094 7801,3000 7855,2906 7964,2906" style="fill:#da378f" />
 </g>
-<g id="part-10-component-labels" fill="#da378e" stroke="none" >
+<g id="part-10-component-labels" fill="#da378f" stroke="none" >
 </g>
-<g id="part-10-terminal-pads" fill="none" stroke="#da378e" stroke-width="14" >
+<g id="part-10-terminal-pads" fill="none" stroke="#da378f" stroke-width="14" >
 </g>
-<g id="part-11-traces" fill="none" stroke="#8f6e27" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#part-11-hexgrid-neon-glow)" >
+<g id="part-11-traces" fill="none" stroke="#91702a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#part-11-hexgrid-neon-glow)" >
 </g>
-<g id="part-11-components" fill="none" stroke="#8f6e27" stroke-width="12" stroke-linejoin="round" filter="url(#part-11-hexgrid-neon-glow)" >
+<g id="part-11-components" fill="none" stroke="#91702a" stroke-width="12" stroke-linejoin="round" filter="url(#part-11-hexgrid-neon-glow)" >
 <polygon points="5286,3000 5143,3248 4857,3248 4714,3000 4857,2752 5143,2752" />
 </g>
-<g id="part-11-component-labels" fill="#8f6e27" stroke="none" >
+<g id="part-11-component-labels" fill="#91702a" stroke="none" >
 </g>
-<g id="part-11-terminal-pads" fill="none" stroke="#8f6e27" stroke-width="14" filter="url(#part-11-hexgrid-neon-glow)" >
+<g id="part-11-terminal-pads" fill="none" stroke="#91702a" stroke-width="14" filter="url(#part-11-hexgrid-neon-glow)" >
 </g>
-<g id="part-12-traces" fill="none" stroke="#daa634" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#part-12-hexgrid-neon-glow)" >
+<g id="part-12-traces" fill="none" stroke="#daa735" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#part-12-hexgrid-neon-glow)" >
 </g>
-<g id="part-12-components" fill="none" stroke="#daa634" stroke-width="12" stroke-linejoin="round" filter="url(#part-12-hexgrid-neon-glow)" >
-<polygon points="3936,3240 3914,3278 3869,3278 3847,3240 3869,3202 3914,3202" style="fill:#daa634" />
-<polygon points="4074,4520 4052,4558 4008,4558 3986,4520 4008,4482 4052,4482" style="fill:#daa634" />
-<polygon points="4221,1800 4195,1845 4143,1845 4117,1800 4143,1755 4195,1755" style="fill:#daa634" />
-<polygon points="4225,2280 4197,2328 4141,2328 4113,2280 4141,2232 4197,2232" style="fill:#daa634" />
-<polygon points="4362,2200 4334,2247 4280,2247 4253,2200 4280,2153 4334,2153" style="fill:#daa634" />
-<polygon points="4362,4520 4335,4567 4280,4567 4252,4520 4280,4473 4335,4473" style="fill:#daa634" />
-<polygon points="4459,2640 4417,2711 4335,2711 4294,2640 4335,2569 4417,2569" style="fill:#daa634" />
-<polygon points="4451,3360 4414,3425 4339,3425 4302,3360 4339,3295 4414,3295" style="fill:#daa634" />
-<polygon points="4495,4600 4470,4642 4421,4642 4397,4600 4421,4558 4470,4558" style="fill:#daa634" />
-<polygon points="4779,4440 4751,4488 4695,4488 4667,4440 4695,4392 4751,4392" style="fill:#daa634" />
-<polygon points="5090,2280 5045,2358 4955,2358 4910,2280 4955,2202 5045,2202" style="fill:#daa634" />
+<g id="part-12-components" fill="none" stroke="#daa735" stroke-width="12" stroke-linejoin="round" filter="url(#part-12-hexgrid-neon-glow)" >
+<polygon points="3936,3240 3914,3278 3869,3278 3847,3240 3869,3202 3914,3202" style="fill:#daa735" />
+<polygon points="4074,4520 4052,4558 4008,4558 3986,4520 4008,4482 4052,4482" style="fill:#daa735" />
+<polygon points="4221,1800 4195,1845 4143,1845 4117,1800 4143,1755 4195,1755" style="fill:#daa735" />
+<polygon points="4225,2280 4197,2328 4141,2328 4113,2280 4141,2232 4197,2232" style="fill:#daa735" />
+<polygon points="4362,2200 4334,2247 4280,2247 4253,2200 4280,2153 4334,2153" style="fill:#daa735" />
+<polygon points="4362,4520 4335,4567 4280,4567 4252,4520 4280,4473 4335,4473" style="fill:#daa735" />
+<polygon points="4459,2640 4417,2711 4335,2711 4294,2640 4335,2569 4417,2569" style="fill:#daa735" />
+<polygon points="4451,3360 4414,3425 4339,3425 4302,3360 4339,3295 4414,3295" style="fill:#daa735" />
+<polygon points="4495,4600 4470,4642 4421,4642 4397,4600 4421,4558 4470,4558" style="fill:#daa735" />
+<polygon points="4779,4440 4751,4488 4695,4488 4667,4440 4695,4392 4751,4392" style="fill:#daa735" />
+<polygon points="5090,2280 5045,2358 4955,2358 4910,2280 4955,2202 5045,2202" style="fill:#daa735" />
 <polygon points="5369,3000 5184,3320 4816,3320 4631,3000 4816,2680 5184,2680" />
-<polygon points="5082,3720 5041,3791 4959,3791 4918,3720 4959,3649 5041,3649" style="fill:#daa634" />
-<polygon points="5333,4440 5305,4488 5249,4488 5221,4440 5249,4392 5305,4392" style="fill:#daa634" />
-<polygon points="5603,4600 5579,4642 5530,4642 5505,4600 5530,4558 5579,4558" style="fill:#daa634" />
-<polygon points="5706,2640 5665,2711 5583,2711 5541,2640 5583,2569 5665,2569" style="fill:#daa634" />
-<polygon points="5698,3360 5661,3425 5586,3425 5549,3360 5586,3295 5661,3295" style="fill:#daa634" />
-<polygon points="5747,2200 5720,2247 5666,2247 5638,2200 5666,2153 5720,2153" style="fill:#daa634" />
-<polygon points="5748,4520 5720,4567 5665,4567 5638,4520 5665,4473 5720,4473" style="fill:#daa634" />
-<polygon points="5883,1800 5857,1845 5805,1845 5779,1800 5805,1755 5857,1755" style="fill:#daa634" />
-<polygon points="5887,2280 5859,2328 5803,2328 5775,2280 5803,2232 5859,2232" style="fill:#daa634" />
-<polygon points="6014,4520 5992,4558 5948,4558 5926,4520 5948,4482 5992,4482" style="fill:#daa634" />
-<polygon points="6153,3240 6131,3278 6086,3278 6064,3240 6086,3202 6131,3202" style="fill:#daa634" />
+<polygon points="5082,3720 5041,3791 4959,3791 4918,3720 4959,3649 5041,3649" style="fill:#daa735" />
+<polygon points="5333,4440 5305,4488 5249,4488 5221,4440 5249,4392 5305,4392" style="fill:#daa735" />
+<polygon points="5603,4600 5579,4642 5530,4642 5505,4600 5530,4558 5579,4558" style="fill:#daa735" />
+<polygon points="5706,2640 5665,2711 5583,2711 5541,2640 5583,2569 5665,2569" style="fill:#daa735" />
+<polygon points="5698,3360 5661,3425 5586,3425 5549,3360 5586,3295 5661,3295" style="fill:#daa735" />
+<polygon points="5747,2200 5720,2247 5666,2247 5638,2200 5666,2153 5720,2153" style="fill:#daa735" />
+<polygon points="5748,4520 5720,4567 5665,4567 5638,4520 5665,4473 5720,4473" style="fill:#daa735" />
+<polygon points="5883,1800 5857,1845 5805,1845 5779,1800 5805,1755 5857,1755" style="fill:#daa735" />
+<polygon points="5887,2280 5859,2328 5803,2328 5775,2280 5803,2232 5859,2232" style="fill:#daa735" />
+<polygon points="6014,4520 5992,4558 5948,4558 5926,4520 5948,4482 5992,4482" style="fill:#daa735" />
+<polygon points="6153,3240 6131,3278 6086,3278 6064,3240 6086,3202 6131,3202" style="fill:#daa735" />
 </g>
-<g id="part-12-component-labels" fill="#daa634" stroke="none" >
+<g id="part-12-component-labels" fill="#daa735" stroke="none" >
 </g>
-<g id="part-12-terminal-pads" fill="none" stroke="#daa634" stroke-width="14" filter="url(#part-12-hexgrid-neon-glow)" >
+<g id="part-12-terminal-pads" fill="none" stroke="#daa735" stroke-width="14" filter="url(#part-12-hexgrid-neon-glow)" >
 </g>
 <g id="part-13-traces" fill="none" stroke="#ffd77f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#part-13-hexgrid-neon-glow)" >
 </g>
@@ -301,7 +301,7 @@
 </g>
 <g id="part-13-terminal-pads" fill="none" stroke="#ffd77f" stroke-width="14" filter="url(#part-13-hexgrid-neon-glow)" >
 </g>
-<g id="part-14-traces" fill="none" stroke="#1b1433" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-14-traces" fill="none" stroke="#1f1739" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="6524,1160 7078,840" />
 <polyline points="7321,700 7910,360" style="stroke-linecap:butt" />
 <polyline points="7910,360 8256,160" />
@@ -322,22 +322,22 @@
 <polyline points="256,261 12,120" style="stroke-linecap:butt" />
 <polyline points="12,120 -127,40" />
 </g>
-<g id="part-14-components" fill="none" stroke="#1b1433" stroke-width="12" stroke-linejoin="round" >
+<g id="part-14-components" fill="none" stroke="#1f1739" stroke-width="12" stroke-linejoin="round" >
 <polygon points="1239,4600 1111,4823 853,4823 724,4600 853,4377 1111,4377" />
 <polygon points="3176,5200 3014,5480 2691,5480 2529,5200 2691,4920 3014,4920" />
 <polygon points="7402,840 7240,1120 6917,1120 6755,840 6917,560 7240,560" />
 </g>
-<g id="part-14-component-labels" fill="#1b1433" stroke="none" >
+<g id="part-14-component-labels" fill="#1f1739" stroke="none" >
 </g>
-<g id="part-14-terminal-pads" fill="none" stroke="#1b1433" stroke-width="14" >
-<circle cx="7910" cy="360" r="7" style="fill:#1b1433;stroke:none" />
-<circle cx="9988" cy="120" r="7" style="fill:#1b1433;stroke:none" />
-<circle cx="10127" cy="5960" r="7" style="fill:#1b1433;stroke:none" />
-<circle cx="2090" cy="5640" r="7" style="fill:#1b1433;stroke:none" />
-<circle cx="-127" cy="5960" r="7" style="fill:#1b1433;stroke:none" />
-<circle cx="12" cy="120" r="7" style="fill:#1b1433;stroke:none" />
+<g id="part-14-terminal-pads" fill="none" stroke="#1f1739" stroke-width="14" >
+<circle cx="7910" cy="360" r="7" style="fill:#1f1739;stroke:none" />
+<circle cx="9988" cy="120" r="7" style="fill:#1f1739;stroke:none" />
+<circle cx="10127" cy="5960" r="7" style="fill:#1f1739;stroke:none" />
+<circle cx="2090" cy="5640" r="7" style="fill:#1f1739;stroke:none" />
+<circle cx="-127" cy="5960" r="7" style="fill:#1f1739;stroke:none" />
+<circle cx="12" cy="120" r="7" style="fill:#1f1739;stroke:none" />
 </g>
-<g id="part-15-traces" fill="none" stroke="#33225c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-15-traces" fill="none" stroke="#352561" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="7771,120 8118,-80" />
 <polyline points="8048,600 8395,400" />
 <polyline points="8567,301 8880,120" style="stroke-linecap:butt" />
@@ -440,7 +440,7 @@
 <polyline points="2090,360 1744,160" />
 <polyline points="2229,120 1882,-80" />
 </g>
-<g id="part-15-components" fill="none" stroke="#33225c" stroke-width="12" stroke-linejoin="round" >
+<g id="part-15-components" fill="none" stroke="#352561" stroke-width="12" stroke-linejoin="round" >
 <polygon points="102,1320 -12,1518 -241,1518 -356,1320 -241,1122 -12,1122" />
 <polygon points="379,840 265,1038 36,1038 -79,840 36,642 265,642" />
 <polygon points="656,360 542,558 313,558 198,360 313,162 542,162" />
@@ -450,37 +450,37 @@
 <polygon points="10079,840 9964,1038 9735,1038 9621,840 9735,642 9964,642" />
 <polygon points="10356,1320 10241,1518 10012,1518 9898,1320 10012,1122 10241,1122" />
 </g>
-<g id="part-15-component-labels" fill="#33225c" stroke="none" >
+<g id="part-15-component-labels" fill="#352561" stroke="none" >
 </g>
-<g id="part-15-terminal-pads" fill="none" stroke="#33225c" stroke-width="14" >
-<circle cx="8880" cy="120" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9157" cy="600" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9434" cy="1080" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9711" cy="1560" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9988" cy="2040" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9295" cy="2760" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="10127" cy="2600" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9850" cy="3160" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9365" cy="3120" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9226" cy="3280" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9780" cy="4320" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9157" cy="5400" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="9157" cy="5400" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="843" cy="5400" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="843" cy="5400" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="220" cy="4320" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="774" cy="3280" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="635" cy="3120" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="150" cy="3160" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="-127" cy="2600" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="705" cy="2760" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="12" cy="2040" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="289" cy="1560" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="566" cy="1080" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="843" cy="600" r="7" style="fill:#33225c;stroke:none" />
-<circle cx="1120" cy="120" r="7" style="fill:#33225c;stroke:none" />
+<g id="part-15-terminal-pads" fill="none" stroke="#352561" stroke-width="14" >
+<circle cx="8880" cy="120" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9157" cy="600" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9434" cy="1080" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9711" cy="1560" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9988" cy="2040" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9295" cy="2760" r="7" style="fill:#352561;stroke:none" />
+<circle cx="10127" cy="2600" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9850" cy="3160" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9365" cy="3120" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9226" cy="3280" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9780" cy="4320" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9157" cy="5400" r="7" style="fill:#352561;stroke:none" />
+<circle cx="9157" cy="5400" r="7" style="fill:#352561;stroke:none" />
+<circle cx="843" cy="5400" r="7" style="fill:#352561;stroke:none" />
+<circle cx="843" cy="5400" r="7" style="fill:#352561;stroke:none" />
+<circle cx="220" cy="4320" r="7" style="fill:#352561;stroke:none" />
+<circle cx="774" cy="3280" r="7" style="fill:#352561;stroke:none" />
+<circle cx="635" cy="3120" r="7" style="fill:#352561;stroke:none" />
+<circle cx="150" cy="3160" r="7" style="fill:#352561;stroke:none" />
+<circle cx="-127" cy="2600" r="7" style="fill:#352561;stroke:none" />
+<circle cx="705" cy="2760" r="7" style="fill:#352561;stroke:none" />
+<circle cx="12" cy="2040" r="7" style="fill:#352561;stroke:none" />
+<circle cx="289" cy="1560" r="7" style="fill:#352561;stroke:none" />
+<circle cx="566" cy="1080" r="7" style="fill:#352561;stroke:none" />
+<circle cx="843" cy="600" r="7" style="fill:#352561;stroke:none" />
+<circle cx="1120" cy="120" r="7" style="fill:#352561;stroke:none" />
 </g>
-<g id="part-16-traces" fill="none" stroke="#523693" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-16-traces" fill="none" stroke="#543896" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="3337,-84 3337,-120" style="stroke-linecap:butt" />
 <polyline points="3753,120 3753,-120" />
 <polyline points="3961,668 3961,160" style="stroke-linecap:butt" />
@@ -580,7 +580,7 @@
 <polyline points="3199,360 2367,-120" />
 <polyline points="3160,18 2922,-120" style="stroke-linecap:butt" />
 </g>
-<g id="part-16-components" fill="none" stroke="#523693" stroke-width="12" stroke-linejoin="round" >
+<g id="part-16-components" fill="none" stroke="#543896" stroke-width="12" stroke-linejoin="round" >
 <polygon points="2344,3760 2183,4040 1859,4040 1698,3760 1859,3480 2183,3480" />
 <polygon points="2413,2280 2252,2560 1928,2560 1767,2280 1928,2000 2252,2000" />
 <polygon points="2760,4480 2598,4760 2275,4760 2113,4480 2275,4200 2598,4200" />
@@ -598,55 +598,55 @@
 <polygon points="8233,2280 8072,2560 7748,2560 7587,2280 7748,2000 8072,2000" />
 <polygon points="8302,3760 8141,4040 7817,4040 7656,3760 7817,3480 8141,3480" />
 </g>
-<g id="part-16-component-labels" fill="#523693" stroke="none" >
+<g id="part-16-component-labels" fill="#543896" stroke="none" >
 </g>
-<g id="part-16-terminal-pads" fill="none" stroke="#523693" stroke-width="14" >
-<circle cx="3337" cy="-120" r="7" style="fill:#523693;stroke:none" />
-<circle cx="3961" cy="160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="4169" cy="120" r="7" style="fill:#523693;stroke:none" />
-<circle cx="4376" cy="160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="4792" cy="160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="5208" cy="160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="5624" cy="160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="5831" cy="120" r="7" style="fill:#523693;stroke:none" />
-<circle cx="6039" cy="160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="6663" cy="-120" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7078" cy="-120" r="7" style="fill:#523693;stroke:none" />
-<circle cx="8326" cy="1080" r="7" style="fill:#523693;stroke:none" />
-<circle cx="8741" cy="1800" r="7" style="fill:#523693;stroke:none" />
-<circle cx="9157" cy="2520" r="7" style="fill:#523693;stroke:none" />
-<circle cx="9157" cy="3480" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7979" cy="3520" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7910" cy="3720" r="7" style="fill:#523693;stroke:none" />
-<circle cx="8741" cy="4200" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7771" cy="3880" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7563" cy="4240" r="7" style="fill:#523693;stroke:none" />
-<circle cx="8326" cy="4920" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7356" cy="4600" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7148" cy="4960" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7078" cy="5160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7910" cy="5640" r="7" style="fill:#523693;stroke:none" />
-<circle cx="6940" cy="5320" r="7" style="fill:#523693;stroke:none" />
-<circle cx="7148" cy="6160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="6663" cy="6120" r="7" style="fill:#523693;stroke:none" />
-<circle cx="3337" cy="6120" r="7" style="fill:#523693;stroke:none" />
-<circle cx="2852" cy="6160" r="7" style="fill:#523693;stroke:none" />
-<circle cx="3060" cy="5320" r="7" style="fill:#523693;stroke:none" />
-<circle cx="2852" cy="4960" r="7" style="fill:#523693;stroke:none" />
-<circle cx="2644" cy="4600" r="7" style="fill:#523693;stroke:none" />
-<circle cx="1674" cy="4920" r="7" style="fill:#523693;stroke:none" />
-<circle cx="2437" cy="4240" r="7" style="fill:#523693;stroke:none" />
-<circle cx="2090" cy="3720" r="7" style="fill:#523693;stroke:none" />
-<circle cx="1259" cy="4200" r="7" style="fill:#523693;stroke:none" />
-<circle cx="2021" cy="3520" r="7" style="fill:#523693;stroke:none" />
-<circle cx="843" cy="3480" r="7" style="fill:#523693;stroke:none" />
-<circle cx="843" cy="2520" r="7" style="fill:#523693;stroke:none" />
-<circle cx="1259" cy="1800" r="7" style="fill:#523693;stroke:none" />
-<circle cx="1674" cy="1080" r="7" style="fill:#523693;stroke:none" />
-<circle cx="2090" cy="360" r="7" style="fill:#523693;stroke:none" />
-<circle cx="2922" cy="-120" r="7" style="fill:#523693;stroke:none" />
+<g id="part-16-terminal-pads" fill="none" stroke="#543896" stroke-width="14" >
+<circle cx="3337" cy="-120" r="7" style="fill:#543896;stroke:none" />
+<circle cx="3961" cy="160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="4169" cy="120" r="7" style="fill:#543896;stroke:none" />
+<circle cx="4376" cy="160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="4792" cy="160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="5208" cy="160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="5624" cy="160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="5831" cy="120" r="7" style="fill:#543896;stroke:none" />
+<circle cx="6039" cy="160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="6663" cy="-120" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7078" cy="-120" r="7" style="fill:#543896;stroke:none" />
+<circle cx="8326" cy="1080" r="7" style="fill:#543896;stroke:none" />
+<circle cx="8741" cy="1800" r="7" style="fill:#543896;stroke:none" />
+<circle cx="9157" cy="2520" r="7" style="fill:#543896;stroke:none" />
+<circle cx="9157" cy="3480" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7979" cy="3520" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7910" cy="3720" r="7" style="fill:#543896;stroke:none" />
+<circle cx="8741" cy="4200" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7771" cy="3880" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7563" cy="4240" r="7" style="fill:#543896;stroke:none" />
+<circle cx="8326" cy="4920" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7356" cy="4600" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7148" cy="4960" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7078" cy="5160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7910" cy="5640" r="7" style="fill:#543896;stroke:none" />
+<circle cx="6940" cy="5320" r="7" style="fill:#543896;stroke:none" />
+<circle cx="7148" cy="6160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="6663" cy="6120" r="7" style="fill:#543896;stroke:none" />
+<circle cx="3337" cy="6120" r="7" style="fill:#543896;stroke:none" />
+<circle cx="2852" cy="6160" r="7" style="fill:#543896;stroke:none" />
+<circle cx="3060" cy="5320" r="7" style="fill:#543896;stroke:none" />
+<circle cx="2852" cy="4960" r="7" style="fill:#543896;stroke:none" />
+<circle cx="2644" cy="4600" r="7" style="fill:#543896;stroke:none" />
+<circle cx="1674" cy="4920" r="7" style="fill:#543896;stroke:none" />
+<circle cx="2437" cy="4240" r="7" style="fill:#543896;stroke:none" />
+<circle cx="2090" cy="3720" r="7" style="fill:#543896;stroke:none" />
+<circle cx="1259" cy="4200" r="7" style="fill:#543896;stroke:none" />
+<circle cx="2021" cy="3520" r="7" style="fill:#543896;stroke:none" />
+<circle cx="843" cy="3480" r="7" style="fill:#543896;stroke:none" />
+<circle cx="843" cy="2520" r="7" style="fill:#543896;stroke:none" />
+<circle cx="1259" cy="1800" r="7" style="fill:#543896;stroke:none" />
+<circle cx="1674" cy="1080" r="7" style="fill:#543896;stroke:none" />
+<circle cx="2090" cy="360" r="7" style="fill:#543896;stroke:none" />
+<circle cx="2922" cy="-120" r="7" style="fill:#543896;stroke:none" />
 </g>
-<g id="part-17-traces" fill="none" stroke="#7b4fdb" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-17-traces" fill="none" stroke="#7b50dc" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="4584,707 4584,120" style="stroke-linecap:butt" />
 <polyline points="5000,707 5000,120" style="stroke-linecap:butt" />
 <polyline points="5416,707 5416,120" style="stroke-linecap:butt" />
@@ -688,49 +688,49 @@
 <polyline points="3704,972 3476,840" style="stroke-linecap:butt" />
 <polyline points="3268,720 3060,600" />
 </g>
-<g id="part-17-components" fill="none" stroke="#7b4fdb" stroke-width="12" stroke-linejoin="round" >
+<g id="part-17-components" fill="none" stroke="#7b50dc" stroke-width="12" stroke-linejoin="round" >
 </g>
-<g id="part-17-component-labels" fill="#7b4fdb" stroke="none" >
+<g id="part-17-component-labels" fill="#7b50dc" stroke="none" >
 </g>
-<g id="part-17-terminal-pads" fill="none" stroke="#7b4fdb" stroke-width="14" >
-<circle cx="4584" cy="120" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="5000" cy="120" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="5416" cy="120" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="6524" cy="840" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7217" cy="1080" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7356" cy="1320" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7494" cy="1560" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7771" cy="2040" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7910" cy="2280" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7633" cy="2760" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7702" cy="4080" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7494" cy="4440" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="7286" cy="4800" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="6109" cy="5400" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="5831" cy="5880" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="5554" cy="5880" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="5277" cy="5880" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="5000" cy="5880" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="4723" cy="5880" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="4446" cy="5880" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="4169" cy="5880" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="3891" cy="5400" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2714" cy="4800" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2506" cy="4440" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2298" cy="4080" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2367" cy="2760" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2090" cy="2280" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2229" cy="2040" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2367" cy="1800" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2506" cy="1560" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2644" cy="1320" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2783" cy="1080" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="2922" cy="840" r="7" style="fill:#7b4fdb;stroke:none" />
-<circle cx="3476" cy="840" r="7" style="fill:#7b4fdb;stroke:none" />
+<g id="part-17-terminal-pads" fill="none" stroke="#7b50dc" stroke-width="14" >
+<circle cx="4584" cy="120" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="5000" cy="120" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="5416" cy="120" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="6524" cy="840" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7217" cy="1080" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7356" cy="1320" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7494" cy="1560" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7771" cy="2040" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7910" cy="2280" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7633" cy="2760" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7702" cy="4080" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7494" cy="4440" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="7286" cy="4800" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="6109" cy="5400" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="5831" cy="5880" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="5554" cy="5880" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="5277" cy="5880" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="5000" cy="5880" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="4723" cy="5880" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="4446" cy="5880" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="4169" cy="5880" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="3891" cy="5400" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2714" cy="4800" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2506" cy="4440" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2298" cy="4080" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2367" cy="2760" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2090" cy="2280" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2229" cy="2040" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2367" cy="1800" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2506" cy="1560" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2644" cy="1320" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2783" cy="1080" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="2922" cy="840" r="7" style="fill:#7b50dc;stroke:none" />
+<circle cx="3476" cy="840" r="7" style="fill:#7b50dc;stroke:none" />
 </g>
-<g id="part-18-traces" fill="none" stroke="#56193f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-18-traces" fill="none" stroke="#591c43" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-18-components" fill="none" stroke="#56193f" stroke-width="12" stroke-linejoin="round" >
+<g id="part-18-components" fill="none" stroke="#591c43" stroke-width="12" stroke-linejoin="round" >
 <polygon points="449,2800 334,2998 105,2998 -10,2800 105,2602 334,2602" />
 <polygon points="616,3520 487,3743 229,3743 100,3520 229,3297 487,3297" />
 <polygon points="726,2320 611,2518 382,2518 268,2320 382,2122 611,2122" />
@@ -755,11 +755,11 @@
 <polygon points="9900,3520 9771,3743 9513,3743 9384,3520 9513,3297 9771,3297" />
 <polygon points="10010,2800 9895,2998 9666,2998 9551,2800 9666,2602 9895,2602" />
 </g>
-<g id="part-18-component-labels" fill="#56193f" stroke="none" >
+<g id="part-18-component-labels" fill="#591c43" stroke="none" >
 </g>
-<g id="part-18-terminal-pads" fill="none" stroke="#56193f" stroke-width="14" >
+<g id="part-18-terminal-pads" fill="none" stroke="#591c43" stroke-width="14" >
 </g>
-<g id="part-19-traces" fill="none" stroke="#8f2661" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-19-traces" fill="none" stroke="#912864" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 <polyline points="6427,165 6427,-80" style="stroke-linecap:butt" />
 <polyline points="6455,165 6455,-80" style="stroke-linecap:butt" />
 <polyline points="6483,165 6483,-80" style="stroke-linecap:butt" />
@@ -773,27 +773,27 @@
 <polyline points="3545,165 3545,-80" style="stroke-linecap:butt" />
 <polyline points="3573,165 3573,-80" style="stroke-linecap:butt" />
 </g>
-<g id="part-19-components" fill="none" stroke="#8f2661" stroke-width="12" stroke-linejoin="round" >
+<g id="part-19-components" fill="none" stroke="#912864" stroke-width="12" stroke-linejoin="round" >
 </g>
-<g id="part-19-component-labels" fill="#8f2661" stroke="none" >
+<g id="part-19-component-labels" fill="#912864" stroke="none" >
 </g>
-<g id="part-19-terminal-pads" fill="none" stroke="#8f2661" stroke-width="14" >
-<circle cx="6427" cy="-80" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="6455" cy="-80" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="6483" cy="-80" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="6483" cy="6160" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="6455" cy="6160" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="6427" cy="6160" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="3573" cy="6160" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="3545" cy="6160" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="3517" cy="6160" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="3517" cy="-80" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="3545" cy="-80" r="7" style="fill:#8f2661;stroke:none" />
-<circle cx="3573" cy="-80" r="7" style="fill:#8f2661;stroke:none" />
+<g id="part-19-terminal-pads" fill="none" stroke="#912864" stroke-width="14" >
+<circle cx="6427" cy="-80" r="7" style="fill:#912864;stroke:none" />
+<circle cx="6455" cy="-80" r="7" style="fill:#912864;stroke:none" />
+<circle cx="6483" cy="-80" r="7" style="fill:#912864;stroke:none" />
+<circle cx="6483" cy="6160" r="7" style="fill:#912864;stroke:none" />
+<circle cx="6455" cy="6160" r="7" style="fill:#912864;stroke:none" />
+<circle cx="6427" cy="6160" r="7" style="fill:#912864;stroke:none" />
+<circle cx="3573" cy="6160" r="7" style="fill:#912864;stroke:none" />
+<circle cx="3545" cy="6160" r="7" style="fill:#912864;stroke:none" />
+<circle cx="3517" cy="6160" r="7" style="fill:#912864;stroke:none" />
+<circle cx="3517" cy="-80" r="7" style="fill:#912864;stroke:none" />
+<circle cx="3545" cy="-80" r="7" style="fill:#912864;stroke:none" />
+<circle cx="3573" cy="-80" r="7" style="fill:#912864;stroke:none" />
 </g>
-<g id="part-20-traces" fill="none" stroke="#da378e" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
+<g id="part-20-traces" fill="none" stroke="#da378f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" >
 </g>
-<g id="part-20-components" fill="none" stroke="#da378e" stroke-width="12" stroke-linejoin="round" >
+<g id="part-20-components" fill="none" stroke="#da378f" stroke-width="12" stroke-linejoin="round" >
 <polygon points="2454,3000 2272,3315 1908,3315 1726,3000 1908,2685 2272,2685" />
 <polygon points="3909,480 3727,795 3363,795 3181,480 3363,165 3727,165" />
 <polygon points="3909,5520 3727,5835 3363,5835 3181,5520 3363,5205 3727,5205" />
@@ -801,11 +801,11 @@
 <polygon points="6819,5520 6637,5835 6273,5835 6091,5520 6273,5205 6637,5205" />
 <polygon points="8274,3000 8092,3315 7728,3315 7546,3000 7728,2685 8092,2685" />
 </g>
-<g id="part-20-component-labels" fill="#da378e" stroke="none" >
+<g id="part-20-component-labels" fill="#da378f" stroke="none" >
 </g>
-<g id="part-20-terminal-pads" fill="none" stroke="#da378e" stroke-width="14" >
+<g id="part-20-terminal-pads" fill="none" stroke="#da378f" stroke-width="14" >
 </g>
-<g id="part-21-traces" fill="none" stroke="#daa634" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#part-21-hexgrid-neon-glow)" >
+<g id="part-21-traces" fill="none" stroke="#daa735" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#part-21-hexgrid-neon-glow)" >
 <polyline points="4792,4480 4792,4560 4723,4600 4584,4520" />
 <polyline points="4584,4520 4515,4480" />
 <polyline points="4515,4480 4446,4440" />
@@ -859,33 +859,33 @@
 <polyline points="5277,3960 5139,4040 5139,3960" />
 <polyline points="4723,3960 4861,4040 4861,3960" />
 </g>
-<g id="part-21-components" fill="none" stroke="#daa634" stroke-width="12" stroke-linejoin="round" filter="url(#part-21-hexgrid-neon-glow)" >
+<g id="part-21-components" fill="none" stroke="#daa735" stroke-width="12" stroke-linejoin="round" filter="url(#part-21-hexgrid-neon-glow)" >
 </g>
-<g id="part-21-component-labels" fill="#daa634" stroke="none" >
+<g id="part-21-component-labels" fill="#daa735" stroke="none" >
 </g>
-<g id="part-21-terminal-pads" fill="none" stroke="#daa634" stroke-width="14" filter="url(#part-21-hexgrid-neon-glow)" >
-<circle cx="4376" cy="4480" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5624" cy="4480" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="4584" cy="4520" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5416" cy="4520" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="4446" cy="4440" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5554" cy="4440" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="4238" cy="3200" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5762" cy="3200" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5346" cy="2240" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="4654" cy="2240" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="4584" cy="1960" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5416" cy="1960" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="4238" cy="2080" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5762" cy="2080" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="4723" cy="1800" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5277" cy="1800" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="3961" cy="1840" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="6039" cy="1840" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="3961" cy="1840" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="6039" cy="1840" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="5277" cy="3960" r="7" style="fill:#daa634;stroke:none" />
-<circle cx="4723" cy="3960" r="7" style="fill:#daa634;stroke:none" />
+<g id="part-21-terminal-pads" fill="none" stroke="#daa735" stroke-width="14" filter="url(#part-21-hexgrid-neon-glow)" >
+<circle cx="4376" cy="4480" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5624" cy="4480" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="4584" cy="4520" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5416" cy="4520" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="4446" cy="4440" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5554" cy="4440" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="4238" cy="3200" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5762" cy="3200" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5346" cy="2240" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="4654" cy="2240" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="4584" cy="1960" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5416" cy="1960" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="4238" cy="2080" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5762" cy="2080" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="4723" cy="1800" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5277" cy="1800" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="3961" cy="1840" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="6039" cy="1840" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="3961" cy="1840" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="6039" cy="1840" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="5277" cy="3960" r="7" style="fill:#daa735;stroke:none" />
+<circle cx="4723" cy="3960" r="7" style="fill:#daa735;stroke:none" />
 </g>
 <g id="part-22-traces" fill="none" stroke="#ffd77f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#part-22-hexgrid-neon-glow)" >
 <polyline points="5000,3862 5000,4360" style="stroke-linecap:butt" />
