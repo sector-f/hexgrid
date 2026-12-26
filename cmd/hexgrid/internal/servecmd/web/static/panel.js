@@ -251,6 +251,8 @@ export function createPanel({ form, inputs, otherSettings = [], page }) {
       }
     }
     applyRules();
+    // A menu can be too narrow for the option that it shows.
+    for (const menu of form.querySelectorAll('.field > select')) menu.title = menu.selectedOptions[0]?.textContent ?? '';
     const changed = new Map(groups.map(group => [group, 0]));
     for (const { field, own, reset, group } of fields) {
       slidersOf.get(field)?.();

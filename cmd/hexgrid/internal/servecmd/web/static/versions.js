@@ -44,7 +44,8 @@ function differences(before, after) {
 //   - read returns the settings of the page as text, and show shows the settings of such a
 //     text. The page always shows its settings, so a version is only a text.
 //   - request returns the promise of the server's response for such a text in the current
-//     view. Its second argument is a signal that cancels the request.
+//     view. Its second argument is a signal that cancels the request. forget drops the
+//     response that the page remembers for a text.
 //   - view returns the name of the current view.
 //   - views is what createViews returns.
 //   - showLeft shows a response on the left of the divider, as the show function of
@@ -55,7 +56,7 @@ function differences(before, after) {
 //
 // The page calls sync after each change of the settings, and shown with the settings of
 // each image that it shows.
-export function createVersions({ page, read, show, request, view, views, showLeft, layout, layers, setStatus }) {
+export function createVersions({ page, read, show, request, forget, view, views, showLeft, layout, layers, setStatus }) {
   const el = id => document.getElementById(id);
   const canvas = el('canvas');
   const strip = el('versions');
@@ -326,6 +327,7 @@ export function createVersions({ page, read, show, request, view, views, showLef
       // The picture draws only while its layer is visible.
       if (first) arrange();
       await showLeft(body, views.sharpener(body, () => {
+        forget(version.settings);
         leftShown = null;
         updateLeft();
       }));

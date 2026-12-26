@@ -387,6 +387,7 @@ export function createGeneratorPage(page) {
       generate();
     },
     request: (text, signal) => responses.get(requestJSON(JSON.parse(text)), signal),
+    forget: text => responses.forget(requestJSON(JSON.parse(text))),
     view: () => views.current(),
     views,
     showLeft: (body, sharpen) => zoomed.showLeft(views.image(body), sharpen),

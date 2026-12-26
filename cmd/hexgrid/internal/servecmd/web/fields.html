@@ -94,7 +94,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <div class="field"><label for="baseColor">{{template "baseColorLabel"}}</label><input id="baseColor" name="BaseColor" type="color"></div>
           <div class="field"><label for="accentColor">{{template "accentColorLabel"}}</label><input id="accentColor" name="AccentColor" type="color"></div>{{end}}
 
-{{define "glowStyleOptions"}}<option value="soft">Soft (blur)</option><option value="laser">Laser (white, blur)</option><option value="crisp">Crisp (white, no blur)</option>{{end}}
+{{define "glowStyleOptions"}}<option value="soft">Soft (blur)</option><option value="laser">Laser (white, blur)</option><option value="crisp">Crisp (no blur)</option>{{end}}
 
 {{define "baseGlowFields"}}<div class="field check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">{{template "baseGlowLabel"}}</label></div>
           <div class="fields" data-needs="baseGlowEnabled">

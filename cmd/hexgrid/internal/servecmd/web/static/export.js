@@ -15,7 +15,7 @@ const maxScreenDPI = 600;
 // renders the lit screen. The numbers come from measurements of pictures with 1 to 80
 // megapixels. They leave some room, because the server uses more memory if it renders
 // several pictures in a row, and because it remembers the last previews.
-const memoryFor = pixels => 500e6 + 60 * pixels;
+const memoryFor = pixels => 600e6 + 60 * pixels;
 
 const resolutions = [75, 150, 300, 600];
 

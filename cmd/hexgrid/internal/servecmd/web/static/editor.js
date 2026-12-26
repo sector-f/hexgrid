@@ -2342,6 +2342,7 @@ const versions = createVersions({
     drawingChanged();
   },
   request: async (text, signal) => ({ ...await responses.get(withView(text), signal), text }),
+  forget: text => responses.forget(withView(text)),
   view: () => views.current(),
   views,
   showLeft: (body, sharpen) => leftPicture.show(views.image(body), () => {
