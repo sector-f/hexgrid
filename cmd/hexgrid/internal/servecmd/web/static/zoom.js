@@ -157,7 +157,7 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
   // a drawing tool.
   viewport.addEventListener('pointerdown', event => {
     const pans = spaceHeld || event.button === 2 || panWith(event);
-    if (controls.contains(event.target) || !pans) return;
+    if (controls.contains(event.target) || event.target.closest('.wipe-handle') || !pans) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     pan = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -231,25 +231,40 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
 // zoomImage adds zooming and panning to the preview of a generator page. Dragging the
 // preview pans it, and double-clicking it fits it again. frame shows the picture, which
 // consists of the elements layer and image, as createPicture describes. zoomImage returns
-// a function that shows a file. Its second argument is the sharpen function of the file,
-// if there is one.
-export function zoomImage(frame, layer, image) {
+// two functions that show a file. Their second argument is the sharpen function of the
+// file, if there is one. show shows the design, and showLeft shows another one in the
+// element leftLayer. That one follows the zoom of the design and fills the same area.
+// layout returns a text that changes with the shape of the design.
+export function zoomImage(frame, layer, image, leftLayer) {
   const picture = createPicture(layer, image);
+  const left = createPicture(leftLayer, leftLayer.querySelector('img'));
+  let size = { width: 0, height: 0 };
   image.draggable = false;
   const zoom = createZoom({
     viewport: frame,
     controlsParent: frame,
     panWith: event => event.button === 0 || event.button === 1,
-    apply: picture.place
+    apply: view => {
+      picture.place(view);
+      left.place(view);
+    }
   });
   frame.addEventListener('dblclick', () => zoom.reset());
-  return (file, sharpen) => picture.show(file, ({ naturalWidth, naturalHeight }) => {
-    // The longer side of the design measures 1000 units, whatever the resolution of the
-    // image is. The view therefore stays in place if an image with another resolution
-    // replaces this one.
-    const unit = 1000 / Math.max(naturalWidth, naturalHeight);
-    const size = { width: naturalWidth * unit, height: naturalHeight * unit };
-    zoom.setContent(size.width, size.height);
-    return { x: 0, y: 0, ...size };
-  }, sharpen);
+  return {
+    show: (file, sharpen) => picture.show(file, ({ naturalWidth, naturalHeight }) => {
+      // The longer side of the design measures 1000 units, whatever the resolution of the
+      // image is. The view therefore stays in place if an image with another resolution
+      // replaces this one.
+      const unit = 1000 / Math.max(naturalWidth, naturalHeight);
+      size = { width: naturalWidth * unit, height: naturalHeight * unit };
+      zoom.setContent(size.width, size.height);
+      return { x: 0, y: 0, ...size };
+    }, sharpen),
+    showLeft: (file, sharpen) => left.show(file, ({ naturalWidth, naturalHeight }) => {
+      const unit = Math.min(size.width / naturalWidth, size.height / naturalHeight);
+      const [width, height] = [naturalWidth * unit, naturalHeight * unit];
+      return { x: (size.width - width) / 2, y: (size.height - height) / 2, width, height };
+    }, sharpen),
+    layout: () => [size.width, size.height].map(Math.round).join('x')
+  };
 }

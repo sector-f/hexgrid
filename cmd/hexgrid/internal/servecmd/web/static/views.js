@@ -7,6 +7,10 @@ import { typesText } from './panel.js';
 // milliseconds. Most images appear sooner, and the button would only flicker.
 const cancelDelay = 400;
 
+// maxParts is the number of sharp parts that the page remembers. Each one is a JPEG file
+// of about the size of the preview.
+const maxParts = 40;
+
 // createViews runs the switch between the flat preview and the screen preview, the
 // setting that previews only the light, the export menu, and the Cancel button. It
 // shows each element with a data-views attribute only in the views that the attribute
@@ -31,7 +35,9 @@ const cancelDelay = 400;
 // current returns the view, which is "design", "light", or "screen", or null if the
 // page has no switch. set chooses a view. image returns the file that shows a
 // response of the server, and sharpener returns the function that gets sharper parts of
-// that file, as createPicture describes, or null if the file has none.
+// that file, as createPicture describes, or null if the file has none. partShown sets a
+// function that is called with each part that a sharpener gets, { part, pixels }, and
+// prepare gets the same part of another response, so that the page has it later.
 export function createViews({ cancel, changed, exporting, retry, setStatus }) {
   const inputs = [...document.querySelectorAll('input[name="view"]')];
   const lightOnly = document.getElementById('lightOnly');
@@ -157,25 +163,42 @@ export function createViews({ cancel, changed, exporting, retry, setStatus }) {
 
   // ---- Sharper parts ----
 
-  function sharpener({ picture }) {
+  // parts holds the last sharp parts, the one that nobody used for the longest time first.
+  const parts = new Map();
+  let partShown = () => {};
+
+  // getPart returns the promise of a sharp part of a picture. It fails with an error whose
+  // lost field is true if the server has forgotten the picture.
+  async function getPart(request, signal) {
+    const key = JSON.stringify(request);
+    let result = parts.get(key);
+    if (!result) {
+      const response = await fetch('/api/screen/part', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key, signal });
+      const body = await response.json();
+      if (!response.ok) throw Object.assign(new Error(serverError(body, 'The server could not render the visible part.')), { lost: response.status === 404 });
+      result = { file: jpegBlob(body.image), part: body.part };
+    }
+    parts.delete(key);
+    parts.set(key, result);
+    if (parts.size > maxParts) parts.delete(parts.keys().next().value);
+    return result;
+  }
+
+  // lost is called if the server has forgotten the picture. It has none after a restart.
+  function sharpener({ picture }, lost = retry) {
     if (!picture) return null;
     return async (part, pixels, signal) => {
       try {
-        const response = await fetch('/api/screen/part', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ picture, part, pixels }),
-          signal
-        });
-        const body = await response.json();
-        if (response.ok) return { file: jpegBlob(body.image), part: body.part };
-        // The server remembers only the last pictures. It has none after a restart.
-        if (response.status === 404) retry();
-        else throw new Error(serverError(body, 'The server could not render the visible part.'));
+        const result = await getPart({ picture, part, pixels }, signal);
+        partShown({ part, pixels });
+        return result;
       } catch (error) {
-        if (!signal.aborted) setStatus(`The preview stays blurry. ${error.message}`, true);
+        if (!signal.aborted) {
+          if (error.lost) lost();
+          else setStatus(`The preview stays blurry. ${error.message}`, true);
+        }
+        return null;
       }
-      return null;
     };
   }
 
@@ -218,6 +241,8 @@ export function createViews({ cancel, changed, exporting, retry, setStatus }) {
     taskMessage: () => task?.message ?? null,
     exports,
     sharpener,
+    partShown: called => { partShown = called; },
+    prepare: ({ picture }, part, signal) => picture && getPart({ picture, ...part }, signal),
     image: response => response.image ? jpegBlob(response.image) : svgBlob(response.light ?? response.svg)
   };
 }

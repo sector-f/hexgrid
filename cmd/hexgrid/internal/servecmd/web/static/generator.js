@@ -12,7 +12,9 @@ import { createOpenButton, takePassedDesign } from './open.js';
 import { createPanel, typesText } from './panel.js';
 import { applyColorPreset, showBackground, showCurrentPreset } from './presets.js';
 import { syncTileInputs } from './tiles.js';
+import { createResponses } from './responses.js';
 import { createVariations } from './variations.js';
+import { createVersions } from './versions.js';
 import { createViews } from './views.js';
 import { zoomImage } from './zoom.js';
 
@@ -88,7 +90,8 @@ export function createGeneratorPage(page) {
 
   openInEditorButton.hidden = page.editor === false;
 
-  const showImage = zoomImage(document.getElementById('canvas'), document.getElementById('picture'), preview);
+  const layers = [document.getElementById('picture'), document.getElementById('leftPicture')];
+  const zoomed = zoomImage(document.getElementById('canvas'), layers[0], preview, layers[1]);
 
   const views = createViews({
     changed: () => {
@@ -99,7 +102,10 @@ export function createGeneratorPage(page) {
       requestNumber++;
       activeController.abort();
     },
-    retry: () => generate(),
+    retry: () => {
+      responses.forget(requestJSON(collectOptions()));
+      generate();
+    },
     exporting: {
       name: () => `${page.filename.replace('.svg', '')}-${shown.Seed}`,
       svg: () => currentSVG,
@@ -165,6 +171,7 @@ export function createGeneratorPage(page) {
     variations.close();
     looks.sync();
     canvasSizes.sync();
+    versions.sync();
     backgroundColorField.hidden = backgroundMode.value !== 'custom';
     showCurrentPreset(page.presetInputs);
     panel.sync(() => {
@@ -233,13 +240,12 @@ export function createGeneratorPage(page) {
   // save remembers the settings of a design that the server could generate, in the
   // browser and in the address of the page.
   function save(options) {
-    const { View, ...settings } = options;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(settings));
+      localStorage.setItem(storageKey, JSON.stringify(options));
     } catch (error) {
       // The page works without storage.
     }
-    window.history.replaceState(null, '', '#' + settingsAddress(settings, usual, optionInputs));
+    window.history.replaceState(null, '', '#' + settingsAddress(options, usual, optionInputs));
   }
 
   function savedSettings() {
@@ -292,9 +298,14 @@ export function createGeneratorPage(page) {
     return body;
   }
 
-  // request posts options to the generator's API and returns the response.
+  // requestJSON returns the request for a design in the current view.
+  function requestJSON(options) {
+    return JSON.stringify(views.current() ? { ...options, View: views.current() } : options);
+  }
+
+  // request posts options, or their JSON, to the generator's API and returns the response.
   async function request(options, signal) {
-    const body = await post(page.api, JSON.stringify(options), signal);
+    const body = await post(page.api, typeof options === 'string' ? options : JSON.stringify(options), signal);
     if (typeof body.svg !== 'string') throw new Error('The server did not return SVG text.');
     return body;
   }
@@ -308,14 +319,13 @@ export function createGeneratorPage(page) {
     setStatus('Generating…');
     views.start();
     const options = collectOptions();
-    if (views.current()) options.View = views.current();
 
     try {
-      const body = await request(options, activeController.signal);
+      const body = await responses.get(requestJSON(options), activeController.signal);
       if (thisRequest !== requestNumber) return;
       views.answered();
 
-      await showImage(views.image(body), views.sharpener(body));
+      await zoomed.show(views.image(body), views.sharpener(body));
       preview.hidden = false;
       emptyState.hidden = true;
       if (thisRequest !== requestNumber) return;
@@ -327,6 +337,7 @@ export function createGeneratorPage(page) {
       openInEditorButton.disabled = false;
       views.finish();
       save(options);
+      versions.shown(JSON.stringify(options));
       const notices = [...warnings, ...(body.notices || [])];
       setStatus(views.taskMessage() ?? (notices.length ? `Up to date. ${notices.join(' ')}` : 'Up to date'));
     } catch (error) {
@@ -360,6 +371,28 @@ export function createGeneratorPage(page) {
       changedInput = null;
       refresh();
     }
+  });
+
+  const responses = createResponses(request);
+  const versions = createVersions({
+    page: name,
+    read: () => JSON.stringify(collectOptions()),
+    // The history does not record this. If the user undoes the next change, the page shows
+    // the design from before the user looked at the versions.
+    show: text => {
+      showSettings(JSON.parse(text));
+      changedInput = null;
+      clearTimeout(debounceTimer);
+      syncControls();
+      generate();
+    },
+    request: (text, signal) => responses.get(requestJSON(JSON.parse(text)), signal),
+    view: () => views.current(),
+    views,
+    showLeft: (body, sharpen) => zoomed.showLeft(views.image(body), sharpen),
+    layout: zoomed.layout,
+    layers,
+    setStatus
   });
 
   form.addEventListener('submit', event => event.preventDefault());

@@ -11,6 +11,8 @@ import { createPanel, typesText } from './panel.js';
 import { createPicture } from './picture.js';
 import { applyColorPreset, colorPresets, showBackground } from './presets.js';
 import { syncTileInputs } from './tiles.js';
+import { createResponses } from './responses.js';
+import { createVersions } from './versions.js';
 import { createViews } from './views.js';
 import { createZoom } from './zoom.js';
 
@@ -174,7 +176,10 @@ const views = createViews({
     renderPending = false;
     renderController?.abort();
   },
-  retry: scheduleRender,
+  retry: () => {
+    responses.forget(withView(layoutText()));
+    scheduleRender();
+  },
   exporting: {
     name: () => 'editor',
     svg: () => currentSVG,
@@ -189,10 +194,15 @@ const views = createViews({
   setStatus
 });
 
-// shownRequestAs returns the request for the current image with another view.
-function shownRequestAs(view) {
-  return JSON.stringify({ ...JSON.parse(shownRequest), View: view });
+// layoutText returns the drawing and its settings as text.
+function layoutText() { return JSON.stringify(collectRequest()); }
+
+// withView returns the request for the layout of a text in a view.
+function withView(text, view = views.current()) {
+  return JSON.stringify({ ...JSON.parse(text), View: view });
 }
+const shownRequestAs = view => withView(shownRequest, view);
+const responses = createResponses(requestRender);
 
 const canvasSizes = createCanvasSizes({
   width: el('width'),
@@ -1607,17 +1617,16 @@ function settingsChanged() {
   scheduleRender();
 }
 
-// pageBounds returns the bounds of the page in the coordinates of the design.
-// Without a frame, they are the bounds of the design.
-function pageBounds(width, height) {
-  const { x, y, scale } = placement;
+// pageBounds returns the bounds of the page in the coordinates of the design, whose place
+// on the page is { x, y, scale }. Without a frame, they are the bounds of the design.
+function pageBounds(width, height, { x, y, scale }) {
   // Subtracting from 0 avoids -0.
   return { x: 0 - x / scale, y: 0 - y / scale, width: width / scale, height: height / scale };
 }
 
 // showPage fits the outline of the page and the zoom to the page.
 function showPage() {
-  const page = pageBounds(geometry.width, geometry.height);
+  const page = pageBounds(geometry.width, geometry.height, placement);
   for (const [name, value] of Object.entries(page)) el('pageOutline').setAttribute(name, value);
   // setContent draws the guides.
   zoom.setContent(page.width, page.height, page.x, page.y);
@@ -1645,7 +1654,6 @@ function collectRequest() {
   request.frameAccentColor = el('frameAccentColor').value;
   request.frameLabels = frameSettings.labels();
   request.frameSource = doc.frameSource;
-  request.View = views.current();
   for (const input of screenInputs) readInput(input, request);
   return request;
 }
@@ -1810,6 +1818,7 @@ async function render() {
   const sentTraces = request.traces.map(trace => JSON.stringify(trace));
   const sentLabels = request.labels.map(label => JSON.stringify(label));
   const requestJSON = JSON.stringify(request);
+  versions.sync();
   try {
     localStorage.setItem(storageKey, requestJSON);
   } catch (error) {
@@ -1817,7 +1826,7 @@ async function render() {
   }
   setStatus('Rendering…');
   try {
-    const body = await requestRender(requestJSON, signal);
+    const body = await responses.get(withView(requestJSON), signal);
     if (signal.aborted) return;
     views.answered();
     // The next render does not wait until this image is sharp.
@@ -1832,6 +1841,7 @@ async function render() {
     renderedLabelBounds = Array.isArray(body.labels) ? body.labels : [];
     renderedLabels = sentLabels;
     drawMarks();
+    versions.shown(requestJSON);
     frameSettings.showFields(body.frame);
     const misplaced = misplacedLabels();
     if (misplaced.length === 1) {
@@ -1863,7 +1873,7 @@ function showImage(file, sharpen, width, height, design) {
     const moved = JSON.stringify(design) !== JSON.stringify(placement);
     placement = design;
     if (moved && geometry.valid) showPage();
-    return pageBounds(width, height);
+    return pageBounds(width, height, placement);
   }, sharpen);
 }
 
@@ -2293,6 +2303,8 @@ createOpenButton({
 // space bar, and the pan tool pan the view. createZoom handles the
 // right button itself.
 const picture = createPicture(el('picture'), el('rendered'));
+// leftPicture shows the version on the left of the divider.
+const leftPicture = createPicture(el('leftPicture'), el('leftPicture').querySelector('img'));
 const zoom = createZoom({
   viewport: editor,
   controlsParent: el('canvas'),
@@ -2302,11 +2314,44 @@ const zoom = createZoom({
     view = visible;
     editor.setAttribute('viewBox', [visible.x, visible.y, visible.width, visible.height].join(' '));
     picture.place(visible);
+    leftPicture.place(visible);
     drawGuides();
     // The width of a trace's mark depends on the zoom.
     drawMarks();
     positionLabelEditor();
   }
+});
+
+// ---- Versions ----
+
+// versionStep is the undo step from before the user looked at the versions. The versions
+// that the user shows after each other are one step.
+let versionStep = null;
+const versions = createVersions({
+  page: 'editor',
+  read: layoutText,
+  show: text => {
+    const before = snapshot();
+    const settingsBefore = settingsSnapshot();
+    loadLayout(JSON.parse(text));
+    if (!versionStep || undoStack.at(-1) !== versionStep) {
+      pushUndo(before, settingsBefore);
+      versionStep = undoStack.at(-1);
+    }
+    settingsChanged();
+    drawingChanged();
+  },
+  request: async (text, signal) => ({ ...await responses.get(withView(text), signal), text }),
+  view: () => views.current(),
+  views,
+  showLeft: (body, sharpen) => leftPicture.show(views.image(body), () => {
+    const { width, height } = JSON.parse(body.text);
+    return pageBounds(width, height, body.design);
+  }, sharpen),
+  // The left picture has its own place in the view.
+  layout: () => '',
+  layers: [el('picture'), el('leftPicture')],
+  setStatus
 });
 
 // ---- Start ----

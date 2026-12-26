@@ -120,7 +120,7 @@
 
     #canvas { padding: 12px; }
     /* The picture of the drawing lies below the SVG with the editor's own marks. */
-    #picture { inset: 12px; }
+    #picture, #leftPicture { inset: 12px; }
     #editor { position: relative; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: crosshair; }
     #editor[data-tool="select"], #editor[data-tool="fill"], #editor[data-tool="label"] { cursor: pointer; }
     #editor[data-tool="pan"], #editor[data-space-pan="true"] { cursor: grab; }
@@ -438,6 +438,7 @@
         {{- template "viewSwitch"}}
         <div id="status" role="status" aria-live="polite">Rendering…</div>
         {{template "cancelButton"}}
+        {{template "stageButton"}}
       </div>
       <div class="notice" id="notice" role="alert" hidden>
         <ul id="noticeList"></ul>
@@ -445,13 +446,16 @@
       </div>
       <div class="canvas" id="canvas">
         <div class="picture" id="picture"><img id="rendered" alt=""></div>
+        <div class="picture" id="leftPicture" hidden><img alt=""></div>
         <svg id="editor" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Drawing canvas">
           <rect id="pageOutline" x="0" y="0"/>
           <path id="guides"/>
           <g id="marks"></g>
         </svg>
         <input id="labelEditor" type="text" spellcheck="false" maxlength="256" aria-label="Label text" hidden>
+        {{template "wipePictures"}}
       </div>
+      {{- template "versionStrip"}}
       <div class="statusbar">
         <span id="cursorCell">—</span>
         <span id="counts"></span>
