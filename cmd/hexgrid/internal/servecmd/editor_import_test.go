@@ -39,6 +39,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/truchet"
 	"github.com/sector-f/hexgrid/generators/vault"
 	"github.com/sector-f/hexgrid/generators/virus"
+	"github.com/sector-f/hexgrid/internal/goldentest"
 )
 
 // defaultScenes returns a function for each generator that builds the scene
@@ -222,81 +223,87 @@ func drawnByLayer(scene hexgrid.Scene) ([]map[hexgrid.GridPosition]hexgrid.GridC
 // generator's output regenerates the same scene, and that the layout draws the
 // same components and traces in the same layers.
 func TestEditorImportMatchesEveryGenerator(t *testing.T) {
+	if goldentest.RaceEnabled {
+		t.Skip("comparing the output of every generator gains nothing from the race detector, which makes it very slow")
+	}
 	scenes := defaultScenes()
 	if len(scenes) != len(sceneImporters) {
 		t.Fatalf("the test covers %d generators, and the import covers %d", len(scenes), len(sceneImporters))
 	}
 	for name, build := range scenes {
-		original, err := build()
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-		imported, warnings, err := sceneImporters[name](context.Background(), sceneMetadata(t, original))
-		if err != nil {
-			t.Fatalf("%s: import: %v", name, err)
-		}
-		if !reflect.DeepEqual(imported, original) {
-			t.Errorf("%s: the import regenerated a different scene", name)
-		}
-		layout, conversionWarnings, err := layoutFromScene(imported)
-		if err != nil {
-			t.Fatalf("%s: convert the scene: %v", name, err)
-		}
-		if len(warnings)+len(conversionWarnings) > 0 {
-			t.Errorf("%s: warnings = %q, want none", name, append(warnings, conversionWarnings...))
-		}
-
-		wantComponents, wantTraces := drawnByLayer(original)
-		for layer := range wantComponents {
-			gotComponents := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
-			for _, c := range layout.Components {
-				if c.Layer == layer {
-					position := hexgrid.GridPosition{Q: c.Q, R: c.R}
-					gotComponents[position] = hexgrid.GridComponent{Position: position, Style: editorComponentStyles[c.Style], RadiusScale: c.Scale, Dimming: c.Dimming}
-				}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			original, err := build()
+			if err != nil {
+				t.Fatalf("%s: %v", name, err)
 			}
-			want := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
-			for position, c := range wantComponents[layer] {
-				if c.RadiusScale == 0 {
-					c.RadiusScale = 1
-				}
-				c.Dimming = editorDimming(c.Dimming)
-				want[position] = c
+			imported, warnings, err := sceneImporters[name](context.Background(), sceneMetadata(t, original))
+			if err != nil {
+				t.Fatalf("%s: import: %v", name, err)
 			}
-			if !reflect.DeepEqual(gotComponents, want) {
-				t.Errorf("%s: layer %d holds %d components, want the %d that the scene draws", name, layer, len(gotComponents), len(want))
+			if !reflect.DeepEqual(imported, original) {
+				t.Errorf("%s: the import regenerated a different scene", name)
+			}
+			layout, conversionWarnings, err := layoutFromScene(imported)
+			if err != nil {
+				t.Fatalf("%s: convert the scene: %v", name, err)
+			}
+			if len(warnings)+len(conversionWarnings) > 0 {
+				t.Errorf("%s: warnings = %q, want none", name, append(warnings, conversionWarnings...))
 			}
 
-			var gotTraces []hexgrid.GridTrace
-			for _, tr := range layout.Traces {
-				if tr.Layer == layer {
-					path := make([]hexgrid.GridPosition, len(tr.Path))
-					for i, p := range tr.Path {
-						path[i] = p.grid()
+			wantComponents, wantTraces := drawnByLayer(original)
+			for layer := range wantComponents {
+				gotComponents := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
+				for _, c := range layout.Components {
+					if c.Layer == layer {
+						position := hexgrid.GridPosition{Q: c.Q, R: c.R}
+						gotComponents[position] = hexgrid.GridComponent{Position: position, Style: editorComponentStyles[c.Style], RadiusScale: c.Scale, Dimming: c.Dimming}
 					}
-					gotTraces = append(gotTraces, hexgrid.GridTrace{Start: tr.Start.grid(), Path: path, Lines: tr.Lines, HideTerminal: tr.HideTerminal, Dimming: tr.Dimming})
+				}
+				want := make(map[hexgrid.GridPosition]hexgrid.GridComponent)
+				for position, c := range wantComponents[layer] {
+					if c.RadiusScale == 0 {
+						c.RadiusScale = 1
+					}
+					c.Dimming = editorDimming(c.Dimming)
+					want[position] = c
+				}
+				if !reflect.DeepEqual(gotComponents, want) {
+					t.Errorf("%s: layer %d holds %d components, want the %d that the scene draws", name, layer, len(gotComponents), len(want))
+				}
+
+				var gotTraces []hexgrid.GridTrace
+				for _, tr := range layout.Traces {
+					if tr.Layer == layer {
+						path := make([]hexgrid.GridPosition, len(tr.Path))
+						for i, p := range tr.Path {
+							path[i] = p.grid()
+						}
+						gotTraces = append(gotTraces, hexgrid.GridTrace{Start: tr.Start.grid(), Path: path, Lines: tr.Lines, HideTerminal: tr.HideTerminal, Dimming: tr.Dimming})
+					}
+				}
+				drawnTraces := slices.Clone(wantTraces[layer])
+				for i := range drawnTraces {
+					drawnTraces[i].Dimming = editorDimming(drawnTraces[i].Dimming)
+				}
+				if !reflect.DeepEqual(gotTraces, drawnTraces) {
+					t.Errorf("%s: layer %d holds %d traces, want the %d of the scene", name, layer, len(gotTraces), len(drawnTraces))
 				}
 			}
-			drawnTraces := slices.Clone(wantTraces[layer])
-			for i := range drawnTraces {
-				drawnTraces[i].Dimming = editorDimming(drawnTraces[i].Dimming)
-			}
-			if !reflect.DeepEqual(gotTraces, drawnTraces) {
-				t.Errorf("%s: layer %d holds %d traces, want the %d of the scene", name, layer, len(gotTraces), len(drawnTraces))
-			}
-		}
 
-		scene, err := layout.scene()
-		if err != nil {
-			t.Fatalf("%s: the layout does not render: %v", name, err)
-		}
-		if _, err := hexgrid.Render(scene); err != nil {
-			t.Errorf("%s: render the layout: %v", name, err)
-		}
+			scene, err := layout.scene()
+			if err != nil {
+				t.Fatalf("%s: the layout does not render: %v", name, err)
+			}
+			if _, err := hexgrid.Render(scene); err != nil {
+				t.Errorf("%s: render the layout: %v", name, err)
+			}
 
-		if got, want := placedLabelSet(t, scene), placedLabelSet(t, original); !reflect.DeepEqual(got, want) {
-			t.Errorf("%s: the layout places %d labels, want the %d labels of the scene in the same places", name, len(got), len(want))
-		}
+			if got, want := placedLabelSet(t, scene), placedLabelSet(t, original); !reflect.DeepEqual(got, want) {
+				t.Errorf("%s: the layout places %d labels, want the %d labels of the scene in the same places", name, len(got), len(want))
+			}
+		})
 	}
 }
 

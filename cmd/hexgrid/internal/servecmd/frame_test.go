@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/sector-f/hexgrid/internal/goldentest"
 )
 
 func postJSON[T any](t *testing.T, path string, body string) T {
@@ -145,16 +147,19 @@ func TestEditorKeepsTheFrame(t *testing.T) {
 // TestEveryGeneratorDescribesItsFrame draws a frame with every generator, and it
 // checks that the editor shows the same labels.
 func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
+	if goldentest.RaceEnabled {
+		t.Skip("comparing the output of every generator gains nothing from the race detector, which makes it very slow")
+	}
 	for _, generator := range []string{
 		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "hive", "kowloon", "landscape",
 		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus",
 	} {
 		t.Run(generator, func(t *testing.T) {
+			t.Parallel()
 			path := "/api/" + generator + "/generate"
 			options := `{"Seed": "7", "SeedSet": true, "Frame": "schematic", "Wear": 0.2`
 			if generator == "landscape" {
-				// A landscape of the default size can take longer than the server
-				// allows when the race detector slows it down.
+				// A small landscape keeps the test short.
 				options += `, "Width": 4, "Height": 3, "WorldWidth": 10, "WorldHeight": 10`
 			}
 			generated := postJSON[generateResponse](t, path, options+`}`)

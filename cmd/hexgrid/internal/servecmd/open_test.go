@@ -14,18 +14,21 @@ import (
 	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/landscape"
 	"github.com/sector-f/hexgrid/generators/motherboard"
+	"github.com/sector-f/hexgrid/internal/goldentest"
 	"github.com/sector-f/hexgrid/screen"
 )
 
 // TestOpenReproducesEveryGenerator checks that the page of each generator can open
 // the generator's SVGs, and that the settings that it gets generate the same SVG.
 func TestOpenReproducesEveryGenerator(t *testing.T) {
+	if goldentest.RaceEnabled {
+		t.Skip("comparing the output of every generator gains nothing from the race detector, which makes it very slow")
+	}
 	scenes := defaultScenes()
 	seed := int64(-1<<63 + 1)
 	scenes["landscape"] = func() (hexgrid.Scene, error) {
 		o := landscape.DefaultOptions()
-		// A small world keeps the test short when the race detector slows it
-		// down.
+		// A small world keeps the test short.
 		o.Width, o.Height, o.Seed = 5, 4, &seed
 		o.WorldWidth, o.WorldHeight = 12, 12
 		return landscape.GenerateScene(t.Context(), o)

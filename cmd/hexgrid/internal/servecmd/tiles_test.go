@@ -7,12 +7,17 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/sector-f/hexgrid/internal/goldentest"
 )
 
 // TestEveryPageOffersTheTiles checks that the page and the API of each generator
 // with background tiles know every tile option, and that the editor opens the
 // result.
 func TestEveryPageOffersTheTiles(t *testing.T) {
+	if goldentest.RaceEnabled {
+		t.Skip("comparing the output of every generator gains nothing from the race detector, which makes it very slow")
+	}
 	for _, generator := range []string{
 		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "hive", "kowloon",
 		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus",
