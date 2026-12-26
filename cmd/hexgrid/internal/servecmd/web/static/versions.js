@@ -5,6 +5,8 @@ import { deleteVersion, loadVersions, saveVersion } from './store.js';
 // in milliseconds.
 const prepareDelay = 300;
 const thumbnailSize = { width: 112, height: 84 };
+// Each version shows at most this many settings until the user asks for all of them.
+const fewSettings = 10;
 
 // flatten returns the values of the settings of a version, with names such as
 // "Screen.Glow".
@@ -20,21 +22,64 @@ function inputOf(name) {
   return input?.closest('.field') ? input : null;
 }
 
-// describe returns what the user sees of a setting, such as "Glow: 1.2".
-function describe(name, value) {
+const fieldLabel = field => field.querySelector('label')?.textContent;
+
+// labelOf returns the name that the user sees of a setting, such as "Glow". The title of
+// the section comes first if the page has another setting with this name.
+function labelOf(name) {
   const input = inputOf(name);
-  const label = input?.getAttribute('aria-label') ?? input?.closest('.field').querySelector('label')?.textContent ?? name.split('.').at(-1);
-  if (Array.isArray(value)) return `${label.replace(/([a-z])([A-Z])/g, (_, a, b) => `${a} ${b.toLowerCase()}`)} changed`;
-  let text = value;
-  if (typeof value === 'boolean') text = value ? 'on' : 'off';
-  else if (input?.matches('select')) text = [...input.options].find(option => option.value === String(value))?.textContent.replace(/ \(.*/, '') ?? value;
-  return `${label.replace(' (in)', '')}: ${text}`;
+  const words = name.split('.').at(-1).replace(/([a-z])([A-Z])/g, (_, a, b) => `${a} ${b.toLowerCase()}`);
+  const label = input?.getAttribute('aria-label') ?? (input && fieldLabel(input.closest('.field'))) ?? words[0].toUpperCase() + words.slice(1);
+  const isShared = [...document.querySelectorAll('.field')].filter(field => fieldLabel(field) === label).length > 1;
+  const section = isShared && input?.closest('.section')?.querySelector('.section-title')?.firstChild.textContent.trim();
+  return (section ? `${section}: ` : '') + label.replace(' (in)', '');
 }
 
-// differences lists the settings of after that differ from those of before.
-function differences(before, after) {
-  const old = new Map(flatten(JSON.parse(before)).map(([name, value]) => [name, JSON.stringify(value)]));
-  return flatten(JSON.parse(after)).filter(([name, value]) => old.get(name) !== JSON.stringify(value)).map(([name, value]) => describe(name, value));
+// textOf returns what the user sees of the value of a setting, such as "on".
+function textOf(name, value) {
+  if (value === undefined || value === null || value === '') return 'none';
+  if (typeof value === 'boolean') return value ? 'on' : 'off';
+  if (Array.isArray(value)) return String(value.length);
+  const input = inputOf(name);
+  const option = input?.matches('select') && [...input.options].find(option => option.value === String(value));
+  return option ? option.textContent.replace(/ \(.*/, '') : String(value);
+}
+
+// compare returns the settings that are not the same in all of the designs. designs lists
+// the settings of each design as text, and usual holds the values of the settings that
+// such a text leaves out. The result has { label, keys, texts } for each setting, where
+// texts lists what the user sees of its value in each design. Two values are the same if
+// their keys are.
+function compare(designs, usual) {
+  const defaults = new Map(flatten(usual ?? {}));
+  const all = designs.map(design => new Map(flatten(JSON.parse(design))));
+  const rows = [];
+  for (const name of new Set(all.flatMap(values => [...values.keys()]))) {
+    const values = all.map(design => design.has(name) ? design.get(name) : defaults.get(name));
+    const keys = values.map(value => JSON.stringify(value));
+    if (keys.every(key => key === keys[0])) continue;
+    // Different values can look the same, such as two lists with the same length.
+    const lookalikes = new Map();
+    values.forEach((value, i) => {
+      const text = textOf(name, value);
+      lookalikes.set(text, (lookalikes.get(text) ?? new Set()).add(keys[i]));
+    });
+    const texts = values.map((value, i) => {
+      const text = textOf(name, value);
+      const same = [...lookalikes.get(text)];
+      return same.length > 1 ? `${text} (${same.indexOf(keys[i]) + 1})` : text;
+    });
+    rows.push({ label: labelOf(name), keys, texts });
+  }
+  return rows;
+}
+
+// newest returns the rows of compare that changed last, at most count of them, in their
+// old order.
+function newest(rows, count) {
+  const lastChange = row => row.keys.findLastIndex((key, i) => i > 0 && key !== row.keys[i - 1]);
+  const chosen = new Set([...rows].sort((a, b) => lastChange(b) - lastChange(a)).slice(0, count));
+  return rows.filter(row => chosen.has(row));
 }
 
 const hasFields = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -83,6 +128,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
   const canvas = el('canvas');
   const panel = el('versions');
   const list = el('versionList');
+  const allButton = el('versionSettingsButton');
   const stageButton = el('stageButton');
   const wipeButton = el('wipeButton');
   const leftMenu = el('wipeLeft');
@@ -111,6 +157,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
   let preparing = null;
   let part = null;
   let canStore = true;
+  let showAll = false;
 
   const current = () => chosen?.settings === settings ? chosen : versions.find(version => version.settings === settings) ?? null;
   const title = version => version ? `Version ${version.number}` : 'Not staged';
@@ -126,8 +173,12 @@ export function createVersions({ page, read, show, shape, usual, request, forget
 
   // ---- The list ----
 
-  function tile(version) {
-    const isShown = version ? version === current() : !current();
+  // tile returns the box of a version, or of the unstaged settings if version is null. Its
+  // place in the list is index, and the place of what the page shows is shownIndex. rows
+  // holds the settings that the box lists, and differing is the number of all settings
+  // that differ from what the page shows.
+  function tile(version, index, shownIndex, rows, differing) {
+    const isShown = index === shownIndex;
     const box = document.createElement('div');
     box.className = 'version';
     const button = document.createElement('button');
@@ -138,15 +189,26 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     const address = version ? version.thumbnail : picture?.settings === unstaged ? picture.address : '';
     if (address) frame.append(Object.assign(new Image(), { src: address, alt: '' }));
     const text = document.createElement('span');
-    text.className = 'version-text';
+    text.className = 'version-title';
     const heading = document.createElement('strong');
     heading.textContent = title(version);
-    const previous = version ? versions[versions.indexOf(version) - 1] : lastViewed ?? versions.at(-1);
-    const changes = previous ? differences(previous.settings, version?.settings ?? unstaged) : [];
-    const seed = JSON.parse(version?.settings ?? unstaged).Seed;
-    text.append(heading, changes.length ? changes.join(', ') : previous || !seed ? '' : `Seed: ${seed}`);
-    button.append(frame, text);
-    button.title = changes.length ? `Differs from ${title(previous).toLowerCase()} in: ${changes.join(', ')}` : '';
+    text.append(heading, isShown ? '' : `${differing} ${differing === 1 ? 'setting differs' : 'settings differ'}`);
+    button.append(frame, text, ...rows.map(row => {
+      const line = document.createElement('span');
+      line.className = 'version-setting';
+      line.classList.toggle('differs', row.keys[index] !== row.keys[shownIndex]);
+      const [label, value] = [document.createElement('span'), document.createElement('span')];
+      label.textContent = `${row.label} `;
+      label.title = row.label;
+      value.textContent = value.title = row.texts[index];
+      if (/^#[0-9a-f]{6}$/i.test(row.texts[index])) {
+        const chip = document.createElement('i');
+        chip.style.background = row.texts[index];
+        value.prepend(chip);
+      }
+      line.append(label, value);
+      return line;
+    }));
     button.addEventListener('click', () => display(version));
     box.append(button);
     if (version && isShown) {
@@ -166,14 +228,23 @@ export function createVersions({ page, read, show, shape, usual, request, forget
 
   function draw() {
     const hadFocus = list.contains(document.activeElement);
+    const { scrollLeft, scrollTop } = list;
     panel.hidden = !versions.length;
-    list.replaceChildren(...entries().map(tile));
+    // Every version lists the same settings, so the user can compare the values.
+    const all = versions.length ? entries() : [];
+    const shownIndex = all.indexOf(current());
+    const rows = compare(all.map(version => version?.settings ?? unstaged), usual);
+    const listed = showAll ? rows : newest(rows, fewSettings);
+    list.replaceChildren(...all.map((version, i) => tile(version, i, shownIndex, listed, rows.filter(row => row.keys[i] !== row.keys[shownIndex]).length)));
+    allButton.hidden = rows.length <= fewSettings;
+    allButton.textContent = showAll ? 'Show fewer settings' : `Show all ${rows.length} settings`;
     const pressed = list.querySelector('[aria-pressed="true"]');
     if (pressed && versions.length) {
       // This scrolls only the list, which is a row in a narrow window and a column otherwise.
       const box = pressed.parentElement;
-      list.scrollLeft = Math.min(Math.max(list.scrollLeft, box.offsetLeft + box.offsetWidth - list.clientWidth), box.offsetLeft);
-      list.scrollTop = Math.min(Math.max(list.scrollTop, box.offsetTop + box.offsetHeight - list.clientHeight), box.offsetTop);
+      const reveal = (position, start, end) => Math.min(Math.max(position, Math.min(start, end)), Math.max(start, end));
+      list.scrollLeft = reveal(scrollLeft, box.offsetLeft, box.offsetLeft + box.offsetWidth - list.clientWidth);
+      list.scrollTop = reveal(scrollTop, box.offsetTop, box.offsetTop + box.offsetHeight - list.clientHeight);
       if (hadFocus) pressed.focus();
     }
     leftMenu.replaceChildren(...versions.map(version => new Option(version.number, version.id)));
@@ -415,6 +486,10 @@ export function createVersions({ page, read, show, shape, usual, request, forget
   // ---- Controls ----
 
   stageButton.addEventListener('click', stage);
+  allButton.addEventListener('click', () => {
+    showAll = !showAll;
+    draw();
+  });
   wipeButton.addEventListener('click', toggleWipe);
   leftMenu.addEventListener('change', () => setLeft(versions.find(version => version.id === leftMenu.value)));
   // A click on the preview does not take the focus away from a slider in every browser, and

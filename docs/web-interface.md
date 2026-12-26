@@ -59,7 +59,7 @@ The glow settings in the Color group change only the flat drawing. The screen pr
 
 ## 4. Compare versions
 
-Click **Stage** or press the K key to keep the current version in a list on the right of the preview. Then change some settings, and stage the next version. The list shows what differs between one version and the next.
+Click **Stage** or press the K key to keep the current version in a list on the right of the preview. Then change some settings, and stage the next version. Each version lists its own values of the settings that differ between the versions. A value is bold if it differs from the value of the version that the page shows.
 
 - To switch between the versions, press the left and right arrow keys or click a version. The preview keeps the zoom, so you can zoom in on a detail and compare it. The page also loads the settings of the version. You can continue from there.
 - To see two versions side by side, click **Wipe** or press the W key. Drag the divider or the slider below the preview. The left side keeps its version while you change settings, and the right side shows the changes.
