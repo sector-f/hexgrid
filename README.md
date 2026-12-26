@@ -42,7 +42,7 @@ The easiest way to explore the generators is the web interface. Start it with th
 ./hexgrid serve
 ```
 
-The first page lists every generator. When you open the page of a generator, it shows examples. Click an example to load it, change its settings, and then click Export to save the picture. For nine of the generators, the page can also show the design as a photo of a lit screen behind glass:
+The first page lists every generator. When you open the page of a generator, it shows examples. Click an example to load it, change its settings, and then click Export to save it as an SVG, a PNG, or a JPG. For nine of the generators, the page can also show the design as a photo of a lit screen behind glass:
 
 ![A design on the Breakout page as a lit screen](docs/images/web-screen.jpg)
 
@@ -153,7 +153,7 @@ The commands for these images are in the example scripts of the [vault](generato
 
 ## Print an image
 
-An SVG file is a vector image, so you can scale it to any size without losing sharpness. Each SVG declares its size at 96 pixels per inch, so a 10-inch canvas opens 960 pixels wide. To make a PNG at print resolution, export the SVG with a vector editor such as [Inkscape](https://inkscape.org/):
+An SVG file is a vector image, so you can scale it to any size without losing sharpness. Each SVG declares its size at 96 pixels per inch, so a 10-inch canvas opens 960 pixels wide. To make a PNG with an exact number of pixels or at print resolution, open the design in the web interface and choose **Export > Picture**. You can also export the SVG with a vector editor such as [Inkscape](https://inkscape.org/):
 
 ```sh
 inkscape image.svg --export-type=png --export-dpi=300

@@ -665,11 +665,11 @@ The [guide to the web interface](../../docs/web-interface.md) shows how to make 
 
 A generator page redraws the preview shortly after you change a setting. Click one of the buttons on the left to open a group of settings:
 
-- **Start** shows the examples of the generator. When you click an example, the page replaces all of your settings with the settings of the example. Click Undo to get your own settings back. Click Start over to restore the default settings.
+- **Start** has a menu with canvas sizes and the examples of the generator. When you click an example, the page replaces all of your settings with the settings of the example. Click Undo to get your own settings back. Click Start over to restore the default settings.
 - **Shape** has the options of the generator. The Detail and Advanced sections at the end of the group contain the pitch, the widths of the lines, and similar sizes. If a generator accepts a shared flag but never uses it, the page leaves out that setting.
 - **Color** has the palette and the glow of the drawing. When you choose a **Color preset**, the page replaces its colors and keeps the other settings. The Paper and Print presets have a cream background. They also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts. They also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has its own presets because it has five colors.
 - **Backdrop** has the background, the grid, and the tiles.
-- **Canvas** has the size, the frame, and the wear.
+- **Canvas** has the size, the frame, and the wear. The **Made for** menu sets the size for a monitor, a phone, or a poster. A size for a screen also selects its number of pixels in the Export menu. Click *Turn the canvas* to swap the width and the height.
 - **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts and the pattern number. Only the console, city, kowloon, breakout, stack, core, rupture, containment, and collision pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
 
 When you change a setting, the page colors the name of the setting and shows a button that resets it. The page also puts a dot on the button of every group that contains a changed setting. If a setting has no effect at the moment, the page grays it out. For example, the page grays out the color of the grid while the grid is off. Each slider covers only the range of values that is usually useful. You can type a larger number into the field beside the slider. If the generator rejects a setting, the page shows the error below that setting.
@@ -682,11 +682,17 @@ The bar at the top has these controls:
 - **Variations** draws the current settings with nine other seeds. Click one of these designs to use its seed.
 - **Open** loads the seed and all of the settings that an SVG records. You can open SVGs from the web interface and from the command line. If the SVG comes from another generator or from the editor, the browser goes to the page that can open it. SVGs from the command line and from older versions of the program do not record the settings under Screen. When you open such an SVG, the page keeps its current screen settings. If a different version of the generator made the SVG, the page warns you that the result can differ from the image.
 - **Edit by hand** opens the image in the [editor](#editor) in a new tab. The landscape page does not have this button because a landscape holds more dots than the editor can hold.
-- **Export** opens a menu that saves the drawing as an SVG. If the page has the Screen group, the menu can also save the photo of the screen as a JPG at 75, 150, 300, or 600 DPI. It can also save the light of the parts as the same SVG that `--light-output` writes. You can save each of these files no matter which preview you have chosen. The menu shows about how much memory the server uses at most while it renders the photo.
+- **Export** opens a menu that saves the drawing as an SVG or as a PNG or JPG picture. If the page has the Screen group, the menu can also save a picture of the lit screen, and the light of the parts as the same SVG that `--light-output` writes. You can save each of these files no matter which preview you have chosen. The **Size** menu lists the common screens that have the shape of the canvas, four resolutions from 75 to 600 DPI, and *Other width*. The screen effect works at up to 600 DPI, so the menu turns off *Save screen* for a larger picture. A JPG file cannot be transparent, so the server gives a flat drawing without a background a dark one. The menu shows about how much memory the server uses at most while it renders the screen. The name of each file contains the seed.
 
 If the server needs more than a moment for an image or a file, the page shows a **Cancel** button above the preview. When you click it, the server stops the work, and the preview keeps the previous image. If you cancelled an image, you can click **Try again** to generate it after all. The server also stops when you close the page.
 
 If the page has the Screen group, you can use the switch above the preview to choose between the flat drawing and the lit screen. The switch does not change any setting. If you turn on *Preview only the light* under Screen, the preview shows the light of the parts and leaves out the glow and the glass. The screen preview needs `rsvg-convert` on the computer that runs the server. The server renders this preview at 75, 150, or 300 DPI depending on the canvas size. When you zoom in, the server renders the visible part again at up to 600 DPI, so the preview is blurry for a moment after each movement and then becomes sharp.
+
+Click **Stage** to keep the current settings as a version in the strip below the preview. The strip shows the settings that differ from the version before it. When you click a version or press an arrow key, the page loads the settings of that version and keeps the zoom. If you leave a design that you have not staged, the strip keeps it as *Not staged* until you change a setting. If you press Undo, the page goes back to the design from before you looked at the versions.
+
+Click **Wipe** to compare two versions with a divider. Choose the version on its left in the *Left* menu. The right side always shows the current settings. Drag the divider or the slider below the preview to move it.
+
+The browser stores the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner.
 
 Each time a page shows a new image, the browser saves the settings of that page and restores them when you come back. The address of the page also contains the seed and every setting that differs from its default, as in `/breakout#Seed=7&MinChips=3`. If you open an address that contains settings, the page uses them instead of the saved ones.
 
@@ -694,6 +700,9 @@ Each time a page shows a new image, the browser saves the settings of that page 
 | --- | --- |
 | N | Choose a new seed. |
 | V | Switch between the flat preview and the screen preview. |
+| K | Stage the current version. |
+| Left arrow, right arrow | Show the previous or the next version. |
+| W | Turn the divider between two versions on or off. |
 | / | Find a setting. |
 | Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Undo and redo. |
 | +, -, 0 | Zoom in, zoom out, and fit the image. |
@@ -761,7 +770,7 @@ The brightness does not change how the flat drawing looks when you export it. Th
 
 The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around any drawing. You edit the drawing, not the lines of the frame. The frame of an imported image shows the facts that its generator knows, such as the number of infected hosts in a virus image. If you change the components or the traces, the editor cannot check those facts anymore. The frame then shows the number of parts and the new trace length instead. If you undo the change, the editor shows the facts again. The editor always keeps text that you typed.
 
-The editor has the same Export menu as the pages of the generators. The SVG that you export also records the drawing. Click Open to load it back into the editor.
+The editor has the same Export menu as the pages of the generators. You can also stage and compare versions of a drawing in the same way. The SVG that you export also records the drawing. Click Open to load it back into the editor.
 
 You can also open an image from any generator except the landscape generator. If you open an SVG from the landscape generator, the browser goes to the page of that generator instead. The server runs the generator again with the options and the seed that the SVG records. It then converts the result into layers. If a different version of the generator made the SVG, the editor warns you that the result can differ from the image. Some generators end traces at cells that hold no visible component. The editor then puts invisible components on those cells so that the traces still end where they ended in the image. These components are on a hidden layer named "Hidden anchors".
 
@@ -780,6 +789,8 @@ The pages call the following routes, and you can call them directly:
 | `POST /api/<generator>/generate` | Generates an image. |
 | `POST /api/<generator>/open` | Converts the generation record of the generator's SVG into a generate request. |
 | `POST /api/editor/render` | Renders an editor drawing. |
+| `POST /api/picture` | Converts an SVG into a PNG or JPEG file. |
+| `POST /api/screen/part` | Renders a sharp part of a preview of the lit screen. |
 | `POST /api/editor/import` | Converts the generation record of a generator's SVG into an editor drawing. |
 
 A generate request is a JSON object that holds fields of the generator's `Options` type, such as `Width` or `BaseColor`. The server matches field names without regard to case, uses the generator's default for every field that the request leaves out, and rejects a field that it does not know. To choose the seed, set `Seed` to the seed as a string and `SeedSet` to `true`. The response is a JSON object whose `svg` field holds the image:
@@ -800,13 +811,22 @@ The console, city, kowloon, breakout, stack, core, rupture, containment, and col
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview. The response then also has a `picture` field, which holds a name for the preview.
 
-The page uses this name to get a sharper part of the preview from `POST /api/screen/part`. The request has these fields:
+To get a picture of the lit screen with an exact size, add the parameters `format` and `width` to the address, and set `View` to `screen`. `format` is `png` or `jpg`, and `width` is the width in pixels. The response is then the file itself:
+
+```sh
+curl -X POST 'http://127.0.0.1:8080/api/kowloon/generate?format=png&width=3840' \
+  -d '{"Width": 12.8, "Height": 7.2, "Seed": "42", "SeedSet": true, "View": "screen"}' -o screen.png
+```
+
+`POST /api/picture` has the same two parameters. The body of the request is the SVG.
+
+The page uses the name of a preview to get a sharper part of the preview from `POST /api/screen/part`. The request has these fields:
 
 - `picture` is the name of the preview.
 - `part` is an object with the fields `x`, `y`, `width`, and `height`. They are shares of the size of the picture from 0 to 1.
 - `pixels` is how many pixels the whole width of the picture would have at the resolution that you want. The server uses the next higher resolution that it supports, but at most 600 DPI.
 
-The `image` field of the response holds a JPEG file in base64, and the `part` field describes what the file shows, which can be slightly more than you asked for. The server remembers only the last few previews. If it does not remember the preview anymore, it returns status `404`, and the page then renders the preview again.
+The `image` field of the response holds a JPEG file in base64, and the `part` field describes what the file shows, which can be slightly more than you asked for. The server remembers up to 64 previews. If it does not remember the preview anymore, it returns status `404`, and the page then renders the preview again.
 
 If a request fails, the response holds a JSON object whose `error` field describes the problem. The server returns status `400` for an invalid request or a request that exceeds a [limit](#limits), and status `422` if the generator cannot produce an image from valid options.
 
@@ -814,14 +834,14 @@ If a request fails, the response holds a JSON object whose `error` field describ
 
 The server limits how much work one request can cause. It rejects a request with status `400` if any of these limits is exceeded:
 
-- The request body is larger than 1 MiB.
+- The request body is larger than 1 MiB. An SVG for `POST /api/picture` can have up to 100 MiB.
 - The canvas is wider or taller than 100 inches, or a contour map covers more than 2,500 square inches.
 - A landscape's world covers more than 6,400 square kilometers, or a landscape casts more than 1,500,000 rays.
 - The canvas holds more than about 250,000 cells at the requested pitch, or building the grid would examine more than 4,000,000 positions. The second limit affects mainly long, narrow canvases.
 - A count, such as the number of components or districts, exceeds the server's limit for that count.
 - An editor drawing has more than 32 layers or more than 10,000 components, traces, or labels, or it has a trace with more than 8 lines, a component larger than 1,000 times the component radius, or a label longer than 256 characters.
 
-A picture of the screen view can have at most 200 megapixels, and each side can have at most 32,767 pixels. The server rejects a larger one with status `422`. The server uses up to about 0.5 GB of memory plus 60 bytes for each pixel while it renders a picture. For example, it uses up to about 3.5 GB for a picture of 10 by 14 inches at 600 DPI.
+A picture can have at most 200 megapixels, and each side can have at most 32,767 pixels. The server rejects a larger one with status `422`. The server uses up to about 0.6 GB of memory plus 60 bytes for each pixel while it renders a picture of the lit screen. For example, it uses up to about 3.6 GB for a picture of 10 by 14 inches at 600 DPI.
 
 The server runs at most one generation per CPU at a time, across all generators, and it renders one picture of the screen view at a time. A request has no time limit. To cancel a request, close its connection. The server then stops the work.
 
@@ -848,11 +868,13 @@ The server renders each page from a Go template in [`web/`](internal/servecmd/we
 
 All generator pages share one layout. [`layout.html`](internal/servecmd/web/layout.html) holds the markup, [`page.html`](internal/servecmd/web/page.html) holds the style, and [`static/generator.js`](internal/servecmd/web/static/generator.js) holds the script that sends the settings to the API and shows the result. A page's own template, such as `pcb.html`, defines only the parts that differ between pages, which the comment at the top of `layout.html` lists. The server parses the page's template last. If the page defines a template that the shared files also define, the server uses the definition of the page. The page's own script, such as `static/pcb.js`, passes the page's settings to `createGeneratorPage` in `generator.js`.
 
-[`fields.html`](internal/servecmd/web/fields.html) holds the templates of the settings. These templates contain only the plain inputs. The script [`static/panel.js`](internal/servecmd/web/static/panel.js) adds the sliders, the reset buttons, the explanations, and the search to the page. The editor has its own markup and script. It shares these templates, the panel, and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the preview switch and the Export menu.
+[`fields.html`](internal/servecmd/web/fields.html) holds the templates of the settings. These templates contain only the plain inputs. The script [`static/panel.js`](internal/servecmd/web/static/panel.js) adds the sliders, the reset buttons, the explanations, and the search to the page. The editor has its own markup and script. It shares these templates, the panel, and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the preview switch, and [`static/export.js`](internal/servecmd/web/static/export.js), which runs the Export menu.
 
 [`static/picture.js`](internal/servecmd/web/static/picture.js) shows the design in the preview and in the editor. A browser can need seconds to draw a large SVG, especially if it glows, so the script draws the SVG into canvases. While you zoom or pan, the browser only scales these canvases. When you stop, the script draws the visible part again at full sharpness. [`static/crop.js`](internal/servecmd/web/static/crop.js) makes an SVG of only that part for it.
 
 The lit screen is a JPEG file with a fixed resolution, so `picture.js` asks the server for the visible part instead. The server cannot render that part alone, because the wide glow and the dirt on the glass depend on the whole picture. It therefore keeps these parts of the effect from the preview, and it renders only the fine details again. [`parts.go`](internal/servecmd/parts.go) handles the request, and `RenderPart` in the [`screen`](../../screen) package renders the part.
+
+[`static/versions.js`](internal/servecmd/web/static/versions.js) runs the strip with the staged versions and the divider. A version is only the text of its settings, and the browser stores it in IndexedDB. [`static/responses.js`](internal/servecmd/web/static/responses.js) remembers the last responses of the server, so a version that you saw before appears at once. The server also remembers the last designs and their pixels. If you change only a setting under Screen, the server calculates only the effect again.
 
 The looks of the Screen group are in `screenLooks` in [`looks.go`](internal/servecmd/looks.go).
 

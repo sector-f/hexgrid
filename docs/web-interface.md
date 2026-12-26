@@ -12,7 +12,9 @@ Then open http://127.0.0.1:8080 in your browser.
 
 ## 1. Pick a starting point
 
-Choose a generator on the first page. The **Start** group on its page shows examples. Click an example to load all of its settings. To draw a new random design, click **New** or press the N key.
+Choose a generator on the first page. If you want to make a wallpaper or a poster, first choose its size in the **Made for** menu of the **Start** group. The generator draws a different design on a canvas with another shape, so choose the size before you look for a design that you like.
+
+The **Start** group also shows examples. Click an example to load all of its settings. An example has its own canvas size, so choose your size again after you click one. To draw a new random design, click **New** or press the N key.
 
 ![The examples in the Start group of the Kowloon page](images/web-start.jpg)
 
@@ -55,20 +57,31 @@ In the **Screen** group, work from the top down:
 
 The glow settings in the Color group change only the flat drawing. The screen preview calculates its own glow from the brightness of the parts.
 
-## 4. Save it
+## 4. Compare versions
 
-Click **Export** to open a menu with the three files that you can save:
+Click **Stage** or press the K key to keep the current version in a strip below the preview. Then change some settings, and stage the next version. The strip shows what differs between one version and the next.
+
+- To switch between the versions, press the left and right arrow keys or click a version. The preview keeps the zoom, so you can zoom in on a detail and compare it. The page also loads the settings of the version. You can continue from there.
+- To see two versions side by side, click **Wipe** or press the W key. Drag the divider or the slider below the preview. The left side keeps its version while you change settings, and the right side shows the changes.
+
+![Two versions of the Kowloon page with the divider between them](images/web-versions.jpg)
+
+Your browser keeps the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner.
+
+## 5. Save it
+
+Click **Export** to open a menu with the files that you can save:
 
 - **Drawing** saves the flat drawing as an SVG. The file records every setting, including the settings of the Screen group. To continue working on the design later, click **Open** and choose this file.
-- **Photo of the screen** saves the picture of the lit screen as a JPG with the resolution that you choose. The menu shows about how much memory the server uses at most for the picture. If a large picture takes too long, click **Cancel** above the preview.
+- **Picture** saves a picture with an exact number of pixels. Click *Save flat* to save the flat drawing, or *Save screen* to save the photo of the lit screen. Choose PNG to keep every pixel exactly, or JPG to get a smaller file. The **Size** menu lists the sizes of common screens if your canvas has their shape. You can also choose a resolution or enter a width. The menu shows about how much memory the server uses at most for the photo of the screen. If a large picture takes too long, click **Cancel** above the preview.
 - **Light** saves an SVG of the light that the parts give off. You need this file only if you want to run the [`hexgrid screen`](../cmd/hexgrid/README.md#hexgrid-screen) command.
 
 Your browser also saves the last settings of each page and restores them when you come back. The address of the page also contains the settings. Bookmark the address to keep a design.
 
-## 5. Change it by hand
+## 6. Change it by hand
 
 Click **Edit by hand** to open a copy of the design in the editor. Press S to choose the Select tool. Drag a box around some items to select them. Drag the selection to move it. When you move a component, the editor also moves the ends of the traces that are connected to it.
 
 ![A box selection in the editor](images/web-editor.jpg)
 
-The editor has the same preview switch, looks, and Export menu as the pages of the generators. The [editor section of the command reference](../cmd/hexgrid/README.md#editor) describes the tools and the layers.
+The editor has the same preview switch, looks, versions, and Export menu as the pages of the generators. The [editor section of the command reference](../cmd/hexgrid/README.md#editor) describes the tools and the layers.
