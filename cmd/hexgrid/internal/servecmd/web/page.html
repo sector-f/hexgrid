@@ -103,8 +103,12 @@
     .menu-item strong { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
     .menu-item p { margin: 3px 0 0; color: var(--muted); font-size: 11.5px; }
     .menu-options { display: flex; align-items: center; gap: 9px; margin-top: 9px; color: var(--muted); font-size: 11px; }
-    .menu-options label { margin: 0; }
-    .menu-item .menu-options + p { margin-top: 7px; }
+    .menu-options label { flex: 0 0 48px; margin: 0; }
+    .menu-options input { width: 92px; min-height: 30px; }
+    .menu-options + .menu-options { margin-top: 6px; }
+    .menu-options[hidden] { display: none; }
+    .menu-buttons { display: grid; gap: 8px; }
+    #exportNotes p { margin-top: 7px; }
     .menu-options select { width: auto; min-height: 30px; padding: 3px 7px; }
     /* The rail chooses a group of settings, and the panel shows it. */
     main {

@@ -1,5 +1,6 @@
 import { addressSettings, settingsAddress } from './address.js';
-import { download, svgBlob } from './download.js';
+import { createCanvasSizes } from './canvas.js';
+import { fetchFile } from './download.js';
 import { openInEditor } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { createGallery } from './gallery.js';
@@ -26,7 +27,7 @@ import { zoomImage } from './zoom.js';
 //
 //   - api is the path of the generator's API, which ends in "/generate". The
 //     page opens an SVG with the path that ends in "/open".
-//   - filename is the name of the SVG that the page exports.
+//   - filename is the name of the SVG that the page exports. The page adds the seed to it.
 //   - presetInputs maps the names of the colors of a preset, such as "base",
 //     "accent", and "grid", to the ids of the color inputs that a color preset
 //     fills in. A page without one of those colors leaves it out.
@@ -56,7 +57,6 @@ export function createGeneratorPage(page) {
   const preview = document.getElementById('preview');
   const emptyState = document.getElementById('emptyState');
   const status = document.getElementById('status');
-  const saveButton = document.getElementById('saveButton');
   const openInEditorButton = document.getElementById('openInEditorButton');
   const seedSet = document.getElementById('seedSet');
   const seedInput = document.getElementById('seed');
@@ -91,7 +91,6 @@ export function createGeneratorPage(page) {
   const showImage = zoomImage(document.getElementById('canvas'), document.getElementById('picture'), preview);
 
   const views = createViews({
-    filename: page.filename,
     changed: () => {
       clearTimeout(debounceTimer);
       generate();
@@ -100,10 +99,26 @@ export function createGeneratorPage(page) {
       requestNumber++;
       activeController.abort();
     },
-    renderView: (view, dpi, signal) => request({ ...shown, View: view, Screen: { ...shown.Screen, DPI: dpi } }, signal),
     retry: () => generate(),
-    size: () => [shown?.Width ?? fields.number('width'), shown?.Height ?? fields.number('height')],
+    exporting: {
+      name: () => `${page.filename.replace('.svg', '')}-${shown.Seed}`,
+      svg: () => currentSVG,
+      light: signal => request({ ...shown, View: 'light' }, signal),
+      screen: (query, signal) => fetchFile(page.api + query, JSON.stringify({ ...shown, View: 'screen' }), 'application/json', signal),
+      size: () => [shown?.Width ?? fields.number('width'), shown?.Height ?? fields.number('height')],
+      transparent: () => shown?.Background === 'none'
+    },
     setStatus
+  });
+
+  const canvasSizes = createCanvasSizes({
+    width: document.getElementById('width'),
+    height: document.getElementById('height'),
+    exportSize: views.exports.chosen,
+    chosen: (control, exportSize) => {
+      if (exportSize) views.exports.choose(exportSize);
+      settingsChanged(control);
+    }
   });
 
   const frameMenu = document.getElementById('frame');
@@ -149,6 +164,7 @@ export function createGeneratorPage(page) {
   function syncControls() {
     variations.close();
     looks.sync();
+    canvasSizes.sync();
     backgroundColorField.hidden = backgroundMode.value !== 'custom';
     showCurrentPreset(page.presetInputs);
     panel.sync(() => {
@@ -308,7 +324,6 @@ export function createGeneratorPage(page) {
       changedInput = null;
       panel.clearError();
       frameSettings.showFields(body.frame);
-      saveButton.disabled = false;
       openInEditorButton.disabled = false;
       views.finish();
       save(options);
@@ -384,11 +399,6 @@ export function createGeneratorPage(page) {
 
   createGallery({ generator: name, open: openDesign, setStatus });
   createOpenButton({ open: openDesign, canOpen: generator => generator === name, setStatus });
-
-  saveButton.addEventListener('click', () => {
-    views.closeMenu();
-    if (currentSVG) download(svgBlob(currentSVG), page.filename);
-  });
 
   // The user can type another address, or go to one from a bookmark, while the page
   // is open.

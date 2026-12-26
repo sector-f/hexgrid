@@ -1,5 +1,6 @@
 import { cellsOfCopy, copyItems, moveItems, pasteItems } from './arrange.js';
-import { download, svgBlob } from './download.js';
+import { createCanvasSizes } from './canvas.js';
+import { fetchFile } from './download.js';
 import { editorImportKey } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { fillInput, readInput } from './inputs.js';
@@ -162,7 +163,6 @@ function setStatus(message, isError = false) {
 // views runs the switch between the design, its light, and the lit screen. The
 // tools work in every view.
 const views = createViews({
-  filename: 'editor.svg',
   changed: () => {
     el('showGuides').disabled = views.current() === 'screen';
     drawGuides();
@@ -175,14 +175,33 @@ const views = createViews({
     renderController?.abort();
   },
   retry: scheduleRender,
-  renderView: (view, dpi, signal) => {
-    const request = JSON.parse(shownRequest);
-    request.View = view;
-    request.Screen.DPI = dpi;
-    return requestRender(JSON.stringify(request), signal);
+  exporting: {
+    name: () => 'editor',
+    svg: () => currentSVG,
+    light: signal => requestRender(shownRequestAs('light'), signal),
+    screen: (query, signal) => fetchFile('/api/editor/render' + query, shownRequestAs('screen'), 'application/json', signal),
+    size: () => {
+      const { width, height } = shownRequest ? JSON.parse(shownRequest) : { width: num('width'), height: num('height') };
+      return [width, height];
+    },
+    transparent: () => Boolean(shownRequest) && JSON.parse(shownRequest).background === 'none'
   },
-  size: () => [num('width'), num('height')],
   setStatus
+});
+
+// shownRequestAs returns the request for the current image with another view.
+function shownRequestAs(view) {
+  return JSON.stringify({ ...JSON.parse(shownRequest), View: view });
+}
+
+const canvasSizes = createCanvasSizes({
+  width: el('width'),
+  height: el('height'),
+  exportSize: views.exports.chosen,
+  chosen: (control, exportSize) => {
+    if (exportSize) views.exports.choose(exportSize);
+    settingsEdited(control);
+  }
 });
 
 // frameSettings runs the frame menu and the labels of the frame.
@@ -1567,6 +1586,7 @@ function syncPanel() {
     && same(preset.grid, el('gridColor').value) && same(preset.base, doc.layers[0].color)
     && (!doc.layers[1] || same(preset.accent, doc.layers[1].color)))?.name ?? '';
   looks.sync();
+  canvasSizes.sync();
   panel.sync(() => {
     syncTiles();
     el('labelColor').disabled = !el('labelColorEnabled').checked;
@@ -1813,7 +1833,6 @@ async function render() {
     renderedLabels = sentLabels;
     drawMarks();
     frameSettings.showFields(body.frame);
-    el('saveButton').disabled = false;
     const misplaced = misplacedLabels();
     if (misplaced.length === 1) {
       const label = misplaced[0];
@@ -2264,11 +2283,6 @@ createOpenButton({
     await openMetadata(metadata, text);
   },
   setStatus
-});
-
-el('saveButton').addEventListener('click', () => {
-  views.closeMenu();
-  if (currentSVG) download(svgBlob(currentSVG), 'editor.svg');
 });
 
 // ---- Zoom ----

@@ -71,8 +71,12 @@ accentGlowLabel, which label the checkbox that enables the glow.
 
 {{define "rangeField"}}<div class="field range-field" role="group" aria-label="{{.Label}}"><span class="field-label">{{.Label}}</span><input id="{{.ID}}" name="{{.Name}}" type="number"{{.Limits}} aria-label="{{.Label}}, minimum" required><input id="{{.MaxID}}" name="{{.MaxName}}" type="number"{{.Limits}} aria-label="{{.Label}}, maximum" required></div>{{end}}
 
-{{define "canvasSizeFields"}}{{template "plainNumberField" (number "Width" "Width (in)" 0.1 100 0.1)}}
-          {{template "plainNumberField" (number "Height" "Height (in)" 0.1 100 0.1)}}{{end}}
+{{define "canvasSizeMenu"}}<select id="{{.}}" class="canvas-size" autocomplete="off"></select>{{end}}
+
+{{define "canvasSizeFields"}}<div class="field"><label for="canvasSize">Made for</label>{{template "canvasSizeMenu" "canvasSize"}}</div>
+          {{template "plainNumberField" (number "Width" "Width (in)" 0.1 100 0.1)}}
+          {{template "plainNumberField" (number "Height" "Height (in)" 0.1 100 0.1)}}
+          <div class="field"><span class="field-label"></span><button id="turnCanvas" type="button" class="secondary small" title="Swap the width and the height">Turn the canvas</button></div>{{end}}
 
 {{define "canvasFields"}}{{template "canvasSizeFields"}}
           <div class="field"><label for="orientation">Hexagon orientation</label><select id="orientation" name="Orientation"><option value="pointy">Pointy top</option><option value="flat">Flat top</option></select></div>{{end}}
@@ -90,7 +94,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <div class="field"><label for="baseColor">{{template "baseColorLabel"}}</label><input id="baseColor" name="BaseColor" type="color"></div>
           <div class="field"><label for="accentColor">{{template "accentColorLabel"}}</label><input id="accentColor" name="AccentColor" type="color"></div>{{end}}
 
-{{define "glowStyleOptions"}}<option value="soft">Soft (blur behind the lines)</option><option value="laser">Laser (white lines with a glowing edge)</option><option value="crisp">Crisp (laser without the blur)</option>{{end}}
+{{define "glowStyleOptions"}}<option value="soft">Soft (blur)</option><option value="laser">Laser (white, blur)</option><option value="crisp">Crisp (white, no blur)</option>{{end}}
 
 {{define "baseGlowFields"}}<div class="field check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">{{template "baseGlowLabel"}}</label></div>
           <div class="fields" data-needs="baseGlowEnabled">
@@ -160,13 +164,21 @@ accentGlowLabel, which label the checkbox that enables the glow.
             <div><strong>Drawing</strong><p>Saves the flat design as a vector SVG that records every setting. You can open the file again later.</p></div>
             <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
           </div>
-          {{- if .}}
           <div class="menu-item">
-            <div><strong>Photo of the screen</strong><p>Saves a JPG that shows the design on a lit screen behind glass. The picture uses the settings under Screen.</p>
-              <div class="menu-options"><label for="exportDPI">Resolution</label><select id="exportDPI"><option value="75">75 DPI</option><option value="150">150 DPI</option><option value="300" selected>300 DPI</option><option value="600">600 DPI</option></select><span id="exportSize"></span></div>
-              <p id="exportMemory"></p><p id="exportTooLarge" hidden></p></div>
-            <button id="saveImageButton" type="button" class="secondary" disabled>Save JPG</button>
+            <div><strong>Picture</strong>
+              <p>{{if .}}Saves a picture of the flat design, or a photo of the design on a lit screen behind glass. The photo uses the settings under Screen.{{else}}Saves a picture of the design with the number of pixels that you choose.{{end}}</p>
+              <div class="menu-options"><label for="exportFormat">Format</label><select id="exportFormat" autocomplete="off"><option value="png">PNG (exact)</option><option value="jpg">JPG (smaller file)</option></select></div>
+              <div class="menu-options"><label for="exportSize">Size</label><select id="exportSize" autocomplete="off"></select></div>
+              <div class="menu-options" id="exportWidthField" hidden><label for="exportWidth">Width</label><input id="exportWidth" type="number" min="1" max="32767" value="1920" autocomplete="off"><span id="exportPixels"></span></div>
+              <div id="exportNotes"></div></div>
+            <div class="menu-buttons">
+              <button id="saveFlatButton" type="button" class="secondary" disabled>{{if .}}Save flat{{else}}Save picture{{end}}</button>
+              {{- if .}}
+              <button id="saveScreenButton" type="button" class="secondary" disabled>Save screen</button>
+              {{- end}}
+            </div>
           </div>
+          {{- if .}}
           <div class="menu-item">
             <div><strong>Light</strong><p>Saves a vector SVG that shows only the light of the parts. The hexgrid screen command needs this file and the drawing.</p></div>
             <button id="saveLightButton" type="button" class="secondary" disabled>Save SVG</button>

@@ -104,6 +104,13 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="settings-group" data-group="start" data-title="Start">
           <p class="lead">{{template "subtitle"}}</p>
           <section class="section">
+          <div class="section-title">Canvas</div>
+          <div class="fields">
+            <div class="field"><label for="startCanvasSize">Made for</label>{{template "canvasSizeMenu" "startCanvasSize"}}</div>
+          </div>
+          <div class="hint">Choose the canvas before you look for a seed that you like, because the generator draws a different design on a canvas with another shape. An example replaces the canvas with its own. You can enter any other size under Canvas.</div>
+          </section>
+          <section class="section">
           <div class="section-title">Examples</div>
           <div class="hint">When you click an example, the page replaces all of your settings with the settings of the example. Click Undo to get your own settings back.</div>
           <div id="examples" class="examples"></div>

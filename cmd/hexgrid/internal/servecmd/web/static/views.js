@@ -1,18 +1,7 @@
-import { download, jpegBlob, svgBlob } from './download.js';
-import { createMenu } from './menu.js';
+import { jpegBlob, svgBlob } from './download.js';
+import { createExport } from './export.js';
 import { serverError } from './messages.js';
 import { typesText } from './panel.js';
-
-// maxPixels is the size of the largest picture that the server renders, and maxSide is
-// its longest side in pixels. The rasterize package has the same numbers.
-const maxPixels = 200_000_000;
-const maxSide = 32767;
-
-// memoryFor returns about how many bytes of memory the server uses at most while it
-// renders a picture. The numbers come from measurements of pictures with 1 to 80
-// megapixels. They leave some room, because the server uses more memory if it renders
-// several pictures in a row, and because it remembers the last previews.
-const memoryFor = pixels => 500e6 + 60 * pixels;
 
 // cancelDelay is how long the page waits before it shows the Cancel button, in
 // milliseconds. Most images appear sooner, and the button would only flicker.
@@ -26,12 +15,8 @@ const cancelDelay = 400;
 //   - cancel stops the request for the image of the preview.
 //   - retry asks for that image again. The user can do that after cancelling.
 //   - changed is called after the user chooses a view.
-//   - filename is the name of the SVG of the design. The names of the other files
-//     come from it.
-//   - renderView asks the server for the current design in another view, "light" or
-//     "screen", at the given resolution, and returns the promise of the response. Its
-//     last argument is a signal that cancels the request.
-//   - size returns the width and the height of the current design in inches.
+//   - exporting describes the design for the export menu, as createExport says. It leaves
+//     out run and report.
 //   - setStatus shows a message, and an error if its second argument is true.
 //
 // The page calls start before it asks the server for an image, answered when the
@@ -47,14 +32,10 @@ const cancelDelay = 400;
 // page has no switch. set chooses a view. image returns the file that shows a
 // response of the server, and sharpener returns the function that gets sharper parts of
 // that file, as createPicture describes, or null if the file has none.
-export function createViews({ cancel, changed, filename, renderView, retry, size, setStatus }) {
+export function createViews({ cancel, changed, exporting, retry, setStatus }) {
   const inputs = [...document.querySelectorAll('input[name="view"]')];
   const lightOnly = document.getElementById('lightOnly');
   const badge = document.getElementById('lightOnlyBadge');
-  const saveLight = document.getElementById('saveLightButton');
-  const savePicture = document.getElementById('saveImageButton');
-  const resolution = document.getElementById('exportDPI');
-  const buttons = [saveLight, savePicture].filter(Boolean);
   const cancelButton = document.getElementById('cancelButton');
   // waiting is true while the page waits for the image of the preview.
   let waiting = false;
@@ -95,7 +76,7 @@ export function createViews({ cancel, changed, filename, renderView, retry, size
   // ---- Requests ----
 
   function syncButtons() {
-    for (const button of buttons) button.disabled = !upToDate || Boolean(task);
+    exports.setEnabled(upToDate && !task, hasImage);
     const busy = waiting || Boolean(task);
     if (busy && cancelButton.hidden) {
       cancelTimer ??= setTimeout(() => { cancelButton.hidden = false; }, cancelDelay);
@@ -219,56 +200,12 @@ export function createViews({ cancel, changed, filename, renderView, retry, size
 
   // ---- Export ----
 
-  const pixels = dpi => size().map(length => Math.round(length * dpi));
-
-  // showSizes shows the size of the picture and the memory that the server needs for
-  // it. It turns off the resolutions at which the picture would be too large.
-  function showSizes() {
-    if (!resolution) return;
-    const fits = dpi => {
-      const [width, height] = pixels(dpi);
-      return width * height <= maxPixels && Math.max(width, height) <= maxSide;
-    };
-    for (const option of resolution.options) option.disabled = !fits(option.value);
-    if (resolution.selectedOptions[0].disabled) {
-      const usable = [...resolution.options].filter(option => !option.disabled);
-      if (usable.length) resolution.value = usable.at(-1).value;
-    }
-    const [width, height] = pixels(resolution.value);
-    document.getElementById('exportSize').textContent = `${width} × ${height} px`;
-    document.getElementById('exportMemory').textContent = `The server uses up to about ${(memoryFor(width * height) / 1e9).toFixed(1)} GB of memory while it renders this picture.`;
-    const tooLarge = [...resolution.options].filter(option => option.disabled).map(option => option.value);
-    const note = document.getElementById('exportTooLarge');
-    note.hidden = !tooLarge.length;
-    note.textContent = `This canvas is too large for ${new Intl.ListFormat('en').format(tooLarge)} DPI.`;
-  }
-
-  // saveView renders the design again and saves the file that file returns.
-  async function saveView(view, dpi, message, file) {
-    menu.close();
-    let result = '';
-    let failed = false;
-    try {
-      const { blob, name } = file(await run(message, 'You cancelled the export.', signal => renderView(view, dpi, signal)));
-      download(blob, name);
-      result = `Saved ${name}`;
-    } catch (error) {
-      // The Cancel button has already set the status.
-      if (error.name === 'AbortError') return;
-      result = error.message;
-      failed = true;
-    }
+  const exports = createExport({
+    ...exporting,
+    run,
     // A newer image sets the status itself.
-    if (!waiting) setStatus(result, failed);
-  }
-
-  const menu = createMenu(document.getElementById('exportButton'), document.getElementById('exportMenu'), showSizes);
-  resolution?.addEventListener('change', showSizes);
-  saveLight?.addEventListener('click', () => saveView('light', 0, 'Rendering the light…',
-    response => ({ blob: svgBlob(response.light), name: filename.replace('.svg', '-light.svg') })));
-  // The preview has a low resolution, so the button renders the picture again.
-  savePicture?.addEventListener('click', () => saveView('screen', Number(resolution.value), `Rendering the picture at ${resolution.value} DPI…`,
-    response => ({ blob: jpegBlob(response.image), name: filename.replace('.svg', '.jpg') })));
+    report: (message, failed) => { if (!waiting) setStatus(message, failed); }
+  });
 
   sync();
   return {
@@ -279,7 +216,7 @@ export function createViews({ cancel, changed, filename, renderView, retry, size
     finish,
     run,
     taskMessage: () => task?.message ?? null,
-    closeMenu: menu.close,
+    exports,
     sharpener,
     image: response => response.image ? jpegBlob(response.image) : svgBlob(response.light ?? response.svg)
   };
