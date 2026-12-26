@@ -61,3 +61,17 @@ func TestRender(t *testing.T) {
 		t.Error("Render accepted invalid options")
 	}
 }
+
+func TestRenderWithoutRSVG(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	svg := []byte(`<svg viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"></svg>`)
+	o := screen.DefaultOptions()
+	o.DPI = 75
+	_, err := Render(t.Context(), svg, svg, o)
+	if err == nil {
+		t.Fatal("Render worked without rsvg-convert")
+	}
+	if message := err.Error(); strings.Count(message, "not installed") != 1 || strings.Contains(message, "draw the") {
+		t.Errorf("the error is %q, want one that says once that rsvg-convert is not installed", message)
+	}
+}

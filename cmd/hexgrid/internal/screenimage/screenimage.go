@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"sync"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/rasterize"
 	"github.com/sector-f/hexgrid/screen"
@@ -48,18 +49,25 @@ func RenderPart(ctx context.Context, design, light []byte, around *screen.Surrou
 }
 
 // draw converts both SVGs to pixels at the same time. It leaves out their glows, because
-// the effect adds a glow of its own.
+// the effect adds a glow of its own. If both conversions fail for the same reason, such as
+// a missing rsvg-convert, the error gives that reason once and names neither SVG.
 func draw(design, light []byte, convert func(svg []byte) (image.Image, error)) ([2]image.Image, error) {
 	var pictures [2]image.Image
-	failures := make(chan error, len(pictures))
+	var failures [2]error
+	var wait sync.WaitGroup
 	for i, svg := range [][]byte{design, light} {
-		go func() {
-			var err error
-			if pictures[i], err = convert(rasterize.WithoutGlow(svg)); err != nil {
-				err = fmt.Errorf("draw the %s: %w", [...]string{"design", "light"}[i], err)
-			}
-			failures <- err
-		}()
+		wait.Go(func() {
+			pictures[i], failures[i] = convert(rasterize.WithoutGlow(svg))
+		})
 	}
-	return pictures, errors.Join(<-failures, <-failures)
+	wait.Wait()
+	if failures[0] != nil && failures[1] != nil && failures[0].Error() == failures[1].Error() {
+		return pictures, failures[0]
+	}
+	for i, name := range [...]string{"design", "light"} {
+		if failures[i] != nil {
+			failures[i] = fmt.Errorf("draw the %s: %w", name, failures[i])
+		}
+	}
+	return pictures, errors.Join(failures[:]...)
 }
