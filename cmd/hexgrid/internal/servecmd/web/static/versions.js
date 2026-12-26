@@ -147,7 +147,6 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     button.title = changes.length ? `Differs from ${title(previous).toLowerCase()} in: ${changes.join(', ')}` : '';
     button.addEventListener('click', () => display(version));
     box.append(button);
-    // The settings of the shown version stay on the page, so the user can stage it again.
     if (version && isShown) {
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -155,7 +154,9 @@ export function createVersions({ page, read, show, shape, usual, request, forget
       remove.textContent = '×';
       remove.title = `Delete version ${version.number}`;
       remove.setAttribute('aria-label', remove.title);
-      remove.addEventListener('click', () => drop(version));
+      // After a click, the button of the next version is at the same place. The second click
+      // of a double-click must not delete that version too.
+      remove.addEventListener('click', event => { if (event.detail < 2) drop(version); });
       box.append(remove);
     }
     return box;
@@ -164,9 +165,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
   function draw() {
     const hadFocus = list.contains(document.activeElement);
     strip.hidden = !versions.length;
-    const entries = versions.map(tile);
-    if (unstaged !== null) entries.push(tile(null));
-    list.replaceChildren(...entries);
+    list.replaceChildren(...entries().map(tile));
     const pressed = list.querySelector('[aria-pressed="true"]');
     if (pressed && versions.length) {
       // This scrolls only the strip.
@@ -211,10 +210,13 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     }
   }
 
+  // entries lists what the strip shows. The unstaged settings are null and come last.
+  const entries = () => unstaged === null ? versions : [...versions, null];
+
   function cycle(step) {
-    const entries = unstaged === null ? versions : [...versions, null];
-    if (entries.length < 2) return;
-    display(entries[(entries.indexOf(current()) + step + entries.length) % entries.length]);
+    const all = entries();
+    if (all.length < 2) return;
+    display(all[(all.indexOf(current()) + step + all.length) % all.length]);
   }
 
   // thumbnail returns the address of a small picture of a response.
@@ -266,15 +268,18 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     draw();
   }
 
+  // drop deletes the version that the page shows.
   function drop(version) {
+    const position = versions.indexOf(version);
     versions = versions.filter(other => other !== version);
     if (lastViewed === version) lastViewed = versions.at(-1) ?? null;
     if (chosen === version) chosen = null;
-    // The page returns to the design that the user has not staged. If there is none, the
-    // settings of the deleted version stay on the page.
-    if (unstaged === null) unstaged = settings;
-    else display(null);
-    if (left === version) setLeft(versions.at(-1) ?? null);
+    // The page shows what is next in the strip, or what is last if nothing follows. If the
+    // strip is empty, the settings of the deleted version stay on the page.
+    const rest = entries();
+    if (rest.length) display(rest[position] ?? rest.at(-1));
+    else unstaged = settings;
+    if (left === version) setLeft(leftChoice());
     else draw();
     setStatus(`Deleted version ${version.number}`);
     store(() => deleteVersion(version));
@@ -378,14 +383,14 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     if (left) prepare();
   }
 
-  function toggleWipe() {
-    if (left || !versions.length) {
-      setLeft(null);
-      return;
-    }
+  // leftChoice returns the version that the divider compares with the current settings, or
+  // null if there are no versions.
+  function leftChoice() {
     const other = versions.filter(version => version !== current());
-    setLeft((lastViewed !== current() && lastViewed) || other.at(-1) || versions[0]);
+    return (lastViewed !== current() && lastViewed) || other.at(-1) || versions[0] || null;
   }
+
+  const toggleWipe = () => setLeft(left ? null : leftChoice());
 
   function moveTo(clientX) {
     const box = canvas.getBoundingClientRect();

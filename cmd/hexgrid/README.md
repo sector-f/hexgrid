@@ -693,7 +693,7 @@ Click **Stage** to keep the current settings as a version in the strip below the
 
 Click **Wipe** to compare two versions with a divider. Choose the version on its left in the *Left* menu. The right side always shows the current settings. Drag the divider or the slider below the preview to move it.
 
-The browser stores the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner.
+The browser stores the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner. The page then shows the next version in the strip. If you delete the last one in the strip, the page shows the one before it.
 
 Each time a page shows a new image, the browser saves the settings of that page and restores them when you come back. The address of the page also contains the seed and every setting that differs from its default, as in `/breakout#Seed=7&MinChips=3`. If you open an address that contains settings, the page uses them instead of the saved ones.
 

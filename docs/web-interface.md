@@ -66,7 +66,7 @@ Click **Stage** or press the K key to keep the current version in a strip below 
 
 ![Two versions of the Kowloon page with the divider between them](images/web-versions.jpg)
 
-Your browser keeps the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner.
+Your browser keeps the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner. The page then shows the next version in the strip. If you delete the last one in the strip, the page shows the one before it.
 
 ## 5. Save it
 
