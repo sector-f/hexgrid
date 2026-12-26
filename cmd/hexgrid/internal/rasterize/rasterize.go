@@ -31,6 +31,15 @@ const (
 // glowFilter matches the attribute that turns on a glow in an SVG of hexgrid.
 var glowFilter = regexp.MustCompile(` filter="url\(#[^"]*glow\)"`)
 
+// metadata matches the metadata of an SVG, which draws nothing.
+var metadata = regexp.MustCompile(`(?s)<metadata\b.*?</metadata>`)
+
+// WithoutMetadata returns svg without the settings that it records. Two SVGs that draw the
+// same picture are often equal after that.
+func WithoutMetadata(svg []byte) []byte {
+	return metadata.ReplaceAll(svg, nil)
+}
+
 // WithoutGlow returns svg with the glows turned off, which makes it much faster to
 // draw.
 func WithoutGlow(svg []byte) []byte {
@@ -99,8 +108,50 @@ func Area(ctx context.Context, svg []byte, whole image.Point, area image.Rectang
 	return convert(ctx, slices.Concat(svg[:tag[0]], []byte("<svg"+attributes), root[len("<svg"):], svg[tag[1]:]), area.Size())
 }
 
-// convert runs rsvg-convert, which stretches the SVG to size.
+// convert returns the picture that PNG makes.
 func convert(ctx context.Context, svg []byte, size image.Point) (image.Image, error) {
+	file, err := PNG(ctx, svg, size)
+	if err != nil {
+		return nil, err
+	}
+	picture, err := png.Decode(bytes.NewReader(file))
+	if err != nil {
+		return nil, fmt.Errorf("read the output of rsvg-convert: %w", err)
+	}
+	return picture, nil
+}
+
+// SizeForWidth returns the size of the picture of an SVG that is width pixels wide and
+// keeps the proportions of the SVG. It also returns the resolution of that picture in
+// pixels per inch.
+func SizeForWidth(svg []byte, width int) (image.Point, float64, error) {
+	w, h, err := size(svg)
+	if err != nil {
+		return image.Point{}, 0, err
+	}
+	if !(w > 0 && h > 0) {
+		return image.Point{}, 0, errors.New("the SVG has no size")
+	}
+	pixels := image.Pt(width, HeightForWidth(w, h, width))
+	return pixels, float64(width) / w, checkPixels(float64(pixels.X), float64(pixels.Y))
+}
+
+// HeightForWidth returns the height of a picture that is pixels wide and has the
+// proportions of a canvas of width by height.
+func HeightForWidth(width, height float64, pixels int) int {
+	return max(int(math.Round(float64(pixels)*height/width)), 1)
+}
+
+func checkPixels(width, height float64) error {
+	if width < 1 || width*height > maxPixels || max(width, height) > maxSide {
+		return fmt.Errorf("a picture of %.0fx%.0f pixels is not possible; the limit is %d megapixels and %d pixels on each side", width, height, maxPixels/1_000_000, maxSide)
+	}
+	return nil
+}
+
+// PNG runs rsvg-convert, which stretches the SVG to size, and returns the PNG file that it
+// writes. Areas without a color are transparent.
+func PNG(ctx context.Context, svg []byte, size image.Point) ([]byte, error) {
 	var output, messages bytes.Buffer
 	cmd := exec.CommandContext(ctx, "rsvg-convert", "--format", "png", "--width", strconv.Itoa(size.X), "--height", strconv.Itoa(size.Y))
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = bytes.NewReader(svg), &output, &messages
@@ -113,11 +164,7 @@ func convert(ctx context.Context, svg []byte, size image.Point) (image.Image, er
 		}
 		return nil, fmt.Errorf("rsvg-convert: %w: %s", err, strings.TrimSpace(messages.String()))
 	}
-	picture, err := png.Decode(&output)
-	if err != nil {
-		return nil, fmt.Errorf("read the output of rsvg-convert: %w", err)
-	}
-	return picture, nil
+	return output.Bytes(), nil
 }
 
 // size returns the width and the height of an SVG of hexgrid, in inches.

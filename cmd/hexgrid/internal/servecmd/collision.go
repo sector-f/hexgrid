@@ -89,7 +89,7 @@ func handleCollisionGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "collision image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "collision image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return collision.GenerateScene(ctx, options)
 	})
 }

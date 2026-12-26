@@ -87,7 +87,7 @@ func handleCityGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "city image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "city image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return city.GenerateScene(ctx, options)
 	})
 }

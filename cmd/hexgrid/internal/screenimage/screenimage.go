@@ -9,25 +9,24 @@ import (
 	"image"
 	"sync"
 
-	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/rasterize"
 	"github.com/sector-f/hexgrid/screen"
 )
 
 // Render draws the SVG of a design and the SVG of its light, which
 // hexgrid.RenderLight returns, and combines them with screen.Render.
 func Render(ctx context.Context, design, light []byte, o screen.Options) (*image.RGBA, error) {
-	picture, _, err := RenderWhole(ctx, design, light, o)
+	picture, _, err := RenderWhole(ctx, nil, design, light, o)
 	return picture, err
 }
 
 // RenderWhole does the same as Render, and it also returns the surroundings that
-// RenderPart needs.
-func RenderWhole(ctx context.Context, design, light []byte, o screen.Options) (*image.RGBA, *screen.Surroundings, error) {
+// RenderPart needs. It uses the pixels that cache remembers.
+func RenderWhole(ctx context.Context, cache *Cache, design, light []byte, o screen.Options) (*image.RGBA, *screen.Surroundings, error) {
 	if err := o.Validate(); err != nil {
 		return nil, nil, err
 	}
 	pictures, err := draw(design, light, func(svg []byte) (image.Image, error) {
-		return rasterize.SVG(ctx, svg, o.DPI)
+		return cache.svg(ctx, svg, o.DPI)
 	})
 	if err != nil {
 		return nil, nil, err
@@ -37,10 +36,10 @@ func RenderWhole(ctx context.Context, design, light []byte, o screen.Options) (*
 
 // RenderPart renders a part of the picture that RenderWhole returned the surroundings
 // of, from the same SVGs.
-func RenderPart(ctx context.Context, design, light []byte, around *screen.Surroundings, part screen.Part) (*image.RGBA, error) {
+func RenderPart(ctx context.Context, cache *Cache, design, light []byte, around *screen.Surroundings, part screen.Part) (*image.RGBA, error) {
 	area := around.Area(part)
 	pictures, err := draw(design, light, func(svg []byte) (image.Image, error) {
-		return rasterize.Area(ctx, svg, part.Whole, area)
+		return cache.area(ctx, svg, part.Whole, area)
 	})
 	if err != nil {
 		return nil, err
@@ -57,7 +56,7 @@ func draw(design, light []byte, convert func(svg []byte) (image.Image, error)) (
 	var wait sync.WaitGroup
 	for i, svg := range [][]byte{design, light} {
 		wait.Go(func() {
-			pictures[i], failures[i] = convert(rasterize.WithoutGlow(svg))
+			pictures[i], failures[i] = convert(svg)
 		})
 	}
 	wait.Wait()

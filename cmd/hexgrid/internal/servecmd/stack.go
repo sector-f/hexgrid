@@ -87,7 +87,7 @@ func handleStackGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "stack image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "stack image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return stack.GenerateScene(ctx, options)
 	})
 }

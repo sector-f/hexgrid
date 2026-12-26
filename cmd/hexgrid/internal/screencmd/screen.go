@@ -54,7 +54,7 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 }
 
 // encoderFor returns the function that encodes a picture for a file name.
-func encoderFor(name string) (func(picture image.Image, dpi int) ([]byte, error), error) {
+func encoderFor(name string) (func(picture image.Image, dpi float64) ([]byte, error), error) {
 	switch strings.ToLower(filepath.Ext(name)) {
 	case ".jpg", ".jpeg":
 		return screenimage.EncodeJPEG, nil
@@ -95,7 +95,7 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return fmt.Errorf("render screen: %w", err)
 		}
-		data, err := encode(picture, opts.Screen.DPI)
+		data, err := encode(picture, float64(opts.Screen.DPI))
 		if err != nil {
 			return fmt.Errorf("encode picture: %w", err)
 		}

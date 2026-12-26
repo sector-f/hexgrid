@@ -87,7 +87,7 @@ func handleCoreGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "core image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "core image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return core.GenerateScene(ctx, options)
 	})
 }

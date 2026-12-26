@@ -311,7 +311,7 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())
 		return
 	}
-	if err := request.viewOptions.validate(); err != nil {
+	if err := request.viewOptions.readExport(r); err != nil {
 		writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
 	}
@@ -350,7 +350,7 @@ func handleEditorRender(w http.ResponseWriter, r *http.Request) {
 			return editorRenderResponse{}, err
 		}
 		svg := geometry.Render(visual)
-		view, err := request.viewOptions.render(ctx, scene, visual, svg)
+		view, err := request.viewOptions.render(ctx, visual, svg)
 		if err != nil {
 			return editorRenderResponse{}, err
 		}

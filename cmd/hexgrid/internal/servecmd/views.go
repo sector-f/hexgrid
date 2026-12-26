@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
+	"sync"
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/rasterize"
@@ -48,6 +50,9 @@ type viewOptions struct {
 	// Screen holds the settings of the screen view. If its DPI is 0, the server
 	// chooses a resolution that suits a preview.
 	Screen screen.Options
+	// export describes the file that the request asks for instead of a preview. It is nil
+	// if there is none. It comes from the address of the request.
+	export *exportOptions
 }
 
 // hasViews marks the requests that embed viewOptions, for servePage.
@@ -69,20 +74,26 @@ type viewResponse struct {
 	// Picture is the name under which the server remembers the preview of the screen
 	// view, for handleScreenPart. It is empty for an exported picture.
 	Picture string `json:"picture,omitempty"`
+	// file is the exported picture. The response then consists of only this file.
+	file *pictureFile
 }
 
-// render returns what the view needs. visual is the geometry of scene, and svg is
-// the SVG of the design.
-func (v viewOptions) render(ctx context.Context, scene hexgrid.Scene, visual geometry.Scene, svg string) (viewResponse, error) {
+// exported returns the file that the response consists of, or nil if the response is JSON.
+func (r viewResponse) exported() *pictureFile { return r.file }
+
+// render returns what the view needs. visual is the geometry of the design, and svg is
+// its SVG.
+func (v viewOptions) render(ctx context.Context, visual geometry.Scene, svg string) (viewResponse, error) {
 	if v.View == viewDesign {
 		return viewResponse{}, nil
 	}
-	light, err := hexgrid.RenderLight(scene)
-	if err != nil {
-		return viewResponse{}, fmt.Errorf("render the light: %w", err)
-	}
+	light := geometry.RenderLight(visual)
 	if v.View == viewLight {
 		return viewResponse{Light: light}, nil
+	}
+	if v.export != nil {
+		file, err := exportScreen(ctx, svg, light, visual.Width, visual.Height, v.Screen, *v.export)
+		return viewResponse{file: file}, err
 	}
 	return screenJPEG(ctx, svg, light, visual.Width, visual.Height, v.Screen)
 }
@@ -136,6 +147,80 @@ func (v viewOptions) validate() error {
 	return v.Screen.Validate()
 }
 
+// maxPreviewDrawings is how much memory the server uses to remember the pixels of the
+// designs of the last previews. The two drawings of a preview need up to 20 MB, and those of
+// a part need a similar amount.
+const maxPreviewDrawings = 100_000_000
+
+var previewDrawings = screenimage.Cache{MaxBytes: maxPreviewDrawings}
+
+// maxDesigns is the number of designs that the server remembers.
+const maxDesigns = 4
+
+// generatedDesign is a design without the settings of the screen view.
+type generatedDesign struct {
+	visual  geometry.Scene
+	notices []string
+}
+
+// designStore remembers the designs that the server generated last, so that a change of the
+// screen settings does not generate the same design again. Its zero value is empty.
+type designStore struct {
+	mutex   sync.Mutex
+	entries []designEntry
+}
+
+type designEntry struct {
+	key    string
+	design generatedDesign
+}
+
+var designs designStore
+
+// designKey returns a text that is the same for two requests if they describe the same
+// design. It is empty if the design does not depend only on the request.
+func designKey(name string, request any) string {
+	encoded, err := json.Marshal(request)
+	if err != nil {
+		return ""
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(encoded, &fields); err != nil || string(fields["SeedSet"]) != "true" {
+		return ""
+	}
+	delete(fields, "View")
+	delete(fields, "Screen")
+	if encoded, err = json.Marshal(fields); err != nil {
+		return ""
+	}
+	return name + string(encoded)
+}
+
+func (s *designStore) get(key string) (generatedDesign, bool) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	i := slices.IndexFunc(s.entries, func(e designEntry) bool { return e.key == key })
+	if key == "" || i < 0 {
+		return generatedDesign{}, false
+	}
+	e := s.entries[i]
+	s.entries = slices.Insert(slices.Delete(s.entries, i, i+1), 0, e)
+	return e.design, true
+}
+
+func (s *designStore) add(key string, design generatedDesign) {
+	if key == "" {
+		return
+	}
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	s.entries = slices.Insert(s.entries, 0, designEntry{key, design})
+	if len(s.entries) > maxDesigns {
+		clear(s.entries[maxDesigns:])
+		s.entries = s.entries[:maxDesigns]
+	}
+}
+
 // previewResolutions lists the resolutions of the previews, from high to low.
 var previewResolutions = [...]int{300, 150, 75}
 
@@ -154,41 +239,50 @@ func previewDPI(width, height float64) int {
 // SVG and a description of its frame or an error to w. name is what the error
 // message calls the design.
 func serveScene(w http.ResponseWriter, r *http.Request, name string, generate func(context.Context) (hexgrid.Scene, error)) {
-	serveDesign(w, r, name, defaultViewOptions(), generate)
+	serveDesign(w, r, name, nil, defaultViewOptions(), generate)
 }
 
 // serveView does the same as serveScene, and it adds the light or the picture that
 // view asks for to the response. The metadata of the SVG records the settings of the
-// screen view.
-func serveView(w http.ResponseWriter, r *http.Request, name string, view viewOptions, generate func(context.Context) (hexgrid.Scene, error)) {
-	serveDesign(w, r, name, view, func(ctx context.Context) (hexgrid.Scene, error) {
-		scene, err := generate(ctx)
-		if err != nil {
-			return hexgrid.Scene{}, err
-		}
-		scene.Metadata, err = recordScreen(scene.Metadata, view.Screen)
-		return scene, err
-	})
+// screen view. request is the decoded request. If only its view options differ from those
+// of a recent request, the server does not generate the design again.
+func serveView(w http.ResponseWriter, r *http.Request, name string, request any, view viewOptions, generate func(context.Context) (hexgrid.Scene, error)) {
+	serveDesign(w, r, name, request, view, generate)
 }
 
-// serveDesign does the work of serveScene and serveView.
-func serveDesign(w http.ResponseWriter, r *http.Request, name string, view viewOptions, generate func(context.Context) (hexgrid.Scene, error)) {
-	if err := view.validate(); err != nil {
+// serveDesign does the work of serveScene and serveView. request is nil if the page has no
+// views.
+func serveDesign(w http.ResponseWriter, r *http.Request, name string, request any, view viewOptions, generate func(context.Context) (hexgrid.Scene, error)) {
+	if err := view.readExport(r); err != nil {
 		writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	serveInSlot(w, r, func(ctx context.Context) (generateResponse, error) {
-		var notices []string
-		scene, err := generate(genopts.WithNotices(ctx, func(message string) { notices = append(notices, message) }))
-		if err != nil {
-			return generateResponse{}, err
+		key := ""
+		if request != nil {
+			key = designKey(name, request)
 		}
-		visual, err := hexgrid.BuildGeometry(scene)
-		if err != nil {
-			return generateResponse{}, fmt.Errorf("render %s: %w", name, err)
+		design, ok := designs.get(key)
+		if !ok {
+			scene, err := generate(genopts.WithNotices(ctx, func(message string) { design.notices = append(design.notices, message) }))
+			if err != nil {
+				return generateResponse{}, err
+			}
+			if design.visual, err = hexgrid.BuildGeometry(scene); err != nil {
+				return generateResponse{}, fmt.Errorf("render %s: %w", name, err)
+			}
+			designs.add(key, design)
 		}
-		response := generateResponse{SVG: geometry.Render(visual), Notices: notices, Frame: frameFieldsOf(visual.Frame)}
-		response.viewResponse, err = view.render(ctx, scene, visual, response.SVG)
+		visual := design.visual
+		if request != nil {
+			var err error
+			if visual.Metadata, err = recordScreen(visual.Metadata, view.Screen); err != nil {
+				return generateResponse{}, err
+			}
+		}
+		response := generateResponse{SVG: geometry.Render(visual), Notices: design.notices, Frame: frameFieldsOf(visual.Frame)}
+		var err error
+		response.viewResponse, err = view.render(ctx, visual, response.SVG)
 		return response, err
 	})
 }
@@ -208,17 +302,21 @@ func screenJPEG(ctx context.Context, design, light string, width, height float64
 		return viewResponse{}, ctx.Err()
 	}
 	defer screenSlots.Release()
-	picture, around, err := screenimage.RenderWhole(ctx, []byte(design), []byte(light), o)
+	var cache *screenimage.Cache
+	if preview {
+		cache = &previewDrawings
+	}
+	picture, around, err := screenimage.RenderWhole(ctx, cache, []byte(design), []byte(light), o)
 	if err != nil {
 		return viewResponse{}, err
 	}
-	encoded, err := screenimage.EncodeJPEG(picture, o.DPI)
+	encoded, err := screenimage.EncodeJPEG(picture, float64(o.DPI))
 	if err != nil {
 		return viewResponse{}, err
 	}
 	response := viewResponse{Image: encoded}
 	if preview {
-		response.Picture = previews.add(&screenPreview{design: []byte(design), light: []byte(light), width: width, height: height, around: around})
+		response.Picture = previews.add(&screenPreview{design: []byte(design), light: []byte(light), width: width, height: height, options: o, around: around})
 	}
 	return response, nil
 }

@@ -13,7 +13,7 @@ import (
 func TestEncoders(t *testing.T) {
 	picture := image.NewRGBA(image.Rect(0, 0, 20, 10))
 	for name, test := range map[string]struct {
-		encode     func(image.Image, int) ([]byte, error)
+		encode     func(image.Image, float64) ([]byte, error)
 		resolution []byte
 	}{
 		// The units are pixels per inch.

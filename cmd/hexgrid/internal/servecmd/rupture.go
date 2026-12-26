@@ -100,7 +100,7 @@ func handleRuptureGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "rupture image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "rupture image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return rupture.GenerateScene(ctx, options)
 	})
 }

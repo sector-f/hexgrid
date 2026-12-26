@@ -110,7 +110,7 @@ func handleContainmentGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "containment image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "containment image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return containment.GenerateScene(ctx, options)
 	})
 }

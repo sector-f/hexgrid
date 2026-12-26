@@ -96,7 +96,7 @@ func handleBreakoutGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "breakout image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "breakout image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return breakout.GenerateScene(ctx, options)
 	})
 }

@@ -101,7 +101,7 @@ func handleKowloonGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "kowloon image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "kowloon image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return kowloon.GenerateScene(ctx, options)
 	})
 }

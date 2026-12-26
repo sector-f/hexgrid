@@ -91,7 +91,7 @@ func handleConsoleGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveView(w, r, "console image", request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "console image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return console.GenerateScene(ctx, options)
 	})
 }

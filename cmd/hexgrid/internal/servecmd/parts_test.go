@@ -109,7 +109,7 @@ func TestPreviewStore(t *testing.T) {
 	}
 	var store previewStore
 	add := func(bytes int) string { return store.add(&screenPreview{design: make([]byte, bytes), around: around}) }
-	const size = maxPreviewBytes * 3 / 10
+	const size = maxPreviewSVGBytes * 3 / 10
 	first, second, third := add(size), add(size), add(size)
 	if store.get(first) == nil || store.get(second) == nil || store.get(third) == nil {
 		t.Fatal("the store forgot a preview that fits")
@@ -119,8 +119,33 @@ func TestPreviewStore(t *testing.T) {
 	if store.get(first) != nil || store.get(second) == nil || store.get(fourth) == nil {
 		t.Error("the store did not forget the preview that was unused for the longest time")
 	}
-	large := add(maxPreviewBytes + 1)
+	large := add(maxPreviewSVGBytes + 1)
 	if store.get(large) == nil || store.get(fourth) != nil {
 		t.Error("the store must keep only the last preview if that is very large")
+	}
+	var names []string
+	for range maxPreviews + 1 {
+		names = append(names, add(1))
+	}
+	if store.get(names[0]) != nil || store.get(names[1]) == nil {
+		t.Errorf("the store does not hold exactly %d previews", maxPreviews)
+	}
+}
+
+// TestForgottenSurroundings checks that a part looks the same after the server forgot the
+// surroundings of its preview.
+func TestForgottenSurroundings(t *testing.T) {
+	if _, err := exec.LookPath("rsvg-convert"); err != nil {
+		t.Skip("rsvg-convert is not installed")
+	}
+	preview := postJSON[generateResponse](t, "/api/console/generate", viewRequest("screen", ""))
+	body := fmt.Sprintf(`{"picture": %q, "part": {"x": 0.3, "y": 0.4, "width": 0.1, "height": 0.1}, "pixels": 1300}`, preview.Picture)
+	want := postJSON[partResponse](t, "/api/screen/part", body)
+	previews.restore(preview.Picture, nil)
+	if got := postJSON[partResponse](t, "/api/screen/part", body); !bytes.Equal(got.Image, want.Image) {
+		t.Error("the part differs after the server rendered the surroundings again")
+	}
+	if previews.get(preview.Picture).around == nil {
+		t.Error("the server did not remember the new surroundings")
 	}
 }

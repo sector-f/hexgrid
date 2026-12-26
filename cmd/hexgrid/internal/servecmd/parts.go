@@ -15,10 +15,17 @@ import (
 	"github.com/sector-f/hexgrid/screen"
 )
 
-// maxPreviewBytes is how much memory the server uses to remember previews of the screen
-// view. A preview of 10 by 14 inches needs about 40 MB. The server always remembers the
-// last preview, even if that needs more.
+// maxPreviewBytes is how much memory the server uses for the surroundings of the previews
+// of the screen view. Those of a picture of 10 by 14 inches need about 40 MB. The server
+// always remembers those of the last preview, even if they need more.
 const maxPreviewBytes = 160_000_000
+
+// The server remembers the last maxPreviews previews without their surroundings, as long as
+// their SVGs need at most maxPreviewSVGBytes. It can render the surroundings again.
+const (
+	maxPreviews        = 64
+	maxPreviewSVGBytes = 60_000_000
+)
 
 // partResolutions lists the resolutions of the parts of a picture, from low to high.
 var partResolutions = [...]int{150, 225, 300, 450, screen.MaxDPI}
@@ -30,11 +37,10 @@ type screenPreview struct {
 	// design and light are the SVGs of the picture. The size is in inches.
 	design, light []byte
 	width, height float64
-	around        *screen.Surroundings
-}
-
-func (p *screenPreview) bytes() int {
-	return len(p.design) + len(p.light) + p.around.Bytes()
+	// options holds the settings of the preview, with its resolution.
+	options screen.Options
+	// around is nil if the server forgot the surroundings.
+	around *screen.Surroundings
 }
 
 // previewStore holds the previews that the pages asked for last. Its zero value is empty.
@@ -46,25 +52,35 @@ type previewStore struct {
 
 var previews previewStore
 
-// add stores a preview and returns its new name. It forgets the previews that nobody
-// used for the longest time if they need too much memory.
+// add stores a preview and returns its new name.
 func (s *previewStore) add(p *screenPreview) string {
 	p.name = rand.Text()
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 	s.previews = slices.Insert(s.previews, 0, p)
-	total := 0
-	for i, p := range s.previews {
-		if total += p.bytes(); i > 0 && total > maxPreviewBytes {
-			clear(s.previews[i:])
-			s.previews = s.previews[:i]
-			break
-		}
-	}
+	s.trim()
 	return p.name
 }
 
-// get returns the preview with a name, or nil if the server does not remember it.
+// trim forgets what nobody used for the longest time if everything needs too much memory:
+// first the surroundings, and then the previews.
+func (s *previewStore) trim() {
+	surroundings, svgs := 0, 0
+	for i, p := range s.previews {
+		if p.around != nil {
+			if surroundings += p.around.Bytes(); i > 0 && surroundings > maxPreviewBytes {
+				p.around = nil
+			}
+		}
+		if svgs += len(p.design) + len(p.light); i > 0 && (svgs > maxPreviewSVGBytes || i >= maxPreviews) {
+			clear(s.previews[i:])
+			s.previews = s.previews[:i]
+			return
+		}
+	}
+}
+
+// get returns a copy of the preview with a name, or nil if the server does not remember it.
 func (s *previewStore) get(name string) *screenPreview {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
@@ -74,7 +90,20 @@ func (s *previewStore) get(name string) *screenPreview {
 	}
 	p := s.previews[i]
 	s.previews = slices.Insert(slices.Delete(s.previews, i, i+1), 0, p)
-	return p
+	result := *p
+	return &result
+}
+
+// restore stores the surroundings of a preview again.
+func (s *previewStore) restore(name string, around *screen.Surroundings) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+	for _, p := range s.previews {
+		if p.name == name {
+			p.around = around
+		}
+	}
+	s.trim()
 }
 
 // partArea is a part of a picture, in shares of the size of the picture from 0 to 1.
@@ -145,11 +174,18 @@ func (p *screenPreview) render(ctx context.Context, a partArea, pixels float64) 
 		return partResponse{}, ctx.Err()
 	}
 	defer screenSlots.Release()
-	picture, err := screenimage.RenderPart(ctx, p.design, p.light, p.around, screen.Part{DPI: dpi, Whole: whole, Bounds: bounds})
+	if p.around == nil {
+		var err error
+		if _, p.around, err = screenimage.RenderWhole(ctx, &previewDrawings, p.design, p.light, p.options); err != nil {
+			return partResponse{}, err
+		}
+		previews.restore(p.name, p.around)
+	}
+	picture, err := screenimage.RenderPart(ctx, &previewDrawings, p.design, p.light, p.around, screen.Part{DPI: dpi, Whole: whole, Bounds: bounds})
 	if err != nil {
 		return partResponse{}, err
 	}
-	encoded, err := screenimage.EncodeJPEG(picture, dpi)
+	encoded, err := screenimage.EncodeJPEG(picture, float64(dpi))
 	return partResponse{Image: encoded, Part: partArea{
 		X: float64(bounds.Min.X) / x, Y: float64(bounds.Min.Y) / y,
 		Width: float64(bounds.Dx()) / x, Height: float64(bounds.Dy()) / y,

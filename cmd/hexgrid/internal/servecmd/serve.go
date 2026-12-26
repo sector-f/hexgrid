@@ -154,6 +154,7 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("GET /api/{generator}/examples", handleExamples)
 	mux.HandleFunc("GET /examples/{generator}/{name}", handleExamplePicture)
 	mux.HandleFunc("POST /api/screen/part", handleScreenPart)
+	mux.HandleFunc("POST /api/picture", handlePicture)
 	mux.HandleFunc("POST /api/editor/render", handleEditorRender)
 	mux.HandleFunc("POST /api/editor/import", handleEditorImport)
 	return mux
@@ -214,7 +215,8 @@ func decodeJSON(body io.Reader, request any) error {
 }
 
 // serveInSlot waits for a generation slot, calls work, and writes either the
-// JSON form of its result or an error to w. It has no time limit. If the client
+// JSON form of its result or an error to w. If the result has an exported picture,
+// serveInSlot writes that file instead. It has no time limit. If the client
 // closes the connection, which a page does when the user cancels, serveInSlot stops
 // the wait or the work and writes nothing.
 func serveInSlot[T any](w http.ResponseWriter, r *http.Request, work func(context.Context) (T, error)) {
@@ -230,8 +232,16 @@ func serveInSlot[T any](w http.ResponseWriter, r *http.Request, work func(contex
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
+	if response, ok := any(result).(interface{ exported() *pictureFile }); ok && response.exported() != nil {
+		file := response.exported()
+		w.Header().Set("Content-Type", file.contentType)
+		if _, err := w.Write(file.data); err != nil {
+			log.Printf("write picture: %v", err)
+		}
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err := json.NewEncoder(w).Encode(result); err != nil {
 		log.Printf("write generation response: %v", err)
 	}
