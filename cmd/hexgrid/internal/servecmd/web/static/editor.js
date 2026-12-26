@@ -2330,6 +2330,8 @@ let versionStep = null;
 const versions = createVersions({
   page: 'editor',
   read: layoutText,
+  shape: collectRequest,
+  usual: defaultLayout,
   show: text => {
     const before = snapshot();
     const settingsBefore = settingsSnapshot();

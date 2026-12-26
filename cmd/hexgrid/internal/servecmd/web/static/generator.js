@@ -377,6 +377,8 @@ export function createGeneratorPage(page) {
   const versions = createVersions({
     page: name,
     read: () => JSON.stringify(collectOptions()),
+    shape: () => Object.fromEntries(Object.entries(collectOptions()).filter(([name]) => !(name in carried))),
+    usual: defaults,
     // The history does not record this. If the user undoes the next change, the page shows
     // the design from before the user looked at the versions.
     show: text => {

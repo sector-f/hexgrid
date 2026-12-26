@@ -37,12 +37,32 @@ function differences(before, after) {
   return flatten(JSON.parse(after)).filter(([name, value]) => old.get(name) !== JSON.stringify(value)).map(([name, value]) => describe(name, value));
 }
 
+const hasFields = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+// update returns settings that an older or newer page stored, with the fields that this
+// page has. shape holds these fields in their order. A field that the stored settings lack
+// gets its value from usual. A field that is only in usual is a setting without an input,
+// and such fields come first.
+function update(stored, shape, usual) {
+  const result = {};
+  for (const name of Object.keys(stored)) if (!(name in shape) && usual && name in usual) result[name] = stored[name];
+  for (const [name, value] of Object.entries(shape)) {
+    if (!(name in stored)) result[name] = usual?.[name] ?? value;
+    else if (hasFields(value) && hasFields(stored[name])) result[name] = update(stored[name], value, usual?.[name]);
+    else result[name] = stored[name];
+  }
+  return result;
+}
+
 // createVersions runs the strip below the preview. The user stages versions of the design
 // there, shows them again, and compares two of them with a divider.
 //
 //   - page is the name of the page. The browser keeps the versions of each page.
 //   - read returns the settings of the page as text, and show shows the settings of such a
 //     text. The page always shows its settings, so a version is only a text.
+//   - shape returns the settings of the page without those that have no input, and usual
+//     holds the default settings. The browser can have versions from before the settings of
+//     the page changed, and createVersions needs both to bring these up to date.
 //   - request returns the promise of the server's response for such a text in the current
 //     view. Its second argument is a signal that cancels the request. forget drops the
 //     response that the page remembers for a text.
@@ -56,7 +76,7 @@ function differences(before, after) {
 //
 // The page calls sync after each change of the settings, and shown with the settings of
 // each image that it shows.
-export function createVersions({ page, read, show, request, forget, view, views, showLeft, layout, layers, setStatus }) {
+export function createVersions({ page, read, show, shape, usual, request, forget, view, views, showLeft, layout, layers, setStatus }) {
   const el = id => document.getElementById(id);
   const canvas = el('canvas');
   const strip = el('versions');
@@ -80,6 +100,9 @@ export function createVersions({ page, read, show, request, forget, view, views,
   // leftShown describes the image there.
   let left = null;
   let lastViewed = null;
+  // chosen is the version that the user clicked last. Two versions can have the same
+  // settings if they differed only in a setting that no longer exists.
+  let chosen = null;
   let leftShown = null;
   let leftController = null;
   let prepareTimer = null;
@@ -87,7 +110,7 @@ export function createVersions({ page, read, show, request, forget, view, views,
   let part = null;
   let canStore = true;
 
-  const current = () => versions.find(version => version.settings === settings) ?? null;
+  const current = () => chosen?.settings === settings ? chosen : versions.find(version => version.settings === settings) ?? null;
   const title = version => version ? `Version ${version.number}` : 'Not staged';
 
   async function store(work) {
@@ -178,7 +201,14 @@ export function createVersions({ page, read, show, request, forget, view, views,
 
   function display(version) {
     const next = version ? version.settings : unstaged;
-    if (next !== null && next !== settings) show(next);
+    if (next === null) return;
+    chosen = version;
+    if (next !== settings) {
+      show(next);
+    } else if (version) {
+      lastViewed = version;
+      draw();
+    }
   }
 
   function cycle(step) {
@@ -239,6 +269,7 @@ export function createVersions({ page, read, show, request, forget, view, views,
   function drop(version) {
     versions = versions.filter(other => other !== version);
     if (lastViewed === version) lastViewed = versions.at(-1) ?? null;
+    if (chosen === version) chosen = null;
     // The page returns to the design that the user has not staged. If there is none, the
     // settings of the deleted version stay on the page.
     if (unstaged === null) unstaged = settings;
@@ -399,6 +430,8 @@ export function createVersions({ page, read, show, request, forget, view, views,
   });
 
   loadVersions(page).then(stored => {
+    const fields = shape();
+    for (const version of stored) version.settings = JSON.stringify(update(JSON.parse(version.settings), fields, usual));
     // The user can stage a version before the browser has loaded the others.
     versions = [...stored, ...versions];
     versions.forEach((version, i) => { if (i && version.number <= versions[i - 1].number) version.number = versions[i - 1].number + 1; });
