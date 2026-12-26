@@ -198,21 +198,25 @@ accentGlowLabel, which label the checkbox that enables the glow.
         </div>
         <button id="lightOnlyBadge" type="button" class="badge" title="Show the whole screen again" hidden>Only the light ×</button>{{end}}
 
-{{/* stageButton, wipePictures, and versionStrip are the parts of the comparison of versions,
-     which static/versions.js runs. wipePictures belongs into the preview. */}}
+{{/* stageButton, wipePictures, wipeSlider, and versionList are the parts of the comparison of
+     versions, which static/versions.js runs. wipePictures belongs into the preview, wipeSlider
+     below it, and versionList at the end of the main element. */}}
 {{define "stageButton"}}<button id="stageButton" type="button" class="secondary small" title="Keep this version so that you can compare it with others (K)">Stage</button>{{end}}
 
 {{define "wipePictures"}}<div class="wipe" id="wipe" hidden><div class="wipe-handle" title="Drag to compare the two versions"></div><span id="wipeLeftLabel"></span><span id="wipeRightLabel"></span></div>{{end}}
 
-{{define "versionStrip"}}
-      <input id="wipePosition" class="wipe-position" type="range" min="0" max="1000" value="500" autocomplete="off" aria-label="Position of the divider between the two versions" hidden>
-      <div class="versions" id="versions" hidden>
+{{define "wipeSlider"}}
+      <input id="wipePosition" class="wipe-position" type="range" min="0" max="1000" value="500" autocomplete="off" aria-label="Position of the divider between the two versions" hidden>{{end}}
+
+{{define "versionList"}}
+    <section class="versions" id="versions" aria-label="Staged versions" hidden>
         <div class="versions-bar">
+          <h2>Versions</h2>
           <button id="wipeButton" type="button" class="look" aria-pressed="false" title="Compare two versions with a divider that you can drag (W)">Wipe</button>
           <div id="wipeLeftField" hidden><label for="wipeLeft">Left</label><select id="wipeLeft" autocomplete="off" title="Choose the version on the left of the divider"></select></div>
         </div>
         <div class="version-list" id="versionList" role="group" aria-label="Staged versions" title="Press the left and right arrow keys to switch between the versions"></div>
-      </div>{{end}}
+    </section>{{end}}
 
 {{/* viewNotice tells the user that the flat preview does not show the settings of the Screen group. */}}
 {{define "viewNotice"}}

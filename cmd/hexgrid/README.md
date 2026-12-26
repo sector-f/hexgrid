@@ -689,11 +689,11 @@ If the server needs more than a moment for an image or a file, the page shows a 
 
 If the page has the Screen group, you can use the switch above the preview to choose between the flat drawing and the lit screen. The switch does not change any setting. If you turn on *Preview only the light* under Screen, the preview shows the light of the parts and leaves out the glow and the glass. The screen preview needs `rsvg-convert` on the computer that runs the server. The server renders this preview at 75, 150, or 300 DPI depending on the canvas size. When you zoom in, the server renders the visible part again at up to 600 DPI, so the preview is blurry for a moment after each movement and then becomes sharp.
 
-Click **Stage** to keep the current settings as a version in the strip below the preview. The strip shows the settings that differ from the version before it. When you click a version or press an arrow key, the page loads the settings of that version and keeps the zoom. If you leave a design that you have not staged, the strip keeps it as *Not staged* until you change a setting. If you press Undo, the page goes back to the design from before you looked at the versions.
+Click **Stage** to keep the current settings as a version in the list on the right of the preview. If the window is narrow, the list is a row below the preview. The list shows the settings that differ from the version before it. When you click a version or press an arrow key, the page loads the settings of that version and keeps the zoom. If you leave a design that you have not staged, the list keeps it as *Not staged* until you change a setting. If you press Undo, the page goes back to the design from before you looked at the versions.
 
 Click **Wipe** to compare two versions with a divider. Choose the version on its left in the *Left* menu. The right side always shows the current settings. Drag the divider or the slider below the preview to move it.
 
-The browser stores the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner. The page then shows the next version in the strip. If you delete the last one in the strip, the page shows the one before it.
+The browser stores the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner. The page then shows the next version in the list. If you delete the last one in the list, the page shows the one before it.
 
 Each time a page shows a new image, the browser saves the settings of that page and restores them when you come back. The address of the page also contains the seed and every setting that differs from its default, as in `/breakout#Seed=7&MinChips=3`. If you open an address that contains settings, the page uses them instead of the saved ones.
 
@@ -875,7 +875,7 @@ All generator pages share one layout. [`layout.html`](internal/servecmd/web/layo
 
 The lit screen is a JPEG file with a fixed resolution, so `picture.js` asks the server for the visible part instead. The server cannot render that part alone, because the wide glow and the dirt on the glass depend on the whole picture. It therefore keeps these parts of the effect from the preview, and it renders only the fine details again. [`parts.go`](internal/servecmd/parts.go) handles the request, and `RenderPart` in the [`screen`](../../screen) package renders the part.
 
-[`static/versions.js`](internal/servecmd/web/static/versions.js) runs the strip with the staged versions and the divider. A version is only the text of its settings, and the browser stores it in IndexedDB. [`static/responses.js`](internal/servecmd/web/static/responses.js) remembers the last responses of the server, so a version that you saw before appears at once. The server also remembers the last designs and their pixels. If you change only a setting under Screen, the server calculates only the effect again.
+[`static/versions.js`](internal/servecmd/web/static/versions.js) runs the list of the staged versions and the divider. A version is only the text of its settings, and the browser stores it in IndexedDB. [`static/responses.js`](internal/servecmd/web/static/responses.js) remembers the last responses of the server, so a version that you saw before appears at once. The server also remembers the last designs and their pixels. If you change only a setting under Screen, the server calculates only the effect again.
 
 The looks of the Screen group are in `screenLooks` in [`looks.go`](internal/servecmd/looks.go).
 

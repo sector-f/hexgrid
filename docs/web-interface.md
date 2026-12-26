@@ -59,14 +59,14 @@ The glow settings in the Color group change only the flat drawing. The screen pr
 
 ## 4. Compare versions
 
-Click **Stage** or press the K key to keep the current version in a strip below the preview. Then change some settings, and stage the next version. The strip shows what differs between one version and the next.
+Click **Stage** or press the K key to keep the current version in a list on the right of the preview. Then change some settings, and stage the next version. The list shows what differs between one version and the next.
 
 - To switch between the versions, press the left and right arrow keys or click a version. The preview keeps the zoom, so you can zoom in on a detail and compare it. The page also loads the settings of the version. You can continue from there.
 - To see two versions side by side, click **Wipe** or press the W key. Drag the divider or the slider below the preview. The left side keeps its version while you change settings, and the right side shows the changes.
 
 ![Two versions of the Kowloon page with the divider between them](images/web-versions.jpg)
 
-Your browser keeps the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner. The page then shows the next version in the strip. If you delete the last one in the strip, the page shows the one before it.
+Your browser keeps the staged versions of each page until you delete them. To delete a version, show it and click the × in its corner. The page then shows the next version in the list. If you delete the last one in the list, the page shows the one before it.
 
 ## 5. Save it
 

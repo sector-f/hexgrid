@@ -190,7 +190,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="picture" id="leftPicture" hidden><img alt=""></div>
         {{template "wipePictures"}}
       </div>
-      {{- template "versionStrip"}}
+      {{- template "wipeSlider"}}
       <div class="variations" id="variations" hidden>
         <div class="variations-bar">
           <span>These designs have your settings but other seeds. Click one to use it.</span>
@@ -200,6 +200,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="variation-grid" id="variationGrid"></div>
       </div>
     </section>
+    {{- template "versionList"}}
   </main>
 
   {{template "colorPresetData" .}}

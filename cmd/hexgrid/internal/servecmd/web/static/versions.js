@@ -56,7 +56,7 @@ function update(stored, shape, usual) {
   return result;
 }
 
-// createVersions runs the strip below the preview. The user stages versions of the design
+// createVersions runs the list beside the preview. The user stages versions of the design
 // there, shows them again, and compares two of them with a divider.
 //
 //   - page is the name of the page. The browser keeps the versions of each page.
@@ -81,7 +81,7 @@ function update(stored, shape, usual) {
 export function createVersions({ page, read, show, shape, usual, request, forget, view, views, showLeft, layout, layers, setStatus }) {
   const el = id => document.getElementById(id);
   const canvas = el('canvas');
-  const strip = el('versions');
+  const panel = el('versions');
   const list = el('versionList');
   const stageButton = el('stageButton');
   const wipeButton = el('wipeButton');
@@ -90,7 +90,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
   const divider = el('wipe');
   let versions = [];
   // unstaged holds the settings that the user has not staged, or null. They stay in the
-  // strip while the user looks at versions.
+  // list while the user looks at versions.
   let unstaged = null;
   // picture is the thumbnail of the unstaged settings that it names, { settings, address }.
   let picture = null;
@@ -124,7 +124,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     }
   }
 
-  // ---- The strip ----
+  // ---- The list ----
 
   function tile(version) {
     const isShown = version ? version === current() : !current();
@@ -166,13 +166,14 @@ export function createVersions({ page, read, show, shape, usual, request, forget
 
   function draw() {
     const hadFocus = list.contains(document.activeElement);
-    strip.hidden = !versions.length;
+    panel.hidden = !versions.length;
     list.replaceChildren(...entries().map(tile));
     const pressed = list.querySelector('[aria-pressed="true"]');
     if (pressed && versions.length) {
-      // This scrolls only the strip.
+      // This scrolls only the list, which is a row in a narrow window and a column otherwise.
       const box = pressed.parentElement;
       list.scrollLeft = Math.min(Math.max(list.scrollLeft, box.offsetLeft + box.offsetWidth - list.clientWidth), box.offsetLeft);
+      list.scrollTop = Math.min(Math.max(list.scrollTop, box.offsetTop + box.offsetHeight - list.clientHeight), box.offsetTop);
       if (hadFocus) pressed.focus();
     }
     leftMenu.replaceChildren(...versions.map(version => new Option(version.number, version.id)));
@@ -212,7 +213,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     }
   }
 
-  // entries lists what the strip shows. The unstaged settings are null and come last.
+  // entries lists what the list shows. The unstaged settings are null and come last.
   const entries = () => unstaged === null ? versions : [...versions, null];
 
   function cycle(step) {
@@ -263,7 +264,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     try {
       version.thumbnail = await thumbnail(await request(version.settings));
     } catch (error) {
-      // The strip can show a version without its picture.
+      // The list can show a version without its picture.
     }
     if (!versions.includes(version)) return;
     await store(() => saveVersion(version));
@@ -276,8 +277,8 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     versions = versions.filter(other => other !== version);
     if (lastViewed === version) lastViewed = versions.at(-1) ?? null;
     if (chosen === version) chosen = null;
-    // The page shows what is next in the strip, or what is last if nothing follows. If the
-    // strip is empty, the settings of the deleted version stay on the page.
+    // The page shows what is next in the list, or what is last if nothing follows. If the
+    // list is empty, the settings of the deleted version stay on the page.
     const rest = entries();
     if (rest.length) display(rest[position] ?? rest.at(-1));
     else unstaged = settings;
@@ -331,7 +332,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
       picture = { settings: imageSettings, address };
       draw();
     } catch (error) {
-      // The strip can show the settings without a picture.
+      // The list can show the settings without a picture.
     }
   }
 
@@ -429,10 +430,11 @@ export function createVersions({ page, read, show, shape, usual, request, forget
       stage();
     } else if (key === 'w' && versions.length) {
       toggleWipe();
-    } else if ((key === 'arrowleft' || key === 'arrowright') && !event.target.matches('input, [role="tab"]')) {
+    } else if ((key === 'arrowleft' || key === 'arrowright') && !event.target.matches('input, [role="tab"]')
+      || (key === 'arrowup' || key === 'arrowdown') && list.contains(event.target)) {
       if (!versions.length) return;
       event.preventDefault();
-      cycle(key === 'arrowleft' ? -1 : 1);
+      cycle(key === 'arrowleft' || key === 'arrowup' ? -1 : 1);
     }
   });
 

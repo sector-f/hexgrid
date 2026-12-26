@@ -189,7 +189,7 @@
     /* On narrow screens, the canvas gets most of the height, and the toolbar
        stays on one row that scrolls sideways. */
     @media (max-width: 700px) {
-      main { grid-template-rows: minmax(300px, 60%) auto minmax(0, 1fr); }
+      main { grid-template-rows: minmax(300px, 60%) auto auto minmax(0, 1fr); }
       .toolbar { flex-wrap: nowrap; padding: 6px 10px; overflow-x: auto; scrollbar-width: thin; }
       .toolbar > *, .tool-options, .tool-options [data-options], #selectionFields { flex: 0 0 auto; flex-wrap: nowrap; }
       .options-title, .statusbar #toolHint { display: none; }
@@ -455,13 +455,14 @@
         <input id="labelEditor" type="text" spellcheck="false" maxlength="256" aria-label="Label text" hidden>
         {{template "wipePictures"}}
       </div>
-      {{- template "versionStrip"}}
+      {{- template "wipeSlider"}}
       <div class="statusbar">
         <span id="cursorCell">—</span>
         <span id="counts"></span>
         <span id="toolHint"></span>
       </div>
     </section>
+    {{- template "versionList"}}
   </main>
 
   {{template "colorPresetData" .}}
