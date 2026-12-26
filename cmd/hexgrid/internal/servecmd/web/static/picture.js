@@ -22,8 +22,10 @@ function loadImage(image, url) {
 // step of a zoom. The picture therefore draws an SVG into two canvases: one with the
 // whole design at the size that fits the view, and one with the visible part at full
 // sharpness. While the view moves, the browser only scales the canvases. When the view
-// rests, the picture draws the visible part again. A picture that is not an SVG has a
-// fixed resolution, so the img element shows it.
+// rests, the picture draws the visible part again.
+//
+// A picture that is not an SVG has a fixed resolution. The img element shows it, and one
+// canvas covers the visible part if the server can render that part more sharply.
 //
 // layer is the element that holds the picture, and image is an img element in it.
 //
@@ -31,20 +33,31 @@ function loadImage(image, url) {
 // img element that holds it. placed returns the bounds of the design,
 // { x, y, width, height }, in the units of the view.
 // The promise of show ends when the page shows the file, or when a newer call of show
-// replaces it.
+// replaces it. It does not wait for the server to render a sharper part.
+//
+// sharpen is optional, and only a file that is not an SVG uses it. The picture calls it
+// with a part of the design, { x, y, width, height } in shares of the design from 0 to 1,
+// with the number of pixels that the screen needs for the whole width of the design, and
+// with a signal that cancels the request. Its promise returns { file, part }, where part
+// is what the file shows, or null if there is no sharper file.
 //
 // place moves the picture to a view, which has the form that createZoom describes.
 export function createPicture(layer, image) {
   let view = null;
   let bounds = null;
-  // file is the SVG that the page shows, or null if it shows something else. source is
-  // an img element with the SVG, and crop makes SVGs of its parts.
+  // file is what the page shows, isSVG is whether it is an SVG, and source is an img
+  // element with it. crop makes SVGs of the parts of an SVG, and sharpen gets the parts of
+  // another file from the server. request is the controller of the last call of sharpen.
   let file = null;
+  let isSVG = false;
   let source = null;
   let crop = null;
+  let sharpen = null;
+  let request = null;
   // whole and detail are the two drawings: { file, canvas, area, scale }. area is what the
   // drawing shows, in the units of the view, and scale is the number of its pixels per
-  // unit. A drawing of an older file stays until there is a new one.
+  // unit. A drawing of an older SVG stays until there is a new one. Only an SVG has a whole
+  // drawing.
   let whole = null;
   let detail = null;
   let shows = 0;
@@ -62,11 +75,11 @@ export function createPicture(layer, image) {
     });
   }
 
-  // arrange shows the drawings, or the image if there is no SVG.
+  // arrange shows the drawings, and also the image if it is not an SVG.
   function arrange() {
     if (!view || !bounds) return;
-    image.classList.toggle('drawn', Boolean(file));
-    if (!file) put(image, bounds);
+    image.classList.toggle('drawn', isSVG);
+    if (!isSVG) put(image, bounds);
     const drawings = [whole, detail].filter(Boolean);
     for (const canvas of layer.querySelectorAll('canvas')) if (!drawings.some(d => d.canvas === canvas)) canvas.remove();
     for (const { canvas, area } of drawings) {
@@ -120,18 +133,46 @@ export function createPicture(layer, image) {
       ['x', 'y', 'width', 'height'].every(name => Math.abs(drawing.area[name] - area[name]) * scale < 0.01);
   }
 
-  // drawPart returns a drawing of a target that shows only a part of the design.
-  async function drawPart(target) {
-    const { area, width, height } = target;
+  // shareOf converts an area to shares of the design.
+  function shareOf(area) {
+    return { x: (area.x - bounds.x) / bounds.width, y: (area.y - bounds.y) / bounds.height, width: area.width / bounds.width, height: area.height / bounds.height };
+  }
+
+  // cropPart returns a file with the part of the SVG in a target.
+  async function cropPart({ area, width, height }) {
     crop ??= file.text().then(createCropper);
-    const svg = (await crop)({ x: (area.x - bounds.x) / bounds.width, y: (area.y - bounds.y) / bounds.height, width: area.width / bounds.width, height: area.height / bounds.height });
+    const part = shareOf(area);
+    const svg = (await crop)(part);
     svg.setAttribute('width', width);
     svg.setAttribute('height', height);
-    const part = new Image();
-    const partURL = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+    return { file: new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }), part };
+  }
+
+  // requestPart asks the server for a file with the part of the picture in a target. It
+  // returns null if there is none, or if the view moves before the server answers.
+  async function requestPart({ area, scale }) {
+    request = new AbortController();
+    const { signal } = request;
+    const { x, y, width, height } = shareOf(area);
+    // The area can reach past the edges of the design by less than a pixel.
+    const [left, top] = [Math.max(x, 0), Math.max(y, 0)];
+    const part = { x: left, y: top, width: Math.min(x + width, 1) - left, height: Math.min(y + height, 1) - top };
     try {
-      await loadImage(part, partURL);
-      return () => draw(part, area, target);
+      return await sharpen(part, scale * bounds.width, signal);
+    } catch (error) {
+      if (signal.aborted) return null;
+      throw error;
+    }
+  }
+
+  // drawPart returns a function that draws a target from a file with a part of the design.
+  async function drawPart(target, { file: partFile, part }) {
+    const area = { x: bounds.x + part.x * bounds.width, y: bounds.y + part.y * bounds.height, width: part.width * bounds.width, height: part.height * bounds.height };
+    const loaded = new Image();
+    const partURL = URL.createObjectURL(partFile);
+    try {
+      await loadImage(loaded, partURL);
+      return () => draw(loaded, area, target);
     } finally {
       URL.revokeObjectURL(partURL);
     }
@@ -146,19 +187,37 @@ export function createPicture(layer, image) {
     arrange();
   }
 
+  // stop stops the work on a sharp picture of an older view.
+  function stop() {
+    clearTimeout(timer);
+    request?.abort();
+    return ++settles;
+  }
+
   // settle makes the visible part sharp.
   async function settle() {
-    clearTimeout(timer);
-    const thisSettle = ++settles;
+    const thisSettle = stop();
     const target = file && visible();
     if (!target) return;
+    if (!isSVG) {
+      if (!sharpen || target.scale * bounds.width <= source.naturalWidth) {
+        detail = null;
+      } else if (!isCurrent(detail, target)) {
+        const part = await requestPart(target);
+        const drawTarget = part && await drawPart(target, part);
+        if (!drawTarget || thisSettle !== settles) return;
+        detail = drawTarget();
+      }
+      arrange();
+      return;
+    }
     const { area } = target;
     const pixel = 1 / target.scale;
     if (area.x <= bounds.x + pixel && area.y <= bounds.y + pixel && area.x + area.width >= bounds.x + bounds.width - pixel && area.y + area.height >= bounds.y + bounds.height - pixel) {
       if (!isCurrent(whole, target)) whole = draw(source, bounds, target);
       detail = null;
     } else if (!isCurrent(detail, target)) {
-      const drawTarget = await drawPart(target);
+      const drawTarget = await drawPart(target, await cropPart(target));
       if (thisSettle !== settles) return;
       detail = drawTarget();
     }
@@ -170,15 +229,15 @@ export function createPicture(layer, image) {
     view = nextView;
     arrange();
     if (!file) return;
-    clearTimeout(timer);
+    stop();
     timer = setTimeout(settle, settleDelay);
   }
 
-  async function show(nextFile, placed) {
+  async function show(nextFile, placed, nextSharpen = null) {
     const thisShow = ++shows;
     replaced();
-    const isSVG = nextFile.type.startsWith('image/svg');
-    const loaded = isSVG ? new Image() : image;
+    const nextIsSVG = nextFile.type.startsWith('image/svg');
+    const loaded = nextIsSVG ? new Image() : image;
     const nextURL = URL.createObjectURL(nextFile);
     try {
       await Promise.race([loadImage(loaded, nextURL), new Promise(resolve => { replaced = resolve; })]);
@@ -187,15 +246,19 @@ export function createPicture(layer, image) {
       URL.revokeObjectURL(nextURL);
     }
     if (thisShow !== shows) return;
-    file = isSVG ? nextFile : null;
+    stop();
+    file = nextFile;
+    isSVG = nextIsSVG;
     source = loaded;
     crop = null;
+    sharpen = nextSharpen;
     bounds = placed(loaded);
     // There is nothing to draw while the page hides the view. The next call of place
     // draws the design.
-    if (!file || !visible()) whole = detail = null;
+    if (!isSVG || !visible()) whole = detail = null;
     arrange();
-    await settle();
+    const settled = settle();
+    if (isSVG) await settled;
   }
 
   return { place, show };

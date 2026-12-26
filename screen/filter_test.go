@@ -1,6 +1,7 @@
 package screen
 
 import (
+	"image"
 	"math"
 	"math/cmplx"
 	"math/rand/v2"
@@ -85,7 +86,7 @@ func TestZoom(t *testing.T) {
 			p.row(y)[x] = float32(x + 2*y)
 		}
 	}
-	s.zoom(p, newPlane(p.w, p.h), 0.9)
+	s.zoom(p, newPlane(p.w, p.h), 0.9, image.Pt(p.w, p.h), image.Point{})
 	for _, at := range [][2]int{{100, 50}, {20, 50}, {180, 50}, {100, 10}} {
 		want := 200 + 0.9*float64(at[0]-100+2*(at[1]-50))
 		if got := float64(p.row(at[1])[at[0]]); math.Abs(got-want) > 0.01 {

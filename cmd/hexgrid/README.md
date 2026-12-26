@@ -686,7 +686,7 @@ The bar at the top has these controls:
 
 If the server needs more than a moment for an image or a file, the page shows a **Cancel** button above the preview. When you click it, the server stops the work, and the preview keeps the previous image. If you cancelled an image, you can click **Try again** to generate it after all. The server also stops when you close the page.
 
-If the page has the Screen group, you can use the switch above the preview to choose between the flat drawing and the lit screen. The switch does not change any setting. If you turn on *Preview only the light* under Screen, the preview shows the light of the parts and leaves out the glow and the glass. The screen preview needs `rsvg-convert` on the computer that runs the server. The server renders this preview at 75, 150, or 300 DPI depending on the canvas size. Fine details can look sharper in the exported picture.
+If the page has the Screen group, you can use the switch above the preview to choose between the flat drawing and the lit screen. The switch does not change any setting. If you turn on *Preview only the light* under Screen, the preview shows the light of the parts and leaves out the glow and the glass. The screen preview needs `rsvg-convert` on the computer that runs the server. The server renders this preview at 75, 150, or 300 DPI depending on the canvas size. When you zoom in, the server renders the visible part again at up to 600 DPI, so the preview is blurry for a moment after each movement and then becomes sharp.
 
 Each time a page shows a new image, the browser saves the settings of that page and restores them when you come back. The address of the page also contains the seed and every setting that differs from its default, as in `/breakout#Seed=7&MinChips=3`. If you open an address that contains settings, the page uses them instead of the saved ones.
 
@@ -798,7 +798,15 @@ The response can also have a `notices` field, which lists the adjustments that t
 The console, city, kowloon, breakout, stack, core, rupture, containment, and collision APIs and `POST /api/editor/render` also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
-- `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview.
+- `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview. The response then also has a `picture` field, which holds a name for the preview.
+
+The page uses this name to get a sharper part of the preview from `POST /api/screen/part`. The request has these fields:
+
+- `picture` is the name of the preview.
+- `part` is an object with the fields `x`, `y`, `width`, and `height`. They are shares of the size of the picture from 0 to 1.
+- `pixels` is how many pixels the whole width of the picture would have at the resolution that you want. The server uses the next higher resolution that it supports, but at most 600 DPI.
+
+The `image` field of the response holds a JPEG file in base64, and the `part` field describes what the file shows, which can be slightly more than you asked for. The server remembers only the last few previews. If it does not remember the preview anymore, it returns status `404`, and the page then renders the preview again.
 
 If a request fails, the response holds a JSON object whose `error` field describes the problem. The server returns status `400` for an invalid request or a request that exceeds a [limit](#limits), and status `422` if the generator cannot produce an image from valid options.
 
@@ -813,7 +821,7 @@ The server limits how much work one request can cause. It rejects a request with
 - A count, such as the number of components or districts, exceeds the server's limit for that count.
 - An editor drawing has more than 32 layers or more than 10,000 components, traces, or labels, or it has a trace with more than 8 lines, a component larger than 1,000 times the component radius, or a label longer than 256 characters.
 
-A picture of the screen view can have at most 200 megapixels, and each side can have at most 32,767 pixels. The server rejects a larger one with status `422`. The server uses up to about 0.3 GB of memory plus 60 bytes for each pixel while it renders a picture. For example, it uses up to about 3.3 GB for a picture of 10 by 14 inches at 600 DPI.
+A picture of the screen view can have at most 200 megapixels, and each side can have at most 32,767 pixels. The server rejects a larger one with status `422`. The server uses up to about 0.5 GB of memory plus 60 bytes for each pixel while it renders a picture. For example, it uses up to about 3.5 GB for a picture of 10 by 14 inches at 600 DPI.
 
 The server runs at most one generation per CPU at a time, across all generators, and it renders one picture of the screen view at a time. A request has no time limit. To cancel a request, close its connection. The server then stops the work.
 
@@ -843,6 +851,8 @@ All generator pages share one layout. [`layout.html`](internal/servecmd/web/layo
 [`fields.html`](internal/servecmd/web/fields.html) holds the templates of the settings. These templates contain only the plain inputs. The script [`static/panel.js`](internal/servecmd/web/static/panel.js) adds the sliders, the reset buttons, the explanations, and the search to the page. The editor has its own markup and script. It shares these templates, the panel, and scripts such as [`static/views.js`](internal/servecmd/web/static/views.js), which runs the preview switch and the Export menu.
 
 [`static/picture.js`](internal/servecmd/web/static/picture.js) shows the design in the preview and in the editor. A browser can need seconds to draw a large SVG, especially if it glows, so the script draws the SVG into canvases. While you zoom or pan, the browser only scales these canvases. When you stop, the script draws the visible part again at full sharpness. [`static/crop.js`](internal/servecmd/web/static/crop.js) makes an SVG of only that part for it.
+
+The lit screen is a JPEG file with a fixed resolution, so `picture.js` asks the server for the visible part instead. The server cannot render that part alone, because the wide glow and the dirt on the glass depend on the whole picture. It therefore keeps these parts of the effect from the preview, and it renders only the fine details again. [`parts.go`](internal/servecmd/parts.go) handles the request, and `RenderPart` in the [`screen`](../../screen) package renders the part.
 
 The looks of the Screen group are in `screenLooks` in [`looks.go`](internal/servecmd/looks.go).
 

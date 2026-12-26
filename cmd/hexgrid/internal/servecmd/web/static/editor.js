@@ -1800,7 +1800,7 @@ async function render() {
     const body = await requestRender(requestJSON, signal);
     if (signal.aborted) return;
     views.answered();
-    await showImage(views.image(body), request.width, request.height, body.design);
+    await showImage(views.image(body), views.sharpener(body), request.width, request.height, body.design);
     if (signal.aborted) return;
     currentSVG = body.svg;
     shownRequest = requestJSON;
@@ -1835,14 +1835,15 @@ async function render() {
   }
 }
 
-// showImage shows an image file. design is where the image shows the design.
-function showImage(file, width, height, design) {
+// showImage shows an image file. sharpen gets sharper parts of it, as createPicture
+// describes. design is where the image shows the design.
+function showImage(file, sharpen, width, height, design) {
   return picture.show(file, () => {
     const moved = JSON.stringify(design) !== JSON.stringify(placement);
     placement = design;
     if (moved && geometry.valid) showPage();
     return pageBounds(width, height);
-  });
+  }, sharpen);
 }
 
 // showNotice lists messages above the canvas until the user dismisses

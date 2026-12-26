@@ -1,0 +1,107 @@
+package screen
+
+import (
+	"context"
+	"fmt"
+	"image"
+	"math"
+)
+
+// Surroundings holds the parts of the effect that reach far or that depend on the
+// position in the picture, such as the wide glow and the dirt on the glass. RenderPart
+// needs them, because it sees only a part of the design. They have no fine detail, so
+// they are coarse pictures of the whole, and they fit every resolution.
+type Surroundings struct {
+	// o holds the settings of the picture.
+	o Options
+	// gain is how bright the screen is, unlit is 1 in the areas that give off no light,
+	// and bulb is the light around each point.
+	gain, unlit, bulb *plane
+	// panel is 1 in the areas that give off light. Only emit uses it.
+	panel *plane
+	// haze is the faint light between the lit parts, and far is the wide glow.
+	haze, far [3]*plane
+	// clear is the share of the light that the glass lets through, room is the light of
+	// the room that it reflects, and dust is the dirt on it.
+	clear, room, dust *plane
+}
+
+// Bytes returns the size of the surroundings in memory.
+func (s *Surroundings) Bytes() int {
+	const planes = 12
+	return planes * 4 * len(s.gain.pix)
+}
+
+// Part describes a part of a picture.
+type Part struct {
+	// DPI is the resolution of the part.
+	DPI int
+	// Whole is the size of the whole picture at that resolution, in pixels.
+	Whole image.Point
+	// Bounds is where the part lies in the whole picture, in pixels.
+	Bounds image.Rectangle
+}
+
+// Area returns the pixels of the design and of its light that RenderPart needs for a
+// part. The area is larger than the part, because the light of a pixel reaches the
+// pixels around it.
+func (s *Surroundings) Area(p Part) image.Rectangle {
+	// These lengths are in pixels at 300 DPI. Each blur reaches 3 standard deviations,
+	// and the renderer computes it from blocks of up to 8 pixels at 600 DPI. The
+	// blurs of solid, rims, and cores in emit decide how bright a pixel is.
+	const block = 12
+	reach := 3*7 + 3*8 + 2*block
+	if s.o.MatchSmall > 0 {
+		reach += 3*14 + block
+	}
+	// The near glow follows. The faults of the tube move the light, too.
+	tube := (3*s.o.Blur+s.o.Aberration)*lengthsDPI + 4
+	margin := int(math.Ceil((float64(reach) + max(3*8+block, tube)) * float64(p.DPI) / lengthsDPI))
+
+	area := p.Bounds
+	if s.o.Reflection > 0 {
+		sin, cos := math.Sincos(s.o.ReflectionAngle * math.Pi / 180)
+		distance := s.o.ReflectionDistance * float64(p.DPI)
+		// The reflection mixes the 4 nearest copies of the picture.
+		shift := image.Pt(int(math.Floor(distance*cos)), int(math.Floor(distance*sin)))
+		area = area.Union(p.Bounds.Sub(shift)).Union(p.Bounds.Sub(shift.Add(image.Pt(1, 1))))
+	}
+	area = area.Inset(-margin)
+
+	// The blocks and the grains must lie where they lie in the whole picture.
+	step := leastCommonMultiple(leastCommonMultiple(8, p.DPI/coarseDPI), grainSize(p.DPI))
+	area.Min.X = max(area.Min.X, 0) / step * step
+	area.Min.Y = max(area.Min.Y, 0) / step * step
+	area.Max.X = (area.Max.X + step - 1) / step * step
+	area.Max.Y = (area.Max.Y + step - 1) / step * step
+	return area.Intersect(image.Rectangle{Max: p.Whole})
+}
+
+func leastCommonMultiple(a, b int) int {
+	x, y := a, b
+	for y != 0 {
+		x, y = y, x%y
+	}
+	return a / x * b
+}
+
+// RenderPart renders a part of a picture whose surroundings RenderWhole returned. The
+// result looks like the same part of the whole picture at the resolution of the part, but
+// RenderPart needs much less time and memory. design and light show the pixels in the
+// area that Area returns. The bounds of the result are those of the part.
+func (s *Surroundings) RenderPart(ctx context.Context, design, light image.Image, p Part) (*image.RGBA, error) {
+	if p.Bounds.Empty() || !p.Bounds.In(image.Rectangle{Max: p.Whole}) {
+		return nil, fmt.Errorf("the part %v is not inside the picture of %dx%d pixels", p.Bounds, p.Whole.X, p.Whole.Y)
+	}
+	o := s.o
+	o.DPI = p.DPI
+	if err := o.Validate(); err != nil {
+		return nil, err
+	}
+	area := s.Area(p)
+	if size := design.Bounds().Size(); size != area.Size() {
+		return nil, fmt.Errorf("the design has %dx%d pixels, but the part needs %dx%d", size.X, size.Y, area.Dx(), area.Dy())
+	}
+	picture, _, err := renderArea(ctx, design, light, o, p.Whole, area, p.Bounds, s)
+	return picture, err
+}

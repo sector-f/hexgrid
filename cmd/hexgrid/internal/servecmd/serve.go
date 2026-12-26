@@ -153,6 +153,7 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("POST /api/{generator}/open", handleOpen)
 	mux.HandleFunc("GET /api/{generator}/examples", handleExamples)
 	mux.HandleFunc("GET /examples/{generator}/{name}", handleExamplePicture)
+	mux.HandleFunc("POST /api/screen/part", handleScreenPart)
 	mux.HandleFunc("POST /api/editor/render", handleEditorRender)
 	mux.HandleFunc("POST /api/editor/import", handleEditorImport)
 	return mux

@@ -1,5 +1,6 @@
 import { download, jpegBlob, svgBlob } from './download.js';
 import { createMenu } from './menu.js';
+import { serverError } from './messages.js';
 import { typesText } from './panel.js';
 
 // maxPixels is the size of the largest picture that the server renders, and maxSide is
@@ -10,8 +11,8 @@ const maxSide = 32767;
 // memoryFor returns about how many bytes of memory the server uses at most while it
 // renders a picture. The numbers come from measurements of pictures with 1 to 80
 // megapixels. They leave some room, because the server uses more memory if it renders
-// several pictures in a row.
-const memoryFor = pixels => 300e6 + 60 * pixels;
+// several pictures in a row, and because it remembers the last previews.
+const memoryFor = pixels => 500e6 + 60 * pixels;
 
 // cancelDelay is how long the page waits before it shows the Cancel button, in
 // milliseconds. Most images appear sooner, and the button would only flicker.
@@ -44,7 +45,8 @@ const cancelDelay = 400;
 //
 // current returns the view, which is "design", "light", or "screen", or null if the
 // page has no switch. set chooses a view. image returns the file that shows a
-// response of the server.
+// response of the server, and sharpener returns the function that gets sharper parts of
+// that file, as createPicture describes, or null if the file has none.
 export function createViews({ cancel, changed, filename, renderView, retry, size, setStatus }) {
   const inputs = [...document.querySelectorAll('input[name="view"]')];
   const lightOnly = document.getElementById('lightOnly');
@@ -172,6 +174,30 @@ export function createViews({ cancel, changed, filename, renderView, retry, size
     }
   });
 
+  // ---- Sharper parts ----
+
+  function sharpener({ picture }) {
+    if (!picture) return null;
+    return async (part, pixels, signal) => {
+      try {
+        const response = await fetch('/api/screen/part', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ picture, part, pixels }),
+          signal
+        });
+        const body = await response.json();
+        if (response.ok) return { file: jpegBlob(body.image), part: body.part };
+        // The server remembers only the last pictures. It has none after a restart.
+        if (response.status === 404) retry();
+        else throw new Error(serverError(body, 'The server could not render the visible part.'));
+      } catch (error) {
+        if (!signal.aborted) setStatus(`The preview stays blurry. ${error.message}`, true);
+      }
+      return null;
+    };
+  }
+
   for (const input of inputs) input.addEventListener('change', () => { sync(); changed(); });
   if (inputs.length) {
     lightOnly.addEventListener('change', event => {
@@ -254,6 +280,7 @@ export function createViews({ cancel, changed, filename, renderView, retry, size
     run,
     taskMessage: () => task?.message ?? null,
     closeMenu: menu.close,
+    sharpener,
     image: response => response.image ? jpegBlob(response.image) : svgBlob(response.light ?? response.svg)
   };
 }

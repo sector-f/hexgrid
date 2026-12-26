@@ -231,7 +231,8 @@ export function createZoom({ viewport, controlsParent, apply, panWith, spacePan 
 // zoomImage adds zooming and panning to the preview of a generator page. Dragging the
 // preview pans it, and double-clicking it fits it again. frame shows the picture, which
 // consists of the elements layer and image, as createPicture describes. zoomImage returns
-// a function that shows a file.
+// a function that shows a file. Its second argument is the sharpen function of the file,
+// if there is one.
 export function zoomImage(frame, layer, image) {
   const picture = createPicture(layer, image);
   image.draggable = false;
@@ -242,7 +243,7 @@ export function zoomImage(frame, layer, image) {
     apply: picture.place
   });
   frame.addEventListener('dblclick', () => zoom.reset());
-  return file => picture.show(file, ({ naturalWidth, naturalHeight }) => {
+  return (file, sharpen) => picture.show(file, ({ naturalWidth, naturalHeight }) => {
     // The longer side of the design measures 1000 units, whatever the resolution of the
     // image is. The view therefore stays in place if an image with another resolution
     // replaces this one.
@@ -250,5 +251,5 @@ export function zoomImage(frame, layer, image) {
     const size = { width: naturalWidth * unit, height: naturalHeight * unit };
     zoom.setContent(size.width, size.height);
     return { x: 0, y: 0, ...size };
-  });
+  }, sharpen);
 }

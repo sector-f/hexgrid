@@ -3,6 +3,7 @@ package rasterize
 import (
 	"context"
 	"errors"
+	"image"
 	"image/color"
 	"os/exec"
 	"strings"
@@ -104,5 +105,47 @@ func TestWithoutGlow(t *testing.T) {
 	}
 	if strings.Contains(string(WithoutGlow([]byte(svg))), attribute) {
 		t.Error("WithoutGlow left a glow in the design")
+	}
+}
+
+// TestArea checks that an area shows the same pixels as the whole picture. The smooth edges
+// of the shapes can differ slightly, because rsvg-convert rounds their coordinates.
+func TestArea(t *testing.T) {
+	needRSVG(t)
+	svg := []byte(`<?xml version="1.0"?><svg viewBox="0 0 2000 1000" width="192" height="96" xmlns="http://www.w3.org/2000/svg">` +
+		`<rect width="2000" height="1000" fill="#102030"/><circle cx="900" cy="500" r="333" fill="#f80"/><path d="M0 0L2000 1000" stroke="#0ff" stroke-width="20"/></svg>`)
+	const dpi = 150
+	whole, err := SVG(t.Context(), svg, dpi)
+	if err != nil {
+		t.Fatal(err)
+	}
+	size := Size(2, 1, dpi)
+	if whole.Bounds().Size() != size {
+		t.Fatalf("Size returned %v, but the picture has %v", size, whole.Bounds().Size())
+	}
+	for _, area := range []image.Rectangle{image.Rect(80, 33, 201, 100), image.Rect(0, 0, 300, 150), image.Rect(290, 140, 300, 150)} {
+		part, err := Area(t.Context(), svg, size, area)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if part.Bounds().Size() != area.Size() {
+			t.Fatalf("the area %v has the size %v", area, part.Bounds().Size())
+		}
+		for y := range area.Dy() {
+			for x := range area.Dx() {
+				r1, g1, b1, _ := part.At(x, y).RGBA()
+				r2, g2, b2, _ := whole.At(area.Min.X+x, area.Min.Y+y).RGBA()
+				for _, d := range []int{int(r1) - int(r2), int(g1) - int(g2), int(b1) - int(b2)} {
+					if max(d, -d) > 15*257 {
+						t.Fatalf("area %v: the pixel %d, %d differs from the whole picture", area, x, y)
+					}
+				}
+			}
+		}
+	}
+	for _, area := range []image.Rectangle{{}, image.Rect(-1, 0, 10, 10), image.Rect(290, 0, 301, 10)} {
+		if _, err := Area(t.Context(), svg, size, area); err == nil {
+			t.Errorf("Area accepted %v", area)
+		}
 	}
 }

@@ -1,6 +1,7 @@
 package screen
 
 import (
+	"image"
 	"math"
 	"math/bits"
 	"math/cmplx"
@@ -106,9 +107,11 @@ func transform(a []complex128) {
 }
 
 // marks draws the hairlines and the specks on the glass. The values are from 0 to
-// 255. scale is the size of a pixel at 300 DPI, in pixels.
-func marks(w, h int, scale float64, rng *rand.Rand) []uint8 {
-	pix := make([]uint8, w*h)
+// 255. scale is the size of a pixel at 300 DPI, in pixels. The glass has the size whole,
+// and the result holds only an area of it.
+func marks(whole image.Point, area image.Rectangle, scale float64, rng *rand.Rand) []uint8 {
+	pix := make([]uint8, area.Dx()*area.Dy())
+	w, h := whole.X, whole.Y
 	between := func(low, high float64) float64 { return low + (high-low)*rng.Float64() }
 	for range 16 {
 		x, y := between(0, float64(w)), between(0, float64(h))
@@ -123,29 +126,30 @@ func marks(w, h int, scale float64, rng *rand.Rand) []uint8 {
 		for i := range steps {
 			x1, y1 := at(i)
 			x2, y2 := at(i + 1)
-			stroke(pix, w, h, x1, y1, x2, y2, scale, shade)
+			stroke(pix, area, x1, y1, x2, y2, scale, shade)
 		}
 	}
 	for range 420 {
 		x, y := between(0, float64(w)), between(0, float64(h))
-		stroke(pix, w, h, x, y, x, y, between(0.8, 2.8)*scale, between(60, 220))
+		stroke(pix, area, x, y, x, y, between(0.8, 2.8)*scale, between(60, 220))
 	}
 	return pix
 }
 
-// stroke draws a line with round ends and smooth edges.
-func stroke(pix []uint8, w, h int, x1, y1, x2, y2, radius, shade float64) {
+// stroke draws a line with round ends and smooth edges. pix holds the pixels of area.
+func stroke(pix []uint8, area image.Rectangle, x1, y1, x2, y2, radius, shade float64) {
 	dx, dy := x2-x1, y2-y1
 	length := dx*dx + dy*dy
-	for y := max(int(min(y1, y2)-radius-1), 0); y <= min(int(max(y1, y2)+radius+1), h-1); y++ {
-		for x := max(int(min(x1, x2)-radius-1), 0); x <= min(int(max(x1, x2)+radius+1), w-1); x++ {
+	for y := max(int(min(y1, y2)-radius-1), area.Min.Y); y <= min(int(max(y1, y2)+radius+1), area.Max.Y-1); y++ {
+		for x := max(int(min(x1, x2)-radius-1), area.Min.X); x <= min(int(max(x1, x2)+radius+1), area.Max.X-1); x++ {
 			px, py := float64(x)+0.5-x1, float64(y)+0.5-y1
 			t := 0.0
 			if length > 0 {
 				t = min(max((px*dx+py*dy)/length, 0), 1)
 			}
 			cover := min(max(radius+0.5-math.Hypot(px-t*dx, py-t*dy), 0), 1, 2*radius)
-			pix[y*w+x] = max(pix[y*w+x], uint8(cover*shade))
+			i := (y-area.Min.Y)*area.Dx() + x - area.Min.X
+			pix[i] = max(pix[i], uint8(cover*shade))
 		}
 	}
 }

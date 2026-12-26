@@ -66,6 +66,9 @@ type viewResponse struct {
 	Light string `json:"light,omitempty"`
 	// Image is the JPEG file of the screen view.
 	Image []byte `json:"image,omitempty"`
+	// Picture is the name under which the server remembers the preview of the screen
+	// view, for handleScreenPart. It is empty for an exported picture.
+	Picture string `json:"picture,omitempty"`
 }
 
 // render returns what the view needs. visual is the geometry of scene, and svg is
@@ -81,8 +84,7 @@ func (v viewOptions) render(ctx context.Context, scene hexgrid.Scene, visual geo
 	if v.View == viewLight {
 		return viewResponse{Light: light}, nil
 	}
-	picture, err := screenJPEG(ctx, svg, light, visual.Width, visual.Height, v.Screen)
-	return viewResponse{Image: picture}, err
+	return screenJPEG(ctx, svg, light, visual.Width, visual.Height, v.Screen)
 }
 
 // recordScreen adds the settings of the screen view to the metadata of a design. It
@@ -192,21 +194,31 @@ func serveDesign(w http.ResponseWriter, r *http.Request, name string, view viewO
 }
 
 // screenJPEG renders the picture of the screen view as a JPEG file. The size of the
-// canvas is in inches.
-func screenJPEG(ctx context.Context, design, light string, width, height float64, o screen.Options) ([]byte, error) {
-	if o.DPI == 0 {
+// canvas is in inches. If the resolution is 0, the picture is a preview, and the server
+// remembers it.
+func screenJPEG(ctx context.Context, design, light string, width, height float64, o screen.Options) (viewResponse, error) {
+	preview := o.DPI == 0
+	if preview {
 		o.DPI = previewDPI(width, height)
 	}
 	if err := rasterize.CheckSize(width, height, o.DPI); err != nil {
-		return nil, err
+		return viewResponse{}, err
 	}
 	if !screenSlots.Acquire(ctx) {
-		return nil, ctx.Err()
+		return viewResponse{}, ctx.Err()
 	}
 	defer screenSlots.Release()
-	picture, err := screenimage.Render(ctx, []byte(design), []byte(light), o)
+	picture, around, err := screenimage.RenderWhole(ctx, []byte(design), []byte(light), o)
 	if err != nil {
-		return nil, err
+		return viewResponse{}, err
 	}
-	return screenimage.EncodeJPEG(picture, o.DPI)
+	encoded, err := screenimage.EncodeJPEG(picture, o.DPI)
+	if err != nil {
+		return viewResponse{}, err
+	}
+	response := viewResponse{Image: encoded}
+	if preview {
+		response.Picture = previews.add(&screenPreview{design: []byte(design), light: []byte(light), width: width, height: height, around: around})
+	}
+	return response, nil
 }

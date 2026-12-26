@@ -13,6 +13,7 @@ import (
 	"math"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -46,6 +47,12 @@ func CheckSize(width, height float64, dpi int) error {
 	return nil
 }
 
+// Size returns the size of the picture that SVG draws, in pixels. width and height are
+// the size of the SVG in inches.
+func Size(width, height float64, dpi int) image.Point {
+	return image.Pt(int(math.Round(width*float64(dpi))), int(math.Round(height*float64(dpi))))
+}
+
 // SVG draws an SVG of hexgrid at a resolution in pixels per inch.
 func SVG(ctx context.Context, svg []byte, dpi int) (image.Image, error) {
 	width, height, err := size(svg)
@@ -55,13 +62,47 @@ func SVG(ctx context.Context, svg []byte, dpi int) (image.Image, error) {
 	if err := CheckSize(width, height, dpi); err != nil {
 		return nil, err
 	}
-	w, h := math.Round(width*float64(dpi)), math.Round(height*float64(dpi))
-	if !(w >= 1 && h >= 1) {
+	whole := Size(width, height, dpi)
+	if whole.X < 1 || whole.Y < 1 {
 		return nil, fmt.Errorf("cannot draw a picture of %gx%g inches at %d DPI", width, height, dpi)
 	}
+	return convert(ctx, svg, whole)
+}
 
+var (
+	rootTag = regexp.MustCompile(`<svg\b[^>]*>`)
+	// rootSize matches the attributes of the root element that Area replaces.
+	rootSize = regexp.MustCompile(`\s(viewBox|width|height|preserveAspectRatio)="[^"]*"`)
+)
+
+// Area draws only an area of the picture that SVG draws. whole is the size of that
+// picture, which Size returns, and area is in its pixels.
+func Area(ctx context.Context, svg []byte, whole image.Point, area image.Rectangle) (image.Image, error) {
+	width, height, err := size(svg)
+	if err != nil {
+		return nil, err
+	}
+	if area.Empty() || !area.In(image.Rectangle{Max: whole}) {
+		return nil, fmt.Errorf("the area %v is not inside the picture of %dx%d pixels", area, whole.X, whole.Y)
+	}
+	if area.Dx()*area.Dy() > maxPixels || max(area.Dx(), area.Dy()) > maxSide {
+		return nil, fmt.Errorf("an area of %dx%d pixels is too large", area.Dx(), area.Dy())
+	}
+	tag := rootTag.FindIndex(svg)
+	if tag == nil {
+		return nil, errors.New("the file is not an SVG")
+	}
+	x, y := width*unitsPerInch/float64(whole.X), height*unitsPerInch/float64(whole.Y)
+	root := rootSize.ReplaceAll(svg[tag[0]:tag[1]], nil)
+	attributes := fmt.Sprintf(` viewBox="%f %f %f %f" width="%d" height="%d" preserveAspectRatio="none"`,
+		float64(area.Min.X)*x, float64(area.Min.Y)*y, float64(area.Dx())*x, float64(area.Dy())*y, area.Dx(), area.Dy())
+	return convert(ctx, slices.Concat(svg[:tag[0]], []byte("<svg"+attributes), root[len("<svg"):], svg[tag[1]:]), area.Size())
+}
+
+// convert runs rsvg-convert, which stretches the SVG to size.
+func convert(ctx context.Context, svg []byte, size image.Point) (image.Image, error) {
 	var output, messages bytes.Buffer
-	cmd := exec.CommandContext(ctx, "rsvg-convert", "--format", "png", "--width", strconv.Itoa(int(w)), "--height", strconv.Itoa(int(h)))
+	cmd := exec.CommandContext(ctx, "rsvg-convert", "--format", "png", "--width", strconv.Itoa(size.X), "--height", strconv.Itoa(size.Y))
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = bytes.NewReader(svg), &output, &messages
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {

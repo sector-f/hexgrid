@@ -2,6 +2,7 @@ package screen
 
 import (
 	"context"
+	"image"
 	"math"
 	"runtime"
 	"sync"
@@ -100,8 +101,14 @@ func cubic(t float32) [4]float32 {
 
 // enlarge returns a source for p at f times its size.
 func enlarge(p *plane, f int) source {
+	return enlargeFrom(p, f, image.Point{})
+}
+
+// enlargeFrom returns a source for a part of p at f times its size. The part starts at
+// a position in the enlarged picture, whose coordinates must be multiples of f.
+func enlargeFrom(p *plane, f int, start image.Point) source {
 	if f == 1 {
-		return func(y int, dst []float32) { copy(dst, p.row(y)) }
+		return func(y int, dst []float32) { copy(dst, p.row(y + start.Y)[start.X:]) }
 	}
 	// For each position in a block: the first of its samples, relative to the
 	// sample of the block, and their weights.
@@ -112,20 +119,21 @@ func enlarge(p *plane, f int) source {
 		first[i], weights[i] = int(floor)-1, cubic(float32(at-floor))
 	}
 	return func(y int, dst []float32) {
-		// line has 2 more samples on each side, which repeat the edges.
-		line := make([]float32, p.w+4)
+		y += start.Y
+		// line has 2 more samples on each side. Past the edges of p, the samples repeat.
+		count := (len(dst) + f - 1) / f
+		line := make([]float32, count+4)
 		k := weights[y%f]
 		var from [4][]float32
 		for i := range from {
 			from[i] = p.row(min(max(y/f+first[y%f]+i, 0), p.h-1))
 		}
 		a, b, c, d := from[0], from[1], from[2], from[3]
-		for x := range p.w {
-			line[x+2] = k[0]*a[x] + k[1]*b[x] + k[2]*c[x] + k[3]*d[x]
+		for i := range line {
+			x := min(max(start.X/f+i-2, 0), p.w-1)
+			line[i] = k[0]*a[x] + k[1]*b[x] + k[2]*c[x] + k[3]*d[x]
 		}
-		line[0], line[1] = line[2], line[2]
-		line[p.w+2], line[p.w+3] = line[p.w+1], line[p.w+1]
-		for x := range p.w {
+		for x := range count {
 			for i, rest := 0, dst[min(x*f, len(dst)):min((x+1)*f, len(dst))]; i < len(rest); i++ {
 				q, k := line[x+2+first[i]:][:4], &weights[i]
 				rest[i] = k[0]*q[0] + k[1]*q[1] + k[2]*q[2] + k[3]*q[3]
@@ -214,18 +222,19 @@ func (s workspace) blur(w, h int, src source, sigma float64) source {
 	return enlarge(p, f)
 }
 
-// zoom enlarges p in place by 1/scale around its center.
-func (s workspace) zoom(p, scratch *plane, scale float64) {
-	// weigh returns the first of the 4 samples for position i of n, and their
-	// weights.
-	weigh := func(i, n int) (int, [4]float32) {
-		at := (float64(i)+0.5-float64(n)/2)*scale + float64(n)/2 - 0.5
+// zoom enlarges p in place by 1/scale. p is a part of a picture of the size whole that
+// begins at start, and the center of the whole picture stays in place.
+func (s workspace) zoom(p, scratch *plane, scale float64, whole, start image.Point) {
+	// weigh returns the first of the 4 samples for a position in p, and their weights.
+	// n is the size of the whole picture in that direction.
+	weigh := func(i, n, start int) (int, [4]float32) {
+		at := (float64(i+start)+0.5-float64(n)/2)*scale + float64(n)/2 - 0.5 - float64(start)
 		floor := math.Floor(at)
 		return int(floor) - 1, cubic(float32(at - floor))
 	}
 	first, weights := make([]int, p.w), make([][4]float32, p.w)
 	for x := range p.w {
-		first[x], weights[x] = weigh(x, p.w)
+		first[x], weights[x] = weigh(x, whole.X, start.X)
 	}
 	s.rows(p.h, func() func(int) {
 		return func(y int) {
@@ -241,7 +250,7 @@ func (s workspace) zoom(p, scratch *plane, scale float64) {
 	})
 	s.rows(p.h, func() func(int) {
 		return func(y int) {
-			at, k := weigh(y, p.h)
+			at, k := weigh(y, whole.Y, start.Y)
 			var from [4][]float32
 			for i := range from {
 				from[i] = scratch.row(min(max(at+i, 0), p.h-1))

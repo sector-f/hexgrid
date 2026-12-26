@@ -299,7 +299,7 @@ export function createGeneratorPage(page) {
       if (thisRequest !== requestNumber) return;
       views.answered();
 
-      await showImage(views.image(body));
+      await showImage(views.image(body), views.sharpener(body));
       preview.hidden = false;
       emptyState.hidden = true;
       if (thisRequest !== requestNumber) return;
