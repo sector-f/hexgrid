@@ -90,6 +90,7 @@ func coreOf(scene Scene, layer Layer) (Scene, Layer) {
 		// An end cap closes a gap beside the wall of a component, which the
 		// core does not reach.
 		trace.EndCaps = nil
+		trace.Color = ""
 		core.Traces[i] = trace
 	}
 	core.Components = make([]Component, len(layer.Components))
@@ -97,6 +98,7 @@ func coreOf(scene Scene, layer Layer) (Scene, Layer) {
 		if component.Style == ComponentStyleFilled {
 			component.Radius *= coreScale
 		}
+		component.Color = ""
 		core.Components[i] = component
 	}
 	core.Terminals = make([]Terminal, len(layer.Terminals))

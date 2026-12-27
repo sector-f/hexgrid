@@ -1,0 +1,200 @@
+package void
+
+import (
+	"cmp"
+	"math"
+	"math/rand"
+	"slices"
+
+	"github.com/sector-f/hexgrid/geometry"
+)
+
+// thing is what the traces surround.
+type thing struct {
+	kind, shape string
+	// walls are the polygons that the traces do not enter, and lines are further obstacles.
+	walls, lines [][]Point
+	// moat is the smallest number of steps between the thing and a trace.
+	moat int
+	// bordered puts a row of pads along the edge of the empty area.
+	bordered bool
+	// cut lets the traces run through the walls and erases what is inside.
+	cut     bool
+	eclipse *eclipse
+	strands []strand
+}
+
+// strand is a line that belongs to the thing.
+type strand struct {
+	points []Point
+	color  ink
+	// strength is how much the color stands out from the background, or 0 for the color itself.
+	strength float64
+	// cools makes the line weaker toward its ends.
+	cools bool
+	// padStart and padEnd report whether the line has a pad at its ends, and pad is their radius.
+	padStart, padEnd bool
+	pad              float64
+}
+
+// lineRoom is the room beside the lines of the thing that no trace can enter.
+const lineRoom = 1.2
+
+// covers reports whether the thing occupies a place.
+func (t *thing) covers(p Point) bool {
+	return slices.ContainsFunc(t.walls, func(w []Point) bool { return geometry.PointInPolygon(p, w) }) ||
+		slices.ContainsFunc(t.lines, func(l []Point) bool { return toLine(p, l) < lineRoom })
+}
+
+// distance returns the distance from a place to the thing.
+func (t *thing) distance(p Point) float64 {
+	if t.eclipse != nil {
+		return math.Abs(apart(p, t.eclipse.center) - t.eclipse.radius)
+	}
+	closest := math.Inf(1)
+	for _, w := range t.walls {
+		closest = min(closest, toLine(p, closed(w)))
+	}
+	for _, l := range t.lines {
+		closest = min(closest, toLine(p, l))
+	}
+	return closest
+}
+
+// brightness is that of the light that the thing sheds on a place, from 0 to 1.
+func (t *thing) brightness(p Point) float64 {
+	if t.eclipse != nil {
+		return t.eclipse.brightness(p)
+	}
+	return 1
+}
+
+// newThing chooses the kind, the place, and the size of the thing. Every choice uses its random
+// numbers, even if an option replaces the result, so that the option changes nothing else.
+func (p *picture) newThing(rng *rand.Rand) *thing {
+	o := p.o
+	kind := []string{KindEclipse, KindRift, KindNothing}[rng.Intn(3)]
+	if o.Kind != KindAuto {
+		kind = o.Kind
+	}
+	shape := []string{ShapeRectangle, ShapeSquare, ShapeCircle, ShapeHexagon, ShapeTriangle}[rng.Intn(5)]
+	if o.Shape != ShapeAuto {
+		shape = o.Shape
+	}
+	short := 2 * o.Outline().CenterRadius(o.Width, o.Height) / o.Pitch
+	size := o.Size * short * (0.9 + 0.2*rng.Float64())
+	place := p.place(rng)
+	seed := rng.Int63()
+	rng = rand.New(rand.NewSource(seed))
+
+	var t *thing
+	switch kind {
+	case KindRift:
+		// A rift is long, so it moves less than the others.
+		t = p.newRift(times(place, 0.35), 0.43*size, rng)
+	case KindNothing:
+		polygon := p.polygon(shape, size)
+		t = &thing{walls: [][]Point{polygon}, moat: 1, bordered: true, shape: shape}
+		if o.Ending == EndingCut {
+			t.moat, t.bordered, t.cut = 0, false, true
+		}
+		center := p.fit(place, polygon, 6)
+		for i := range polygon {
+			polygon[i] = add(polygon[i], center)
+		}
+	default:
+		// A smaller disc has no room for the rings.
+		radius := max(4, size/2)
+		t = &thing{moat: max(3, int(math.Round(0.32*radius)))}
+		center := p.fit(place, arc(Point{}, radius, 0, 2*math.Pi), float64(t.moat)+4)
+		t.eclipse = p.newEclipse(center, radius, rng)
+		t.eclipse.open(p.board, o.Breaches, rng)
+		t.walls = [][]Point{t.eclipse.disc()}
+	}
+	t.kind = kind
+	if !t.cut {
+		t.moat = cmp.Or(o.Moat, t.moat)
+	}
+	return t
+}
+
+// place returns about where the void is.
+func (p *picture) place(rng *rand.Rand) Point {
+	halfWidth, halfHeight := p.o.Width/p.o.Pitch/2, p.o.Height/p.o.Pitch/2
+	wide := halfWidth >= halfHeight
+	position := PositionCenter
+	switch choice := rng.Float64(); {
+	case choice < 0.3 && wide:
+		position = PositionLeft
+	case choice < 0.3:
+		position = PositionTop
+	case choice < 0.6 && wide:
+		position = PositionRight
+	case choice < 0.6:
+		position = PositionBottom
+	}
+	if p.o.Position != PositionAuto {
+		position = p.o.Position
+	}
+	off := 0.26 + 0.12*rng.Float64()
+	switch position {
+	case PositionLeft:
+		return Point{X: -off * halfWidth}
+	case PositionRight:
+		return Point{X: off * halfWidth}
+	case PositionTop:
+		return Point{Y: -off * halfHeight}
+	case PositionBottom:
+		return Point{Y: off * halfHeight}
+	}
+	return Point{}
+}
+
+// fit moves a place toward the middle of the canvas until a line around it is at least room
+// pitches away from the edges, or until it is in the middle.
+func (p *picture) fit(place Point, line []Point, room float64) Point {
+	for share := 1.0; share > 0; share -= 0.05 {
+		center := times(place, share)
+		if !slices.ContainsFunc(line, func(q Point) bool { return p.o.edgeDistance(add(center, q)) < room }) {
+			return center
+		}
+	}
+	return Point{}
+}
+
+// polygon returns the shape of the empty area around the origin.
+func (p *picture) polygon(shape string, size float64) []Point {
+	// All shapes with the same size have about the same area.
+	switch shape {
+	case ShapeSquare:
+		h := 0.52 * size
+		return []Point{{X: -h, Y: -h}, {X: h, Y: -h}, {X: h, Y: h}, {X: -h, Y: h}}
+	case ShapeCircle:
+		outline := arc(Point{}, 0.59*size, 0, 2*math.Pi)
+		return outline[:len(outline)-1]
+	case ShapeHexagon, ShapeTriangle:
+		// The corners lie between the directions of the lattice, so most traces meet the sides
+		// at a right angle.
+		corners, radius := 6, 0.65*size
+		first := angleOf(p.board.step[0]) + math.Pi/6
+		if shape == ShapeTriangle {
+			// The triangle stands on one of its sides, or it points to the right.
+			corners, radius = 3, 0.9*size
+			for math.Abs(math.Remainder(first+math.Pi/2, 2*math.Pi)) > 0.1 && math.Abs(math.Remainder(first, 2*math.Pi)) > 0.1 {
+				first += math.Pi / 3
+			}
+		}
+		var polygon []Point
+		for i := range corners {
+			polygon = append(polygon, toward(first+2*math.Pi*float64(i)/float64(corners), radius))
+		}
+		return polygon
+	default:
+		long := max(p.o.Width, p.o.Height) / p.o.Pitch
+		x, y := 0.35*size, min(0.78*size, 0.36*long)
+		if p.o.Width > p.o.Height {
+			x, y = y, x
+		}
+		return []Point{{X: -x, Y: -y}, {X: x, Y: -y}, {X: x, Y: y}, {X: -x, Y: y}}
+	}
+}

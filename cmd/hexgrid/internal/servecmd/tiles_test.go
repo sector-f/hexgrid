@@ -20,7 +20,7 @@ func TestEveryPageOffersTheTiles(t *testing.T) {
 	}
 	for _, generator := range []string{
 		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "hive", "kowloon",
-		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus",
+		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus", "void",
 	} {
 		t.Run(generator, func(t *testing.T) {
 			t.Parallel()
@@ -52,6 +52,9 @@ func TestEveryPageOffersTheTiles(t *testing.T) {
 			}
 			if !strings.Contains(result.SVG, `<g id="background-tiles" opacity="0.3"`) {
 				t.Error("the SVG lacks the tiles")
+			}
+			if generator == "void" {
+				return // The editor cannot open a void.
 			}
 			_, metadata, _ := strings.Cut(result.SVG, `<metadata id="hexgrid-generation">`)
 			metadata, _, _ = strings.Cut(metadata, "</metadata>")

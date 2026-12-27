@@ -152,7 +152,7 @@ func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
 	}
 	for _, generator := range []string{
 		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "hive", "kowloon", "landscape",
-		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus",
+		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus", "void",
 	} {
 		t.Run(generator, func(t *testing.T) {
 			t.Parallel()
@@ -185,8 +185,8 @@ func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
 			if !strings.Contains(generated.SVG, `id="wear-mask"`) {
 				t.Error("the image has no wear")
 			}
-			if generator == "landscape" {
-				return // The editor cannot open a landscape.
+			if generator == "landscape" || generator == "void" {
+				return // The editor cannot open these designs.
 			}
 
 			_, metadata, _ := strings.Cut(generated.SVG, `<metadata id="hexgrid-generation">`)

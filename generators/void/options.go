@@ -1,0 +1,251 @@
+// Package void generates a circuit board whose traces come in from all edges of the
+// canvas and stop around an empty area. Something is in that area, or nothing is.
+package void
+
+import (
+	"errors"
+	"fmt"
+	"math"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/generators/genopts"
+)
+
+// The kinds of things that can be in the void.
+const (
+	// KindAuto lets the seed choose the kind.
+	KindAuto = "auto"
+	// KindEclipse is a dark disc with a crescent of thin arcs around it.
+	KindEclipse = "eclipse"
+	// KindRift is a long tear between two bundles of traces.
+	KindRift = "rift"
+	// KindNothing is an empty area. Only the ends of the traces show its shape.
+	KindNothing = "nothing"
+)
+
+// The shapes of the empty area of KindNothing.
+const (
+	// ShapeAuto lets the seed choose the shape.
+	ShapeAuto = "auto"
+	// ShapeRectangle is a tall slab, or a wide one if the canvas is wider than it is tall.
+	ShapeRectangle = "rectangle"
+	ShapeSquare    = "square"
+	ShapeCircle    = "circle"
+	ShapeHexagon   = "hexagon"
+	ShapeTriangle  = "triangle"
+)
+
+// The ways in which the traces end at the empty area of KindNothing.
+const (
+	// EndingStop ends every trace at a pad before it reaches the area.
+	EndingStop = "stop"
+	// EndingCut lets the traces run through the area and erases what is inside.
+	EndingCut = "cut"
+)
+
+// The places where the void can be.
+const (
+	// PositionAuto lets the seed choose between the middle and the two sides that are
+	// farthest apart.
+	PositionAuto   = "auto"
+	PositionCenter = "center"
+	PositionLeft   = "left"
+	PositionRight  = "right"
+	PositionTop    = "top"
+	PositionBottom = "bottom"
+)
+
+const (
+	// MaxBreaches is the largest number of breaches, one for each direction of the lattice.
+	MaxBreaches = 6
+)
+
+// Options contains the settings used to generate a void. All dimensions are expressed in
+// inches, unless a field says otherwise.
+type Options struct {
+	// Canvas holds the canvas size, the hexagon orientation, and the background.
+	genopts.Canvas
+	// Palette holds the two colors and their glow settings. BaseColor draws the
+	// traces, and AccentColor draws the thing in the void. The traces near the void
+	// turn from BaseColor to AccentColor.
+	genopts.Palette
+	// Lattice holds the pitch and the sizes of the components and traces.
+	// TraceSpacing is the distance between the traces of a bundle. The sizes of the
+	// pads scale with the pitch. The drawing has no terminal pads of the shared kind
+	// and no double or triple components, so NodeRadius, TerminalStyle, and the scales
+	// of the inner hexagons have no effect.
+	genopts.Lattice
+	// BackgroundGrid controls the background hexagon grid.
+	genopts.BackgroundGrid
+	// FrameOptions holds the frame around the design and the wear of the print.
+	genopts.FrameOptions
+
+	// Kind is one of the Kind constants.
+	Kind string
+	// Shape is one of the Shape constants. Only KindNothing uses it.
+	Shape string
+	// Ending is one of the Ending constants. Only KindNothing uses it.
+	Ending string
+	// Breaches is the number of bundles that have reached the eclipse, from 0 to 6. Only
+	// KindEclipse uses it.
+	Breaches int
+	// Position is one of the Position constants.
+	Position string
+	// Size is about how much of the shorter side of the canvas the void spans, greater
+	// than 0 and at most 1. The seed makes it up to a tenth larger or smaller. A rift
+	// always spans most of the canvas, and Size sets how wide it opens.
+	Size float64
+	// Moat is the distance between the traces and the thing in the void, in steps of the
+	// lattice. If it is 0, the generator chooses a distance that suits the kind.
+	// EndingCut ignores it.
+	Moat int
+	// Spill is how far the accent color reaches into the traces, in steps of the lattice.
+	// At 0, all traces have the base color, except for those of a breach.
+	Spill float64
+	// PadSpacing is the smallest distance between two pads, in steps of the lattice.
+	PadSpacing int
+	// MaxBundle is the largest number of traces that run side by side. The bundles of a
+	// breach can have a few more.
+	MaxBundle int
+	// Wander is how much the traces wander from the straightest way, 0 or greater.
+	Wander float64
+
+	// Light sets how bright the parts of the picture are in the output of
+	// hexgrid.RenderLight. It has no effect on the output of hexgrid.Render. The
+	// zero Light means DefaultLight. Normalization replaces DefaultLight with the
+	// zero Light, and JSON leaves that out.
+	Light Light `json:",omitzero"`
+
+	// Seed makes generation reproducible. If it is nil, the generator chooses a
+	// new seed for each generation.
+	Seed *int64
+}
+
+// DefaultOptions returns the default settings for SVG generation.
+func DefaultOptions() Options {
+	return Options{
+		Canvas: genopts.Canvas{
+			Width:       16,
+			Height:      9,
+			Orientation: "pointy",
+			Background:  "none",
+		},
+		Palette: genopts.Palette{
+			BaseColor:            "#6468C8",
+			AccentColor:          "#FFC070",
+			BaseGlowBlurRadius:   0.02,
+			BaseGlowOpacity:      0.4,
+			BaseGlowStyle:        hexgrid.GlowStyleSoft,
+			AccentGlowBlurRadius: 0.05,
+			AccentGlowOpacity:    0.6,
+			AccentGlowStyle:      hexgrid.GlowStyleSoft,
+		},
+		Lattice: genopts.Lattice{
+			Pitch:                       0.085,
+			ComponentStrokeWidth:        0.009,
+			ComponentMiddleHexagonScale: 0.60,
+			ComponentInnerHexagonScale:  0.34,
+			TraceStrokeWidth:            0.008,
+			TraceSpacing:                0.017,
+			NodeRadius:                  0.007,
+			TerminalStyle:               hexgrid.TerminalStyleHollow,
+		},
+		BackgroundGrid: genopts.BackgroundGrid{
+			GridStrokeWidth: 0.003,
+			GridScale:       0.92,
+			TileOptions:     genopts.DefaultTileOptions(),
+		},
+		Kind:       KindEclipse,
+		Shape:      ShapeRectangle,
+		Ending:     EndingStop,
+		Position:   PositionAuto,
+		Size:       0.46,
+		Spill:      7,
+		PadSpacing: 3,
+		MaxBundle:  6,
+		Wander:     0.35,
+		Light:      DefaultLight(),
+	}
+}
+
+// Validate reports whether the options are acceptable. It returns nil, or the
+// error that Generate would return before it starts to lay out the picture.
+func (o Options) Validate() error {
+	_, err := normalizeOptions(o)
+	return err
+}
+
+// normalizeOptions normalizes the shared options, as the Normalize method of
+// each genopts type describes, and it checks the options of this generator.
+func normalizeOptions(o Options) (Options, error) {
+	var err error
+	if o.Canvas, err = o.Canvas.Normalize(); err != nil {
+		return o, err
+	}
+	if o.Palette, err = o.Palette.Normalize(); err != nil {
+		return o, err
+	}
+	if o.Lattice, err = o.Lattice.Normalize(); err != nil {
+		return o, err
+	}
+	if o.BackgroundGrid, err = o.BackgroundGrid.Normalize(); err != nil {
+		return o, err
+	}
+	if o.FrameOptions, err = o.FrameOptions.Normalize(); err != nil {
+		return o, err
+	}
+
+	switch o.Kind {
+	case KindAuto, KindEclipse, KindRift, KindNothing:
+	default:
+		return o, fmt.Errorf("kind must be %s, %s, %s, or %s", KindAuto, KindEclipse, KindRift, KindNothing)
+	}
+	switch o.Shape {
+	case ShapeAuto, ShapeRectangle, ShapeSquare, ShapeCircle, ShapeHexagon, ShapeTriangle:
+	default:
+		return o, fmt.Errorf("shape must be %s, %s, %s, %s, %s, or %s", ShapeAuto, ShapeRectangle, ShapeSquare, ShapeCircle, ShapeHexagon, ShapeTriangle)
+	}
+	switch o.Ending {
+	case EndingStop, EndingCut:
+	default:
+		return o, fmt.Errorf("ending must be %s or %s", EndingStop, EndingCut)
+	}
+	switch o.Position {
+	case PositionAuto, PositionCenter, PositionLeft, PositionRight, PositionTop, PositionBottom:
+	default:
+		return o, fmt.Errorf("position must be %s, %s, %s, %s, %s, or %s", PositionAuto, PositionCenter, PositionLeft, PositionRight, PositionTop, PositionBottom)
+	}
+	if o.Breaches < 0 || o.Breaches > MaxBreaches {
+		return o, fmt.Errorf("breaches must be between 0 and %d", MaxBreaches)
+	}
+	// The negated comparisons also reject NaN.
+	if !(o.Size > 0 && o.Size <= 1) {
+		return o, fmt.Errorf("size must be greater than 0 and at most 1")
+	}
+	if o.Moat < 0 {
+		return o, fmt.Errorf("moat must be 0 or greater")
+	}
+	if !(o.Spill >= 0) || math.IsInf(o.Spill, 0) {
+		return o, fmt.Errorf("spill must be finite and 0 or greater")
+	}
+	if o.PadSpacing < 2 {
+		return o, errors.New("pad spacing must be at least 2")
+	}
+	if o.MaxBundle < 1 {
+		return o, errors.New("largest bundle must be at least 1")
+	}
+	if !(o.Wander >= 0) || math.IsInf(o.Wander, 0) {
+		return o, fmt.Errorf("wander must be finite and 0 or greater")
+	}
+	if o.TraceSpacing <= o.TraceStrokeWidth {
+		return o, fmt.Errorf("the traces of a bundle would merge; make the trace spacing larger than the trace stroke width")
+	}
+	// The traces have mixtures of the colors, so all colors must be known.
+	if _, err := newInks(o); err != nil {
+		return o, err
+	}
+	if o.Light, err = o.Light.normalize(); err != nil {
+		return o, err
+	}
+	return o, nil
+}

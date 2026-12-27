@@ -2285,8 +2285,9 @@ el('colorPreset').addEventListener('change', event => {
 
 el('dismissNotice').addEventListener('click', () => showNotice([]));
 createOpenButton({
-  // A landscape has more dots and layers than the editor can hold.
-  canOpen: generator => generator !== 'landscape',
+  // A landscape has more dots and layers than the editor can hold, and most lines of a
+  // void do not follow the lattice.
+  canOpen: generator => generator !== 'landscape' && generator !== 'void',
   open: async text => {
     const metadata = parseMetadata(text);
     if (!metadata) throw new Error('The editor cannot read the settings of this SVG.');

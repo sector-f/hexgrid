@@ -1,6 +1,6 @@
 # hexgrid
 
-hexgrid draws artwork on a hexagonal grid and saves it as SVG files. It has twenty-five *generators*, each of which makes a different kind of picture from random choices, and an editor in which you can draw a picture by hand. The `hexgrid` program runs the generators from the command line or from a web page in your browser, and the Go packages in this repository let your own programs do the same.
+hexgrid draws artwork on a hexagonal grid and saves it as SVG files. It has twenty-six *generators*, each of which makes a different kind of picture from random choices, and an editor in which you can draw a picture by hand. The `hexgrid` program runs the generators from the command line or from a web page in your browser, and the Go packages in this repository let your own programs do the same.
 
 Click a picture to read about its generator:
 
@@ -18,7 +18,7 @@ Click a picture to read about its generator:
 | [![Stack](cmd/hexgrid/internal/servecmd/web/images/stack.svg)](generators/stack/README.md)<br>[**Stack**](generators/stack/README.md) draws an exploded view of a machine. | [![Breakout](cmd/hexgrid/internal/servecmd/web/images/breakout.svg)](generators/breakout/README.md)<br>[**Breakout**](generators/breakout/README.md) draws a circuit board whose traces branch out from a few chips. |
 | [![Core](cmd/hexgrid/internal/servecmd/web/images/core.svg)](generators/core/README.md)<br>[**Core**](generators/core/README.md) draws a processor core inside a tangle of wires. | [![Serpent](cmd/hexgrid/internal/servecmd/web/images/serpent.svg)](generators/serpent/README.md)<br>[**Serpent**](generators/serpent/README.md) draws a dragon that flies through clouds. |
 | [![Kowloon](cmd/hexgrid/internal/servecmd/web/images/kowloon.svg)](generators/kowloon/README.md)<br>[**Kowloon**](generators/kowloon/README.md) draws a crowded neighborhood under neon signs. | [![Containment](cmd/hexgrid/internal/servecmd/web/images/containment.svg)](generators/containment/README.md)<br>[**Containment**](generators/containment/README.md) draws a machine that holds something without touching it. |
-| [![Collision](cmd/hexgrid/internal/servecmd/web/images/collision.svg)](generators/collision/README.md)<br>[**Collision**](generators/collision/README.md) draws a particle collision inside a detector. | |
+| [![Collision](cmd/hexgrid/internal/servecmd/web/images/collision.svg)](generators/collision/README.md)<br>[**Collision**](generators/collision/README.md) draws a particle collision inside a detector. | [![Void](cmd/hexgrid/internal/servecmd/web/images/void.svg)](generators/void/README.md)<br>[**Void**](generators/void/README.md) draws a circuit board around an empty area. |
 
 ## Requirements
 
@@ -42,7 +42,7 @@ The easiest way to explore the generators is the web interface. Start it with th
 ./hexgrid serve
 ```
 
-The first page lists every generator. When you open the page of a generator, it shows examples. Click an example to load it, change its settings, and then click Export to save it as an SVG, a PNG, or a JPG. For nine of the generators, the page can also show the design as a photo of a lit screen behind glass:
+The first page lists every generator. When you open the page of a generator, it shows examples. Click an example to load it, change its settings, and then click Export to save it as an SVG, a PNG, or a JPG. For eleven of the generators, the page can also show the design as a photo of a lit screen behind glass:
 
 ![A design on the Breakout page as a lit screen](docs/images/web-screen.jpg)
 
@@ -236,13 +236,13 @@ func main() {
 }
 ```
 
-The trace starts at the first component, runs east to `(2, 0)`, turns, and runs southeast to the second component. `HideTerminal` ends the trace at the second component's outline instead of at a terminal pad inside it. The documentation of the package, which `go doc -all github.com/sector-f/hexgrid` prints, explains the rest of the rules, such as how traces that share a side of a component form one bundle. The [`geometry`](geometry) package draws lower-level shapes at positions in inches instead of grid cells.
+The trace starts at the first component, runs east to `(2, 0)`, turns, and runs southeast to the second component. `HideTerminal` ends the trace at the second component's outline instead of at a terminal pad inside it. The documentation of the package, which `go doc -all github.com/sector-f/hexgrid` prints, explains the rest of the rules, such as how traces that share a side of a component form one bundle. To draw lines and hexagons that do not follow the grid, such as arcs, add them to the `FreeTraces` and `FreeComponents` of a layer. The [`geometry`](geometry) package draws lower-level shapes at positions in inches instead of grid cells.
 
 ### Render the light of a scene
 
 `hexgrid.RenderLight` returns a second SVG of the same scene, which shows only the light that its parts give off, on black. The [`screen`](screen) package combines it with the SVG from `hexgrid.Render` to make a picture of the design as a lit screen behind glass. Its `Render` function takes images, so first convert both SVGs to pixels. If you want the background to give off light, the function also needs a picture of the design without its background. The [`hexgrid screen`](cmd/hexgrid/README.md#hexgrid-screen) subcommand does both steps.
 
-The `Dimming` field of a component, a trace, or a region sets how much of its light it lacks, from 0 for a fully lit part to 1 for a dark one. It has no effect on `hexgrid.Render`. Only the `console`, `district`, `city`, `kowloon`, `breakout`, `stack`, `core`, `rupture`, `containment`, and `collision` generators set it. The parts of the other generators are all fully lit.
+The `Dimming` field of a component, a trace, or a region sets how much of its light it lacks, from 0 for a fully lit part to 1 for a dark one. It has no effect on `hexgrid.Render`. Only the `console`, `district`, `city`, `kowloon`, `breakout`, `stack`, `core`, `rupture`, `containment`, `collision`, and `void` generators set it. The parts of the other generators are all fully lit.
 
 ## Work on the repository
 

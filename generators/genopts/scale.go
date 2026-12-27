@@ -85,6 +85,10 @@ func maxLineWeight(scene hexgrid.Scene, weight float64) float64 {
 	}
 	traces, bundles := false, false
 	for _, layer := range scene.Layers {
+		if len(layer.FreeTraces) > 0 {
+			// Free traces can run side by side like the traces of a bundle.
+			traces, bundles = true, true
+		}
 		for _, trace := range layer.Traces {
 			traces = true
 			bundles = bundles || trace.Lines > 1

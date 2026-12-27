@@ -3,6 +3,7 @@
 package geometry
 
 import (
+	"cmp"
 	"encoding/xml"
 	"fmt"
 	"html"
@@ -93,6 +94,9 @@ type Component struct {
 	X, Y   float64
 	Radius float64
 	Style  ComponentStyle
+	// Color is the color of the component. If it is empty, the component has the
+	// color of its layer.
+	Color string
 	// Dimming is how much of its light the component lacks, from 0 to 1. The
 	// component's label has the same dimming. Only RenderLight uses it.
 	Dimming float64
@@ -120,6 +124,9 @@ type Trace struct {
 	FlatEnds     bool
 	EndCaps      [][]Point
 	Closed       bool
+	// Color is the color of the trace. If it is empty, the trace has the color of
+	// its layer.
+	Color string
 	// Dimming is how much of its light the trace lacks, from 0 to 1. Only
 	// RenderLight uses it.
 	Dimming float64
@@ -609,10 +616,10 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID, `stroke-linecap="round"`, `stroke-linejoin="round"`)...)
 	for _, trace := range traces {
 		points := trace.Points
-		paint, dimmed := scene.dimmed(color, trace.Dimming)
+		paint, dimmed := scene.dimmed(cmp.Or(trace.Color, color), trace.Dimming)
 		style := ""
-		if dimmed {
-			style = "stroke:" + paint
+		if dimmed || trace.Color != "" {
+			style = "stroke:" + html.EscapeString(paint)
 		}
 		if trace.Closed {
 			// A polygon repeats its first point implicitly.
@@ -640,10 +647,10 @@ func drawComponents(canvas *svgo.SVG, scene Scene, id, color, filterID string, c
 	canvas.Group(groupAttributes(id, color, scene.ComponentStrokeWidth, filterID, `stroke-linejoin="round"`)...)
 	for _, component := range components {
 		outline := HexVertices(component.X, component.Y, component.Radius, scene.Orientation)
-		paint, dimmed := scene.dimmed(color, component.Dimming)
+		paint, dimmed := scene.dimmed(cmp.Or(component.Color, color), component.Dimming)
 		stroke := ""
-		if dimmed {
-			stroke = "stroke:" + paint
+		if dimmed || component.Color != "" {
+			stroke = "stroke:" + html.EscapeString(paint)
 		}
 		if component.Style == ComponentStyleFilled {
 			drawPolygon(canvas, outline, joinStyles("fill:"+html.EscapeString(paint), stroke))

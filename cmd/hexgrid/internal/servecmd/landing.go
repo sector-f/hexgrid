@@ -84,6 +84,7 @@ var generatorCategories = []generatorCategory{
 	}},
 	{Label: "Laboratory", Generators: []generatorPage{
 		{Name: "containment", Title: "Containment", Color: "#ff5fa6", Screen: true, Description: "A strict machine points inward from all six sides at a creature or a crystal without touching it."},
+		{Name: "void", Title: "Void", Color: "#ffc070", Screen: true, Description: "Traces come in from every edge of a circuit board and stop around an eclipse, a rift, or nothing at all."},
 		{Name: "collision", Title: "Collision", Color: "#35d6ee", Screen: true, Description: "Two particles collide inside a detector. The bars on its wall show how much energy arrives there."},
 	}},
 	{Label: "Terrain", Generators: []generatorPage{

@@ -95,7 +95,7 @@ func (f FrameOptions) Apply(ctx context.Context, scene hexgrid.Scene, design Fra
 	}
 	fields = append(fields, design.Facts...)
 	// A landscape has no traces.
-	if slices.ContainsFunc(scene.Layers, func(l hexgrid.Layer) bool { return len(l.Traces) > 0 }) {
+	if slices.ContainsFunc(scene.Layers, func(l hexgrid.Layer) bool { return len(l.Traces)+len(l.FreeTraces) > 0 }) {
 		fields = append(fields, hexgrid.FrameField{Role: geometry.FrameRoleFact, Name: "TRACE LENGTH", Measure: hexgrid.MeasureTraceLength})
 	}
 	fields = append(fields,

@@ -1,0 +1,58 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Void{{end}}
+{{define "subtitle"}}Route a circuit board around an empty area that holds an eclipse, a rift, or nothing at all.{{end}}
+{{define "accentColors"}}--accent: #ffc070;
+      --accent-hover: #ffd7a3;
+      --accent-border: #a87a3c;
+      --accent-ink: #1c1206;{{end}}
+{{define "newImageLabel"}}Generate new void{{end}}
+{{define "emptyState"}}The generated void will appear here.{{end}}
+{{define "previewAlt"}}Generated void SVG preview{{end}}
+{{define "baseColorLabel"}}Board color{{end}}
+{{define "accentColorLabel"}}Void color{{end}}
+{{define "baseGlowLabel"}}Enable glow on the board{{end}}
+{{define "accentGlowLabel"}}Enable glow on the eclipse or the rift{{end}}
+
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The Eclipse or rift setting has no effect if the void is empty. The Tiles setting has an effect only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker away from the void.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Object" "Eclipse or rift" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Traces" "Traces" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Pads" "Pads" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Board glow{{end}}
+{{define "accentGlowTitle"}}Eclipse and rift glow{{end}}
+
+{{define "shapeSettings"}}
+        <section class="section">
+        <div class="section-title">Void</div>
+        <div class="fields">
+          <div class="field"><label for="kind">Contents</label><select id="kind" name="Kind"><option value="auto">Chosen by the seed</option><option value="eclipse">Eclipse</option><option value="rift">Rift</option><option value="nothing">Nothing</option></select></div>
+          {{template "numberField" (number "Breaches" "Breaches of the eclipse" 0 6 1)}}
+          <div class="field"><label for="shape">Shape of nothing</label><select id="shape" name="Shape"><option value="auto">Chosen by the seed</option><option value="rectangle">Rectangle</option><option value="square">Square</option><option value="circle">Circle</option><option value="hexagon">Hexagon</option><option value="triangle">Triangle</option></select></div>
+          <div class="field"><label for="ending">Traces around nothing</label><select id="ending" name="Ending"><option value="stop">Stop at pads</option><option value="cut">Are cut off</option></select></div>
+          <div class="field"><label for="position">Position</label><select id="position" name="Position"><option value="auto">Chosen by the seed</option><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div>
+          {{template "numberField" (number "Size" "Size" 0.05 1 0.01)}}
+        </div>
+        <div class="hint">At a breach, a bundle of traces has reached the eclipse, and its traces run around the dark disc. The size is roughly how much of the shorter side of the canvas the void spans. A rift always runs across most of the canvas, and the size sets how wide it opens.</div>
+        </section>
+
+        <section class="section">
+        <div class="section-title">Board</div>
+        <div class="fields">
+          {{template "numberField" (number "Moat" "Moat (steps, 0 = automatic)" 0 60 1 24)}}
+          {{template "numberField" (number "Spill" "Reach of the void color (steps)" 0 100 0.5 30)}}
+          {{template "numberField" (number "PadSpacing" "Pad spacing (steps)" 2 100 1 12)}}
+          {{template "numberField" (number "MaxBundle" "Most traces in a bundle" 1 100 1 12)}}
+          {{template "numberField" (number "Wander" "Wander" 0 5 0.05 1.5)}}
+        </div>
+        <div class="hint">One step is the grid pitch. The moat is the distance between the traces and the void. If you choose traces that are cut off, the generator ignores the moat. The traces near the void have its color. Set the wander to 0 to make the traces take the most direct route.</div>
+        </section>
+
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without "terminals" "hexagons")}}
+{{end}}
+
+{{define "detailHint"}}When you reduce the pitch, the board gets more traces, but the lines stay the same. Reduce the trace width and the trace spacing as well.{{end}}
+
+{{define "customBackground"}}#07070b{{end}}

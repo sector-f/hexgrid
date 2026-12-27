@@ -122,6 +122,11 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', grid: 'gridColor' }",
 		},
 		{
+			path:    "/void",
+			presets: voidColorPresets,
+			literal: "{ base: 'baseColor', accent: 'accentColor', grid: 'gridColor' }",
+		},
+		{
 			path:    "/collision",
 			presets: collisionColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', grid: 'gridColor' }",

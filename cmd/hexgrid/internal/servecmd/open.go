@@ -33,6 +33,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/truchet"
 	"github.com/sector-f/hexgrid/generators/vault"
 	"github.com/sector-f/hexgrid/generators/virus"
+	"github.com/sector-f/hexgrid/generators/void"
 )
 
 // This file opens an SVG on the page of the generator that made it. The page sends
@@ -60,6 +61,7 @@ var settingsReaders = map[string]settingsReader{
 	"motherboard": settingsReaderFor("motherboard", motherboard.OptionsFromMetadata, motherboard.ErrAlgorithmVersionMismatch, newMotherboardRequest),
 	"pcb":         settingsReaderFor("pcb", pcb.OptionsFromMetadata, pcb.ErrAlgorithmVersionMismatch, newPCBRequest),
 	"rupture":     settingsReaderFor("rupture", rupture.OptionsFromMetadata, rupture.ErrAlgorithmVersionMismatch, newRuptureRequest),
+	"void":        settingsReaderFor("void", void.OptionsFromMetadata, void.ErrAlgorithmVersionMismatch, newVoidRequest),
 	"containment": settingsReaderFor("containment", containment.OptionsFromMetadata, containment.ErrAlgorithmVersionMismatch, newContainmentRequest),
 	"collision":   settingsReaderFor("collision", collision.OptionsFromMetadata, collision.ErrAlgorithmVersionMismatch, newCollisionRequest),
 	"pulse":       settingsReaderFor("pulse", pulse.OptionsFromMetadata, pulse.ErrAlgorithmVersionMismatch, newPulseRequest),

@@ -74,6 +74,11 @@ type Layer struct {
 	GlowOpacity float64
 	Components  []GridComponent
 	Traces      []GridTrace
+	// FreeTraces and FreeComponents hold parts that do not follow the lattice, such
+	// as arcs. Render draws the free traces above Traces, and the free components
+	// above Components.
+	FreeTraces     []FreeTrace
+	FreeComponents []FreeComponent
 	// Labels asks Render to place labels beside or inside the layer's components.
 	Labels []GridLabelRequest
 }
@@ -191,6 +196,36 @@ type GridTrace struct {
 	// Dimming is how much of its light the trace lacks, from 0 for a fully lit
 	// trace to 1 for a dark one. The terminal pads of the trace have the same
 	// dimming. Only RenderLight uses it.
+	Dimming float64
+}
+
+// FreeTrace is a single line that does not have to follow the lattice. Render draws
+// it exactly through its points, without terminal pads. It does not join bundles,
+// and it does not stop at components.
+type FreeTrace struct {
+	// Points holds two or more points. Their coordinates are multiples of
+	// Options.Grid.Pitch, measured from the center of the canvas, where X grows to
+	// the right and Y grows downward.
+	Points []geometry.Point
+	// Color is the color of the trace. If it is empty, the trace has the color of
+	// its layer.
+	Color string
+	// Dimming is like GridTrace.Dimming.
+	Dimming float64
+}
+
+// FreeComponent is a component whose center does not have to be a cell of the
+// lattice. Traces do not stop at it, and it cannot have a label.
+type FreeComponent struct {
+	// Center has the same units as the points of a FreeTrace.
+	Center geometry.Point
+	Style  ComponentStyle
+	// RadiusScale is like GridComponent.RadiusScale.
+	RadiusScale float64
+	// Color is the color of the component. If it is empty, the component has the
+	// color of its layer.
+	Color string
+	// Dimming is like GridComponent.Dimming.
 	Dimming float64
 }
 
@@ -482,6 +517,10 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		if err != nil {
 			return geometry.Scene{}, inLayer(layer.name, err)
 		}
+		freeTraces, freeComponents, err := buildFreeParts(o, gridLayer)
+		if err != nil {
+			return geometry.Scene{}, inLayer(layer.name, err)
+		}
 		visual.Layers = append(visual.Layers, geometry.Layer{
 			Name:           gridLayer.Name,
 			Color:          gridLayer.Color,
@@ -489,13 +528,66 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 			GlowStyle:      gridLayer.GlowStyle,
 			GlowBlurRadius: gridLayer.GlowBlurRadius,
 			GlowOpacity:    gridLayer.GlowOpacity,
-			Components:     layer.visible,
-			Traces:         traces,
+			Components:     append(layer.visible, freeComponents...),
+			Traces:         append(traces, freeTraces...),
 			Terminals:      terminals,
 		})
 	}
 
 	return visual, nil
+}
+
+// buildFreeParts validates the free traces and the free components of a layer and
+// converts them to physical geometry.
+func buildFreeParts(o Options, layer Layer) ([]geometry.Trace, []geometry.Component, error) {
+	onCanvas := func(p geometry.Point) geometry.Point {
+		return geometry.Point{X: o.Width/2 + p.X*o.Grid.Pitch, Y: o.Height/2 + p.Y*o.Grid.Pitch}
+	}
+	checkLook := func(color string, dimming float64) error {
+		if color != "" && !isValidColor(color) {
+			return fmt.Errorf("color %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", color)
+		}
+		return validateDimming(dimming)
+	}
+	var traces []geometry.Trace
+	for i, free := range layer.FreeTraces {
+		if len(free.Points) < 2 {
+			return nil, nil, fmt.Errorf("free trace %d needs at least two points", i)
+		}
+		if err := checkLook(free.Color, free.Dimming); err != nil {
+			return nil, nil, fmt.Errorf("free trace %d: %w", i, err)
+		}
+		trace := geometry.Trace{HideTerminal: true, Color: free.Color, Dimming: free.Dimming}
+		for _, p := range free.Points {
+			if !isFinite(p.X) || !isFinite(p.Y) {
+				return nil, nil, fmt.Errorf("free trace %d has a point that is not finite", i)
+			}
+			trace.Points = append(trace.Points, onCanvas(p))
+		}
+		traces = append(traces, trace)
+	}
+	var components []geometry.Component
+	for i, free := range layer.FreeComponents {
+		style, ok := geometryComponentStyle(free.Style)
+		if !ok {
+			return nil, nil, fmt.Errorf("free component %d has an unknown style", i)
+		}
+		scale := cmp.Or(free.RadiusScale, 1)
+		if !isFinite(scale) || scale < 0 || !isFinite(free.Center.X) || !isFinite(free.Center.Y) {
+			return nil, nil, fmt.Errorf("free component %d needs a finite center and a positive radius scale", i)
+		}
+		if err := checkLook(free.Color, free.Dimming); err != nil {
+			return nil, nil, fmt.Errorf("free component %d: %w", i, err)
+		}
+		center := onCanvas(free.Center)
+		components = append(components, geometry.Component{
+			// Labels find their components by Index, so a free one needs an index of its own.
+			Index: len(layer.Components) + i,
+			X:     center.X, Y: center.Y, Radius: scale * o.ComponentRadius,
+			Style: style, Color: free.Color, Dimming: free.Dimming,
+		})
+	}
+	return traces, components, nil
 }
 
 // planScene runs the first two stages of buildGeometryScene. It validates the

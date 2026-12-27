@@ -1,0 +1,415 @@
+package void
+
+import (
+	"context"
+	"errors"
+	"math"
+	"math/rand"
+	"slices"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/geometry"
+	"github.com/sector-f/hexgrid/internal/genutil"
+	"github.com/sector-f/hexgrid/internal/latticepath"
+)
+
+// The radii of the pads, in pitches.
+const (
+	dotRadius  = 0.32
+	ringRadius = 0.44
+)
+
+// wire is a trace from the edge of the canvas to a pad, or the parallel traces of a breach.
+type wire struct {
+	hexgrid.GridTrace
+	bundle int
+	// breach is the index of the breach, or -1.
+	breach int
+}
+
+func (w wire) end() hexgrid.GridPosition { return w.Path[len(w.Path)-1] }
+
+// newWire returns a wire that follows the cells of a way.
+func (b *board) newWire(way []int, lines, bundle, breach int) wire {
+	path := make([]hexgrid.GridPosition, 0, len(way)+1)
+	// The wire starts one step before the way, at a hidden component of its own.
+	first, second := b.cells[way[0]], b.cells[way[1]]
+	path = append(path, first.Add(first.Sub(second)))
+	for _, cell := range way {
+		path = append(path, b.cells[cell])
+	}
+	return wire{hexgrid.GridTrace{Start: path[0], Path: latticepath.CompressPath(path), Lines: lines, HideTerminal: breach >= 0}, bundle, breach}
+}
+
+// route connects the breaches and the pads with the edge of the canvas.
+func (p *picture) route(ctx context.Context) error {
+	pads := p.board.placePads(p.thing, stageRand(*p.o.Seed, stagePads))
+	border := 0
+	if p.thing.bordered {
+		for border < len(pads) && p.board.steps[pads[border]] == p.thing.moat {
+			border++
+		}
+	}
+	order, err := p.orderBorder(ctx, pads, border)
+	if err != nil {
+		return err
+	}
+	r := p.startRouter(pads)
+	if e := p.thing.eclipse; e != nil {
+		p.routeBreaches(r, e)
+	}
+	for _, pad := range append(order, pads[border:]...) {
+		if err := genutil.CheckContext(ctx); err != nil {
+			return err
+		}
+		if way, bundle, ok := r.connectPad(pad); ok {
+			p.wires = append(p.wires, p.board.newWire(way, 1, bundle, -1))
+		}
+	}
+	return nil
+}
+
+// orderBorder returns the first pads, which form the row around the void, in the order in which
+// the router can connect the most of them. The row shows the shape of the void, so it should have
+// few gaps.
+func (p *picture) orderBorder(ctx context.Context, pads []int, border int) ([]int, error) {
+	order := slices.Clone(pads[:border])
+	best, fewest := order, border+1
+	const attempts = 12
+	for range attempts {
+		if fewest == 0 || border == 0 {
+			break
+		}
+		if err := genutil.CheckContext(ctx); err != nil {
+			return nil, err
+		}
+		r := p.startRouter(pads)
+		var connected, failed []int
+		for _, pad := range order {
+			if _, _, ok := r.connectPad(pad); ok {
+				connected = append(connected, pad)
+			} else {
+				failed = append(failed, pad)
+			}
+		}
+		if len(failed) < fewest {
+			best, fewest = order, len(failed)
+		}
+		// The pads that other traces have boxed in come first in the next attempt.
+		order = append(failed, connected...)
+	}
+	return best, nil
+}
+
+// startRouter returns a router for an empty board with pads.
+func (p *picture) startRouter(pads []int) *router {
+	r := newRouter(p.board, p.thing, stageRand(*p.o.Seed, stageRoutes))
+	for _, pad := range pads {
+		r.close(pad)
+	}
+	return r
+}
+
+// connectPad connects one pad with the edge of the canvas.
+func (r *router) connectPad(pad int) (way []int, bundle int, ok bool) {
+	return r.connect(pad, []int{0, 1, 2, 3, 4, 5}, 1, r.o.MaxBundle)
+}
+
+// routeBreaches connects the breaches of an eclipse with the edge of the canvas.
+func (p *picture) routeBreaches(r *router, e *eclipse) {
+	ends := map[int]bool{}
+	for i, b := range e.breaches {
+		cell := p.board.nearest(b.from)
+		if ends[cell] {
+			continue
+		}
+		ends[cell] = true
+		// The bundle crosses the moat in a straight line.
+		for at := cell; at >= 0 && p.board.steps[at] < p.thing.moat; at = p.board.next[at][b.direction] {
+			r.squares[at].open = true
+			r.squares[at].ground = 0
+			r.squares[at].blocked = true
+		}
+		// Some other traces can join the bundle, but it leaves room for its neighbors.
+		limit := max(b.lines, min(b.lines+4, r.widest-1))
+		if way, bundle, ok := r.connect(cell, []int{b.direction}, b.lines, limit); ok {
+			p.breached[bundle] = true
+			p.wires = append(p.wires, p.board.newWire(way, b.lines, bundle, i))
+		}
+	}
+}
+
+// nearest returns the cell that is closest to a place.
+func (b *board) nearest(p Point) int {
+	best := 0
+	for i, at := range b.at {
+		if apart(at, p) < apart(b.at[best], p) {
+			best = i
+		}
+	}
+	return best
+}
+
+// layOut returns the lines of each wire. It removes the wires whose pads would touch other lines.
+func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
+	for {
+		if err := genutil.CheckContext(ctx); err != nil {
+			return nil, err
+		}
+		visual, err := hexgrid.BuildGeometry(p.wiring())
+		var problem *hexgrid.TraceError
+		if errors.As(err, &problem) && len(p.wires) > 1 {
+			// The bundles have no room for this wire.
+			p.wires = slices.Delete(p.wires, problem.Trace, problem.Trace+1)
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		traces := visual.Layers[0].Traces
+		lines := make([][][]Point, len(p.wires))
+		for i, w := range p.wires {
+			for range w.Lines {
+				line := make([]Point, len(traces[0].Points))
+				for j, q := range traces[0].Points {
+					line[j] = p.o.fromCanvas(q)
+				}
+				lines[i] = append(lines[i], line)
+				traces = traces[1:]
+			}
+		}
+		crowded := p.crowded(lines)
+		if len(crowded) == 0 {
+			return lines, nil
+		}
+		// The other traces of a bundle move when one disappears, so the layout starts again.
+		kept := p.wires[:0]
+		for i, w := range p.wires {
+			if !crowded[i] {
+				kept = append(kept, w)
+			}
+		}
+		p.wires = kept
+	}
+}
+
+// wiring returns a scene with the wires as traces on the lattice.
+func (p *picture) wiring() hexgrid.Scene {
+	options := hexgrid.DefaultOptions()
+	options.Width, options.Height, options.Orientation = p.o.Width, p.o.Height, p.o.Orientation
+	options.Grid.Pitch = p.o.Pitch
+	options.ComponentRadius = p.o.Pitch
+	options.ComponentStrokeWidth = p.o.ComponentStrokeWidth
+	options.TraceStrokeWidth = p.o.TraceStrokeWidth
+	options.TraceSpacing = p.o.TraceSpacing
+	options.TerminalStyle = hexgrid.TerminalStyleNone
+
+	layer := hexgrid.Layer{Name: "wires"}
+	hidden := map[hexgrid.GridPosition]bool{}
+	// anchor puts a hidden component where a bundle starts or ends. Its sides are as wide as
+	// the widest bundle.
+	widest := p.o.MaxBundle
+	for _, w := range p.wires {
+		widest = max(widest, w.Lines+4)
+	}
+	size := max(1.15, (float64(widest)*p.o.TraceSpacing+p.o.ComponentStrokeWidth)/p.o.Pitch)
+	anchor := func(at hexgrid.GridPosition) {
+		if !hidden[at] {
+			hidden[at] = true
+			layer.Components = append(layer.Components, hexgrid.GridComponent{Position: at, Style: hexgrid.ComponentStyleSingle, RadiusScale: size, Hidden: true})
+		}
+	}
+	for _, w := range p.wires {
+		layer.Traces = append(layer.Traces, w.GridTrace)
+		anchor(w.Start)
+		if w.breach >= 0 {
+			anchor(w.end())
+		}
+	}
+	return hexgrid.Scene{Options: options, Layers: []hexgrid.Layer{layer}}
+}
+
+// crowded returns the indexes of the wires whose pads touch the lines of other wires.
+func (p *picture) crowded(lines [][][]Point) map[int]bool {
+	room := ringRadius + 1.5*p.o.TraceStrokeWidth/p.o.Pitch
+	// segments holds the parts of the lines by the square of the canvas that they pass.
+	type segment struct {
+		a, b Point
+		wire int
+	}
+	type square struct{ x, y int }
+	squareOf := func(q Point) square { return square{int(math.Floor(q.X)), int(math.Floor(q.Y))} }
+	segments := map[square][]segment{}
+	for i, wire := range lines {
+		for _, line := range wire {
+			for j := 1; j < len(line); j++ {
+				s := segment{line[j-1], line[j], i}
+				steps := math.Ceil(2 * apart(s.a, s.b))
+				last := square{math.MinInt, 0}
+				for k := 0.0; k <= steps; k++ {
+					if at := squareOf(between(s.a, s.b, k/max(1, steps))); at != last {
+						segments[at] = append(segments[at], s)
+						last = at
+					}
+				}
+			}
+		}
+	}
+	crowded := map[int]bool{}
+	for i, w := range p.wires {
+		if w.breach >= 0 {
+			continue
+		}
+		pad := lines[i][0][len(lines[i][0])-1]
+		at := squareOf(pad)
+		for x := at.x - 1; x <= at.x+1; x++ {
+			for y := at.y - 1; y <= at.y+1; y++ {
+				if slices.ContainsFunc(segments[square{x, y}], func(s segment) bool { return s.wire != i && toSegment(pad, s.a, s.b) < room }) {
+					crowded[i] = true
+				}
+			}
+		}
+	}
+	return crowded
+}
+
+// drawBoard draws the wires and their pads. It returns the places where the lines of the breaches
+// reach the eclipse.
+func (p *picture) drawBoard(lines [][][]Point, rng *rand.Rand) []plug {
+	var plugs []plug
+	for i, w := range p.wires {
+		for _, line := range lines[i] {
+			pieces := [][]Point{line}
+			for _, wall := range p.thing.walls {
+				var rest [][]Point
+				for _, piece := range pieces {
+					rest = append(rest, cutOut(piece, wall)...)
+				}
+				pieces = rest
+			}
+			if w.breach >= 0 && len(pieces) > 0 {
+				last := pieces[0]
+				at, before := last[len(last)-1], last[len(last)-2]
+				heading := sub(at, before)
+				plugs = append(plugs, plug{at: at, heading: times(heading, 1/apart(at, before)), breach: w.breach})
+			}
+			end := line[len(line)-1]
+			ring := rng.Float64() < 0.3
+			hasPad := w.breach < 0 && !slices.ContainsFunc(p.thing.walls, func(wall []Point) bool { return geometry.PointInPolygon(end, wall) })
+			for j, piece := range pieces {
+				if hasPad && ring && j == len(pieces)-1 {
+					// The line stops at the side of the ring.
+					piece = section(piece, 0, lengthOf(piece)-ringRadius*math.Sqrt(3)/2)
+				}
+				// Very short pieces look like dirt.
+				const shortest = 1.2
+				if len(piece) > 1 && lengthOf(piece) >= shortest {
+					p.drawLine(&p.circuits, piece, 1-p.light.Traces, func(at Point, _ float64) string { return p.wireColor(at, w, 1) })
+				}
+			}
+			if !hasPad || p.o.edgeDistance(end) < -drawnBeyond {
+				continue
+			}
+			p.pads++
+			pad := hexgrid.FreeComponent{Center: end, Style: hexgrid.ComponentStyleFilled, RadiusScale: dotRadius, Color: p.wireColor(end, w, 1.6), Dimming: 1 - p.light.Pads}
+			if ring {
+				pad.Style, pad.RadiusScale = hexgrid.ComponentStyleSingle, ringRadius
+			}
+			p.circuits.FreeComponents = append(p.circuits.FreeComponents, pad)
+		}
+	}
+	return plugs
+}
+
+// wireColor returns the color of a wire at a place. strength is 1 for the usual color.
+func (p *picture) wireColor(at Point, w wire, strength float64) string {
+	distance := p.thing.distance(at)
+	if p.breached[w.bundle] {
+		// The color of the eclipse runs along the bundles that have reached it.
+		reach := 0.45 * min(p.o.Width, p.o.Height) / p.o.Pitch
+		spread := level(math.Exp(-distance / reach))
+		c := p.inks
+		c.accent = c.hot(0.3 * spread * spread * spread)
+		return c.blend(strength*(1-spread)*(1-spread), strength*spread)
+	}
+	near := 0.0
+	if p.o.Spill > 0 {
+		// Even the closest traces are as far away as the moat is wide.
+		away := max(0, distance-math.Sqrt(3)/2*float64(p.thing.moat))
+		near = level(p.thing.brightness(at) * math.Exp(-away/p.o.Spill))
+	}
+	// The base color fades out before the accent color comes in, because an even mixture of the
+	// two looks muddy.
+	return p.inks.blend(strength*(math.Pow(1-near, 3)+0.05), strength*0.8*math.Pow(near, 1.5))
+}
+
+// drawLine adds a line whose color changes along the way. color receives the distance from the
+// start of the line.
+func (p *picture) drawLine(layer *hexgrid.Layer, line []Point, dimming float64, color func(at Point, traveled float64) string) {
+	const piece = 0.75 // the length of the parts that have one color
+	total := lengthOf(line)
+	count := max(1, int(math.Round(total/piece)))
+	var last *hexgrid.FreeTrace
+	add := func(points []Point, color string) {
+		if last != nil && last.Color == color {
+			last.Points = append(last.Points, points[1:]...)
+			return
+		}
+		layer.FreeTraces = append(layer.FreeTraces, hexgrid.FreeTrace{Points: slices.Clone(points), Color: color, Dimming: dimming})
+		last = &layer.FreeTraces[len(layer.FreeTraces)-1]
+	}
+	part, traveled, done := []Point{line[0]}, 0.0, 0
+	for i := 1; i < len(line); i++ {
+		a, b := line[i-1], line[i]
+		length := apart(a, b)
+		for done < count-1 {
+			next := total * float64(done+1) / float64(count)
+			if next > traveled+length {
+				break
+			}
+			cut := between(a, b, (next-traveled)/max(length, 1e-12))
+			part = append(part, cut)
+			if p.o.edgeDistance(cut) >= -drawnBeyond || p.o.edgeDistance(part[0]) >= -drawnBeyond {
+				add(part, color(cut, next))
+			} else {
+				last = nil
+			}
+			part = []Point{cut}
+			done++
+		}
+		traveled += length
+		part = append(part, b)
+	}
+	if end := line[len(line)-1]; p.o.edgeDistance(end) >= -drawnBeyond || p.o.edgeDistance(part[0]) >= -drawnBeyond {
+		add(part, color(end, total))
+	}
+}
+
+// drawStrand draws a line of the thing and the pads at its ends.
+func (p *picture) drawStrand(s strand) {
+	length := lengthOf(s.points)
+	color := func(_ Point, traveled float64) string {
+		strength := s.strength
+		if strength == 0 {
+			strength = 1
+		}
+		if s.cools {
+			const warm = 24
+			strength *= 0.35 + 0.65*level(smooth(min(traveled, length-traveled), 0, warm))
+		}
+		return p.inks.faded(s.color, strength)
+	}
+	dimming := 1 - p.light.Object
+	p.drawLine(&p.object, s.points, dimming, color)
+	pad := func(at Point, traveled float64) {
+		if p.o.edgeDistance(at) >= -drawnBeyond {
+			p.object.FreeComponents = append(p.object.FreeComponents, hexgrid.FreeComponent{Center: at, Style: hexgrid.ComponentStyleFilled, RadiusScale: s.pad, Color: color(at, traveled), Dimming: dimming})
+		}
+	}
+	if s.padStart {
+		pad(s.points[0], 0)
+	}
+	if s.padEnd {
+		pad(s.points[len(s.points)-1], length)
+	}
+}

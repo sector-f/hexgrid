@@ -14,6 +14,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/genopts"
 	"github.com/sector-f/hexgrid/generators/landscape"
 	"github.com/sector-f/hexgrid/generators/motherboard"
+	"github.com/sector-f/hexgrid/generators/void"
 	"github.com/sector-f/hexgrid/internal/goldentest"
 	"github.com/sector-f/hexgrid/screen"
 )
@@ -32,6 +33,11 @@ func TestOpenReproducesEveryGenerator(t *testing.T) {
 		o.Width, o.Height, o.Seed = 5, 4, &seed
 		o.WorldWidth, o.WorldHeight = 12, 12
 		return landscape.GenerateScene(t.Context(), o)
+	}
+	scenes["void"] = func() (hexgrid.Scene, error) {
+		o := void.DefaultOptions()
+		o.Seed, o.Breaches = &seed, 2
+		return void.GenerateScene(t.Context(), o)
 	}
 	if len(scenes) != len(settingsReaders) {
 		t.Errorf("the test covers %d generators, and the server opens %d", len(scenes), len(settingsReaders))
@@ -150,8 +156,10 @@ func TestOpenRestoresLight(t *testing.T) {
 			if again := postJSON[generateResponse](t, "/api/"+name+"/generate", string(opened.Settings)); again.SVG != saved.SVG {
 				t.Error("the opened settings generate a different SVG")
 			}
-			// The editor accepts the same metadata.
-			postJSON[editorImportResponse](t, "/api/editor/import", string(encoded))
+			if name != "void" {
+				// The editor accepts the same metadata.
+				postJSON[editorImportResponse](t, "/api/editor/import", string(encoded))
+			}
 		})
 	}
 	if tested < 7 {
