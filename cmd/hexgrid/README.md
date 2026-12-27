@@ -641,6 +641,7 @@ These flags set the light, the glass, and the camera:
 | `--all-lines` | `false` | Makes every solid shape look like a line. `--line-size` then has no effect. |
 | `--exposure` | `1` | Brightness of the lit parts. The brightest parts turn white. |
 | `--uneven` | `1` | How much the brightness drifts across the picture, from 0 to 2. |
+| `--background` | `0` | Light that the background gives off in its own color, from 0 to 1. The mosaic and regions tiles belong to the background. A value of about `0.5` looks similar to the flat design. |
 | `--ambient` | `1` | Light of the room, which shows the parts that give off little or no light, such as the background, the grid, and the frame. |
 | `--reflection` | `1` | Strength of the reflections on the glass. One is a second, faint picture of the screen, and the other is a sheen from the room. |
 | `--reflection-angle` | `55` | Direction in which the glass shifts the second picture, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is down. |
@@ -671,7 +672,7 @@ A generator page redraws the preview shortly after you change a setting. Click o
 - **Color** has the palette and the glow of the drawing. When you choose a **Color preset**, the page replaces its colors and keeps the other settings. The Paper and Print presets have a cream background. They also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts. They also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has its own presets because it has five colors.
 - **Backdrop** has the background, the grid, and the tiles.
 - **Canvas** has the size, the frame, and the wear. The **Made for** menu sets the size for a monitor, a phone, or a poster. A size for a screen also selects its number of pixels in the Export menu. Click *Turn the canvas* to swap the width and the height.
-- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts and the pattern number. Only the console, city, kowloon, breakout, stack, core, rupture, containment, and collision pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
+- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts, the background light, and the pattern number. Only the console, city, kowloon, breakout, stack, core, rupture, containment, and collision pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
 
 When you change a setting, the page colors the name of the setting and shows a button that resets it. The page also puts a dot on the button of every group that contains a changed setting. If a setting has no effect at the moment, the page grays it out. For example, the page grays out the color of the grid while the grid is off. Each slider covers only the range of values that is usually useful. You can type a larger number into the field beside the slider. If the generator rejects a setting, the page shows the error below that setting.
 
@@ -761,11 +762,12 @@ Click the eye button to hide a layer. The editor leaves hidden layers out of the
 
 #### Brightness
 
-The screen preview shows how much light each part of the drawing gives off. The tools work in this preview too. Set a brightness to 0 for no light or to 1 for full light. You can set the brightness in three places:
+The screen preview shows how much light each part of the drawing gives off. The tools work in this preview too. Set a brightness to 0 for no light or to 1 for full light. You can set the brightness in four places:
 
 - **Components and traces:** Select items with the Select tool and set their Brightness in the toolbar. To set the brightness of new items, use the same setting of the Component and Trace tools. The renderer gives a label the same brightness as its component.
 - **Layers:** Set the brightness of a layer under Layers. The renderer multiplies the brightness of everything on the layer by this number.
-- **Tiles:** Set the brightness of the tiles under Backdrop. The renderer multiplies the brightness of every region of an imported design by this number. Only the Shield and Holo background tiles give off light.
+- **Tiles:** Set the brightness of the tiles under Backdrop. The renderer multiplies the brightness of every region of an imported design by this number. This setting affects only the Shield and Holo background tiles.
+- **Background:** Set the background light under Screen. The Mosaic and Regions background tiles have the same brightness as the background.
 
 The brightness does not change how the flat drawing looks when you export it. The SVG still records the brightness and the settings under Screen. The editor restores them when you open the file.
 

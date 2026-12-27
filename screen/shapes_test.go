@@ -112,7 +112,7 @@ func TestEvenShapes(t *testing.T) {
 		o.Reflection, o.Blur = 0, 0
 		change(&o)
 		picture := drawHexagons(dpi, 1.5, 1.5, orange, hexagon{0.75, 0.75, size})
-		result, err := Render(t.Context(), picture, picture, o)
+		result, err := Render(t.Context(), Pictures{Design: picture, Light: picture}, o)
 		if err != nil {
 			t.Fatal(err)
 		}

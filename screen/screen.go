@@ -1,10 +1,11 @@
 // Package screen renders a design as a lit screen behind glass, as if in a photo.
 //
-// It combines two pictures of the same size: the design, which hexgrid.Render
-// draws, and the light that its parts give off, which hexgrid.RenderLight draws.
-// The package does not read SVG files, so the caller must first convert both to
-// pixels. The glow of the design has no visible effect on the result, so the
-// caller can leave it out.
+// It combines pictures of the same size: the design, which hexgrid.Render draws, and
+// the light that its parts give off, which hexgrid.RenderLight draws. If the background
+// gives off light, the package also needs a picture of the design without its background.
+// The package does not read SVG files, so the caller must first convert them to pixels.
+// The glow of the design has no visible effect on the result, so the caller can leave it
+// out.
 package screen
 
 import (
@@ -28,11 +29,24 @@ const (
 	lengthsDPI = 300
 )
 
+// Pictures holds the pictures that the effect combines. They must have the same size, and
+// transparent areas count as black.
+type Pictures struct {
+	// Design shows the whole design.
+	Design image.Image
+	// Light shows the light that the parts of the design give off.
+	Light image.Image
+	// Parts shows the design without its background, which is transparent. The
+	// background is what Design shows in addition to Parts. The effect needs Parts only
+	// if Options.Background is not zero.
+	Parts image.Image
+}
+
 // Options contains the settings of the effect. The zero value of each setting
 // from Aberration to Grain turns its part of the effect off, except that a picture
 // with an Exposure of zero is dark.
 type Options struct {
-	// DPI is the resolution of both pictures, in pixels per inch. It must be a
+	// DPI is the resolution of the pictures, in pixels per inch. It must be a
 	// multiple of 75, up to MaxDPI. The result looks the same at every
 	// resolution, apart from the finest details.
 	DPI int
@@ -73,6 +87,9 @@ type Options struct {
 	// Uneven is how much the brightness drifts across the picture, from 0 to 2.
 	Uneven float64
 
+	// Background is how much light the background gives off, from 0 to 1. Its light does
+	// not spread, so it does not wash out the parts in front of it.
+	Background float64
 	// Ambient is how much light of the room falls on the design. It shows the parts
 	// that give off no light. A part that gives off light reflects less of it, and a
 	// fully lit part reflects none.
@@ -133,6 +150,7 @@ func (o Options) Validate() error {
 		{"line size", o.LineSize, 100},
 		{"exposure", o.Exposure, 100},
 		{"uneven", o.Uneven, 2},
+		{"background", o.Background, 1},
 		{"ambient", o.Ambient, 100},
 		{"reflection", o.Reflection, 100},
 		{"reflection angle", o.ReflectionAngle, 360},
@@ -199,6 +217,18 @@ func channel(picture *image.RGBA, c int) source {
 	}
 }
 
+// rest returns a source for the light of one color channel of what picture shows in
+// addition to parts.
+func rest(picture, parts *image.RGBA, c int) source {
+	return func(y int, dst []float32) {
+		all, part := picture.Pix[y*picture.Stride+c:], parts.Pix[y*parts.Stride+c:]
+		for x := range dst {
+			// The colors of a transparent pixel are already multiplied by its opacity.
+			dst[x] = linear[max(int(all[4*x])-int(part[4*x]), 0)]
+		}
+	}
+}
+
 // brightest returns a source for the largest of three channels.
 func brightest(channels [3]source) source {
 	return func(y int, dst []float32) {
@@ -213,31 +243,38 @@ func brightest(channels [3]source) source {
 	}
 }
 
-// Render returns the picture of the lit screen. Both pictures must have the same
-// size, and transparent areas count as black. A picture of 20 megapixels needs
-// about 1 GB of memory.
-func Render(ctx context.Context, design, light image.Image, o Options) (*image.RGBA, error) {
-	picture, _, err := RenderWhole(ctx, design, light, o)
+// Render returns the picture of the lit screen. A picture of 20 megapixels needs about
+// 1 GB of memory.
+func Render(ctx context.Context, pictures Pictures, o Options) (*image.RGBA, error) {
+	picture, _, err := RenderWhole(ctx, pictures, o)
 	return picture, err
 }
 
 // RenderWhole does the same as Render, and it also returns what RenderPart needs to
 // render parts of the same picture at other resolutions.
-func RenderWhole(ctx context.Context, design, light image.Image, o Options) (*image.RGBA, *Surroundings, error) {
-	size := design.Bounds().Size()
-	return renderArea(ctx, design, light, o, size, image.Rectangle{Max: size}, image.Rectangle{Max: size}, nil)
+func RenderWhole(ctx context.Context, pictures Pictures, o Options) (*image.RGBA, *Surroundings, error) {
+	size := pictures.Design.Bounds().Size()
+	return renderArea(ctx, pictures, o, size, image.Rectangle{Max: size}, image.Rectangle{Max: size}, nil)
 }
 
 // renderArea renders the pixels of a picture that are in bounds. The picture has the size
-// whole, and design and light show the pixels in area. If around is nil, area must be the
+// whole, and pictures show the pixels in area. If around is nil, area must be the
 // whole picture, and renderArea computes the surroundings.
-func renderArea(ctx context.Context, design, light image.Image, o Options, whole image.Point, area, bounds image.Rectangle, around *Surroundings) (*image.RGBA, *Surroundings, error) {
+func renderArea(ctx context.Context, pictures Pictures, o Options, whole image.Point, area, bounds image.Rectangle, around *Surroundings) (*image.RGBA, *Surroundings, error) {
 	if err := o.Validate(); err != nil {
 		return nil, nil, err
 	}
-	w, h := design.Bounds().Dx(), design.Bounds().Dy()
-	if light.Bounds().Dx() != w || light.Bounds().Dy() != h {
-		return nil, nil, fmt.Errorf("the design has %dx%d pixels, but its light has %dx%d", w, h, light.Bounds().Dx(), light.Bounds().Dy())
+	w, h := pictures.Design.Bounds().Dx(), pictures.Design.Bounds().Dy()
+	if size := pictures.Light.Bounds().Size(); size != image.Pt(w, h) {
+		return nil, nil, fmt.Errorf("the design has %dx%d pixels, but its light has %dx%d", w, h, size.X, size.Y)
+	}
+	if o.Background > 0 {
+		if pictures.Parts == nil {
+			return nil, nil, errors.New("a background that gives off light needs a picture of the parts without the background")
+		}
+		if size := pictures.Parts.Bounds().Size(); size != image.Pt(w, h) {
+			return nil, nil, fmt.Errorf("the design has %dx%d pixels, but the picture of its parts has %dx%d", w, h, size.X, size.Y)
+		}
 	}
 	if w == 0 || h == 0 {
 		return nil, nil, errors.New("the pictures are empty")
@@ -254,9 +291,15 @@ func renderArea(ctx context.Context, design, light image.Image, o Options, whole
 		bounds:    bounds,
 		around:    around,
 	}
-	shapes, lit := overBlack(design), overBlack(light)
+	shapes, lit := overBlack(pictures.Design), overBlack(pictures.Light)
 	for c := range 3 {
 		r.design[c], r.light[c] = channel(shapes, c), channel(lit, c)
+	}
+	if o.Background > 0 {
+		parts := overBlack(pictures.Parts)
+		for c := range 3 {
+			r.background[c] = rest(shapes, parts, c)
+		}
 	}
 	r.emit()
 	r.tube()
@@ -279,6 +322,9 @@ type renderer struct {
 	// scale is the size of a pixel at 300 DPI, in pixels.
 	scale         float64
 	design, light [3]source
+	// background is the light of the visible background at full strength. It is nil if
+	// the background gives off no light.
+	background [3]source
 	// whole is the size of the whole picture. The renderer computes the pixels in area,
 	// and those in bounds are correct. The others lack light from outside of the area.
 	whole        image.Point
@@ -554,9 +600,9 @@ func (r *renderer) emit() {
 	// than their color has.
 	soft := r.shrink(r.w, r.h, brightness, 1)
 	r.gauss(soft, r.scratch, 1.2*r.scale)
-	ambient := 0.11 * float32(r.o.Ambient)
+	ambient, background := 0.11*float32(r.o.Ambient), float32(r.o.Background)
 	r.rows(r.h, func() func(int) {
-		bright, near, bulbs, gains, lamp, shapes, own := r.line(), r.line(), r.line(), r.line(), r.line(), r.line(), r.line()
+		bright, near, bulbs, gains, lamp, shapes, own, behind := r.line(), r.line(), r.line(), r.line(), r.line(), r.line(), r.line(), r.line()
 		return func(y int) {
 			brightness(y, bright)
 			lamps(y, lamp)
@@ -571,8 +617,13 @@ func (r *renderer) emit() {
 			for c := range 3 {
 				r.design[c](y, shapes)
 				r.light[c](y, own)
+				if background > 0 {
+					r.background[c](y, behind)
+				}
 				for x := range shapes {
-					r.picture[c].row(y)[x] += bright[x] + ambient*max(shapes[x]-own[x], 0)
+					// The glow is complete, so this light does not add to it.
+					back := background * behind[x]
+					r.picture[c].row(y)[x] += bright[x] + gains[x]*back + ambient*max(shapes[x]-own[x]-back, 0)
 				}
 			}
 		}

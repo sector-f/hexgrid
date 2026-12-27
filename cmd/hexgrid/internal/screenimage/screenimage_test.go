@@ -56,6 +56,17 @@ func TestRender(t *testing.T) {
 	if _, err := Render(t.Context(), design, []byte("text"), o); err == nil || !strings.Contains(err.Error(), "draw the light") {
 		t.Errorf("a broken light gave the error %v, want one that names the light", err)
 	}
+	// The rectangle is the background of a design in this SVG, so it can give off light.
+	lit := o
+	lit.Background = 1
+	design = []byte(start + `<g id="background-fill" ><rect width="1000" height="2000" fill="#333"/></g></svg>`)
+	brighter, err := Render(t.Context(), design, light, lit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before, after := picture.RGBAAt(37, 75).G, brighter.RGBAAt(37, 75).G; after <= before {
+		t.Errorf("the light of the background changes the brightness from %d to %d", before, after)
+	}
 	o.DPI = 80
 	if _, err := Render(t.Context(), design, light, o); err == nil {
 		t.Error("Render accepted invalid options")

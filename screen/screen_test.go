@@ -44,7 +44,7 @@ func plainOptions(dpi int) Options {
 func render(t *testing.T, o Options) *image.RGBA {
 	t.Helper()
 	design, light := testPictures(o.DPI)
-	picture, err := Render(t.Context(), design, light, o)
+	picture, err := Render(t.Context(), Pictures{Design: design, Light: light}, o)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestAmbientBesideLamp(t *testing.T) {
 		design, light := testPictures(dpi)
 		draw.Draw(design, beside, image.NewUniform(gray), image.Point{}, draw.Src)
 		draw.Draw(design, far, image.NewUniform(gray), image.Point{}, draw.Src)
-		picture, err := Render(t.Context(), design, light, o)
+		picture, err := Render(t.Context(), Pictures{Design: design, Light: light}, o)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -155,6 +155,64 @@ func TestAmbientBesideLamp(t *testing.T) {
 	}
 	if got, want := bright.RGBAAt(inLamp.X, inLamp.Y), dark.RGBAAt(inLamp.X, inLamp.Y); got != want {
 		t.Errorf("the light of the room changes the lamp from %v to %v", want, got)
+	}
+}
+
+// onBackground returns the design of testPictures on a green background, its light, and its
+// parts without the background.
+func onBackground(dpi int) Pictures {
+	design, light := testPictures(dpi)
+	parts := image.NewRGBA(design.Rect)
+	for i := 0; i < len(design.Pix); i += 4 {
+		if design.Pix[i]|design.Pix[i+1]|design.Pix[i+2] == 0 {
+			copy(design.Pix[i:], []uint8{6, 69, 43, 255})
+		} else {
+			copy(parts.Pix[i:i+4], design.Pix[i:])
+		}
+	}
+	return Pictures{Design: design, Light: light, Parts: parts}
+}
+
+func TestBackground(t *testing.T) {
+	const dpi = 150
+	pictures := onBackground(dpi)
+	draws := func(background, ambient float64) *image.RGBA {
+		o := plainOptions(dpi)
+		o.Background, o.Ambient, o.Reflection, o.Blur = background, ambient, 0, 0
+		picture, err := Render(t.Context(), pictures, o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return picture
+	}
+	dark, half, full := draws(0, 0), draws(0.5, 0), draws(1, 0)
+	at := func(p *image.RGBA, x, y float64) color.RGBA { return pixel(p, dpi, x, y) }
+	if a, b, c := at(dark, 1.3, 1.5).G, at(half, 1.3, 1.5).G, at(full, 1.3, 1.5).G; a >= b || b >= c {
+		t.Errorf("the background has the green values %d, %d, and %d at 0, 0.5, and 1, want them to rise", a, b, c)
+	}
+	if got := at(half, 1.3, 1.5); max(int(got.G)-69, 69-int(got.G)) > 15 {
+		t.Errorf("the background has the color %v at 0.5, want a green value near 69", got)
+	}
+	// The lamp and the part without power cover the background.
+	for name, p := range map[string][2]float64{"lamp": {0.6, 1}, "part without power": {1.7, 1.7}} {
+		if got, want := at(full, p[0], p[1]), at(dark, p[0], p[1]); got != want {
+			t.Errorf("the light of the background changes the %s from %v to %v", name, want, got)
+		}
+	}
+	// A background that is fully lit reflects nothing.
+	if got, want := at(draws(1, 5), 1.3, 1.5), at(full, 1.3, 1.5); got != want {
+		t.Errorf("the light of the room changes the fully lit background from %v to %v", want, got)
+	}
+
+	o := plainOptions(dpi)
+	o.Background = 0.5
+	pictures.Parts = nil
+	if _, err := Render(t.Context(), pictures, o); err == nil {
+		t.Error("Render accepted a lit background without a picture of the parts")
+	}
+	pictures.Parts = image.NewRGBA(image.Rect(0, 0, 10, 10))
+	if _, err := Render(t.Context(), pictures, o); err == nil {
+		t.Error("Render accepted a picture of the parts with another size")
 	}
 }
 
@@ -174,14 +232,14 @@ func TestReflection(t *testing.T) {
 				lamp := image.Rect(dpi*9/10, dpi*9/10, dpi*11/10, dpi*11/10)
 				draw.Draw(picture, lamp, image.NewUniform(gray), image.Point{}, draw.Src)
 			}
-			with, err := Render(t.Context(), design, light, o)
+			with, err := Render(t.Context(), Pictures{Design: design, Light: light}, o)
 			if err != nil {
 				t.Fatal(err)
 			}
 			// The reflections of the room depend on the strength, so the picture to
 			// compare with has the reflection of the screen outside the picture.
 			o.ReflectionDistance = 5
-			without, err := Render(t.Context(), design, light, o)
+			without, err := Render(t.Context(), Pictures{Design: design, Light: light}, o)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -217,7 +275,7 @@ func TestAberration(t *testing.T) {
 			draw.Draw(picture, image.Rect(x, 100, x+2, 200), image.White, image.Point{}, draw.Src)
 		}
 	}
-	picture, err := Render(t.Context(), design, light, o)
+	picture, err := Render(t.Context(), Pictures{Design: design, Light: light}, o)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -282,19 +340,19 @@ func TestRenderErrors(t *testing.T) {
 	design, light := testPictures(75)
 	o := DefaultOptions()
 	o.DPI = 75
-	if _, err := Render(t.Context(), design, image.NewRGBA(image.Rect(0, 0, 10, 10)), o); err == nil {
+	if _, err := Render(t.Context(), Pictures{Design: design, Light: image.NewRGBA(image.Rect(0, 0, 10, 10))}, o); err == nil {
 		t.Error("Render accepted pictures of different sizes")
 	}
-	if _, err := Render(t.Context(), image.NewRGBA(image.Rectangle{}), image.NewRGBA(image.Rectangle{}), o); err == nil {
+	if _, err := Render(t.Context(), Pictures{Design: image.NewRGBA(image.Rectangle{}), Light: image.NewRGBA(image.Rectangle{})}, o); err == nil {
 		t.Error("Render accepted empty pictures")
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := Render(ctx, design, light, o); !errors.Is(err, context.Canceled) {
+	if _, err := Render(ctx, Pictures{Design: design, Light: light}, o); !errors.Is(err, context.Canceled) {
 		t.Errorf("Render returned the error %v after its context was canceled", err)
 	}
 	// A transparent, tiny picture must not fail.
-	if _, err := Render(t.Context(), image.NewNRGBA(image.Rect(0, 0, 3, 1)), image.NewNRGBA(image.Rect(0, 0, 3, 1)), o); err != nil {
+	if _, err := Render(t.Context(), Pictures{Design: image.NewNRGBA(image.Rect(0, 0, 3, 1)), Light: image.NewNRGBA(image.Rect(0, 0, 3, 1))}, o); err != nil {
 		t.Errorf("a tiny picture: %v", err)
 	}
 }
@@ -307,6 +365,7 @@ func TestValidate(t *testing.T) {
 		"negative glow": func(o *Options) { o.Glow = -1 },
 		"NaN blur":      func(o *Options) { o.Blur = math.NaN() },
 		"size of 101":   func(o *Options) { o.LineSize = 101 },
+		"background 2":  func(o *Options) { o.Background = 2 },
 		"spill of 2":    func(o *Options) { o.Spill = 2 },
 		"angle of 361":  func(o *Options) { o.ReflectionAngle = 361 },
 		"narrow pitch":  func(o *Options) { o.ScanLines, o.ScanLinePitch = 0.5, 0.001 },

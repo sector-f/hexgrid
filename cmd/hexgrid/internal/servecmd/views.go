@@ -148,8 +148,8 @@ func (v viewOptions) validate() error {
 }
 
 // maxPreviewDrawings is how much memory the server uses to remember the pixels of the
-// designs of the last previews. The two drawings of a preview need up to 20 MB, and those of
-// a part need a similar amount.
+// designs of the last previews. The two or three drawings of a preview need up to 30 MB, and
+// those of a part need a similar amount.
 const maxPreviewDrawings = 100_000_000
 
 var previewDrawings = screenimage.Cache{MaxBytes: maxPreviewDrawings}

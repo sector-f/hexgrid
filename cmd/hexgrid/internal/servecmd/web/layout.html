@@ -167,8 +167,9 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="fields">
           {{template "lightOnlyField"}}
           {{template "lightFields" .}}
+          {{template "backgroundLightField"}}
         </div>
-        <div class="hint">{{template "lightHint"}}</div>
+        <div class="hint">{{template "lightHint"}} {{template "backgroundLightHint"}}</div>
         </section>
         {{- template "screenSettings"}}
         </div>

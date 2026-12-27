@@ -9,7 +9,7 @@ import (
 
 // crop returns the pixels of an area with bounds that start at 0, as a caller of
 // RenderPart passes them.
-func crop(picture *image.RGBA, area image.Rectangle) *image.RGBA {
+func crop(picture image.Image, area image.Rectangle) *image.RGBA {
 	result := image.NewRGBA(image.Rectangle{Max: area.Size()})
 	draw.Draw(result, result.Rect, picture, area.Min, draw.Src)
 	return result
@@ -36,7 +36,8 @@ func difference(part, whole *image.RGBA) (mean float64, largest int) {
 // the surroundings from the same resolution and from a lower one.
 func TestRenderPart(t *testing.T) {
 	for name, change := range map[string]func(o *Options){
-		"default": func(*Options) {},
+		"default":    func(*Options) {},
+		"background": func(o *Options) { o.Background = 0.6 },
 		"faults": func(o *Options) {
 			o.Aberration, o.ScanLines, o.ScanLinePitch, o.Blur, o.LineSize = 0.06, 0.6, 0.04, 0.01, 0
 		},
@@ -48,14 +49,13 @@ func TestRenderPart(t *testing.T) {
 			o := DefaultOptions()
 			change(&o)
 			o.DPI = dpi
-			design, light := testPictures(dpi)
-			whole, exact, err := RenderWhole(t.Context(), design, light, o)
+			pictures := onBackground(dpi)
+			whole, exact, err := RenderWhole(t.Context(), pictures, o)
 			if err != nil {
 				t.Fatal(err)
 			}
 			o.DPI = 150
-			smallDesign, smallLight := testPictures(150)
-			_, coarse, err := RenderWhole(t.Context(), smallDesign, smallLight, o)
+			_, coarse, err := RenderWhole(t.Context(), onBackground(150), o)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -74,7 +74,7 @@ func TestRenderPart(t *testing.T) {
 					most   int
 				}{"the same": {exact, 0.01, 2}, "a lower": {coarse, 1.5, 255}} {
 					area := test.around.Area(part)
-					picture, err := test.around.RenderPart(t.Context(), crop(design, area), crop(light, area), part)
+					picture, err := test.around.RenderPart(t.Context(), Pictures{Design: crop(pictures.Design, area), Light: crop(pictures.Light, area), Parts: crop(pictures.Parts, area)}, part)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -94,7 +94,7 @@ func TestRenderPartErrors(t *testing.T) {
 	o := DefaultOptions()
 	o.DPI = 75
 	design, light := testPictures(75)
-	_, around, err := RenderWhole(t.Context(), design, light, o)
+	_, around, err := RenderWhole(t.Context(), Pictures{Design: design, Light: light}, o)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestRenderPartErrors(t *testing.T) {
 		"an invalid resolution":       {160, whole, image.Rect(0, 0, 300, 300)},
 		"a picture of the wrong size": {150, whole, image.Rect(100, 100, 110, 110)},
 	} {
-		if _, err := around.RenderPart(t.Context(), design, light, part); err == nil {
+		if _, err := around.RenderPart(t.Context(), Pictures{Design: design, Light: light}, part); err == nil {
 			t.Errorf("RenderPart accepted %s", name)
 		}
 	}

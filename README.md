@@ -240,7 +240,7 @@ The trace starts at the first component, runs east to `(2, 0)`, turns, and runs 
 
 ### Render the light of a scene
 
-`hexgrid.RenderLight` returns a second SVG of the same scene, which shows only the light that its parts give off, on black. The [`screen`](screen) package combines it with the SVG from `hexgrid.Render` to make a picture of the design as a lit screen behind glass. Its `Render` function takes images, so first convert both SVGs to pixels. The [`hexgrid screen`](cmd/hexgrid/README.md#hexgrid-screen) subcommand does both steps.
+`hexgrid.RenderLight` returns a second SVG of the same scene, which shows only the light that its parts give off, on black. The [`screen`](screen) package combines it with the SVG from `hexgrid.Render` to make a picture of the design as a lit screen behind glass. Its `Render` function takes images, so first convert both SVGs to pixels. If you want the background to give off light, the function also needs a picture of the design without its background. The [`hexgrid screen`](cmd/hexgrid/README.md#hexgrid-screen) subcommand does both steps.
 
 The `Dimming` field of a component, a trace, or a region sets how much of its light it lacks, from 0 for a fully lit part to 1 for a dark one. It has no effect on `hexgrid.Render`. Only the `console`, `city`, `kowloon`, `breakout`, `stack`, `core`, `rupture`, `containment`, and `collision` generators set it. The parts of the other generators are all fully lit.
 

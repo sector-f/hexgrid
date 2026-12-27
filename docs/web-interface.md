@@ -54,7 +54,7 @@ Use the switch above the preview to choose what the preview shows. Choose **Flat
 In the **Screen** group, work from the top down:
 
 1. Choose a **look**. For example, choose Clean to see only the glow. Choose Old CRT to add scan lines and separated colors.
-2. Set the **brightness of the parts**. A picture looks more realistic if a few parts are bright and most parts are dim. To see only the light that the parts give off, turn on *Preview only the light*. The preview then leaves out the glow and the glass.
+2. Set the **brightness of the parts**. A picture looks more realistic if a few parts are bright and most parts are dim. If the background has a color that you want to see, such as the green of a circuit board, increase **Background light**. A value of about 0.5 looks similar to the flat drawing. To see only the light that the parts give off, turn on *Preview only the light*. The preview then leaves out the glow and the glass.
 3. Fine-tune the glow, the picture tube, and the glass. Zoom in to judge the small effects.
 
 The glow settings in the Color group change only the flat drawing. The screen preview calculates its own glow from the brightness of the parts.

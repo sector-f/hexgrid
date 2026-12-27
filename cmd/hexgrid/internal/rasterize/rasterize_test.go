@@ -2,6 +2,7 @@ package rasterize
 
 import (
 	"context"
+	"encoding/xml"
 	"errors"
 	"image"
 	"image/color"
@@ -105,6 +106,34 @@ func TestWithoutGlow(t *testing.T) {
 	}
 	if strings.Contains(string(WithoutGlow([]byte(svg))), attribute) {
 		t.Error("WithoutGlow left a glow in the design")
+	}
+}
+
+// TestWithoutBackground checks that WithoutBackground removes the background and the opaque
+// tiles of a design, and that it keeps the tiles that are light.
+func TestWithoutBackground(t *testing.T) {
+	const fill, tiles = `id="background-fill"`, `id="background-tiles"`
+	for style, keepsTiles := range map[string]bool{
+		genopts.BackgroundTilesMosaic: false, genopts.BackgroundTilesRegions: false,
+		genopts.BackgroundTilesShield: true, genopts.BackgroundTilesHolo: true,
+	} {
+		o := console.DefaultOptions()
+		o.Seed = new(int64(4))
+		o.Background, o.BackgroundTiles = "#06452b", style
+		svg, err := console.Generate(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(svg, fill) || !strings.Contains(svg, tiles) {
+			t.Fatalf("%s: the design has no background or no tiles", style)
+		}
+		rest := string(WithoutBackground([]byte(svg)))
+		if strings.Contains(rest, fill) || strings.Contains(rest, tiles) != keepsTiles {
+			t.Errorf("%s: the result has a background: %t, and it has tiles: %t, want tiles: %t", style, strings.Contains(rest, fill), strings.Contains(rest, tiles), keepsTiles)
+		}
+		if err := xml.Unmarshal([]byte(rest), new(struct{})); err != nil {
+			t.Errorf("%s: the result is not valid XML: %v", style, err)
+		}
 	}
 }
 

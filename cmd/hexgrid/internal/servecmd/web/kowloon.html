@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on buildings{{end}}
 {{define "accentGlowLabel"}}Enable glow on signs, lamps, and everything else that is lit{{end}}
 
-{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The number that you enter applies to the brightest parts of each kind. The other parts of that kind are darker. Some signs and letters look almost burnt out. The Scenery setting applies to the stalls, vans, boats, trains, landmarks, and the furniture in the cutaway. The Details setting applies to the pipes, balconies, aerials, and dark windows. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The number that you enter applies to the brightest parts of each kind. The other parts of that kind are darker. Some signs and letters look almost burnt out. The Scenery setting applies to the stalls, vans, boats, trains, landmarks, and the furniture in the cutaway. The Details setting applies to the pipes, balconies, aerials, and dark windows. The Tiles setting has an effect only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signs" "Signs" 0 1 0.05)}}
           {{template "numberField" (number "Light.Windows" "Lit windows" 0 1 0.05)}}

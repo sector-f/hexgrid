@@ -103,7 +103,7 @@ func TestPreviewStore(t *testing.T) {
 	picture := image.NewRGBA(image.Rect(0, 0, 8, 8))
 	o := screen.DefaultOptions()
 	o.DPI = 75
-	_, around, err := screen.RenderWhole(t.Context(), picture, picture, o)
+	_, around, err := screen.RenderWhole(t.Context(), screen.Pictures{Design: picture, Light: picture}, o)
 	if err != nil {
 		t.Fatal(err)
 	}

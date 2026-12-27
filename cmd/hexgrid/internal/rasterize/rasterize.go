@@ -31,6 +31,11 @@ const (
 // glowFilter matches the attribute that turns on a glow in an SVG of hexgrid.
 var glowFilter = regexp.MustCompile(` filter="url\(#[^"]*glow\)"`)
 
+// background matches the background of a design and its opaque tiles. The tiles of the
+// styles shield and holo have an opacity instead. They are lit parts in front of the
+// background.
+var background = regexp.MustCompile(`(?s)<g id="background-(?:fill"|tiles" stroke="none") ?>.*?</g>`)
+
 // metadata matches the metadata of an SVG, which draws nothing.
 var metadata = regexp.MustCompile(`(?s)<metadata\b.*?</metadata>`)
 
@@ -44,6 +49,12 @@ func WithoutMetadata(svg []byte) []byte {
 // draw.
 func WithoutGlow(svg []byte) []byte {
 	return glowFilter.ReplaceAll(svg, nil)
+}
+
+// WithoutBackground returns svg without its background and without the tiles that cover the
+// background. These areas are transparent in the result.
+func WithoutBackground(svg []byte) []byte {
+	return background.ReplaceAll(svg, nil)
 }
 
 // CheckSize returns an error if a picture of the given size, which is in inches, has

@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on the board{{end}}
 {{define "accentGlowLabel"}}Enable glow on signals{{end}}
 
-{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the branches, the cells of filled chips, and the scattered hexagons. The design has filled chips, rings, and scattered hexagons only if you turn them on under Shape. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the branches.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the branches, the cells of filled chips, and the scattered hexagons. The design has filled chips, rings, and scattered hexagons only if you turn them on under Shape. The Tiles setting has an effect only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the branches.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
           {{template "numberField" (number "Light.Traces" "Other traces" 0 1 0.05)}}

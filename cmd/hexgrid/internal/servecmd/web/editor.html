@@ -425,8 +425,8 @@
         {{- template "screenLooks" .}}
         <section class="section">
         <div class="section-title">Light</div>
-        <div class="fields">{{template "lightOnlyField"}}</div>
-        <div class="hint">You can set the brightness of a layer under Layers and the brightness of the tiles under Backdrop. To set the brightness of single components and traces, select them and set Brightness above the canvas.</div>
+        <div class="fields">{{template "lightOnlyField"}}{{template "backgroundLightField"}}</div>
+        <div class="hint">You can set the brightness of a layer under Layers and the brightness of the tiles under Backdrop. To set the brightness of single components and traces, select them and set Brightness above the canvas. {{template "backgroundLightHint"}}</div>
         </section>
         {{- template "screenSettings"}}
         </div>

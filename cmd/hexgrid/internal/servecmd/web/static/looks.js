@@ -10,8 +10,9 @@ export function createLooks({ inputs, chosen }) {
   const box = document.getElementById('screenLooks');
   if (!box) return { sync() {} };
   const looks = JSON.parse(document.getElementById('screenLookData').textContent);
-  // The pattern number belongs to the picture instead of the look.
-  const own = inputs.filter(input => input.name !== 'Screen.Seed');
+  // The pattern number and the light of the background belong to the picture instead of the
+  // look.
+  const own = inputs.filter(input => !['Screen.Seed', 'Screen.Background'].includes(input.name));
   const buttons = [...box.querySelectorAll('button')];
 
   buttons.forEach((button, i) => button.addEventListener('click', () => {

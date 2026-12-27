@@ -42,8 +42,10 @@ type Part struct {
 	Bounds image.Rectangle
 }
 
-// Area returns the pixels of the design and of its light that RenderPart needs for a
-// part. The area is larger than the part, because the light of a pixel reaches the
+// Options returns the settings of the picture.
+func (s *Surroundings) Options() Options { return s.o }
+
+// Area returns the pixels of the pictures that RenderPart needs for a part. The area is larger than the part, because the light of a pixel reaches the
 // pixels around it.
 func (s *Surroundings) Area(p Part) image.Rectangle {
 	// These lengths are in pixels at 300 DPI. Each blur reaches 3 standard deviations,
@@ -84,9 +86,9 @@ func leastCommonMultiple(a, b int) int {
 
 // RenderPart renders a part of a picture whose surroundings RenderWhole returned. The
 // result looks like the same part of the whole picture at the resolution of the part, but
-// RenderPart needs much less time and memory. design and light show the pixels in the
-// area that Area returns. The bounds of the result are those of the part.
-func (s *Surroundings) RenderPart(ctx context.Context, design, light image.Image, p Part) (*image.RGBA, error) {
+// RenderPart needs much less time and memory. The pictures show the pixels in the area
+// that Area returns. The bounds of the result are those of the part.
+func (s *Surroundings) RenderPart(ctx context.Context, pictures Pictures, p Part) (*image.RGBA, error) {
 	if p.Bounds.Empty() || !p.Bounds.In(image.Rectangle{Max: p.Whole}) {
 		return nil, fmt.Errorf("the part %v is not inside the picture of %dx%d pixels", p.Bounds, p.Whole.X, p.Whole.Y)
 	}
@@ -96,9 +98,9 @@ func (s *Surroundings) RenderPart(ctx context.Context, design, light image.Image
 		return nil, err
 	}
 	area := s.Area(p)
-	if size := design.Bounds().Size(); size != area.Size() {
+	if size := pictures.Design.Bounds().Size(); size != area.Size() {
 		return nil, fmt.Errorf("the design has %dx%d pixels, but the part needs %dx%d", size.X, size.Y, area.Dx(), area.Dy())
 	}
-	picture, _, err := renderArea(ctx, design, light, o, p.Whole, area, p.Bounds, s)
+	picture, _, err := renderArea(ctx, pictures, o, p.Whole, area, p.Bounds, s)
 	return picture, err
 }

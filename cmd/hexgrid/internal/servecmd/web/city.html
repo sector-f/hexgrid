@@ -14,7 +14,7 @@
 {{define "baseGlowLabel"}}Enable glow on buildings{{end}}
 {{define "accentGlowLabel"}}Enable glow on highways and power lines{{end}}
 
-{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the buildings. A few buildings are almost dark. Lamps are the small solid hexagons on the walls and cables. The Ground setting applies to the cables, pipes, tanks, trees, and ponds. The tiles give off light only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the buildings. A few buildings are almost dark. Lamps are the small solid hexagons on the walls and cables. The Ground setting applies to the cables, pipes, tanks, trees, and ponds. The Tiles setting has an effect only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Windows" "Lit windows" 0 1 0.05)}}
           {{template "numberField" (number "Light.DarkWindows" "Dark windows" 0 1 0.05)}}

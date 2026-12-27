@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"slices"
 	"sync"
 
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/rasterize"
 	"github.com/sector-f/hexgrid/screen"
 )
 
@@ -25,48 +27,61 @@ func RenderWhole(ctx context.Context, cache *Cache, design, light []byte, o scre
 	if err := o.Validate(); err != nil {
 		return nil, nil, err
 	}
-	pictures, err := draw(design, light, func(svg []byte) (image.Image, error) {
+	pictures, err := draw(design, light, o, func(svg []byte) (image.Image, error) {
 		return cache.svg(ctx, svg, o.DPI)
 	})
 	if err != nil {
 		return nil, nil, err
 	}
-	return screen.RenderWhole(ctx, pictures[0], pictures[1], o)
+	return screen.RenderWhole(ctx, pictures, o)
 }
 
 // RenderPart renders a part of the picture that RenderWhole returned the surroundings
 // of, from the same SVGs.
 func RenderPart(ctx context.Context, cache *Cache, design, light []byte, around *screen.Surroundings, part screen.Part) (*image.RGBA, error) {
 	area := around.Area(part)
-	pictures, err := draw(design, light, func(svg []byte) (image.Image, error) {
+	pictures, err := draw(design, light, around.Options(), func(svg []byte) (image.Image, error) {
 		return cache.area(ctx, svg, part.Whole, area)
 	})
 	if err != nil {
 		return nil, err
 	}
-	return around.RenderPart(ctx, pictures[0], pictures[1], part)
+	return around.RenderPart(ctx, pictures, part)
 }
 
-// draw converts both SVGs to pixels at the same time. It leaves out their glows, because
-// the effect adds a glow of its own. If both conversions fail for the same reason, such as
-// a missing rsvg-convert, the error gives that reason once and names neither SVG.
-func draw(design, light []byte, convert func(svg []byte) (image.Image, error)) ([2]image.Image, error) {
-	var pictures [2]image.Image
-	var failures [2]error
+// draw converts the SVGs to the pictures that the effect needs, at the same time. It leaves
+// out their glows, because the effect adds a glow of its own. If all conversions fail for the
+// same reason, such as a missing rsvg-convert, the error gives that reason once and names
+// none of the SVGs.
+func draw(design, light []byte, o screen.Options, convert func(svg []byte) (image.Image, error)) (screen.Pictures, error) {
+	var pictures screen.Pictures
+	type conversion struct {
+		name    string
+		svg     []byte
+		picture *image.Image
+		err     error
+	}
+	conversions := []*conversion{
+		{name: "design", svg: design, picture: &pictures.Design},
+		{name: "light", svg: light, picture: &pictures.Light},
+	}
+	if o.Background > 0 {
+		conversions = append(conversions, &conversion{name: "parts", svg: rasterize.WithoutBackground(design), picture: &pictures.Parts})
+	}
 	var wait sync.WaitGroup
-	for i, svg := range [][]byte{design, light} {
-		wait.Go(func() {
-			pictures[i], failures[i] = convert(svg)
-		})
+	for _, c := range conversions {
+		wait.Go(func() { *c.picture, c.err = convert(c.svg) })
 	}
 	wait.Wait()
-	if failures[0] != nil && failures[1] != nil && failures[0].Error() == failures[1].Error() {
-		return pictures, failures[0]
+	first := conversions[0].err
+	if first != nil && !slices.ContainsFunc(conversions, func(c *conversion) bool { return c.err == nil || c.err.Error() != first.Error() }) {
+		return pictures, first
 	}
-	for i, name := range [...]string{"design", "light"} {
-		if failures[i] != nil {
-			failures[i] = fmt.Errorf("draw the %s: %w", name, failures[i])
+	var failures []error
+	for _, c := range conversions {
+		if c.err != nil {
+			failures = append(failures, fmt.Errorf("draw the %s: %w", c.name, c.err))
 		}
 	}
-	return pictures, errors.Join(failures[:]...)
+	return pictures, errors.Join(failures...)
 }

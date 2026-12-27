@@ -225,6 +225,10 @@ accentGlowLabel, which label the checkbox that enables the glow.
 
 {{define "lightOnlyField"}}<div class="field check-field"><input id="lightOnly" type="checkbox" autocomplete="off"><label for="lightOnly">Preview only the light</label></div>{{end}}
 
+{{/* backgroundLightField sets the light of the background. backgroundLightHint is the note about it. */}}
+{{define "backgroundLightField"}}{{template "numberField" (number "Screen.Background" "Background light" 0 1 0.05)}}{{end}}
+{{define "backgroundLightHint"}}Increase the background light to make the background give off light in its own color. The Mosaic and Regions background tiles then give off light too. A value of about 0.5 looks similar to the flat drawing. The preview of only the light does not show this light.{{end}}
+
 {{define "screenLooks"}}
         <section class="section">
         <div class="section-title">Look</div>
@@ -233,7 +237,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <button type="button" class="look" title="{{.Hint}}" aria-pressed="false">{{.Label}}</button>
           {{- end}}
         </div>
-        <div class="hint">When you choose a look, the page replaces the settings under Glow and exposure, Picture tube, and Glass and camera. The pattern number and the brightness of the parts stay the same.</div>
+        <div class="hint">When you choose a look, the page replaces the settings under Glow and exposure, Picture tube, and Glass and camera. The pattern number, the brightness of the parts, and the background light stay the same.</div>
         </section>{{end}}
 
 {{/* screenLookData sends the looks to static/looks.js. */}}
