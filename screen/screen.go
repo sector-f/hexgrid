@@ -73,8 +73,9 @@ type Options struct {
 	// Uneven is how much the brightness drifts across the picture, from 0 to 2.
 	Uneven float64
 
-	// Ambient is how much light of the room falls on the parts that give off no
-	// light.
+	// Ambient is how much light of the room falls on the design. It shows the parts
+	// that give off no light. A part that gives off light reflects less of it, and a
+	// fully lit part reflects none.
 	Ambient float64
 	// Reflection is the strength of the reflections on the glass.
 	Reflection float64
@@ -352,7 +353,6 @@ func (r *renderer) surround() *Surroundings {
 		return 0
 	})
 	s.panel = adjust(r.wide(panel, 30), func(_ int, v float32) float32 { return smooth(v, 0.2, 0.42) })
-	s.unlit = adjust(r.wide(coarseBrightness, 30), func(_ int, v float32) float32 { return 1 - smooth(v, 0.0005, 0.01) })
 	for c := range 3 {
 		s.haze[c] = adjust(r.wide(coarseLight[c], 80), func(i int, v float32) float32 { return 0.1 * v * s.panel.pix[i] })
 	}
@@ -456,7 +456,7 @@ func (r *renderer) emit() {
 	if first {
 		r.around = r.surround()
 	}
-	gain, unlit, bulb := r.fine(r.around.gain), r.fine(r.around.unlit), r.fine(r.around.bulb)
+	gain, bulb := r.fine(r.around.gain), r.fine(r.around.bulb)
 	var haze [3]source
 	for c := range 3 {
 		haze[c] = r.fine(r.around.haze[c])
@@ -550,19 +550,19 @@ func (r *renderer) emit() {
 	r.around.panel = nil
 
 	// The lines and the middles of the lamps are so bright that the photo shows
-	// them almost white. The parts without light still reflect the room.
+	// them almost white. The parts reflect the room as far as they give off less light
+	// than their color has.
 	soft := r.shrink(r.w, r.h, brightness, 1)
 	r.gauss(soft, r.scratch, 1.2*r.scale)
 	ambient := 0.11 * float32(r.o.Ambient)
 	r.rows(r.h, func() func(int) {
-		bright, near, bulbs, gains, lamp, dark, shapes := r.line(), r.line(), r.line(), r.line(), r.line(), r.line(), r.line()
+		bright, near, bulbs, gains, lamp, shapes, own := r.line(), r.line(), r.line(), r.line(), r.line(), r.line(), r.line()
 		return func(y int) {
 			brightness(y, bright)
 			lamps(y, lamp)
 			nearLamps(y, near)
 			bulb(y, bulbs)
 			gain(y, gains)
-			unlit(y, dark)
 			for x, v := range bright {
 				middle := min(max(1.15*bulbs[x], 0), 1)
 				middle *= middle
@@ -570,8 +570,9 @@ func (r *renderer) emit() {
 			}
 			for c := range 3 {
 				r.design[c](y, shapes)
+				r.light[c](y, own)
 				for x := range shapes {
-					r.picture[c].row(y)[x] += bright[x] + ambient*shapes[x]*dark[x]
+					r.picture[c].row(y)[x] += bright[x] + ambient*max(shapes[x]-own[x], 0)
 				}
 			}
 		}

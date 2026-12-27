@@ -129,6 +129,35 @@ func TestSettings(t *testing.T) {
 	}
 }
 
+// TestAmbientBesideLamp checks that a part without power is as visible beside a lamp as far
+// away from it, and that the light of the room does not change the lamp.
+func TestAmbientBesideLamp(t *testing.T) {
+	const dpi = 150
+	beside, far, inLamp := image.Rect(122, 140, 128, 160), image.Rect(250, 250, 256, 270), image.Pt(90, 150)
+	draws := func(ambient float64) *image.RGBA {
+		o := plainOptions(dpi)
+		o.Glow, o.Reflection, o.Blur, o.Ambient = 0, 0, 0, ambient
+		design, light := testPictures(dpi)
+		draw.Draw(design, beside, image.NewUniform(gray), image.Point{}, draw.Src)
+		draw.Draw(design, far, image.NewUniform(gray), image.Point{}, draw.Src)
+		picture, err := Render(t.Context(), design, light, o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return picture
+	}
+	dark, bright := draws(0), draws(4)
+	added := func(p image.Point) float64 {
+		return float64(linear[brightnessOf(bright.RGBAAt(p.X, p.Y))] - linear[brightnessOf(dark.RGBAAt(p.X, p.Y))])
+	}
+	if near, away := added(beside.Min.Add(image.Pt(3, 10))), added(far.Min.Add(image.Pt(3, 10))); away <= 0 || math.Abs(near-away) > 0.2*away {
+		t.Errorf("the room adds %.4f to a part beside the lamp and %.4f to one far away, want the same", near, away)
+	}
+	if got, want := bright.RGBAAt(inLamp.X, inLamp.Y), dark.RGBAAt(inLamp.X, inLamp.Y); got != want {
+		t.Errorf("the light of the room changes the lamp from %v to %v", want, got)
+	}
+}
+
 // TestReflection checks that the reflection of a lamp lies where the angle and the
 // distance put it, at every resolution.
 func TestReflection(t *testing.T) {

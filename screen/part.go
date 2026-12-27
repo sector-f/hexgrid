@@ -14,10 +14,9 @@ import (
 type Surroundings struct {
 	// o holds the settings of the picture.
 	o Options
-	// gain is how bright the screen is, unlit is 1 in the areas that give off no light,
-	// bulb is the light around each point, and large is 1 on the shapes that are too
-	// large to look like lines.
-	gain, unlit, bulb, large *plane
+	// gain is how bright the screen is, bulb is the light around each point, and large is
+	// 1 on the shapes that are too large to look like lines.
+	gain, bulb, large *plane
 	// panel is 1 in the areas that give off light. Only emit uses it.
 	panel *plane
 	// haze is the faint light between the lit parts, and far is the wide glow.
@@ -29,7 +28,7 @@ type Surroundings struct {
 
 // Bytes returns the size of the surroundings in memory.
 func (s *Surroundings) Bytes() int {
-	const planes = 13
+	const planes = 12
 	return planes * 4 * len(s.gain.pix)
 }
 
