@@ -45,7 +45,7 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 	flags.Float64Var(&o.Exposure, "exposure", o.Exposure, "Brightness of the lit parts.")
 	flags.Float64Var(&o.Uneven, "uneven", o.Uneven, "How much the brightness drifts across the picture, from 0 to 2.")
 
-	flags.Float64Var(&o.Background, "background", o.Background, "Light that the background gives off, from 0 to 1. The mosaic and regions tiles belong to the background.")
+	flags.Float64Var(&o.Background, "background", o.Background, "Light that the background gives off, from 0 to 1. The background grid and the mosaic and regions tiles belong to the background.")
 	flags.Float64Var(&o.Ambient, "ambient", o.Ambient, "Light of the room, which shows the parts that give off little or no light.")
 	flags.Float64Var(&o.Reflection, "reflection", o.Reflection, "Strength of the reflections on the glass.")
 	flags.Float64Var(&o.ReflectionAngle, "reflection-angle", o.ReflectionAngle, "Direction in which the glass shifts the reflection of the screen, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is down.")

@@ -37,7 +37,7 @@ type Pictures struct {
 	// Light shows the light that the parts of the design give off.
 	Light image.Image
 	// Parts shows the design without its background, which is transparent. The
-	// background is what Design shows in addition to Parts. The effect needs Parts only
+	// background is what Design shows in addition to Parts, so it can include a grid. The effect needs Parts only
 	// if Options.Background is not zero.
 	Parts image.Image
 }

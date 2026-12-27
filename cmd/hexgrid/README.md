@@ -641,7 +641,7 @@ These flags set the light, the glass, and the camera:
 | `--all-lines` | `false` | Makes every solid shape look like a line. `--line-size` then has no effect. |
 | `--exposure` | `1` | Brightness of the lit parts. The brightest parts turn white. |
 | `--uneven` | `1` | How much the brightness drifts across the picture, from 0 to 2. |
-| `--background` | `0` | Light that the background gives off in its own color, from 0 to 1. The mosaic and regions tiles belong to the background. A value of about `0.5` looks similar to the flat design. |
+| `--background` | `0` | Light that the background gives off in its own color, from 0 to 1. The background grid and the mosaic and regions tiles belong to the background. A value of about `0.5` looks similar to the flat design. |
 | `--ambient` | `1` | Light of the room, which shows the parts that give off little or no light, such as the background, the grid, and the frame. |
 | `--reflection` | `1` | Strength of the reflections on the glass. One is a second, faint picture of the screen, and the other is a sheen from the room. |
 | `--reflection-angle` | `55` | Direction in which the glass shifts the second picture, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is down. |
@@ -767,7 +767,7 @@ The screen preview shows how much light each part of the drawing gives off. The 
 - **Components and traces:** Select items with the Select tool and set their Brightness in the toolbar. To set the brightness of new items, use the same setting of the Component and Trace tools. The renderer gives a label the same brightness as its component.
 - **Layers:** Set the brightness of a layer under Layers. The renderer multiplies the brightness of everything on the layer by this number.
 - **Tiles:** Set the brightness of the tiles under Backdrop. The renderer multiplies the brightness of every region of an imported design by this number. This setting affects only the Shield and Holo background tiles.
-- **Background:** Set the background light under Screen. The Mosaic and Regions background tiles have the same brightness as the background.
+- **Background:** Set the background light under Screen. The background grid and the Mosaic and Regions background tiles have the same brightness as the background.
 
 The brightness does not change how the flat drawing looks when you export it. The SVG still records the brightness and the settings under Screen. The editor restores them when you open the file.
 

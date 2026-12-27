@@ -227,7 +227,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
 
 {{/* backgroundLightField sets the light of the background. backgroundLightHint is the note about it. */}}
 {{define "backgroundLightField"}}{{template "numberField" (number "Screen.Background" "Background light" 0 1 0.05)}}{{end}}
-{{define "backgroundLightHint"}}Increase the background light to make the background give off light in its own color. The Mosaic and Regions background tiles then give off light too. A value of about 0.5 looks similar to the flat drawing. The preview of only the light does not show this light.{{end}}
+{{define "backgroundLightHint"}}Increase the background light to make the background give off light in its own color. The background grid and the Mosaic and Regions background tiles then give off light too. A value of about 0.5 looks similar to the flat drawing. The preview of only the light does not show this light.{{end}}
 
 {{define "screenLooks"}}
         <section class="section">
@@ -282,7 +282,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "Screen.Grime" "Grime" 0 2 0.1)}}
           {{template "numberField" (number "Screen.Grain" "Camera grain" 0 100 0.1 4)}}
         </div>
-        <div class="hint">Increase the light of the room to see the parts that give off little or no light, such as the grid and the frame. The glass reflects a second, faint copy of the picture beside the first one. Set the reflection angle to 0 to move the copy to the right. Set it to 90 to move the copy down. Increase Reflections to see the copy more clearly.</div>
+        <div class="hint">Increase the light of the room to see the parts that give off little or no light, such as the frame. The glass reflects a second, faint copy of the picture beside the first one. Set the reflection angle to 0 to move the copy to the right. Set it to 90 to move the copy down. Increase Reflections to see the copy more clearly.</div>
         </section>{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option><option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}

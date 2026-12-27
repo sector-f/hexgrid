@@ -109,25 +109,28 @@ func TestWithoutGlow(t *testing.T) {
 	}
 }
 
-// TestWithoutBackground checks that WithoutBackground removes the background and the opaque
-// tiles of a design, and that it keeps the tiles that are light.
+// TestWithoutBackground checks that WithoutBackground removes the background, the grid, and
+// the opaque tiles of a design, and that it keeps the tiles that are light.
 func TestWithoutBackground(t *testing.T) {
-	const fill, tiles = `id="background-fill"`, `id="background-tiles"`
+	const fill, grid, tiles = `id="background-fill"`, `id="background-grid"`, `id="background-tiles"`
 	for style, keepsTiles := range map[string]bool{
 		genopts.BackgroundTilesMosaic: false, genopts.BackgroundTilesRegions: false,
 		genopts.BackgroundTilesShield: true, genopts.BackgroundTilesHolo: true,
 	} {
 		o := console.DefaultOptions()
 		o.Seed = new(int64(4))
-		o.Background, o.BackgroundTiles = "#06452b", style
+		o.Background, o.BackgroundTiles, o.ShowBackgroundGrid, o.GridColor = "#06452b", style, true, "#1f7a48"
 		svg, err := console.Generate(o)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(svg, fill) || !strings.Contains(svg, tiles) {
-			t.Fatalf("%s: the design has no background or no tiles", style)
+		if !strings.Contains(svg, fill) || !strings.Contains(svg, grid) || !strings.Contains(svg, tiles) {
+			t.Fatalf("%s: the design has no background, no grid, or no tiles", style)
 		}
 		rest := string(WithoutBackground([]byte(svg)))
+		if strings.Contains(rest, grid) {
+			t.Errorf("%s: the result has a grid", style)
+		}
 		if strings.Contains(rest, fill) || strings.Contains(rest, tiles) != keepsTiles {
 			t.Errorf("%s: the result has a background: %t, and it has tiles: %t, want tiles: %t", style, strings.Contains(rest, fill), strings.Contains(rest, tiles), keepsTiles)
 		}
