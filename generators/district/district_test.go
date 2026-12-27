@@ -161,7 +161,7 @@ func TestMapInvariants(t *testing.T) {
 func checkMapInvariants(t *testing.T, o Options, seed int64) {
 	t.Helper()
 	rng := rand.New(rand.NewSource(seed))
-	m, err := buildMap(t.Context(), o, rng)
+	m, err := buildMap(t.Context(), o, rng, rand.New(rand.NewSource(seed)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +260,9 @@ func TestAddStreetRunWithoutNodes(t *testing.T) {
 	noNodes := func(hexgrid.GridPosition) bool { return false }
 	run := []hexgrid.GridPosition{{Q: 0, R: 0}, {Q: 1, R: 0}, {Q: 2, R: 0}, {Q: 3, R: 0}}
 
-	b := newBuilder(DefaultOptions(), rand.New(rand.NewSource(1)))
+	// The avenues are fully lit, so the traces have no dimming.
+	lights := newLights(Light{Avenues: 1}, nil)
+	b := newBuilder(DefaultOptions(), rand.New(rand.NewSource(1)), lights)
 	b.addStreetRun(run, noNodes, 2)
 	if len(b.components) != 0 {
 		t.Errorf("addStreetRun placed %d components, want 0", len(b.components))
@@ -276,7 +278,7 @@ func TestAddStreetRunWithoutNodes(t *testing.T) {
 	}
 
 	// A run of one position has no length, so it gets no trace.
-	b = newBuilder(DefaultOptions(), rand.New(rand.NewSource(1)))
+	b = newBuilder(DefaultOptions(), rand.New(rand.NewSource(1)), lights)
 	b.addStreetRun(run[:1], noNodes, 1)
 	if len(b.traces) != 0 {
 		t.Errorf("a run of one position produced traces %+v, want none", b.traces)

@@ -39,6 +39,8 @@ type districtRequest struct {
 	// outlineWidths holds the outline widths, which the JSON form of Options
 	// leaves out when they are zero. options copies them into Options.
 	outlineWidths
+	// viewOptions adds the light view and the screen view to the page.
+	viewOptions
 	// TileDamage takes the place of the field of Options, which JSON leaves out
 	// when it is zero. options copies it into Options.
 	TileDamage float64
@@ -57,7 +59,7 @@ func defaultDistrictRequest() districtRequest { return newDistrictRequest(distri
 
 // newDistrictRequest returns the request that describes o.
 func newDistrictRequest(o district.Options) districtRequest {
-	request := districtRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage}
+	request := districtRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
 	request.Seed, request.SeedSet = seedText(o.Seed)
 	return request
 }
@@ -90,7 +92,7 @@ func handleDistrictGenerate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	serveScene(w, r, "district image", func(ctx context.Context) (hexgrid.Scene, error) {
+	serveView(w, r, "district image", request, request.viewOptions, func(ctx context.Context) (hexgrid.Scene, error) {
 		return district.GenerateScene(ctx, options)
 	})
 }

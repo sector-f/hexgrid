@@ -28,8 +28,9 @@ const (
 
 // builder accumulates the buildings and streets of all districts.
 type builder struct {
-	o   Options
-	rng *rand.Rand
+	o      Options
+	rng    *rand.Rand
+	lights *lights
 	// occupied holds every position that has a component or that a trace
 	// passes through. The lattice lines cross only at positions, so traces
 	// that never share a position never cross.
@@ -41,10 +42,11 @@ type builder struct {
 	traces     []hexgrid.GridTrace
 }
 
-func newBuilder(o Options, rng *rand.Rand) *builder {
+func newBuilder(o Options, rng *rand.Rand, lights *lights) *builder {
 	return &builder{
 		o:         o,
 		rng:       rng,
+		lights:    lights,
 		occupied:  make(map[hexgrid.GridPosition]bool),
 		footprint: make(map[hexgrid.GridPosition]hexgrid.GridPosition),
 	}
@@ -89,15 +91,16 @@ func (b *builder) canPlace(a area, p hexgrid.GridPosition, scale float64) bool {
 	return true
 }
 
-// addComponent places a component at p. The caller must check canPlace first.
-func (b *builder) addComponent(p hexgrid.GridPosition, style hexgrid.ComponentStyle, scale float64) {
+// addComponent places a component with the given brightness at p. The caller must check
+// canPlace first.
+func (b *builder) addComponent(p hexgrid.GridPosition, style hexgrid.ComponentStyle, scale, light float64) {
 	b.occupied[p] = true
 	if scale > largeScale {
 		for _, d := range latticepath.Directions {
 			b.footprint[p.Add(d)] = p
 		}
 	}
-	b.components = append(b.components, hexgrid.GridComponent{Position: p, Style: style, RadiusScale: scale})
+	b.components = append(b.components, hexgrid.GridComponent{Position: p, Style: style, RadiusScale: scale, Dimming: 1 - light})
 }
 
 // addTrace adds a trace that follows path, which is a sequence of neighboring
@@ -113,6 +116,7 @@ func (b *builder) addTrace(path []hexgrid.GridPosition, lines int, hideTerminal 
 		Path:         latticepath.CompressPath(path),
 		Lines:        lines,
 		HideTerminal: hideTerminal,
+		Dimming:      1 - b.lights.street(lines),
 	})
 }
 
@@ -131,7 +135,7 @@ func (b *builder) addBuildings(a area, probability float64) {
 		if b.rng.Intn(10) < 3 {
 			style = hexgrid.ComponentStyleDouble
 		}
-		b.addComponent(p, style, scale)
+		b.addComponent(p, style, scale, b.lights.building())
 	}
 }
 

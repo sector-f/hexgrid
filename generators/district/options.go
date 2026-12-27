@@ -66,6 +66,12 @@ type Options struct {
 	MinStreetSpacing int
 	MaxStreetSpacing int
 
+	// Light sets how bright the parts of the city are in the output of
+	// hexgrid.RenderLight. It has no effect on the output of hexgrid.Render. The
+	// zero Light means DefaultLight. Normalization replaces DefaultLight with the
+	// zero Light, and JSON leaves that out.
+	Light Light `json:",omitzero"`
+
 	// Seed makes generation reproducible. If it is nil, the generator chooses a
 	// new seed for each generation.
 	Seed *int64
@@ -115,6 +121,7 @@ func DefaultOptions() Options {
 		BuildingDensity:  0.55,
 		MinStreetSpacing: 2,
 		MaxStreetSpacing: 4,
+		Light:            DefaultLight(),
 	}
 }
 
@@ -170,6 +177,10 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if o.MinStreetSpacing < 2 || o.MaxStreetSpacing > 8 || o.MinStreetSpacing > o.MaxStreetSpacing {
 		return o, fmt.Errorf("street spacing must satisfy 2 <= minimum <= maximum <= 8")
+	}
+
+	if o.Light, err = o.Light.normalize(); err != nil {
+		return o, err
 	}
 
 	// The borders are the widest bundles, and they must fit inside the

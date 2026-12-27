@@ -44,6 +44,33 @@ Nothing inside a district touches its border, and no two traces cross.
 
 The [`hexgrid district` reference](../../cmd/hexgrid/README.md#hexgrid-district) lists every flag, and the [examples](examples/README.md) show the commands for several maps.
 
+## Light
+
+The generator also records how bright each part of the city is. The normal image does not show this, but `--light-output` writes it to a second SVG, in the same place on a black canvas:
+
+```sh
+hexgrid district --seed 42 --background '#0b0b16' -o district.svg --light-output light.svg
+```
+
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The District page of `hexgrid serve` shows this picture if you choose Screen above the preview. To see the light alone, also turn on *Preview only the light*. Some districts are darker than others, and every small building has its own brightness. The seed chooses both.
+
+These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
+
+| Flag | Default | Parts |
+| --- | --- | --- |
+| `--border-light` | `1` | The borders between the districts. |
+| `--junction-light` | `1` | The components on the borders. |
+| `--landmark-light` | `1` | The large buildings of the hubs, industrial districts, and parks. |
+| `--building-light` | `0.8` | The other buildings. |
+| `--avenue-light` | `0.8` | The streets with two or three traces. |
+| `--street-light` | `0.4` | The streets and trails with one trace. |
+| `--node-light` | `0.5` | The small components where streets meet or start. |
+| `--tile-light` | `0.35` | The background tiles. Only the `shield` and `holo` tiles give off light. |
+
+The light does not affect the normal image, but the metadata records these settings if you change them. If all eight are 0, the defaults apply.
+
+From Go, pass the scene that `district.GenerateScene` returns to `hexgrid.RenderLight`.
+
 ## Use the package from Go
 
 ```go

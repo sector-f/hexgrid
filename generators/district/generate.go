@@ -68,15 +68,17 @@ func GenerateScene(ctx context.Context, options Options) (hexgrid.Scene, error) 
 	canvas := o.Canvas
 	o.Canvas = canvas.Design()
 
-	m, err := buildMap(ctx, o, rand.New(rand.NewSource(seed)))
+	lightRNG := rand.New(rand.NewSource(genutil.AttemptSeed(seed, 1)))
+	m, err := buildMap(ctx, o, rand.New(rand.NewSource(seed)), lightRNG)
 	if err != nil {
 		return hexgrid.Scene{}, err
 	}
 	return o.FrameOptions.Apply(ctx, canvas.Finish(ctx, mapScene(o, m, metadata)), frameDesign(o, m.Facts)), nil
 }
 
-// buildMap divides the canvas into districts and fills each district.
-func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
+// buildMap divides the canvas into districts and fills each district. It uses rng for
+// the layout and lightRNG for the brightness of the parts.
+func buildMap(ctx context.Context, o Options, rng, lightRNG *rand.Rand) (cityMap, error) {
 	l := newLattice(o)
 	if len(l.cells) == 0 {
 		return cityMap{}, errors.New("the canvas is too small to hold a lattice position at this pitch")
@@ -84,7 +86,8 @@ func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
 	p := newPartition(l, rng)
 
 	var m cityMap
-	b := newBuilder(o, rng)
+	lights := newLights(o.Light, lightRNG)
+	b := newBuilder(o, rng, lights)
 	// The styles are chosen before any district is filled. A change to the
 	// options that alters how many random numbers a fill uses then leaves the
 	// styles unchanged.
@@ -95,6 +98,7 @@ func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return cityMap{}, err
 		}
+		lights.startDistrict()
 		b.fill(newArea(seed, p.interior[district]), m.Styles[district])
 	}
 	m.Components = b.components
@@ -105,6 +109,7 @@ func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
 			Position:    junction,
 			Style:       hexgrid.ComponentStyleSingle,
 			RadiusScale: junctionRadiusScale,
+			Dimming:     1 - lights.Junctions,
 		})
 	}
 	for _, border := range p.borders {
@@ -113,6 +118,7 @@ func buildMap(ctx context.Context, o Options, rng *rand.Rand) (cityMap, error) {
 			Path:         latticepath.CompressPath(border),
 			Lines:        o.BorderLines,
 			HideTerminal: true,
+			Dimming:      1 - lights.Borders,
 		})
 	}
 	m.Facts = m.frameFacts()

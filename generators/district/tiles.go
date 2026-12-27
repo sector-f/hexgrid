@@ -32,5 +32,9 @@ func (p *partition) regions(l lattice, styles []style) []hexgrid.Region {
 	}
 	m.Spread(-1, func(cell hexgrid.GridPosition) bool { return onBorder[cell] })
 	levels := m.Levels(len(colors), districtLevels)
-	return m.Regions(colors, func(_ hexgrid.GridPosition, district int) float64 { return levels[district] })
+	regions := m.Regions(colors, func(_ hexgrid.GridPosition, district int) float64 { return levels[district] })
+	for i := range regions {
+		regions[i].Dimming = 1 - o.Light.orDefault().Tiles
+	}
+	return regions
 }

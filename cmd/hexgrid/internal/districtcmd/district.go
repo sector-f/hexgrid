@@ -3,23 +3,20 @@
 package districtcmd
 
 import (
-	"errors"
-	"fmt"
-	"os"
-
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/flagvalue"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/optflags"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/sceneoutput"
 	"github.com/sector-f/hexgrid/generators/district"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
 
-// districtCLIOptions contains the settings of the district subcommand. Output
+// districtCLIOptions contains the settings of the district subcommand. Files
 // belongs here rather than in district.Options because the generator returns SVG
 // text and performs no file I/O.
 type districtCLIOptions struct {
-	// Output is the path where the subcommand writes the generated SVG.
-	Output string
+	// Files holds the paths of the files that the subcommand writes.
+	sceneoutput.Files
 	// Generator contains the settings used to generate the SVG contents.
 	Generator district.Options
 }
@@ -35,10 +32,10 @@ type districtFlags struct {
 // bindDistrictFlags defines the district flags on flags and returns the struct
 // that the flags write into.
 func bindDistrictFlags(flags *pflag.FlagSet) *districtFlags {
-	f := &districtFlags{cli: districtCLIOptions{Output: "district.svg", Generator: district.DefaultOptions()}}
+	f := &districtFlags{cli: districtCLIOptions{Files: sceneoutput.Files{Output: "district.svg"}, Generator: district.DefaultOptions()}}
 	opts := &f.cli.Generator
 
-	flags.StringVarP(&f.cli.Output, "output", "o", f.cli.Output, "Output SVG filename.")
+	f.cli.Bind(flags)
 	optflags.BindCanvas(flags, &opts.Canvas)
 	optflags.BindOutline(flags, &opts.Canvas)
 	optflags.BindPalette(flags, &opts.Palette, "Color of the buildings and streets.", "Color of the district borders and their junctions.")
@@ -57,6 +54,15 @@ func bindDistrictFlags(flags *pflag.FlagSet) *districtFlags {
 	flags.IntVar(&opts.MinStreetSpacing, "min-street-spacing", opts.MinStreetSpacing, "Minimum number of lattice steps between parallel streets in a grid district (2-8).")
 	flags.IntVar(&opts.MaxStreetSpacing, "max-street-spacing", opts.MaxStreetSpacing, "Maximum number of lattice steps between parallel streets in a grid district (2-8).")
 
+	flags.Float64Var(&opts.Light.Borders, "border-light", opts.Light.Borders, "Brightness of the district borders in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Junctions, "junction-light", opts.Light.Junctions, "Brightness of the junctions on the borders in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Landmarks, "landmark-light", opts.Light.Landmarks, "Brightness of the large buildings in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Buildings, "building-light", opts.Light.Buildings, "Brightness of the other buildings in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Avenues, "avenue-light", opts.Light.Avenues, "Brightness of the streets with two or three traces in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Streets, "street-light", opts.Light.Streets, "Brightness of the streets and trails with one trace in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Nodes, "node-light", opts.Light.Nodes, "Brightness of the small hexagons where streets meet or start in --light-output, from 0 to 1.")
+	flags.Float64Var(&opts.Light.Tiles, "tile-light", opts.Light.Tiles, "Brightness of the shield or holo tiles in --light-output, from 0 to 1.")
+
 	flags.StringVar(&f.seed, "seed", flagvalue.RandomSeedText, "Integer seed for reproducible output, or 'random' for a different map each run.")
 	return f
 }
@@ -65,8 +71,8 @@ func bindDistrictFlags(flags *pflag.FlagSet) *districtFlags {
 // parse the flag set that bindDistrictFlags received before it calls options.
 func (f *districtFlags) options() (districtCLIOptions, error) {
 	opts := f.cli
-	if opts.Output == "" {
-		return opts, errors.New("--output cannot be empty")
+	if err := opts.Files.Validate(); err != nil {
+		return opts, err
 	}
 	seed, err := flagvalue.ParseSeed(f.seed)
 	if err != nil {
@@ -91,14 +97,11 @@ func NewCommand() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		svgText, err := district.GenerateContext(optflags.NoticeContext(cmd), opts.Generator)
+		scene, err := district.GenerateScene(optflags.NoticeContext(cmd), opts.Generator)
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(opts.Output, []byte(svgText), 0o666); err != nil {
-			return fmt.Errorf("write output file: %w", err)
-		}
-		return nil
+		return opts.Write(scene, "district")
 	}
 	return cmd
 }

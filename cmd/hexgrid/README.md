@@ -228,6 +228,8 @@ Draws a map of a city. See the [district README](../../generators/district/READM
 | `--border-step` | `3` | Shortest run of a border between two turns, from 1 to 4 grid steps. |
 | `--building-density` | `0.55` | Probability that a free cell in a street-grid district holds a building. |
 | `--min-street-spacing`, `--max-street-spacing` | `2`, `4` | Range of the distance between streets in a street-grid district, from 2 to 8 grid steps. |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/district/README.md#light). |
+| `--border-light`, `--junction-light`, `--landmark-light`, `--building-light`, `--avenue-light`, `--street-light`, `--node-light`, `--tile-light` | `1`, `1`, `1`, `0.8`, `0.8`, `0.4`, `0.5`, `0.35` | Brightness of the parts of the city in `--light-output`, from 0 to 1. The district README says which parts each flag sets. |
 
 ### `hexgrid city`
 
@@ -604,7 +606,7 @@ The labels need Fontconfig. The generator leaves out any label that would overla
 
 ## `hexgrid screen`
 
-`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, city, kowloon, breakout, stack, core, rupture, containment, and collision generators write the second one:
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, district, city, kowloon, breakout, stack, core, rupture, containment, and collision generators write the second one:
 
 ```sh
 ./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
@@ -672,7 +674,7 @@ A generator page redraws the preview shortly after you change a setting. Click o
 - **Color** has the palette and the glow of the drawing. When you choose a **Color preset**, the page replaces its colors and keeps the other settings. The Paper and Print presets have a cream background. They also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts. They also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has its own presets because it has five colors.
 - **Backdrop** has the background, the grid, and the tiles.
 - **Canvas** has the size, the frame, and the wear. The **Made for** menu sets the size for a monitor, a phone, or a poster. A size for a screen also selects its number of pixels in the Export menu. Click *Turn the canvas* to swap the width and the height.
-- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts, the background light, and the pattern number. Only the console, city, kowloon, breakout, stack, core, rupture, containment, and collision pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
+- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts, the background light, and the pattern number. Only the console, district, city, kowloon, breakout, stack, core, rupture, containment, and collision pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
 
 When you change a setting, the page colors the name of the setting and shows a button that resets it. The page also puts a dot on the button of every group that contains a changed setting. If a setting has no effect at the moment, the page grays it out. For example, the page grays out the color of the grid while the grid is off. Each slider covers only the range of values that is usually useful. You can type a larger number into the field beside the slider. If the generator rejects a setting, the page shows the error below that setting.
 
@@ -811,7 +813,7 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
-The console, city, kowloon, breakout, stack, core, rupture, containment, and collision APIs and `POST /api/editor/render` also have these fields:
+The console, district, city, kowloon, breakout, stack, core, rupture, containment, and collision APIs and `POST /api/editor/render` also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview. The response then also has a `picture` field, which holds a name for the preview.

@@ -51,6 +51,8 @@ func TestDistrictOptionsSupportsEveryOption(t *testing.T) {
 		"--building-density=0.3",
 		"--min-street-spacing=3",
 		"--max-street-spacing=6",
+		"--street-light=0.2",
+		"--light-output=light.svg",
 		"--pitch=0.3",
 		"--show-background-grid",
 		"--seed=42",
@@ -70,6 +72,9 @@ func TestDistrictOptionsSupportsEveryOption(t *testing.T) {
 	}
 	if g.BuildingDensity != 0.3 || g.MinStreetSpacing != 3 || g.MaxStreetSpacing != 6 {
 		t.Errorf("street options = (%g, %d, %d), want (0.3, 3, 6)", g.BuildingDensity, g.MinStreetSpacing, g.MaxStreetSpacing)
+	}
+	if g.Light.Streets != 0.2 || opts.LightOutput != "light.svg" {
+		t.Errorf("light options = (%g, %q), want (0.2, light.svg)", g.Light.Streets, opts.LightOutput)
 	}
 	if g.Pitch != 0.3 || !g.ShowBackgroundGrid {
 		t.Errorf("grid options = (%g, %v), want (0.3, true)", g.Pitch, g.ShowBackgroundGrid)

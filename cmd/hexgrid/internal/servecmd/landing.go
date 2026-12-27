@@ -63,7 +63,7 @@ var generatorCategories = []generatorCategory{
 		{Name: "stack", Title: "Stack", Color: "#a48bff", Screen: true, Description: "An exploded view shows the circuit layers of a machine and the glowing links between them."},
 	}},
 	{Label: "Infrastructure", Generators: []generatorPage{
-		{Name: "district", Title: "District", Color: "#e0399a", Description: "Every district on this city map gets a street grid, a central hub, an industrial zone, or a park."},
+		{Name: "district", Title: "District", Color: "#e0399a", Screen: true, Description: "Every district on this city map gets a street grid, a central hub, an industrial zone, or a park."},
 		{Name: "city", Title: "City", Color: "#2bd9e6", Screen: true, Description: "Highways divide an isometric city into downtown towers, housing blocks, factories, server racks, and parks."},
 		{Name: "kowloon", Title: "Kowloon", Color: "#ff2f92", Screen: true, Description: "Neon signs in an unknown alphabet hang above the alleys, stairs, and canals of a crowded neighborhood."},
 		{Name: "vault", Title: "Vault", Color: "#3ddc97", Description: "Hexagonal vaults have mazes between their walls. A highlighted route shows how someone broke in."},

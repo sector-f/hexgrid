@@ -13,6 +13,17 @@
 {{define "accentColorLabel"}}Border color{{end}}
 {{define "baseGlowLabel"}}Enable glow on buildings and streets{{end}}
 {{define "accentGlowLabel"}}Enable glow on borders and junctions{{end}}
+
+{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the districts and of the smaller buildings. Avenues are streets with two or three traces. Only the shield and holo tiles give off light.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Borders" "Borders" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Junctions" "Junctions" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Landmarks" "Large buildings" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Buildings" "Other buildings" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Avenues" "Avenues" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Streets" "Other streets" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Nodes" "Street nodes" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
 {{define "baseGlowTitle"}}Building glow{{end}}
 {{define "accentGlowTitle"}}Border glow{{end}}
 

@@ -108,7 +108,7 @@ func (b *builder) fillGrid(a area) {
 	// cannot cross each other between nodes.
 	for _, p := range a.cells {
 		if isNode(p) {
-			b.addComponent(p, hexgrid.ComponentStyleSingle, nodeRadiusScale)
+			b.addComponent(p, hexgrid.ComponentStyleSingle, nodeRadiusScale, b.lights.node())
 		}
 	}
 	for _, family := range families {
@@ -137,7 +137,7 @@ func (b *builder) fillGrid(a area) {
 			if b.rng.Intn(10) < 3 {
 				style = hexgrid.ComponentStyleDouble
 			}
-			b.addComponent(p, style, scale)
+			b.addComponent(p, style, scale, b.lights.building())
 		}
 	}
 }
@@ -184,7 +184,7 @@ func (b *builder) fillHub(a area) {
 		b.fillPark(a)
 		return
 	}
-	b.addComponent(center, hexgrid.ComponentStyleTriple, landmarkScale)
+	b.addComponent(center, hexgrid.ComponentStyleTriple, landmarkScale, b.lights.landmark())
 
 	avenueDirections := b.rng.Perm(6)[:b.randomBetween(3, 6)]
 	slices.Sort(avenueDirections)
@@ -212,14 +212,12 @@ func (b *builder) fillHub(a area) {
 			if !last && (i-2)%nodeSpacing != 0 {
 				continue
 			}
-			scale := nodeRadiusScale
-			style := hexgrid.ComponentStyleSingle
 			if last {
-				scale, style = 0.4, hexgrid.ComponentStyleDouble
+				b.addComponent(avenue[i], hexgrid.ComponentStyleDouble, 0.4, b.lights.building())
 			} else {
+				b.addComponent(avenue[i], hexgrid.ComponentStyleSingle, nodeRadiusScale, b.lights.node())
 				branchPoints = append(branchPoints, branchPoint{avenue[i], d})
 			}
-			b.addComponent(avenue[i], style, scale)
 			b.addTrace(avenue[start:i+1], lines, true)
 			start = i
 		}
@@ -243,7 +241,7 @@ func (b *builder) fillHub(a area) {
 			path := append([]hexgrid.GridPosition{branch.p}, run...)
 			end := path[len(path)-1]
 			if b.rng.Intn(2) == 0 {
-				b.addComponent(end, hexgrid.ComponentStyleSingle, b.randomScale(minBuildingScale, maxBuildingScale))
+				b.addComponent(end, hexgrid.ComponentStyleSingle, b.randomScale(minBuildingScale, maxBuildingScale), b.lights.building())
 				b.addTrace(path, 1, true)
 			} else {
 				b.addTrace(path, 1, false)
@@ -290,7 +288,7 @@ func (b *builder) fillIndustrial(a area) {
 		if b.rng.Intn(2) == 0 {
 			style = hexgrid.ComponentStyleTriple
 		}
-		b.addComponent(p, style, scale)
+		b.addComponent(p, style, scale, b.lights.landmark())
 		plants = append(plants, p)
 	}
 
@@ -357,13 +355,13 @@ func (b *builder) fillPark(a area) {
 		if len(path) < 4 {
 			continue
 		}
-		b.addComponent(start, hexgrid.ComponentStyleSingle, 0.24)
+		b.addComponent(start, hexgrid.ComponentStyleSingle, 0.24, b.lights.node())
 		b.addTrace(path, 1, false)
 	}
 
 	for _, p := range a.cells {
 		if b.rng.Float64() < b.o.BuildingDensity*0.25 && b.isFree(a, p) {
-			b.addComponent(p, hexgrid.ComponentStyleSingle, b.randomScale(0.16, 0.26))
+			b.addComponent(p, hexgrid.ComponentStyleSingle, b.randomScale(0.16, 0.26), b.lights.building())
 		}
 	}
 }
@@ -385,8 +383,8 @@ func (b *builder) addPlaza(a area) {
 			return
 		}
 	}
-	b.addComponent(center, hexgrid.ComponentStyleTriple, monumentScale)
-	b.addComponent(ring[0], hexgrid.ComponentStyleSingle, nodeRadiusScale)
+	b.addComponent(center, hexgrid.ComponentStyleTriple, monumentScale, b.lights.landmark())
+	b.addComponent(ring[0], hexgrid.ComponentStyleSingle, nodeRadiusScale, b.lights.node())
 	b.addTrace(append(ring, ring[0]), 1, true)
 }
 
