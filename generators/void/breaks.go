@@ -1,19 +1,19 @@
 package void
 
 import (
-	"cmp"
 	"math"
 	"math/rand"
-	"slices"
 )
 
-// padKind is what stands at the end of a trace.
-type padKind int
+// pad is what stands at the end of a trace. There is none if the radius is 0.
+type pad struct {
+	radius float64
+	ring   bool
+}
 
-const (
-	noPad padKind = iota
-	solidPad
-	ringPad
+var (
+	solidPad = pad{radius: dotRadius}
+	ringPad  = pad{radius: ringRadius, ring: true}
 )
 
 // part is a part of a trace that the thing in the void has left, or the whole trace.
@@ -25,7 +25,7 @@ type part struct {
 	// brokenFirst and brokenLast report whether the thing has broken the trace at the first or the
 	// last point of the line, and first and last are the pads there.
 	brokenFirst, brokenLast bool
-	first, last             padKind
+	first, last             pad
 }
 
 const (
@@ -40,7 +40,7 @@ const (
 // thing breaks the traces in its way.
 func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 	d := newDrain(p, stageRand(*p.o.Seed, stageDrain))
-	kind := func() padKind {
+	newPad := func() pad {
 		if rng.Float64() < 0.3 {
 			return ringPad
 		}
@@ -67,16 +67,23 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 			}
 			for _, t := range own {
 				t.wire, t.color = w, color
-				if p.o.Drain > 0 && p.breached[w.bundle] && t.brokenFirst {
-					// The thing has cut this part off from the power of its bundle.
-					t.color = d.fail(line, w).color
+				if p.breached[w.bundle] && t.brokenFirst {
+					// The thing has cut this part off from the breach.
+					cutOff := w
+					cutOff.bundle = -1
+					t.color = func(at Point, strength float64) string { return p.wireColor(at, cutOff, strength) }
+					if p.o.Drain > 0 {
+						t.color = d.fail(line, w).color
+					}
 				}
+				// Every end uses its random numbers, so that the ending does not change the other pads.
+				first, last := newPad(), newPad()
 				if w.breach < 0 {
 					if t.brokenFirst && p.thing.padded {
-						t.first = kind()
+						t.first = first
 					}
 					if !t.brokenLast || p.thing.padded {
-						t.last = kind()
+						t.last = last
 					}
 				}
 				parts = append(parts, t)
@@ -132,192 +139,59 @@ func (t *thing) split(line []Point, gap float64) []part {
 	return parts
 }
 
-// brokenEnd is an end of a part at the thing. The traces of a bundle end side by side.
+// brokenEnd is an end of a part at the thing.
 type brokenEnd struct {
-	part int
-	// first reports whether it is the first point of the line.
-	first bool
-	at    Point
-	// offset is the place of the trace in its bundle, measured across the bundle.
-	offset float64
+	part, bundle int
+	at           Point
+	pad          *pad
 }
 
-// inward returns the line of a part from the broken end to the other one.
-func (e brokenEnd) inward(parts []part) []Point {
-	line := slices.Clone(parts[e.part].line)
-	if !e.first {
-		slices.Reverse(line)
-	}
-	return line
-}
-
-// addPads makes room for the pads at the broken ends. The traces of a bundle are too close together
-// for pads, so they leave it one after the other, like the teeth of a comb. addPads removes the
-// parts that have no room for a pad.
-func (p *picture) addPads(parts []part) []part {
-	c := comb{parts: parts, room: p.o.padRoom(), removed: map[int]bool{}, thing: p.thing}
-	c.aside = max(0.05, c.room+0.05-p.o.TraceSpacing/p.o.Pitch) / (math.Sqrt(3) / 2)
-	for _, group := range brokenBundles(parts) {
-		c.finish(group)
-	}
-	var kept []part
-	for i, t := range parts {
-		if !c.removed[i] {
-			kept = append(kept, t)
-		}
-	}
-	return kept
-}
-
-// brokenBundles returns the broken ends. Each group holds the ends of one bundle at one place, in
-// order across the bundle.
-func brokenBundles(parts []part) [][]brokenEnd {
+// sizePads chooses the size of the pads at the broken ends. The traces of a bundle are closer together
+// than a normal pad is wide, so their pads are smaller.
+func sizePads(parts []part) {
 	var ends []brokenEnd
-	for i, t := range parts {
-		if t.brokenFirst && t.first != noPad {
-			ends = append(ends, brokenEnd{part: i, first: true, at: t.line[0]})
+	for i := range parts {
+		t := &parts[i]
+		if t.brokenFirst {
+			ends = append(ends, brokenEnd{i, t.wire.bundle, t.line[0], &t.first})
 		}
-		if t.brokenLast && t.last != noPad {
-			ends = append(ends, brokenEnd{part: i, at: t.line[len(t.line)-1]})
+		if t.brokenLast {
+			ends = append(ends, brokenEnd{i, t.wire.bundle, t.line[len(t.line)-1], &t.last})
 		}
 	}
-	var groups [][]brokenEnd
-	for len(ends) > 0 {
-		group := ends[:1:1]
-		ends = ends[1:]
-		for k := 0; k < len(group); k++ {
-			const close = 1.8
-			var others []brokenEnd
-			for _, e := range ends {
-				if e.first == group[k].first && parts[e.part].wire.bundle == parts[group[k].part].wire.bundle && apart(e.at, group[k].at) < close {
-					group = append(group, e)
-				} else {
-					others = append(others, e)
-				}
+	fitting := make([]pad, len(ends))
+	for i, e := range ends {
+		fitting[i] = padWithRoom(*e.pad, e.at, parts, e.part)
+	}
+	for i, e := range ends {
+		*e.pad = fitting[i]
+		for j, other := range ends {
+			// The outer traces of a bundle have more room, but their pads look like the other ones.
+			const close = 1
+			if other.bundle == e.bundle && fitting[j].radius < e.pad.radius && apart(e.at, other.at) < close {
+				*e.pad = pad{radius: fitting[j].radius}
 			}
-			ends = others
 		}
-		// The lines are parallel, so a line across the bundle shows their order.
-		first := group[0].inward(parts)
-		from, to := placeAt(first, 1), placeAt(first, 0.9)
-		out := times(sub(to, from), 1/apart(to, from))
-		for k, e := range group {
-			line := parts[e.part].line
-			closest := placeAt(line, distanceAlong(line, from))
-			group[k].offset = dot(sub(closest, from), Point{X: -out.Y, Y: out.X})
-		}
-		slices.SortStableFunc(group, func(a, b brokenEnd) int { return cmp.Compare(a.offset, b.offset) })
-		groups = append(groups, group)
-	}
-	return groups
-}
-
-// comb finds the places of the pads at the broken ends.
-type comb struct {
-	parts []part
-	thing *thing
-	// room is the distance that a line must keep from a pad, and aside is how far a trace goes to
-	// the side before its pad.
-	room, aside float64
-	removed     map[int]bool
-}
-
-// finish ends the traces of a bundle at pads. The ones in the middle go the farthest.
-func (c *comb) finish(group []brokenEnd) {
-	middle := float64(len(group)-1) / 2
-	order := make([]int, len(group))
-	for i := range order {
-		order[i] = i
-	}
-	fromMiddle := func(i int) float64 { return math.Abs(float64(i) - middle) }
-	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(fromMiddle(a), fromMiddle(b)) })
-	// waiting holds the traces of the bundle that have no pad yet. They will end earlier.
-	waiting := map[int]bool{}
-	for _, e := range group {
-		waiting[e.part] = true
-	}
-	near := c.near(group)
-	for _, i := range order {
-		e := group[i]
-		side := cmp.Compare(float64(i), middle)
-		line := c.place(e, side, near, waiting)
-		if line == nil {
-			c.removed[e.part] = true
-		} else {
-			if !e.first {
-				slices.Reverse(line)
-			}
-			c.parts[e.part].line = line
-		}
-		delete(waiting, e.part)
 	}
 }
 
-// reach is how far back from the thing a trace can end, in pitches.
-const reach = 12
-
-// near returns the indexes of the parts that can be in the way of a bundle.
-func (c *comb) near(group []brokenEnd) []int {
-	var near []int
-	for i, t := range c.parts {
-		if slices.ContainsFunc(group, func(e brokenEnd) bool { return toLine(e.at, t.line) < reach+2 }) {
-			near = append(near, i)
-		}
-	}
-	return near
-}
-
-// place returns the line of a trace from its new pad to its other end, or nil if there is no room.
-// The trace leaves its bundle to the right if side is 1, or to the left if it is -1.
-func (c *comb) place(e brokenEnd, side int, near []int, waiting map[int]bool) []Point {
-	const step = 0.15
-	line := e.inward(c.parts)
-	total := lengthOf(line)
-	for back := 0.0; back < min(reach, total-shortest); back += step {
-		rest := section(line, back, total)
-		if side != 0 {
-			out := sub(rest[0], rest[1])
-			pad := add(rest[0], toward(angleOf(out)+float64(side)*math.Pi/3, c.aside))
-			if toLine(pad, rest) < 0.9*c.aside {
-				// The trace has a corner here and would run into its own pad.
-				continue
-			}
-			rest = append([]Point{pad}, rest...)
-		}
-		if c.free(rest, e, near, waiting) {
-			return rest
-		}
-	}
-	return nil
-}
-
-// free reports whether a line that starts at a pad touches nothing.
-func (c *comb) free(line []Point, e brokenEnd, near []int, waiting map[int]bool) bool {
-	pad := line[0]
-	if c.thing.distance(pad) < c.thing.gap() || c.thing.covers(pad) {
-		return false
-	}
-	// Only the first part of the line is new.
-	start := line[:min(len(line), 4)]
-	for _, i := range near {
-		other := c.parts[i]
-		if i == e.part || c.removed[i] {
+// padWithRoom returns a pad for the end of a part that touches no other part. The pad is the given one
+// if there is room for it.
+func padWithRoom(usual pad, at Point, parts []part, own int) pad {
+	room := math.Inf(1)
+	for i, other := range parts {
+		if i == own {
 			continue
 		}
-		if !waiting[i] && toLine(pad, other.line) < c.room {
-			return false
-		}
-		for _, end := range []struct {
-			kind padKind
-			at   Point
-		}{{other.first, other.line[0]}, {other.last, other.line[len(other.line)-1]}} {
-			if end.kind == noPad || waiting[i] {
-				continue
-			}
-			if apart(pad, end.at) < 2*ringRadius+0.05 || toLine(end.at, start) < c.room {
-				return false
-			}
+		// A pad on the other line can need the other half of the distance.
+		const share = 0.45
+		room = min(room, share*toLine(at, other.line))
+		if !other.brokenLast && other.last.radius > 0 {
+			room = min(room, apart(at, other.line[len(other.line)-1])-other.last.radius-0.05)
 		}
 	}
-	return true
+	if room >= usual.radius {
+		return usual
+	}
+	return pad{radius: min(dotRadius, max(0, room))}
 }

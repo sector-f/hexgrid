@@ -351,7 +351,7 @@ func turnsBack(line []Point) bool {
 func (p *picture) drawBoard(lines [][][]Point, rng *rand.Rand) []plug {
 	parts := p.breakUp(lines, rng)
 	if p.thing.padded {
-		parts = p.addPads(parts)
+		sizePads(parts)
 	}
 	var plugs []plug
 	for _, part := range parts {
@@ -369,10 +369,10 @@ func (p *picture) drawPart(t part) {
 	from, to := 0.0, lengthOf(t.line)
 	// The line stops at the side of a ring.
 	const inside = ringRadius * 0.866
-	if t.first == ringPad {
+	if t.first.ring {
 		from += inside
 	}
-	if t.last == ringPad {
+	if t.last.ring {
 		to -= inside
 	}
 	if to > from {
@@ -382,16 +382,16 @@ func (p *picture) drawPart(t part) {
 	p.drawPad(t.last, t.line[len(t.line)-1], t.color)
 }
 
-func (p *picture) drawPad(kind padKind, at Point, color func(at Point, strength float64) string) {
-	if kind == noPad || p.o.edgeDistance(at) < -drawnBeyond {
+func (p *picture) drawPad(end pad, at Point, color func(at Point, strength float64) string) {
+	if end.radius == 0 || p.o.edgeDistance(at) < -drawnBeyond {
 		return
 	}
 	p.pads++
-	pad := hexgrid.FreeComponent{Center: at, Style: hexgrid.ComponentStyleFilled, RadiusScale: dotRadius, Color: color(at, 1.6), Dimming: 1 - p.light.Pads}
-	if kind == ringPad {
-		pad.Style, pad.RadiusScale = hexgrid.ComponentStyleSingle, ringRadius
+	component := hexgrid.FreeComponent{Center: at, Style: hexgrid.ComponentStyleFilled, RadiusScale: end.radius, Color: color(at, 1.6), Dimming: 1 - p.light.Pads}
+	if end.ring {
+		component.Style = hexgrid.ComponentStyleSingle
 	}
-	p.circuits.FreeComponents = append(p.circuits.FreeComponents, pad)
+	p.circuits.FreeComponents = append(p.circuits.FreeComponents, component)
 }
 
 // wireColor returns the color of a wire at a place. strength is 1 for the usual color.

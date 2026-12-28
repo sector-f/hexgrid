@@ -126,10 +126,12 @@ func (p *picture) newThing(rng *rand.Rand) *thing {
 	}
 	t.kind = kind
 	t.moat = cmp.Or(o.Moat, t.moat)
-	if cut {
+	overlaid := cut || p.board.flow.directed()
+	if overlaid && kind == KindNothing {
+		// The traces end at the edge of the shape.
 		t.moat = 0
 	}
-	if cut || p.board.flow.directed() {
+	if overlaid {
 		t.overlaid, t.padded, t.bordered = true, !cut, false
 	}
 	return t

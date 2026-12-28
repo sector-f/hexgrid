@@ -3,6 +3,7 @@ package void
 import (
 	"fmt"
 	"math"
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -79,10 +80,14 @@ func TestTheVoidBreaksTheTraces(t *testing.T) {
 					}
 					parts := p.breakUp(lines, stageRand(int64(i), stageMarks))
 					if p.thing.padded {
-						parts = p.addPads(parts)
+						sizePads(parts)
 					}
 					broken := 0
-					var pads []Point
+					type end struct {
+						at  Point
+						pad pad
+					}
+					var pads []end
 					for _, part := range parts {
 						line := part.line
 						if part.brokenFirst || part.brokenLast {
@@ -96,26 +101,57 @@ func TestTheVoidBreaksTheTraces(t *testing.T) {
 						if ending == EndingCut {
 							continue
 						}
-						if part.last == noPad || part.brokenFirst && part.first == noPad {
-							t.Errorf("the trace that ends at %v has no pad", line[len(line)-1])
-						}
-						pads = append(pads, line[len(line)-1])
+						ends := []end{{line[len(line)-1], part.last}}
 						if part.brokenFirst {
-							pads = append(pads, line[0])
+							ends = append(ends, end{line[0], part.first})
 						}
+						for _, e := range ends {
+							if e.pad.radius <= 0 {
+								t.Errorf("the trace that ends at %v has no pad", e.at)
+							}
+						}
+						pads = append(pads, ends...)
 					}
 					if broken < 5 {
 						t.Errorf("the void breaks only %d traces", broken)
 					}
 					for i, pad := range pads {
 						for _, other := range pads[:i] {
-							if apart(pad, other) < 2*dotRadius {
-								t.Errorf("the pads at %v and %v touch", pad, other)
+							if apart(pad.at, other.at) < pad.pad.radius+other.pad.radius {
+								t.Errorf("the pads at %v and %v touch", pad.at, other.at)
 							}
 						}
 					}
 				})
 			}
+		}
+	}
+}
+
+// TestPadsDoNotMoveTheEnds checks that the traces end at the same places with and without pads at the
+// void, and that the other pads stay the same.
+func TestPadsDoNotMoveTheEnds(t *testing.T) {
+	t.Parallel()
+	for _, shape := range []string{ShapeRectangle, ShapeCircle} {
+		traces, pads := map[string][][]Point{}, map[string][]pad{}
+		for _, ending := range []string{EndingStop, EndingCut} {
+			p := draw(t, 2, func(o *Options) { o.Kind, o.Shape, o.From, o.Ending, o.Moat = KindNothing, shape, FromTop, ending, 6 })
+			parts := breakUpAgain(t, p)
+			if p.thing.padded {
+				sizePads(parts)
+			}
+			for _, part := range parts {
+				traces[ending] = append(traces[ending], part.line)
+				if !part.brokenLast {
+					pads[ending] = append(pads[ending], part.last)
+				}
+			}
+		}
+		if !reflect.DeepEqual(traces[EndingStop], traces[EndingCut]) {
+			t.Errorf("%s: the pads change where the traces end", shape)
+		}
+		if !reflect.DeepEqual(pads[EndingStop], pads[EndingCut]) {
+			t.Errorf("%s: the ending changes the pads away from the void", shape)
 		}
 	}
 }

@@ -51,7 +51,7 @@ func bindVoidFlags(flags *pflag.FlagSet) *voidFlags {
 	flags.IntVar(&opts.Breaches, "breaches", opts.Breaches, "Number of bundles that have reached the eclipse, from 0 to 6.")
 	flags.StringVar(&opts.Position, "position", opts.Position, "Place of the void: 'center', 'left', 'right', 'top', 'bottom', or 'auto', which lets the seed choose.")
 	flags.Float64Var(&opts.Size, "size", opts.Size, "About how much of the shorter side of the canvas the void spans, greater than 0 and at most 1. It sets the width of a rift.")
-	flags.IntVar(&opts.Moat, "moat", opts.Moat, "Distance between the traces and the thing in the void, in steps, or 0 for one that suits the kind.")
+	flags.IntVar(&opts.Moat, "moat", opts.Moat, "Distance between the traces and the thing in the void, in steps, or 0 for one that suits the kind. With --kind nothing, it has an effect only with --from edges and --ending stop.")
 	flags.Float64Var(&opts.Spill, "spill", opts.Spill, "How far the accent color reaches into the traces, in steps.")
 	flags.Float64Var(&opts.Drain, "drain", opts.Drain, "About how far from the void, or from the edge with --drain-from edge, the traces lose their power, in steps, or 0 if they keep it.")
 	flags.StringVar(&opts.DrainFrom, "drain-from", opts.DrainFrom, "Where --drain is measured from: 'void', or 'edge' for the edge or the corner where the traces come from. With 'void', --spill has no effect if --drain is not 0.")

@@ -36,7 +36,9 @@ createGeneratorPage({
     show('breaches', can('eclipse'));
     show('position', hasVoid);
     show('size', hasVoid);
-    show('moat', hasVoid && !(kind === 'nothing' && value('ending') === 'cut'));
+    // The traces around an empty shape can end right at its edge.
+    const endAtEdge = value('ending') === 'cut' || value('from') !== 'edges';
+    show('moat', hasVoid && !(kind === 'nothing' && endAtEdge));
 
     show('sides', value('from') !== 'edges');
     syncOrientationHint(value('from'), value('orientation'));

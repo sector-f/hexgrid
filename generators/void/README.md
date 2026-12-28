@@ -29,7 +29,7 @@ By default, the traces come from all edges and end around the void. With `--from
 hexgrid void --seed 1 -W 12 -H 18 --orientation flat --from top --kind nothing --shape circle -o top.svg
 ```
 
-The generator then draws the board as if there were no void, and the void breaks the traces in its way. The broken ends have pads.
+The generator then draws the board as if there were no void, and the void breaks the traces in its way. A pad stands at each place where the void breaks a trace. If the traces are close together, their pads are smaller.
 
 Few of these traces reach the far part of the canvas, so other traces come in from the sides there. `--sides=false` leaves them out.
 

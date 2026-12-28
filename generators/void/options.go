@@ -128,7 +128,8 @@ type Options struct {
 	Size float64
 	// Moat is the distance between the traces and the thing in the void, in steps of the
 	// lattice. If it is 0, the generator chooses a distance that suits the kind.
-	// EndingCut ignores it.
+	// KindNothing ignores it if the traces have a direction or if they are cut off, because they
+	// then end at the edge of the shape.
 	Moat int
 	// Spill is how far the accent color reaches into the traces, in steps of the lattice.
 	// At 0, all traces have the base color, except for those of a breach.
