@@ -80,6 +80,8 @@ export function createGeneratorPage(page) {
   let carried = {};
   // changedInput is the input that the user changed last since the last image.
   let changedInput = null;
+  // syncedSettings is what settingsWithoutSeed returned after the last change.
+  let syncedSettings = '';
   // usual holds the options that the page starts with. The color preset has changed the
   // colors of the default request.
   let usual = null;
@@ -181,6 +183,7 @@ export function createGeneratorPage(page) {
       syncTileInputs();
       if (page.syncControls) page.syncControls(fields);
     });
+    syncedSettings = settingsWithoutSeed();
   }
 
   function applyDefaults() {
@@ -268,11 +271,20 @@ export function createGeneratorPage(page) {
     status.classList.toggle('error', isError);
   }
 
+  // settingsWithoutSeed returns every setting except for the seed as text.
+  function settingsWithoutSeed() {
+    return JSON.stringify({ ...collectOptions(), Seed: '' });
+  }
+
   // settingsChanged runs after the user changes the input. It syncs the controls at
   // once, so that a change to any input enables or disables the inputs that depend on
   // it before the page waits to generate.
+  //
+  // The browser sends an input event while the user changes an input, and it sends a
+  // change event when the user leaves the input or releases a slider. By then, the page
+  // already shows the design with the new value, so the design must keep its seed.
   function settingsChanged(input) {
-    if (!seedSet.checked && input !== seedInput) seedInput.value = randomSeed();
+    if (!seedSet.checked && settingsWithoutSeed() !== syncedSettings) seedInput.value = randomSeed();
     changedInput = input;
     syncControls();
     clearTimeout(debounceTimer);
