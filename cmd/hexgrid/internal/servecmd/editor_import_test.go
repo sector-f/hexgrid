@@ -513,6 +513,53 @@ func TestEditorImportWarnsAboutAVersionMismatch(t *testing.T) {
 	}
 }
 
+// A large design makes a layout that is larger than the request limit of the generators.
+// The render endpoint must still accept it.
+func TestEditorRendersALargeImportedDesign(t *testing.T) {
+	seed := int64(7)
+	options := breakout.DefaultOptions()
+	options.Width, options.Height, options.Seed = 18, 24, &seed
+	scene, err := breakout.GenerateScene(context.Background(), options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(sceneMetadata(t, scene))
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := postImport(t, string(body))
+	if response.Code != http.StatusOK {
+		t.Fatalf("import: status = %d, want %d: %s", response.Code, http.StatusOK, response.Body)
+	}
+	var imported struct {
+		Layout json.RawMessage `json:"layout"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&imported); err != nil {
+		t.Fatal(err)
+	}
+	if len(imported.Layout) <= maxRequestBody {
+		t.Fatalf("the layout has %d bytes, so it does not test a request larger than %d bytes", len(imported.Layout), maxRequestBody)
+	}
+
+	response = httptest.NewRecorder()
+	newServeMux().ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/editor/render", bytes.NewReader(imported.Layout)))
+
+	if response.Code != http.StatusOK {
+		t.Errorf("render: status = %d, want %d: %.200s", response.Code, http.StatusOK, response.Body)
+	}
+}
+
+func TestFitsRenderRequest(t *testing.T) {
+	layout := defaultEditorRequest()
+	if fits, err := fitsRenderRequest(layout); err != nil || !fits {
+		t.Errorf("the default layout: fits = %v, err = %v, want true and no error", fits, err)
+	}
+	layout.Regions = []editorRegion{{Color: "#ffffff", Runs: make([]editorRegionRun, maxEditorRequestBody/len("[0,0,0,0]"))}}
+	if fits, err := fitsRenderRequest(layout); err != nil || fits {
+		t.Errorf("a layout above the limit: fits = %v, err = %v, want false and no error", fits, err)
+	}
+}
+
 func TestEditorImportRejectsInvalidMetadata(t *testing.T) {
 	original, err := defaultScenes()["vault"]()
 	if err != nil {

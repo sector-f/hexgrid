@@ -41,6 +41,12 @@ const (
 	maxEditorLabelText   = 256
 	maxEditorFontFamily  = 256
 
+	// maxEditorRequestBody is the size limit, in bytes, of a render request, which
+	// holds the whole layout. The page also saves the layout in the browser's local
+	// storage, which holds about 5 MB, so a larger limit would let the user edit
+	// drawings that the page cannot save.
+	maxEditorRequestBody = 4 << 20 // 4 MiB
+
 	// The default label spacing, in inches, of a new layout.
 	defaultEditorLabelGap       = 0.025
 	defaultEditorLabelPadding   = 0.005
@@ -305,7 +311,7 @@ type editorLabelError struct {
 func (e *editorLabelError) Error() string { return e.Message }
 
 func handleEditorRender(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
+	r.Body = http.MaxBytesReader(w, r.Body, maxEditorRequestBody)
 	request, err := decodeEditorRequest(r.Body)
 	if err != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid request: "+err.Error())

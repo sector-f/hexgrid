@@ -3,6 +3,7 @@ package servecmd
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -152,14 +153,33 @@ func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 		if _, err := layout.scene(); err != nil {
 			return editorImportResponse{}, fmt.Errorf("the editor cannot edit this drawing: %w", err)
 		}
-		// The page sends the whole layout with each render request.
-		if encoded, err := json.Marshal(layout); err == nil && len(encoded) > maxRequestBody && len(layout.Regions) > 0 {
+		fits, err := fitsRenderRequest(layout)
+		if err != nil {
+			return editorImportResponse{}, err
+		}
+		if !fits && len(layout.Regions) > 0 {
 			layout.Regions = []editorRegion{}
 			layout.BackgroundTiles = genopts.BackgroundTilesNone
 			warnings = append(warnings, "The regions of this design have too many tiles for the editor, so the editor opened the design without its background tiles.")
+			if fits, err = fitsRenderRequest(layout); err != nil {
+				return editorImportResponse{}, err
+			}
+		}
+		if !fits {
+			return editorImportResponse{}, errors.New("the editor cannot edit this drawing: it has too many components and traces. Try a smaller canvas or a larger pitch")
 		}
 		return editorImportResponse{Layout: layout, Warnings: append(warnings, conversionWarnings...)}, nil
 	})
+}
+
+// fitsRenderRequest reports whether the render endpoint accepts a request of the size
+// of the layout. The page sends the whole layout with each render request.
+func fitsRenderRequest(layout editorRequest) (bool, error) {
+	encoded, err := json.Marshal(layout)
+	if err != nil {
+		return false, fmt.Errorf("encode the layout: %w", err)
+	}
+	return len(encoded) <= maxEditorRequestBody, nil
 }
 
 // layoutFromScene converts a scene into an editor layout, and it returns
