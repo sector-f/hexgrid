@@ -1878,7 +1878,7 @@ function showImage(file, sharpen, width, height, design) {
 }
 
 // showNotice lists messages above the canvas until the user dismisses
-// them. The messages come from the server, so it sets them with
+// them. Some messages come from the server, so it sets them with
 // textContent.
 function showNotice(messages) {
   const list = el('noticeList');
@@ -1888,6 +1888,13 @@ function showNotice(messages) {
     return item;
   }));
   el('notice').hidden = messages.length === 0;
+}
+
+// showOpenStatus shows a message about a design that the user opens. An error also goes
+// into the notice, because the next render of the open drawing replaces the status.
+function showOpenStatus(message, isError) {
+  setStatus(message, isError);
+  if (isError) showNotice([message]);
 }
 
 // importLayout asks the server to regenerate the drawing of an SVG that
@@ -2293,7 +2300,7 @@ createOpenButton({
     if (!metadata) throw new Error('The editor cannot read the settings of this SVG.');
     await openMetadata(metadata, text);
   },
-  setStatus
+  setStatus: showOpenStatus
 });
 
 // ---- Zoom ----
@@ -2392,8 +2399,8 @@ try {
 if (passedMetadata) {
   const metadata = parseMetadata(passedMetadata);
   if (metadata) {
-    openMetadata(metadata, passedMetadata, true).catch(error => setStatus(error.message || 'Could not open the design.', error.name !== 'AbortError'));
+    openMetadata(metadata, passedMetadata, true).catch(error => showOpenStatus(error.message || 'Could not open the design.', error.name !== 'AbortError'));
   } else {
-    setStatus('The generator page passed a design that the editor cannot read.', true);
+    showOpenStatus('The generator page passed a design that the editor cannot read.', true);
   }
 }
