@@ -2301,8 +2301,8 @@ el('colorPreset').addEventListener('change', event => {
 
 el('dismissNotice').addEventListener('click', () => showNotice([]));
 createOpenButton({
-  // A landscape has more dots and layers than the editor can hold, and most lines of a
-  // void do not follow the lattice.
+  // A landscape has more dots and layers than the editor can hold, and a void consists of
+  // free traces, which the editor does not have.
   canOpen: generator => generator !== 'landscape' && generator !== 'void',
   open: async text => {
     const metadata = parseMetadata(text);

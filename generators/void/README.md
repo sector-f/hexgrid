@@ -51,7 +51,7 @@ If the void is empty, only the ends of the traces show where it is. `--shape` ch
 | --- | --- |
 | ![Traces that stop](examples/04-traces-stop.svg) | ![Traces that are cut off](examples/05-traces-cut-off.svg) |
 
-See the [`hexgrid void` reference](../../cmd/hexgrid/README.md#hexgrid-void) for every flag. The [examples](examples/README.md) show the commands for several pictures. The [editor](../../cmd/hexgrid/README.md#editor) cannot open these pictures, because the arcs and the cut traces do not follow the hexagonal grid.
+See the [`hexgrid void` reference](../../cmd/hexgrid/README.md#hexgrid-void) for every flag. The [examples](examples/README.md) show the commands for several pictures. The [editor](../../cmd/hexgrid/README.md#editor) cannot open these pictures. It holds only traces that run from cell to cell in the color of their layer. The traces of a void change color along the way, a shape can cut them off between two cells, and the arcs of an eclipse do not follow the grid.
 
 ## Light
 
