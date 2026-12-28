@@ -60,7 +60,7 @@ const status = el('status');
 const toolHints = {
   select: 'Click an item to select it. Drag a box to select several items. Drag the selection to move it. Ctrl+click an item to add it to the selection or to remove it. Press Ctrl+A to select everything, Ctrl+C to copy, Ctrl+X to cut, Ctrl+V to paste, Ctrl+D to duplicate, or Delete to erase the selection.',
   component: 'Click a cell to place a component on the current layer. Drag across several cells to place a component on each of them. If the current layer already has a component on the cell, the editor replaces it.',
-  trace: 'Click a component or an empty cell to start a trace.',
+  trace: 'Click a component or an empty cell to start a trace. Click again to add a corner. Click a component to end the trace there. Double-click or press Enter to end it in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.',
   label: 'Click the side of a component where you want the label. Click the center of the component to put the label inside it. Click another side of a labeled component to move its label there. Click a label to edit its text.',
   eraser: 'Click an item to erase it. Drag across several items to erase all of them.',
   fill: 'Click a component or trace to move it to the current layer.',
@@ -1029,9 +1029,6 @@ function cancelDraft() {
 
 function draftChanged() {
   el('draftActions').hidden = !draft;
-  el('toolHint').textContent = draft
-    ? 'Click to add a corner. Click a component to end the trace there. Double-click or press Enter to end the trace in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.'
-    : toolHints[tool];
   updateUndoButtons();
   drawMarks();
 }

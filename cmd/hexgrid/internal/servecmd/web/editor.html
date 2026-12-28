@@ -35,6 +35,9 @@
       background: var(--panel);
     }
     .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    /* The toolbar keeps the space of these buttons, so that the canvas does not move when
+       they appear. */
+    #draftActions[hidden] { display: flex !important; visibility: hidden; }
     .toolbar-divider { align-self: stretch; width: 1px; background: var(--border); }
     .toolbar-end { display: flex; align-items: center; gap: 16px; margin-left: auto; }
     .toolbar .check-field { display: flex; align-items: center; gap: 8px; }
