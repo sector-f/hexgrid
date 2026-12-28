@@ -2395,7 +2395,7 @@ setChoice('end', traceEnd);
 setTool('component');
 drawingChanged();
 
-// The Edit by hand button of a generator page passes the metadata of
+// The Open in editor button of a generator page passes the metadata of
 // its design through local storage. The editor removes the metadata at
 // once, so that a reload does not open the design again.
 let passedMetadata = null;

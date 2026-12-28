@@ -167,7 +167,7 @@ Keep these points in mind when you prepare an image for a physical print:
 
 ## Edit an image by hand
 
-The web interface also has an editor, which you open from the first page of `hexgrid serve`. In the editor, you place components on the grid, connect them with traces, add labels, and stack several colored layers. To start from a generated image, click Edit by hand on the generator's page, or open a saved SVG with the editor's Open button. The [editor section of the command reference](cmd/hexgrid/README.md#editor) describes the tools.
+The web interface also has an editor, which you open from the first page of `hexgrid serve`. In the editor, you place components on the grid, connect them with traces, add labels, and stack several colored layers. To start from a generated image, click **Open in editor** on the generator's page, or open a saved SVG with the editor's Open button. The [editor section of the command reference](cmd/hexgrid/README.md#editor) describes the tools.
 
 ## Use the Go packages
 

@@ -82,7 +82,7 @@ Your browser also saves the last settings of each page and restores them when yo
 
 ## 6. Change it by hand
 
-Click **Edit by hand** to open a copy of the design in the editor. Press S to choose the Select tool. Drag a box around some items to select them. Drag the selection to move it. When you move a component, the editor also moves the ends of the traces that are connected to it.
+Click **Open in editor** to open a copy of the design in the editor. Press S to choose the Select tool. Drag a box around some items to select them. Drag the selection to move it. When you move a component, the editor also moves the ends of the traces that are connected to it.
 
 ![A box selection in the editor](images/web-editor.jpg)
 
