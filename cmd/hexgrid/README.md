@@ -771,7 +771,7 @@ A component's size is a multiple of the Component radius setting. This radius do
 
 When a trace ends at a component, the trace tool's "End at a component" setting decides how it ends. Choose Pad to end the trace at a terminal pad inside the component. Choose Border to stop the trace at the component's outline.
 
-Traces that leave the same side of a component form one bundle. The renderer orders them so that they do not cross. `go doc github.com/sector-f/hexgrid.GridTrace` prints the rules. If the renderer rejects part of the drawing, for example because a trace has more lines than a small component can hold, the editor outlines the trace in red, shows the error, and keeps showing the last image that rendered.
+Traces that leave the same side of a component form one bundle. The renderer orders them so that they do not cross. `go doc github.com/sector-f/hexgrid.GridTrace` prints the rules. If the renderer rejects part of the drawing, for example because a trace has more lines than a small component can hold, the editor outlines the trace in red, shows the error, and keeps showing the last image that rendered. Click **Erase trace** beside the error to remove the red trace, or press Undo to take back your last change. Click **Dismiss** to hide the error and continue to draw. The image then stays as it is until you correct the drawing.
 
 #### Labels
 

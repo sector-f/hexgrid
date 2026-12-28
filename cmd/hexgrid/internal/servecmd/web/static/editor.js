@@ -106,6 +106,9 @@ let draft = null;
 let selection = [];
 let errorTrace = null;
 let errorLabel = null;
+// dismissedError is the message that the user dismissed last. The page does not show it
+// again until a render succeeds without an error.
+let dismissedError = null;
 // labelEditing is the label whose text the label tool's text box edits:
 // { q, r, layer, side, inside, label }, where label is the existing label
 // object, or null for a new label.
@@ -160,6 +163,34 @@ function plural(count, word) { return count + ' ' + word + (count === 1 ? '' : '
 function setStatus(message, isError = false) {
   status.textContent = message;
   status.classList.toggle('error', isError);
+  el('errorActions').hidden = true;
+}
+
+// rejectedItem returns the trace or the label that the renderer rejected, or null.
+function rejectedItem() {
+  if (errorTrace !== null) return { kind: 'trace', index: errorTrace };
+  if (errorLabel !== null) return { kind: 'label', index: errorLabel };
+  return null;
+}
+
+// showDrawingError shows an error that a render reported, with the buttons that erase the
+// rejected item and dismiss the message. If the user has dismissed this message, it shows
+// the text of otherwise instead.
+function showDrawingError(message, otherwise) {
+  if (message === dismissedError) {
+    setStatus(otherwise);
+    return;
+  }
+  setStatus(message, true);
+  const item = rejectedItem();
+  el('errorActions').hidden = false;
+  el('eraseRejected').hidden = !item;
+  // The button also contains the drawing of its outline.
+  if (item) el('eraseRejected').querySelector('span').textContent = 'Erase ' + item.kind;
+  el('dismissError').onclick = () => {
+    dismissedError = message;
+    setStatus(otherwise);
+  };
 }
 
 // views runs the switch between the design, its light, and the lit screen. The
@@ -1846,10 +1877,11 @@ async function render() {
     const misplaced = misplacedLabels();
     if (misplaced.length === 1) {
       const label = misplaced[0];
-      setStatus('The label "' + label.text + '" does not fit ' + (label.inside ? 'inside its component' : 'on that side of its component') + ', so the renderer leaves it out of the image.', true);
+      showDrawingError('The label "' + label.text + '" does not fit ' + (label.inside ? 'inside its component' : 'on that side of its component') + ', so the renderer leaves it out of the image.', 'Up to date');
     } else if (misplaced.length > 1) {
-      setStatus(misplaced.length + ' labels do not fit where you placed them, so the renderer leaves them out of the image.', true);
+      showDrawingError(misplaced.length + ' labels do not fit where you placed them, so the renderer leaves them out of the image.', 'Up to date');
     } else {
+      dismissedError = null;
       setStatus(views.taskMessage() ?? ['Up to date', ...(body.notices || [])].join('. '));
     }
   } catch (error) {
@@ -1858,7 +1890,9 @@ async function render() {
       errorTrace = typeof error.trace === 'number' ? error.trace : null;
       errorLabel = typeof error.label === 'number' ? error.label : null;
       drawMarks();
-      setStatus(error.message || 'Rendering failed.', true);
+      const message = error.message || 'Rendering failed.';
+      if (error.unreachable) setStatus(message, true);
+      else showDrawingError(message, 'The image does not show your last changes');
     }
   } finally {
     rendering = false;
@@ -2299,6 +2333,10 @@ el('colorPreset').addEventListener('change', event => {
   drawingChanged();
 });
 
+el('eraseRejected').addEventListener('click', () => {
+  const item = rejectedItem();
+  if (item) commit(() => eraseItem(item));
+});
 el('dismissNotice').addEventListener('click', () => showNotice([]));
 createOpenButton({
   // A landscape has more dots and layers than the editor can hold, and a void consists of
