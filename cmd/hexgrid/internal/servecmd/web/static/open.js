@@ -8,7 +8,7 @@ const passedDesignKey = 'hexgrid-open';
 function passDesign(metadata) {
   const { generator } = JSON.parse(metadata);
   if (!document.querySelector(`a[href="/${CSS.escape(generator)}"]`)) {
-    throw new Error(`This SVG comes from “${generator}”, which this version of hexgrid does not have.`);
+    throw new Error(`This version of hexgrid has no “${generator}” generator.`);
   }
   if (generator === 'editor') localStorage.setItem(editorImportKey, metadata);
   else sessionStorage.setItem(passedDesignKey, metadata);
@@ -42,7 +42,7 @@ export function createOpenButton({ open, canOpen, setStatus }) {
     if (!file) return;
     try {
       const metadata = generationMetadata(await file.text());
-      if (!metadata) throw new Error('This file does not contain any hexgrid settings. You can open only SVGs that you saved from a hexgrid generator or from the editor.');
+      if (!metadata) throw new Error('This file has no hexgrid settings. Choose an SVG that you saved with hexgrid.');
       if (canOpen(JSON.parse(metadata).generator)) await open(metadata);
       else passDesign(metadata);
     } catch (error) {

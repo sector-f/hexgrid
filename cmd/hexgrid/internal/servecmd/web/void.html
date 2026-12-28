@@ -6,15 +6,11 @@
       --accent-hover: #ffd7a3;
       --accent-border: #a87a3c;
       --accent-ink: #1c1206;{{end}}
-{{define "newImageLabel"}}Generate new void{{end}}
-{{define "emptyState"}}The generated void will appear here.{{end}}
 {{define "previewAlt"}}Generated void SVG preview{{end}}
 {{define "baseColorLabel"}}Board color{{end}}
 {{define "accentColorLabel"}}Void color{{end}}
-{{define "baseGlowLabel"}}Enable glow on the board{{end}}
-{{define "accentGlowLabel"}}Enable glow on the eclipse or the rift{{end}}
 
-{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The Eclipse or rift setting has no effect if the void is empty. The Tiles setting has an effect only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker away from the void.{{end}}
+{{define "lightHint"}}The Eclipse or rift setting has no effect if the void is empty.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Object" "Eclipse or rift" 0 1 0.05)}}
           {{template "numberField" (number "Light.Traces" "Traces" 0 1 0.05)}}
@@ -34,7 +30,7 @@
           <div class="field"><label for="position">Position</label><select id="position" name="Position"><option value="auto">Chosen by the seed</option><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div>
           {{template "numberField" (number "Size" "Size" 0.05 1 0.01)}}
         </div>
-        <div class="hint">At a breach, a bundle of traces has reached the eclipse, and its traces run around the dark disc. The size is roughly how much of the shorter side of the canvas the void spans. A rift always runs across most of the canvas, and the size sets how wide it opens.</div>
+        <div class="hint">At a breach, a bundle of traces has reached the eclipse and runs around its dark disc. The size is roughly how much of the shorter side of the canvas the void spans. For a rift, the size sets how wide it opens.</div>
         </section>
 
         <section class="section">
@@ -47,13 +43,11 @@
           {{template "numberField" (number "MaxBundle" "Most traces in a bundle" 1 100 1 12)}}
           {{template "numberField" (number "Wander" "Wander" 0 5 0.05 1.5)}}
         </div>
-        <div class="hint">One step is the grid pitch. The moat is the distance between the traces and the void. If you choose traces that are cut off, the generator ignores the moat. The traces near the void have its color. The power failure is about how far from the void the traces lose their power. They turn to the void color and then go dark, and the reach of the void color has no effect. Set the wander to 0 to make the traces take the most direct route.</div>
+        <div class="hint">One step is the grid pitch. The moat is the distance between the void and the traces that stop at pads. The power failure is about how far from the void the traces go dark. Set the wander to 0 to get the most direct routes.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without "terminals" "hexagons")}}
 {{end}}
-
-{{define "detailHint"}}When you reduce the pitch, the board gets more traces, but the lines stay the same. Reduce the trace width and the trace spacing as well.{{end}}
 
 {{define "customBackground"}}#07070b{{end}}

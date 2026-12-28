@@ -58,13 +58,13 @@ const guides = el('guides');
 const status = el('status');
 
 const toolHints = {
-  select: 'Click an item to select it. Drag a box to select several items. Drag the selection to move it. Ctrl+click an item to add it to the selection or to remove it. Press Ctrl+A to select everything, Ctrl+C to copy, Ctrl+X to cut, Ctrl+V to paste, Ctrl+D to duplicate, or Delete to erase the selection.',
-  component: 'Click a cell to place a component on the current layer. Drag across several cells to place a component on each of them. If the current layer already has a component on the cell, the editor replaces it.',
-  trace: 'Click a component or an empty cell to start a trace. Click again to add a corner. Click a component to end the trace there. Double-click or press Enter to end it in a terminal pad. Press Backspace to remove the last corner and Escape to cancel.',
-  label: 'Click the side of a component where you want the label. Click the center of the component to put the label inside it. Click another side of a labeled component to move its label there. Click a label to edit its text.',
-  eraser: 'Click an item to erase it. Drag across several items to erase all of them.',
+  select: 'Click an item or drag a box to select. Ctrl+click an item to add or remove it. Drag the selection to move it.',
+  component: 'Click a cell or drag across several cells to place components.',
+  trace: 'Click to start a trace and to add corners. Click a component to end the trace there, or double-click to end it in a terminal pad. Press Backspace to remove the last corner.',
+  label: 'Click a side or the center of a component to place its label there. Click a label to edit its text.',
+  eraser: 'Click an item or drag across several items to erase them.',
   fill: 'Click a component or trace to move it to the current layer.',
-  pan: 'Drag to move the view. While you use another tool, you can move the view by dragging with the right or middle mouse button. You can also hold Space while you drag.'
+  pan: 'Drag to move the view. With any other tool, hold Space while you drag.'
 };
 const toolTitles = { select: 'Selection', component: 'Component', trace: 'Trace', label: 'Label', eraser: 'Eraser', fill: 'Move to layer', pan: 'Pan' };
 
@@ -1115,7 +1115,6 @@ function endingTraces() {
 // component, so these two options are missing if the selection holds a label. An option whose value differs
 // between the items is blank.
 function updateSelectionPanel() {
-  el('selectionEmpty').hidden = selection.length > 0;
   el('selectionFields').hidden = selection.length === 0;
   if (!selection.length) {
     el('toolOptionsTitle').textContent = toolTitles[tool];
@@ -1340,7 +1339,7 @@ function freeShift(copy) {
 // that no longer exists, or that is hidden, go to the current layer.
 function paste(copy, shift) {
   if (!shift || !cellsOfCopy(copy).every(cell => insideCanvas(shifted(cell, shift)))) {
-    setStatus('The copy would extend past the edge of the canvas, so the editor did not paste it.', true);
+    setStatus('The copy does not fit on the canvas.', true);
     return;
   }
   if (!drawingAllowed()) return;
@@ -1349,7 +1348,7 @@ function paste(copy, shift) {
   commit(() => { added = pasteItems(doc, copy, shift, layer => layerVisible(layer) ? layer : currentLayer); });
   selectItems(added.components, added.traces);
   if (added.leftOut) {
-    showNotice(['The editor left ' + plural(added.leftOut, 'component') + ' out of the paste. It pastes the components of hidden and deleted layers into the current layer, which can hold only one component in each cell.']);
+    showNotice(['The editor did not paste ' + plural(added.leftOut, 'component') + ' because a layer can have only one component in each cell.']);
   }
 }
 
@@ -1902,9 +1901,9 @@ async function render() {
     let problem = null;
     if (misplaced.length === 1) {
       const label = misplaced[0];
-      problem = 'The label "' + label.text + '" does not fit ' + (label.inside ? 'inside its component' : 'on that side of its component') + ', so the renderer leaves it out of the image.';
+      problem = 'The image leaves out the label "' + label.text + '" because it does not fit ' + (label.inside ? 'inside its component.' : 'on that side of its component.');
     } else if (misplaced.length > 1) {
-      problem = misplaced.length + ' labels do not fit where you placed them, so the renderer leaves them out of the image.';
+      problem = misplaced.length + ' labels are missing from the image because they do not fit.';
     }
     showDrawingError(refusal ?? problem);
     setStatus(views.taskMessage() ?? ['Up to date', ...(body.notices || [])].join('. '));
@@ -1918,7 +1917,7 @@ async function render() {
         // The page takes back one change after the other until the renderer accepts the
         // drawing. The number of the trace means nothing to the user.
         dismissedError = null;
-        refusal = 'The editor did not make your last change, because the renderer cannot draw the result. ' + message.replace(/^(Trace|Label) \d+/, (_, kind) => 'A ' + kind.toLowerCase());
+        refusal = 'The editor took back your last change. ' + message.replace(/^(Trace|Label) \d+/, (_, kind) => 'A ' + kind.toLowerCase());
         showDrawingError(refusal);
       } else {
         errorTrace = typeof error.trace === 'number' ? error.trace : null;
@@ -1980,7 +1979,7 @@ function showOpenStatus(message, isError) {
 // the nearest JavaScript number. A rounded seed would regenerate a different
 // drawing.
 async function importLayout(metadata, text) {
-  return views.run('Importing the ' + metadata.generator + ' drawing…', 'You cancelled the import.', async signal => {
+  return views.run('Importing the ' + metadata.generator + ' drawing…', 'Import cancelled.', async signal => {
     const response = await fetchFromServer('/api/editor/import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -2023,9 +2022,9 @@ async function openMetadata(metadata, text, keepPrevious = false) {
   if (metadata.screen) layout = { ...layout, Screen: { ...defaultLayout.Screen, ...metadata.screen } };
   if (keepPrevious && (doc.components.length > 0 || doc.traces.length > 0 || doc.labels.length > 0)) {
     const version = await versions.keep();
-    warnings.push('The design replaced the drawing that was open in the editor. ' + (version
-      ? 'The editor staged that drawing as version ' + version.number + ', so you can bring it back from the list of versions.'
-      : 'Press Undo to bring that drawing and its settings back.'));
+    warnings.push(version
+      ? 'The editor staged your previous drawing as version ' + version.number + '.'
+      : 'Press Undo to bring back your previous drawing.');
   }
   const before = snapshot();
   const settingsBefore = settingsSnapshot();
@@ -2062,7 +2061,7 @@ function setChoice(attribute, value) {
 // current layer, and it explains why not if the layer is hidden.
 function drawingAllowed() {
   if (layerVisible(currentLayer)) return true;
-  setStatus('The current layer is hidden. Show it before you draw on it.', true);
+  setStatus('The current layer is hidden.', true);
   return false;
 }
 
@@ -2491,6 +2490,6 @@ if (passedMetadata) {
   if (metadata) {
     openMetadata(metadata, passedMetadata, true).catch(error => showOpenStatus(error.message || 'Could not open the design.', error.name !== 'AbortError'));
   } else {
-    showOpenStatus('The generator page passed a design that the editor cannot read.', true);
+    showOpenStatus('The editor cannot read this design.', true);
   }
 }

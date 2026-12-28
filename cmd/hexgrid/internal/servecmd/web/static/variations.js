@@ -82,7 +82,7 @@ export function createVariations({ render, randomSeed, choose }) {
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.className = 'variation loading';
-      cell.title = `Use the seed ${seed}`;
+      cell.title = `Use seed ${seed}`;
       const label = document.createElement('span');
       label.textContent = seed;
       cell.append(label);

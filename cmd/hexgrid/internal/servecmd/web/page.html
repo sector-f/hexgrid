@@ -397,22 +397,6 @@
     button.secondary:hover:not(:disabled) { --button-fill: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-hover); }
     /* The height fits the Cancel button, so the preview stays in place when it appears. */
     .preview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
-    .preview-heading {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-    .preview-heading::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
     /* The view switch is a row of radio buttons that look like one control. */
     .view-switch { display: flex; border: 1px solid var(--border); background: var(--panel-raised); }
     .view-switch label { position: relative; display: grid; margin: 0; cursor: pointer; }
@@ -535,8 +519,6 @@
     .version:has(> .version-remove) strong { padding-right: 20px; }
     button.version-remove { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; padding: 0; color: var(--muted); font-size: 14px; font-weight: 400; letter-spacing: 0; }
     button.version-remove:hover { color: var(--danger); }
-    .empty { max-width: 340px; color: var(--muted); text-align: center; }
-    .empty[hidden] { display: none; }
     button.badge { padding: 5px 10px; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: 11px; font-weight: 700; }
     .preview-toolbar > #status { flex: 1 1 auto; }
     @media (min-width: 701px) {

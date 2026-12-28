@@ -106,7 +106,7 @@ func settingsReaderFor[O any, R interface{ options() (O, error) }](
 func readOptions[O any](name string, m hexgrid.GenerationMetadata, fromMetadata func(hexgrid.GenerationMetadata) (O, error), mismatch error) (O, []string, error) {
 	options, err := fromMetadata(m)
 	if errors.Is(err, mismatch) {
-		return options, []string{fmt.Sprintf("A different version of the %s generator made this SVG, so the drawing on this page can differ from the image in the file.", name)}, nil
+		return options, []string{fmt.Sprintf("This SVG comes from a different version of the %s generator, so the drawing can differ from the image in the file.", name)}, nil
 	}
 	return options, nil, err
 }
@@ -166,7 +166,7 @@ func wrongPageMessage(generator string) string {
 			}
 		}
 	}
-	return fmt.Sprintf("This SVG comes from the generator %q, which this version of hexgrid does not have.", generator)
+	return fmt.Sprintf("This version of hexgrid has no %q generator.", generator)
 }
 
 // seedText returns the text of the seed input for a seed, and whether the seed is

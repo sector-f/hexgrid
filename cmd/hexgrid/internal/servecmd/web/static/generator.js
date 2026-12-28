@@ -57,7 +57,6 @@ import { zoomImage } from './zoom.js';
 export function createGeneratorPage(page) {
   const form = document.getElementById('optionsForm');
   const preview = document.getElementById('preview');
-  const emptyState = document.getElementById('emptyState');
   const status = document.getElementById('status');
   const openInEditorButton = document.getElementById('openInEditorButton');
   const seedSet = document.getElementById('seedSet');
@@ -220,7 +219,7 @@ export function createGeneratorPage(page) {
     history.record();
     showSettings(settings, hasScreen);
     seedSet.checked = true;
-    if (views.current() && views.current() !== 'design' && !hasScreen) warnings.push('The SVG does not record any settings for the Screen group, so the page kept your current ones.');
+    if (views.current() && views.current() !== 'design' && !hasScreen) warnings.push('The SVG has no Screen settings, so the page kept your current ones.');
     changedInput = null;
     refresh({ warnings });
   }
@@ -348,7 +347,6 @@ export function createGeneratorPage(page) {
 
       await zoomed.show(views.image(body), views.sharpener(body));
       preview.hidden = false;
-      emptyState.hidden = true;
       if (thisRequest !== requestNumber) return;
       currentSVG = body.svg;
       shown = options;

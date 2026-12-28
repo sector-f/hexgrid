@@ -6,15 +6,11 @@
       --accent-hover: #ff6bb2;
       --accent-border: #b81f68;
       --accent-ink: #1a0510;{{end}}
-{{define "newImageLabel"}}Generate new neighborhood{{end}}
-{{define "emptyState"}}The generated neighborhood will appear here.{{end}}
 {{define "previewAlt"}}Generated neighborhood SVG preview{{end}}
 {{define "baseColorLabel"}}Building color{{end}}
 {{define "accentColorLabel"}}First sign color{{end}}
-{{define "baseGlowLabel"}}Enable glow on buildings{{end}}
-{{define "accentGlowLabel"}}Enable glow on signs, lamps, and everything else that is lit{{end}}
 
-{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The number that you enter applies to the brightest parts of each kind. The other parts of that kind are darker. Some signs and letters look almost burnt out. The Scenery setting applies to the stalls, vans, boats, trains, landmarks, and the furniture in the cutaway. The Details setting applies to the pipes, balconies, aerials, and dark windows. The Tiles setting has an effect only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
+{{define "lightHint"}}Each number applies to the brightest parts of its kind. The Scenery setting applies to the stalls, vans, boats, trains, landmarks, and the furniture in the cutaway. The Details setting applies to the pipes, balconies, aerials, and dark windows.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signs" "Signs" 0 1 0.05)}}
           {{template "numberField" (number "Light.Windows" "Lit windows" 0 1 0.05)}}
@@ -39,7 +35,7 @@
           <div class="field"><label for="reflections">Reflections on the ground</label><select id="reflections" name="Reflections"><option value="faint">Faint</option><option value="none">None</option></select></div>
           <div class="field"><label for="words">Words on the signs</label><input id="words" name="Words" type="text" maxlength="2400" placeholder="HOTEL, NOODLES, TEA" autocomplete="off" spellcheck="false"></div>
         </div>
-        <div class="hint">If you choose the cutaway, the picture shows the rooms and alleys inside a block. The generator hangs fewer signs if it has no room for all of them. Busyness is the share of the walls that is lit and open. The generator uses the seed to invent an alphabet for the signs. Each letter of that alphabet stands for a letter from A to Z. To put your own words on the signs, enter the words separated by commas. Each word can have up to 10 letters. Only words of up to 4 letters fit above the shops. If you do not enter any words, the generator uses a built-in list.</div>
+        <div class="hint">The cutaway shows the rooms and alleys inside a block. The generator hangs fewer signs if it has no room for all of them. Busyness is the share of the walls that is lit and open. A word can have up to 10 letters, but only words of up to 4 letters fit above the shops.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -48,7 +44,7 @@
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
 
-{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace width as well. If you choose a smaller pitch or a scale below 1, the picture shows more of the neighborhood. The buildings then have more floors and more room for signs.{{end}}
+{{define "detailHint"}}If you reduce the pitch, also reduce the trace width under Advanced. To show more of the neighborhood, reduce the pitch or the scale.{{end}}
 
 {{define "customBackground"}}#07070f{{end}}
 
@@ -56,4 +52,4 @@
           <div class="field"><label for="thirdColor">Third sign color</label><input id="thirdColor" name="ThirdColor" type="color"></div>
           <div class="field"><label for="lampColor">Lamp color</label><input id="lampColor" name="LampColor" type="color"></div>{{end}}
 
-{{define "paletteHint"}}The generator draws most windows and some of the signs in the lamp color. When you choose a preset, the page replaces all of these colors, the grid color, and the background. You can then change each color separately.{{end}}
+{{define "paletteHint"}}Most windows and some of the signs have the lamp color. Choosing a preset replaces all of these colors, the grid color, and the background.{{end}}

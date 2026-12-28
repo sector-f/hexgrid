@@ -6,15 +6,11 @@
       --accent-hover: #bf95ff;
       --accent-border: #7a45cc;
       --accent-ink: #170d26;{{end}}
-{{define "newImageLabel"}}Grow new trees{{end}}
-{{define "emptyState"}}The generated dendrites will appear here.{{end}}
 {{define "previewAlt"}}Generated dendrite SVG preview{{end}}
 {{define "baseColorLabel"}}Branch color{{end}}
 {{define "accentColorLabel"}}Main branch color{{end}}
-{{define "baseGlowLabel"}}Enable glow on the branches and components{{end}}
-{{define "accentGlowLabel"}}Enable glow on the main branches{{end}}
 {{define "baseGlowTitle"}}Branch glow{{end}}
-{{define "accentGlowTitle"}}Accent glow{{end}}
+{{define "accentGlowTitle"}}Main branch glow{{end}}
 
 {{define "shapeSettings"}}
         <section class="section">
@@ -28,7 +24,7 @@
           {{template "numberField" (number "Stickiness" "Stickiness" 0.01 1 0.05)}}
           {{template "numberField" (number "Reach" "Reach" 2 16 1)}}
         </div>
-        <div class="hint">The generator grows one tree from each root. If you choose aggregation, random walkers wander across the canvas until they stick to a tree. The density is then the fraction of the canvas that the trees fill. Reduce the stickiness to let the walkers slip deeper into the gaps. The trees then become denser and fuzzier. If you choose colonization, the trees grow toward attractors that the generator scatters over the canvas. The density is then the share of the canvas that holds attractors. Increase the reach to let the attractors pull on branches from farther away. The branches then become longer and straighter. The growth step is the number of lattice steps between the places where a branch can turn or fork.</div>
+        <div class="hint">The growth step is the number of lattice steps between the places where a branch can turn or fork. Reduce the stickiness to get denser, fuzzier trees. Increase the reach to get longer, straighter branches.</div>
         </section>
 
         <section class="section">
@@ -38,11 +34,9 @@
           {{template "numberField" (number "MaxLines" "Traces in the thickest branches" 1 3 1)}}
           {{template "numberField" (number "AccentTrees" "Accented main branches" 0 12 1)}}
         </div>
-        <div class="hint">The generator draws a cell only if the branches beyond it contain at least as many cells as the branch threshold. Increase the threshold to trim the short twigs. The branches of the highest Strahler order have the most parallel traces. Each lower order has one trace fewer. The main branch of a tree runs from the root to the farthest tip of the tree. The generator draws the main branches of the largest trees in the main branch color.</div>
+        <div class="hint">Increase the branch threshold to trim the short twigs. The main branch of a tree runs from its root to its farthest tip.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
-
-{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace spacing and widths as well so that the widest bundle still fits inside the components where branches fork.{{end}}

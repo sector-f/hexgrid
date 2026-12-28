@@ -149,7 +149,7 @@ func checkLandscapeLimits(o landscape.Options) error {
 		return err
 	}
 	if o.WorldWidth*o.WorldHeight > maxLandscapeWorldArea {
-		return fmt.Errorf("the world area cannot exceed %d square kilometers, because the terrain takes longer to build in a larger world", maxLandscapeWorldArea)
+		return fmt.Errorf("the world area cannot exceed %d square kilometers", maxLandscapeWorldArea)
 	}
 	// A cell of the lattice covers sqrt(3)/2 times the pitch squared.
 	design := o.Canvas.Design()

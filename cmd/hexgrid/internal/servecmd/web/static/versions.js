@@ -168,7 +168,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     try {
       await work();
     } catch (error) {
-      if (canStore) setStatus('Your browser cannot store the versions, so they disappear when you close the page.');
+      if (canStore) setStatus('The browser cannot store the versions. You will lose them when you close the page.');
       canStore = false;
     }
   }

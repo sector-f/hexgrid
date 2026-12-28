@@ -62,9 +62,8 @@ them off while that setting is on instead.
     which are the fields of screen.Options.
 
 A page that uses paletteColorFields defines baseColorLabel and
-accentColorLabel, which label the two color inputs. A page that uses
-baseGlowFields or accentGlowFields defines baseGlowLabel or
-accentGlowLabel, which label the checkbox that enables the glow.
+accentColorLabel, which label the two color inputs. baseGlowFields and
+accentGlowFields do not name what glows, because the title of their section does.
 */}}
 {{define "numberField"}}<div class="field"><label for="{{.ID}}">{{.Label}}</label><input id="{{.ID}}" name="{{.Name}}" type="number"{{.Limits}} required></div>{{end}}
 
@@ -97,16 +96,16 @@ accentGlowLabel, which label the checkbox that enables the glow.
 
 {{define "glowStyleOptions"}}<option value="soft">Soft (blur)</option><option value="laser">Laser (white, blur)</option><option value="crisp">Crisp (no blur)</option>{{end}}
 
-{{define "baseGlowFields"}}<div class="field check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">{{template "baseGlowLabel"}}</label></div>
+{{define "baseGlowFields"}}<div class="field check-field"><input id="baseGlowEnabled" name="BaseGlow" type="checkbox"><label for="baseGlowEnabled">Enable</label></div>
           <div class="fields" data-needs="baseGlowEnabled">
-          <div class="field"><label for="baseGlowStyle">Glow style</label><select id="baseGlowStyle" name="BaseGlowStyle">{{template "glowStyleOptions"}}</select></div>
+          <div class="field"><label for="baseGlowStyle">Style</label><select id="baseGlowStyle" name="BaseGlowStyle">{{template "glowStyleOptions"}}</select></div>
           {{template "numberField" (number "BaseGlowBlurRadius" "Blur radius (in)" 0.001 0.5 0.005 0.1)}}
           {{template "numberField" (number "BaseGlowOpacity" "Opacity" 0.01 1 0.05)}}
           </div>{{end}}
 
-{{define "accentGlowFields"}}<div class="field check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">{{template "accentGlowLabel"}}</label></div>
+{{define "accentGlowFields"}}<div class="field check-field"><input id="accentGlowEnabled" name="AccentGlow" type="checkbox"><label for="accentGlowEnabled">Enable</label></div>
           <div class="fields" data-needs="accentGlowEnabled">
-          <div class="field"><label for="accentGlowStyle">Glow style</label><select id="accentGlowStyle" name="AccentGlowStyle">{{template "glowStyleOptions"}}</select></div>
+          <div class="field"><label for="accentGlowStyle">Style</label><select id="accentGlowStyle" name="AccentGlowStyle">{{template "glowStyleOptions"}}</select></div>
           {{template "numberField" (number "AccentGlowBlurRadius" "Blur radius (in)" 0.001 0.5 0.005 0.1)}}
           {{template "numberField" (number "AccentGlowOpacity" "Opacity" 0.01 1 0.05)}}
           </div>{{end}}
@@ -144,17 +143,16 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "TileDamage" "Tile damage" 0 1 0.05)}}{{end}}
 
 {{define "frameFields"}}<div class="field"><label for="frame">Frame</label><select id="frame" name="Frame"><option value="none">None</option><option value="schematic">Schematic (border and title block)</option><option value="hud">HUD (corner brackets and text)</option></select>
-            <div class="hint" id="frameOutlineHint" hidden>You can use a frame only if the design has straight sides. Set the top and bottom widths to 0 to make the sides straight.</div></div>
+            <div class="hint" id="frameOutlineHint" hidden>To use a frame, set the top and bottom widths to 0.</div></div>
           <div class="field stack" id="frameLabelsField" hidden>
             <div class="field-label">Frame labels</div>
             <div id="frameLabels"></div>
             <button id="addFrameLabel" type="button" class="secondary">Add a label</button>
-            <div class="hint">The generator writes the gray text and updates it when the design changes. Type over a label to use your own text. Click the button beside a label to hide it. The frame has room for 8 facts.</div>
           </div>
           {{template "numberField" (number "Wear" "Wear" 0 1 0.05)}}{{end}}
 
 {{define "openButton"}}
-      <button id="openButton" type="button" class="secondary" title="Open an SVG that you saved with hexgrid">Open</button>
+      <button id="openButton" type="button" class="secondary" title="Open a saved SVG">Open</button>
       <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>{{end}}
 
 {{define "exportMenu"}}
@@ -162,12 +160,11 @@ accentGlowLabel, which label the checkbox that enables the glow.
         <button id="exportButton" type="button" aria-expanded="false" aria-controls="exportMenu">Export</button>
         <div class="menu" id="exportMenu" hidden>
           <div class="menu-item">
-            <div><strong>Drawing</strong><p>Saves the flat design as a vector SVG that records every setting. You can open the file again later.</p></div>
+            <div><strong>Drawing</strong><p>An SVG that you can open again later.</p></div>
             <button id="saveButton" type="button" class="secondary" disabled>Save SVG</button>
           </div>
           <div class="menu-item">
             <div><strong>Picture</strong>
-              <p>{{if .}}Saves a picture of the flat design, or a photo of the design on a lit screen behind glass. The photo uses the settings under Screen.{{else}}Saves a picture of the design with the number of pixels that you choose.{{end}}</p>
               <div class="menu-options"><label for="exportFormat">Format</label><select id="exportFormat" autocomplete="off"><option value="png">PNG (exact)</option><option value="jpg">JPG (smaller file)</option></select></div>
               <div class="menu-options"><label for="exportSize">Size</label><select id="exportSize" autocomplete="off"></select></div>
               <div class="menu-options" id="exportWidthField" hidden><label for="exportWidth">Width</label><input id="exportWidth" type="number" min="1" max="32767" value="1920" autocomplete="off"><span id="exportPixels"></span></div>
@@ -181,7 +178,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           </div>
           {{- if .}}
           <div class="menu-item">
-            <div><strong>Light</strong><p>Saves a vector SVG that shows only the light of the parts. The hexgrid screen command needs this file and the drawing.</p></div>
+            <div><strong>Light</strong><p>An SVG for the <code>hexgrid screen</code> command.</p></div>
             <button id="saveLightButton" type="button" class="secondary" disabled>Save SVG</button>
           </div>
           {{- end}}
@@ -196,14 +193,14 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <label><input type="radio" name="view" value="design" autocomplete="off" checked><span>Flat</span></label>
           <label><input type="radio" name="view" value="screen" autocomplete="off"><span>Screen</span></label>
         </div>
-        <button id="lightOnlyBadge" type="button" class="badge" title="Show the whole screen again" hidden>Only the light ×</button>{{end}}
+        <button id="lightOnlyBadge" type="button" class="badge" title="Show the whole screen" hidden>Only the light ×</button>{{end}}
 
 {{/* stageButton, wipePictures, wipeSlider, and versionList are the parts of the comparison of
      versions, which static/versions.js runs. wipePictures belongs into the preview, wipeSlider
      below it, and versionList at the end of the main element. */}}
-{{define "stageButton"}}<button id="stageButton" type="button" class="secondary small" title="Keep this version so that you can compare it with others (K)">Stage</button>{{end}}
+{{define "stageButton"}}<button id="stageButton" type="button" class="secondary small" title="Keep this version to compare it with others (K)">Stage</button>{{end}}
 
-{{define "wipePictures"}}<div class="wipe" id="wipe" hidden><div class="wipe-handle" title="Drag to compare the two versions"></div><span id="wipeLeftLabel"></span><span id="wipeRightLabel"></span></div>{{end}}
+{{define "wipePictures"}}<div class="wipe" id="wipe" hidden><div class="wipe-handle" title="Drag to compare"></div><span id="wipeLeftLabel"></span><span id="wipeRightLabel"></span></div>{{end}}
 
 {{define "wipeSlider"}}
       <input id="wipePosition" class="wipe-position" type="range" min="0" max="1000" value="500" autocomplete="off" aria-label="Position of the divider between the two versions" hidden>{{end}}
@@ -212,10 +209,10 @@ accentGlowLabel, which label the checkbox that enables the glow.
     <section class="versions" id="versions" aria-label="Staged versions" hidden>
         <div class="versions-bar">
           <h2>Versions</h2>
-          <button id="wipeButton" type="button" class="look" aria-pressed="false" title="Compare two versions with a divider that you can drag (W)">Wipe</button>
-          <div id="wipeLeftField" hidden><label for="wipeLeft">Left</label><select id="wipeLeft" autocomplete="off" title="Choose the version on the left of the divider"></select></div>
+          <button id="wipeButton" type="button" class="look" aria-pressed="false" title="Compare two versions with a divider (W)">Wipe</button>
+          <div id="wipeLeftField" hidden><label for="wipeLeft">Left</label><select id="wipeLeft" autocomplete="off"></select></div>
         </div>
-        <div class="version-list" id="versionList" role="group" aria-label="Staged versions" title="Press the left and right arrow keys to switch between the versions"></div>
+        <div class="version-list" id="versionList" role="group" aria-label="Staged versions" title="Press ← or → to switch versions"></div>
         <button id="versionSettingsButton" type="button" class="text-button" hidden></button>
     </section>{{end}}
 
@@ -227,7 +224,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
 
 {{/* backgroundLightField sets the light of the background. backgroundLightHint is the note about it. */}}
 {{define "backgroundLightField"}}{{template "numberField" (number "Screen.Background" "Background light" 0 1 0.05)}}{{end}}
-{{define "backgroundLightHint"}}Increase the background light to make the background give off light in its own color. The background grid and the Mosaic and Regions background tiles then give off light too. A value of about 0.5 looks similar to the flat drawing. The preview of only the light does not show this light.{{end}}
+{{define "backgroundLightHint"}}The background light also lights the grid and the Mosaic and Regions tiles. A value of about 0.5 looks similar to the flat drawing.{{end}}
 
 {{define "screenLooks"}}
         <section class="section">
@@ -237,7 +234,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           <button type="button" class="look" title="{{.Hint}}" aria-pressed="false">{{.Label}}</button>
           {{- end}}
         </div>
-        <div class="hint">When you choose a look, the page replaces the settings under Glow and exposure, Picture tube, and Glass and camera. The pattern number, the brightness of the parts, and the background light stay the same.</div>
+        <div class="hint">Choosing a look replaces the settings under Glow and exposure, Picture tube, and Glass and camera, except for the pattern number.</div>
         </section>{{end}}
 
 {{/* screenLookData sends the looks to static/looks.js. */}}
@@ -256,7 +253,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "Screen.Uneven" "Unevenness" 0 2 0.1)}}
           {{template "plainNumberField" (number "Screen.Seed" "Pattern number" 0 1000000 1)}}
         </div>
-        <div class="hint">The page draws lines almost white. It draws small solid hexagons in the same way, and it keeps the color of larger shapes. The size of a hexagon is the distance from its center to a corner. If a shape has a spot in its middle, increase the size of the largest shape until the spot disappears. Spill sets how much of the glow reaches the dark areas between the lit parts. Change the pattern number to move the brighter and darker areas of the picture and the marks on the glass.</div>
+        <div class="hint">Shapes that the page draws like a line are almost white. If a shape has a spot in its middle, increase the size of the largest shape. Spill sets how much of the glow reaches the dark areas. Change the pattern number to move the uneven areas and the marks on the glass.</div>
         </section>
 
         <section class="section">
@@ -267,7 +264,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "Screen.ScanLines" "Scan lines" 0 1 0.05)}}
           <div class="fields" data-needs="Screen.ScanLines">{{template "numberField" (number "Screen.ScanLinePitch" "Scan line distance (in)" 0.027 10 0.001 0.12)}}</div>
         </div>
-        <div class="hint">You can combine these settings. Set any of them to 0 to turn it off. A color separation of 0.008 gives a subtle effect. Zoom in to judge these settings. Export a JPG to see them at full sharpness.</div>
+        <div class="hint">Zoom in to judge these settings.</div>
         </section>
 
         <section class="section">
@@ -282,7 +279,7 @@ accentGlowLabel, which label the checkbox that enables the glow.
           {{template "numberField" (number "Screen.Grime" "Grime" 0 2 0.1)}}
           {{template "numberField" (number "Screen.Grain" "Camera grain" 0 100 0.1 4)}}
         </div>
-        <div class="hint">Increase the light of the room to see the parts that give off little or no light, such as the frame. The glass reflects a second, faint copy of the picture beside the first one. Set the reflection angle to 0 to move the copy to the right. Set it to 90 to move the copy down. Increase Reflections to see the copy more clearly.</div>
+        <div class="hint">Increase the light of the room to see the parts that give off little or no light, such as the frame. Set the reflection angle to 0 to move the reflection to the right, or to 90 to move it down.</div>
         </section>{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option><option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}

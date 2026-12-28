@@ -22,16 +22,14 @@ the parts that differ from page to page:
     --accent-ink colors that the shared style in page.html uses.
   - shapeSettings holds the sections of the Shape group. Most pages end it with
     detailSection and advancedSection.
-  - newImageLabel describes the button that chooses a new seed.
-  - emptyState is the text that the preview shows before the first image.
   - previewAlt is the alternative text of the preview image.
 
 The other groups have the same settings on almost every page. A page that differs
 defines one of the following templates again. newPageTemplate parses the page after
 this file, so the definition of the page replaces the one below:
 
-  - paletteHint, detailHint, advancedHint, sizeHint, and accentGlowHint are notes
-    about a section.
+  - paletteHint, detailHint, advancedHint, and accentGlowHint are notes about a
+    section.
   - baseGlowTitle and accentGlowTitle are the titles of the glow sections.
   - extraColorFields, extraGridFields, and extraAdvancedFields add fields to a
     section, and extraGlowSections adds sections to the Color group.
@@ -77,13 +75,13 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
     <div class="bar-group seed-group" id="seedGroup">
       <label for="seed">Seed</label>
       <input id="seed" type="text" inputmode="numeric" value="{{.Seed}}" spellcheck="false" autocomplete="off">
-      <label class="lock" title="Open the lock to get a new seed after every change"><input id="seedSet" type="checkbox" checked autocomplete="off" aria-label="Keep the seed while changing settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M5.5 11h13v9h-13z"/></svg></label>
-      <button id="newImageButton" type="button" title="{{template "newImageLabel"}} (N)">New</button>
-      <button id="variationsButton" type="button" class="secondary" title="Compare nine other seeds with the same settings" aria-expanded="false" aria-controls="variations">Variations</button>
+      <label class="lock" title="Keep the seed when settings change"><input id="seedSet" type="checkbox" checked autocomplete="off" aria-label="Keep the seed when settings change"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M5.5 11h13v9h-13z"/></svg></label>
+      <button id="newImageButton" type="button" title="New seed (N)">New</button>
+      <button id="variationsButton" type="button" class="secondary" title="Compare other seeds" aria-expanded="false" aria-controls="variations">Variations</button>
     </div>
     <div class="header-actions">
       {{- template "openButton"}}
-      <button id="openInEditorButton" type="button" class="secondary" disabled title="Edit a copy of this design in a new tab">Open in editor</button>
+      <button id="openInEditorButton" type="button" class="secondary" disabled title="Edit a copy in a new tab">Open in editor</button>
       {{- template "exportMenu" .Views}}
     </div>
   </header>
@@ -109,17 +107,17 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
           <div class="fields">
             <div class="field"><label for="startCanvasSize">Made for</label>{{template "canvasSizeMenu" "startCanvasSize"}}</div>
           </div>
-          <div class="hint">Choose the canvas before you look for a seed that you like, because the generator draws a different design on a canvas with another shape. An example replaces the canvas with its own. You can enter any other size under Canvas.</div>
+          <div class="hint">The same seed gives a different design on a canvas with another shape.</div>
           </section>
           <section class="section">
           <div class="section-title">Examples</div>
-          <div class="hint">When you click an example, the page replaces all of your settings with the settings of the example. Click Undo to get your own settings back.</div>
+          <div class="hint">Choosing an example replaces all of your settings.</div>
           <div id="examples" class="examples"></div>
           </section>
           <section class="section">
-          <div class="section-title">This page</div>
-          <p class="hint">Your browser saves the settings of this page and restores them when you come back. The address of the page also contains your settings. Bookmark the address to keep a design.</p>
-          <button id="startOverButton" type="button" class="secondary small" title="Restore the default settings of this page">Start over</button>
+          <div class="section-title">All settings</div>
+          <p class="hint">Bookmark the address of the page to keep a design.</p>
+          <button id="startOverButton" type="button" class="secondary small">Reset to defaults</button>
           </section>
         </div>
         <div class="settings-group" data-group="shape" data-title="Shape" hidden>
@@ -127,7 +125,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         </div>
         <div class="settings-group" data-group="color" data-title="Color" hidden>
         {{- if .Views}}
-        <div class="group-notice" data-views="light screen" hidden>The screen preview calculates its own glow from the brightness of the parts. The glow settings in this group change only the flat drawing.</div>
+        <div class="group-notice" data-views="light screen" hidden>The glow settings change only the flat drawing.</div>
         {{- end}}
         {{- template "colorSettings" .}}
         </div>
@@ -148,14 +146,14 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
           {{template "sizeFields"}}
           {{template "outlineFields"}}
         </div>
-        <div class="hint">Set the top or bottom width to 0 to use the full width of the canvas. If you enter another width, the generator gives the design slanted sides. {{template "sizeHint"}}</div>
+        <div class="hint">Set the top or bottom width to 0 to use the full width of the canvas.</div>
         </section>
         <section class="section">
         <div class="section-title">Frame and wear</div>
         <div class="fields">
           {{template "frameFields"}}
         </div>
-        <div class="hint">Wear chips and scratches the image so that it looks like an old print and the background shows through. You can use wear with or without a frame.</div>
+        <div class="hint">Wear chips and scratches the image like an old print.</div>
         </section>
         </div>
         {{- if .Views}}
@@ -169,7 +167,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
           {{template "lightFields" .}}
           {{template "backgroundLightField"}}
         </div>
-        <div class="hint">{{template "lightHint"}} {{template "backgroundLightHint"}}</div>
+        <div class="hint">{{template "lightHint"}} Only the Shield and Holo tiles have a brightness of their own. {{template "backgroundLightHint"}}</div>
         </section>
         {{- template "screenSettings"}}
         </div>
@@ -179,15 +177,12 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
 
     <section class="preview-column" aria-label="Preview">
       <div class="preview-toolbar">
-        {{- if .Views}}{{template "viewSwitch"}}{{else}}
-        <div class="preview-heading">Live preview</div>
-        {{- end}}
+        {{- if .Views}}{{template "viewSwitch"}}{{end}}
         <div id="status" role="status" aria-live="polite">Generating…</div>
         {{template "cancelButton"}}
         {{template "stageButton"}}
       </div>
       <div class="canvas" id="canvas">
-        <div class="empty" id="emptyState">{{template "emptyState"}}</div>
         <div class="picture" id="picture"><img id="preview" alt="{{template "previewAlt"}}" hidden></div>
         <div class="picture" id="leftPicture" hidden><img alt=""></div>
         {{template "wipePictures"}}
@@ -195,7 +190,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
       {{- template "wipeSlider"}}
       <div class="variations" id="variations" hidden>
         <div class="variations-bar">
-          <span>These designs have your settings but other seeds. Click one to use it.</span>
+          <span>Click a design to use its seed.</span>
           <button id="moreVariations" type="button" class="secondary small">More</button>
           <button id="closeVariations" type="button" class="secondary small">Close</button>
         </div>
@@ -224,9 +219,9 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
           {{template "numberField" (number "Pitch" "Grid pitch (in)" 0.001 "" 0.01)}}
           {{template "scaleFields"}}
         </div>
-        <div class="hint">{{template "detailHint"}} The scale enlarges the whole design but not the canvas. The line weight changes only the lines.</div>
+        <div class="hint">{{template "detailHint"}} The scale does not change the size of the canvas.</div>
         </section>{{end}}
-{{define "detailHint"}}{{end}}
+{{define "detailHint"}}If you reduce the pitch, also reduce the trace spacing and widths under Advanced.{{end}}
 
 {{define "advancedSection"}}<details class="section advanced">
         <summary class="section-title">Advanced</summary>
@@ -237,7 +232,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="hint">{{template "advancedHint"}}</div>
         </details>{{end}}
 {{define "extraAdvancedFields"}}{{end}}
-{{define "advancedHint"}}These settings change the sizes of single lines and parts. To change all lines together, use Line weight under Detail.{{end}}
+{{define "advancedHint"}}To change all lines together, use Line weight under Detail.{{end}}
 
 {{define "colorSettings"}}
         <section class="section">
@@ -264,17 +259,15 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         {{- template "extraGlowSections"}}
 {{end}}
 {{define "extraColorFields"}}{{end}}
-{{define "paletteHint"}}When you choose a preset, the page replaces all of these colors, the grid color, and the background. You can then change each color separately.{{end}}
+{{define "paletteHint"}}Choosing a preset replaces all of these colors, the grid color, and the background.{{end}}
 {{define "accentGlowHint"}}{{end}}
 {{define "extraGlowSections"}}{{end}}
-{{/* A page that uses the glow sections defines these four, and the page of the
+{{/* A page that uses the glow sections defines these, and the page of the
      landscape generator, which has other colors, does not. */}}
 {{define "baseGlowTitle"}}{{end}}
 {{define "accentGlowTitle"}}{{end}}
 {{define "baseColorLabel"}}{{end}}
 {{define "accentColorLabel"}}{{end}}
-{{define "baseGlowLabel"}}{{end}}
-{{define "accentGlowLabel"}}{{end}}
 
 {{define "gridSection"}}
         <section class="section">
@@ -282,7 +275,7 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="fields">
           {{template "gridFields"}}
         </div>
-        <div class="hint">If you set the hexagon scale to 1, the hexagons fill their cells and form a honeycomb. If you choose a smaller scale, the generator leaves gaps between them.</div>
+        <div class="hint">Set the hexagon scale to 1 to get a honeycomb without gaps.</div>
         </section>{{end}}
 
 {{define "tileSection"}}
@@ -291,27 +284,25 @@ createGeneratorPage in web/static/generator.js with the page's own settings.
         <div class="fields">
           {{template "tileFields"}}
         </div>
-        <div class="hint">The tile color, the tile variation, and the tile scale apply to the mosaic and regions tiles. The shield and holo tiles use the colors of the design. They also give off light in the screen preview. The tile damage applies only to the holo tiles.</div>
         </section>{{end}}
 
 {{define "customBackground"}}#0b0b16{{end}}
 
 {{define "sizeFields"}}{{template "canvasFields"}}{{end}}
-{{define "sizeHint"}}{{end}}
 
 {{/* A page without the Screen group leaves these out. */}}
 {{define "lightFields"}}{{end}}
 {{define "lightHint"}}{{end}}
 
 {{/* sidebarEdge, showSidebarButton, and the button in panelSearch belong to static/sidebar.js. */}}
-{{define "sidebarEdge"}}<div class="sidebar-edge" id="sidebarEdge" role="separator" aria-orientation="vertical" aria-label="Width of the settings" tabindex="0" title="Drag to resize the settings. Double-click to restore the usual width."></div>{{end}}
-{{define "showSidebarButton"}}<button id="showSidebarButton" type="button" class="sidebar-bar" title="Show the settings" aria-label="Show the settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M12 6l6 6-6 6"/></svg><span aria-hidden="true">Settings</span></button>{{end}}
+{{define "sidebarEdge"}}<div class="sidebar-edge" id="sidebarEdge" role="separator" aria-orientation="vertical" aria-label="Width of the settings" tabindex="0" title="Drag to resize. Double-click to reset."></div>{{end}}
+{{define "showSidebarButton"}}<button id="showSidebarButton" type="button" class="sidebar-bar" title="Show settings" aria-label="Show settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M12 6l6 6-6 6"/></svg><span aria-hidden="true">Settings</span></button>{{end}}
 
 {{define "panelSearch"}}{{template "sidebarEdge"}}<div class="panel-top"><div class="panel-search">
         <input id="settingSearch" type="search" placeholder="Find a setting" aria-label="Find a setting" title="Find a setting (/)" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd>
-      </div><button id="hideSidebarButton" type="button" class="icon-button" title="Hide the settings" aria-label="Hide the settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-6 6 6 6M12 6l-6 6 6 6"/></svg></button></div>
+      </div><button id="hideSidebarButton" type="button" class="icon-button" title="Hide settings" aria-label="Hide settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-6 6 6 6M12 6l-6 6 6 6"/></svg></button></div>
       <div class="group-header"><h2 id="groupTitle"></h2><button id="resetGroupButton" type="button" class="text-button" hidden></button></div>
-      <p class="hint" id="searchEmpty" hidden>No setting on this page has a name that contains your search text.</p>{{end}}
+      <p class="hint" id="searchEmpty" hidden>No matching settings</p>{{end}}
 
 {{define "undoIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5L4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-4"/></svg>{{end}}
 {{define "redoIcon"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5L20 9.5 15.5 14M19.5 9.5H10a5.5 5.5 0 0 0 0 11h4"/></svg>{{end}}

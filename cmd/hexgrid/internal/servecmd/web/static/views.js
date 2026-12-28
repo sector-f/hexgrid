@@ -149,7 +149,7 @@ export function createViews({ cancel, changed, exporting, retry, setStatus }) {
         canRetry = true;
         // The user can still export the previous image.
         upToDate = hasImage;
-        messages.push('You cancelled the new image.' + (hasImage ? ' The preview still shows the previous one.' : ''));
+        messages.push('Image cancelled.' + (hasImage ? ' The preview shows the previous image.' : ''));
       }
       if (task) {
         messages.push(task.cancelMessage);

@@ -6,15 +6,11 @@
       --accent-hover: #ffc766;
       --accent-border: #b87a14;
       --accent-ink: #1a1203;{{end}}
-{{define "newImageLabel"}}Generate new console{{end}}
-{{define "emptyState"}}The generated console will appear here.{{end}}
 {{define "previewAlt"}}Generated console SVG preview{{end}}
 {{define "baseColorLabel"}}Panel color{{end}}
 {{define "accentColorLabel"}}Alert color{{end}}
-{{define "baseGlowLabel"}}Enable glow on most panels{{end}}
-{{define "accentGlowLabel"}}Enable glow on the panels on alert{{end}}
 
-{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. Lamps are the solid hexagons of the instruments and labels. The text of a label has the same brightness as its lamp. Connectors are the solid hexagons where the ribbons between the panels meet the edges of the panels. The Panel backgrounds setting has an effect only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
+{{define "lightHint"}}Lamps are the solid hexagons of the instruments and labels. Connectors are the solid hexagons where the ribbons meet the panels.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Lamps" "Lamps" 0 1 0.05)}}
           {{template "numberField" (number "Light.Connectors" "Connectors" 0 1 0.05)}}
@@ -34,7 +30,7 @@
           {{template "numberField" (number "PanelCount" "Panel count" 1 200 1 60)}}
           {{template "numberField" (number "Gap" "Gap (rows)" 2 10 1)}}
         </div>
-        <div class="hint">The panel count is approximate. A rack has no main display. If an arrangement does not fit on the canvas, the generator arranges the panels as a mosaic instead.</div>
+        <div class="hint">The panel count is approximate. A rack has no main display. If an arrangement does not fit on the canvas, the generator uses a mosaic instead.</div>
         </section>
 
         <section class="section">
@@ -43,7 +39,7 @@
           <div class="field"><label for="wiring">Ribbons</label><select id="wiring" name="Wiring"><option value="patch-bays">From the panels to patch bays</option><option value="all">Between all neighbors</option><option value="none">None</option></select></div>
           {{template "numberField" (number "RibbonLines" "Traces per ribbon" 1 6 1)}}
         </div>
-        <div class="hint">The generator runs the ribbons through the gaps between the panels. If a gap is too narrow for a ribbon, the generator draws the ribbon with fewer traces. Increase the gap if you want wide ribbons.</div>
+        <div class="hint">Increase the gap to make room for wide ribbons.</div>
         </section>
 
         <section class="section">
@@ -52,7 +48,7 @@
           {{template "rangeField" (range2 "MinAccentShare" "MaxAccentShare" "Share on alert" 0 1 0.05)}}
           {{template "rangeField" (range2 "MinUnpoweredShare" "MaxUnpoweredShare" "Share without power" 0 1 0.05)}}
         </div>
-        <div class="hint">Set a share to 0 for no panels or to 1 for all panels. The generator uses the seed to choose a value between each minimum and maximum. The generator draws the panels on alert in the alert color. It dims the panels without power and does not connect ribbons to them. For about half of the seeds, the generator uses the minimum share of panels without power.</div>
+        <div class="hint">The generator picks a share within each range. It dims the panels without power and does not connect ribbons to them.</div>
         </section>
 
         <section class="section">
@@ -71,7 +67,7 @@
           {{template "numberField" (number "VentWeight" "Vents" 0 1000 1 10)}}
           {{template "numberField" (number "PatchWeight" "Patch cords" 0 1000 1 10)}}
         </div>
-        <div class="hint">Each number sets how often the generator picks an instrument compared to the other instruments. Set a number to 0 to leave out that instrument. At least one number must be greater than 0. If the ribbons run to patch bays, the generator places the patch bays with the wiring and ignores the number for patch cords. If a small panel has no room for any of the instruments that you chose, the generator fills the panel with something else.</div>
+        <div class="hint">Raise a number to get more of an instrument, or set it to 0 to leave the instrument out. If the ribbons run to patch bays, the generator ignores the number for patch cords.</div>
         </section>
 
         <section class="section">
@@ -88,5 +84,3 @@
 {{end}}
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
-
-{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace spacing and widths as well so that every bundle still fits inside the components that it ends at.{{end}}

@@ -111,22 +111,22 @@ export function createExport({ name, svg, light, screen, size, transparent, run,
 
     const possible = canRender(width, height);
     const notes = [];
-    if (!possible) notes.push(width >= 1 ? `This picture is too large. A picture can have up to ${maxPixels / 1e6} megapixels and ${maxSide} pixels on each side.` : 'Enter a width of at least 1 pixel.');
+    if (!possible) notes.push(width >= 1 ? `A picture can have up to ${maxPixels / 1e6} megapixels and ${maxSide} pixels on each side.` : 'Enter a width of at least 1 pixel.');
     let screenPossible = possible;
     if (saveScreen && possible) {
       const dpi = Math.max(Math.ceil((width - 0.5) / canvas[0] / screenStep), 1) * screenStep;
       const pixels = canvas[0] * dpi * canvas[1] * dpi;
       if (dpi > maxScreenDPI) {
         screenPossible = false;
-        notes.push(`The screen effect works at up to ${maxScreenDPI} DPI, so a picture of the screen can be at most ${Math.round(canvas[0] * maxScreenDPI)} pixels wide on this canvas.`);
+        notes.push(`On this canvas, a picture of the screen can be at most ${Math.round(canvas[0] * maxScreenDPI)} pixels wide.`);
       } else if (!canRender(canvas[0] * dpi, canvas[1] * dpi)) {
         screenPossible = false;
-        notes.push(`The server would have to render the screen at ${dpi} DPI, and that picture is too large.`);
+        notes.push(`This size is too large for a picture of the screen.`);
       } else {
-        notes.push(`The server uses up to about ${(memoryFor(pixels) / 1e9).toFixed(1)} GB of memory while it renders the screen.`);
+        notes.push(`Rendering the screen needs up to about ${(memoryFor(pixels) / 1e9).toFixed(1)} GB of memory.`);
       }
     }
-    if (format.value === 'jpg' && transparent()) notes.push('A JPG file cannot be transparent, so the server gives the flat design a dark background.');
+    if (format.value === 'jpg' && transparent()) notes.push('A JPG cannot be transparent, so the flat design gets a dark background.');
     el('exportNotes').replaceChildren(...notes.map(note => Object.assign(document.createElement('p'), { textContent: note })));
 
     saveFlat.disabled = !enabled || !possible;
@@ -138,7 +138,7 @@ export function createExport({ name, svg, light, screen, size, transparent, run,
   async function save(filename, message, work) {
     menu.close();
     try {
-      download(await run(message, 'You cancelled the export.', work), filename);
+      download(await run(message, 'Export cancelled.', work), filename);
       report(`Saved ${filename}`);
     } catch (error) {
       // The Cancel button has already set the status.

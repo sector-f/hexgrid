@@ -160,7 +160,7 @@ func handleEditorImport(w http.ResponseWriter, r *http.Request) {
 		if !fits && len(layout.Regions) > 0 {
 			layout.Regions = []editorRegion{}
 			layout.BackgroundTiles = genopts.BackgroundTilesNone
-			warnings = append(warnings, "The regions of this design have too many tiles for the editor, so the editor opened the design without its background tiles.")
+			warnings = append(warnings, "The editor opened this design without its background tiles because it has too many of them.")
 			if fits, err = fitsRenderRequest(layout); err != nil {
 				return editorImportResponse{}, err
 			}

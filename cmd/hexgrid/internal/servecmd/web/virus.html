@@ -6,13 +6,9 @@
       --accent-hover: #ff4f57;
       --accent-border: #b8141c;
       --accent-ink: #2a0507;{{end}}
-{{define "newImageLabel"}}Generate a new network{{end}}
-{{define "emptyState"}}The generated outbreak will appear here.{{end}}
 {{define "previewAlt"}}Generated virus SVG preview{{end}}
 {{define "baseColorLabel"}}Network color{{end}}
 {{define "accentColorLabel"}}Virus color{{end}}
-{{define "baseGlowLabel"}}Enable glow on the network{{end}}
-{{define "accentGlowLabel"}}Enable glow on the virus{{end}}
 {{define "baseGlowTitle"}}Network glow{{end}}
 {{define "accentGlowTitle"}}Virus glow{{end}}
 
@@ -26,7 +22,7 @@
           {{template "numberField" (number "IoTReduction" "IoT reduction" 0 1 0.05)}}
           {{template "numberField" (number "DeviceSpacing" "Device spacing (in)" 0 "" 0.01)}}
         </div>
-        <div class="hint">The generator divides the canvas into subnets. It places fewer subnets if the canvas has no room for all of them. The generator chooses a random number of devices within the range for each subnet. The firewall and the distribution switch of the subnet count as devices. The generator places fewer devices if they do not all fit. If you grow the network from the center, each subnet claims only the room that its devices need. The network then leaves empty space around itself. Each subnet holds switches, servers, workstations, and smaller devices. A backbone links the subnets to the core router at the center. The printers, cameras, and sensors are the small filled hexagons. The IoT reduction is the fraction of these small devices that the generator replaces with other devices. The device spacing is the smallest extra room between any two devices. If you grow the network from the center and increase the device spacing, the generator makes the subnets larger and keeps their device counts. Otherwise, the generator spreads out the devices of each subnet to fill the subnet. It places fewer devices if the device spacing is too large for the subnet.</div>
+        <div class="hint">The generator places fewer subnets or devices if they do not all fit. If you grow the network from the center, it leaves empty space around itself. The IoT reduction is the fraction of the printers, cameras, and sensors that the generator replaces with other devices. The device spacing is the smallest extra room between two devices.</div>
         </section>
 
         <section class="section">
@@ -35,7 +31,7 @@
           {{template "numberField" (number "Steps" "Steps" 0 "" 1 150)}}
           {{template "numberField" (number "Virulence" "Virulence" 0.01 "" 0.1 4)}}
         </div>
-        <div class="hint">The virus starts at one workstation in the subnet that is farthest from the core. In each step, every infected device infects each of its neighbors with a chance that depends on the kind of the neighbor. The generator multiplies every one of these chances by the virulence. If you keep the seed and increase the number of steps, the generator shows the same outbreak at a later time.</div>
+        <div class="hint">In each step, every infected device can infect its neighbors. Increase the virulence to make each infection more likely. If you keep the seed and increase the steps, you see the same outbreak at a later time.</div>
         </section>
 
         <section class="section">
@@ -46,7 +42,7 @@
           <div class="field check-field"><input id="packets" name="Packets" type="checkbox"><label for="packets">Show the payloads in transit</label></div>
           <div class="field check-field"><input id="heat" name="Heat" type="checkbox"><label for="heat">Make recent infections glow</label></div>
         </div>
-        <div class="hint">If you show the age of each infection, the generator draws a larger overlay with more rings on a device that the virus infected earlier. If you widen the links, the generator draws up to three traces for a link that carried the virus to many devices. If you show the payloads in transit, the generator draws each payload as a short stub beside a link. The stub has a terminal pad at its tip. The length of the stub shows how far the payload has traveled. To change the size of the pad, change the terminal radius under Advanced. If you let recent infections glow, the front of the outbreak glows and old infections fade to a dark color.</div>
+        <div class="hint">Devices that the virus infected earlier have more rings. The payloads are short stubs beside the links. To change the size of their pads, change the terminal radius under Advanced.</div>
         </section>
 
         <section class="section">
@@ -55,18 +51,18 @@
           <div class="field"><label for="originLabel">Origin label</label><input id="originLabel" name="OriginLabel" type="text" spellcheck="false"></div>
           <div class="field check-field"><input id="subnetLabels" name="SubnetLabels" type="checkbox"><label for="subnetLabels">Label the subnets with address ranges</label></div>
           <div class="field check-field"><input id="hostLabels" name="HostLabels" type="checkbox"><label for="hostLabels">Label the switches and databases</label></div>
-          <div class="field"><label for="labelFont">Label font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"><div class="hint">The SVG does not contain the font. The font must be installed on every computer that shows the SVG.</div></div>
+          <div class="field"><label for="labelFont">Label font family</label><input id="labelFont" name="LabelFont" type="text" spellcheck="false"><div class="hint">The font must be installed on every computer that shows the SVG.</div></div>
           {{template "numberField" (number "LabelFontSize" "Label font size (pt)" 0.5 "" 0.5)}}
         </div>
-        <div class="hint">The generator writes the origin label at the device where the outbreak started. Leave the field empty if you do not want this label. The subnet labels show the /24 of each firewall and the address range of each router. Every subnet is one /24 behind its firewall, such as 10.5.3.0/24. A router joins the subnets behind it and holds a range that contains their ranges. For example, a router that joins 10.5.2.0/24 and 10.5.3.0/24 holds 10.5.2.0/23. A router that links directly to the core holds a /16, such as 10.5.0.0/16. The generator names the switches and databases after the /24 of their subnet, such as SW-5.4.1 or DB-5.4.1 in 10.5.4.0/24. The generator leaves out any label that would overlap something. Increase the device spacing to make room for more labels.</div>
+        <div class="hint">The origin label marks the device where the outbreak started. The generator leaves out any label that would overlap something. Increase the device spacing to make room for more labels.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}If you reduce the pitch, the devices become smaller and more of them fit on the same canvas. If a link carried the virus and the devices at its ends are too small to hold all of its traces, the generator draws the link with fewer traces.{{end}}
+{{define "detailHint"}}If you reduce the pitch, more devices fit on the same canvas.{{end}}
 
-{{define "paletteHint"}}The generator draws the devices and the links that the virus has not used in the network color. It draws everything that the virus has reached in the virus color. The generator derives a brighter color for recent infections and a darker color for old infections from the virus color. When you choose a preset, the page replaces all of these colors, the grid color, and the background. You can then change each color separately.{{end}}
+{{define "paletteHint"}}The generator derives the colors of recent and old infections from the virus color. Choosing a preset replaces all of these colors, the grid color, and the background.{{end}}
 
-{{define "accentGlowHint"}}If you let recent infections glow, the generator gives them a wider and stronger glow than you set here. Old infections then have no glow.{{end}}
+{{define "accentGlowHint"}}If you let recent infections glow, they have a wider and stronger glow than you set here, and old infections have no glow.{{end}}

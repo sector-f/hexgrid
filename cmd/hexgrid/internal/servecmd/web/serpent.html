@@ -6,13 +6,9 @@
       --accent-hover: #ff808c;
       --accent-border: #b83240;
       --accent-ink: #1c0608;{{end}}
-{{define "newImageLabel"}}Generate new dragon{{end}}
-{{define "emptyState"}}The generated dragon will appear here.{{end}}
 {{define "previewAlt"}}Generated dragon SVG preview{{end}}
 {{define "baseColorLabel"}}Body color{{end}}
 {{define "accentColorLabel"}}Mane and pearl color{{end}}
-{{define "baseGlowLabel"}}Enable glow on the body{{end}}
-{{define "accentGlowLabel"}}Enable glow on the mane and the pearl{{end}}
 {{define "baseGlowTitle"}}Body glow{{end}}
 {{define "accentGlowTitle"}}Mane and pearl glow{{end}}
 
@@ -26,7 +22,7 @@
           {{template "numberField" (number "Legs" "Most legs" 0 8 1)}}
           <div class="field check-field"><input id="pearl" name="Pearl" type="checkbox"><label for="pearl">Show the pearl</label></div>
         </div>
-        <div class="hint">If you choose the pose Suits the canvas, the generator stretches out the dragon on a wide canvas and coils it up on any other canvas. The generator draws legs only where it finds free space. A dragon can therefore have fewer legs than you allow. A viper has no legs.</div>
+        <div class="hint">The generator draws fewer legs if it has no free space for them. A viper has no legs.</div>
         </section>
 
         <section class="section">
@@ -35,11 +31,11 @@
           {{template "numberField" (number "CloudCover" "Cloud cover" 0 1 0.05)}}
           <div class="field"><label for="cloudStyle">Cloud style</label><select id="cloudStyle" name="CloudStyle"><option value="auto">Chosen by the seed</option><option value="contours">Contour lines</option><option value="halftone">Halftone</option><option value="stripes">Stripes</option></select></div>
         </div>
-        <div class="hint">Set the cloud cover to 0 to leave out the clouds. If you choose the flat-top orientation, the clouds and the wind slant.</div>
+        <div class="hint">If you choose the flat-top orientation, the clouds slant.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without "terminals" "spacing")}}
 {{end}}
 
-{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace width as well. The body always has the same width in grid steps. If you choose a larger pitch, the dragon becomes thicker and shorter.{{end}}
+{{define "detailHint"}}If you reduce the pitch, also reduce the trace width under Advanced. If you increase the pitch, the dragon becomes thicker and shorter.{{end}}

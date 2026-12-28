@@ -6,15 +6,11 @@
       --accent-hover: #c0aeff;
       --accent-border: #7259cc;
       --accent-ink: #100b1f;{{end}}
-{{define "newImageLabel"}}Generate new stack{{end}}
-{{define "emptyState"}}The generated stack will appear here.{{end}}
 {{define "previewAlt"}}Generated stack SVG preview{{end}}
 {{define "baseColorLabel"}}Layer color{{end}}
 {{define "accentColorLabel"}}Link color{{end}}
-{{define "baseGlowLabel"}}Enable glow on layers{{end}}
-{{define "accentGlowLabel"}}Enable glow on links and hot parts{{end}}
 
-{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the layers, blocks, and links. A few layers and blocks have little power. Lamps are the solid hexagons in the layer color. Signals are the other parts in the link color. The Tiles setting has an effect only if you choose the Shield or Holo background tiles under Backdrop.{{end}}
+{{define "lightHint"}}Lamps are the solid hexagons in the layer color. Signals are the other parts in the link color.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Links" "Links" 0 1 0.05)}}
           {{template "numberField" (number "Light.Hot" "Processors and hot spots" 0 1 0.05)}}
@@ -34,7 +30,7 @@
           {{template "numberField" (number "LayerCount" "Layer count" 2 12 1)}}
           {{template "numberField" (number "LinkCount" "Links per layer" 0 100 1 30)}}
         </div>
-        <div class="hint">The generator draws fewer layers if they do not all fit on the canvas. If you add more layers, the generator makes every layer smaller. Choose a tall canvas to make room for more layers. If a layer is split into tiles, each tile has its own links.</div>
+        <div class="hint">The generator draws fewer layers if they do not all fit on the canvas. Choose a tall canvas to make room for more layers. If a layer is split into tiles, each tile has its own links.</div>
         </section>
 
         <section class="section">
@@ -48,7 +44,7 @@
           {{template "numberField" (number "MeshWeight" "Mesh" 0 1000 1 10)}}
           {{template "numberField" (number "RoutingWeight" "Routing" 0 1000 1 10)}}
         </div>
-        <div class="hint">Each number sets how often the generator picks a kind of layer compared to the other kinds. Set a number to 0 to leave out that kind. At least one number must be greater than 0. Processors, memory, and blocks rise from their layer. The other kinds are flat. The raised parts must be able to support the layers above them. If they cannot, the generator makes that layer flat instead.</div>
+        <div class="hint">Raise a number to get more layers of that kind, or set it to 0 to leave the kind out. The generator makes a layer flat if its raised parts cannot support the layers above them.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -57,4 +53,4 @@
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
 
-{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace width as well so that every trace still fits inside the small corners of the layers.{{end}}
+{{define "detailHint"}}If you reduce the pitch, also reduce the trace width under Advanced.{{end}}

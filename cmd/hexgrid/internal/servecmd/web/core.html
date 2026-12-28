@@ -6,15 +6,11 @@
       --accent-hover: #ffa077;
       --accent-border: #b8532a;
       --accent-ink: #1c0c05;{{end}}
-{{define "newImageLabel"}}Generate new core{{end}}
-{{define "emptyState"}}The generated core will appear here.{{end}}
 {{define "previewAlt"}}Generated core SVG preview{{end}}
 {{define "baseColorLabel"}}Core color{{end}}
 {{define "accentColorLabel"}}Signal color{{end}}
-{{define "baseGlowLabel"}}Enable glow on the core and its wires{{end}}
-{{define "accentGlowLabel"}}Enable glow on signals{{end}}
 
-{{define "lightHint"}}Set a brightness to 0 for no light or to 1 for full light. The generator also varies the brightness of the wires and of the parts of the core. A few wires are almost dark. The generator draws the hot parts of the core in the signal color, the warm parts in the core color, and the cold parts in a darker shade. The generator uses the seed to decide whether a core has an outline. The Tiles setting has an effect only if you choose the Shield or Holo background tiles under Backdrop. The generator makes the tiles darker behind the wires.{{end}}
+{{define "lightHint"}}The hot parts have the signal color, the warm parts have the core color, and the cold parts have a darker shade. Only some cores have an outline.{{end}}
 
 {{define "lightFields"}}{{template "numberField" (number "Light.Signals" "Signals" 0 1 0.05)}}
           {{template "numberField" (number "Light.Wires" "Other wires" 0 1 0.05)}}
@@ -24,7 +20,7 @@
           {{template "numberField" (number "Light.Cold" "Core, cold parts" 0 1 0.05)}}
           {{template "numberField" (number "Light.Edges" "Outline and rim" 0 1 0.05)}}
           {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
-{{define "baseGlowTitle"}}Core glow{{end}}
+{{define "baseGlowTitle"}}Core and wire glow{{end}}
 {{define "accentGlowTitle"}}Signal glow{{end}}
 
 {{define "shapeSettings"}}
@@ -37,7 +33,7 @@
           <div class="field"><label for="rim">Rim</label><select id="rim" name="Rim"><option value="auto">Chosen by the seed</option><option value="none">None</option><option value="line">Lines</option><option value="dots">Dots</option></select></div>
           {{template "rangeField" (range2 "MinCoreSize" "MaxCoreSize" "Core size" 0.1 0.8 0.01)}}
         </div>
-        <div class="hint">If you choose an emblem, the generator draws it in the middle of the canvas. Only an emblem can have a rim. If you choose a full page, the core can be anywhere on the canvas and the wires run off the edges. The size of an emblem's core is a share of the emblem. The size of the core on a full page is a share of the shorter side of the page.</div>
+        <div class="hint">Only an emblem can have a rim. The core size is a share of the emblem, or of the shorter side of the canvas on a full page.</div>
         </section>
 
         <section class="section">
@@ -48,11 +44,11 @@
           {{template "numberField" (number "AccentShare" "Share of signal color" 0 1 0.05)}}
           <div class="field"><label for="symmetry">Symmetry</label><select id="symmetry" name="Symmetry" data-type="number"><option value="0">Chosen by the seed</option><option value="1">None</option><option value="2">Repeats twice</option><option value="3">Repeats three times</option><option value="6">Repeats six times</option></select></div>
         </div>
-        <div class="hint">One step is the grid pitch. The tangle sets how far the wires run around the core before they turn outward. If the shape cannot repeat as often as the symmetry that you choose, the generator uses the largest number of repetitions that fits.</div>
+        <div class="hint">One step is the grid pitch. The tangle sets how far the wires run around the core before they turn outward. The generator reduces the symmetry if the shape cannot repeat that often.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without "terminals" "spacing")}}
 {{end}}
 
-{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace width as well.{{end}}
+{{define "detailHint"}}If you reduce the pitch, also reduce the trace width under Advanced.{{end}}

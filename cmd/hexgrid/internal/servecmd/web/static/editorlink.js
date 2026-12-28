@@ -18,11 +18,11 @@ export function generationMetadata(svg) {
 // blocks local storage.
 export function openInEditor(svg) {
   const metadata = generationMetadata(svg);
-  if (!metadata) throw new Error('This SVG has no generation metadata, so the editor cannot open it.');
+  if (!metadata) throw new Error('The editor cannot open this SVG because it has no hexgrid settings.');
   try {
     localStorage.setItem(editorImportKey, metadata);
   } catch (error) {
-    throw new Error('The browser blocks local storage, so this page cannot pass the design to the editor. Save the SVG and open it in the editor instead.');
+    throw new Error('The browser blocks local storage. Save the SVG and open it in the editor instead.');
   }
   window.open('/editor', '_blank', 'noopener');
 }

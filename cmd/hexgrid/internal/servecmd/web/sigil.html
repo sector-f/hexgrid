@@ -6,13 +6,9 @@
       --accent-hover: #f6d27a;
       --accent-border: #b88a22;
       --accent-ink: #241a05;{{end}}
-{{define "newImageLabel"}}Generate new sigil{{end}}
-{{define "emptyState"}}The generated sigil will appear here.{{end}}
 {{define "previewAlt"}}Generated sigil SVG preview{{end}}
 {{define "baseColorLabel"}}Base color{{end}}
 {{define "accentColorLabel"}}Accent color{{end}}
-{{define "baseGlowLabel"}}Enable glow on the base traces and components{{end}}
-{{define "accentGlowLabel"}}Enable glow on the accent traces and components{{end}}
 {{define "baseGlowTitle"}}Base glow{{end}}
 {{define "accentGlowTitle"}}Accent glow{{end}}
 
@@ -25,7 +21,7 @@
           {{template "numberField" (number "CenterRadius" "Center radius" 0 6 0.1)}}
           {{template "rangeField" (range2 "MinComponentRadius" "MaxComponentRadius" "Component radius" 0.3 4 0.1)}}
         </div>
-        <div class="hint">The generator repeats every component and trace at each rotation and mirror image of the symmetry that you choose. For each group, the generator places one component at a random position and a copy at every symmetric image of that position. The radii are multiples of the grid pitch. Set the center radius to 0 to leave out the central component.</div>
+        <div class="hint">Each group has one component and its symmetric copies. The radii are multiples of the grid pitch. Set the center radius to 0 to leave out the central component.</div>
         </section>
 
         <section class="section">
@@ -37,7 +33,7 @@
           {{template "numberField" (number "AccentProbability" "Accent probability" 0 1 0.05)}}
           <div class="field check-field"><input id="accentCenter" name="AccentCenter" type="checkbox"><label for="accentCenter">Draw the center in the accent color</label></div>
         </div>
-        <div class="hint">The generator grows the connections outward from the center like a tree. The extra connections form loops. The generator draws each connection as a bundle of parallel traces. A group of components can also send out short rays that end at terminal pads.</div>
+        <div class="hint">The extra connections form loops. Rays are short traces that end at terminal pads.</div>
         </section>
 
         <section class="section">
@@ -46,7 +42,7 @@
           {{template "numberField" (number "ComponentBranchGroups" "Branches to components" 0 20 1)}}
           {{template "numberField" (number "PadBranchGroups" "Branches to pads" 0 20 1)}}
         </div>
-        <div class="hint">For each group, the generator adds one branch and a copy at every symmetric image. A branch leaves a component beside an existing trace as part of one bundle. It then turns away to another component or to a terminal pad. If branches split from a spoke in pairs, they look like the side shoots on the arms of a snowflake. The generator skips a group if it finds no room for it.</div>
+        <div class="hint">Each group has one branch and its symmetric copies. The generator skips a group if it finds no room for it.</div>
         </section>
 
         <section class="section">
@@ -57,22 +53,20 @@
           <div class="fields" data-needs="breaches"><div class="field"><label for="breachColor">Breach color</label><input id="breachColor" name="BreachColor" type="color"></div></div>
           {{template "numberField" (number "Overgrowth" "Overgrowth" 0 1 0.05)}}
         </div>
-        <div class="hint">To break the symmetry, the generator removes random components and cuts random traces. Each breach starts at a port on the rim and takes a new path to the intact traces. It then follows those traces to the center. All breaches have the breach color. You can use breaches only if the sigil has a central component. The overgrowth is the probability that each trace grows one branch without symmetry. The generator adds these branches after the damage and the breaches. A branch can therefore grow from a cut trace or spread the breach color.</div>
+        <div class="hint">Corruption removes components and cuts traces. A breach runs from the rim to the center, so it needs a central component. The overgrowth is the probability that each trace grows one branch without symmetry.</div>
         </section>
 
         {{template "detailSection" .}}
         {{template "advancedSection" (without)}}
 {{end}}
 
-{{define "detailHint"}}When you reduce the pitch, the components become smaller but the lines stay the same. Reduce the trace spacing and widths as well so that the widest bundle still fits inside the smallest component. For a printed patch, increase the pitch and every width together.{{end}}
-
 {{define "extraGlowSections"}}
         <section class="section">
         <div class="section-title">Breach glow</div>
         <div class="fields" data-needs="breaches">
-          <div class="field check-field"><input id="breachGlowEnabled" name="BreachGlow" type="checkbox"><label for="breachGlowEnabled">Enable glow on the breach routes</label></div>
+          <div class="field check-field"><input id="breachGlowEnabled" name="BreachGlow" type="checkbox"><label for="breachGlowEnabled">Enable</label></div>
           <div class="fields" data-needs="breachGlowEnabled">
-          <div class="field"><label for="breachGlowStyle">Glow style</label><select id="breachGlowStyle" name="BreachGlowStyle">{{template "glowStyleOptions"}}</select></div>
+          <div class="field"><label for="breachGlowStyle">Style</label><select id="breachGlowStyle" name="BreachGlowStyle">{{template "glowStyleOptions"}}</select></div>
           {{template "numberField" (number "BreachGlowBlurRadius" "Blur radius (in)" 0.001 0.5 0.005)}}
           {{template "numberField" (number "BreachGlowOpacity" "Opacity" 0.01 1 0.05)}}
           </div>

@@ -244,11 +244,11 @@
     <header>
       <div>
         <h1>hexgrid<span class="cursor" aria-hidden="true"></span></h1>
-        <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things. Pick a generator, change its settings, and save the picture when you like what you see. If you would rather draw your own design, open the editor and place components on the grid yourself.</p>
+        <p class="tagline">hexgrid draws <strong>neon hexagon artwork</strong> that looks like circuit boards, city maps, and stranger things.</p>
         <div class="open-design">
-          <button id="openButton" type="button">Open a saved design</button>
+          <button id="openButton" type="button">Open a saved SVG</button>
           <input id="openFile" type="file" accept=".svg,image/svg+xml" hidden>
-          <span id="status" role="status" aria-live="polite">Every SVG that you save with hexgrid records its settings. You can open the file here and continue working on the design.</span>
+          <span id="status" role="status" aria-live="polite"></span>
         </div>
       </div>
       <a class="card" href="/{{.Editor.Name}}" style="--card: {{.Editor.Color}}">
@@ -267,7 +267,7 @@
         <a class="card" href="/{{$g.Name}}" style="--card: {{$g.Color}}">
           <span class="face" aria-hidden="true"><span class="art" style="background-image: url('/images/{{$g.Name}}.svg')"></span></span>
           {{- if $g.Screen}}
-          <span class="badge" title="This generator can also show its design as a lit screen behind glass">Screen</span>
+          <span class="badge" title="Can preview the design as a lit screen">Screen</span>
           {{- end}}
           <h2>{{$g.Title}}</h2>
           <p>{{$g.Description}}</p>
@@ -277,7 +277,7 @@
       </nav>
     </div>
     {{- end}}
-    <footer>You can also run each generator from the command line with <code>hexgrid &lt;generator&gt;</code>.</footer>
+    <footer>Command line: <code>hexgrid &lt;generator&gt;</code></footer>
   </div>
   <script type="module" src="/static/landing.js"></script>
 </body>

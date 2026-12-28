@@ -692,7 +692,7 @@ The [guide to the web interface](../../docs/web-interface.md) shows how to make 
 
 A generator page redraws the preview shortly after you change a setting. Click one of the buttons on the left to open a group of settings:
 
-- **Start** has a menu with canvas sizes and the examples of the generator. When you click an example, the page replaces all of your settings with the settings of the example. Click Undo to get your own settings back. Click Start over to restore the default settings.
+- **Start** has a menu with canvas sizes and the examples of the generator. When you click an example, the page replaces all of your settings with the settings of the example. Click Undo to get your own settings back. Click *Reset to defaults* to restore the default settings.
 - **Shape** has the options of the generator. The Detail and Advanced sections at the end of the group contain the pitch, the widths of the lines, and similar sizes. If a generator accepts a shared flag but never uses it, the page leaves out that setting.
 - **Color** has the palette and the glow of the drawing. When you choose a **Color preset**, the page replaces its colors and keeps the other settings. The Paper and Print presets have a cream background. They also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts. They also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has its own presets because it has five colors.
 - **Backdrop** has the background, the grid, and the tiles.

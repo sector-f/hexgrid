@@ -6,15 +6,11 @@
       --accent-hover: #e1a775;
       --accent-border: #a86d40;
       --accent-ink: #1b1713;{{end}}
-{{define "newImageLabel"}}Generate new layout{{end}}
-{{define "emptyState"}}The generated PCB layout will appear here.{{end}}
 {{define "previewAlt"}}Generated PCB layout SVG preview{{end}}
 {{define "baseColorLabel"}}Base color{{end}}
 {{define "accentColorLabel"}}Power color{{end}}
-{{define "baseGlowLabel"}}Enable glow on base-color components and signal traces{{end}}
-{{define "accentGlowLabel"}}Enable glow on accent-color power and inter-cluster traces{{end}}
 {{define "baseGlowTitle"}}Base-color glow{{end}}
-{{define "accentGlowTitle"}}Accent-color glow{{end}}
+{{define "accentGlowTitle"}}Power-color glow{{end}}
 
 {{define "shapeSettings"}}
         <section class="section">
@@ -29,7 +25,7 @@
           {{template "numberField" (number "ComponentMinRadius" "Minimum cluster radius (in)" 0 "" 0.01)}}
           {{template "numberField" (number "ComponentMaxRadius" "Maximum cluster radius (in)" 0 "" 0.01)}}
         </div>
-        <div class="hint">If you set at least one of the two cluster radius bounds, the generator gives every cluster component a random radius between the bounds. If you leave one bound at 0, the generator uses the cluster base radius for that bound. If both bounds are 0, the generator gives the center of each cluster the full base radius and chooses random sizes for the other components. The power contacts have their own radius. They do not count as components. The generator gives each cluster a random number of power feeds between the minimum and the maximum. Set the minimum to 0 to allow a cluster without power.</div>
+        <div class="hint">If one of the two cluster radius bounds is 0, the generator uses the base radius for that bound. If both bounds are 0, the center of each cluster has the base radius and the other components have random sizes. Set the minimum number of power feeds to 0 to allow clusters without power.</div>
         </section>
 
         <section class="section">
@@ -41,7 +37,7 @@
           <div class="field"><label for="powerSourceStyle">Contact style</label><select id="powerSourceStyle" name="PowerSourceStyle"><option value="single">Single hexagon</option><option value="double">Double hexagon</option></select></div>
           {{template "numberField" (number "ConnectorInset" "Edge inset (in)" 0.001 "" 0.01)}}
         </div>
-        <div class="hint">The generator draws every contact, including the contacts that no feed uses. It assigns the active contacts to clusters within the minimum and maximum feed counts. The two rows together need at least as many contacts as the cluster count multiplied by the minimum feed count.</div>
+        <div class="hint">The two rows together need enough contacts for the minimum number of feeds of every cluster.</div>
         </section>
 
         <section class="section">
@@ -49,7 +45,7 @@
         <div class="fields">
           <div class="field check-field"><input id="constrainComponentsToPowerSourceSpan" name="ConstrainComponentsToPowerSourceSpan" type="checkbox"><label for="constrainComponentsToPowerSourceSpan">Keep the parts between the outer active contacts</label></div>
         </div>
-        <div class="hint">The span runs from the leftmost active contact to the rightmost active contact. The generator keeps every component and route inside the span.</div>
+        <div class="hint">An active contact is a contact that powers a cluster.</div>
         </section>
 
         <section class="section">
@@ -58,17 +54,17 @@
           {{template "numberField" (number "Connections" "Extra intra-cluster connections" 0 1000 1 60)}}
           {{template "numberField" (number "MaxParallel" "Max parallel tracks" 1 3 1)}}
         </div>
-        <div class="hint">The generator draws a power feed with fewer tracks than the maximum number of parallel tracks if the source or the destination of the feed is too small to hold them all. The generator prefers large cluster components as the destinations of the feeds.</div>
+        <div class="hint">The generator draws a power feed with fewer tracks if a component at its end is too small to hold them all.</div>
         </section>
 
         <section class="section">
         <div class="section-title">Inter-cluster traces and branches</div>
         <div class="fields">
-          <div class="field check-field"><input id="interClusterTraces" name="InterClusterTraces" type="checkbox"><label for="interClusterTraces">Link some clusters (accent color)</label></div>
+          <div class="field check-field"><input id="interClusterTraces" name="InterClusterTraces" type="checkbox"><label for="interClusterTraces">Link some clusters</label></div>
           {{template "numberField" (number "ComponentBranchCount" "Branches to components" 0 1000 1 40)}}
           {{template "numberField" (number "PadBranchCount" "Branches to pads" 0 1000 1 40)}}
         </div>
-        <div class="hint">The generator tries to link a few random pairs of clusters. It skips a link if every route between the two clusters would cross another trace. A board can therefore end up without any inter-cluster traces. After the generator routes everything except the decorative traces, it tries to add the numbers of branch traces that you enter. A branch leaves a cluster component through the same side as an extra connection or an inter-cluster trace. It runs beside that trace as part of one bundle. A branch never starts at a power contact. At one of the bends of the trace, the branch turns a different way and runs to another component or to a terminal pad on an empty cell. A branch has the color of the trace that it splits from. The generator skips a branch if it finds no room for it. Set a count to 0 to turn off that kind of branch.</div>
+        <div class="hint">A branch splits from an existing trace and runs to a component or a terminal pad. The generator skips a link or a branch if it finds no room for it.</div>
         </section>
 
         <section class="section">
@@ -80,7 +76,7 @@
           {{template "rangeField" (range2 "DecorativeTraceMinLength" "DecorativeTraceMaxLength" "Length (cells)" 3 100 1 30)}}
           </div>
         </div>
-        <div class="hint">The generator tries to add this many decorative bundles in the base color after it routes everything else. It starts each bundle at a leaf component of a cluster and finds the nearest power, inter-cluster, or earlier decorative route within two grid steps. It then runs the bundle parallel to that route at a distance of one cell. The length range and the maximum number of bends limit the shape of each bundle. The generator skips a bundle if no route is close enough. Set the count to 0 to turn off the decorative traces.</div>
+        <div class="hint">Decorative traces run beside existing traces. The generator skips a decorative trace if it finds no room for it.</div>
         </section>
 
         {{template "detailSection" .}}
@@ -90,14 +86,10 @@
 {{define "extraAdvancedFields"}}{{template "numberField" (number "RouteAttempts" "Power-route attempts" 1 1000 1)}}
           {{template "numberField" (number "GenerationAttempts" "Generation seed attempts" 1 20 1)}}{{end}}
 
-{{define "advancedHint"}}The inner hex scale must be smaller than the middle hex scale. The power-route attempts are the number of times that the generator tries to route every power feed for one component placement. Each attempt routes the feeds in a new random order. The generation seed attempts are the number of times that the generator tries to build a complete board. If placement or routing fails, the generator tries again with a seed that it derives from the current seed.{{end}}
+{{define "advancedHint"}}The generator routes the power feeds in a new order for each power-route attempt. If every attempt fails, it builds the board again with a new seed.{{end}}
 
 {{define "sizeFields"}}{{template "canvasSizeFields"}}{{end}}
 
 {{define "customBackground"}}#141314{{end}}
-
-{{define "sizeHint"}}The contact rows fit inside the top and bottom widths.{{end}}
-
-{{define "accentGlowHint"}}The glow does not affect the background grid.{{end}}
 
 {{define "extraGridFields"}}<div class="field check-field"><input id="omitPartialGridHexagons" name="OmitPartialGridHexagons" type="checkbox"><label for="omitPartialGridHexagons">Leave out hexagons that cross the edge</label></div>{{end}}
