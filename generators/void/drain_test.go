@@ -34,6 +34,8 @@ func TestDrainChangesOnlyColors(t *testing.T) {
 // TestDrainSparesBreaches checks that the wires that end beside the eclipse have lost their power,
 // except for those in the bundles of a breach.
 func TestDrainSparesBreaches(t *testing.T) {
+	t.Parallel()
+
 	const reach = 30
 	dead, spared := 0, 0
 	for seed := range int64(6) {
@@ -68,6 +70,8 @@ func TestDrainSparesBreaches(t *testing.T) {
 // TestDrainFromEdge checks that the traces close to their edge have power and that the ones far from
 // it have none, even if there is no void.
 func TestDrainFromEdge(t *testing.T) {
+	t.Parallel()
+
 	for _, from := range []string{FromTop, FromRight, FromBottomLeft} {
 		p := draw(t, 2, func(o *Options) {
 			o.Kind, o.From, o.Drain, o.DrainFrom, o.DeadColor = KindFull, from, 25, DrainFromEdge, "#00ff00"
@@ -100,16 +104,15 @@ func TestDrainFromEdge(t *testing.T) {
 // TestDrainReachesCutOffTraces checks that the parts of a breached bundle that the eclipse has cut off
 // lose their power. In this picture, such a bundle comes from the side, so the parts are dead.
 func TestDrainReachesCutOffTraces(t *testing.T) {
+	t.Parallel()
+
 	p := draw(t, 1, func(o *Options) {
 		o.Width, o.Height, o.Orientation, o.Pitch, o.TraceSpacing = 12, 18, "flat", 0.08, 0.016
 		o.From, o.Breaches, o.Wander, o.Drain, o.DrainFrom = FromTop, 2, 0.25, 110, DrainFromEdge
+		o.Spill = 0
 	})
-	lines, err := p.layOut(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
 	cutOff := 0
-	for _, part := range p.breakUp(lines, stageRand(1, stageMarks)) {
+	for _, part := range breakUpAgain(t, p) {
 		if !p.breached[part.wire.bundle] || !part.brokenFirst {
 			continue
 		}
@@ -121,6 +124,67 @@ func TestDrainReachesCutOffTraces(t *testing.T) {
 	if cutOff == 0 {
 		t.Error("the eclipse cuts no trace of a breached bundle in two")
 	}
+}
+
+// TestTracesFromTheSidesFailNearTheVoid checks that these traces have power far from the void and lose
+// it near the void if the drain starts there.
+func TestTracesFromTheSidesFailNearTheVoid(t *testing.T) {
+	t.Parallel()
+
+	p := draw(t, 1, func(o *Options) { o.Kind, o.From, o.Orientation, o.Drain = KindNothing, FromTop, "flat", 12 })
+	full, dead := p.inks.blend(1, 0), p.inks.faded(p.inks.dead, deadStrength)
+	powered, failed := 0, 0
+	for _, part := range breakUpAgain(t, p) {
+		if p.board.flow.toSource(p.o.position(part.wire.Start)) <= 0 {
+			continue
+		}
+		if p.thing.distance(part.line[0]) > 30 {
+			if got := part.color(part.line[0], 1); got != full {
+				t.Errorf("a trace far from the void has the color %s, want %s", got, full)
+			}
+			powered++
+		}
+		if part.brokenLast && part.color(part.line[len(part.line)-1], 1) == dead {
+			failed++
+		}
+	}
+	if powered == 0 || failed == 0 {
+		t.Errorf("%d traces from the sides have power and %d have lost it, want some of both", powered, failed)
+	}
+}
+
+// TestVoidColorsDeadTraces checks that the light of the void falls on the traces without power around
+// it if they have failed on the way from the edge.
+func TestVoidColorsDeadTraces(t *testing.T) {
+	t.Parallel()
+
+	p := draw(t, 1, func(o *Options) {
+		o.Kind, o.From, o.Orientation = KindNothing, FromTop, "flat"
+		o.Drain, o.DrainFrom, o.Spill = 1, DrainFromEdge, 7
+	})
+	dead := p.inks.faded(p.inks.dead, deadStrength)
+	broken := 0
+	for _, part := range breakUpAgain(t, p) {
+		if part.brokenLast {
+			broken++
+			if part.color(part.line[len(part.line)-1], 1) == dead {
+				t.Errorf("the trace that ends at the void at %v is dark", part.line[len(part.line)-1])
+			}
+		}
+	}
+	if broken == 0 {
+		t.Error("the void breaks no trace")
+	}
+}
+
+// breakUpAgain returns the parts of the traces of a finished picture.
+func breakUpAgain(t *testing.T, p *picture) []part {
+	t.Helper()
+	lines, err := p.layOut(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p.breakUp(lines, stageRand(*p.o.Seed, stageMarks))
 }
 
 func TestDistanceAlong(t *testing.T) {

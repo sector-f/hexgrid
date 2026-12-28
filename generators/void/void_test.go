@@ -244,6 +244,8 @@ func TestTracesHaveNoSeams(t *testing.T) {
 
 // TestBorderHasFewGaps checks that the router connects most pads of the row around an empty void.
 func TestBorderHasFewGaps(t *testing.T) {
+	t.Parallel()
+
 	placed, connected := 0, 0
 	for seed := range int64(6) {
 		p := draw(t, seed, func(o *Options) { o.Kind, o.Shape = KindNothing, ShapeAuto })
@@ -266,6 +268,8 @@ func TestBorderHasFewGaps(t *testing.T) {
 // TestNothingTouchesTheThing checks that the traces keep their distance from an eclipse and from
 // a rift.
 func TestNothingTouchesTheThing(t *testing.T) {
+	t.Parallel()
+
 	for _, kind := range []string{KindEclipse, KindRift} {
 		for seed := range int64(6) {
 			p := draw(t, seed, func(o *Options) { o.Kind = kind })
@@ -282,6 +286,8 @@ func TestNothingTouchesTheThing(t *testing.T) {
 
 // TestLinesOfTheEclipseDoNotCross checks the rings together with the lines of the breaches.
 func TestLinesOfTheEclipseDoNotCross(t *testing.T) {
+	t.Parallel()
+
 	for seed := range int64(12) {
 		breaches := int(seed) % (MaxBreaches + 1)
 		p := draw(t, seed, func(o *Options) {

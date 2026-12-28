@@ -55,7 +55,7 @@
           <div class="field"><label for="deadColor">Color without power</label><input id="deadColor" name="DeadColor" type="color"></div>
           {{template "numberField" (number "Spill" "Reach of the void color (steps)" 0 100 0.5 30)}}
         </div>
-        <div class="hint">At a power failure, the traces turn to the void color and then go dark. The distance is about how far from the void, or from the edge where the traces come from, this happens. The traces from the sides never have power.</div>
+        <div class="hint">At a power failure, the traces turn to the void color and then go dark. The distance is about how far from the void, or from the edge where the traces come from, this happens. If it is measured from the edge, the traces from the sides have no power at all, and the void still colors the traces around it.</div>
         </section>
 
         {{template "detailSection" .}}

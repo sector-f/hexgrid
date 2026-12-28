@@ -53,9 +53,9 @@ hexgrid void --seed 1 --breaches 2 --drain 20 -o drain.svg
 
 ![Traces that lose their power around an eclipse](examples/09-drain.svg)
 
-The bundles of a breach keep their power, so the eclipse seems to feed on the board through them. `--spill` has no effect on a picture with `--drain`.
+The bundles of a breach keep their power, so the eclipse seems to feed on the board through them. `--spill` has no effect here, because the accent color marks where the traces lose their power.
 
-With `--drain-from edge`, the distance starts at the edge or the corner where the traces come from instead. The traces then go dark on their way across the canvas, even if there is no void. Traces from the sides never have power. `--dead-color` sets the color of the dark parts.
+With `--drain-from edge`, the distance starts at the edge or the corner where the traces come from instead. The traces then go dark on their way across the canvas, even if there is no void. Traces from the sides have no power at all. The light of the void still falls on the traces around it, and `--spill` sets how far it reaches. `--dead-color` sets the color of the dark parts.
 
 | No void | An empty circle |
 | --- | --- |

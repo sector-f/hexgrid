@@ -12,6 +12,8 @@ var directions = []string{FromTop, FromBottom, FromLeft, FromRight, FromTopLeft,
 // TestTracesFollowTheirDirection checks that most of the length of the traces leads away from the
 // edge or the corner where they come from.
 func TestTracesFollowTheirDirection(t *testing.T) {
+	t.Parallel()
+
 	headings := []Point{{Y: 1}, {Y: -1}, {X: 1}, {X: -1}, {X: 1, Y: 1}, {X: -1, Y: 1}, {X: 1, Y: -1}, {X: -1, Y: -1}}
 	for i, from := range directions {
 		for _, orientation := range []string{"pointy", "flat"} {
@@ -32,6 +34,8 @@ func TestTracesFollowTheirDirection(t *testing.T) {
 // TestSidesFillTheFarPart checks that the traces from the sides start far from the edge where the
 // other traces come from.
 func TestSidesFillTheFarPart(t *testing.T) {
+	t.Parallel()
+
 	for _, sides := range []bool{true, false} {
 		p := draw(t, 1, func(o *Options) { o.Kind, o.From, o.Orientation, o.Sides = KindFull, FromTop, "flat", sides })
 		count := 0
@@ -118,14 +122,16 @@ func TestTheVoidBreaksTheTraces(t *testing.T) {
 
 // TestBreachesFollowTheDirection checks that an eclipse can have breaches in every direction.
 func TestBreachesFollowTheDirection(t *testing.T) {
+	t.Parallel()
+
 	for _, from := range directions {
 		for _, orientation := range []string{"pointy", "flat"} {
-			most := 0
-			for seed := range int64(4) {
+			breached := false
+			for seed := int64(0); seed < 4 && !breached; seed++ {
 				p := draw(t, seed, func(o *Options) { o.From, o.Breaches, o.Orientation = from, 1, orientation })
-				most = max(most, len(p.breached))
+				breached = len(p.breached) > 0
 			}
-			if most == 0 {
+			if !breached {
 				t.Errorf("%s, %s: no eclipse has a breach", from, orientation)
 			}
 		}

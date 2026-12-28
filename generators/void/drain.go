@@ -74,8 +74,8 @@ func (d *drain) fail(line []Point, w wire) failure {
 		d.reach[w.bundle] = reach
 	}
 	f := failure{d: d, line: line}
-	if d.p.board.flow.toSource(line[0]) > 0 {
-		// The traces from the sides never had power.
+	if d.fromEdge() && d.p.board.flow.toSource(line[0]) > 0 {
+		// The power comes from the edge, so the traces from the sides never had any.
 		return f
 	}
 	f.reach = reach * (0.85 + 0.3*d.rng.Float64())
@@ -110,18 +110,27 @@ func (d *drain) fail(line []Point, w wire) failure {
 // color returns the color of the wire at a place. strength is 1 for the usual color.
 func (f failure) color(at Point, strength float64) string {
 	inks := f.d.p.inks
+	// If the failure starts at the void, its color marks the failure. Otherwise, the void sheds its
+	// light on the traces around it, even if they have no power.
+	near := 0.0
+	if f.d.fromEdge() {
+		near = f.d.p.spill(at)
+	}
+	lit := strength * litShare(near)
+	strength *= math.Pow(1-near, 3)
 	traveled := distanceAlong(f.line, at)
 	if traveled >= f.at {
 		i := slices.IndexFunc(f.flickers, func(k flicker) bool { return traveled >= k.from && traveled <= k.to })
 		if i < 0 {
-			return inks.faded(inks.dead, strength*deadStrength)
+			inks.base = inks.dead
+			return inks.blend(strength*deadStrength, lit)
 		}
-		return inks.blend(0, strength*f.flickers[i].voltage)
+		return inks.blend(0, max(lit, strength*f.flickers[i].voltage))
 	}
 	// The accent color takes over while the voltage falls, and then it gets darker.
 	voltage := f.voltage(at)
 	strength *= 0.3 + 0.7*smooth(voltage, 0, 0.4)
-	return inks.blend(strength*math.Pow(voltage, 2.2), strength*math.Pow(1-voltage, 1.1))
+	return inks.blend(strength*math.Pow(voltage, 2.2), max(lit, strength*math.Pow(1-voltage, 1.1)))
 }
 
 // voltage returns how much power a wire still has at a place, from 0 to 1.

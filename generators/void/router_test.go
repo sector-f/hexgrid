@@ -55,6 +55,8 @@ func touching(p *picture, lines [][][]Point) int {
 }
 
 func TestTracesDoNotTouch(t *testing.T) {
+	t.Parallel()
+
 	for seed := range int64(6) {
 		for _, configure := range []func(*Options){
 			func(o *Options) { o.Breaches = 3 },

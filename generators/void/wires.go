@@ -396,25 +396,32 @@ func (p *picture) drawPad(kind padKind, at Point, color func(at Point, strength 
 
 // wireColor returns the color of a wire at a place. strength is 1 for the usual color.
 func (p *picture) wireColor(at Point, w wire, strength float64) string {
-	distance := p.thing.distance(at)
 	if p.breached[w.bundle] {
 		// The color of the eclipse runs along the bundles that have reached it.
 		reach := 0.45 * min(p.o.Width, p.o.Height) / p.o.Pitch
-		spread := level(math.Exp(-distance / reach))
+		spread := level(math.Exp(-p.thing.distance(at) / reach))
 		c := p.inks
 		c.accent = c.hot(0.3 * spread * spread * spread)
 		return c.blend(strength*(1-spread)*(1-spread), strength*spread)
 	}
-	near := 0.0
-	if p.o.Spill > 0 {
-		// Even the closest traces are as far away as the moat is wide.
-		away := max(0, distance-p.thing.gap())
-		near = level(p.thing.brightness(at) * math.Exp(-away/p.o.Spill))
-	}
+	near := p.spill(at)
 	// The base color fades out before the accent color comes in, because an even mixture of the
 	// two looks muddy.
-	return p.inks.blend(strength*(math.Pow(1-near, 3)+0.05), strength*0.8*math.Pow(near, 1.5))
+	return p.inks.blend(strength*(math.Pow(1-near, 3)+0.05), strength*litShare(near))
 }
+
+// spill returns how much of the light of the void reaches a place, from 0 to 1.
+func (p *picture) spill(at Point) float64 {
+	if p.o.Spill == 0 {
+		return 0
+	}
+	// Even the closest traces are as far away as the moat is wide.
+	away := max(0, p.thing.distance(at)-p.thing.gap())
+	return level(p.thing.brightness(at) * math.Exp(-away/p.o.Spill))
+}
+
+// litShare returns the amount of the accent color where the given light of the void falls on a trace.
+func litShare(near float64) float64 { return 0.8 * math.Pow(near, 1.5) }
 
 // drawLine adds a line whose color changes along the way. color receives the distance from the
 // start of the line.

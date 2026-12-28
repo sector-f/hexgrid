@@ -44,6 +44,7 @@ createGeneratorPage({
     const fails = value('drainFrom') !== 'none';
     show('drain', fails);
     show('deadColor', fails);
-    show('spill', hasVoid && !fails);
+    // The color marks the failure near the void, so it cannot show the light of the void too.
+    show('spill', hasVoid && value('drainFrom') !== 'void');
   }
 });

@@ -562,13 +562,13 @@ Draws a circuit board around an empty area. See the [void README](../../generato
 | `--shape` | `rectangle` | Shape of the void with `--kind nothing`: `rectangle`, `square`, `circle`, `hexagon`, or `triangle`. With `auto`, the seed chooses. |
 | `--ending` | `stop` | How the traces end with `--kind nothing`: `stop`, at pads around the void, or `cut`, at its edge. |
 | `--from` | `edges` | Where the traces come from: all `edges`, one edge (`top`, `bottom`, `left`, or `right`), or one corner (`top-left`, `top-right`, `bottom-left`, or `bottom-right`). |
-| `--sides` | `true` | Adds traces from the edges beside `--from`. They have no power if `--drain` is not 0. |
+| `--sides` | `true` | Adds traces from the edges beside `--from`. They have no power if `--drain` is not 0 and `--drain-from` is `edge`. |
 | `--position` | `auto` | Place of the void: `center`, `left`, `right`, `top`, or `bottom`. With `auto`, the seed chooses. |
 | `--size` | `0.46` | About how much of the shorter side of the canvas the void spans, greater than 0 and at most 1. It sets the width of a rift. |
 | `--moat` | `0` | Distance between the traces and the thing in the void, in steps. With 0, it depends on the kind. |
 | `--spill` | `7` | How far the accent color reaches into the traces, in steps. |
-| `--drain` | `0` | About how far from the void the traces lose their power, in steps. With 0, they keep it. Otherwise, `--spill` has no effect. |
-| `--drain-from` | `void` | Where `--drain` is measured from: the `void`, or the `edge` or corner where the traces come from. |
+| `--drain` | `0` | About how far from the void the traces lose their power, in steps. With 0, they keep it. |
+| `--drain-from` | `void` | Where `--drain` is measured from: the `void`, or the `edge` or corner where the traces come from. With `void`, `--spill` has no effect if `--drain` is not 0. |
 | `--dead-color` | none | Color of the traces without power, which are faint. By default, they have the base color. |
 | `--pad-spacing` | `3` | Smallest distance between two pads, at least 2 steps. |
 | `--max-bundle` | `14` | Largest number of traces that run side by side. |

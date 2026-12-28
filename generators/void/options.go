@@ -115,7 +115,7 @@ type Options struct {
 	// From is one of the From constants.
 	From string
 	// Sides adds traces from the edges beside From. They fill the part of the canvas that is far
-	// from it, and they have no power if Drain is not 0. FromEdges ignores Sides.
+	// from it, and with DrainFromEdge, they have no power. FromEdges ignores Sides.
 	Sides bool
 	// Breaches is the number of bundles that have reached the eclipse, from 0 to 6. Only
 	// KindEclipse uses it.
@@ -135,9 +135,10 @@ type Options struct {
 	Spill float64
 	// Drain is about how far from the void, or from the edge, the traces lose their power, in
 	// steps of the lattice. They turn to the accent color and then go dark, except for those of
-	// a breach. At 0, all traces keep their power. Otherwise, Spill has no effect.
+	// a breach. At 0, all traces keep their power.
 	Drain float64 `json:",omitzero"`
-	// DrainFrom is one of the DrainFrom constants.
+	// DrainFrom is one of the DrainFrom constants. With DrainFromVoid, Spill has no effect on a
+	// picture with a Drain.
 	DrainFrom string
 	// DeadColor is the color of the traces without power, which are faint. If it is empty, they
 	// have the base color.
