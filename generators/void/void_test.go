@@ -265,6 +265,75 @@ func TestBorderHasFewGaps(t *testing.T) {
 	}
 }
 
+// TestTracesReachTheEdge checks that every trace starts outside of the canvas, however wide the bundles
+// are.
+func TestTracesReachTheEdge(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		configure func(*Options)
+	}{
+		{"defaults", func(*Options) {}},
+		{"wide spacing", func(o *Options) { o.TraceSpacing = 0.05 }},
+		{"wide spacing flat", func(o *Options) { o.TraceSpacing, o.Orientation = 0.05, "flat" }},
+		{"wide spacing from the top", func(o *Options) { o.TraceSpacing, o.From = 0.05, "top" }},
+		{"large bundles", func(o *Options) { o.MaxBundle, o.TraceSpacing, o.PadSpacing = 40, 0.05, 2 }},
+		{"no limit", func(o *Options) { o.MaxBundle = 1000 }},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			for seed := range int64(3) {
+				p := draw(t, seed, tt.configure)
+				lines, err := p.layOut(t.Context())
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, wire := range lines {
+					for _, line := range wire {
+						if p.o.edgeDistance(line[0]) > -drawnBeyond {
+							t.Errorf("seed %d: a trace starts at %v, inside of the canvas", seed, line[0])
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
+// TestBreachesDoNotDependOnTheLimit checks that breaches reach the eclipse if bundles can be very wide.
+func TestBreachesDoNotDependOnTheLimit(t *testing.T) {
+	t.Parallel()
+	for _, limit := range []int{14, 1000} {
+		p := draw(t, 5, func(o *Options) { o.Kind, o.Breaches, o.MaxBundle = KindEclipse, 3, limit })
+		if len(p.breached) == 0 || !slices.ContainsFunc(p.wires, func(w wire) bool { return w.breach >= 0 }) {
+			t.Errorf("limit %d: no breach reaches the eclipse", limit)
+		}
+	}
+}
+
+// TestBorderPadsKeepApart checks that the pads of the row do not end up side by side if the traces of
+// a bundle are far apart.
+func TestBorderPadsKeepApart(t *testing.T) {
+	t.Parallel()
+	for seed := range int64(6) {
+		p := draw(t, seed, func(o *Options) {
+			o.Kind, o.Shape, o.TraceSpacing, o.PadSpacing = KindNothing, ShapeHexagon, 0.05, 7
+		})
+		var row []Point
+		for _, part := range breakUpAgain(t, p) {
+			if !p.isBorder(part.wire) {
+				continue
+			}
+			at := part.line[len(part.line)-1]
+			for _, other := range row {
+				if apart(at, other) < 3.4 {
+					t.Errorf("seed %d: two pads of the row are only %.2f pitches apart", seed, apart(at, other))
+				}
+			}
+			row = append(row, at)
+		}
+	}
+}
+
 // TestBorderPadsLieOnTheEdge checks that the pads around an empty void show its exact shape, and that
 // no trace ends there without a pad.
 func TestBorderPadsLieOnTheEdge(t *testing.T) {

@@ -112,14 +112,14 @@ func (p *picture) isBorder(w wire) bool {
 	return p.thing.bordered && w.breach < 0 && p.board.steps[p.board.index[w.end()]] == p.thing.moat
 }
 
-// misses reports whether a wire of the border would not meet the edge of the empty area. A trace runs
-// beside its cells if it belongs to a bundle, so it can pass a corner of the area.
-func (p *picture) misses(w wire, line []Point) bool {
-	if !p.isBorder(w) {
-		return false
-	}
+// meetsEdge returns the place where a trace of the border meets the edge of the empty area. A trace runs
+// beside its cells if it belongs to a bundle, so it can pass a corner of the area and miss the edge.
+func (p *picture) meetsEdge(line []Point) (at Point, ok bool) {
 	parts := p.thing.split(extended(line), p.thing.edge())
-	return len(parts) == 0 || !parts[0].brokenLast
+	if len(parts) == 0 || !parts[0].brokenLast {
+		return Point{}, false
+	}
+	return parts[0].line[len(parts[0].line)-1], true
 }
 
 // split returns the parts of a line that keep a distance from the thing.

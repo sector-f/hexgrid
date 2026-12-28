@@ -32,7 +32,7 @@ func (w wire) end() hexgrid.GridPosition { return w.Path[len(w.Path)-1] }
 // newWire returns a wire that follows the cells of a way.
 func (b *board) newWire(way []int, lines, bundle, breach int) wire {
 	path := make([]hexgrid.GridPosition, 0, len(way)+1)
-	// The wire starts one step before the way, at a hidden component of its own.
+	// The wire starts one step before the way.
 	first, second := b.cells[way[0]], b.cells[way[1]]
 	path = append(path, first.Add(first.Sub(second)))
 	for _, cell := range way {
@@ -179,7 +179,7 @@ func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 				for j, q := range traces[0].Points {
 					line[j] = p.o.fromCanvas(q)
 				}
-				lines[i] = append(lines[i], line)
+				lines[i] = append(lines[i], p.o.fromOutside(line))
 				traces = traces[1:]
 			}
 		}
@@ -198,6 +198,17 @@ func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 	}
 }
 
+// fromOutside returns a line that starts outside of the canvas. The outer traces of a very wide
+// bundle can start inside, so the line goes back in a straight line from there.
+func (o Options) fromOutside(line []Point) []Point {
+	back := sub(line[0], line[1])
+	back = times(back, 1/apart(back, Point{}))
+	for o.edgeDistance(line[0]) > -2*drawnBeyond {
+		line[0] = add(line[0], back)
+	}
+	return line
+}
+
 // wiring returns a scene with the wires as traces on the lattice.
 func (p *picture) wiring() hexgrid.Scene {
 	options := hexgrid.DefaultOptions()
@@ -211,11 +222,11 @@ func (p *picture) wiring() hexgrid.Scene {
 
 	layer := hexgrid.Layer{Name: "wires"}
 	hidden := map[hexgrid.GridPosition]bool{}
-	// anchor puts a hidden component where a bundle starts or ends. Its sides are as wide as
-	// the widest bundle.
-	widest := p.o.MaxBundle
+	// anchor puts a hidden component where a breach ends. Its sides are as wide as the widest
+	// breach.
+	widest := 0
 	for _, w := range p.wires {
-		widest = max(widest, w.Lines+4)
+		widest = max(widest, w.Lines)
 	}
 	size := max(1.15, (float64(widest)*p.o.TraceSpacing+p.o.ComponentStrokeWidth)/p.o.Pitch)
 	anchor := func(at hexgrid.GridPosition) {
@@ -226,7 +237,6 @@ func (p *picture) wiring() hexgrid.Scene {
 	}
 	for _, w := range p.wires {
 		layer.Traces = append(layer.Traces, w.GridTrace)
-		anchor(w.Start)
 		if w.breach >= 0 {
 			anchor(w.end())
 		}
@@ -295,20 +305,30 @@ func (all segments) anyNear(p Point, condition func(segment) bool) bool {
 func (o Options) padRoom() float64 { return ringRadius + 1.5*o.TraceStrokeWidth/o.Pitch }
 
 // crowded returns the indexes of the wires that touch an earlier wire, turn back, or miss the edge
-// of the empty area, and of those whose pads touch the lines of other wires. The router keeps most
-// wires apart, but it does not know on which side of a bundle each trace runs.
+// of the empty area, and of those whose pads touch the lines of other wires or come too close to an
+// earlier pad of the row around the area. The router keeps most wires apart, but it does not know on
+// which side of a bundle each trace runs.
 func (p *picture) crowded(lines [][][]Point) map[int]bool {
 	all, room := segmentsOf(lines), p.o.padRoom()
 	closest := 0.9 * p.o.TraceSpacing / p.o.Pitch
 	crowded := map[int]bool{}
+	var row []Point
 	for i, w := range p.wires {
 		if w.breach < 0 {
 			pad := lines[i][0][len(lines[i][0])-1]
 			crowded[i] = all.anyNear(pad, func(s segment) bool { return s.wire != i && toSegment(pad, s.a, s.b) < room })
 		}
 		crowded[i] = crowded[i] || slices.ContainsFunc(lines[i], func(line []Point) bool {
-			return turnsBack(line) || p.misses(w, line) || all.touches(line, i, closest, crowded)
+			return turnsBack(line) || all.touches(line, i, closest, crowded)
 		})
+		if !crowded[i] && p.isBorder(w) {
+			// The row of pads is even, although the traces run beside their cells.
+			at, ok := p.meetsEdge(lines[i][0])
+			crowded[i] = !ok || slices.ContainsFunc(row, func(other Point) bool { return apart(at, other) < 0.5*float64(p.o.PadSpacing) })
+			if !crowded[i] {
+				row = append(row, at)
+			}
+		}
 		if !crowded[i] {
 			delete(crowded, i)
 		}
