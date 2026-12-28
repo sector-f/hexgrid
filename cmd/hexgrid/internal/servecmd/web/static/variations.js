@@ -2,8 +2,6 @@ import { svgBlob } from './download.js';
 import { drawSmall } from './shrink.js';
 
 const count = 9;
-// The server draws only a few designs at a time, and the page leaves room for others.
-const concurrency = 2;
 // background is the color of the cells, which page.html sets.
 const background = '#0b0b12';
 
@@ -58,6 +56,21 @@ export function createVariations({ render, randomSeed, choose }) {
     button.setAttribute('aria-expanded', 'false');
   }
 
+  // fill shows the design with a seed in its cell, or the error if there is no design.
+  async function fill(cell, label, seed, signal) {
+    try {
+      const { svg } = await render(seed, signal);
+      const design = await loadDesign(svg);
+      if (signal.aborted) return;
+      showDesign(cell, design);
+    } catch (error) {
+      if (signal.aborted) return;
+      label.textContent = error.message;
+      cell.disabled = true;
+    }
+    cell.classList.remove('loading');
+  }
+
   function open() {
     clear();
     view.hidden = false;
@@ -80,23 +93,9 @@ export function createVariations({ render, randomSeed, choose }) {
       return { cell, label, seed };
     });
     grid.replaceChildren(...cells.map(({ cell }) => cell));
-    const waiting = [...cells];
-    const work = async () => {
-      for (let next = waiting.shift(); next && !signal.aborted; next = waiting.shift()) {
-        try {
-          const { svg } = await render(next.seed, signal);
-          const design = await loadDesign(svg);
-          if (signal.aborted) return;
-          showDesign(next.cell, design);
-        } catch (error) {
-          if (signal.aborted) return;
-          next.label.textContent = error.message;
-          next.cell.disabled = true;
-        }
-        next.cell.classList.remove('loading');
-      }
-    };
-    for (let i = 0; i < concurrency; i++) work();
+    // The page asks for all designs at once. Browsers send about six of these requests at a
+    // time, and the server runs at most one generation per CPU core. The others wait.
+    for (const { cell, label, seed } of cells) fill(cell, label, seed, signal);
   }
 
   button.addEventListener('click', () => view.hidden ? open() : close());

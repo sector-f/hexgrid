@@ -4,7 +4,7 @@ const drawnSize = 2000;
 
 // linear holds the amount of light that each value of an sRGB color channel stands for,
 // from 0 to 1.
-const linear = Array.from({ length: 256 }, (_, value) => {
+const linear = Float64Array.from({ length: 256 }, (_, value) => {
   const share = value / 255;
   return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
 });
@@ -36,10 +36,14 @@ export function drawSmall(canvas, image, width, height, background) {
   canvas.height = height;
   const context = canvas.getContext('2d');
   const small = context.createImageData(width, height);
+  const to = small.data;
+  const pixels = factor * factor;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       // Add up the light of the square of large pixels that this small pixel covers.
-      let [red, green, blue] = [0, 0, 0];
+      let red = 0;
+      let green = 0;
+      let blue = 0;
       for (let row = y * factor; row < (y + 1) * factor; row++) {
         for (let column = x * factor; column < (x + 1) * factor; column++) {
           const i = 4 * (row * large.width + column);
@@ -48,8 +52,11 @@ export function drawSmall(canvas, image, width, height, background) {
           blue += linear[from[i + 2]];
         }
       }
-      const pixels = factor * factor;
-      small.data.set([channel(red / pixels), channel(green / pixels), channel(blue / pixels), 255], 4 * (y * width + x));
+      const i = 4 * (y * width + x);
+      to[i] = channel(red / pixels);
+      to[i + 1] = channel(green / pixels);
+      to[i + 2] = channel(blue / pixels);
+      to[i + 3] = 255;
     }
   }
   context.putImageData(small, 0, 0);
