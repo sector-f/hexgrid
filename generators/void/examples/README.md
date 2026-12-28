@@ -49,3 +49,9 @@ The shield tiles show the area around the eclipse and the areas of the bundles. 
 Dark lines without a glow suit a print on paper. `--scale` and `--line-weight` make them thick enough to print.
 
 ![Paper](08-paper.svg)
+
+## Power failure
+
+With `--drain 20`, the traces lose their power on the way to the eclipse. The two bundles that have reached it keep theirs.
+
+![Power failure](09-drain.svg)

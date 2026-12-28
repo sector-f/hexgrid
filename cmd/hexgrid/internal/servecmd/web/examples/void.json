@@ -38,5 +38,10 @@
   "name": "08-paper",
   "title": "Paper",
   "metadata": "{\"generator\":\"void\",\"algorithmVersion\":1,\"seed\":6,\"options\":{\"Width\":18,\"Height\":24,\"Orientation\":\"pointy\",\"Background\":\"#f2ead8\",\"Scale\":1.8,\"LineWeight\":1.2,\"BaseColor\":\"#16213f\",\"AccentColor\":\"#cf2f1f\",\"BaseGlow\":false,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":false,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.085,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.008,\"TraceSpacing\":0.017,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"rift\",\"Shape\":\"rectangle\",\"Ending\":\"stop\",\"Breaches\":0,\"Position\":\"auto\",\"Size\":0.46,\"Moat\":0,\"Spill\":7,\"PadSpacing\":3,\"MaxBundle\":6,\"Wander\":0.35,\"Seed\":6}}"
+ },
+ {
+  "name": "09-drain",
+  "title": "Power failure",
+  "metadata": "{\"generator\":\"void\",\"algorithmVersion\":1,\"seed\":1,\"options\":{\"Width\":16,\"Height\":9,\"Orientation\":\"pointy\",\"Background\":\"#07070b\",\"BaseColor\":\"#dfe3ea\",\"AccentColor\":\"#ff3b1f\",\"BaseGlow\":true,\"BaseGlowBlurRadius\":0.02,\"BaseGlowOpacity\":0.4,\"AccentGlow\":true,\"AccentGlowBlurRadius\":0.05,\"AccentGlowOpacity\":0.6,\"Pitch\":0.085,\"ComponentStrokeWidth\":0.009,\"ComponentMiddleHexagonScale\":0.6,\"ComponentInnerHexagonScale\":0.34,\"TraceStrokeWidth\":0.008,\"TraceSpacing\":0.017,\"NodeRadius\":0.007,\"TerminalStyle\":\"hollow\",\"ShowBackgroundGrid\":false,\"GridColor\":\"\",\"GridStrokeWidth\":0.003,\"GridScale\":0.92,\"Kind\":\"eclipse\",\"Shape\":\"rectangle\",\"Ending\":\"stop\",\"Breaches\":2,\"Position\":\"auto\",\"Size\":0.46,\"Moat\":0,\"Spill\":7,\"Drain\":20,\"PadSpacing\":3,\"MaxBundle\":6,\"Wander\":0.35,\"Seed\":1}}"
  }
 ]

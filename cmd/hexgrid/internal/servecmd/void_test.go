@@ -70,6 +70,7 @@ func TestVoidRequestMapsToOptions(t *testing.T) {
 			Wander:     0.5,
 			Light:      void.Light{Traces: 0.9, Object: 0.4},
 		},
+		Drain:   12,
 		Seed:    " 42 ",
 		SeedSet: true,
 	}
@@ -119,6 +120,7 @@ func TestVoidRequestMapsToOptions(t *testing.T) {
 		Size:       0.6,
 		Moat:       4,
 		Spill:      5,
+		Drain:      12,
 		PadSpacing: 4,
 		MaxBundle:  5,
 		Wander:     0.5,
@@ -178,6 +180,7 @@ func TestVoidRequestRejectsInvalidOptions(t *testing.T) {
 		{"unknown position", func(r *voidRequest) { r.Position = "north" }},
 		{"too many breaches", func(r *voidRequest) { r.Breaches = 7 }},
 		{"large void", func(r *voidRequest) { r.Size = 1.1 }},
+		{"negative drain", func(r *voidRequest) { r.Drain = -1 }},
 		{"light above one", func(r *voidRequest) { r.Light.Traces = 1.1 }},
 		{"merged traces", func(r *voidRequest) { r.TraceStrokeWidth = 0.05 }},
 		{"base glow opacity above one", func(r *voidRequest) { r.BaseGlowOpacity = 1.1 }},

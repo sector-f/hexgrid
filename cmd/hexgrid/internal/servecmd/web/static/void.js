@@ -10,6 +10,7 @@ createGeneratorPage({
     const kind = value('kind');
     document.getElementById('shape').disabled = kind === 'eclipse' || kind === 'rift';
     document.getElementById('ending').disabled = kind === 'eclipse' || kind === 'rift';
+    document.getElementById('spill').disabled = Number(value('drain')) > 0;
     document.getElementById('breaches').disabled = kind === 'rift' || kind === 'nothing';
   }
 });

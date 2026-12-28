@@ -28,6 +28,18 @@ Usually, nothing touches the eclipse. With `--breaches`, some bundles have reach
 hexgrid void --seed 1 --breaches 2 -o breaches.svg
 ```
 
+## Power failure
+
+With `--drain`, the traces lose their power on the way to the void. They turn to the accent color, go dark, and stay faintly visible. The value is about how far from the void this happens, in steps of the lattice:
+
+```sh
+hexgrid void --seed 1 --breaches 2 --drain 20 -o drain.svg
+```
+
+![Traces that lose their power around an eclipse](examples/09-drain.svg)
+
+The bundles of a breach keep their power, so the eclipse seems to feed on the board through them. `--spill` has no effect on a picture with `--drain`.
+
 ## Nothing
 
 If the void is empty, only the ends of the traces show where it is. `--shape` chooses a rectangle, a square, a circle, a hexagon, or a triangle. `--ending` chooses how the traces end:

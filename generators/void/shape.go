@@ -71,6 +71,19 @@ func section(line []Point, from, to float64) []Point {
 	return part
 }
 
+// distanceAlong returns the distance from the start of a line to the place on it that is closest to p.
+func distanceAlong(line []Point, p Point) float64 {
+	traveled, closest, distance := 0.0, math.Inf(1), 0.0
+	for i := 1; i < len(line); i++ {
+		a, b := line[i-1], line[i]
+		if d := toSegment(p, a, b); d < closest {
+			closest, distance = d, traveled+min(apart(a, p), apart(a, b))
+		}
+		traveled += apart(a, b)
+	}
+	return distance
+}
+
 // beside returns a line that runs parallel to another one. A positive distance is on its right
 // side, seen in the direction of the line.
 func beside(line []Point, distance float64) []Point {

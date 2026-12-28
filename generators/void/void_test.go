@@ -134,6 +134,8 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"too many breaches", func(o *Options) { o.Breaches = MaxBreaches + 1 }},
 		{"negative moat", func(o *Options) { o.Moat = -1 }},
 		{"negative spill", func(o *Options) { o.Spill = -1 }},
+		{"negative drain", func(o *Options) { o.Drain = -1 }},
+		{"infinite drain", func(o *Options) { o.Drain = math.Inf(1) }},
 		{"pads too close", func(o *Options) { o.PadSpacing = 1 }},
 		{"no bundles", func(o *Options) { o.MaxBundle = 0 }},
 		{"negative wander", func(o *Options) { o.Wander = -1 }},
@@ -222,7 +224,7 @@ func TestNothingIsEmpty(t *testing.T) {
 // traces would overlap, which looks like a bright spot on the line.
 func TestTracesHaveNoSeams(t *testing.T) {
 	for _, kind := range []string{KindEclipse, KindRift, KindNothing} {
-		p := draw(t, 1, func(o *Options) { o.Kind = kind })
+		p := draw(t, 1, func(o *Options) { o.Kind, o.Drain = kind, 12 })
 		for _, layer := range []hexgrid.Layer{p.circuits, p.object} {
 			ends := map[Point]bool{}
 			for _, trace := range layer.FreeTraces {

@@ -102,6 +102,10 @@ type Options struct {
 	// Spill is how far the accent color reaches into the traces, in steps of the lattice.
 	// At 0, all traces have the base color, except for those of a breach.
 	Spill float64
+	// Drain is about how far from the void the traces lose their power, in steps of the
+	// lattice. They turn to the accent color and then go dark, except for those of a breach.
+	// At 0, all traces keep their power. Otherwise, Spill has no effect.
+	Drain float64 `json:",omitzero"`
 	// PadSpacing is the smallest distance between two pads, in steps of the lattice.
 	PadSpacing int
 	// MaxBundle is the largest number of traces that run side by side. The bundles of a
@@ -227,6 +231,9 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if !(o.Spill >= 0) || math.IsInf(o.Spill, 0) {
 		return o, fmt.Errorf("spill must be finite and 0 or greater")
+	}
+	if !(o.Drain >= 0) || math.IsInf(o.Drain, 0) {
+		return o, fmt.Errorf("drain must be finite and 0 or greater")
 	}
 	if o.PadSpacing < 2 {
 		return o, errors.New("pad spacing must be at least 2")

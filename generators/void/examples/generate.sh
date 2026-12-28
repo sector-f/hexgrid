@@ -44,4 +44,8 @@ glowing --seed 8 --breaches 3 --background-tiles shield --tile-opacity 0.35 --fr
   --background '#f2ead8' --base-color '#16213f' --accent-color '#cf2f1f' \
   -o 08-paper.svg
 
+glowing --seed 1 --breaches 2 --drain 20 \
+  --base-color '#dfe3ea' --accent-color '#ff3b1f' \
+  -o 09-drain.svg
+
 rm hexgrid

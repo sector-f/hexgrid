@@ -41,6 +41,7 @@ func TestOutputHashesGolden(t *testing.T) {
 		}},
 		{"regions", func(o *Options) { o.BackgroundTiles = "regions" }},
 		{"breached", func(o *Options) { o.Breaches = 3 }},
+		{"drain", func(o *Options) { o.Kind, o.Breaches, o.Drain = KindAuto, 1, 12 }},
 		{"rift", func(o *Options) { o.Kind = KindRift }},
 		{"stop", func(o *Options) { o.Kind, o.Shape = KindNothing, ShapeAuto }},
 		{"cut", func(o *Options) { o.Kind, o.Shape, o.Ending = KindNothing, ShapeAuto, EndingCut }},

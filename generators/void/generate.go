@@ -67,6 +67,7 @@ const (
 	stageRoutes
 	stageMarks
 	stageStrands
+	stageDrain
 )
 
 func stageRand(seed int64, stage int) *rand.Rand {

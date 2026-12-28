@@ -42,11 +42,12 @@
         <div class="fields">
           {{template "numberField" (number "Moat" "Moat (steps, 0 = automatic)" 0 60 1 24)}}
           {{template "numberField" (number "Spill" "Reach of the void color (steps)" 0 100 0.5 30)}}
+          {{template "numberField" (number "Drain" "Power failure (steps, 0 = none)" 0 1000 1 60)}}
           {{template "numberField" (number "PadSpacing" "Pad spacing (steps)" 2 100 1 12)}}
           {{template "numberField" (number "MaxBundle" "Most traces in a bundle" 1 100 1 12)}}
           {{template "numberField" (number "Wander" "Wander" 0 5 0.05 1.5)}}
         </div>
-        <div class="hint">One step is the grid pitch. The moat is the distance between the traces and the void. If you choose traces that are cut off, the generator ignores the moat. The traces near the void have its color. Set the wander to 0 to make the traces take the most direct route.</div>
+        <div class="hint">One step is the grid pitch. The moat is the distance between the traces and the void. If you choose traces that are cut off, the generator ignores the moat. The traces near the void have its color. The power failure is about how far from the void the traces lose their power. They turn to the void color and then go dark, and the reach of the void color has no effect. Set the wander to 0 to make the traces take the most direct route.</div>
         </section>
 
         {{template "detailSection" .}}

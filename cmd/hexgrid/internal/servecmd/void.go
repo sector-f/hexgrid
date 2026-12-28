@@ -49,6 +49,8 @@ type voidRequest struct {
 	// TileDamage takes the place of the field of Options, which JSON leaves out
 	// when it is zero. options copies it into Options.
 	TileDamage float64
+	// Drain takes the place of the field of Options for the same reason.
+	Drain float64
 	// frameOptions holds the frame and the wear, which JSON also leaves out when
 	// they are zero. options copies them into Options.
 	frameOptions
@@ -68,7 +70,7 @@ func defaultVoidRequest() voidRequest {
 
 // newVoidRequest returns the request that describes o.
 func newVoidRequest(o void.Options) voidRequest {
-	request := voidRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, viewOptions: defaultViewOptions()}
+	request := voidRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, Drain: o.Drain, viewOptions: defaultViewOptions()}
 	request.Seed, request.SeedSet = seedText(o.Seed)
 	return request
 }
@@ -114,6 +116,7 @@ func (r voidRequest) options() (void.Options, error) {
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.FrameOptions = r.frameOptions.options()
 	options.TileDamage = r.TileDamage
+	options.Drain = r.Drain
 	if err := checkPalette(options.Palette); err != nil {
 		return void.Options{}, err
 	}

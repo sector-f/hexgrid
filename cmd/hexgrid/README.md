@@ -565,6 +565,7 @@ Draws a circuit board around an empty area. See the [void README](../../generato
 | `--size` | `0.46` | About how much of the shorter side of the canvas the void spans, greater than 0 and at most 1. It sets the width of a rift. |
 | `--moat` | `0` | Distance between the traces and the thing in the void, in steps. With 0, it depends on the kind. |
 | `--spill` | `7` | How far the accent color reaches into the traces, in steps. |
+| `--drain` | `0` | About how far from the void the traces lose their power, in steps. With 0, they keep it. Otherwise, `--spill` has no effect. |
 | `--pad-spacing` | `3` | Smallest distance between two pads, at least 2 steps. |
 | `--max-bundle` | `6` | Largest number of traces that run side by side. |
 | `--wander` | `0.35` | How much the traces wander from the straightest way, 0 or greater. |

@@ -277,8 +277,14 @@ func (p *picture) crowded(lines [][][]Point) map[int]bool {
 // reach the eclipse.
 func (p *picture) drawBoard(lines [][][]Point, rng *rand.Rand) []plug {
 	var plugs []plug
+	d := &drain{p: p, rng: stageRand(*p.o.Seed, stageDrain), reach: map[int]float64{}}
 	for i, w := range p.wires {
 		for _, line := range lines[i] {
+			color := func(at Point, strength float64) string { return p.wireColor(at, w, strength) }
+			// The bundles of a breach keep their power, because it flows to the eclipse.
+			if p.o.Drain > 0 && !p.breached[w.bundle] {
+				color = d.fail(line, w).color
+			}
 			pieces := [][]Point{line}
 			for _, wall := range p.thing.walls {
 				var rest [][]Point
@@ -304,14 +310,14 @@ func (p *picture) drawBoard(lines [][][]Point, rng *rand.Rand) []plug {
 				// Very short pieces look like dirt.
 				const shortest = 1.2
 				if len(piece) > 1 && lengthOf(piece) >= shortest {
-					p.drawLine(&p.circuits, piece, 1-p.light.Traces, func(at Point, _ float64) string { return p.wireColor(at, w, 1) })
+					p.drawLine(&p.circuits, piece, 1-p.light.Traces, func(at Point, _ float64) string { return color(at, 1) })
 				}
 			}
 			if !hasPad || p.o.edgeDistance(end) < -drawnBeyond {
 				continue
 			}
 			p.pads++
-			pad := hexgrid.FreeComponent{Center: end, Style: hexgrid.ComponentStyleFilled, RadiusScale: dotRadius, Color: p.wireColor(end, w, 1.6), Dimming: 1 - p.light.Pads}
+			pad := hexgrid.FreeComponent{Center: end, Style: hexgrid.ComponentStyleFilled, RadiusScale: dotRadius, Color: color(end, 1.6), Dimming: 1 - p.light.Pads}
 			if ring {
 				pad.Style, pad.RadiusScale = hexgrid.ComponentStyleSingle, ringRadius
 			}

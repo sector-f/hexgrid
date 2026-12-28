@@ -48,6 +48,7 @@ func TestVoidOptionsSupportsEveryOption(t *testing.T) {
 		"--size=0.6",
 		"--moat=5",
 		"--spill=9.5",
+		"--drain=20",
 		"--pad-spacing=4",
 		"--max-bundle=3",
 		"--wander=1.5",
@@ -63,7 +64,7 @@ func TestVoidOptionsSupportsEveryOption(t *testing.T) {
 	want.AccentColor, want.AccentGlow = "#ff00ff", true
 	want.Kind, want.Shape, want.Ending = void.KindNothing, void.ShapeHexagon, void.EndingCut
 	want.Breaches, want.Position, want.Size = 2, void.PositionLeft, 0.6
-	want.Moat, want.Spill = 5, 9.5
+	want.Moat, want.Spill, want.Drain = 5, 9.5, 20
 	want.PadSpacing, want.MaxBundle, want.Wander = 4, 3, 1.5
 	want.Light.Object = 0.3
 	want.Pitch, want.ShowBackgroundGrid = 0.3, true

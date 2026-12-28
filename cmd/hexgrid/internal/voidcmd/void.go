@@ -51,6 +51,7 @@ func bindVoidFlags(flags *pflag.FlagSet) *voidFlags {
 	flags.Float64Var(&opts.Size, "size", opts.Size, "About how much of the shorter side of the canvas the void spans, greater than 0 and at most 1. It sets the width of a rift.")
 	flags.IntVar(&opts.Moat, "moat", opts.Moat, "Distance between the traces and the thing in the void, in steps, or 0 for one that suits the kind.")
 	flags.Float64Var(&opts.Spill, "spill", opts.Spill, "How far the accent color reaches into the traces, in steps.")
+	flags.Float64Var(&opts.Drain, "drain", opts.Drain, "About how far from the void the traces lose their power, in steps, or 0 if they keep it. --spill has no effect if they lose it.")
 	flags.IntVar(&opts.PadSpacing, "pad-spacing", opts.PadSpacing, "Smallest distance between two pads, at least 2 steps.")
 	flags.IntVar(&opts.MaxBundle, "max-bundle", opts.MaxBundle, "Largest number of traces that run side by side.")
 	flags.Float64Var(&opts.Wander, "wander", opts.Wander, "How much the traces wander from the straightest way, 0 or greater.")
