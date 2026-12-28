@@ -19,10 +19,12 @@ type thing struct {
 	// bordered puts a row of pads along the edge of the empty area.
 	bordered bool
 	// overlaid lays out the board as if there were no thing. The thing then breaks the traces that
-	// it touches. padded reports whether the broken traces end at pads.
-	overlaid, padded bool
-	eclipse          *eclipse
-	strands          []strand
+	// it touches.
+	overlaid bool
+	// padded reports whether the traces that the thing breaks end at pads.
+	padded  bool
+	eclipse *eclipse
+	strands []strand
 }
 
 // strand is a line that belongs to the thing.
@@ -48,6 +50,16 @@ func (t *thing) kept() int {
 
 // gap returns the distance from the thing to the closest trace.
 func (t *thing) gap() float64 { return math.Sqrt(3) / 2 * float64(t.moat) }
+
+// edge returns the distance from the thing to the row of pads around it, or 0 if there is no row. The
+// closest cells are one step away from the thing, so with a moat of one step, the row is right at the
+// edge of the shape.
+func (t *thing) edge() float64 {
+	if !t.bordered {
+		return 0
+	}
+	return math.Sqrt(3) / 2 * float64(t.moat-1)
+}
 
 // lineRoom is the room beside the lines of the thing that no trace can enter.
 const lineRoom = 1.2
@@ -132,8 +144,9 @@ func (p *picture) newThing(rng *rand.Rand) *thing {
 		t.moat = 0
 	}
 	if overlaid {
-		t.overlaid, t.padded, t.bordered = true, !cut, false
+		t.overlaid, t.bordered = true, false
 	}
+	t.padded = !cut
 	return t
 }
 

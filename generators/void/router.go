@@ -13,6 +13,7 @@ import (
 // leaves it. Its neighbors can come closer where it is thin.
 type router struct {
 	*board
+	thing   *thing
 	squares []square
 	// limits is the largest number of traces of each bundle.
 	limits []int
@@ -94,7 +95,7 @@ func (q *queue) Pop() any {
 }
 
 func newRouter(b *board, t *thing, rng *rand.Rand) *router {
-	r := &router{board: b, squares: make([]square, len(b.cells)), passed: make([][6]int, len(b.cells)), startCost: startCost}
+	r := &router{board: b, thing: t, squares: make([]square, len(b.cells)), passed: make([][6]int, len(b.cells)), startCost: startCost}
 	if b.flow.directed() {
 		r.startCost = directedStartCost
 	}

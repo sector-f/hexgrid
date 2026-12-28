@@ -265,6 +265,42 @@ func TestBorderHasFewGaps(t *testing.T) {
 	}
 }
 
+// TestBorderPadsLieOnTheEdge checks that the pads around an empty void show its exact shape, and that
+// no trace ends there without a pad.
+func TestBorderPadsLieOnTheEdge(t *testing.T) {
+	for i, shape := range []string{ShapeRectangle, ShapeSquare, ShapeCircle, ShapeHexagon, ShapeTriangle} {
+		for _, orientation := range []string{"pointy", "flat"} {
+			for _, moat := range []int{0, 5} {
+				t.Run(fmt.Sprintf("%s %s moat %d", shape, orientation, moat), func(t *testing.T) {
+					t.Parallel()
+					p := draw(t, int64(i), func(o *Options) {
+						o.Kind, o.Shape, o.Orientation, o.Moat, o.PadSpacing = KindNothing, shape, orientation, moat, 2
+					})
+					row := 0
+					for _, part := range breakUpAgain(t, p) {
+						if part.last.radius == 0 || part.brokenFirst && part.first.radius == 0 {
+							t.Errorf("the trace that ends at %v has no pad", part.line[len(part.line)-1])
+						}
+						// The wall is where the row is if the moat is not wider than usual.
+						off := p.thing.distance(part.line[len(part.line)-1]) - p.thing.edge()
+						if p.isBorder(part.wire) {
+							row++
+							if math.Abs(off) > 1e-3 {
+								t.Errorf("a pad of the row is %g pitches away from the edge", off)
+							}
+						} else if off > 1e-3 && off < 1.5 {
+							t.Errorf("a pad stands %g pitches behind the row", off)
+						}
+					}
+					if row < 20 {
+						t.Errorf("the row has only %d pads", row)
+					}
+				})
+			}
+		}
+	}
+}
+
 // TestNothingTouchesTheThing checks that the traces keep their distance from an eclipse and from
 // a rift.
 func TestNothingTouchesTheThing(t *testing.T) {

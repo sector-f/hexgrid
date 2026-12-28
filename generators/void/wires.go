@@ -112,7 +112,11 @@ func (p *picture) startRouter(pads []int) *router {
 
 // connectPad connects one pad with the edge of the canvas.
 func (r *router) connectPad(pad int) (way []int, bundle int, ok bool) {
-	return r.connect(pad, []int{0, 1, 2, 3, 4, 5}, 1, r.o.MaxBundle)
+	directions := []int{0, 1, 2, 3, 4, 5}
+	if r.thing.bordered && r.steps[pad] == r.thing.moat {
+		directions = r.exits(r.thing, pad)
+	}
+	return r.connect(pad, directions, 1, r.o.MaxBundle)
 }
 
 // routeBreaches connects the breaches of an eclipse with the edge of the canvas.
@@ -290,9 +294,9 @@ func (all segments) anyNear(p Point, condition func(segment) bool) bool {
 // padRoom returns the distance that a line must keep from the middle of a pad.
 func (o Options) padRoom() float64 { return ringRadius + 1.5*o.TraceStrokeWidth/o.Pitch }
 
-// crowded returns the indexes of the wires that touch an earlier wire or turn back, and of those
-// whose pads touch the lines of other wires. The router keeps most wires apart, but it does not know
-// on which side of a bundle each trace runs.
+// crowded returns the indexes of the wires that touch an earlier wire, turn back, or miss the edge
+// of the empty area, and of those whose pads touch the lines of other wires. The router keeps most
+// wires apart, but it does not know on which side of a bundle each trace runs.
 func (p *picture) crowded(lines [][][]Point) map[int]bool {
 	all, room := segmentsOf(lines), p.o.padRoom()
 	closest := 0.9 * p.o.TraceSpacing / p.o.Pitch
@@ -303,7 +307,7 @@ func (p *picture) crowded(lines [][][]Point) map[int]bool {
 			crowded[i] = all.anyNear(pad, func(s segment) bool { return s.wire != i && toSegment(pad, s.a, s.b) < room })
 		}
 		crowded[i] = crowded[i] || slices.ContainsFunc(lines[i], func(line []Point) bool {
-			return turnsBack(line) || all.touches(line, i, closest, crowded)
+			return turnsBack(line) || p.misses(w, line) || all.touches(line, i, closest, crowded)
 		})
 		if !crowded[i] {
 			delete(crowded, i)
@@ -351,7 +355,7 @@ func turnsBack(line []Point) bool {
 func (p *picture) drawBoard(lines [][][]Point, rng *rand.Rand) []plug {
 	parts := p.breakUp(lines, rng)
 	if p.thing.padded {
-		sizePads(parts)
+		p.sizePads(parts)
 	}
 	var plugs []plug
 	for _, part := range parts {

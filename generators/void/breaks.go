@@ -3,6 +3,7 @@ package void
 import (
 	"math"
 	"math/rand"
+	"slices"
 )
 
 // pad is what stands at the end of a trace. There is none if the radius is 0.
@@ -49,6 +50,10 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 	var parts []part
 	for i, w := range p.wires {
 		for _, line := range lines[i] {
+			if p.isBorder(w) {
+				// The cells beside the edge do not lie in a straight line, but the edge does.
+				line = extended(line)
+			}
 			color := func(at Point, strength float64) string { return p.wireColor(at, w, strength) }
 			// The bundles of a breach keep their power, because it flows to the eclipse.
 			if p.o.Drain > 0 && !p.breached[w.bundle] {
@@ -62,8 +67,7 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 			case p.thing.overlaid:
 				own = p.thing.split(line, p.thing.gap())
 			default:
-				// A trace can still cut a corner of the void.
-				own = p.thing.split(line, 0)
+				own = p.thing.split(line, p.thing.edge())
 			}
 			for _, t := range own {
 				t.wire, t.color = w, color
@@ -91,6 +95,31 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 		}
 	}
 	return parts
+}
+
+// extension is how far a trace goes on at most until it meets the edge of the empty area.
+const extension = 2.5
+
+// extended returns a line that goes on in a straight line after its end.
+func extended(line []Point) []Point {
+	end := line[len(line)-1]
+	heading := sub(end, line[len(line)-2])
+	return append(slices.Clone(line), add(end, times(heading, extension/apart(heading, Point{}))))
+}
+
+// isBorder reports whether a wire ends at the row of pads around the empty area.
+func (p *picture) isBorder(w wire) bool {
+	return p.thing.bordered && w.breach < 0 && p.board.steps[p.board.index[w.end()]] == p.thing.moat
+}
+
+// misses reports whether a wire of the border would not meet the edge of the empty area. A trace runs
+// beside its cells if it belongs to a bundle, so it can pass a corner of the area.
+func (p *picture) misses(w wire, line []Point) bool {
+	if !p.isBorder(w) {
+		return false
+	}
+	parts := p.thing.split(extended(line), p.thing.edge())
+	return len(parts) == 0 || !parts[0].brokenLast
 }
 
 // split returns the parts of a line that keep a distance from the thing.
@@ -148,7 +177,7 @@ type brokenEnd struct {
 
 // sizePads chooses the size of the pads at the broken ends. The traces of a bundle are closer together
 // than a normal pad is wide, so their pads are smaller.
-func sizePads(parts []part) {
+func (p *picture) sizePads(parts []part) {
 	var ends []brokenEnd
 	for i := range parts {
 		t := &parts[i]
@@ -161,7 +190,7 @@ func sizePads(parts []part) {
 	}
 	fitting := make([]pad, len(ends))
 	for i, e := range ends {
-		fitting[i] = padWithRoom(*e.pad, e.at, parts, e.part)
+		fitting[i] = p.padWithRoom(*e.pad, e.at, parts, e.part)
 	}
 	for i, e := range ends {
 		*e.pad = fitting[i]
@@ -177,15 +206,22 @@ func sizePads(parts []part) {
 
 // padWithRoom returns a pad for the end of a part that touches no other part. The pad is the given one
 // if there is room for it.
-func padWithRoom(usual pad, at Point, parts []part, own int) pad {
+func (p *picture) padWithRoom(usual pad, at Point, parts []part, own int) pad {
 	room := math.Inf(1)
 	for i, other := range parts {
 		if i == own {
 			continue
 		}
-		// A pad on the other line can need the other half of the distance.
+		// Another pad can need the other half of the distance.
 		const share = 0.45
-		room = min(room, share*toLine(at, other.line))
+		clear := toLine(at, other.line)
+		room = min(room, max(share*clear, clear-0.05-0.5*p.o.TraceStrokeWidth/p.o.Pitch))
+		if other.brokenFirst {
+			room = min(room, share*apart(at, other.line[0]))
+		}
+		if other.brokenLast {
+			room = min(room, share*apart(at, other.line[len(other.line)-1]))
+		}
 		if !other.brokenLast && other.last.radius > 0 {
 			room = min(room, apart(at, other.line[len(other.line)-1])-other.last.radius-0.05)
 		}

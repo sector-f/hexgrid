@@ -163,16 +163,19 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 	noise := terrain.NewPerlin(rng)
 	order := rng.Perm(len(b.cells))
 	if t.bordered {
-		// A row of pads shows the edge of the empty area.
-		slices.SortStableFunc(order, func(x, y int) int {
-			first := func(i int) int {
-				if b.steps[i] == t.moat {
-					return 0
-				}
-				return 1
+		// A row of pads shows the edge of the empty area. They come first, in the order around the
+		// area, so that the distances between them are even.
+		var middle Point
+		for _, corner := range t.walls[0] {
+			middle = add(middle, times(corner, 1/float64(len(t.walls[0]))))
+		}
+		place := func(i int) float64 {
+			if b.steps[i] == t.moat {
+				return angleOf(sub(b.at[i], middle))
 			}
-			return cmp.Compare(first(x), first(y))
-		})
+			return math.Inf(1)
+		}
+		slices.SortStableFunc(order, func(x, y int) int { return cmp.Compare(place(x), place(y)) })
 	}
 	// sparse is the largest number of extra empty cells around a pad.
 	sparse := 4.0
@@ -188,6 +191,13 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 	for _, i := range order {
 		if b.steps[i] < t.kept() || b.toEdge[i] < -startsBeyond {
 			continue
+		}
+		if t.bordered {
+			// Pads right behind the row would blur it.
+			const clear = 2
+			if b.steps[i] == t.moat && len(b.exits(t, i)) == 0 || b.steps[i] > t.moat && b.steps[i] <= t.moat+clear {
+				continue
+			}
 		}
 		room := b.o.PadSpacing - 1
 		if !(t.bordered && b.steps[i] == t.moat) {
@@ -221,4 +231,28 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 	}
 	slices.SortStableFunc(pads, func(x, y int) int { return cmp.Compare(priority[y], priority[x]) })
 	return pads
+}
+
+// exits returns the directions in which a trace can leave a cell beside the empty area. They lead
+// away from the edge of the area as directly as possible, so that the trace can go on in a straight
+// line until it meets the edge. There are none if such a line would miss the area.
+func (b *board) exits(t *thing, cell int) []int {
+	var exits []int
+	farthest := 0.0
+	away := func(d int) float64 { return t.distance(add(b.at[cell], times(b.step[d], 2))) }
+	for d := range b.step {
+		if !t.covers(add(b.at[cell], times(b.step[d], 2))) {
+			farthest = max(farthest, away(d))
+		}
+	}
+	for d, step := range b.step {
+		// If the edge lies between two directions, both are equally good.
+		const equal = 0.1
+		end := add(b.at[cell], times(step, -extension))
+		meets := t.distance(end) < t.edge() || t.covers(end)
+		if meets && away(d) > farthest-equal && !t.covers(add(b.at[cell], times(step, 2))) {
+			exits = append(exits, d)
+		}
+	}
+	return exits
 }

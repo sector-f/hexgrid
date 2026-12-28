@@ -80,7 +80,7 @@ func TestTheVoidBreaksTheTraces(t *testing.T) {
 					}
 					parts := p.breakUp(lines, stageRand(int64(i), stageMarks))
 					if p.thing.padded {
-						sizePads(parts)
+						p.sizePads(parts)
 					}
 					broken := 0
 					type end struct {
@@ -138,7 +138,7 @@ func TestPadsDoNotMoveTheEnds(t *testing.T) {
 			p := draw(t, 2, func(o *Options) { o.Kind, o.Shape, o.From, o.Ending, o.Moat = KindNothing, shape, FromTop, ending, 6 })
 			parts := breakUpAgain(t, p)
 			if p.thing.padded {
-				sizePads(parts)
+				p.sizePads(parts)
 			}
 			for _, part := range parts {
 				traces[ending] = append(traces[ending], part.line)
