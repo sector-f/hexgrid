@@ -1,6 +1,6 @@
 import { jpegBlob, svgBlob } from './download.js';
 import { createExport } from './export.js';
-import { serverError } from './messages.js';
+import { fetchFromServer, serverError } from './messages.js';
 import { typesText } from './panel.js';
 
 // cancelDelay is how long the page waits before it shows the Cancel button, in
@@ -25,7 +25,8 @@ const maxParts = 40;
 //
 // The page calls start before it asks the server for an image, answered when the
 // server has sent the image or an error, and finish after it shows the image. The user
-// can cancel until the page calls answered. The buttons that save files are off until
+// can cancel until the page calls answered. If its argument is true, the page could not
+// reach the server, and the user can then ask for the image again. The buttons that save files are off until
 // the page calls finish.
 //
 // run runs another task that the user can cancel. taskMessage returns the message of
@@ -45,8 +46,9 @@ export function createViews({ cancel, changed, exporting, retry, setStatus }) {
   const cancelButton = document.getElementById('cancelButton');
   // waiting is true while the page waits for the image of the preview.
   let waiting = false;
-  // cancelled is true after the user cancelled that image, until the next one starts.
-  let cancelled = false;
+  // canRetry is true after the user cancelled that image, or if the page could not reach
+  // the server, until the next image starts.
+  let canRetry = false;
   // hasImage is true once the page has shown an image, and upToDate is true while no
   // newer one is on its way.
   let hasImage = false;
@@ -89,7 +91,7 @@ export function createViews({ cancel, changed, exporting, retry, setStatus }) {
     } else if (!busy) {
       clearTimeout(cancelTimer);
       cancelTimer = null;
-      cancelButton.hidden = !cancelled;
+      cancelButton.hidden = !canRetry;
     }
     // The button also contains the drawing of its outline.
     cancelButton.querySelector('span').textContent = busy ? 'Cancel' : 'Try again';
@@ -97,13 +99,14 @@ export function createViews({ cancel, changed, exporting, retry, setStatus }) {
 
   function start() {
     waiting = true;
-    cancelled = false;
+    canRetry = false;
     upToDate = false;
     syncButtons();
   }
 
-  function answered() {
+  function answered(unreachable = false) {
     waiting = false;
+    canRetry = unreachable;
     syncButtons();
   }
 
@@ -143,7 +146,7 @@ export function createViews({ cancel, changed, exporting, retry, setStatus }) {
       if (waiting) {
         cancel();
         waiting = false;
-        cancelled = true;
+        canRetry = true;
         // The user can still export the previous image.
         upToDate = hasImage;
         messages.push('You cancelled the new image.' + (hasImage ? ' The preview still shows the previous one.' : ''));
@@ -173,7 +176,7 @@ export function createViews({ cancel, changed, exporting, retry, setStatus }) {
     const key = JSON.stringify(request);
     let result = parts.get(key);
     if (!result) {
-      const response = await fetch('/api/screen/part', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key, signal });
+      const response = await fetchFromServer('/api/screen/part', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key, signal });
       const body = await response.json();
       if (!response.ok) throw Object.assign(new Error(serverError(body, 'The server could not render the visible part.')), { lost: response.status === 404 });
       result = { file: jpegBlob(body.image), part: body.part };

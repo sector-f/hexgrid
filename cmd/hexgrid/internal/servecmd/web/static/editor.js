@@ -5,7 +5,7 @@ import { editorImportKey } from './editorlink.js';
 import { createFrameSettings } from './frame.js';
 import { fillInput, readInput } from './inputs.js';
 import { createLooks } from './looks.js';
-import { serverError } from './messages.js';
+import { fetchFromServer, serverError } from './messages.js';
 import { createOpenButton } from './open.js';
 import { createPanel, typesText } from './panel.js';
 import { createPicture } from './picture.js';
@@ -1794,7 +1794,7 @@ function scheduleRender() {
 
 // requestRender posts the JSON of a request and returns the response.
 async function requestRender(body, signal) {
-  const response = await fetch('/api/editor/render', {
+  const response = await fetchFromServer('/api/editor/render', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,
@@ -1857,7 +1857,7 @@ async function render() {
     }
   } catch (error) {
     if (!signal.aborted) {
-      views.answered();
+      views.answered(error.unreachable);
       errorTrace = typeof error.trace === 'number' ? error.trace : null;
       errorLabel = typeof error.label === 'number' ? error.label : null;
       drawMarks();
@@ -1912,7 +1912,7 @@ function showOpenStatus(message, isError) {
 // drawing.
 async function importLayout(metadata, text) {
   return views.run('Importing the ' + metadata.generator + ' drawing…', 'You cancelled the import.', async signal => {
-    const response = await fetch('/api/editor/import', {
+    const response = await fetchFromServer('/api/editor/import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: text,

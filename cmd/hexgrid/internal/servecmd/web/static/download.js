@@ -1,4 +1,4 @@
-import { serverError } from './messages.js';
+import { fetchFromServer, serverError } from './messages.js';
 
 // svgBlob returns the file of an SVG.
 export function svgBlob(svg) {
@@ -13,7 +13,7 @@ export function jpegBlob(image) {
 // fetchFile sends data to the server and returns the promise of the file that it answers
 // with.
 export async function fetchFile(path, data, type, signal) {
-  const response = await fetch(path, { method: 'POST', headers: { 'Content-Type': type }, body: data, signal });
+  const response = await fetchFromServer(path, { method: 'POST', headers: { 'Content-Type': type }, body: data, signal });
   if (!response.ok) throw new Error(serverError(await response.json(), 'The server could not render the picture.'));
   return response.blob();
 }

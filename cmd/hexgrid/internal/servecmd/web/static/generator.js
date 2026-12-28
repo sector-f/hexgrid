@@ -7,7 +7,7 @@ import { createGallery } from './gallery.js';
 import { createHistory } from './history.js';
 import { fillInput, readInput } from './inputs.js';
 import { createLooks } from './looks.js';
-import { serverError } from './messages.js';
+import { fetchFromServer, serverError } from './messages.js';
 import { createOpenButton, takePassedDesign } from './open.js';
 import { createPanel, typesText } from './panel.js';
 import { applyColorPreset, showBackground, showCurrentPreset } from './presets.js';
@@ -308,7 +308,7 @@ export function createGeneratorPage(page) {
 
   // post sends JSON to the server and returns the response.
   async function post(path, json, signal) {
-    const response = await fetch(path, {
+    const response = await fetchFromServer(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: json,
@@ -363,10 +363,11 @@ export function createGeneratorPage(page) {
       setStatus(views.taskMessage() ?? (notices.length ? `Up to date. ${notices.join(' ')}` : 'Up to date'));
     } catch (error) {
       if (error.name === 'AbortError' || thisRequest !== requestNumber) return;
-      views.answered();
+      views.answered(error.unreachable);
       const message = error.message || 'Generation failed.';
       setStatus(message, true);
-      panel.showError(changedInput, message, history.undo);
+      // No setting causes this error.
+      if (!error.unreachable) panel.showError(changedInput, message, history.undo);
     }
   }
 
