@@ -756,7 +756,7 @@ Choose a tool in the toolbar, either with the mouse or with the key in parenthes
 | Pan (H) | Drag to move the view. While you use another tool, you can pan by dragging with the right or middle mouse button. You can also hold the space bar while you drag. |
 | Move to layer (F) | Click a component or trace to move it to the current layer. |
 
-When you move a component, the editor also moves its label and the ends of the traces that are connected to it. If you move the component at only one end of a trace, the editor keeps the rest of the route and adds a corner if the trace needs one. If you move or paste a component onto a cell where its layer already has a component, the editor replaces that component. The editor does not move an item past the edge of the canvas.
+When you move a component, the editor also moves its label and the ends of the traces that are connected to it. If you move the component at only one end of a trace, the editor keeps the rest of the route and adds a corner if the trace needs one. If you move or paste a component onto a cell where its layer already has a component, the editor replaces that component. If you paste components from a hidden or deleted layer, the editor adds them to the current layer. It keeps only one component if several of them would share a cell. The editor does not move an item past the edge of the canvas.
 
 These keys work with every tool:
 

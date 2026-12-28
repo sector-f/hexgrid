@@ -1302,6 +1302,9 @@ function paste(copy, shift) {
   let added;
   commit(() => { added = pasteItems(doc, copy, shift, layer => layerVisible(layer) ? layer : currentLayer); });
   selectItems(added.components, added.traces);
+  if (added.leftOut) {
+    showNotice(['The editor left ' + plural(added.leftOut, 'component') + ' out of the paste. It pastes the components of hidden and deleted layers into the current layer, which can hold only one component in each cell.']);
+  }
 }
 
 // pasteCopied pastes the last copy around the pointer, or beside the original if the

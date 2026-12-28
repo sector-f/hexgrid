@@ -125,11 +125,26 @@ export function cellsOfCopy(copy) {
   return [...copy.components, ...copy.traces.flatMap(cellsOf)];
 }
 
-// pasteItems adds a copy to doc, and returns the new components and traces. layerOf maps
-// the layer of an item to the layer that gets it. A component replaces the one that its
-// layer has on the cell.
+// onePerPlace returns a copy without the components, and their labels, that would share a
+// cell and a layer with another component of the copy once layerOf has mapped their layers.
+// It keeps the component whose layer stays the same, or else the one from the highest layer.
+function onePerPlace(copy, layerOf) {
+  const stays = c => layerOf(c.layer) === c.layer;
+  const kept = new Map();
+  for (const c of copy.components) {
+    const place = `${c.q},${c.r},${layerOf(c.layer)}`;
+    const other = kept.get(place);
+    if (!other || stays(c) || (!stays(other) && c.layer > other.layer)) kept.set(place, c);
+  }
+  const components = [...kept.values()];
+  return { components, traces: copy.traces, labels: components.map(c => labelOf(copy, c)).filter(Boolean) };
+}
+
+// pasteItems adds a copy to doc. layerOf maps the layer of an item to the layer that gets
+// it. A component replaces the one that its layer has on the cell. pasteItems returns the
+// new components and traces, and the number of components that onePerPlace left out.
 export function pasteItems(doc, copy, shift, layerOf = layer => layer) {
-  const { components, traces, labels } = structuredClone(copy);
+  const { components, traces, labels } = structuredClone(onePerPlace(copy, layerOf));
   for (const item of [...components, ...labels]) Object.assign(item, plus(item, shift));
   for (const trace of traces) setCells(trace, cellsOf(trace).map(cell => plus(cell, shift)));
   for (const item of [...components, ...labels, ...traces]) item.layer = layerOf(item.layer);
@@ -138,5 +153,5 @@ export function pasteItems(doc, copy, shift, layerOf = layer => layer) {
   doc.labels.push(...labels);
   doc.traces.push(...traces);
   for (const trace of traces) setTerminal(doc, trace);
-  return { components, traces };
+  return { components, traces, leftOut: copy.components.length - components.length };
 }
