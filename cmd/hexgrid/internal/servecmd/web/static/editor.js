@@ -1871,6 +1871,9 @@ async function render() {
     renderedTraces = sentTraces;
     renderedLabelBounds = Array.isArray(body.labels) ? body.labels : [];
     renderedLabels = sentLabels;
+    // A change of a setting can correct the drawing too.
+    errorTrace = null;
+    errorLabel = null;
     drawMarks();
     versions.shown(requestJSON);
     frameSettings.showFields(body.frame);
