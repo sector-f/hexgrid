@@ -14,7 +14,7 @@ import { applyColorPreset, showBackground, showCurrentPreset } from './presets.j
 import { syncTileInputs } from './tiles.js';
 import { createResponses } from './responses.js';
 import { createVariations } from './variations.js';
-import { createVersions } from './versions.js';
+import { createVersions, updateSettings } from './versions.js';
 import { createViews } from './views.js';
 import { zoomImage } from './zoom.js';
 
@@ -256,11 +256,15 @@ export function createGeneratorPage(page) {
     window.history.replaceState(null, '', '#' + settingsAddress(options, usual, optionInputs));
   }
 
+  // savedSettings returns the settings that the page starts with, or null if there are
+  // none. The page calls it while it still shows the default settings.
   function savedSettings() {
     const fromAddress = addressSettings(location.hash, usual, optionInputs);
     if (fromAddress) return fromAddress;
     try {
-      return JSON.parse(localStorage.getItem(storageKey));
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      // The browser can have settings from before the page got its newest ones.
+      return saved && updateSettings(saved, collectOptions(), usual);
     } catch (error) {
       return null;
     }

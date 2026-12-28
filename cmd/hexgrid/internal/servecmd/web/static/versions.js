@@ -84,18 +84,18 @@ function newest(rows, count) {
 
 const hasFields = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-// update returns settings that an older or newer page stored, with the fields that this
+// updateSettings returns settings that an older or newer page stored, with the fields that this
 // page has. shape holds these fields in their order. A field that the stored settings lack
 // gets its value from usual. A field that is only in usual is a setting without an input.
 // Such fields come first, and the page has them only if they differ from usual.
-function update(stored, shape, usual) {
+export function updateSettings(stored, shape, usual) {
   const result = {};
   for (const [name, value] of Object.entries(usual ?? {})) {
     if (!(name in shape) && name in stored && JSON.stringify(stored[name]) !== JSON.stringify(value)) result[name] = stored[name];
   }
   for (const [name, value] of Object.entries(shape)) {
     if (!(name in stored)) result[name] = usual?.[name] ?? value;
-    else if (hasFields(value) && hasFields(stored[name])) result[name] = update(stored[name], value, usual?.[name]);
+    else if (hasFields(value) && hasFields(stored[name])) result[name] = updateSettings(stored[name], value, usual?.[name]);
     else result[name] = stored[name];
   }
   return result;
@@ -515,7 +515,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
 
   loadVersions(page).then(stored => {
     const fields = shape();
-    for (const version of stored) version.settings = JSON.stringify(update(JSON.parse(version.settings), fields, usual));
+    for (const version of stored) version.settings = JSON.stringify(updateSettings(JSON.parse(version.settings), fields, usual));
     // The user can stage a version before the browser has loaded the others.
     versions = [...stored, ...versions];
     versions.forEach((version, i) => { if (i && version.number <= versions[i - 1].number) version.number = versions[i - 1].number + 1; });
