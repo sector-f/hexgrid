@@ -1,7 +1,7 @@
 {{template "generatorLayout" .}}
 
 {{define "title"}}Void{{end}}
-{{define "subtitle"}}Route a circuit board around an empty area that holds an eclipse, a rift, or nothing at all.{{end}}
+{{define "subtitle"}}Put an eclipse, a rift, or an empty shape in the middle of a circuit board.{{end}}
 {{define "accentColors"}}--accent: #ffc070;
       --accent-hover: #ffd7a3;
       --accent-border: #a87a3c;
@@ -23,27 +23,39 @@
         <section class="section">
         <div class="section-title">Void</div>
         <div class="fields">
-          <div class="field"><label for="kind">Contents</label><select id="kind" name="Kind"><option value="auto">Chosen by the seed</option><option value="eclipse">Eclipse</option><option value="rift">Rift</option><option value="nothing">Nothing</option></select></div>
+          <div class="field"><label for="kind">Contents</label><select id="kind" name="Kind"><option value="auto">Chosen by the seed</option><option value="eclipse">Eclipse</option><option value="rift">Rift</option><option value="nothing">Empty shape</option><option value="full">No void</option></select></div>
           {{template "numberField" (number "Breaches" "Breaches of the eclipse" 0 6 1)}}
-          <div class="field"><label for="shape">Shape of nothing</label><select id="shape" name="Shape"><option value="auto">Chosen by the seed</option><option value="rectangle">Rectangle</option><option value="square">Square</option><option value="circle">Circle</option><option value="hexagon">Hexagon</option><option value="triangle">Triangle</option></select></div>
-          <div class="field"><label for="ending">Traces around nothing</label><select id="ending" name="Ending"><option value="stop">Stop at pads</option><option value="cut">Are cut off</option></select></div>
+          <div class="field"><label for="shape">Shape</label><select id="shape" name="Shape"><option value="auto">Chosen by the seed</option><option value="rectangle">Rectangle</option><option value="square">Square</option><option value="circle">Circle</option><option value="hexagon">Hexagon</option><option value="triangle">Triangle</option></select></div>
+          <div class="field"><label for="ending">Traces at the void</label><select id="ending" name="Ending"><option value="stop">Stop at pads</option><option value="cut">Are cut off</option></select></div>
           <div class="field"><label for="position">Position</label><select id="position" name="Position"><option value="auto">Chosen by the seed</option><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div>
           {{template "numberField" (number "Size" "Size" 0.05 1 0.01)}}
+          {{template "numberField" (number "Moat" "Moat (steps, 0 = automatic)" 0 60 1 24)}}
         </div>
-        <div class="hint">At a breach, a bundle of traces has reached the eclipse and runs around its dark disc. The size is roughly how much of the shorter side of the canvas the void spans. For a rift, the size sets how wide it opens.</div>
+        <div class="hint">At a breach, a bundle of traces has reached the eclipse and runs around its dark disc. The size is roughly how much of the shorter side of the canvas the void spans. For a rift, the size sets how wide it opens. The moat is the distance between the void and the traces that stop at pads. One step is the grid pitch.</div>
         </section>
 
         <section class="section">
-        <div class="section-title">Board</div>
+        <div class="section-title">Traces</div>
         <div class="fields">
-          {{template "numberField" (number "Moat" "Moat (steps, 0 = automatic)" 0 60 1 24)}}
-          {{template "numberField" (number "Spill" "Reach of the void color (steps)" 0 100 0.5 30)}}
-          {{template "numberField" (number "Drain" "Power failure (steps, 0 = none)" 0 1000 1 60)}}
+          <div class="field"><label for="from">Come from</label><select id="from" name="From"><option value="edges">All edges</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="top-left">Top left corner</option><option value="top-right">Top right corner</option><option value="bottom-left">Bottom left corner</option><option value="bottom-right">Bottom right corner</option></select></div>
+          <div class="hint" id="orientationHint" hidden></div>
+          <div class="field check-field"><input id="sides" name="Sides" type="checkbox"><label for="sides">Add traces from the sides</label></div>
           {{template "numberField" (number "PadSpacing" "Pad spacing (steps)" 2 100 1 12)}}
-          {{template "numberField" (number "MaxBundle" "Most traces in a bundle" 1 100 1 12)}}
+          {{template "numberField" (number "MaxBundle" "Most traces in a bundle" 1 100 1 30)}}
           {{template "numberField" (number "Wander" "Wander" 0 5 0.05 1.5)}}
         </div>
-        <div class="hint">One step is the grid pitch. The moat is the distance between the void and the traces that stop at pads. The power failure is about how far from the void the traces go dark. Set the wander to 0 to get the most direct routes.</div>
+        <div class="hint">If the traces come from one side or corner, they run across the canvas, and the void breaks the ones in its way. The traces from the sides then fill the far part of the canvas. Set the wander to 0 to get the most direct routes.</div>
+        </section>
+
+        <section class="section">
+        <div class="section-title">Power</div>
+        <div class="fields">
+          <div class="field"><label for="drainFrom">Power failure</label><select id="drainFrom" name="DrainFrom"><option value="none">None</option><option value="void">Near the void</option><option value="edge">Away from the edge</option></select></div>
+          {{template "numberField" (number "Drain" "Distance of the failure (steps)" 1 1000 1 200)}}
+          <div class="field"><label for="deadColor">Color without power</label><input id="deadColor" name="DeadColor" type="color"></div>
+          {{template "numberField" (number "Spill" "Reach of the void color (steps)" 0 100 0.5 30)}}
+        </div>
+        <div class="hint">At a power failure, the traces turn to the void color and then go dark. The distance is about how far from the void, or from the edge where the traces come from, this happens. The traces from the sides never have power.</div>
         </section>
 
         {{template "detailSection" .}}

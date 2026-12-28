@@ -7,11 +7,14 @@ import (
 )
 
 func TestDesignStaysInsideTheOutline(t *testing.T) {
-	for _, kind := range []string{KindEclipse, KindRift, KindNothing} {
+	for _, kind := range []string{KindEclipse, KindRift, KindNothing, KindFull} {
 		for _, edge := range []string{"top", "bottom"} {
 			t.Run(kind+" "+edge, func(t *testing.T) {
 				opts := smallOptions()
 				opts.Kind = kind
+				if kind == KindFull {
+					opts.From = FromTop
+				}
 				if edge == "top" {
 					opts.TopWidth = 0.6 * opts.Width
 				} else {

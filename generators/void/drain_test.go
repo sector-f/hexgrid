@@ -35,31 +35,91 @@ func TestDrainChangesOnlyColors(t *testing.T) {
 // except for those in the bundles of a breach.
 func TestDrainSparesBreaches(t *testing.T) {
 	const reach = 30
-	p := draw(t, 1, func(o *Options) { o.Breaches, o.Drain = 2, reach })
-	d := &drain{p: p}
 	dead, spared := 0, 0
-	for _, w := range p.wires {
-		end := p.o.position(w.end())
-		// Even the traces that hold out the longest fail farther from the void than this.
-		if w.breach >= 0 || d.away(end) > 0.3*0.85*0.45*reach-1 {
-			continue
-		}
-		for _, pad := range p.circuits.FreeComponents {
-			if apart(pad.Center, end) > 0.5 {
+	for seed := range int64(6) {
+		p := draw(t, seed, func(o *Options) { o.Breaches, o.Drain = 4, reach })
+		d := &drain{p: p}
+		for _, w := range p.wires {
+			end := p.o.position(w.end())
+			// Even the traces that hold out the longest fail farther from the void than this.
+			if w.breach >= 0 || d.away(end) > 0.3*0.85*0.45*reach-1 {
 				continue
 			}
-			if p.breached[w.bundle] {
-				spared++
-				if want := p.wireColor(pad.Center, w, 1.6); pad.Color != want {
-					t.Errorf("a pad of a breach has the color %s, want %s", pad.Color, want)
+			for _, pad := range p.circuits.FreeComponents {
+				if apart(pad.Center, end) > 0.5 {
+					continue
 				}
-			} else if pad.Color == p.inks.blend(1.6*deadStrength, 0) {
-				dead++
+				if p.breached[w.bundle] {
+					spared++
+					if want := p.wireColor(pad.Center, w, 1.6); pad.Color != want {
+						t.Errorf("a pad of a breach has the color %s, want %s", pad.Color, want)
+					}
+				} else if pad.Color == p.inks.faded(p.inks.dead, 1.6*deadStrength) {
+					dead++
+				}
 			}
 		}
 	}
 	if dead == 0 || spared == 0 {
 		t.Errorf("beside the eclipse, %d pads are dead and %d belong to a breach, want some of both", dead, spared)
+	}
+}
+
+// TestDrainFromEdge checks that the traces close to their edge have power and that the ones far from
+// it have none, even if there is no void.
+func TestDrainFromEdge(t *testing.T) {
+	for _, from := range []string{FromTop, FromRight, FromBottomLeft} {
+		p := draw(t, 2, func(o *Options) {
+			o.Kind, o.From, o.Drain, o.DrainFrom, o.DeadColor = KindFull, from, 25, DrainFromEdge, "#00ff00"
+		})
+		dead := p.inks.faded(p.inks.dead, 1.6*deadStrength)
+		near, far := 0, 0
+		for _, pad := range p.circuits.FreeComponents {
+			switch depth := p.board.flow.depth(pad.Center); {
+			case depth < 5 && p.board.flow.toSource(pad.Center) < 5:
+				near++
+				if pad.Color == dead {
+					t.Errorf("%s: a pad close to the edge has no power", from)
+				}
+			case depth > 60:
+				far++
+				if pad.Color != dead && p.board.flow.toSource(pad.Center) > 60 {
+					// A dead trace can flicker, but it has no more than this.
+					if pad.Color == p.inks.blend(1.6, 0) {
+						t.Errorf("%s: a pad far from the edge has its full power", from)
+					}
+				}
+			}
+		}
+		if near == 0 || far == 0 {
+			t.Errorf("%s: %d pads are near and %d are far, want some of both", from, near, far)
+		}
+	}
+}
+
+// TestDrainReachesCutOffTraces checks that the parts of a breached bundle that the eclipse has cut off
+// lose their power. In this picture, such a bundle comes from the side, so the parts are dead.
+func TestDrainReachesCutOffTraces(t *testing.T) {
+	p := draw(t, 1, func(o *Options) {
+		o.Width, o.Height, o.Orientation, o.Pitch, o.TraceSpacing = 12, 18, "flat", 0.08, 0.016
+		o.From, o.Breaches, o.Wander, o.Drain, o.DrainFrom = FromTop, 2, 0.25, 110, DrainFromEdge
+	})
+	lines, err := p.layOut(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	cutOff := 0
+	for _, part := range p.breakUp(lines, stageRand(1, stageMarks)) {
+		if !p.breached[part.wire.bundle] || !part.brokenFirst {
+			continue
+		}
+		cutOff++
+		if got, want := part.color(part.line[0], 1), p.inks.faded(p.inks.dead, deadStrength); got != want {
+			t.Errorf("a part that the eclipse has cut off has the color %s, want %s", got, want)
+		}
+	}
+	if cutOff == 0 {
+		t.Error("the eclipse cuts no trace of a breached bundle in two")
 	}
 }
 

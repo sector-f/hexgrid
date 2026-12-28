@@ -43,15 +43,19 @@ func bindVoidFlags(flags *pflag.FlagSet) *voidFlags {
 	optflags.BindBackgroundGrid(flags, &opts.BackgroundGrid)
 	optflags.BindFrame(flags, &opts.FrameOptions, "CONTENTS", "BUNDLES", "PADS", "BREACHES")
 
-	flags.StringVar(&opts.Kind, "kind", opts.Kind, "What is in the void: 'eclipse', 'rift', 'nothing', or 'auto', which lets the seed choose.")
+	flags.StringVar(&opts.Kind, "kind", opts.Kind, "What is in the void: 'eclipse', 'rift', 'nothing', or 'auto', which lets the seed choose. With 'full', there is no void.")
 	flags.StringVar(&opts.Shape, "shape", opts.Shape, "Shape of the void with --kind nothing: 'rectangle', 'square', 'circle', 'hexagon', 'triangle', or 'auto', which lets the seed choose.")
 	flags.StringVar(&opts.Ending, "ending", opts.Ending, "How the traces end with --kind nothing: 'stop', at pads around the void, or 'cut', at its edge, as if someone had erased the rest.")
+	flags.StringVar(&opts.From, "from", opts.From, "Where the traces come from: 'edges' for all edges, one edge ('top', 'bottom', 'left', or 'right'), or one corner ('top-left', 'top-right', 'bottom-left', or 'bottom-right'). From one edge or corner, they run across the canvas, and the void breaks the ones in its way.")
+	flags.BoolVar(&opts.Sides, "sides", opts.Sides, "Add traces from the edges beside --from. They have no power if --drain is not 0. It has no effect with --from edges.")
 	flags.IntVar(&opts.Breaches, "breaches", opts.Breaches, "Number of bundles that have reached the eclipse, from 0 to 6.")
 	flags.StringVar(&opts.Position, "position", opts.Position, "Place of the void: 'center', 'left', 'right', 'top', 'bottom', or 'auto', which lets the seed choose.")
 	flags.Float64Var(&opts.Size, "size", opts.Size, "About how much of the shorter side of the canvas the void spans, greater than 0 and at most 1. It sets the width of a rift.")
 	flags.IntVar(&opts.Moat, "moat", opts.Moat, "Distance between the traces and the thing in the void, in steps, or 0 for one that suits the kind.")
 	flags.Float64Var(&opts.Spill, "spill", opts.Spill, "How far the accent color reaches into the traces, in steps.")
-	flags.Float64Var(&opts.Drain, "drain", opts.Drain, "About how far from the void the traces lose their power, in steps, or 0 if they keep it. --spill has no effect if they lose it.")
+	flags.Float64Var(&opts.Drain, "drain", opts.Drain, "About how far from the void, or from the edge with --drain-from edge, the traces lose their power, in steps, or 0 if they keep it. --spill has no effect if they lose it.")
+	flags.StringVar(&opts.DrainFrom, "drain-from", opts.DrainFrom, "Where --drain is measured from: 'void', or 'edge' for the edge or the corner where the traces come from.")
+	flags.StringVar(&opts.DeadColor, "dead-color", opts.DeadColor, "Color of the traces without power, which are faint. By default, they have the base color.")
 	flags.IntVar(&opts.PadSpacing, "pad-spacing", opts.PadSpacing, "Smallest distance between two pads, at least 2 steps.")
 	flags.IntVar(&opts.MaxBundle, "max-bundle", opts.MaxBundle, "Largest number of traces that run side by side.")
 	flags.Float64Var(&opts.Wander, "wander", opts.Wander, "How much the traces wander from the straightest way, 0 or greater.")
@@ -85,7 +89,7 @@ func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "void",
 		Short: "Generate an SVG of a circuit board around an empty area",
-		Long: "Generate a circuit board whose traces come in from all edges of the canvas and stop around an empty area. In that area is an eclipse, a rift, or nothing at all.\n\n" +
+		Long: "Generate a circuit board whose traces come in from the edges of the canvas and stop around an empty area. In that area is an eclipse, a rift, or nothing at all.\n\n" +
 			"All dimension flags use inches. One step is the length of --pitch.",
 		Args: cobra.NoArgs,
 	}

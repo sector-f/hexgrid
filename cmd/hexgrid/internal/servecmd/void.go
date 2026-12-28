@@ -32,6 +32,7 @@ var voidColorPresets = func() []colorPreset {
 		{Name: "toxic", Label: "Toxic (gray violet and lime)", Base: "#7d78b8", Accent: "#c6ff2e", Grid: "#232138", Background: night},
 		{Name: "blood", Label: "Blood moon (gray and red)", Base: "#7c8794", Accent: "#ff3b30", Grid: "#23272c", Background: "#0a0a0c"},
 		{Name: "polar", Label: "Polar (green and ice)", Base: "#2f9e74", Accent: "#b8f4ff", Grid: "#0e2f23", Background: night},
+		{Name: "blackout", Label: "Blackout (warm white and red)", Base: "#fff4e2", Accent: "#c23a12", Grid: "#1f1d1a", Background: "#050506"},
 		{Name: "paper", Label: "Paper (navy and red on cream)", Base: "#16213f", Accent: "#cf2f1f", Grid: "#cfc6b0", Background: "#f2ead8", TileColor: "#ece3cf", TileVariation: 0.08},
 	}
 }()
@@ -49,8 +50,12 @@ type voidRequest struct {
 	// TileDamage takes the place of the field of Options, which JSON leaves out
 	// when it is zero. options copies it into Options.
 	TileDamage float64
-	// Drain takes the place of the field of Options for the same reason.
+	// Drain takes the place of the field of Options for the same reason. It is the distance of the
+	// power failure even if DrainFrom is noDrain, so that the page has a distance to start with.
 	Drain float64
+	// DrainFrom takes the place of the field of Options. It can also be noDrain, for traces that
+	// keep their power.
+	DrainFrom string
 	// frameOptions holds the frame and the wear, which JSON also leaves out when
 	// they are zero. options copies them into Options.
 	frameOptions
@@ -62,6 +67,13 @@ type voidRequest struct {
 	SeedSet bool
 }
 
+const (
+	// noDrain is the DrainFrom of a request without a power failure.
+	noDrain = "none"
+	// usualDrain is the distance that the page shows until the user chooses another one.
+	usualDrain = 20
+)
+
 // defaultVoidRequest returns the request that describes
 // void.DefaultOptions.
 func defaultVoidRequest() voidRequest {
@@ -70,7 +82,10 @@ func defaultVoidRequest() voidRequest {
 
 // newVoidRequest returns the request that describes o.
 func newVoidRequest(o void.Options) voidRequest {
-	request := voidRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, Drain: o.Drain, viewOptions: defaultViewOptions()}
+	request := voidRequest{Options: o, outlineWidths: outlineWidthsOf(o.Canvas), frameOptions: frameOptionsOf(o.FrameOptions), TileDamage: o.TileDamage, Drain: o.Drain, DrainFrom: o.DrainFrom, viewOptions: defaultViewOptions()}
+	if o.Drain == 0 {
+		request.Drain, request.DrainFrom = usualDrain, noDrain
+	}
 	request.Seed, request.SeedSet = seedText(o.Seed)
 	return request
 }
@@ -79,6 +94,8 @@ func newVoidRequest(o void.Options) voidRequest {
 // the object omits keep the values that defaultVoidRequest gives them.
 func decodeVoidRequest(body io.Reader) (voidRequest, error) {
 	request := defaultVoidRequest()
+	// A request with only one of the two has a power failure too.
+	request.Drain, request.DrainFrom = 0, void.DrainFromVoid
 	if err := decodeJSON(body, &request); err != nil {
 		return voidRequest{}, err
 	}
@@ -116,7 +133,17 @@ func (r voidRequest) options() (void.Options, error) {
 	options.Canvas = r.outlineWidths.apply(options.Canvas)
 	options.FrameOptions = r.frameOptions.options()
 	options.TileDamage = r.TileDamage
-	options.Drain = r.Drain
+	options.Drain, options.DrainFrom = r.Drain, r.DrainFrom
+	if r.DrainFrom == noDrain {
+		options.Drain, options.DrainFrom = 0, void.DrainFromVoid
+	}
+	options.DeadColor = strings.TrimSpace(options.DeadColor)
+	if options.DeadColor == strings.TrimSpace(options.BaseColor) {
+		options.DeadColor = ""
+	}
+	if options.DeadColor != "" && !paintPattern.MatchString(options.DeadColor) {
+		return void.Options{}, fmt.Errorf("the color without power %q is not a valid color", options.DeadColor)
+	}
 	if err := checkPalette(options.Palette); err != nil {
 		return void.Options{}, err
 	}

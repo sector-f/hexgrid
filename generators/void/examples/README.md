@@ -55,3 +55,21 @@ Dark lines without a glow suit a print on paper. `--scale` and `--line-weight` m
 With `--drain 20`, the traces lose their power on the way to the eclipse. The two bundles that have reached it keep theirs.
 
 ![Power failure](09-drain.svg)
+
+## Blackout
+
+With `--kind full --from top`, there is no void, and the traces run down from the top. With `--drain-from edge`, they lose their power on the way. The dark traces in the lower half come from the sides.
+
+![Blackout](10-blackout.svg)
+
+## Blackout around a void
+
+This picture has the same board as the previous one. An empty circle has broken the traces in its way, and the broken ends have pads.
+
+![Blackout around a void](11-blackout-void.svg)
+
+## From a corner
+
+With `--from top-left --ending cut`, the traces run across the canvas from one corner, and a hexagon cuts them off.
+
+![From a corner](12-corner.svg)

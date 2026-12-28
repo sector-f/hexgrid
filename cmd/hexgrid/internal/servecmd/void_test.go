@@ -60,6 +60,9 @@ func TestVoidRequestMapsToOptions(t *testing.T) {
 			Kind:       "nothing",
 			Shape:      "circle",
 			Ending:     "cut",
+			From:       "top",
+			Sides:      true,
+			DeadColor:  " #8a93a6 ",
 			Breaches:   3,
 			Position:   "left",
 			Size:       0.6,
@@ -70,9 +73,10 @@ func TestVoidRequestMapsToOptions(t *testing.T) {
 			Wander:     0.5,
 			Light:      void.Light{Traces: 0.9, Object: 0.4},
 		},
-		Drain:   12,
-		Seed:    " 42 ",
-		SeedSet: true,
+		Drain:     12,
+		DrainFrom: "edge",
+		Seed:      " 42 ",
+		SeedSet:   true,
 	}
 
 	got, err := req.options()
@@ -115,12 +119,16 @@ func TestVoidRequestMapsToOptions(t *testing.T) {
 		Kind:       "nothing",
 		Shape:      "circle",
 		Ending:     "cut",
+		From:       "top",
+		Sides:      true,
+		DeadColor:  "#8a93a6",
 		Breaches:   3,
 		Position:   "left",
 		Size:       0.6,
 		Moat:       4,
 		Spill:      5,
 		Drain:      12,
+		DrainFrom:  "edge",
 		PadSpacing: 4,
 		MaxBundle:  5,
 		Wander:     0.5,
@@ -129,6 +137,31 @@ func TestVoidRequestMapsToOptions(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("options = %+v, want %+v", got, want)
+	}
+}
+
+// TestVoidRequestWithoutPowerFailure checks that the page can keep a distance for a power failure
+// that is off.
+func TestVoidRequestWithoutPowerFailure(t *testing.T) {
+	request := defaultVoidRequest()
+	if request.Drain == 0 || request.DrainFrom != noDrain {
+		t.Errorf("the page starts with the power failure %g from %q", request.Drain, request.DrainFrom)
+	}
+	options, err := request.options()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(options, void.DefaultOptions()) {
+		t.Errorf("options = %+v, want the defaults", options)
+	}
+	for body, want := range map[string]float64{`{}`: 0, `{"Drain": 12}`: 12, `{"Drain": 12, "DrainFrom": "none"}`: 0} {
+		request, err := decodeVoidRequest(bytes.NewBufferString(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if options, err := request.options(); err != nil || options.Drain != want {
+			t.Errorf("%s: the power fails at %g with the error %v, want %g", body, options.Drain, err, want)
+		}
 	}
 }
 
@@ -180,7 +213,8 @@ func TestVoidRequestRejectsInvalidOptions(t *testing.T) {
 		{"unknown position", func(r *voidRequest) { r.Position = "north" }},
 		{"too many breaches", func(r *voidRequest) { r.Breaches = 7 }},
 		{"large void", func(r *voidRequest) { r.Size = 1.1 }},
-		{"negative drain", func(r *voidRequest) { r.Drain = -1 }},
+		{"invalid dead color", func(r *voidRequest) { r.DeadColor = "url(#x)" }},
+		{"negative drain", func(r *voidRequest) { r.Drain, r.DrainFrom = -1, void.DrainFromEdge }},
 		{"light above one", func(r *voidRequest) { r.Light.Traces = 1.1 }},
 		{"merged traces", func(r *voidRequest) { r.TraceStrokeWidth = 0.05 }},
 		{"base glow opacity above one", func(r *voidRequest) { r.BaseGlowOpacity = 1.1 }},

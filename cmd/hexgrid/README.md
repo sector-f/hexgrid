@@ -557,17 +557,21 @@ Draws a circuit board around an empty area. See the [void README](../../generato
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--kind` | `eclipse` | What is in the void: `eclipse`, `rift`, or `nothing`. With `auto`, the seed chooses. |
+| `--kind` | `eclipse` | What is in the void: `eclipse`, `rift`, or `nothing`. With `auto`, the seed chooses. With `full`, there is no void. |
 | `--breaches` | `0` | Number of bundles that have reached the eclipse, from 0 to 6. |
 | `--shape` | `rectangle` | Shape of the void with `--kind nothing`: `rectangle`, `square`, `circle`, `hexagon`, or `triangle`. With `auto`, the seed chooses. |
 | `--ending` | `stop` | How the traces end with `--kind nothing`: `stop`, at pads around the void, or `cut`, at its edge. |
+| `--from` | `edges` | Where the traces come from: all `edges`, one edge (`top`, `bottom`, `left`, or `right`), or one corner (`top-left`, `top-right`, `bottom-left`, or `bottom-right`). |
+| `--sides` | `true` | Adds traces from the edges beside `--from`. They have no power if `--drain` is not 0. |
 | `--position` | `auto` | Place of the void: `center`, `left`, `right`, `top`, or `bottom`. With `auto`, the seed chooses. |
 | `--size` | `0.46` | About how much of the shorter side of the canvas the void spans, greater than 0 and at most 1. It sets the width of a rift. |
 | `--moat` | `0` | Distance between the traces and the thing in the void, in steps. With 0, it depends on the kind. |
 | `--spill` | `7` | How far the accent color reaches into the traces, in steps. |
 | `--drain` | `0` | About how far from the void the traces lose their power, in steps. With 0, they keep it. Otherwise, `--spill` has no effect. |
+| `--drain-from` | `void` | Where `--drain` is measured from: the `void`, or the `edge` or corner where the traces come from. |
+| `--dead-color` | none | Color of the traces without power, which are faint. By default, they have the base color. |
 | `--pad-spacing` | `3` | Smallest distance between two pads, at least 2 steps. |
-| `--max-bundle` | `6` | Largest number of traces that run side by side. |
+| `--max-bundle` | `14` | Largest number of traces that run side by side. |
 | `--wander` | `0.35` | How much the traces wander from the straightest way, 0 or greater. |
 | `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/void/README.md#light). |
 | `--trace-light`, `--pad-light`, `--object-light`, `--tile-light` | `0.6`, `0.8`, `0.8`, `0.35` | Brightness of the parts of the picture in `--light-output`, from 0 to 1. |

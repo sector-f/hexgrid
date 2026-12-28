@@ -4,24 +4,32 @@ import (
 	"math"
 	"math/rand"
 	"slices"
+
+	"github.com/sector-f/hexgrid/internal/terrain"
 )
 
 // deadStrength is how much the wiring without power stands out from the background.
-const deadStrength = 0.07
+const deadStrength = 0.1
 
-// drain takes the power from the traces that come close to the void.
+// drain takes the power from the traces that come close to the void or far from the edge.
 type drain struct {
 	p   *picture
 	rng *rand.Rand
-	// reach is how far from the void each bundle fails.
+	// noise makes neighboring bundles fail at similar distances from the edge.
+	noise *terrain.Perlin
+	// reach is the distance at which each bundle fails.
 	reach map[int]float64
+}
+
+func newDrain(p *picture, rng *rand.Rand) *drain {
+	return &drain{p: p, rng: rng, noise: terrain.NewPerlin(rng), reach: map[int]float64{}}
 }
 
 // failure describes how a wire loses its power on the way from the edge of the canvas.
 type failure struct {
 	d    *drain
 	line []Point
-	// reach is how far from the void the wire fails, and at is the distance from its start to that
+	// reach is the distance at which the wire fails, and at is the distance from its start to that
 	// place. Everything behind it is dead, even if the wire turns away from the void again.
 	reach, at float64
 	flickers  []flicker
@@ -30,31 +38,62 @@ type failure struct {
 // flicker is a short part of a dead wire that still has a little power.
 type flicker struct{ from, to, voltage float64 }
 
+// fromEdge reports whether the traces fail at a distance from the edge.
+func (d *drain) fromEdge() bool { return d.p.o.DrainFrom == DrainFromEdge }
+
+// left returns how much closer to the void, or farther from the edge, a wire can come before it
+// fails.
+func (d *drain) left(at Point, reach float64) float64 {
+	if d.fromEdge() {
+		return reach - d.p.board.flow.depth(at)
+	}
+	return d.away(at) - reach
+}
+
 // away returns the distance from a place to the moat.
 func (d *drain) away(at Point) float64 {
-	return max(0, d.p.thing.distance(at)-math.Sqrt(3)/2*float64(d.p.thing.moat))
+	return max(0, d.p.thing.distance(at)-d.p.thing.gap())
+}
+
+// reachOf chooses the distance at which a bundle fails.
+func (d *drain) reachOf(start Point) float64 {
+	drain := d.p.o.Drain
+	if !d.fromEdge() {
+		return drain * (0.45 + 1.1*d.rng.Float64())
+	}
+	const scale = 0.026
+	rough := d.noise.Fbm(start.X*scale, start.Y*scale, 3) + 0.35*(d.rng.Float64()-0.5)
+	return drain * (0.36 + 1.28*smooth(rough, -0.45, 0.45))
 }
 
 // fail finds out where a wire loses its power.
 func (d *drain) fail(line []Point, w wire) failure {
 	reach, ok := d.reach[w.bundle]
 	if !ok {
-		reach = d.p.o.Drain * (0.45 + 1.1*d.rng.Float64())
+		reach = d.reachOf(line[0])
 		d.reach[w.bundle] = reach
 	}
-	reach *= 0.85 + 0.3*d.rng.Float64()
+	f := failure{d: d, line: line}
+	if d.p.board.flow.toSource(line[0]) > 0 {
+		// The traces from the sides never had power.
+		return f
+	}
+	f.reach = reach * (0.85 + 0.3*d.rng.Float64())
 	if d.rng.Float64() < 0.05 {
 		// A few traces hold out longer than the rest of their bundle.
-		reach *= 0.3
+		if d.fromEdge() {
+			f.reach *= 1.2 + 0.5*d.rng.Float64()
+		} else {
+			f.reach *= 0.3
+		}
 	}
-	f := failure{d: d, line: line, reach: reach}
 	total := lengthOf(line)
 	for f.at < total {
-		left := d.away(placeAt(line, f.at)) - reach
+		left := d.left(placeAt(line, f.at), f.reach)
 		if left <= 0 {
 			break
 		}
-		// The wire cannot fail before it has come this much closer to the void.
+		// The wire cannot fail before it has come this much farther.
 		f.at += max(0.2, left)
 	}
 	for end := f.at; d.rng.Float64() < 0.5; {
@@ -75,12 +114,22 @@ func (f failure) color(at Point, strength float64) string {
 	if traveled >= f.at {
 		i := slices.IndexFunc(f.flickers, func(k flicker) bool { return traveled >= k.from && traveled <= k.to })
 		if i < 0 {
-			return inks.blend(strength*deadStrength, 0)
+			return inks.faded(inks.dead, strength*deadStrength)
 		}
 		return inks.blend(0, strength*f.flickers[i].voltage)
 	}
 	// The accent color takes over while the voltage falls, and then it gets darker.
-	voltage := level(min(1, max(0, f.d.away(at)-f.reach)/(1.1*f.d.p.o.Drain)))
+	voltage := f.voltage(at)
 	strength *= 0.3 + 0.7*smooth(voltage, 0, 0.4)
 	return inks.blend(strength*math.Pow(voltage, 2.2), strength*math.Pow(1-voltage, 1.1))
+}
+
+// voltage returns how much power a wire still has at a place, from 0 to 1.
+func (f failure) voltage(at Point) float64 {
+	if f.d.fromEdge() {
+		// The wire keeps its full power for a long time.
+		way := min(1, max(0, f.d.p.board.flow.depth(at)/f.reach))
+		return level(1 - 0.9*math.Pow(way, 2.2))
+	}
+	return level(min(1, max(0, f.d.away(at)-f.reach)/(1.1*f.d.p.o.Drain)))
 }

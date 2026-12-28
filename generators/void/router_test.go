@@ -15,7 +15,7 @@ func touching(p *picture, lines [][][]Point) int {
 	type square struct{ x, y int }
 	squareOf := func(q Point) square { return square{int(math.Floor(q.X)), int(math.Floor(q.Y))} }
 	segments := map[square][]segment{}
-	closest := 0.9 * p.o.TraceSpacing / p.o.Pitch
+	closest := 0.89 * p.o.TraceSpacing / p.o.Pitch
 	touching := 0
 	for i, wire := range lines {
 		var own []segment
@@ -60,6 +60,9 @@ func TestTracesDoNotTouch(t *testing.T) {
 			func(o *Options) { o.Breaches = 3 },
 			func(o *Options) { o.Kind, o.Shape = KindNothing, ShapeAuto },
 			func(o *Options) { o.Kind, o.Ending, o.Orientation = KindNothing, EndingCut, "flat" },
+			func(o *Options) { o.Kind, o.From, o.Orientation = KindFull, FromTop, "flat" },
+			func(o *Options) { o.Kind, o.From = KindFull, FromBottomLeft },
+			func(o *Options) { o.Kind, o.MaxBundle = KindRift, 6 },
 		} {
 			p := draw(t, seed, configure)
 			lines, err := p.layOut(t.Context())

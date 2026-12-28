@@ -15,9 +15,14 @@ import (
 const (
 	// The bundles start outside of the canvas, so that nothing shows where they come from.
 	// startsBeyond is how far from the edge they start, and boardBeyond is how far the board
-	// continues, in pitches.
-	startsBeyond = 4.8
-	boardBeyond  = 7.5
+	// continues, in pitches. If the traces have a direction, they also need room to run beside
+	// the canvas.
+	startsBeyond        = 4.8
+	boardBeyond         = 7.5
+	directedBoardBeyond = 11
+	// sidesFrom is the share of the way across the canvas after which traces also come from the
+	// sides. The other ones become few there.
+	sidesFrom = 0.42
 	// drawnBeyond is how far beyond the edge the picture still contains the traces.
 	drawnBeyond = 1
 )
@@ -25,11 +30,14 @@ const (
 // board holds the cells of the lattice. Every slice is about the cell with the same index.
 type board struct {
 	o     Options
+	flow  flow
 	index map[hexgrid.GridPosition]int
 	cells []hexgrid.GridPosition
 	at    []Point
 	// next holds the neighbor in each direction, or -1.
 	next [][6]int
+	// starts reports whether a bundle that the router follows back in a direction can start here.
+	starts [][6]bool
 	// toEdge is the distance to the nearest edge of the canvas, in pitches. It is negative
 	// outside.
 	toEdge []float64
@@ -41,14 +49,20 @@ type board struct {
 
 func newBoard(o Options) *board {
 	b := &board{o: o, index: map[hexgrid.GridPosition]int{}}
-	outline := o.Outline()
-	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, -boardBeyond*o.Pitch, outline) {
+	for d, p := range latticepath.Directions {
+		b.step[d] = o.position(p)
+	}
+	b.flow = newFlow(o, b.step)
+	beyond := boardBeyond
+	if b.flow.directed() {
+		beyond = directedBoardBeyond
+	}
+	for _, c := range gridgeom.Cells(o.Width, o.Height, o.Pitch, o.Orientation, -beyond*o.Pitch, o.Outline()) {
 		at := hexgrid.GridPosition{Q: c.Q, R: c.R}
 		b.index[at] = len(b.cells)
 		b.cells = append(b.cells, at)
 		b.at = append(b.at, o.fromCanvas(c.Center))
-		top, right, bottom, left := outline.EdgeDistances(c.Center, o.Width, o.Height)
-		b.toEdge = append(b.toEdge, min(top, right, bottom, left)/o.Pitch)
+		b.toEdge = append(b.toEdge, o.edgeDistance(o.fromCanvas(c.Center)))
 	}
 	b.next = make([][6]int, len(b.cells))
 	for i, c := range b.cells {
@@ -60,9 +74,7 @@ func newBoard(o Options) *board {
 			b.next[i][d] = neighbor
 		}
 	}
-	for d, p := range latticepath.Directions {
-		b.step[d] = o.position(p)
-	}
+	b.findStarts()
 	return b
 }
 
@@ -79,14 +91,34 @@ func (o Options) position(p hexgrid.GridPosition) Point {
 // edgeDistance returns the distance from a place to the nearest edge of the canvas. It is
 // negative outside.
 func (o Options) edgeDistance(p Point) float64 {
-	top, right, bottom, left := o.Outline().EdgeDistances(Point{X: o.Width/2 + p.X*o.Pitch, Y: o.Height/2 + p.Y*o.Pitch}, o.Width, o.Height)
-	return min(top, right, bottom, left) / o.Pitch
+	d := o.edgeDistances(p)
+	return min(d[0], d[1], d[2], d[3])
 }
 
-// isStart reports whether a bundle that arrives in a direction can come from a cell.
-func (b *board) isStart(cell, direction int) bool {
-	next := b.next[cell][direction]
-	return b.toEdge[cell] < -startsBeyond && next >= 0 && b.toEdge[next] < -startsBeyond
+// edgeDistances returns the distances to the top, right, bottom, and left edge.
+func (o Options) edgeDistances(p Point) [4]float64 {
+	top, right, bottom, left := o.Outline().EdgeDistances(Point{X: o.Width/2 + p.X*o.Pitch, Y: o.Height/2 + p.Y*o.Pitch}, o.Width, o.Height)
+	return [4]float64{top / o.Pitch, right / o.Pitch, bottom / o.Pitch, left / o.Pitch}
+}
+
+// findStarts finds the cells where bundles can start.
+func (b *board) findStarts() {
+	b.starts = make([][6]bool, len(b.cells))
+	for i, p := range b.at {
+		outsideSource, outsideBeside := b.flow.toSource(p) < -startsBeyond, b.flow.toBeside(p) < -startsBeyond
+		if !outsideSource && !outsideBeside {
+			continue
+		}
+		far := b.flow.depth(p) > sidesFrom*b.flow.length
+		for d, next := range b.next[i] {
+			if next < 0 {
+				continue
+			}
+			fromSource := outsideSource && b.flow.leadsBack(b.step[d]) && b.flow.toSource(b.at[next]) < -startsBeyond
+			fromBeside := outsideBeside && far && b.flow.toBeside(b.at[next]) < -startsBeyond
+			b.starts[i][d] = fromSource || fromBeside
+		}
+	}
 }
 
 // around calls visit for all cells within a number of steps, including the cell itself, until
@@ -126,7 +158,7 @@ func (b *board) measure(t *thing) {
 }
 
 // placePads returns the cells of the pads in the order in which the router connects them. Pads
-// far from the edge mostly come first, so that the others can join their traces.
+// with a long way to go mostly come first, so that the others can join their traces.
 func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 	noise := terrain.NewPerlin(rng)
 	order := rng.Perm(len(b.cells))
@@ -142,17 +174,25 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 			return cmp.Compare(first(x), first(y))
 		})
 	}
+	// sparse is the largest number of extra empty cells around a pad.
+	sparse := 4.0
+	switch {
+	case b.flow.directed():
+		sparse = 2.5
+	case t.overlaid:
+		sparse = 0
+	}
 	taken := make([]bool, len(b.cells))
 	var pads []int
 	priority := map[int]float64{}
 	for _, i := range order {
-		if b.steps[i] < t.moat || b.toEdge[i] < -startsBeyond {
+		if b.steps[i] < t.kept() || b.toEdge[i] < -startsBeyond {
 			continue
 		}
 		room := b.o.PadSpacing - 1
-		if !t.cut && !(t.bordered && b.steps[i] == t.moat) {
+		if !(t.bordered && b.steps[i] == t.moat) {
 			// The board has fewer pads in some areas.
-			const scale, sparse = 0.045, 4
+			const scale = 0.045
 			room += int(sparse * smooth(noise.Fbm(b.at[i].X*scale, b.at[i].Y*scale, 3), -0.15, 0.35))
 		}
 		free := true
@@ -168,7 +208,7 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 		if free {
 			taken[i] = true
 			pads = append(pads, i)
-			priority[i] = b.toEdge[i] * (0.5 + rng.Float64())
+			priority[i] = b.flow.depth(b.at[i]) * (0.5 + rng.Float64())
 		}
 	}
 	if t.bordered {

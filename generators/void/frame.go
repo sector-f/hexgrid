@@ -27,8 +27,12 @@ func (p *picture) facts() []hexgrid.FrameField {
 	for _, w := range p.wires {
 		bundles[w.bundle] = true
 	}
+	contents := p.thing.kind
+	if contents == KindFull {
+		contents = "none"
+	}
 	return []hexgrid.FrameField{
-		genopts.Fact("CONTENTS", strings.ToUpper(p.thing.kind)),
+		genopts.Fact("CONTENTS", strings.ToUpper(contents)),
 		genopts.Fact("BUNDLES", len(bundles)),
 		genopts.Fact("PADS", p.pads),
 		genopts.Fact("BREACHES", len(p.breached)),

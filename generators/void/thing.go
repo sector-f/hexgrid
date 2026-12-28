@@ -18,10 +18,11 @@ type thing struct {
 	moat int
 	// bordered puts a row of pads along the edge of the empty area.
 	bordered bool
-	// cut lets the traces run through the walls and erases what is inside.
-	cut     bool
-	eclipse *eclipse
-	strands []strand
+	// overlaid lays out the board as if there were no thing. The thing then breaks the traces that
+	// it touches. padded reports whether the broken traces end at pads.
+	overlaid, padded bool
+	eclipse          *eclipse
+	strands          []strand
 }
 
 // strand is a line that belongs to the thing.
@@ -37,6 +38,17 @@ type strand struct {
 	pad              float64
 }
 
+// kept returns the number of steps around the thing that the board leaves free.
+func (t *thing) kept() int {
+	if t.overlaid {
+		return 0
+	}
+	return t.moat
+}
+
+// gap returns the distance from the thing to the closest trace.
+func (t *thing) gap() float64 { return math.Sqrt(3) / 2 * float64(t.moat) }
+
 // lineRoom is the room beside the lines of the thing that no trace can enter.
 const lineRoom = 1.2
 
@@ -46,7 +58,7 @@ func (t *thing) covers(p Point) bool {
 		slices.ContainsFunc(t.lines, func(l []Point) bool { return toLine(p, l) < lineRoom })
 }
 
-// distance returns the distance from a place to the thing.
+// distance returns the distance from a place to the thing. It is infinite if there is none.
 func (t *thing) distance(p Point) float64 {
 	if t.eclipse != nil {
 		return math.Abs(apart(p, t.eclipse.center) - t.eclipse.radius)
@@ -88,16 +100,17 @@ func (p *picture) newThing(rng *rand.Rand) *thing {
 	rng = rand.New(rand.NewSource(seed))
 
 	var t *thing
+	cut := false
 	switch kind {
+	case KindFull:
+		return &thing{kind: kind}
 	case KindRift:
 		// A rift is long, so it moves less than the others.
 		t = p.newRift(times(place, 0.35), 0.43*size, rng)
 	case KindNothing:
 		polygon := p.polygon(shape, size)
 		t = &thing{walls: [][]Point{polygon}, moat: 1, bordered: true, shape: shape}
-		if o.Ending == EndingCut {
-			t.moat, t.bordered, t.cut = 0, false, true
-		}
+		cut = o.Ending == EndingCut
 		center := p.fit(place, polygon, 6)
 		for i := range polygon {
 			polygon[i] = add(polygon[i], center)
@@ -112,8 +125,12 @@ func (p *picture) newThing(rng *rand.Rand) *thing {
 		t.walls = [][]Point{t.eclipse.disc()}
 	}
 	t.kind = kind
-	if !t.cut {
-		t.moat = cmp.Or(o.Moat, t.moat)
+	t.moat = cmp.Or(o.Moat, t.moat)
+	if cut {
+		t.moat = 0
+	}
+	if cut || p.board.flow.directed() {
+		t.overlaid, t.padded, t.bordered = true, !cut, false
 	}
 	return t
 }

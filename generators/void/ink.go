@@ -1,8 +1,10 @@
 package void
 
 import (
+	"cmp"
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/sector-f/hexgrid/geometry"
 )
@@ -49,6 +51,8 @@ func (c ink) mix(d ink, share float64) ink {
 // inks holds the colors of a picture.
 type inks struct {
 	base, accent, background ink
+	// dead is the color of the traces without power.
+	dead ink
 	// strongest is white on a dark background and black on a light one.
 	strongest ink
 }
@@ -69,6 +73,9 @@ func newInks(o Options) (inks, error) {
 	}
 	if c.background, err = inkOf(background); err != nil {
 		return c, fmt.Errorf("background: %w", err)
+	}
+	if c.dead, err = inkOf(cmp.Or(strings.TrimSpace(o.DeadColor), o.BaseColor)); err != nil {
+		return c, fmt.Errorf("color without power: %w", err)
 	}
 	const light = 0.2
 	if 0.21*c.background[0]+0.72*c.background[1]+0.07*c.background[2] < light {

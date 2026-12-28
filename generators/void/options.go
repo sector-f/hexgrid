@@ -1,4 +1,4 @@
-// Package void generates a circuit board whose traces come in from all edges of the
+// Package void generates a circuit board whose traces come in from the edges of the
 // canvas and stop around an empty area. Something is in that area, or nothing is.
 package void
 
@@ -21,6 +21,8 @@ const (
 	KindRift = "rift"
 	// KindNothing is an empty area. Only the ends of the traces show its shape.
 	KindNothing = "nothing"
+	// KindFull is a board without a void. The seed never chooses it.
+	KindFull = "full"
 )
 
 // The shapes of the empty area of KindNothing.
@@ -55,6 +57,30 @@ const (
 	PositionBottom = "bottom"
 )
 
+// The places from which the traces come.
+const (
+	// FromEdges lets the traces come from all edges and end around the void.
+	FromEdges = "edges"
+	// With the other constants, the traces run across the canvas from one edge or corner, and the
+	// void breaks the ones in its way.
+	FromTop         = "top"
+	FromBottom      = "bottom"
+	FromLeft        = "left"
+	FromRight       = "right"
+	FromTopLeft     = "top-left"
+	FromTopRight    = "top-right"
+	FromBottomLeft  = "bottom-left"
+	FromBottomRight = "bottom-right"
+)
+
+// The places from which Drain measures its distance.
+const (
+	// DrainFromVoid takes the power from the traces that come close to the void.
+	DrainFromVoid = "void"
+	// DrainFromEdge takes the power from the traces that have come far from where they start.
+	DrainFromEdge = "edge"
+)
+
 const (
 	// MaxBreaches is the largest number of breaches, one for each direction of the lattice.
 	MaxBreaches = 6
@@ -86,6 +112,11 @@ type Options struct {
 	Shape string
 	// Ending is one of the Ending constants. Only KindNothing uses it.
 	Ending string
+	// From is one of the From constants.
+	From string
+	// Sides adds traces from the edges beside From. They fill the part of the canvas that is far
+	// from it, and they have no power if Drain is not 0. FromEdges ignores Sides.
+	Sides bool
 	// Breaches is the number of bundles that have reached the eclipse, from 0 to 6. Only
 	// KindEclipse uses it.
 	Breaches int
@@ -102,10 +133,15 @@ type Options struct {
 	// Spill is how far the accent color reaches into the traces, in steps of the lattice.
 	// At 0, all traces have the base color, except for those of a breach.
 	Spill float64
-	// Drain is about how far from the void the traces lose their power, in steps of the
-	// lattice. They turn to the accent color and then go dark, except for those of a breach.
-	// At 0, all traces keep their power. Otherwise, Spill has no effect.
+	// Drain is about how far from the void, or from the edge, the traces lose their power, in
+	// steps of the lattice. They turn to the accent color and then go dark, except for those of
+	// a breach. At 0, all traces keep their power. Otherwise, Spill has no effect.
 	Drain float64 `json:",omitzero"`
+	// DrainFrom is one of the DrainFrom constants.
+	DrainFrom string
+	// DeadColor is the color of the traces without power, which are faint. If it is empty, they
+	// have the base color.
+	DeadColor string
 	// PadSpacing is the smallest distance between two pads, in steps of the lattice.
 	PadSpacing int
 	// MaxBundle is the largest number of traces that run side by side. The bundles of a
@@ -162,11 +198,14 @@ func DefaultOptions() Options {
 		Kind:       KindEclipse,
 		Shape:      ShapeRectangle,
 		Ending:     EndingStop,
+		From:       FromEdges,
+		Sides:      true,
 		Position:   PositionAuto,
 		Size:       0.46,
 		Spill:      7,
+		DrainFrom:  DrainFromVoid,
 		PadSpacing: 3,
-		MaxBundle:  6,
+		MaxBundle:  14,
 		Wander:     0.35,
 		Light:      DefaultLight(),
 	}
@@ -200,9 +239,19 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 
 	switch o.Kind {
-	case KindAuto, KindEclipse, KindRift, KindNothing:
+	case KindAuto, KindEclipse, KindRift, KindNothing, KindFull:
 	default:
-		return o, fmt.Errorf("kind must be %s, %s, %s, or %s", KindAuto, KindEclipse, KindRift, KindNothing)
+		return o, fmt.Errorf("kind must be %s, %s, %s, %s, or %s", KindAuto, KindEclipse, KindRift, KindNothing, KindFull)
+	}
+	switch o.From {
+	case FromEdges, FromTop, FromBottom, FromLeft, FromRight, FromTopLeft, FromTopRight, FromBottomLeft, FromBottomRight:
+	default:
+		return o, fmt.Errorf("from must be %s, %s, %s, %s, %s, %s, %s, %s, or %s", FromEdges, FromTop, FromBottom, FromLeft, FromRight, FromTopLeft, FromTopRight, FromBottomLeft, FromBottomRight)
+	}
+	switch o.DrainFrom {
+	case DrainFromVoid, DrainFromEdge:
+	default:
+		return o, fmt.Errorf("drain from must be %s or %s", DrainFromVoid, DrainFromEdge)
 	}
 	switch o.Shape {
 	case ShapeAuto, ShapeRectangle, ShapeSquare, ShapeCircle, ShapeHexagon, ShapeTriangle:

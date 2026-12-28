@@ -114,7 +114,8 @@ func (e *eclipse) open(b *board, count int, rng *rand.Rand) {
 		// The bundle passes beside the center, so that it meets the rings at a flat angle.
 		aside := toward(angleOf(b.step[d])-e.turn*math.Pi/2, e.radius*(0.56+0.07*rng.Float64()))
 		lines := min(3+rng.Intn(3), len(e.rings)-4)
-		if len(e.breaches) < count {
+		// The bundle has to come from where the other traces come from.
+		if len(e.breaches) < count && dot(b.step[d], b.flow.heading) < 0.1 {
 			e.breaches = append(e.breaches, breach{from: add(e.center, aside), direction: d, lines: lines})
 		}
 	}

@@ -1,6 +1,6 @@
 # Void
 
-The `void` generator draws a circuit board whose traces come in from all edges of the canvas. In one area, the board stops. That area holds an eclipse, a rift, or nothing at all.
+The `void` generator draws a circuit board whose traces come in from the edges of the canvas. In one area, the board stops. That area holds an eclipse, a rift, or nothing at all.
 
 ![An eclipse with two breaches](examples/02-breaches.svg)
 
@@ -14,11 +14,26 @@ hexgrid void --seed 42 -o void.svg
 - **The void** is the area that the board leaves free. `--kind` chooses what is in it:
   - `eclipse`, the default, is a dark disc with a crescent of fine arcs around it. The crescent is widest on the side from which the light comes.
   - `rift` is a long tear between two bundles of traces. Torn connections hang from both sides into the opening.
-  - `nothing` leaves the area empty.
-  - `auto` lets the seed choose.
+  - `nothing` leaves the area empty, so that only its shape shows.
+  - `auto` lets the seed choose one of these three.
+  - `full` draws a board without a void.
 - **The light** of the void falls on the traces around it, so they have the accent color instead of the base color. `--spill` sets how far the light reaches.
 
 `--position` moves the void to one side of the canvas, and `--size` sets how large it is. A rift always runs across most of the canvas, so the size sets how wide it opens.
+
+## Direction
+
+By default, the traces come from all edges and end around the void. With `--from`, they come from one edge, such as `top`, or from one corner, such as `top-left`, and run across the canvas:
+
+```sh
+hexgrid void --seed 1 -W 12 -H 18 --orientation flat --from top --kind nothing --shape circle -o top.svg
+```
+
+The generator then draws the board as if there were no void, and the void breaks the traces in its way. The broken ends have pads.
+
+Few of these traces reach the far part of the canvas, so other traces come in from the sides there. `--sides=false` leaves them out.
+
+Traces are straight only if they are parallel to a direction of the lattice. Use `--orientation flat` for traces from the top or the bottom, and `--orientation pointy`, the default, for traces from the left or the right. With the other orientation, they zigzag.
 
 ## Breaches
 
@@ -40,7 +55,13 @@ hexgrid void --seed 1 --breaches 2 --drain 20 -o drain.svg
 
 The bundles of a breach keep their power, so the eclipse seems to feed on the board through them. `--spill` has no effect on a picture with `--drain`.
 
-## Nothing
+With `--drain-from edge`, the distance starts at the edge or the corner where the traces come from instead. The traces then go dark on their way across the canvas, even if there is no void. Traces from the sides never have power. `--dead-color` sets the color of the dark parts.
+
+| No void | An empty circle |
+| --- | --- |
+| ![Traces that lose their power on the way down](examples/10-blackout.svg) | ![The same board around an empty circle](examples/11-blackout-void.svg) |
+
+## Empty shapes
 
 If the void is empty, only the ends of the traces show where it is. `--shape` chooses a rectangle, a square, a circle, a hexagon, or a triangle. `--ending` chooses how the traces end:
 

@@ -48,4 +48,19 @@ glowing --seed 1 --breaches 2 --drain 20 \
   --base-color '#dfe3ea' --accent-color '#ff3b1f' \
   -o 09-drain.svg
 
+# blackout draws traces from the top that lose their power on the way down.
+blackout() {
+  ./hexgrid void -W 12 -H 18 --orientation flat --from top --drain 110 --drain-from edge \
+    --background '#050506' --base-color '#fff4e2' --accent-color '#c23a12' --dead-color '#8a93a6' \
+    --pitch 0.08 --trace-spacing 0.016 --wander 0.25 "$@"
+}
+
+blackout --seed 1 --kind full -o 10-blackout.svg
+
+blackout --seed 1 --kind nothing --shape circle -o 11-blackout-void.svg
+
+glowing --seed 4 --from top-left --kind nothing --shape hexagon --ending cut \
+  --base-color '#4d86a3' --accent-color '#ff7a10' \
+  -o 12-corner.svg
+
 rm hexgrid

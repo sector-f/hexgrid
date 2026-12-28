@@ -45,6 +45,14 @@ func TestOutputHashesGolden(t *testing.T) {
 		{"rift", func(o *Options) { o.Kind = KindRift }},
 		{"stop", func(o *Options) { o.Kind, o.Shape = KindNothing, ShapeAuto }},
 		{"cut", func(o *Options) { o.Kind, o.Shape, o.Ending = KindNothing, ShapeAuto, EndingCut }},
+		{"full", func(o *Options) {
+			o.Kind, o.From, o.Orientation = KindFull, FromTop, "flat"
+			o.Drain, o.DrainFrom, o.DeadColor = 40, DrainFromEdge, "#8a93a6"
+		}},
+		{"directed", func(o *Options) { o.Kind, o.Shape, o.From, o.Breaches = KindAuto, ShapeAuto, FromLeft, 2 }},
+		{"directed-cut", func(o *Options) {
+			o.Kind, o.Shape, o.Ending, o.From, o.Sides = KindNothing, ShapeAuto, EndingCut, FromBottomRight, false
+		}},
 		{"flat", func(o *Options) { o.Kind, o.Orientation = KindAuto, "flat" }},
 		{"narrow-bottom", func(o *Options) { o.BottomWidth = 0.6 * o.Width }},
 		{"all-features", func(o *Options) {

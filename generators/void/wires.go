@@ -125,13 +125,14 @@ func (p *picture) routeBreaches(r *router, e *eclipse) {
 		}
 		ends[cell] = true
 		// The bundle crosses the moat in a straight line.
-		for at := cell; at >= 0 && p.board.steps[at] < p.thing.moat; at = p.board.next[at][b.direction] {
+		for at := cell; at >= 0 && (p.board.steps[at] < p.thing.moat || r.squares[at].most < b.lines); at = p.board.next[at][b.direction] {
 			r.squares[at].open = true
 			r.squares[at].ground = 0
+			r.squares[at].most = b.lines
 			r.squares[at].blocked = true
 		}
 		// Some other traces can join the bundle, but it leaves room for its neighbors.
-		limit := max(b.lines, min(b.lines+4, r.widest-1))
+		limit := max(b.lines, min(b.lines+4, r.widest[1]))
 		if way, bundle, ok := r.connect(cell, []int{b.direction}, b.lines, limit); ok {
 			p.breached[bundle] = true
 			p.wires = append(p.wires, p.board.newWire(way, b.lines, bundle, i))
@@ -150,7 +151,7 @@ func (b *board) nearest(p Point) int {
 	return best
 }
 
-// layOut returns the lines of each wire. It removes the wires whose pads would touch other lines.
+// layOut returns the lines of each wire. It removes the wires that would touch others.
 func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 	for {
 		if err := genutil.CheckContext(ctx); err != nil {
@@ -229,102 +230,168 @@ func (p *picture) wiring() hexgrid.Scene {
 	return hexgrid.Scene{Options: options, Layers: []hexgrid.Layer{layer}}
 }
 
-// crowded returns the indexes of the wires whose pads touch the lines of other wires.
-func (p *picture) crowded(lines [][][]Point) map[int]bool {
-	room := ringRadius + 1.5*p.o.TraceStrokeWidth/p.o.Pitch
-	// segments holds the parts of the lines by the square of the canvas that they pass.
-	type segment struct {
-		a, b Point
-		wire int
+// segment is a straight part of a line of a wire.
+type segment struct {
+	a, b Point
+	wire int
+}
+
+// segments holds the segments of all lines by the square of the canvas that they pass.
+type segments map[area][]segment
+
+// area is a square with sides of one pitch.
+type area struct{ x, y int }
+
+func squareOf(p Point) area { return area{int(math.Floor(p.X)), int(math.Floor(p.Y))} }
+
+// places returns points on a segment that are at most half a pitch apart.
+func (s segment) places() []Point {
+	steps := max(1, math.Ceil(2*apart(s.a, s.b)))
+	places := make([]Point, 0, int(steps)+1)
+	for k := 0.0; k <= steps; k++ {
+		places = append(places, between(s.a, s.b, k/steps))
 	}
-	type square struct{ x, y int }
-	squareOf := func(q Point) square { return square{int(math.Floor(q.X)), int(math.Floor(q.Y))} }
-	segments := map[square][]segment{}
+	return places
+}
+
+func segmentsOf(lines [][][]Point) segments {
+	all := segments{}
 	for i, wire := range lines {
 		for _, line := range wire {
 			for j := 1; j < len(line); j++ {
 				s := segment{line[j-1], line[j], i}
-				steps := math.Ceil(2 * apart(s.a, s.b))
-				last := square{math.MinInt, 0}
-				for k := 0.0; k <= steps; k++ {
-					if at := squareOf(between(s.a, s.b, k/max(1, steps))); at != last {
-						segments[at] = append(segments[at], s)
+				last := area{math.MinInt, 0}
+				for _, p := range s.places() {
+					if at := squareOf(p); at != last {
+						all[at] = append(all[at], s)
 						last = at
 					}
 				}
 			}
 		}
 	}
+	return all
+}
+
+// anyNear reports whether a condition is true for a segment that comes closer to a place than
+// three quarters of a pitch. It can also try segments that are a bit farther away.
+func (all segments) anyNear(p Point, condition func(segment) bool) bool {
+	at := squareOf(p)
+	for x := at.x - 1; x <= at.x+1; x++ {
+		for y := at.y - 1; y <= at.y+1; y++ {
+			if slices.ContainsFunc(all[area{x, y}], condition) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// padRoom returns the distance that a line must keep from the middle of a pad.
+func (o Options) padRoom() float64 { return ringRadius + 1.5*o.TraceStrokeWidth/o.Pitch }
+
+// crowded returns the indexes of the wires that touch an earlier wire or turn back, and of those
+// whose pads touch the lines of other wires. The router keeps most wires apart, but it does not know
+// on which side of a bundle each trace runs.
+func (p *picture) crowded(lines [][][]Point) map[int]bool {
+	all, room := segmentsOf(lines), p.o.padRoom()
+	closest := 0.9 * p.o.TraceSpacing / p.o.Pitch
 	crowded := map[int]bool{}
 	for i, w := range p.wires {
-		if w.breach >= 0 {
-			continue
+		if w.breach < 0 {
+			pad := lines[i][0][len(lines[i][0])-1]
+			crowded[i] = all.anyNear(pad, func(s segment) bool { return s.wire != i && toSegment(pad, s.a, s.b) < room })
 		}
-		pad := lines[i][0][len(lines[i][0])-1]
-		at := squareOf(pad)
-		for x := at.x - 1; x <= at.x+1; x++ {
-			for y := at.y - 1; y <= at.y+1; y++ {
-				if slices.ContainsFunc(segments[square{x, y}], func(s segment) bool { return s.wire != i && toSegment(pad, s.a, s.b) < room }) {
-					crowded[i] = true
-				}
-			}
+		crowded[i] = crowded[i] || slices.ContainsFunc(lines[i], func(line []Point) bool {
+			return turnsBack(line) || all.touches(line, i, closest, crowded)
+		})
+		if !crowded[i] {
+			delete(crowded, i)
 		}
 	}
 	return crowded
 }
 
+// touches reports whether a line of a wire comes closer to an earlier wire than the traces of a bundle
+// are to each other. It ignores the wires in without.
+func (all segments) touches(line []Point, wire int, closest float64, without map[int]bool) bool {
+	for j := 1; j < len(line); j++ {
+		own := segment{line[j-1], line[j], wire}
+		touchesOwn := func(s segment) bool {
+			return s.wire < wire && !without[s.wire] && segmentsApart(own.a, own.b, s.a, s.b) < closest
+		}
+		if slices.ContainsFunc(own.places(), func(p Point) bool { return all.anyNear(p, touchesOwn) }) {
+			return true
+		}
+	}
+	return false
+}
+
+// segmentsApart returns the distance between two segments.
+func segmentsApart(a, b, c, d Point) float64 {
+	if geometry.SegmentsIntersect(a, b, c, d) {
+		return 0
+	}
+	return min(toSegment(a, c, d), toSegment(b, c, d), toSegment(c, a, b), toSegment(d, a, b))
+}
+
+// turnsBack reports whether a line has a corner that is sharper than those of the lattice.
+func turnsBack(line []Point) bool {
+	for i := 2; i < len(line); i++ {
+		before, after := sub(line[i-1], line[i-2]), sub(line[i], line[i-1])
+		if lengths := apart(line[i-1], line[i-2]) * apart(line[i], line[i-1]); lengths > 1e-9 && dot(before, after) < 0.4*lengths {
+			return true
+		}
+	}
+	return false
+}
+
 // drawBoard draws the wires and their pads. It returns the places where the lines of the breaches
 // reach the eclipse.
 func (p *picture) drawBoard(lines [][][]Point, rng *rand.Rand) []plug {
+	parts := p.breakUp(lines, rng)
+	if p.thing.padded {
+		parts = p.addPads(parts)
+	}
 	var plugs []plug
-	d := &drain{p: p, rng: stageRand(*p.o.Seed, stageDrain), reach: map[int]float64{}}
-	for i, w := range p.wires {
-		for _, line := range lines[i] {
-			color := func(at Point, strength float64) string { return p.wireColor(at, w, strength) }
-			// The bundles of a breach keep their power, because it flows to the eclipse.
-			if p.o.Drain > 0 && !p.breached[w.bundle] {
-				color = d.fail(line, w).color
-			}
-			pieces := [][]Point{line}
-			for _, wall := range p.thing.walls {
-				var rest [][]Point
-				for _, piece := range pieces {
-					rest = append(rest, cutOut(piece, wall)...)
-				}
-				pieces = rest
-			}
-			if w.breach >= 0 && len(pieces) > 0 {
-				last := pieces[0]
-				at, before := last[len(last)-1], last[len(last)-2]
-				heading := sub(at, before)
-				plugs = append(plugs, plug{at: at, heading: times(heading, 1/apart(at, before)), breach: w.breach})
-			}
-			end := line[len(line)-1]
-			ring := rng.Float64() < 0.3
-			hasPad := w.breach < 0 && !slices.ContainsFunc(p.thing.walls, func(wall []Point) bool { return geometry.PointInPolygon(end, wall) })
-			for j, piece := range pieces {
-				if hasPad && ring && j == len(pieces)-1 {
-					// The line stops at the side of the ring.
-					piece = section(piece, 0, lengthOf(piece)-ringRadius*math.Sqrt(3)/2)
-				}
-				// Very short pieces look like dirt.
-				const shortest = 1.2
-				if len(piece) > 1 && lengthOf(piece) >= shortest {
-					p.drawLine(&p.circuits, piece, 1-p.light.Traces, func(at Point, _ float64) string { return color(at, 1) })
-				}
-			}
-			if !hasPad || p.o.edgeDistance(end) < -drawnBeyond {
-				continue
-			}
-			p.pads++
-			pad := hexgrid.FreeComponent{Center: end, Style: hexgrid.ComponentStyleFilled, RadiusScale: dotRadius, Color: color(end, 1.6), Dimming: 1 - p.light.Pads}
-			if ring {
-				pad.Style, pad.RadiusScale = hexgrid.ComponentStyleSingle, ringRadius
-			}
-			p.circuits.FreeComponents = append(p.circuits.FreeComponents, pad)
+	for _, part := range parts {
+		if part.wire.breach >= 0 {
+			at, before := part.line[len(part.line)-1], part.line[len(part.line)-2]
+			plugs = append(plugs, plug{at: at, heading: times(sub(at, before), 1/apart(at, before)), breach: part.wire.breach})
 		}
+		p.drawPart(part)
 	}
 	return plugs
+}
+
+// drawPart draws a part of a trace and its pads.
+func (p *picture) drawPart(t part) {
+	from, to := 0.0, lengthOf(t.line)
+	// The line stops at the side of a ring.
+	const inside = ringRadius * 0.866
+	if t.first == ringPad {
+		from += inside
+	}
+	if t.last == ringPad {
+		to -= inside
+	}
+	if to > from {
+		p.drawLine(&p.circuits, section(t.line, from, to), 1-p.light.Traces, func(at Point, _ float64) string { return t.color(at, 1) })
+	}
+	p.drawPad(t.first, t.line[0], t.color)
+	p.drawPad(t.last, t.line[len(t.line)-1], t.color)
+}
+
+func (p *picture) drawPad(kind padKind, at Point, color func(at Point, strength float64) string) {
+	if kind == noPad || p.o.edgeDistance(at) < -drawnBeyond {
+		return
+	}
+	p.pads++
+	pad := hexgrid.FreeComponent{Center: at, Style: hexgrid.ComponentStyleFilled, RadiusScale: dotRadius, Color: color(at, 1.6), Dimming: 1 - p.light.Pads}
+	if kind == ringPad {
+		pad.Style, pad.RadiusScale = hexgrid.ComponentStyleSingle, ringRadius
+	}
+	p.circuits.FreeComponents = append(p.circuits.FreeComponents, pad)
 }
 
 // wireColor returns the color of a wire at a place. strength is 1 for the usual color.
@@ -341,7 +408,7 @@ func (p *picture) wireColor(at Point, w wire, strength float64) string {
 	near := 0.0
 	if p.o.Spill > 0 {
 		// Even the closest traces are as far away as the moat is wide.
-		away := max(0, distance-math.Sqrt(3)/2*float64(p.thing.moat))
+		away := max(0, distance-p.thing.gap())
 		near = level(p.thing.brightness(at) * math.Exp(-away/p.o.Spill))
 	}
 	// The base color fades out before the accent color comes in, because an even mixture of the
