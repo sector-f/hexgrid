@@ -122,7 +122,9 @@ export function updateSettings(stored, shape, usual) {
 //   - setStatus shows a message.
 //
 // The page calls sync after each change of the settings, and shown with the settings of
-// each image that it shows.
+// each image that it shows. Before the page replaces its settings with a design from
+// elsewhere, it can call keep to stage them. keep returns the promise of the version, or of
+// null if the browser cannot store it.
 export function createVersions({ page, read, show, shape, usual, request, forget, view, views, showLeft, layout, layers, setStatus }) {
   const el = id => document.getElementById(id);
   const canvas = el('canvas');
@@ -326,12 +328,38 @@ export function createVersions({ page, read, show, shape, usual, request, forget
       stageSoon = true;
       return;
     }
+    const version = add();
+    setStatus(`Staged version ${version.number}`);
+    await savePicture(version);
+  }
+
+  // keep stages the current settings without waiting for the page to show their image. The
+  // browser has stored the version when the promise of keep resolves, and the version gets
+  // its picture later.
+  async function keep() {
+    await loaded;
+    sync();
+    let version = current();
+    if (!version) {
+      version = add();
+      await store(() => saveVersion(version));
+      savePicture(version);
+    }
+    return canStore ? version : null;
+  }
+
+  // add adds the current settings to the versions.
+  function add() {
     const version = { id: window.crypto.randomUUID(), page, number: (versions.at(-1)?.number ?? 0) + 1, settings, thumbnail: '' };
     versions.push(version);
     unstaged = null;
     lastViewed = version;
     draw();
-    setStatus(`Staged version ${version.number}`);
+    return version;
+  }
+
+  // savePicture adds the picture of a version and stores the version.
+  async function savePicture(version) {
     try {
       version.thumbnail = await thumbnail(await request(version.settings));
     } catch (error) {
@@ -513,7 +541,7 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     }
   });
 
-  loadVersions(page).then(stored => {
+  const loaded = loadVersions(page).then(stored => {
     const fields = shape();
     for (const version of stored) version.settings = JSON.stringify(updateSettings(JSON.parse(version.settings), fields, usual));
     // The user can stage a version before the browser has loaded the others.
@@ -524,5 +552,5 @@ export function createVersions({ page, read, show, shape, usual, request, forget
     draw();
   }).catch(() => { canStore = false; });
 
-  return { sync, shown };
+  return { sync, shown, keep };
 }

@@ -1941,10 +1941,10 @@ function parseMetadata(text) {
 // text is the metadata exactly as the SVG holds it. If the editor made the
 // SVG, the layout is in the metadata. Otherwise, the server regenerates
 // the drawing from the generator name, options, and seed in text. The
-// previous drawing and settings go onto the undo stack. If
-// announceReplacement is true and the previous drawing was not empty, the
-// notice says that Undo brings it back.
-async function openMetadata(metadata, text, announceReplacement = false) {
+// previous drawing and settings go onto the undo stack. If keepPrevious is
+// true and the previous drawing was not empty, openMetadata also stages it,
+// because the undo stack is lost when the user closes the tab.
+async function openMetadata(metadata, text, keepPrevious = false) {
   let layout = metadata.options;
   let warnings = [];
   if (metadata.generator !== 'editor') {
@@ -1952,14 +1952,16 @@ async function openMetadata(metadata, text, announceReplacement = false) {
   }
   // An SVG that records no settings of the screen view leaves them as they are.
   if (metadata.screen) layout = { ...layout, Screen: { ...defaultLayout.Screen, ...metadata.screen } };
+  if (keepPrevious && (doc.components.length > 0 || doc.traces.length > 0 || doc.labels.length > 0)) {
+    const version = await versions.keep();
+    warnings.push('The design replaced the drawing that was open in the editor. ' + (version
+      ? 'The editor staged that drawing as version ' + version.number + ', so you can bring it back from the list of versions.'
+      : 'Press Undo to bring that drawing and its settings back.'));
+  }
   const before = snapshot();
   const settingsBefore = settingsSnapshot();
-  const replaced = doc.components.length > 0 || doc.traces.length > 0 || doc.labels.length > 0;
   loadLayout(layout);
   pushUndo(before, settingsBefore);
-  if (announceReplacement && replaced) {
-    warnings.push('The design replaced the drawing that was open in the editor. Press Undo to bring that drawing and its settings back.');
-  }
   showNotice(warnings);
   settingsChanged();
   drawingChanged();
