@@ -165,9 +165,27 @@
       font-size: 12px;
       box-shadow: 0 4px 16px #0008;
     }
-    /* An error with its buttons needs more than one row in a narrow window. */
-    .preview-toolbar:has(> #errorActions:not([hidden])) { flex-wrap: wrap; }
-    .preview-toolbar:has(> #errorActions:not([hidden])) > #status { flex-basis: 220px; }
+    /* The error floats over the canvas, so that the canvas does not move when it appears. */
+    .drawing-error {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: max-content;
+      max-width: min(600px, calc(100% - 20px));
+      padding: 9px 8px 9px 12px;
+      border: 1px solid var(--danger);
+      background: #1d0f17;
+      color: #ffb3c3;
+      font-size: 12px;
+      line-height: 1.5;
+      transform: translateX(-50%);
+      box-shadow: 0 4px 16px #0008;
+    }
+    .drawing-error button { flex: 0 0 auto; width: 20px; height: 20px; padding: 0; color: inherit; font-size: 16px; line-height: 1; text-decoration: none; }
     /* The notice lists the warnings of an import until the user dismisses it. */
     .notice {
       display: flex;
@@ -444,10 +462,6 @@
       <div class="preview-toolbar">
         {{- template "viewSwitch"}}
         <div id="status" role="status" aria-live="polite">Rendering…</div>
-        <span class="toolbar-group" id="errorActions" hidden>
-          <button id="eraseRejected" type="button" class="small"><span>Erase trace</span></button>
-          <button id="dismissError" type="button" class="secondary small" title="Hide this message. If the renderer rejects the drawing, the image does not change until you correct the drawing.">Dismiss</button>
-        </span>
         {{template "cancelButton"}}
         {{template "stageButton"}}
       </div>
@@ -463,6 +477,10 @@
           <path id="guides"/>
           <g id="marks"></g>
         </svg>
+        <div class="drawing-error" id="drawingError" role="alert" hidden>
+          <span id="drawingErrorText"></span>
+          <button id="dismissError" type="button" class="text-button" title="Dismiss" aria-label="Dismiss">×</button>
+        </div>
         <input id="labelEditor" type="text" spellcheck="false" maxlength="256" aria-label="Label text" hidden>
         {{template "wipePictures"}}
       </div>

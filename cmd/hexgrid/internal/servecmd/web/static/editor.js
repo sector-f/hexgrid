@@ -109,6 +109,16 @@ let errorLabel = null;
 // dismissedError is the message that the user dismissed last. The page does not show it
 // again until a render succeeds without an error.
 let dismissedError = null;
+// refusal is the message about the last change that the editor took back, or null if the
+// user has changed something since then.
+let refusal = null;
+// accepted reports whether the renderer accepted the drawing from before the changes that
+// it has not seen yet.
+let accepted = false;
+// rejectedDrag reports whether the renderer rejected the last drawing that a drag showed.
+// The page takes nothing back during a drag, because the drag can go on to a place where
+// the renderer accepts the drawing. It renders again when the drag ends.
+let rejectedDrag = false;
 // labelEditing is the label whose text the label tool's text box edits:
 // { q, r, layer, side, inside, label }, where label is the existing label
 // object, or null for a new label.
@@ -163,34 +173,14 @@ function plural(count, word) { return count + ' ' + word + (count === 1 ? '' : '
 function setStatus(message, isError = false) {
   status.textContent = message;
   status.classList.toggle('error', isError);
-  el('errorActions').hidden = true;
 }
 
-// rejectedItem returns the trace or the label that the renderer rejected, or null.
-function rejectedItem() {
-  if (errorTrace !== null) return { kind: 'trace', index: errorTrace };
-  if (errorLabel !== null) return { kind: 'label', index: errorLabel };
-  return null;
-}
-
-// showDrawingError shows an error that a render reported, with the buttons that erase the
-// rejected item and dismiss the message. If the user has dismissed this message, it shows
-// the text of otherwise instead.
-function showDrawingError(message, otherwise) {
-  if (message === dismissedError) {
-    setStatus(otherwise);
-    return;
-  }
-  setStatus(message, true);
-  const item = rejectedItem();
-  el('errorActions').hidden = false;
-  el('eraseRejected').hidden = !item;
-  // The button also contains the drawing of its outline.
-  if (item) el('eraseRejected').querySelector('span').textContent = 'Erase ' + item.kind;
-  el('dismissError').onclick = () => {
-    dismissedError = message;
-    setStatus(otherwise);
-  };
+// showDrawingError shows an error in the box over the canvas until the user dismisses it.
+// It hides the box if there is no error.
+function showDrawingError(message) {
+  if (!message) dismissedError = null;
+  el('drawingErrorText').textContent = message ?? '';
+  el('drawingError').hidden = !message || message === dismissedError;
 }
 
 // views runs the switch between the design, its light, and the lit screen. The
@@ -717,6 +707,32 @@ function pushUndo(state, settings = null) {
   undoStack.push({ doc: state, settings });
   if (undoStack.length > maxUndo) undoStack.shift();
   redoStack = [];
+  refusal = null;
+}
+
+// pushEdit adds a finished change of the drawing to the undo stack. The editor takes the
+// change back if the renderer rejects it. If the renderer had already rejected the drawing
+// before, the change stays, because the user may need several changes to correct it.
+function pushEdit(state) {
+  pushUndo(state);
+  undoStack.at(-1).refusable = accepted;
+}
+
+// takeBack undoes the last change if the renderer has not accepted it yet, and reports
+// whether it did. The user cannot redo the change. A trace that the user has started to
+// draw since then stays, and so does the selection if its items still exist.
+function takeBack() {
+  if (!undoStack.at(-1)?.refusable) return false;
+  const kept = draft;
+  const selected = selection.map(entry => ({ kind: entry.kind, index: listOf(entry.kind).indexOf(entry.item) }));
+  const count = () => ['component', 'trace', 'label'].map(kind => listOf(kind).length).join();
+  const before = count();
+  restore(undoStack.pop());
+  draft = kept;
+  if (count() === before) selection = selected.map(({ kind, index }) => ({ kind, item: listOf(kind)[index] }));
+  draftChanged();
+  updateSelectionPanel();
+  return true;
 }
 
 // commit applies a change to the drawing as one undo step. If the change
@@ -725,7 +741,7 @@ function commit(change) {
   const before = snapshot();
   change();
   if (snapshot() !== before) {
-    pushUndo(before);
+    pushEdit(before);
     drawingChanged();
   }
 }
@@ -747,6 +763,7 @@ function restore(entry) {
   doc = JSON.parse(entry.doc);
   draft = null;
   selection = [];
+  refusal = null;
   if (entry.settings) {
     restoreSettings(entry.settings);
     settingsChanged();
@@ -1267,8 +1284,9 @@ function endMove(cancelled = false) {
     selection = [];
     drawingChanged();
   } else if (snapshot() !== base) {
-    pushUndo(base);
+    pushEdit(base);
     updateUndoButtons();
+    if (rejectedDrag) scheduleRender();
   } else if (clicked && !started) {
     selectAt(clicked, false);
   }
@@ -1829,7 +1847,7 @@ async function requestRender(body, signal) {
     signal
   });
   const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(serverError(result, 'The server could not render the drawing.')), { trace: result.trace, label: result.label });
+  if (!response.ok) throw Object.assign(new Error(serverError(result, 'The server could not render the drawing.')), { trace: result.trace, label: result.label, rejected: response.status < 500 });
   if (typeof result.svg !== 'string') throw new Error('The server did not return SVG text.');
   return result;
 }
@@ -1877,25 +1895,42 @@ async function render() {
     drawMarks();
     versions.shown(requestJSON);
     frameSettings.showFields(body.frame);
+    accepted = true;
+    rejectedDrag = false;
+    for (const entry of undoStack) entry.refusable = false;
     const misplaced = misplacedLabels();
+    let problem = null;
     if (misplaced.length === 1) {
       const label = misplaced[0];
-      showDrawingError('The label "' + label.text + '" does not fit ' + (label.inside ? 'inside its component' : 'on that side of its component') + ', so the renderer leaves it out of the image.', 'Up to date');
+      problem = 'The label "' + label.text + '" does not fit ' + (label.inside ? 'inside its component' : 'on that side of its component') + ', so the renderer leaves it out of the image.';
     } else if (misplaced.length > 1) {
-      showDrawingError(misplaced.length + ' labels do not fit where you placed them, so the renderer leaves them out of the image.', 'Up to date');
-    } else {
-      dismissedError = null;
-      setStatus(views.taskMessage() ?? ['Up to date', ...(body.notices || [])].join('. '));
+      problem = misplaced.length + ' labels do not fit where you placed them, so the renderer leaves them out of the image.';
     }
+    showDrawingError(refusal ?? problem);
+    setStatus(views.taskMessage() ?? ['Up to date', ...(body.notices || [])].join('. '));
   } catch (error) {
     if (!signal.aborted) {
       views.answered(error.unreachable);
-      errorTrace = typeof error.trace === 'number' ? error.trace : null;
-      errorLabel = typeof error.label === 'number' ? error.label : null;
-      drawMarks();
       const message = error.message || 'Rendering failed.';
-      if (error.unreachable) setStatus(message, true);
-      else showDrawingError(message, 'The image does not show your last changes');
+      if (!error.rejected) {
+        setStatus(message, true);
+      } else if (!dragging && !moving && takeBack()) {
+        // The page takes back one change after the other until the renderer accepts the
+        // drawing. The number of the trace means nothing to the user.
+        dismissedError = null;
+        refusal = 'The editor did not make your last change, because the renderer cannot draw the result. ' + message.replace(/^(Trace|Label) \d+/, (_, kind) => 'A ' + kind.toLowerCase());
+        showDrawingError(refusal);
+      } else {
+        errorTrace = typeof error.trace === 'number' ? error.trace : null;
+        errorLabel = typeof error.label === 'number' ? error.label : null;
+        drawMarks();
+        setStatus('The image does not show your last changes', true);
+        rejectedDrag = dragging || Boolean(moving);
+        if (!rejectedDrag) {
+          accepted = false;
+          showDrawingError(message.replace(/^(Trace|Label) \d+/, (_, kind) => 'The red ' + kind.toLowerCase()));
+        }
+      }
     }
   } finally {
     rendering = false;
@@ -2117,7 +2152,11 @@ function endDrag() {
   }
   if (!dragging) return;
   dragging = false;
-  endEdit();
+  if (snapshot() !== editSnapshot) {
+    pushEdit(editSnapshot);
+    updateUndoButtons();
+    if (rejectedDrag) scheduleRender();
+  }
   editSnapshot = null;
 }
 editor.addEventListener('pointerup', endDrag);
@@ -2336,9 +2375,10 @@ el('colorPreset').addEventListener('change', event => {
   drawingChanged();
 });
 
-el('eraseRejected').addEventListener('click', () => {
-  const item = rejectedItem();
-  if (item) commit(() => eraseItem(item));
+el('dismissError').addEventListener('click', () => {
+  dismissedError = el('drawingErrorText').textContent;
+  refusal = null;
+  el('drawingError').hidden = true;
 });
 el('dismissNotice').addEventListener('click', () => showNotice([]));
 createOpenButton({
