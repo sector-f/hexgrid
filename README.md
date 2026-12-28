@@ -236,7 +236,7 @@ func main() {
 }
 ```
 
-The trace starts at the first component, runs east to `(2, 0)`, turns, and runs southeast to the second component. `HideTerminal` ends the trace at the second component's outline instead of at a terminal pad inside it. The documentation of the package, which `go doc -all github.com/sector-f/hexgrid` prints, explains the rest of the rules, such as how traces that share a side of a component form one bundle. To draw lines and hexagons that do not follow the grid, such as arcs, add them to the `FreeTraces` and `FreeComponents` of a layer. The [`geometry`](geometry) package draws lower-level shapes at positions in inches instead of grid cells.
+The trace starts at the first component, runs east to `(2, 0)`, turns, and runs southeast to the second component. `HideTerminal` ends the trace at the second component's outline instead of at a terminal pad inside it. The documentation of the package, which `go doc -all github.com/sector-f/hexgrid` prints, explains the rest of the rules, such as how traces that share a side of a component form one bundle. To draw lines and hexagons that do not follow the grid, such as arcs, add them to the `FreeTraces` and `FreeComponents` of a layer. The color of a free trace can change along the way if you set its `Stops`. The [`geometry`](geometry) package draws lower-level shapes at positions in inches instead of grid cells.
 
 ### Render the light of a scene
 

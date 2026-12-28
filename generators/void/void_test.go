@@ -218,6 +218,25 @@ func TestNothingIsEmpty(t *testing.T) {
 	}
 }
 
+// TestTracesHaveNoSeams checks that no trace starts where another one ends. The ends of two such
+// traces would overlap, which looks like a bright spot on the line.
+func TestTracesHaveNoSeams(t *testing.T) {
+	for _, kind := range []string{KindEclipse, KindRift, KindNothing} {
+		p := draw(t, 1, func(o *Options) { o.Kind = kind })
+		for _, layer := range []hexgrid.Layer{p.circuits, p.object} {
+			ends := map[Point]bool{}
+			for _, trace := range layer.FreeTraces {
+				ends[trace.Points[len(trace.Points)-1]] = true
+			}
+			for _, trace := range layer.FreeTraces {
+				if closed := trace.Points[0] == trace.Points[len(trace.Points)-1]; ends[trace.Points[0]] && !closed {
+					t.Errorf("%s: a trace starts at %v, where another one ends", kind, trace.Points[0])
+				}
+			}
+		}
+	}
+}
+
 // TestBorderHasFewGaps checks that the router connects most pads of the row around an empty void.
 func TestBorderHasFewGaps(t *testing.T) {
 	placed, connected := 0, 0

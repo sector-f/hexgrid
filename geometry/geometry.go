@@ -117,7 +117,7 @@ type Component struct {
 // If Closed is true, the last point of the trace equals its first point, and the
 // renderer draws the trace as a closed outline. The two ends of the trace then
 // join at that point in the same way as the segments join at any other corner,
-// and the renderer ignores HideTerminal, FlatEnds, and EndCaps.
+// and the renderer ignores HideTerminal, FlatEnds, EndCaps, and Stops.
 type Trace struct {
 	Points       []Point
 	HideTerminal bool
@@ -127,6 +127,9 @@ type Trace struct {
 	// Color is the color of the trace. If it is empty, the trace has the color of
 	// its layer.
 	Color string
+	// Stops holds the colors along the trace, in the order of their offsets. If it
+	// is not empty, the renderer ignores Color, FlatEnds, and EndCaps.
+	Stops []ColorStop
 	// Dimming is how much of its light the trace lacks, from 0 to 1. Only
 	// RenderLight uses it.
 	Dimming float64
@@ -614,7 +617,7 @@ func groupAttributes(id, color string, strokeWidth float64, filterID string, ext
 // stops at the edge of its terminal pad.
 func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, traces []Trace) {
 	canvas.Group(groupAttributes(id, color, scene.TraceStrokeWidth, filterID, `stroke-linecap="round"`, `stroke-linejoin="round"`)...)
-	for _, trace := range traces {
+	for i, trace := range traces {
 		points := trace.Points
 		paint, dimmed := scene.dimmed(cmp.Or(trace.Color, color), trace.Dimming)
 		style := ""
@@ -628,6 +631,10 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 		}
 		if !trace.HideTerminal {
 			points = TrimEndpoint(points, scene.NodeRadius)
+		}
+		if len(trace.Stops) > 0 {
+			drawGradientTrace(canvas, scene, fmt.Sprintf("%s-gradient-%d", id, i), points, trace)
+			continue
 		}
 		if trace.FlatEnds {
 			style = joinStyles("stroke-linecap:butt", style)

@@ -346,43 +346,54 @@ func (p *picture) wireColor(at Point, w wire, strength float64) string {
 // drawLine adds a line whose color changes along the way. color receives the distance from the
 // start of the line.
 func (p *picture) drawLine(layer *hexgrid.Layer, line []Point, dimming float64, color func(at Point, traveled float64) string) {
-	const piece = 0.75 // the length of the parts that have one color
+	const step = 0.75 // the distance between two stops of the color
 	total := lengthOf(line)
-	count := max(1, int(math.Round(total/piece)))
-	var last *hexgrid.FreeTrace
-	add := func(points []Point, color string) {
-		if last != nil && last.Color == color {
-			last.Points = append(last.Points, points[1:]...)
-			return
+	count := max(1, int(math.Round(total/step)))
+	distance := func(i int) float64 { return total * float64(i) / float64(count) }
+	places := make([]Point, count+1)
+	for i := range places {
+		places[i] = placeAt(line, distance(i))
+	}
+	// visible reports whether the picture contains the part of the line that starts at a place.
+	visible := func(i int) bool {
+		return p.o.edgeDistance(places[i]) >= -drawnBeyond || p.o.edgeDistance(places[i+1]) >= -drawnBeyond
+	}
+	// Each group of consecutive visible parts is one trace.
+	for first := 0; first < count; first++ {
+		last := first
+		for last < count && visible(last) {
+			last++
 		}
-		layer.FreeTraces = append(layer.FreeTraces, hexgrid.FreeTrace{Points: slices.Clone(points), Color: color, Dimming: dimming})
-		last = &layer.FreeTraces[len(layer.FreeTraces)-1]
-	}
-	part, traveled, done := []Point{line[0]}, 0.0, 0
-	for i := 1; i < len(line); i++ {
-		a, b := line[i-1], line[i]
-		length := apart(a, b)
-		for done < count-1 {
-			next := total * float64(done+1) / float64(count)
-			if next > traveled+length {
-				break
-			}
-			cut := between(a, b, (next-traveled)/max(length, 1e-12))
-			part = append(part, cut)
-			if p.o.edgeDistance(cut) >= -drawnBeyond || p.o.edgeDistance(part[0]) >= -drawnBeyond {
-				add(part, color(cut, next))
-			} else {
-				last = nil
-			}
-			part = []Point{cut}
-			done++
+		if last == first {
+			continue
 		}
-		traveled += length
-		part = append(part, b)
+		var stops []geometry.ColorStop
+		for i := first; i <= last; i++ {
+			offset := float64(i-first) / float64(last-first)
+			stops = append(stops, geometry.ColorStop{Offset: offset, Color: color(places[i], distance(i))})
+		}
+		layer.FreeTraces = append(layer.FreeTraces, newFreeTrace(section(line, distance(first), distance(last)), stops, dimming))
+		first = last
 	}
-	if end := line[len(line)-1]; p.o.edgeDistance(end) >= -drawnBeyond || p.o.edgeDistance(part[0]) >= -drawnBeyond {
-		add(part, color(end, total))
+}
+
+// newFreeTrace returns a trace with the given color stops. It leaves out the stops that make no
+// difference.
+func newFreeTrace(points []Point, stops []geometry.ColorStop, dimming float64) hexgrid.FreeTrace {
+	var needed []geometry.ColorStop
+	for i, stop := range stops {
+		if i > 0 && i < len(stops)-1 && stop.Color == stops[i-1].Color && stop.Color == stops[i+1].Color {
+			continue
+		}
+		needed = append(needed, stop)
 	}
+	trace := hexgrid.FreeTrace{Points: points, Dimming: dimming}
+	if len(needed) == 2 && needed[0].Color == needed[1].Color {
+		trace.Color = needed[0].Color
+	} else {
+		trace.Stops = needed
+	}
+	return trace
 }
 
 // drawStrand draws a line of the thing and the pads at its ends.

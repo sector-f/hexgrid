@@ -79,11 +79,38 @@ func TestFreePartsHaveTheirOwnColors(t *testing.T) {
 	}
 }
 
+func TestFreeTraceWithColorStops(t *testing.T) {
+	scene := freeScene()
+	trace := &scene.Layers[0].FreeTraces[0]
+	trace.Color, trace.Stops = "", []geometry.ColorStop{{Offset: 0, Color: "#00ff00"}, {Offset: 1, Color: "#0000ff"}}
+	for _, style := range []string{GlowStyleSoft, GlowStyleLaser, GlowStyleCrisp} {
+		glowing := &scene.Layers[0]
+		glowing.GlowEnabled, glowing.GlowStyle, glowing.GlowBlurRadius, glowing.GlowOpacity = true, style, 0.02, 0.5
+		svg, err := Render(scene)
+		if err != nil {
+			t.Fatal(err)
+		}
+		svgtest.CheckWellFormed(t, svg)
+		// Only the laser glow draws a halo apart from the lines, and the white cores have no gradient.
+		want := 1
+		if style == GlowStyleLaser {
+			want = 2
+		}
+		if n := strings.Count(svg, "<linearGradient"); n != want {
+			t.Errorf("%s: the SVG has %d gradients, want %d", style, n, want)
+		}
+	}
+}
+
 func TestRenderRejectsInvalidFreeParts(t *testing.T) {
 	for name, change := range map[string]func(*Layer){
-		"one point":          func(l *Layer) { l.FreeTraces[0].Points = l.FreeTraces[0].Points[:1] },
-		"infinite point":     func(l *Layer) { l.FreeTraces[0].Points[0].X = math.Inf(1) },
-		"trace color":        func(l *Layer) { l.FreeTraces[0].Color = "url(#x)" },
+		"one point":      func(l *Layer) { l.FreeTraces[0].Points = l.FreeTraces[0].Points[:1] },
+		"infinite point": func(l *Layer) { l.FreeTraces[0].Points[0].X = math.Inf(1) },
+		"trace color":    func(l *Layer) { l.FreeTraces[0].Color = "url(#x)" },
+		"trace stops": func(l *Layer) {
+			l.FreeTraces[0].Color, l.FreeTraces[0].Stops = "", []geometry.ColorStop{{Offset: 2, Color: "red"}}
+		},
+		"color and stops":    func(l *Layer) { l.FreeTraces[0].Stops = []geometry.ColorStop{{Color: "red"}} },
 		"trace dimming":      func(l *Layer) { l.FreeTraces[0].Dimming = 2 },
 		"negative radius":    func(l *Layer) { l.FreeComponents[0].RadiusScale = -1 },
 		"component center":   func(l *Layer) { l.FreeComponents[0].Center.Y = math.NaN() },

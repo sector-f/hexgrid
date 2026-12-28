@@ -112,8 +112,8 @@ func (c inks) faded(color ink, strength float64) string {
 	return c.background.mix(color, strength).String()
 }
 
-// level rounds a share, so that neighboring parts of a line have the same color and can be
-// drawn as one.
+// level rounds a share, so that neighboring places on a line have the same color and the line
+// needs fewer color stops.
 func level(share float64) float64 {
 	const levels = 24
 	return math.Round(share*levels) / levels

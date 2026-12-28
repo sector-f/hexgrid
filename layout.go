@@ -210,6 +210,10 @@ type FreeTrace struct {
 	// Color is the color of the trace. If it is empty, the trace has the color of
 	// its layer.
 	Color string
+	// Stops holds the colors along the trace, in the order of their offsets, for a
+	// trace whose color changes along the way. A trace with Stops must not have a
+	// Color.
+	Stops []geometry.ColorStop
 	// Dimming is like GridTrace.Dimming.
 	Dimming float64
 }
@@ -557,7 +561,13 @@ func buildFreeParts(o Options, layer Layer) ([]geometry.Trace, []geometry.Compon
 		if err := checkLook(free.Color, free.Dimming); err != nil {
 			return nil, nil, fmt.Errorf("free trace %d: %w", i, err)
 		}
-		trace := geometry.Trace{HideTerminal: true, Color: free.Color, Dimming: free.Dimming}
+		if free.Color != "" && len(free.Stops) > 0 {
+			return nil, nil, fmt.Errorf("free trace %d has both a color and color stops; use only one of them", i)
+		}
+		if err := geometry.ValidateColorStops(free.Stops); err != nil {
+			return nil, nil, fmt.Errorf("free trace %d: %w", i, err)
+		}
+		trace := geometry.Trace{HideTerminal: true, Color: free.Color, Stops: free.Stops, Dimming: free.Dimming}
 		for _, p := range free.Points {
 			if !isFinite(p.X) || !isFinite(p.Y) {
 				return nil, nil, fmt.Errorf("free trace %d has a point that is not finite", i)
