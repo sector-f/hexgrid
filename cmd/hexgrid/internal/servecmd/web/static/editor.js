@@ -2022,8 +2022,6 @@ editor.addEventListener('pointerdown', event => {
     editor.setPointerCapture(event.pointerId);
     if (tool === 'component') paintAt(point);
     else eraseAt(point);
-  } else if (tool === 'trace') {
-    if (drawingAllowed()) traceClick(point);
   } else if (tool === 'label') {
     // A click while the text box is open saves the label that the box
     // edits, and then it acts like any other click.
@@ -2041,6 +2039,16 @@ editor.addEventListener('pointerdown', event => {
 // close the text box that a click of the label tool has just opened.
 editor.addEventListener('mousedown', event => {
   if (tool === 'label') event.preventDefault();
+});
+
+// The trace tool uses mousedown because the detail of a pointerdown event does not count
+// the clicks. The second click of a double-click ends the trace without adding a corner.
+editor.addEventListener('mousedown', event => {
+  if (tool !== 'trace' || event.button !== 0 || !geometry.valid) return;
+  const point = eventPoint(event);
+  if (!point) return;
+  if (event.detail > 1) finishDraft();
+  else if (drawingAllowed()) traceClick(point);
 });
 
 editor.addEventListener('pointermove', event => {
@@ -2083,7 +2091,6 @@ editor.addEventListener('pointerleave', () => {
   el('cursorCell').textContent = '—';
   drawMarks();
 });
-editor.addEventListener('dblclick', () => { if (tool === 'trace') finishDraft(); });
 
 document.addEventListener('keydown', event => {
   const target = event.target;
