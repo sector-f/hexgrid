@@ -233,6 +233,9 @@ type Scene struct {
 	// tile styles that color regions draw them.
 	Regions []Region
 	Layers  []Layer
+	// Screens holds the parts of the design that show screens. It is nil if nobody marked them, and
+	// it is empty if there are none. Only RenderLight uses it.
+	Screens []Screen
 	// Frame is the border with text around the design.
 	Frame Frame
 	// Wear removes parts of the design and of the frame.
@@ -540,7 +543,7 @@ func Render(scene Scene) string {
 		canvas.Gend()
 	}
 	canvas.End()
-	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+glowDefinitions(scene)+tileDefinitions(scene)+outlineDefinitions(scene)+frameDefinitions(scene)+wearDefinitions(scene))
+	return insertAfterRootTag(out.String(), metadataElement(scene.Metadata)+screenMapElement(scene)+glowDefinitions(scene)+tileDefinitions(scene)+outlineDefinitions(scene)+frameDefinitions(scene)+wearDefinitions(scene))
 }
 
 // layerColor returns the color in which the renderer draws the layer's traces,

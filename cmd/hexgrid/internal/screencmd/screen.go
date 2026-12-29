@@ -32,10 +32,11 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 	flags.IntVar(&o.DPI, "dpi", o.DPI, "Resolution in pixels per inch, a multiple of 75 up to 600. A lower resolution is faster, and the picture looks the same apart from the finest details.")
 	flags.Uint64Var(&o.Seed, "seed", o.Seed, "Integer seed that selects where the picture is brighter and darker, and where the marks on the glass are.")
 
-	flags.Float64Var(&o.Aberration, "aberration", o.Aberration, "Distance between the red or blue light and its place at the left and right edges.")
+	flags.StringVar(&o.TubeArea, "tube-area", o.TubeArea, "What has the faults of a picture tube: 'image' for the whole picture, or 'screens' for each screen in the design on its own. Only the console and deco generators mark their screens.")
+	flags.Float64Var(&o.Aberration, "aberration", o.Aberration, "Distance between the red or blue light and its place at the left and right edges of the picture, or of each screen.")
 	flags.Float64Var(&o.ScanLines, "scan-lines", o.ScanLines, "How dark the gaps between the scan lines are, from 0 to 1.")
 	flags.Float64Var(&o.ScanLinePitch, "scan-line-pitch", o.ScanLinePitch, "Distance between scan lines.")
-	flags.Float64Var(&o.Blur, "blur", o.Blur, "Blur of the whole picture.")
+	flags.Float64Var(&o.Blur, "blur", o.Blur, "Blur of the picture.")
 
 	flags.Float64Var(&o.Glow, "glow", o.Glow, "Strength of the light around the lit parts.")
 	flags.Float64Var(&o.GlowReach, "glow-reach", o.GlowReach, "How far the glow spreads. A lower value keeps it closer to the lit parts.")
@@ -49,6 +50,7 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 
 	flags.Float64Var(&o.Background, "background", o.Background, "Light that the background gives off, from 0 to 1. The background grid and the mosaic and regions tiles belong to the background.")
 	flags.Float64Var(&o.Ambient, "ambient", o.Ambient, "Light of the room, which shows the parts that give off little or no light.")
+	flags.StringVar(&o.GlassArea, "glass-area", o.GlassArea, "What is behind glass, which has the reflections and the grime: 'image' or 'screens', as for --tube-area.")
 	flags.Float64Var(&o.Reflection, "reflection", o.Reflection, "Strength of the reflections on the glass.")
 	flags.Float64Var(&o.ReflectionAngle, "reflection-angle", o.ReflectionAngle, "Direction in which the glass shifts the reflection of the screen, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is down.")
 	flags.Float64Var(&o.ReflectionDistance, "reflection-distance", o.ReflectionDistance, "How far the glass shifts the reflection of the screen.")

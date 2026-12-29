@@ -59,7 +59,9 @@ them off while that setting is on instead.
   - screenLooks renders the buttons that set all of the screen settings at once, which
     static/looks.js runs. Its argument is the page data.
   - screenSettings renders the sections with the settings of the screen view,
-    which are the fields of screen.Options.
+    which are the fields of screen.Options. If the generator marks its screens,
+    the page defines screenAreaField, which renders screenAreaMenu. If they are
+    not displays, the page also defines screensName.
 
 A page that uses paletteColorFields defines baseColorLabel and
 accentColorLabel, which label the two color inputs. baseGlowFields and
@@ -234,11 +236,17 @@ accentGlowFields do not name what glows, because the title of their section does
           <button type="button" class="look" title="{{.Hint}}" aria-pressed="false">{{.Label}}</button>
           {{- end}}
         </div>
-        <div class="hint">Choosing a look replaces the settings under Glow and exposure, Picture tube, and Glass and camera, except for the pattern number.</div>
+        <div class="hint">Choosing a look replaces the settings under Glow and exposure, Picture tube, Glass, and Room and camera, except for the pattern number and for what they apply to.</div>
         </section>{{end}}
 
 {{/* screenLookData sends the looks to static/looks.js. */}}
 {{define "screenLookData"}}<script type="application/json" id="screenLookData">{{.Looks}}</script>{{end}}
+
+{{/* screenAreaMenu chooses whether a part of the effect applies to the whole image or to each screen
+     in the design. Its argument is the name of the field. */}}
+{{define "screenAreaMenu"}}<div class="field"><label for="{{.}}">Applies to</label><select id="{{.}}" name="{{.}}"><option value="image">Whole image</option><option value="screens">{{template "screensName"}}</option></select></div>{{end}}
+{{define "screenAreaField"}}{{end}}
+{{define "screensName"}}Displays{{end}}
 
 {{define "screenSettings"}}
         <section class="section">
@@ -261,6 +269,7 @@ accentGlowFields do not name what glows, because the title of their section does
         <section class="section">
         <div class="section-title">Picture tube</div>
         <div class="fields">
+          {{template "screenAreaField" "Screen.TubeArea"}}
           {{template "numberField" (number "Screen.Blur" "Blur (in)" 0 0.5 0.0005 0.02)}}
           {{template "numberField" (number "Screen.Aberration" "Color separation (in)" 0 0.5 0.001 0.04)}}
           {{template "numberField" (number "Screen.ScanLines" "Scan lines" 0 1 0.05)}}
@@ -270,18 +279,26 @@ accentGlowFields do not name what glows, because the title of their section does
         </section>
 
         <section class="section">
-        <div class="section-title">Glass and camera</div>
+        <div class="section-title">Glass</div>
         <div class="fields">
-          {{template "numberField" (number "Screen.Ambient" "Light of the room" 0 100 0.1 4)}}
+          {{template "screenAreaField" "Screen.GlassArea"}}
           {{template "numberField" (number "Screen.Reflection" "Reflections" 0 100 0.1 4)}}
           <div class="fields" data-needs="Screen.Reflection">
           {{template "numberField" (number "Screen.ReflectionAngle" "Reflection angle (°)" 0 360 5)}}
           {{template "numberField" (number "Screen.ReflectionDistance" "Reflection offset (in)" 0 5 0.005 0.2)}}
           </div>
           {{template "numberField" (number "Screen.Grime" "Grime" 0 2 0.1)}}
+        </div>
+        <div class="hint">Set the reflection angle to 0 to move the reflection to the right, or to 90 to move it down.</div>
+        </section>
+
+        <section class="section">
+        <div class="section-title">Room and camera</div>
+        <div class="fields">
+          {{template "numberField" (number "Screen.Ambient" "Light of the room" 0 100 0.1 4)}}
           {{template "numberField" (number "Screen.Grain" "Camera grain" 0 100 0.1 4)}}
         </div>
-        <div class="hint">Increase the light of the room to see the parts that give off little or no light, such as the frame. Set the reflection angle to 0 to move the reflection to the right, or to 90 to move it down.</div>
+        <div class="hint">Increase the light of the room to see the parts that give off little or no light, such as the frame.</div>
         </section>{{end}}
 
 {{define "backgroundTilesOptions"}}<option value="none">None</option><option value="mosaic">Mosaic (random shades)</option><option value="regions">Regions (mosaic in the colors of the design)</option><option value="shield">Shield (glowing borders)</option><option value="holo">Holo (glowing borders and scan lines)</option>{{end}}

@@ -128,18 +128,30 @@ func (w wall) at(p point) slot {
 	}
 }
 
+// coverGap is the width of the gap around a panel that covers others, as a multiple of w.unit.
+const coverGap = 0.03
+
 // covers returns the panels that cover parts of the given one, with a small gap around them.
 func (w wall) covers(s slot) []convex {
 	var covers []convex
+	for _, middle := range w.inFront(s) {
+		covers = append(covers, w.panel(middle, w.apothem+coverGap*w.unit))
+	}
+	return covers
+}
+
+// inFront returns the middles of the panels that cover parts of the given one.
+func (w wall) inFront(s slot) []point {
+	var middles []point
 	c := w.center(s)
 	for row := s.row + 1; float64(row-s.row)*w.step.Y < 2*w.radius; row++ {
 		for column := s.column - 1; column <= s.column+1; column++ {
 			if o := w.center(slot{row, column}); dist(o, c) < 2*w.radius {
-				covers = append(covers, w.panel(o, w.apothem+0.03*w.unit))
+				middles = append(middles, o)
 			}
 		}
 	}
-	return covers
+	return middles
 }
 
 // panel returns a hexagon that is turned like the panels.

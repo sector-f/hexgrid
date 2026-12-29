@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/rasterize"
+	"github.com/sector-f/hexgrid/geometry"
 	"github.com/sector-f/hexgrid/screen"
 )
 
@@ -55,6 +56,16 @@ func RenderPart(ctx context.Context, cache *Cache, design, light []byte, around 
 // none of the SVGs.
 func draw(design, light []byte, o screen.Options, convert func(svg []byte) (image.Image, error)) (screen.Pictures, error) {
 	var pictures screen.Pictures
+	if o.UsesScreens() {
+		screens, ok, err := geometry.ReadScreenMap(light)
+		if err != nil {
+			return pictures, err
+		}
+		if !ok {
+			return pictures, errors.New("the light of the design does not say where its screens are; only the console and deco generators record that, and a light SVG from an older version of hexgrid lacks it, so generate it again or apply the effect to the whole image")
+		}
+		pictures.Screens = screens
+	}
 	type conversion struct {
 		name    string
 		svg     []byte

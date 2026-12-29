@@ -17,6 +17,8 @@ import (
 	"math"
 	"math/rand/v2"
 	"sync"
+
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 const (
@@ -40,6 +42,9 @@ type Pictures struct {
 	// background is what Design shows in addition to Parts, so it can include a grid. The effect needs Parts only
 	// if Options.Background is not zero.
 	Parts image.Image
+	// Screens holds the places of the screens in the design, which geometry.ReadScreenMap returns. The
+	// effect needs them only if Options.UsesScreens reports so.
+	Screens geometry.ScreenMap
 }
 
 // Options contains the settings of the effect. The zero value of each setting
@@ -54,6 +59,9 @@ type Options struct {
 	// on the glass are.
 	Seed uint64
 
+	// TubeArea is the area with the faults of a picture tube, which are the settings from
+	// Aberration to Blur. It is AreaImage or AreaScreens, and an empty text means AreaImage.
+	TubeArea string
 	// Aberration is how far the red and the blue light are from their places at
 	// the left and right edges, in inches. The distance falls to zero at the
 	// center.
@@ -98,6 +106,9 @@ type Options struct {
 	// that give off no light. A part that gives off light reflects less of it, and a
 	// fully lit part reflects none.
 	Ambient float64
+	// GlassArea is the area behind glass, for the settings from Reflection to Grime. It has the
+	// same values as TubeArea.
+	GlassArea string
 	// Reflection is the strength of the reflections on the glass.
 	Reflection float64
 	// ReflectionAngle is the direction in which the glass shifts the reflection of
@@ -118,6 +129,7 @@ func DefaultOptions() Options {
 	return Options{
 		DPI:                300,
 		Seed:               1,
+		TubeArea:           AreaImage,
 		ScanLinePitch:      0.033,
 		Blur:               0.003,
 		Glow:               0.6,
@@ -128,6 +140,7 @@ func DefaultOptions() Options {
 		Exposure:           1,
 		Uneven:             1,
 		Ambient:            1,
+		GlassArea:          AreaImage,
 		Reflection:         1,
 		ReflectionAngle:    55,
 		ReflectionDistance: 0.105,
@@ -169,6 +182,9 @@ func (o Options) Validate() error {
 		if !(0 <= item.value && item.value <= item.max) {
 			return fmt.Errorf("%s must be between 0 and %g", item.name, item.max)
 		}
+	}
+	if err := errors.Join(validateArea("tube", o.TubeArea), validateArea("glass", o.GlassArea)); err != nil {
+		return err
 	}
 	if o.ScanLines > 0 && o.ScanLinePitch*float64(o.DPI) < 2 {
 		return errors.New("the scan line pitch must be at least 2 pixels")
@@ -317,7 +333,18 @@ func renderArea(ctx context.Context, pictures Pictures, o Options, whole image.P
 			r.background[c] = rest(shapes, parts, c)
 		}
 	}
+	if o.UsesScreens() {
+		screens := pictures.Screens
+		if around != nil {
+			screens = around.screens
+		}
+		r.panes = panesOf(screens, float64(o.DPI))
+		r.designArea = enlarged(screens.Design, float64(o.DPI))
+	}
 	r.emit()
+	if around == nil {
+		r.around.screens = pictures.Screens
+	}
 	r.tube()
 	result := r.photograph()
 	if err := ctx.Err(); err != nil {
@@ -345,6 +372,11 @@ type renderer struct {
 	// and those in bounds are correct. The others lack light from outside of the area.
 	whole        image.Point
 	area, bounds image.Rectangle
+
+	// panes holds the screens of the design, if the effect needs them. designArea is the area that
+	// the design fills. Both are in pixels of the whole picture.
+	panes      []pane
+	designArea []geometry.Point
 
 	// around holds the parts of the effect that reach far.
 	around *Surroundings
@@ -479,22 +511,32 @@ func (r *renderer) largeShapes() *plane {
 // glass computes the dirt on the glass and the reflections of the room. clouds is a
 // coarse picture of random clouds, which show where the glass is dirty.
 func (r *renderer) glass(s *Surroundings, clouds *plane) {
-	grime, reflection := float32(r.o.Grime), float32(r.o.Reflection)
-	// Dirt collects near the edges of the glass, where it is hard to clean.
+	if r.o.GlassArea == AreaScreens {
+		s.dirt = clouds
+		return
+	}
 	w, h := clouds.w, clouds.h
 	s.clear, s.room, s.dust = newPlane(w, h), newPlane(w, h), newPlane(w, h)
 	for y := range h {
 		v := 2*float32(y)/float32(h) - 1
 		for x := range w {
 			u, i := 2*float32(x)/float32(w)-1, y*w+x
-			dirt := clouds.pix[i]
-			side := max(u*u, v*v)
-			edge := smooth(side+0.35*u*u*v*v+0.35*(dirt-0.5), 0.72, 1.45)
-			s.clear.pix[i] = 1 - grime*(0.52*edge+0.16*(1-dirt))
-			s.room.pix[i] = reflection * (0.0042*smooth(-(0.8*u+v)+0.15*(dirt-0.5), 0.1, 1.7) + 0.0006)
-			s.dust.pix[i] = grime * edge * dirt
+			s.clear.pix[i], s.room.pix[i], s.dust.pix[i] = r.o.glassAt(u, v, clouds.pix[i])
 		}
 	}
+}
+
+// glassAt describes a point of the glass: the share of the light that it lets through, the light of
+// the room that it reflects, and the dirt on it. u and v go from -1 to 1 across the glass, and dirt
+// is how dirty that place is.
+func (o Options) glassAt(u, v, dirt float32) (clear, room, dust float32) {
+	grime, reflection := float32(o.Grime), float32(o.Reflection)
+	// Dirt collects near the edges of the glass, where it is hard to clean.
+	side := max(u*u, v*v)
+	edge := smooth(side+0.35*u*u*v*v+0.35*(dirt-0.5), 0.72, 1.45)
+	clear = 1 - grime*(0.52*edge+0.16*(1-dirt))
+	room = reflection * (0.0042*smooth(-(0.8*u+v)+0.15*(dirt-0.5), 0.1, 1.7) + 0.0006)
+	return clear, room, grime * edge * dirt
 }
 
 // emit computes the light that leaves the screen, and the glow around it.
@@ -682,6 +724,10 @@ func (r *renderer) line() []float32 {
 
 // tube applies the faults of an old picture tube.
 func (r *renderer) tube() {
+	if r.o.TubeArea == AreaScreens {
+		r.paneTubes()
+		return
+	}
 	dpi := float64(r.o.DPI)
 	if r.o.Aberration > 0 {
 		shift := r.o.Aberration * dpi / (float64(r.whole.X) / 2)
@@ -694,14 +740,29 @@ func (r *renderer) tube() {
 	if r.o.ScanLines == 0 {
 		return
 	}
-	depth := float32(r.o.ScanLines)
+	r.scanLines(func() func(int, []float32) {
+		return func(_ int, dst []float32) {
+			for x := range dst {
+				dst[x] = 1
+			}
+		}
+	})
+}
+
+// scanLines draws the scan lines. Each goroutine calls start, which returns a function that writes
+// to dst how much of row y has scan lines, from 0 to 1.
+func (r *renderer) scanLines(start func() func(y int, dst []float32)) {
+	dpi, depth := float64(r.o.DPI), float32(r.o.ScanLines)
 	r.rows(r.h, func() func(int) {
+		shares, share := r.line(), start()
 		return func(y int) {
+			share(y, shares)
 			gap := depth * float32(0.5-0.5*math.Cos(2*math.Pi*float64(y+r.area.Min.Y)/(r.o.ScanLinePitch*dpi)))
 			red, green, blue := r.picture[0].row(y), r.picture[1].row(y), r.picture[2].row(y)
 			for x := range red {
 				// A brighter beam is wider, so it fills more of the gap.
 				k := (1 - gap*(1-0.55*min(max(red[x], green[x], blue[x]), 1))) * (1 + 0.45*depth)
+				k = 1 + (k-1)*shares[x]
 				red[x], green[x], blue[x] = red[x]*k, green[x]*k, blue[x]*k
 			}
 		}
@@ -713,7 +774,27 @@ func (r *renderer) photograph() *image.RGBA {
 	r.scratch = nil
 	grime, reflection := float32(r.o.Grime), float32(r.o.Reflection)
 
-	clearRow, roomRow, dustRow := r.fine(r.around.clear), r.fine(r.around.room), r.fine(r.around.dust)
+	// glassRow describes the glass of a row, and shares is how much of each pixel is behind glass.
+	var glassRow func(y int, row *paneRow, clears, rooms, dusts, shares []float32)
+	ownGlass := r.o.GlassArea == AreaScreens
+	if ownGlass {
+		dirtRow := r.fine(r.around.dirt)
+		glassRow = func(y int, row *paneRow, clears, rooms, dusts, shares []float32) {
+			dirtRow(y, shares)
+			r.paneGlass(y, row, shares, clears, rooms, dusts)
+			copy(shares, row.shown)
+		}
+	} else {
+		clearRow, roomRow, dustRow := r.fine(r.around.clear), r.fine(r.around.room), r.fine(r.around.dust)
+		glassRow = func(y int, _ *paneRow, clears, rooms, dusts, shares []float32) {
+			clearRow(y, clears)
+			roomRow(y, rooms)
+			dustRow(y, dusts)
+			for x := range shares {
+				shares[x] = 1
+			}
+		}
+	}
 	var farRows [3]source
 	for c := range 3 {
 		farRows[c] = r.fine(r.around.far[c])
@@ -748,16 +829,17 @@ func (r *renderer) photograph() *image.RGBA {
 	ghosts := r.ghosts()
 	result := image.NewRGBA(r.area)
 	r.rows(r.h, func() func(int) {
-		clears, rooms, dusts, noise, far := r.line(), r.line(), r.line(), r.line(), r.line()
+		clears, rooms, dusts, noise, far, shares := r.line(), r.line(), r.line(), r.line(), r.line(), r.line()
+		// behind and other tell which screen a pixel belongs to and which one the reflection there
+		// comes from.
+		behind, other := newPaneRow(r.w), newPaneRow(r.w)
 		out := [3][]float32{r.line(), r.line(), r.line()}
 		return func(y int) {
 			at := y + r.area.Min.Y
 			if at < r.bounds.Min.Y || at >= r.bounds.Max.Y {
 				return
 			}
-			clearRow(y, clears)
-			roomRow(y, rooms)
-			dustRow(y, dusts)
+			glassRow(y, behind, clears, rooms, dusts, shares)
 			grain(y, noise)
 			for c, dst := range out {
 				r.near[c](y, dst)
@@ -776,20 +858,33 @@ func (r *renderer) photograph() *image.RGBA {
 			for c, dst := range out {
 				picture := r.picture[c].row(y)
 				for x, glow := range dst {
-					mark := grime * float32(scratches[y*r.w+x]) / 255
+					mark := grime * shares[x] * float32(scratches[y*r.w+x]) / 255
 					dst[x] = (picture[x]+glow)*clears[x] + mark*(0.38*glow+0.004) + rooms[x]*roomColor[c] + dusts[x]*dustColor[c]
 				}
-				for _, g := range ghosts {
-					if y < g.down || y-g.down >= r.h {
-						continue
-					}
-					// Both parts have the same length, and they are empty if the
-					// ghost lies outside the picture.
-					source := r.picture[c].row(y - g.down)
-					source = source[min(max(-g.right, 0), r.w):max(min(r.w-g.right, r.w), 0)]
-					shifted := dst[min(max(g.right, 0), r.w):]
-					for x, v := range source {
-						shifted[x] += 0.028 * reflection * g.share * v
+			}
+			for i, g := range ghosts {
+				if y < g.down || y-g.down >= r.h {
+					continue
+				}
+				if ownGlass && (i == 0 || g.down != ghosts[i-1].down) {
+					r.readPanes(y-g.down, other)
+				}
+				// The parts of the rows have the same length, and they are empty if the
+				// ghost lies outside the picture.
+				from, to := min(max(-g.right, 0), r.w), max(min(r.w-g.right, r.w), 0)
+				start := min(max(g.right, 0), r.w)
+				for c, dst := range out {
+					shifted := dst[start:]
+					for x, v := range r.picture[c].row(y - g.down)[from:to] {
+						light := 0.028 * reflection * g.share * v
+						if ownGlass {
+							// The glass of a screen reflects only that screen.
+							if behind.pane[start+x] != other.pane[from+x] {
+								continue
+							}
+							light *= behind.shown[start+x] * other.shown[from+x]
+						}
+						shifted[x] += light
 					}
 				}
 			}

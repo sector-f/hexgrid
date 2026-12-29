@@ -18,6 +18,7 @@
           {{template "numberField" (number "Light.Edges" "Panel edges" 0 1 0.05)}}
           {{template "numberField" (number "Light.Lines" "Other lines" 0 1 0.05)}}
           {{template "numberField" (number "Light.Unpowered" "Panels without power" 0 1 0.05)}}{{end}}
+{{define "screenAreaField"}}{{template "screenAreaMenu" .}}{{end}}
 {{define "baseGlowTitle"}}Panel glow{{end}}
 {{define "accentGlowTitle"}}Alert glow{{end}}
 

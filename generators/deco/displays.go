@@ -222,6 +222,7 @@ func (p *picture) drawFrame(panel *panel, color string) {
 
 // These are sizes as shares of the size of a panel.
 const (
+	glass  = 0.905 // the screen of a display, which includes the line around it
 	border = 0.88  // the line around a display
 	screen = 0.835 // the display
 )

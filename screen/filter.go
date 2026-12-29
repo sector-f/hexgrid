@@ -23,6 +23,21 @@ func (p *plane) row(y int) []float32 {
 	return p.pix[y*p.w : (y+1)*p.w]
 }
 
+// at returns the value at a position between the pixels, whose centers are at whole numbers. Past
+// the edges of p, the pixels repeat.
+func (p *plane) at(x, y float64) float32 {
+	left, top := math.Floor(x), math.Floor(y)
+	across, down := cubic(float32(x-left)), cubic(float32(y-top))
+	var sum float32
+	for j, k := range down {
+		row := p.row(min(max(int(top)-1+j, 0), p.h-1))
+		for i, l := range across {
+			sum += k * l * row[min(max(int(left)-1+i, 0), p.w-1)]
+		}
+	}
+	return max(sum, 0)
+}
+
 // source writes row y of a picture to dst. Several goroutines can call it at the
 // same time.
 type source func(y int, dst []float32)

@@ -26,7 +26,7 @@ func TestScreenFlags(t *testing.T) {
 	}
 
 	err := flags.Parse([]string{
-		"-o", "a.png", "--dpi=150", "--seed=9", "--aberration=0.01", "--scan-lines=0.02", "--scan-line-pitch=0.03",
+		"-o", "a.png", "--dpi=150", "--seed=9", "--tube-area=screens", "--glass-area=screens", "--aberration=0.01", "--scan-lines=0.02", "--scan-line-pitch=0.03",
 		"--blur=0.04", "--glow=0.05", "--glow-reach=0.06", "--glow-saturation=0.18", "--black-depth=0.19", "--lines=0.07", "--line-size=0.16", "--all-lines", "--exposure=0.08", "--uneven=0.09",
 		"--background=0.17", "--ambient=0.1", "--reflection=0.11", "--reflection-angle=14", "--reflection-distance=0.15", "--grime=0.12", "--grain=0.13",
 	})
@@ -34,7 +34,7 @@ func TestScreenFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := screenCLIOptions{Output: "a.png", Screen: screen.Options{
-		DPI: 150, Seed: 9, Aberration: 0.01, ScanLines: 0.02, ScanLinePitch: 0.03,
+		DPI: 150, Seed: 9, TubeArea: screen.AreaScreens, GlassArea: screen.AreaScreens, Aberration: 0.01, ScanLines: 0.02, ScanLinePitch: 0.03,
 		Blur: 0.04, Glow: 0.05, GlowReach: 0.06, GlowSaturation: 0.18, BlackDepth: 0.19, Lines: 0.07, LineSize: 0.16, AllLines: true, Exposure: 0.08, Uneven: 0.09,
 		Background: 0.17, Ambient: 0.1, Reflection: 0.11, ReflectionAngle: 14, ReflectionDistance: 0.15, Grime: 0.12, Grain: 0.13,
 	}}

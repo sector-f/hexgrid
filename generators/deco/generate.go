@@ -293,6 +293,7 @@ func (p *picture) scene(metadata string) hexgrid.Scene {
 	if o.ShowsRegions() {
 		scene.Regions = p.regions()
 	}
+	scene.Screens = p.screens()
 	metal := lit(p.metal, p.light.Metal)
 	metal.Name, metal.Color = "metal", o.BaseColor
 	metal.GlowEnabled, metal.GlowStyle = o.BaseGlow, o.BaseGlowStyle

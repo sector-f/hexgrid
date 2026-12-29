@@ -667,14 +667,15 @@ A picture of 12.6 by 17.6 inches at 300 DPI takes several seconds and up to abou
 | `--dpi` | `300` | Resolution, a multiple of 75 up to 600. |
 | `--seed` | `1` | Selects where the picture is brighter and darker, and where the marks on the glass are. |
 
-These flags set the faults of the picture tube. Each one is independent of the others, and 0 turns it off:
+These flags set the faults of the picture tube. Each fault is independent of the others, and 0 turns it off:
 
 | Flag | Default | Description |
 | --- | --- | --- |
+| `--tube-area` | `image` | What has the faults: `image` for the whole picture, or `screens` for each screen in the design. See [Screens in a design](#screens-in-a-design). |
 | `--aberration` | `0` | Distance between the red or blue light and its place at the left and right edges. A value of `0.008` is visible but subtle. |
 | `--scan-lines` | `0` | How dark the gaps between the scan lines are, from 0 to 1. |
 | `--scan-line-pitch` | `0.033` | Distance between scan lines, at least 2 pixels. |
-| `--blur` | `0.003` | Blur of the whole picture. |
+| `--blur` | `0.003` | Blur of the picture. |
 
 These flags set the light, the glass, and the camera:
 
@@ -691,11 +692,23 @@ These flags set the light, the glass, and the camera:
 | `--uneven` | `1` | How much the brightness drifts across the picture, from 0 to 2. |
 | `--background` | `0` | Light that the background gives off in its own color, from 0 to 1. The background grid and the mosaic and regions tiles belong to the background. A value of about `0.5` looks similar to the flat design. |
 | `--ambient` | `1` | Light of the room, which shows the parts that give off little or no light, such as the background, the grid, and the frame. |
+| `--glass-area` | `image` | What is behind glass: `image` or `screens`. It applies to the reflections and the grime. |
 | `--reflection` | `1` | Strength of the reflections on the glass. One is a second, faint picture of the screen, and the other is a sheen from the room. |
 | `--reflection-angle` | `55` | Direction in which the glass shifts the second picture, in degrees from 0 to 360. An angle of 0 is to the right, and 90 is down. |
 | `--reflection-distance` | `0.105` | How far the glass shifts the second picture. |
 | `--grime` | `1` | Amount of dirt, hairlines, and specks on the glass, from 0 to 2. |
 | `--grain` | `1` | Strength of the noise of the camera. |
+
+### Screens in a design
+
+By default, the whole picture is one screen. The console and deco generators also record where the displays in their designs are, so you can apply the effects of the tube and the glass to the displays alone:
+
+```sh
+./hexgrid deco --seed 5 --background '#04050a' -o deco.svg --light-output light.svg
+./hexgrid screen deco.svg light.svg --tube-area screens --glass-area screens --aberration 0.02 --reflection 3 -o deco.jpg
+```
+
+Each display then has a tube and a glass of its own. The color separation grows from the middle of a display to its sides, and a display reflects only its own picture. The glow, the light of the room, and the grain still apply to the whole picture. The light SVG holds the places of the displays, so you do not need another file.
 
 ## `hexgrid serve`
 
@@ -720,7 +733,7 @@ A generator page redraws the preview shortly after you change a setting. Click o
 - **Color** has the palette and the glow of the drawing. When you choose a **Color preset**, the page replaces its colors and keeps the other settings. The Paper and Print presets have a cream background. They also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts. They also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has its own presets because it has five colors.
 - **Backdrop** has the background, the grid, and the tiles.
 - **Canvas** has the size, the frame, and the wear. The **Made for** menu sets the size for a monitor, a phone, or a poster. A size for a screen also selects its number of pixels in the Export menu. Click *Turn the canvas* to swap the width and the height.
-- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts, the background light, and the pattern number. Only the console, district, city, kowloon, breakout, stack, core, rupture, containment, collision, void, and deco pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
+- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts, the background light, the pattern number, and the **Applies to** menus. On the console and deco pages, these menus choose whether the picture tube and the glass apply to the whole image or to each display. Only the console, district, city, kowloon, breakout, stack, core, rupture, containment, collision, void, and deco pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
 
 When you change a setting, the page colors the name of the setting and shows a button that resets it. The page also puts a dot on the button of every group that contains a changed setting. If a setting has no effect at the moment, the page grays it out. For example, the page grays out the color of the grid while the grid is off. Each slider covers only the range of values that is usually useful. You can type a larger number into the field beside the slider. If the generator rejects a setting, the page shows the error below that setting.
 
@@ -955,6 +968,8 @@ If the generator sets the `Dimming` of its parts, embed `sceneoutput.Files` in t
 2. Call `serveView` instead of `serveScene` in the generation handler, and pass it `request.viewOptions`.
 3. Define the `lightFields` and `lightHint` templates in the page's template. The names of the inputs start with `Light.`, as in `Light.Edges`, because `Light` is the field of the generator's `Options` that holds the brightness of the parts.
 4. Set `Screen` in the entry of `generatorCategories`, so that the first page marks the generator.
+
+If the designs contain screens, such as displays, set `Screens` in the scene to their outlines, and define the `screenAreaField` template as in [`deco.html`](internal/servecmd/web/deco.html). The page then has menus that apply the tube and the glass to these screens. If the screens are not displays, also define `screensName`, which is the name that the menus show.
 
 The shared layout and scripts do the rest. [`console.go`](internal/servecmd/console.go) and [`console.html`](internal/servecmd/web/console.html) are an example.
 

@@ -12,8 +12,9 @@ type screenLook struct {
 }
 
 // screenLooks lists the looks that the Screen group offers. The first one is the
-// default. A look keeps the pattern number of the page, and it does not change the
-// brightness of the parts or of the background, because those belong to the design.
+// default. A look keeps the pattern number of the page and the areas of the effect. It
+// also does not change the brightness of the parts or of the background, because those
+// belong to the design.
 var screenLooks = func() []screenLook {
 	look := func(name, label, hint string, change func(*screen.Options)) screenLook {
 		o := defaultViewOptions().Screen

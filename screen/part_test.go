@@ -44,18 +44,25 @@ func TestRenderPart(t *testing.T) {
 		"glass": func(o *Options) {
 			o.Seed, o.Grime, o.Uneven, o.Reflection, o.ReflectionAngle, o.ReflectionDistance = 9, 2, 2, 5, 200, 0.3
 		},
+		"screens": func(o *Options) {
+			o.TubeArea, o.GlassArea = AreaScreens, AreaScreens
+			o.Aberration, o.ScanLines, o.ScanLinePitch, o.Blur, o.Grime, o.Reflection, o.ReflectionDistance = 0.05, 0.6, 0.04, 0.01, 2, 5, 0.2
+		},
 	} {
 		for _, dpi := range []int{225, 300, 600} {
 			o := DefaultOptions()
 			change(&o)
 			o.DPI = dpi
 			pictures := onBackground(dpi)
+			pictures.Screens = twoScreens()
 			whole, exact, err := RenderWhole(t.Context(), pictures, o)
 			if err != nil {
 				t.Fatal(err)
 			}
 			o.DPI = 150
-			_, coarse, err := RenderWhole(t.Context(), onBackground(150), o)
+			low := onBackground(150)
+			low.Screens = twoScreens()
+			_, coarse, err := RenderWhole(t.Context(), low, o)
 			if err != nil {
 				t.Fatal(err)
 			}

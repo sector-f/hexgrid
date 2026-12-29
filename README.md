@@ -245,6 +245,8 @@ The trace starts at the first component, runs east to `(2, 0)`, turns, and runs 
 
 The `Dimming` field of a component, a trace, or a region sets how much of its light it lacks, from 0 for a fully lit part to 1 for a dark one. It has no effect on `hexgrid.Render`. Only the `console`, `district`, `city`, `kowloon`, `breakout`, `stack`, `core`, `rupture`, `containment`, `collision`, `void`, and `deco` generators set it. The parts of the other generators are all fully lit.
 
+The `Screens` field of a scene holds the outlines of the parts that show screens, such as the displays of a console. `hexgrid.RenderLight` records them in its SVG, and `geometry.ReadScreenMap` reads them. If you pass the result to the `screen` package, it can apply the effects of the tube and the glass to each of these screens. Only the `console` and `deco` generators set this field.
+
 ## Work on the repository
 
 Run `go test ./...` to run the tests. Some tests measure label text, so they need Fontconfig and the DejaVu Sans Mono font.

@@ -326,6 +326,7 @@ func (c *console) scene(metadata string) hexgrid.Scene {
 	if o.ShowsRegions() {
 		scene.Regions = c.regions()
 	}
+	scene.Screens = c.screens()
 	for i, layer := range c.drawing.layers {
 		if len(layer.Components) == 0 && len(layer.Traces) == 0 {
 			continue

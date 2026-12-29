@@ -67,6 +67,14 @@ func TestRender(t *testing.T) {
 	if before, after := picture.RGBAAt(37, 75).G, brighter.RGBAAt(37, 75).G; after <= before {
 		t.Errorf("the light of the background changes the brightness from %d to %d", before, after)
 	}
+	o.GlassArea = screen.AreaScreens
+	if _, err := Render(t.Context(), design, light, o); err == nil || !strings.Contains(err.Error(), "generate it again") {
+		t.Errorf("a light without screens gave the error %v, want one that tells what to do", err)
+	}
+	marked := []byte(start + `<metadata id="hexgrid-screens">{"design":[{"X":0,"Y":0},{"X":1,"Y":0},{"X":1,"Y":2},{"X":0,"Y":2}],"screens":[]}</metadata></svg>`)
+	if _, err := Render(t.Context(), design, marked, o); err != nil {
+		t.Errorf("a design without screens: %v", err)
+	}
 	o.DPI = 80
 	if _, err := Render(t.Context(), design, light, o); err == nil {
 		t.Error("Render accepted invalid options")

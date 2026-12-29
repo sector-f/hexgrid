@@ -354,6 +354,11 @@ type Scene struct {
 	// Regions divides cells of the grid among parts of the design. Only the tile
 	// styles that color regions, which Options.Tiles selects, draw them.
 	Regions []Region
+	// Screens holds the parts of the design that show screens, such as the displays of a
+	// console. Their coordinates have the same units as the points of a FreeTrace. Only
+	// RenderLight uses them. A generator that marks its screens sets an empty slice, not
+	// nil, for a design without any.
+	Screens []geometry.Screen
 	// Frame is a border with text around the design.
 	Frame Frame
 	// Wear removes parts of the design and of the frame, as if the ink of a print
@@ -517,6 +522,10 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 		return geometry.Scene{}, err
 	}
 
+	if visual.Screens, err = buildScreens(layout); err != nil {
+		return geometry.Scene{}, err
+	}
+
 	for i, gridLayer := range layout.Layers {
 		layer := layers[i]
 		traces, terminals, err := drawLayer(o, layer, plans[i])
@@ -543,12 +552,41 @@ func buildGeometryScene(layout Scene) (geometry.Scene, error) {
 	return visual, nil
 }
 
+// onCanvas converts a position in the units of a FreeTrace to inches from the upper left
+// corner of the canvas.
+func (o Options) onCanvas(p geometry.Point) geometry.Point {
+	return geometry.Point{X: o.Width/2 + p.X*o.Grid.Pitch, Y: o.Height/2 + p.Y*o.Grid.Pitch}
+}
+
+// buildScreens validates the screens of a scene and converts them to physical geometry.
+func buildScreens(layout Scene) ([]geometry.Screen, error) {
+	if layout.Screens == nil {
+		return nil, nil
+	}
+	placed := func(points []geometry.Point) []geometry.Point {
+		points = slices.Clone(points)
+		for i, p := range points {
+			points[i] = layout.Options.onCanvas(p)
+		}
+		return points
+	}
+	screens := []geometry.Screen{}
+	for i, s := range layout.Screens {
+		if err := s.Validate(); err != nil {
+			return nil, fmt.Errorf("screen %d: %w", i, err)
+		}
+		screen := geometry.Screen{Outline: placed(s.Outline)}
+		for _, cover := range s.Covers {
+			screen.Covers = append(screen.Covers, placed(cover))
+		}
+		screens = append(screens, screen)
+	}
+	return screens, nil
+}
+
 // buildFreeParts validates the free traces and the free components of a layer and
 // converts them to physical geometry.
 func buildFreeParts(o Options, layer Layer) ([]geometry.Trace, []geometry.Component, error) {
-	onCanvas := func(p geometry.Point) geometry.Point {
-		return geometry.Point{X: o.Width/2 + p.X*o.Grid.Pitch, Y: o.Height/2 + p.Y*o.Grid.Pitch}
-	}
 	checkLook := func(color string, dimming float64) error {
 		if color != "" && !isValidColor(color) {
 			return fmt.Errorf("color %q must be a #RGB or #RRGGBB hex color or a color name of 1 to 32 ASCII letters", color)
@@ -580,7 +618,7 @@ func buildFreeParts(o Options, layer Layer) ([]geometry.Trace, []geometry.Compon
 			if !isFinite(p.X) || !isFinite(p.Y) {
 				return nil, nil, fmt.Errorf("free trace %d has a point that is not finite", i)
 			}
-			trace.Points = append(trace.Points, onCanvas(p))
+			trace.Points = append(trace.Points, o.onCanvas(p))
 		}
 		traces = append(traces, trace)
 	}
@@ -597,7 +635,7 @@ func buildFreeParts(o Options, layer Layer) ([]geometry.Trace, []geometry.Compon
 		if err := checkLook(free.Color, free.Dimming); err != nil {
 			return nil, nil, fmt.Errorf("free component %d: %w", i, err)
 		}
-		center := onCanvas(free.Center)
+		center := o.onCanvas(free.Center)
 		components = append(components, geometry.Component{
 			// Labels find their components by Index, so a free one needs an index of its own.
 			Index: len(layer.Components) + i,

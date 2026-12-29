@@ -419,6 +419,8 @@ func TestValidate(t *testing.T) {
 		"background 2":   func(o *Options) { o.Background = 2 },
 		"negative reach": func(o *Options) { o.GlowReach = -1 },
 		"angle of 361":   func(o *Options) { o.ReflectionAngle = 361 },
+		"tube area":      func(o *Options) { o.TubeArea = "left" },
+		"glass area":     func(o *Options) { o.GlassArea = "left" },
 		"narrow pitch":   func(o *Options) { o.ScanLines, o.ScanLinePitch = 0.5, 0.001 },
 	} {
 		o := DefaultOptions()

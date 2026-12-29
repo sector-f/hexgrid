@@ -16,6 +16,7 @@ import (
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/console"
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 // viewRequest returns the body of a request for a small console.
@@ -98,6 +99,7 @@ func TestViewErrors(t *testing.T) {
 		"view must be":       {viewRequest("photo", ""), http.StatusBadRequest},
 		"grime must be":      {viewRequest("screen", `, "Screen": {"Grime": 3}`), http.StatusBadRequest},
 		"multiple of 75":     {viewRequest("screen", `, "Screen": {"DPI": 80}`), http.StatusBadRequest},
+		"tube area must be":  {viewRequest("screen", `, "Screen": {"TubeArea": "left"}`), http.StatusBadRequest},
 		"unknown field":      {viewRequest("screen", `, "Screen": {"Dirt": 2}`), http.StatusBadRequest},
 		"edge light must be": {viewRequest("light", `, "Light": {"Edges": 2}`), http.StatusBadRequest},
 		"megapixels":         {`{"Width": 30, "Height": 20, "Pitch": 0.2, "View": "screen", "Screen": {"DPI": 600}}`, http.StatusUnprocessableEntity},
@@ -129,6 +131,30 @@ func TestPreviewDPI(t *testing.T) {
 	}{{4, 3, 300}, {10, 8, 150}, {12.6, 17.64, 75}, {100, 100, 75}} {
 		if got := previewDPI(test.width, test.height); got != test.want {
 			t.Errorf("a canvas of %gx%g inches has a preview at %d DPI, want %d", test.width, test.height, got, test.want)
+		}
+	}
+}
+
+// TestScreenAreas checks that a page has the menus for the areas of the effect exactly if its generator
+// marks the screens in its designs.
+func TestScreenAreas(t *testing.T) {
+	for _, category := range generatorCategories {
+		for _, generator := range category.Generators {
+			if !generator.Screen {
+				continue
+			}
+			w := httptest.NewRecorder()
+			newServeMux().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/"+generator.Name, nil))
+			response := postJSON[generateResponse](t, "/api/"+generator.Name+"/generate", `{"Seed": "7", "SeedSet": true, "View": "light"}`)
+			_, marked, err := geometry.ReadScreenMap([]byte(response.Light))
+			if err != nil {
+				t.Errorf("%s: %v", generator.Name, err)
+			}
+			for _, name := range []string{"Screen.TubeArea", "Screen.GlassArea"} {
+				if has := strings.Contains(w.Body.String(), `<select id="`+name+`"`); has != marked {
+					t.Errorf("%s: the page has a menu for %s: %t, and the generator marks its screens: %t", generator.Name, name, has, marked)
+				}
+			}
 		}
 	}
 }

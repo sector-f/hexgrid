@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"image"
 	"math"
+
+	"github.com/sector-f/hexgrid/geometry"
 )
 
 // Surroundings holds the parts of the effect that reach far or that depend on the
@@ -22,11 +24,19 @@ type Surroundings struct {
 	// clear is the share of the light that the glass lets through, room is the light of
 	// the room that it reflects, and dust is the dirt on it.
 	clear, room, dust *plane
+	// dirt is how dirty the glass is. If each screen has its own glass, it takes the place of
+	// clear, room, and dust, which RenderPart then computes for each pixel.
+	dirt *plane
+	// screens holds the places of the screens.
+	screens geometry.ScreenMap
 }
 
 // Bytes returns the size of the surroundings in memory.
 func (s *Surroundings) Bytes() int {
-	const planes = 9
+	planes := 9
+	if s.dirt != nil {
+		planes = 7
+	}
 	return planes * 4 * len(s.gain.pix)
 }
 
@@ -52,7 +62,14 @@ func (s *Surroundings) Area(p Part) image.Rectangle {
 	const block = 12
 	reach := blurReach*7 + blurReach*8 + 2*block
 	// The near glow follows. The faults of the tube move the light, too.
-	tube := (blurReach*s.o.Blur+s.o.Aberration)*lengthsDPI + 4
+	// The colors move farther up and down in a picture that is higher than it is wide.
+	shape := max(float64(p.Whole.Y)/float64(p.Whole.X), 1)
+	if s.o.TubeArea == AreaScreens {
+		for _, pane := range panesOf(s.screens, 1) {
+			shape = max(shape, pane.reach.Y/pane.reach.X)
+		}
+	}
+	tube := (blurReach*s.o.Blur+s.o.Aberration*shape)*lengthsDPI + 4
 	margin := int(math.Ceil((float64(reach) + max(blurReach*8+block, tube)) * float64(p.DPI) / lengthsDPI))
 
 	area := p.Bounds

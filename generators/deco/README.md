@@ -51,6 +51,8 @@ hexgrid screen deco.svg light.svg -o deco.jpg
 
 The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture in which the displays glow. The Deco page of `hexgrid serve` shows this picture if you choose Screen above the preview.
 
+To make the displays look like real screens in a metal wall, add `--tube-area screens --glass-area screens` to `hexgrid screen`. The color separation, the scan lines, and the reflections then apply to each display on its own, and the metal stays sharp.
+
 These flags set how bright the parts are, from 0 for no light to 1 for fully lit:
 
 | Flag | Default | Parts |

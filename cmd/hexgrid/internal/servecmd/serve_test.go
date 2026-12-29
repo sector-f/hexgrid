@@ -291,6 +291,11 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 			if test.path == "/pcb" || test.path == "/motherboard" || test.path == "/city" || test.path == "/kowloon" || test.path == "/console" || test.path == "/stack" || test.path == "/containment" {
 				delete(fields, "Orientation")
 			}
+			// Only these generators mark the screens in their designs, as TestScreenAreas checks.
+			if test.path != "/console" && test.path != "/deco" {
+				delete(fields, "Screen.TubeArea")
+				delete(fields, "Screen.GlassArea")
+			}
 
 			for field := range fields {
 				if slices.Contains(unusedFields[strings.TrimPrefix(test.path, "/")], field) {

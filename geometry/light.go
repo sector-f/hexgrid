@@ -20,6 +20,8 @@ import (
 //
 // The background, the grid, the other tiles, and the frame give off no light, so
 // RenderLight omits them. It also omits the metadata.
+//
+// If the scene marks its screens, the SVG records their places, and ReadScreenMap returns them.
 func RenderLight(scene Scene) string {
 	scene.lightOnly = true
 	scene.Background = "#000"

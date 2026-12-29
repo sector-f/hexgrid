@@ -69,7 +69,7 @@ The console also records how bright each of its parts is. The normal image does 
 hexgrid console --seed 42 --background-tiles holo -o console.svg --light-output light.svg
 ```
 
-The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. The main display is the brightest panel. The brightness of the others varies, about one panel in eight is failing, and a few lamps are about to fail. The seed chooses all of this.
+The [`hexgrid screen`](../../cmd/hexgrid/README.md#hexgrid-screen) subcommand combines the two images into a picture of a lit screen. With `--tube-area screens --glass-area screens`, only the panels that show a display, such as a scope or a text log, look like screens, and the buttons and the wiring stay sharp. The main display is the brightest panel. The brightness of the others varies, about one panel in eight is failing, and a few lamps are about to fail. The seed chooses all of this.
 
 These flags set how bright the parts of a panel are, from 0 for no light to 1 for fully lit:
 
