@@ -5,7 +5,6 @@ import (
 	_ "embed"
 	"fmt"
 	"io"
-	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -175,9 +174,8 @@ func checkHardwareLimits(o hardware.Options) error {
 	}
 	design := o.Canvas.Design()
 	area := design.Width * design.Height
-	// The visible part of a panel is half a hexagon.
-	if visible := math.Sqrt(3) / 4 * o.PanelSize * o.PanelSize; o.PanelSize > 0 && area/visible > maxHardwarePanels {
-		return fmt.Errorf("the wall would have more than %d panels, so choose a larger panel size or a smaller canvas", maxHardwarePanels)
+	if area/hardware.PanelArea > maxHardwarePanels {
+		return fmt.Errorf("the wall would have more than %d panels, so choose a larger scale or a smaller canvas", maxHardwarePanels)
 	}
 	if o.TraceSpacing > 0 && area/o.TraceSpacing > maxHardwareLines {
 		return fmt.Errorf("the lines are too close together for a canvas of this size, so choose a larger trace spacing, a larger scale, or a smaller canvas")

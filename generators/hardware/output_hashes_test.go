@@ -44,7 +44,7 @@ func TestOutputHashesGolden(t *testing.T) {
 		{"none", func(o *Options) { o.Image = ImageNone }},
 		{"auto", func(o *Options) { o.Image, o.Lit, o.ImageShare = ImageAuto, 0.6, 0.8 }},
 		{"flat", func(o *Options) { o.Orientation = "flat" }},
-		{"small-panels", func(o *Options) { o.PanelSize = 1.6 }},
+		{"corner", func(o *Options) { o.Position = PositionBottomLeft }},
 		{"narrow-bottom", func(o *Options) { o.BottomWidth = 0.6 * o.Width }},
 		{"all-features", func(o *Options) {
 			o.Background = "#f2ead8"

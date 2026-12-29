@@ -3,9 +3,7 @@
 package hardware
 
 import (
-	"errors"
 	"fmt"
-	"math"
 	"strings"
 
 	"github.com/sector-f/hexgrid"
@@ -23,6 +21,21 @@ const (
 	ImageSignal = "signal"
 	// ImageProcessor is a processor whose buses run across the wall.
 	ImageProcessor = "processor"
+)
+
+// The places where the middle of the image can be.
+const (
+	// PositionAuto lets the seed choose a place near the center of the canvas.
+	PositionAuto        = "auto"
+	PositionCenter      = "center"
+	PositionTop         = "top"
+	PositionBottom      = "bottom"
+	PositionLeft        = "left"
+	PositionRight       = "right"
+	PositionTopLeft     = "top-left"
+	PositionTopRight    = "top-right"
+	PositionBottomLeft  = "bottom-left"
+	PositionBottomRight = "bottom-right"
 )
 
 // Options contains the settings used to generate a wall. All dimensions are expressed in
@@ -52,8 +65,9 @@ type Options struct {
 
 	// Image is one of the Image constants.
 	Image string
-	// PanelSize is the distance between two opposite sides of a panel.
-	PanelSize float64
+	// Position is one of the Position constants. Without an image, it is the place around
+	// which there are the most displays.
+	Position string
 	// Lit is about how many of the panels are displays, from 0 to 1. The panels in the
 	// middle of an image are always displays.
 	Lit float64
@@ -112,7 +126,7 @@ func DefaultOptions() Options {
 			TileOptions:     genopts.DefaultTileOptions(),
 		},
 		Image:      ImageSignal,
-		PanelSize:  2.8,
+		Position:   PositionAuto,
 		Lit:        0.34,
 		ImageShare: 0.5,
 		Metal:      0.68,
@@ -152,14 +166,14 @@ func normalizeOptions(o Options) (Options, error) {
 	default:
 		return o, fmt.Errorf("image must be %s, %s, %s, or %s", ImageAuto, ImageNone, ImageSignal, ImageProcessor)
 	}
-	// The negated comparison also rejects NaN.
-	if !(o.PanelSize > 0) || math.IsInf(o.PanelSize, 0) {
-		return o, errors.New("panel size must be finite and greater than 0")
+	if _, ok := positions[o.Position]; !ok && o.Position != PositionAuto {
+		return o, fmt.Errorf("position must be %s, %s, %s, %s, %s, %s, %s, %s, %s, or %s", PositionAuto, PositionCenter, PositionTop, PositionBottom, PositionLeft, PositionRight, PositionTopLeft, PositionTopRight, PositionBottomLeft, PositionBottomRight)
 	}
 	for _, share := range []struct {
 		name  string
 		value float64
 	}{{"share of lit panels", o.Lit}, {"image share", o.ImageShare}, {"metal strength", o.Metal}} {
+		// The negated comparison also rejects NaN.
 		if !(share.value >= 0 && share.value <= 1) {
 			return o, fmt.Errorf("%s must be between 0 and 1", share.name)
 		}

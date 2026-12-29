@@ -23,12 +23,12 @@
         <div class="section-title">Wall</div>
         <div class="fields">
           <div class="field"><label for="image">Image</label><select id="image" name="Image"><option value="auto">Chosen by the seed</option><option value="signal">Signal</option><option value="processor">Processor</option><option value="none">None</option></select></div>
-          {{template "numberField" (number "PanelSize" "Panel size (in)" 0.2 20 0.1 6)}}
+          <div class="field"><label for="position">Position</label><select id="position" name="Position"><option value="auto">Chosen by the seed</option><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option></select></div>
           {{template "numberField" (number "Lit" "Lit panels" 0 1 0.01)}}
           {{template "numberField" (number "ImageShare" "Lit panels that show the image" 0 1 0.05)}}
           {{template "numberField" (number "Metal" "Strength of the metal" 0 1 0.01)}}
         </div>
-        <div class="hint">The lit panels in the middle show the image together. Farther out, a lit panel shows either a part of the image or a display of its own. Without an image, every lit panel has its own display.</div>
+        <div class="hint">The lit panels in the middle show the image together. Farther out, a lit panel shows either a part of the image or a display of its own. Without an image, every lit panel has its own display, and the position is where most of them are. To change the size of the panels, use the scale under Canvas.</div>
         </section>
 
         {{template "detailSection" .}}

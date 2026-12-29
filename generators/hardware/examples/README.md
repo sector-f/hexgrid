@@ -40,7 +40,7 @@ With `--lit 1 --image-share 1`, every panel shows a part of the image.
 
 ## Phone
 
-Smaller panels suit the screen of a phone. The metal is gray here.
+Smaller panels suit the screen of a phone, so this image has `--scale 0.8`. The metal is gray here.
 
 ![Phone](07-phone.svg)
 
@@ -61,3 +61,9 @@ The shield tiles give each display a glowing background. The frame is a schemati
 Dark lines on a light background suit a print on paper. `--scale` makes the panels and their lines larger.
 
 ![Paper](10-paper.svg)
+
+## Corner
+
+With `--position top-left`, the middle of the image is near one corner.
+
+![Corner](11-corner.svg)

@@ -586,7 +586,7 @@ Draws a wall of art deco panels and lit displays. See the [hardware README](../.
 | --- | --- | --- |
 | `--second-color`, `--third-color`, `--fourth-color` | `#22D3E8`, `#FFAB2E`, `#8A5CFF` | The other colors of the displays. |
 | `--image` | `signal` | What the lit panels show together: `signal`, `processor`, or `none`. With `auto`, the seed chooses. |
-| `--panel-size` | `2.8` | Distance between two opposite sides of a panel. |
+| `--position` | `auto` | Place of the middle of the image: `center`, `top`, `bottom`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, or `bottom-right`. With `auto`, the seed chooses a place near the center. |
 | `--lit` | `0.34` | About how many of the panels are lit, from 0 to 1. The panels in the middle of an image are always lit. |
 | `--image-share` | `0.5` | About how many of the lit panels far from the middle of the image show a part of it, from 0 to 1. |
 | `--metal` | `0.68` | How strongly the metal stands out from the background, from 0 to 1. |

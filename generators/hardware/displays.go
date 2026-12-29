@@ -217,12 +217,14 @@ func (d display) meters() {
 func (p *picture) drawFrame(panel *panel, color string) {
 	frame, middle := p.pen(&p.metal, panel.slot, 1), p.wall.center(panel.slot)
 	frame.band(p.metalLook(panel), middle, 0.93*p.wall.apothem, p.wall.apothem)
-	border := p.pen(&p.displays, panel.slot, 1)
-	border.ring(look{color: color, light: 0.9}, middle, 0.88*p.wall.apothem)
+	p.pen(&p.displays, panel.slot, 1).ring(look{color: color, light: 0.9}, middle, border*p.wall.apothem)
 }
 
-// screen is the size of a display as a share of the size of its panel.
-const screen = 0.835
+// These are sizes as shares of the size of a panel.
+const (
+	border = 0.88  // the line around a display
+	screen = 0.835 // the display
+)
 
 // drawDisplay draws a lit panel that shows something of its own. It avoids the displays of the
 // panels around it, which are in taken.

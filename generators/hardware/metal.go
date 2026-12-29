@@ -51,6 +51,9 @@ var metalDesigns = []func(m metal){
 	},
 }
 
+// metalRing is the size of the line inside the frame of a panel that is not a display.
+const metalRing = 0.82
+
 // designsPerWall is the number of metal designs in one picture.
 const designsPerWall = 4
 
@@ -121,6 +124,6 @@ func (m metal) pin(from, to point) {
 func (p *picture) drawMetal(panel *panel, designs []int, rng *rand.Rand) {
 	m := metal{pen: p.pen(&p.metal, panel.slot, 1), look: p.metalLook(panel), middle: p.wall.center(panel.slot)}
 	m.band(0.88, 1)
-	m.ring(0.82)
+	m.ring(metalRing)
 	metalDesigns[designs[rng.Intn(len(designs))]](m)
 }

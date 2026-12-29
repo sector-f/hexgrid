@@ -44,7 +44,7 @@ func TestHardwareOptionsSupportsEveryOption(t *testing.T) {
 		"--third-color=#0000ff",
 		"--fourth-color=#ffff00",
 		"--image=processor",
-		"--panel-size=2",
+		"--position=top-left",
 		"--lit=0.6",
 		"--image-share=0.7",
 		"--metal=0.4",
@@ -61,7 +61,7 @@ func TestHardwareOptionsSupportsEveryOption(t *testing.T) {
 	want := hardware.DefaultOptions()
 	want.AccentColor, want.AccentGlow = "#ff00ff", true
 	want.SecondColor, want.ThirdColor, want.FourthColor = "#00ff00", "#0000ff", "#ffff00"
-	want.Image, want.PanelSize = hardware.ImageProcessor, 2
+	want.Image, want.Position = hardware.ImageProcessor, hardware.PositionTopLeft
 	want.Lit, want.ImageShare, want.Metal = 0.6, 0.7, 0.4
 	want.Light = hardware.Light{Metal: 0.2, Displays: 0.7, Tiles: 0.1}
 	want.Pitch, want.ShowBackgroundGrid = 0.3, true

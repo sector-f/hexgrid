@@ -47,7 +47,7 @@ func bindHardwareFlags(flags *pflag.FlagSet) *hardwareFlags {
 	flags.StringVar(&opts.ThirdColor, "third-color", opts.ThirdColor, "Third color of the displays.")
 	flags.StringVar(&opts.FourthColor, "fourth-color", opts.FourthColor, "Fourth color of the displays.")
 	flags.StringVar(&opts.Image, "image", opts.Image, "What the lit panels show together: 'signal', 'processor', 'none', or 'auto', which lets the seed choose.")
-	flags.Float64Var(&opts.PanelSize, "panel-size", opts.PanelSize, "Distance between two opposite sides of a panel, in inches.")
+	flags.StringVar(&opts.Position, "position", opts.Position, "Place of the middle of the image: 'center', 'top', 'bottom', 'left', 'right', 'top-left', 'top-right', 'bottom-left', 'bottom-right', or 'auto', which lets the seed choose a place near the center.")
 	flags.Float64Var(&opts.Lit, "lit", opts.Lit, "About how many of the panels are lit, from 0 to 1. The panels in the middle of an image are always lit.")
 	flags.Float64Var(&opts.ImageShare, "image-share", opts.ImageShare, "About how many of the lit panels far from the middle of the image show a part of it, from 0 to 1.")
 	flags.Float64Var(&opts.Metal, "metal", opts.Metal, "How strongly the metal stands out from the background, from 0 to 1.")

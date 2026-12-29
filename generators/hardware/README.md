@@ -31,7 +31,8 @@ hexgrid hardware --seed 42 --background '#04050a' -o hardware.svg
 
 - **`--lit`** sets how many panels are displays. With an image, the panels in the middle are always lit, so this changes the rest of the wall.
 - **`--image-share`** sets how many of the displays far from the middle continue the image. At 0, the image ends near the middle. With `--lit 1 --image-share 1`, it fills the whole wall.
-- **`--panel-size`** sets how large the panels are. The displays and the image grow with them.
+- **`--position`** moves the middle of the image to one side or corner, such as `top` or `bottom-left`.
+- **`--scale`** sets how large the panels are. At 2, everything is twice as large, so fewer panels fit on the canvas.
 - **`--metal`** sets how strongly the metal stands out from the background.
 - **`--orientation flat`** gives the panels flat tops.
 

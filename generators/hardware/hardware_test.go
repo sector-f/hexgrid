@@ -121,9 +121,7 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"unknown background", func(o *Options) { o.Background = "cat" }},
 		{"zero width", func(o *Options) { o.Width = 0 }},
 		{"unknown image", func(o *Options) { o.Image = "cat" }},
-		{"no panel size", func(o *Options) { o.PanelSize = 0 }},
-		{"unknown panel size", func(o *Options) { o.PanelSize = math.NaN() }},
-		{"infinite panel size", func(o *Options) { o.PanelSize = math.Inf(1) }},
+		{"unknown position", func(o *Options) { o.Position = "north" }},
 		{"too many lit panels", func(o *Options) { o.Lit = 1.1 }},
 		{"negative image share", func(o *Options) { o.ImageShare = -0.1 }},
 		{"unknown strength of the metal", func(o *Options) { o.Metal = math.NaN() }},
@@ -212,17 +210,31 @@ func TestPanelsShowTheImage(t *testing.T) {
 	}
 }
 
-// TestPanelsOfEverySize checks sizes that are far from the default one.
-func TestPanelsOfEverySize(t *testing.T) {
-	for _, size := range []float64{0.4, 9, 60} {
-		for _, image := range []string{ImageSignal, ImageProcessor} {
-			opts := smallOptions()
-			opts.PanelSize, opts.Image, opts.Seed = size, image, new(int64(1))
-			svg, err := Generate(opts)
-			if err != nil {
-				t.Fatalf("%s with panels of %g inches: %v", image, size, err)
+// TestPosition checks that the middle of the image is on the chosen side, and that its panel fits on
+// the canvas.
+func TestPosition(t *testing.T) {
+	for _, orientation := range []string{"pointy", "flat"} {
+		for _, size := range []point{{X: 16, Y: 9}, {X: 12, Y: 18}, {X: 4, Y: 4}} {
+			for position, want := range positions {
+				p := draw(t, 1, func(o *Options) {
+					o.Orientation, o.Position, o.Width, o.Height = orientation, position, size.X, size.Y
+				})
+				at := p.wall.focus
+				if at.X*want.X < 0 || at.Y*want.Y < 0 || want.X == 0 && at.X != 0 || want.Y == 0 && at.Y != 0 {
+					t.Errorf("%s, %v, %s: the focus is at %v", orientation, size, position, at)
+				}
+				if size.X > 4 && (want.X != 0 && at.X == 0 || want.Y != 0 && at.Y == 0) {
+					t.Errorf("%s, %v, %s: the focus stays in the center at %v", orientation, size, position, at)
+				}
+				if p.wall.apothem < size.X/2 && math.Abs(at.X) > size.X/2-p.wall.apothem+1e-9 {
+					t.Errorf("%s, %v, %s: the panel at %v does not fit", orientation, size, position, at)
+				}
 			}
-			svgtest.CheckWellFormed(t, svg)
 		}
+	}
+	// A narrow edge leaves less room at the sides.
+	p := draw(t, 1, func(o *Options) { o.Width, o.Height, o.TopWidth, o.Position = 16, 9, 6, PositionTopLeft })
+	if corner := p.edge.distance(p.wall.focus); corner > -p.wall.apothem {
+		t.Errorf("the focus is %g inches from the edge of the outline", -corner)
 	}
 }

@@ -27,11 +27,32 @@ type wall struct {
 // slot is the row and the column of a panel.
 type slot struct{ row, column int }
 
-// newWall chooses the place of the focus.
-func newWall(o Options, rng *rand.Rand) wall {
+const (
+	// panelSize is the distance between two opposite sides of a panel, in inches.
+	panelSize = 2.8
+	// PanelArea is the area of the visible part of a panel, in square inches. The Scale of the
+	// canvas enlarges it.
+	PanelArea = panelSize * panelSize * 0.4330127018922193
 	// unitRadius is the radius of the panels for which the details of the displays were designed.
-	const unitRadius = 1.6
-	w := wall{apothem: o.PanelSize / 2, radius: o.PanelSize / 2 * toRadius}
+	unitRadius = 1.6
+)
+
+// positions holds the directions from the center of the canvas to the places where the focus can be.
+var positions = map[string]point{
+	PositionCenter:      {},
+	PositionTop:         {Y: -1},
+	PositionBottom:      {Y: 1},
+	PositionLeft:        {X: -1},
+	PositionRight:       {X: 1},
+	PositionTopLeft:     {X: -1, Y: -1},
+	PositionTopRight:    {X: 1, Y: -1},
+	PositionBottomLeft:  {X: -1, Y: 1},
+	PositionBottomRight: {X: 1, Y: 1},
+}
+
+// newWall chooses the place of the focus. canvas is the area that the design fills.
+func newWall(o Options, canvas convex, rng *rand.Rand) wall {
+	w := wall{apothem: panelSize / 2, radius: panelSize / 2 * toRadius}
 	w.unit = w.radius / unitRadius
 	if o.Orientation == "flat" {
 		w.turn = sixth / 2
@@ -42,9 +63,21 @@ func newWall(o Options, rng *rand.Rand) wall {
 		w.middle = point{Y: -0.29 * w.radius}
 	}
 	x, y := 2*rng.Float64()-1, 2*rng.Float64()-1
+	x, y = 0.12*x, 0.09*y-0.02
+	if direction, ok := positions[o.Position]; ok {
+		const aside = 0.28 // of the size of the canvas
+		x, y = aside*direction.X, aside*direction.Y
+	}
+	// The panel at the focus must fit on the canvas.
+	room := max(0, o.Height/2-0.7*w.radius)
+	w.focus.Y = min(room, max(-room, y*o.Height))
 	// The wall stays symmetrical if the focus moves by half steps.
-	w.focus.X = math.Round(0.12*o.Width*x/(w.step.X/2)) * w.step.X / 2
-	w.focus.Y = 0.09*o.Height*y - 0.02*o.Height
+	half := w.step.X / 2
+	steps := math.Round(x * o.Width / half)
+	for steps != 0 && canvas.distance(point{X: steps * half, Y: w.focus.Y}) > -w.apothem {
+		steps -= math.Copysign(1, steps)
+	}
+	w.focus.X = steps * half
 	return w
 }
 

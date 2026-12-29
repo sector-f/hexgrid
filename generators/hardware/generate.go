@@ -112,12 +112,12 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	if isLight(o.Background) {
 		p.strongest = "#000000"
 	}
-	p.wall = newWall(o, stageRand(*o.Seed, stageWall))
 	var corners []point
 	for _, c := range o.Outline().Polygon(o.Width, o.Height) {
 		corners = append(corners, point{X: c.X - o.Width/2, Y: c.Y - o.Height/2})
 	}
 	p.edge = polygonArea(corners, drawnBeyond)
+	p.wall = newWall(o, polygonArea(corners, 0), stageRand(*o.Seed, stageWall))
 
 	images := stageRand(*o.Seed, stageImage)
 	if chosen := []string{ImageNone, ImageSignal, ImageProcessor}[images.Intn(3)]; p.kind == ImageAuto {

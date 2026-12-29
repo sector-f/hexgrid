@@ -19,13 +19,15 @@ dark='#04050a'
 ./hexgrid hardware --seed 11 -W 12 -H 18 --background "$dark" --orientation flat -o 05-flat.svg
 
 ./hexgrid hardware --seed 8 -W 12 -H 18 --background "$dark" \
-  --lit 1 --image-share 1 --panel-size 2 \
+  --lit 1 --image-share 1 --scale 0.7 \
   -o 06-fully-lit.svg
 
-./hexgrid hardware --seed 9 -W 9 -H 16 --background "$dark" --panel-size 2.2 \
+./hexgrid hardware --seed 9 -W 9 -H 16 --background "$dark" --scale 0.8 \
   --base-color '#8e9db0' --accent-color '#28d7f0' --second-color '#ff4438' \
   --third-color '#f4f1e6' --fourth-color '#3f86ff' \
   -o 07-phone.svg
+
+./hexgrid hardware --seed 4 -W 12 -H 18 --background "$dark" --position top-left -o 11-corner.svg
 
 ./hexgrid hardware --seed 14 --background "$dark" \
   --base-glow --accent-glow --accent-glow-style laser \
