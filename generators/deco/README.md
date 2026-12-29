@@ -41,7 +41,7 @@ hexgrid deco --seed 42 --background '#04050a' -o deco.svg
 - **`--image-share`** sets how many of the displays far from the middle continue the image. At 0, the image ends near the middle. With `--lit 1 --image-share 1`, it fills the whole wall.
 - **`--position`** moves the middle of the image to one side or corner, such as `top` or `bottom-left`.
 - **`--scale`** sets how large the panels are. At 2, everything is twice as large, so fewer panels fit on the canvas.
-- **`--metal-pattern`** arranges the art deco designs. By default, each metal panel has a random one. With `rows`, `columns`, `chevrons`, or `rings`, the panels of a group share a design, and neighboring groups have different ones. The rings surround the middle of the image. With `uniform`, the whole wall has one design.
+- **`--metal-pattern`** arranges the art deco designs. By default, each metal panel has a random one. With `rows`, `columns`, `chevrons`, or `rings`, the panels of a group share a design, and neighboring groups have different ones. The rings surround the middle of the image. They are diamonds, or hexagons with `--orientation flat`. With `uniform`, the whole wall has one design.
 - **`--metal`** sets how strongly the metal stands out from the background.
 - **`--orientation flat`** gives the panels flat tops.
 

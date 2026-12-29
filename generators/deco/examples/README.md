@@ -76,6 +76,6 @@ With `--metal-pattern rows`, all metal panels of a row have the same design.
 
 ## Rings
 
-With `--metal-pattern rings`, the metal designs form hexagonal rings around the image.
+With `--metal-pattern rings`, the metal designs form rings around the image.
 
 ![Rings](13-rings.svg)

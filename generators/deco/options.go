@@ -55,7 +55,8 @@ const (
 	// MetalPatternChevrons gives a design to each row of panels that falls to both sides of
 	// the middle of the image.
 	MetalPatternChevrons = "chevrons"
-	// MetalPatternRings gives a design to each hexagonal ring around the middle of the image.
+	// MetalPatternRings gives a design to each ring around the middle of the image. The
+	// rings are diamonds, or hexagons if the panels have flat tops.
 	MetalPatternRings = "rings"
 )
 

@@ -28,6 +28,10 @@ type wall struct {
 // slot is the row and the column of a panel.
 type slot struct{ row, column int }
 
+// halfColumn returns how many half steps a panel is to the right of the focus. Every other row is moved
+// by half a step.
+func (s slot) halfColumn() int { return 2*s.column + s.row&1 }
+
 const (
 	// panelSize is the distance between two opposite sides of a panel, in inches.
 	panelSize = 2.8
@@ -97,8 +101,7 @@ func (w wall) center(s slot) point {
 // group returns the number of the row, the column, the chevron, or the ring that a panel belongs to.
 // Neighboring groups have consecutive numbers, and the panel at the focus is in group 0.
 func (w wall) group(pattern string, s slot) int {
-	// Every other row is moved by half a step, so columns are half a step apart.
-	column := 2*s.column + s.row&1
+	column := s.halfColumn()
 	switch pattern {
 	case MetalPatternRows:
 		return s.row
@@ -112,13 +115,19 @@ func (w wall) group(pattern string, s slot) int {
 	return 0
 }
 
-// ring returns the number of the hexagonal ring around the focus that a panel belongs to.
+// ring returns the number of the ring around the focus that a panel belongs to. Each ring is a closed
+// loop of panels that touch each other. It is a diamond, or a hexagon if the panels have flat tops.
 func (w wall) ring(s slot) int {
-	around := w.panel(w.center(slot{}), 0)
-	// The first ring consists of the panels that touch the one at the focus from above and below.
-	width := max(around.distance(w.center(slot{row: 1})), around.distance(w.center(slot{row: 2})))
-	const rounding = 1e-6
-	return int(math.Ceil(around.distance(w.center(s))/width - rounding))
+	column, row := s.halfColumn(), s.row
+	column, row = max(column, -column), max(row, -row)
+	// Diagonal neighbors always touch, so the loops can follow the diagonals.
+	ring := (column + row) / 2
+	if w.turn != 0 {
+		// Panels with flat tops also touch the ones above and below them, so a loop can have
+		// vertical sides.
+		ring = max(ring, column)
+	}
+	return ring
 }
 
 // slots returns the panels that can be visible on a canvas, from top to bottom.

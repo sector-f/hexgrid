@@ -302,33 +302,56 @@ func TestMetalPatterns(t *testing.T) {
 	}
 }
 
-// TestRings checks that the rings are closed and as symmetrical as a hexagon.
+// TestRings checks that each ring is one closed loop of panels that touch each other.
 func TestRings(t *testing.T) {
 	for _, orientation := range []string{"pointy", "flat"} {
 		w := draw(t, 1, func(o *Options) { o.Orientation = orientation }).wall
-		count := 0
-		for row := -12; row <= 12; row++ {
-			for column := -12; column <= 12; column++ {
+		// neighbors returns the panels that share a long side with a panel.
+		neighbors := func(s slot) []slot {
+			odd := s.row & 1
+			result := []slot{
+				{s.row - 1, s.column + odd - 1}, {s.row - 1, s.column + odd},
+				{s.row + 1, s.column + odd - 1}, {s.row + 1, s.column + odd},
+			}
+			if orientation == "flat" {
+				result = append(result, slot{s.row - 2, s.column}, slot{s.row + 2, s.column})
+			}
+			return result
+		}
+		rings := map[int][]slot{}
+		for row := -30; row <= 30; row++ {
+			for column := -30; column <= 30; column++ {
 				s := slot{row, column}
-				ring := w.ring(s)
-				if (ring == 0) != (s == slot{}) {
-					t.Errorf("%s: the panel %v is in ring %d", orientation, s, ring)
-				}
-				if ring == 1 {
-					count++
-				}
-				mirrored := slot{row, -column - row&1}
-				if upside := (slot{-row, column}); w.ring(mirrored) != ring || w.ring(upside) != ring {
-					t.Errorf("%s: the panel %v is in ring %d, but its mirror images are not", orientation, s, ring)
-				}
-				// The panels of two rows that touch each other must not skip a ring.
-				if below := w.ring(slot{row + 1, column}); max(below-ring, ring-below) > 1 {
-					t.Errorf("%s: the panel %v is in ring %d, but the one below it is in ring %d", orientation, s, ring, below)
-				}
+				rings[w.ring(s)] = append(rings[w.ring(s)], s)
 			}
 		}
-		if count != 6 {
-			t.Errorf("%s: the first ring has %d panels, want 6", orientation, count)
+		if len(rings[0]) != 1 || rings[0][0] != (slot{}) {
+			t.Errorf("%s: ring 0 has the panels %v, want only the one at the focus", orientation, rings[0])
+		}
+		for ring := 1; ring <= 10; ring++ {
+			// The loop closes if every panel has two neighbors in it and all of them are connected.
+			reached, queue := map[slot]bool{rings[ring][0]: true}, []slot{rings[ring][0]}
+			for len(queue) > 0 {
+				s := queue[0]
+				queue = queue[1:]
+				same := 0
+				for _, n := range neighbors(s) {
+					if w.ring(n) != ring {
+						continue
+					}
+					same++
+					if !reached[n] {
+						reached[n] = true
+						queue = append(queue, n)
+					}
+				}
+				if same != 2 {
+					t.Errorf("%s: the panel %v touches %d panels of its ring %d, want 2", orientation, s, same, ring)
+				}
+			}
+			if len(reached) != len(rings[ring]) {
+				t.Errorf("%s: ring %d has %d panels, but only %d of them are connected", orientation, ring, len(rings[ring]), len(reached))
+			}
 		}
 	}
 }
