@@ -391,10 +391,10 @@ func (all segments) anyNear(p Point, condition func(segment) bool) bool {
 // padRoom returns the distance that a line must keep from the middle of a pad.
 func (o Options) padRoom() float64 { return ringRadius + 1.5*o.TraceStrokeWidth/o.Pitch }
 
-// crowded returns the indexes of the wires that touch an earlier wire, turn back, or miss the edge
-// of the empty area, and of those whose pads touch the lines of other wires or come too close to an
-// earlier pad of the row around the area. The router keeps most wires apart, but it does not know on
-// which side of a bundle each trace runs.
+// crowded returns the indexes of the wires that touch an earlier wire, turn back, enter the moat, or
+// miss the edge of the empty area, and of those whose pads touch the lines of other wires or come too
+// close to an earlier pad of the row around the area. The router keeps most wires apart, but it does
+// not know on which side of a bundle each trace runs.
 func (p *picture) crowded(lines [][][]Point) map[int]bool {
 	all, room := segmentsOf(lines), p.o.padRoom()
 	closest := 0.9 * p.o.TraceSpacing / p.o.Pitch
@@ -413,7 +413,7 @@ func (p *picture) crowded(lines [][][]Point) map[int]bool {
 			return slices.ContainsFunc(lines[i], func(line []Point) bool { return toLine(other, line) < room })
 		})
 		crowded[i] = crowded[i] || slices.ContainsFunc(lines[i], func(line []Point) bool {
-			return turnsBack(line) || all.touches(line, i, closest, crowded)
+			return turnsBack(line) || w.breach < 0 && p.entersMoat(line) || all.touches(line, i, closest, crowded)
 		})
 		if !crowded[i] && isCorner {
 			row, corners = append(row, corner), append(corners, corner)
@@ -453,6 +453,16 @@ func segmentsApart(a, b, c, d Point) float64 {
 		return 0
 	}
 	return min(toSegment(a, c, d), toSegment(b, c, d), toSegment(c, a, b), toSegment(d, a, b))
+}
+
+// entersMoat reports whether a line comes much closer to an eclipse or a rift than the moat allows. The
+// outer traces of a wide bundle can do this, because they run beside their cells.
+func (p *picture) entersMoat(line []Point) bool {
+	if p.thing.overlaid || p.thing.bordered || p.thing.kind == KindFull {
+		return false
+	}
+	const tolerance = 1
+	return slices.ContainsFunc(p.thing.split(line, p.thing.gap()-tolerance), func(q part) bool { return q.brokenFirst || q.brokenLast })
 }
 
 // turnsBack reports whether a line has a corner that is sharper than those of the lattice.

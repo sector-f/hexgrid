@@ -15,10 +15,13 @@ type flow struct {
 	source, beside [4]bool
 }
 
-// The costs of the steps that do not follow the heading.
 const (
+	// turnedCost and againstCost are the costs of the steps that do not follow the heading.
 	turnedCost  = 1.2
 	againstCost = 30
+	// horizontalCost is the cost of a horizontal step if there is no heading. No step of a lattice with
+	// horizontal steps is vertical, so without this cost, most traces would run to the left and right.
+	horizontalCost = 0.8
 )
 
 func newFlow(o Options, step [6]Point) flow {
@@ -107,6 +110,12 @@ func (f flow) leadsBack(step Point) bool { return !f.directed() || dot(step, f.h
 
 // cost returns the extra cost of a step of the router.
 func (f flow) cost(step Point) float64 {
+	if !f.directed() {
+		if math.Abs(step.Y) < 1e-9 {
+			return horizontalCost
+		}
+		return 0
+	}
 	switch along := dot(step, f.heading); {
 	case f.leadsBack(step):
 		return 0

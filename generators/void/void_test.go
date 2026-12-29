@@ -413,11 +413,11 @@ func TestNothingTouchesTheThing(t *testing.T) {
 	t.Parallel()
 
 	for _, kind := range []string{KindEclipse, KindRift} {
-		for seed := range int64(6) {
+		for seed := range int64(10) {
 			p := draw(t, seed, func(o *Options) { o.Kind = kind })
 			for _, trace := range p.circuits.FreeTraces {
 				for _, q := range trace.Points {
-					if d := p.thing.distance(q); d < 1 {
+					if d := p.thing.distance(q); d < p.thing.gap()-1.01 {
 						t.Fatalf("%s, seed %d: a trace is %.2f pitches from the thing", kind, seed, d)
 					}
 				}

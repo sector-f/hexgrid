@@ -173,3 +173,30 @@ func TestBreachesFollowTheDirection(t *testing.T) {
 		}
 	}
 }
+
+// TestTracesFromAllEdgesAreMostlyDiagonal checks that horizontal traces do not dominate a tall canvas.
+func TestTracesFromAllEdgesAreMostlyDiagonal(t *testing.T) {
+	t.Parallel()
+	horizontal, total := 0.0, 0.0
+	for seed := range int64(4) {
+		p := draw(t, seed, func(o *Options) { o.Kind, o.Width, o.Height = KindFull, 8, 12 })
+		lines, err := p.layOut(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, wire := range lines {
+			for _, line := range wire {
+				for i := 1; i < len(line); i++ {
+					length := apart(line[i-1], line[i])
+					total += length
+					if math.Abs(line[i].Y-line[i-1].Y) < 1e-6 {
+						horizontal += length
+					}
+				}
+			}
+		}
+	}
+	if share := horizontal / total; share > 0.36 {
+		t.Errorf("%.0f%% of the length of the traces is horizontal", 100*share)
+	}
+}
