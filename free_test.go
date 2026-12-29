@@ -102,6 +102,25 @@ func TestFreeTraceWithColorStops(t *testing.T) {
 	}
 }
 
+func TestFreeTraceWithItsOwnWidth(t *testing.T) {
+	scene := freeScene()
+	scene.Options.TraceStrokeWidth = 0.01
+	layer := &scene.Layers[0]
+	layer.FreeTraces[0].WidthScale = 3
+	layer.GlowEnabled, layer.GlowStyle, layer.GlowBlurRadius, layer.GlowOpacity = true, GlowStyleLaser, 0.02, 0.5
+	svg, err := Render(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svgtest.CheckWellFormed(t, svg)
+	// The halo is 0.03 inches wider than the line, and the core is half as wide.
+	for _, want := range []string{"stroke-width:30px", "stroke-width:60px", "stroke-width:15px"} {
+		if n := strings.Count(svg, want); n != 1 {
+			t.Errorf("the SVG has %d lines with %q, want 1", n, want)
+		}
+	}
+}
+
 func TestRenderRejectsInvalidFreeParts(t *testing.T) {
 	for name, change := range map[string]func(*Layer){
 		"one point":      func(l *Layer) { l.FreeTraces[0].Points = l.FreeTraces[0].Points[:1] },
@@ -112,6 +131,7 @@ func TestRenderRejectsInvalidFreeParts(t *testing.T) {
 		},
 		"color and stops":    func(l *Layer) { l.FreeTraces[0].Stops = []geometry.ColorStop{{Color: "red"}} },
 		"trace dimming":      func(l *Layer) { l.FreeTraces[0].Dimming = 2 },
+		"trace width":        func(l *Layer) { l.FreeTraces[0].WidthScale = -1 },
 		"negative radius":    func(l *Layer) { l.FreeComponents[0].RadiusScale = -1 },
 		"component center":   func(l *Layer) { l.FreeComponents[0].Center.Y = math.NaN() },
 		"component color":    func(l *Layer) { l.FreeComponents[0].Color = "#12" },

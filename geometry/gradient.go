@@ -166,8 +166,9 @@ func withStopsAtPoints(stops []ColorStop, runs []gradientRun) []ColorStop {
 // drawGradientTrace draws a line with the colors of trace.Stops. The line is a
 // single polyline unless it turns back, because the ends of two lines that meet
 // overlap, and the overlap looks brighter than the rest of the line. id is a
-// prefix for the IDs of the gradients.
-func drawGradientTrace(canvas *svgo.SVG, scene Scene, id string, points []Point, trace Trace) {
+// prefix for the IDs of the gradients, and width is the style of the line's width, or
+// empty for the usual width.
+func drawGradientTrace(canvas *svgo.SVG, scene Scene, id string, points []Point, trace Trace, width string) {
 	runs := gradientRuns(points)
 	stops := withStopsAtPoints(trace.Stops, runs)
 	for i := range stops {
@@ -175,11 +176,11 @@ func drawGradientTrace(canvas *svgo.SVG, scene Scene, id string, points []Point,
 		stops[i].Color = html.EscapeString(color)
 	}
 	if len(runs) == 0 {
-		drawPolyline(canvas, points, "stroke:"+stops[0].Color)
+		drawPolyline(canvas, points, joinStyles(width, "stroke:"+stops[0].Color))
 	}
 	for i, run := range runs {
 		runID := fmt.Sprintf("%s-%d", id, i)
 		fmt.Fprintln(canvas.Writer, run.definition(runID, stops))
-		drawPolyline(canvas, run.points, "stroke:url(#"+runID+")")
+		drawPolyline(canvas, run.points, joinStyles(width, "stroke:url(#"+runID+")"))
 	}
 }

@@ -214,6 +214,8 @@ type FreeTrace struct {
 	// trace whose color changes along the way. A trace with Stops must not have a
 	// Color.
 	Stops []geometry.ColorStop
+	// WidthScale multiplies Options.TraceStrokeWidth. A zero value means 1.
+	WidthScale float64
 	// Dimming is like GridTrace.Dimming.
 	Dimming float64
 }
@@ -567,7 +569,13 @@ func buildFreeParts(o Options, layer Layer) ([]geometry.Trace, []geometry.Compon
 		if err := geometry.ValidateColorStops(free.Stops); err != nil {
 			return nil, nil, fmt.Errorf("free trace %d: %w", i, err)
 		}
+		if !isFinite(free.WidthScale) || free.WidthScale < 0 {
+			return nil, nil, fmt.Errorf("free trace %d needs a positive width scale", i)
+		}
 		trace := geometry.Trace{HideTerminal: true, Color: free.Color, Stops: free.Stops, Dimming: free.Dimming}
+		if free.WidthScale != 0 && free.WidthScale != 1 {
+			trace.StrokeWidth = free.WidthScale * o.TraceStrokeWidth
+		}
 		for _, p := range free.Points {
 			if !isFinite(p.X) || !isFinite(p.Y) {
 				return nil, nil, fmt.Errorf("free trace %d has a point that is not finite", i)

@@ -130,6 +130,9 @@ type Trace struct {
 	// Stops holds the colors along the trace, in the order of their offsets. If it
 	// is not empty, the renderer ignores Color, FlatEnds, and EndCaps.
 	Stops []ColorStop
+	// StrokeWidth is the width of the trace. If it is zero, the trace has the
+	// TraceStrokeWidth of the scene.
+	StrokeWidth float64
 	// Dimming is how much of its light the trace lacks, from 0 to 1. Only
 	// RenderLight uses it.
 	Dimming float64
@@ -624,6 +627,11 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 		if dimmed || trace.Color != "" {
 			style = "stroke:" + html.EscapeString(paint)
 		}
+		width := ""
+		if trace.StrokeWidth > 0 {
+			width = fmt.Sprintf("stroke-width:%dpx", userUnits(trace.StrokeWidth))
+			style = joinStyles(width, style)
+		}
 		if trace.Closed {
 			// A polygon repeats its first point implicitly.
 			drawPolygon(canvas, points[:len(points)-1], style)
@@ -633,7 +641,7 @@ func drawTraces(canvas *svgo.SVG, scene Scene, id, color, filterID string, trace
 			points = TrimEndpoint(points, scene.NodeRadius)
 		}
 		if len(trace.Stops) > 0 {
-			drawGradientTrace(canvas, scene, fmt.Sprintf("%s-gradient-%d", id, i), points, trace)
+			drawGradientTrace(canvas, scene, fmt.Sprintf("%s-gradient-%d", id, i), points, trace, width)
 			continue
 		}
 		if trace.FlatEnds {

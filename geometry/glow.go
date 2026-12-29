@@ -2,6 +2,7 @@ package geometry
 
 import (
 	"fmt"
+	"slices"
 
 	svgo "github.com/ajstarks/svgo"
 )
@@ -66,8 +67,15 @@ func drawCoredShapes(canvas *svgo.SVG, scene Scene, prefix, color string, layer 
 		spread := 2 * haloSpread * layer.GlowBlurRadius
 		wide.TraceStrokeWidth += spread
 		wide.ComponentStrokeWidth += spread
+		halo := layer
+		halo.Traces = slices.Clone(layer.Traces)
+		for i := range halo.Traces {
+			if halo.Traces[i].StrokeWidth > 0 {
+				halo.Traces[i].StrokeWidth += spread
+			}
+		}
 		canvas.Group(fmt.Sprintf(`id="%shalo"`, prefix), fmt.Sprintf(`filter="url(#%s)"`, prefix+glowFilterID))
-		draw(wide, prefix+"halo-", color, layer)
+		draw(wide, prefix+"halo-", color, halo)
 		canvas.Gend()
 	}
 	draw(scene, prefix, color, layer)
@@ -91,6 +99,7 @@ func coreOf(scene Scene, layer Layer) (Scene, Layer) {
 		// core does not reach.
 		trace.EndCaps = nil
 		trace.Color, trace.Stops = "", nil
+		trace.StrokeWidth *= coreScale
 		core.Traces[i] = trace
 	}
 	core.Components = make([]Component, len(layer.Components))
