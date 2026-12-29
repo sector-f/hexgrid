@@ -12,6 +12,7 @@ import (
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/generators/console"
 	"github.com/sector-f/hexgrid/generators/genopts"
+	"github.com/sector-f/hexgrid/generators/hardware"
 	"github.com/sector-f/hexgrid/generators/landscape"
 	"github.com/sector-f/hexgrid/generators/motherboard"
 	"github.com/sector-f/hexgrid/generators/void"
@@ -33,6 +34,11 @@ func TestOpenReproducesEveryGenerator(t *testing.T) {
 		o.Width, o.Height, o.Seed = 5, 4, &seed
 		o.WorldWidth, o.WorldHeight = 12, 12
 		return landscape.GenerateScene(t.Context(), o)
+	}
+	scenes["hardware"] = func() (hexgrid.Scene, error) {
+		o := hardware.DefaultOptions()
+		o.Seed, o.Image = &seed, hardware.ImageProcessor
+		return hardware.GenerateScene(t.Context(), o)
 	}
 	scenes["void"] = func() (hexgrid.Scene, error) {
 		o := void.DefaultOptions()
@@ -156,7 +162,7 @@ func TestOpenRestoresLight(t *testing.T) {
 			if again := postJSON[generateResponse](t, "/api/"+name+"/generate", string(opened.Settings)); again.SVG != saved.SVG {
 				t.Error("the opened settings generate a different SVG")
 			}
-			if name != "void" {
+			if name != "void" && name != "hardware" {
 				// The editor accepts the same metadata.
 				postJSON[editorImportResponse](t, "/api/editor/import", string(encoded))
 			}

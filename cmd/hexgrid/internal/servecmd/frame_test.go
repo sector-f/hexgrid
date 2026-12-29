@@ -151,7 +151,7 @@ func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
 		t.Skip("comparing the output of every generator gains nothing from the race detector, which makes it very slow")
 	}
 	for _, generator := range []string{
-		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "hive", "kowloon", "landscape",
+		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "hardware", "hive", "kowloon", "landscape",
 		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus", "void",
 	} {
 		t.Run(generator, func(t *testing.T) {
@@ -185,7 +185,7 @@ func TestEveryGeneratorDescribesItsFrame(t *testing.T) {
 			if !strings.Contains(generated.SVG, `id="wear-mask"`) {
 				t.Error("the image has no wear")
 			}
-			if generator == "landscape" || generator == "void" {
+			if generator == "landscape" || generator == "void" || generator == "hardware" {
 				return // The editor cannot open these designs.
 			}
 

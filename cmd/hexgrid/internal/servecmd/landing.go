@@ -61,6 +61,7 @@ var generatorCategories = []generatorCategory{
 		{Name: "breakout", Title: "Breakout", Color: "#ff5c8a", Screen: true, Description: "Bundles of traces leave a few large chips and branch until they reach hundreds of pads."},
 		{Name: "console", Title: "Console", Color: "#ffb02e", Screen: true, Description: "Ribbons of traces wire together the meters, scopes, and radar displays of an unknown machine."},
 		{Name: "stack", Title: "Stack", Color: "#a48bff", Screen: true, Description: "An exploded view shows the circuit layers of a machine and the glowing links between them."},
+		{Name: "hardware", Title: "Hardware", Color: "#cdb284", Screen: true, Description: "Lit displays show one large image together on a wall of art deco panels."},
 	}},
 	{Label: "Infrastructure", Generators: []generatorPage{
 		{Name: "district", Title: "District", Color: "#e0399a", Screen: true, Description: "Every district on this city map gets a street grid, a central hub, an industrial zone, or a park."},

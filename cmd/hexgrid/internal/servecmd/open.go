@@ -20,6 +20,7 @@ import (
 	"github.com/sector-f/hexgrid/generators/district"
 	"github.com/sector-f/hexgrid/generators/drainage"
 	"github.com/sector-f/hexgrid/generators/fault"
+	"github.com/sector-f/hexgrid/generators/hardware"
 	"github.com/sector-f/hexgrid/generators/hive"
 	"github.com/sector-f/hexgrid/generators/kowloon"
 	"github.com/sector-f/hexgrid/generators/landscape"
@@ -61,6 +62,7 @@ var settingsReaders = map[string]settingsReader{
 	"motherboard": settingsReaderFor("motherboard", motherboard.OptionsFromMetadata, motherboard.ErrAlgorithmVersionMismatch, newMotherboardRequest),
 	"pcb":         settingsReaderFor("pcb", pcb.OptionsFromMetadata, pcb.ErrAlgorithmVersionMismatch, newPCBRequest),
 	"rupture":     settingsReaderFor("rupture", rupture.OptionsFromMetadata, rupture.ErrAlgorithmVersionMismatch, newRuptureRequest),
+	"hardware":    settingsReaderFor("hardware", hardware.OptionsFromMetadata, hardware.ErrAlgorithmVersionMismatch, newHardwareRequest),
 	"void":        settingsReaderFor("void", void.OptionsFromMetadata, void.ErrAlgorithmVersionMismatch, newVoidRequest),
 	"containment": settingsReaderFor("containment", containment.OptionsFromMetadata, containment.ErrAlgorithmVersionMismatch, newContainmentRequest),
 	"collision":   settingsReaderFor("collision", collision.OptionsFromMetadata, collision.ErrAlgorithmVersionMismatch, newCollisionRequest),

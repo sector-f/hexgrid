@@ -1,0 +1,228 @@
+package hardware
+
+import (
+	"context"
+	"errors"
+	"math"
+	"testing"
+
+	"github.com/sector-f/hexgrid"
+	"github.com/sector-f/hexgrid/internal/svgtest"
+)
+
+// smallOptions returns options for a canvas that keeps the tests short.
+func smallOptions() Options {
+	o := DefaultOptions()
+	o.Width, o.Height = 9, 6
+	return o
+}
+
+// draw returns the picture of a seed.
+func draw(t *testing.T, seed int64, configure func(*Options)) *picture {
+	t.Helper()
+	o := smallOptions()
+	o.Seed = &seed
+	configure(&o)
+	o, err := normalizeOptions(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := newPicture(t.Context(), o)
+	if err != nil {
+		t.Fatalf("seed %d: %v", seed, err)
+	}
+	return p
+}
+
+func TestGenerateIsDeterministic(t *testing.T) {
+	opts := smallOptions()
+	opts.Seed = new(int64(7))
+	first, err := Generate(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svgtest.CheckWellFormed(t, first)
+	second, err := Generate(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first != second {
+		t.Error("two generations with the same seed produced different SVGs")
+	}
+}
+
+func TestMetadataReproducesSVG(t *testing.T) {
+	opts := smallOptions()
+	opts.AccentGlow = true
+	opts.Image = ImageProcessor
+
+	svg, err := Generate(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opts.Seed != nil {
+		t.Fatal("Generate() set the seed of the caller's options")
+	}
+	metadata, err := hexgrid.ReadGenerationMetadata([]byte(svg))
+	if err != nil {
+		t.Fatal(err)
+	}
+	recorded, err := OptionsFromMetadata(metadata)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if recorded.Seed == nil || *recorded.Seed != metadata.Seed {
+		t.Fatalf("recorded seed = %v, want %d", recorded.Seed, metadata.Seed)
+	}
+	again, err := Generate(recorded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again != svg {
+		t.Error("the recorded options do not reproduce the SVG")
+	}
+}
+
+func TestOptionsFromMetadataRejectsMismatches(t *testing.T) {
+	metadata := hexgrid.GenerationMetadata{
+		Generator:        "hardware",
+		AlgorithmVersion: AlgorithmVersion + 1,
+		Options:          []byte(`{"Width":12}`),
+	}
+	options, err := OptionsFromMetadata(metadata)
+	if !errors.Is(err, ErrAlgorithmVersionMismatch) {
+		t.Errorf("error for a newer version = %v, want ErrAlgorithmVersionMismatch", err)
+	}
+	if options.Width != 12 {
+		t.Errorf("width for a newer version = %g, want the decoded value 12", options.Width)
+	}
+
+	metadata.Generator = "pcb"
+	if _, err := OptionsFromMetadata(metadata); err == nil || errors.Is(err, ErrAlgorithmVersionMismatch) {
+		t.Errorf("error for a different generator = %v, want a different error", err)
+	}
+}
+
+func TestGenerateContextStopsWhenCancelled(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := GenerateContext(ctx, smallOptions()); !errors.Is(err, context.Canceled) {
+		t.Errorf("error = %v, want one that wraps context.Canceled", err)
+	}
+}
+
+func TestValidateRejectsInvalidOptions(t *testing.T) {
+	tests := []struct {
+		name      string
+		configure func(*Options)
+	}{
+		{"empty base color", func(o *Options) { o.BaseColor = " " }},
+		{"unknown fourth color", func(o *Options) { o.FourthColor = "cat" }},
+		{"unknown background", func(o *Options) { o.Background = "cat" }},
+		{"zero width", func(o *Options) { o.Width = 0 }},
+		{"unknown image", func(o *Options) { o.Image = "cat" }},
+		{"no panel size", func(o *Options) { o.PanelSize = 0 }},
+		{"unknown panel size", func(o *Options) { o.PanelSize = math.NaN() }},
+		{"infinite panel size", func(o *Options) { o.PanelSize = math.Inf(1) }},
+		{"too many lit panels", func(o *Options) { o.Lit = 1.1 }},
+		{"negative image share", func(o *Options) { o.ImageShare = -0.1 }},
+		{"unknown strength of the metal", func(o *Options) { o.Metal = math.NaN() }},
+		{"light above one", func(o *Options) { o.Light.Displays = 1.5 }},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			opts := smallOptions()
+			test.configure(&opts)
+			if err := opts.Validate(); err == nil {
+				t.Error("Validate() returned no error")
+			}
+			if _, err := Generate(opts); err == nil {
+				t.Error("Generate() returned no error")
+			}
+		})
+	}
+}
+
+// TestLinesStayInTheirPanels checks that no line crosses the border between two panels.
+func TestLinesStayInTheirPanels(t *testing.T) {
+	for _, orientation := range []string{"pointy", "flat"} {
+		for _, image := range []string{ImageNone, ImageSignal, ImageProcessor} {
+			p := draw(t, 3, func(o *Options) { o.Orientation, o.Image, o.Lit = orientation, image, 0.6 })
+			inches := func(at point) point { return mul(at, p.o.Pitch) }
+			for _, layer := range []hexgrid.Layer{p.metal, p.displays} {
+				for _, trace := range layer.FreeTraces {
+					first := p.wall.at(inches(trace.Points[0]))
+					for i, at := range trace.Points[1:] {
+						at, before := inches(at), inches(trace.Points[i])
+						if got := p.wall.at(between(before, at, 0.5)); got != first || p.wall.at(at) != first {
+							t.Fatalf("%s, %s: a line from %v to %v leaves the panel %v", orientation, image, before, at, first)
+						}
+					}
+				}
+				for _, c := range layer.FreeComponents {
+					if _, ok := p.find(p.wall.at(inches(c.Center))); !ok {
+						t.Fatalf("%s, %s: the dot at %v is in no panel", orientation, image, c.Center)
+					}
+				}
+			}
+		}
+	}
+}
+
+// find returns the panel of a slot.
+func (p *picture) find(s slot) (*panel, bool) {
+	for _, panel := range p.panels {
+		if panel.slot == s {
+			return panel, true
+		}
+	}
+	return nil, false
+}
+
+// TestPanelsShowTheImage checks which panels are lit and which of them show the image.
+func TestPanelsShowTheImage(t *testing.T) {
+	count := func(p *picture) (lit, parts int) {
+		for _, panel := range p.panels {
+			if panel.lit {
+				lit++
+			}
+			if panel.part {
+				parts++
+			}
+		}
+		return lit, parts
+	}
+	for seed := range int64(5) {
+		p := draw(t, seed, func(o *Options) { o.Lit, o.ImageShare = 0, 0 })
+		if focus, ok := p.find(slot{}); !ok || !focus.part {
+			t.Errorf("seed %d: the panel in the middle does not show the image", seed)
+		}
+		if lit, parts := count(p); lit != parts || lit == len(p.panels) {
+			t.Errorf("seed %d: %d of %d panels are lit, and %d show the image", seed, lit, len(p.panels), parts)
+		}
+
+		p = draw(t, seed, func(o *Options) { o.Image, o.Lit = ImageNone, 0 })
+		if lit, _ := count(p); lit != 0 || len(p.displays.FreeTraces) != 0 {
+			t.Errorf("seed %d: %d panels are lit, want none", seed, lit)
+		}
+		p = draw(t, seed, func(o *Options) { o.Lit, o.ImageShare = 1, 1 })
+		if _, parts := count(p); parts != len(p.panels) {
+			t.Errorf("seed %d: %d of %d panels show the image, want all", seed, parts, len(p.panels))
+		}
+	}
+}
+
+// TestPanelsOfEverySize checks sizes that are far from the default one.
+func TestPanelsOfEverySize(t *testing.T) {
+	for _, size := range []float64{0.4, 9, 60} {
+		for _, image := range []string{ImageSignal, ImageProcessor} {
+			opts := smallOptions()
+			opts.PanelSize, opts.Image, opts.Seed = size, image, new(int64(1))
+			svg, err := Generate(opts)
+			if err != nil {
+				t.Fatalf("%s with panels of %g inches: %v", image, size, err)
+			}
+			svgtest.CheckWellFormed(t, svg)
+		}
+	}
+}
