@@ -67,9 +67,13 @@ type Options struct {
 
 	// Glow is the strength of the light around the lit parts.
 	Glow float64
-	// Spill is the share of the wide glow that reaches the areas that give off no
-	// light, from 0 to 1.
-	Spill float64
+	// GlowReach is how far the glow spreads. A lower value keeps it closer to the lit parts.
+	GlowReach float64
+	// GlowSaturation makes the glow more colorful than the parts that give it off.
+	GlowSaturation float64
+	// BlackDepth is how much the faint parts of the glow darken, which keeps the empty
+	// areas black.
+	BlackDepth float64
 	// Lines is the extra light of thin lines, which would otherwise look weak
 	// beside the lamps.
 	Lines float64
@@ -116,8 +120,9 @@ func DefaultOptions() Options {
 		Seed:               1,
 		ScanLinePitch:      0.033,
 		Blur:               0.003,
-		Glow:               1.25,
-		Spill:              0.55,
+		Glow:               0.6,
+		GlowReach:          0.6,
+		BlackDepth:         2,
 		Lines:              0.9,
 		LineSize:           0.125,
 		Exposure:           1,
@@ -145,7 +150,9 @@ func (o Options) Validate() error {
 		{"scan line pitch", o.ScanLinePitch, 10},
 		{"blur", o.Blur, 0.5},
 		{"glow", o.Glow, 100},
-		{"spill", o.Spill, 1},
+		{"glow reach", o.GlowReach, 100},
+		{"glow saturation", o.GlowSaturation, 100},
+		{"black depth", o.BlackDepth, 100},
 		{"lines", o.Lines, 100},
 		{"line size", o.LineSize, 100},
 		{"exposure", o.Exposure, 100},
@@ -177,17 +184,26 @@ var linear = func() (table [256]float32) {
 	return table
 }()
 
-// encoded holds the 8-bit color value for the square of i/(len(encoded)-1). The
-// squares put more entries where the eye sees more shades.
-var encoded = func() (table [8192]uint8) {
+// encoded holds the color value from 0 to 255 for the square of i/(len(encoded)-1), before
+// rounding. The squares put more entries where the eye sees more shades.
+var encoded = func() (table [8192]float32) {
 	for i := range table {
-		table[i] = uint8(255*math.Pow(float64(i)/float64(len(table)-1), 2/2.2) + 0.5)
+		table[i] = float32(255 * math.Pow(float64(i)/float64(len(table)-1), 2/2.2))
 	}
 	return table
 }()
 
-func encode(v float32) uint8 {
-	return encoded[int(float32(math.Sqrt(float64(min(max(v, 0), 1))))*float32(len(encoded)-1)+0.5)]
+// encode returns the 8-bit color value of an amount of light. It adds a little noise before
+// it rounds the value. Without the noise, a dark gradient has visible bands, because it has
+// only a few values.
+func encode(v float32, noise *rand.Rand) uint8 {
+	// The noise of black pixels has no gradient to hide.
+	change := noise.Float32() - noise.Float32()
+	if v <= 0 {
+		return 0
+	}
+	value := encoded[int(float32(math.Sqrt(float64(min(v, 1))))*float32(len(encoded)-1)+0.5)]
+	return uint8(min(max(value+change+0.5, 0), 255))
 }
 
 // smooth rises from 0 at a to 1 at b without corners.
@@ -389,19 +405,6 @@ func (r *renderer) surround() *Surroundings {
 		return 1.75 * exposure * (1 + uneven*0.75*(smooth(v, 0.05, 0.95)-0.5))
 	})
 
-	// panel is 1 in the areas that give off light. The blur bridges the gaps in
-	// broken tiles.
-	panel := newPlane(w, h)
-	adjust(panel, func(i int, _ float32) float32 {
-		if coarseBrightness.pix[i] > 0.0001 {
-			return 1
-		}
-		return 0
-	})
-	s.panel = adjust(r.wide(panel, 30), func(_ int, v float32) float32 { return smooth(v, 0.2, 0.42) })
-	for c := range 3 {
-		s.haze[c] = adjust(r.wide(coarseLight[c], 80), func(i int, v float32) float32 { return 0.1 * v * s.panel.pix[i] })
-	}
 	s.bulb = r.wide(coarseBrightness, 26)
 	s.large = r.largeShapes()
 	return s
@@ -503,10 +506,6 @@ func (r *renderer) emit() {
 		r.around = r.surround()
 	}
 	gain, bulb := r.fine(r.around.gain), r.fine(r.around.bulb)
-	var haze [3]source
-	for c := range 3 {
-		haze[c] = r.fine(r.around.haze[c])
-	}
 
 	// A lamp is a solid area of light, so it stays bright if it is blurred. A line
 	// does not.
@@ -552,7 +551,7 @@ func (r *renderer) emit() {
 	}
 	r.scratch = newPlane(r.w, r.h)
 	r.rows(r.h, func() func(int) {
-		bright, near, bulbs, gains, hazes := r.line(), r.line(), r.line(), r.line(), r.line()
+		bright, near, bulbs, gains := r.line(), r.line(), r.line(), r.line()
 		return func(y int) {
 			brightness(y, bright)
 			nearLamps(y, near)
@@ -565,35 +564,20 @@ func (r *renderer) emit() {
 			for c := range 3 {
 				dst := r.picture[c].row(y)
 				r.light[c](y, dst)
-				haze[c](y, hazes)
 				for x, v := range dst {
-					dst[x] = (v*bright[x] + hazes[x]) * gains[x]
+					dst[x] = v * bright[x] * gains[x]
 				}
 			}
 		}
 	})
 
 	// The glow depends only on the light up to here.
-	glow, spill := float32(r.o.Glow), float32(r.o.Spill)
 	for c := range 3 {
-		src := enlarge(r.picture[c], 1)
-		near := r.blur(r.w, r.h, src, 8*r.scale)
-		r.near[c] = func(y int, dst []float32) {
-			near(y, dst)
-			for x := range dst {
-				dst[x] *= 0.32 * glow
-			}
+		r.near[c] = r.nearGlow(c)
+		if first {
+			r.around.far[c] = r.farGlow(c)
 		}
-		if !first {
-			continue
-		}
-		light := r.coarsely(src)
-		wider := r.wide(light, 110)
-		r.around.far[c] = adjust(r.wide(light, 32), func(i int, v float32) float32 {
-			return (0.34*v + 0.2*wider.pix[i]) * (spill + (1-spill)*r.around.panel.pix[i]) * glow
-		})
 	}
-	r.around.panel = nil
 
 	// The lines and the middles of the lamps are so bright that the photo shows
 	// them almost white. The parts reflect the room as far as they give off less light
@@ -628,6 +612,67 @@ func (r *renderer) emit() {
 			}
 		}
 	})
+}
+
+// The glow is a sum of blurs, each of which is twice as wide as the one before. Together
+// they are bright beside the lit parts, and they fade out over a long distance without a
+// visible end. The narrow blurs need the full resolution.
+var (
+	nearBlurs = [...]float64{4, 8}
+	farBlurs  = [...]float64{16, 32, 64, 128, 256}
+)
+
+// glowStrength returns the strength of the blur number i of the glow, counted from the
+// narrowest one.
+func (r *renderer) glowStrength(i int) float32 {
+	return float32(0.5 * r.o.Glow * math.Pow(r.o.GlowReach, float64(i)))
+}
+
+// nearGlow returns the glow close to the lit parts for one color channel.
+func (r *renderer) nearGlow(c int) source {
+	var blurs [len(nearBlurs)]source
+	for i, sigma := range nearBlurs {
+		blurs[i] = r.blur(r.w, r.h, r.glowing(c), sigma*r.scale)
+	}
+	return func(y int, dst []float32) {
+		blurred := make([]float32, len(dst))
+		clear(dst)
+		for i, blur := range blurs {
+			blur(y, blurred)
+			strength := r.glowStrength(i)
+			for x, v := range blurred {
+				dst[x] += strength * v
+			}
+		}
+	}
+}
+
+// farGlow returns a coarse picture of the wide glow for one color channel.
+func (r *renderer) farGlow(c int) *plane {
+	light := r.coarsely(r.glowing(c))
+	sum := newPlane(light.w, light.h)
+	for i, sigma := range farBlurs {
+		blurred, strength := r.wide(light, sigma), r.glowStrength(len(nearBlurs)+i)
+		adjust(sum, func(at int, v float32) float32 { return v + strength*blurred.pix[at] })
+	}
+	return sum
+}
+
+// glowing returns a source for the light of one color channel that makes the parts glow.
+func (r *renderer) glowing(c int) source {
+	if r.o.GlowSaturation == 0 {
+		return enlarge(r.picture[c], 1)
+	}
+	return func(y int, dst []float32) {
+		red, green, blue := r.picture[0].row(y), r.picture[1].row(y), r.picture[2].row(y)
+		for x, v := range r.picture[c].row(y) {
+			// The strongest channel stays the same, and the others get weaker.
+			if peak := max(red[x], green[x], blue[x]); v < peak {
+				v *= float32(math.Pow(float64(v/peak), r.o.GlowSaturation))
+			}
+			dst[x] = v
+		}
+	}
 }
 
 // line returns a buffer for one row of the picture.
@@ -696,6 +741,8 @@ func (r *renderer) photograph() *image.RGBA {
 		}
 	})
 	grain := enlarge(grains, size)
+	// Glow that is weaker than black loses more than half of its light.
+	black := 0.02 * float32(r.o.BlackDepth)
 
 	// The glass shows a second, faint picture beside the first.
 	ghosts := r.ghosts()
@@ -704,7 +751,8 @@ func (r *renderer) photograph() *image.RGBA {
 		clears, rooms, dusts, noise, far := r.line(), r.line(), r.line(), r.line(), r.line()
 		out := [3][]float32{r.line(), r.line(), r.line()}
 		return func(y int) {
-			if at := y + r.area.Min.Y; at < r.bounds.Min.Y || at >= r.bounds.Max.Y {
+			at := y + r.area.Min.Y
+			if at < r.bounds.Min.Y || at >= r.bounds.Max.Y {
 				return
 			}
 			clearRow(y, clears)
@@ -714,9 +762,20 @@ func (r *renderer) photograph() *image.RGBA {
 			for c, dst := range out {
 				r.near[c](y, dst)
 				farRows[c](y, far)
+				for x, v := range far {
+					dst[x] += v
+				}
+			}
+			if black > 0 {
+				for x := range r.w {
+					peak := max(out[0][x], out[1][x], out[2][x], 0)
+					k := peak / (peak + black)
+					out[0][x], out[1][x], out[2][x] = out[0][x]*k, out[1][x]*k, out[2][x]*k
+				}
+			}
+			for c, dst := range out {
 				picture := r.picture[c].row(y)
-				for x, near := range dst {
-					glow := near + far[x]
+				for x, glow := range dst {
 					mark := grime * float32(scratches[y*r.w+x]) / 255
 					dst[x] = (picture[x]+glow)*clears[x] + mark*(0.38*glow+0.004) + rooms[x]*roomColor[c] + dusts[x]*dustColor[c]
 				}
@@ -735,10 +794,15 @@ func (r *renderer) photograph() *image.RGBA {
 				}
 			}
 			row := result.Pix[y*result.Stride:][:4*r.w]
+			// The noise is the same for every seed, because it should be invisible.
+			rounding := rand.New(rand.NewPCG(0, roundingStream+uint64(at)<<8))
+			for range 2 * 3 * r.area.Min.X {
+				rounding.Float32()
+			}
 			for x := range r.w {
 				red, green, blue := develop(out[0][x], out[1][x], out[2][x])
 				k, base := 1+0.05*strength*noise[x], 0.0007*strength*noise[x]
-				row[4*x], row[4*x+1], row[4*x+2], row[4*x+3] = encode(red*k+base), encode(green*k+base), encode(blue*k+base), 255
+				row[4*x], row[4*x+1], row[4*x+2], row[4*x+3] = encode(red*k+base, rounding), encode(green*k+base, rounding), encode(blue*k+base, rounding), 255
 			}
 		}
 	})

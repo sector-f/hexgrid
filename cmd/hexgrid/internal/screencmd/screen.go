@@ -38,7 +38,9 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 	flags.Float64Var(&o.Blur, "blur", o.Blur, "Blur of the whole picture.")
 
 	flags.Float64Var(&o.Glow, "glow", o.Glow, "Strength of the light around the lit parts.")
-	flags.Float64Var(&o.Spill, "spill", o.Spill, "Share of the wide glow that reaches the areas that give off no light, from 0 to 1.")
+	flags.Float64Var(&o.GlowReach, "glow-reach", o.GlowReach, "How far the glow spreads. A lower value keeps it closer to the lit parts.")
+	flags.Float64Var(&o.GlowSaturation, "glow-saturation", o.GlowSaturation, "How much more colorful the glow is than the lit parts.")
+	flags.Float64Var(&o.BlackDepth, "black-depth", o.BlackDepth, "How much the faint parts of the glow darken, which keeps the empty areas black.")
 	flags.Float64Var(&o.Lines, "lines", o.Lines, "Extra light of thin lines, which would otherwise look weak beside the lamps.")
 	flags.Float64Var(&o.LineSize, "line-size", o.LineSize, "Size of the largest solid hexagon that looks like a line, which is almost white, from its center to a corner. Larger shapes keep their color.")
 	flags.BoolVar(&o.AllLines, "all-lines", o.AllLines, "Make every solid shape look like a line, whatever its size. --line-size then has no effect.")

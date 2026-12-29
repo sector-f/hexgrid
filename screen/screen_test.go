@@ -93,7 +93,8 @@ func TestSettings(t *testing.T) {
 		brighter bool
 	}{
 		"glow":          {func(o *Options) { o.Glow = 0 }, 0.85, 1, false},
-		"spill":         {func(o *Options) { o.Spill = 0 }, 1.2, 1, false},
+		"glow reach":    {func(o *Options) { o.GlowReach = 0.9 }, 1.2, 1, true},
+		"black depth":   {func(o *Options) { o.BlackDepth = 0 }, 1.2, 1, true},
 		"lines":         {func(o *Options) { o.Lines = 0 }, 1, 0.207, false},
 		"exposure up":   {func(o *Options) { o.Exposure = 3 }, 0.83, 1, true},
 		"exposure down": {func(o *Options) { o.Exposure = 0.2 }, 0.6, 1, false},
@@ -126,6 +127,56 @@ func TestSettings(t *testing.T) {
 		if slices.Equal(first.Pix, render(t, o).Pix) {
 			t.Errorf("%s ignores the seed", name)
 		}
+	}
+}
+
+// TestGlowSaturation checks that the setting makes the glow more colorful and that it does
+// not change the brightness of the glow.
+func TestGlowSaturation(t *testing.T) {
+	const dpi = 150
+	draws := func(saturation float64) color.RGBA {
+		o := plainOptions(dpi)
+		o.Ambient, o.Reflection, o.GlowSaturation = 0, 0, saturation
+		return pixel(render(t, o), dpi, 0.83, 1)
+	}
+	plain, colorful := draws(0), draws(1)
+	if colorful.R+5 >= plain.R {
+		t.Errorf("the glow changes from %v to %v, want less red", plain, colorful)
+	}
+	if d := brightnessOf(plain) - brightnessOf(colorful); max(d, -d) > 2 {
+		t.Errorf("the glow changes from %v to %v, want the same brightness", plain, colorful)
+	}
+}
+
+// TestGlowHasNoBands checks that the end of the glow has no visible steps. The averages of
+// small areas follow the light of the glow, even though each pixel has a whole value.
+func TestGlowHasNoBands(t *testing.T) {
+	const dpi, size = 300, 10
+	o := plainOptions(dpi)
+	o.Ambient, o.Reflection = 0, 0
+	picture := render(t, o)
+	average := func(x int) float64 {
+		var sum float64
+		for i := range size * size * 4 {
+			sum += float64(picture.RGBAAt(x+i%size, 280+i/size).B)
+		}
+		return sum / (size * size * 4)
+	}
+	// The glow of the lamp at the left gets weaker toward the right.
+	steps, between := 0, 0
+	last := average(330)
+	for x := 330 + size; x < 560; x += size {
+		v := average(x)
+		if v > last+0.15 || v < last-3 {
+			t.Errorf("the brightness changes from %.2f to %.2f at x = %d, want a slow fade", last, v, x)
+		}
+		if _, fraction := math.Modf(v); fraction > 0.1 && fraction < 0.9 {
+			between++
+		}
+		steps, last = steps+1, v
+	}
+	if between < steps/2 {
+		t.Errorf("%d of %d areas have an average between two values, want at least half", between, steps)
 	}
 }
 
@@ -359,16 +410,16 @@ func TestRenderErrors(t *testing.T) {
 
 func TestValidate(t *testing.T) {
 	for name, change := range map[string]func(o *Options){
-		"DPI of 0":      func(o *Options) { o.DPI = 0 },
-		"DPI of 100":    func(o *Options) { o.DPI = 100 },
-		"DPI of 675":    func(o *Options) { o.DPI = 675 },
-		"negative glow": func(o *Options) { o.Glow = -1 },
-		"NaN blur":      func(o *Options) { o.Blur = math.NaN() },
-		"size of 101":   func(o *Options) { o.LineSize = 101 },
-		"background 2":  func(o *Options) { o.Background = 2 },
-		"spill of 2":    func(o *Options) { o.Spill = 2 },
-		"angle of 361":  func(o *Options) { o.ReflectionAngle = 361 },
-		"narrow pitch":  func(o *Options) { o.ScanLines, o.ScanLinePitch = 0.5, 0.001 },
+		"DPI of 0":       func(o *Options) { o.DPI = 0 },
+		"DPI of 100":     func(o *Options) { o.DPI = 100 },
+		"DPI of 675":     func(o *Options) { o.DPI = 675 },
+		"negative glow":  func(o *Options) { o.Glow = -1 },
+		"NaN blur":       func(o *Options) { o.Blur = math.NaN() },
+		"size of 101":    func(o *Options) { o.LineSize = 101 },
+		"background 2":   func(o *Options) { o.Background = 2 },
+		"negative reach": func(o *Options) { o.GlowReach = -1 },
+		"angle of 361":   func(o *Options) { o.ReflectionAngle = 361 },
+		"narrow pitch":   func(o *Options) { o.ScanLines, o.ScanLinePitch = 0.5, 0.001 },
 	} {
 		o := DefaultOptions()
 		change(&o)

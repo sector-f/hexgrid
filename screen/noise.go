@@ -15,6 +15,7 @@ const (
 	grimeStream
 	markStream
 	grainStream
+	roundingStream
 )
 
 // clouds returns random clouds with values from 0 to 1, which are 0.5 on average.

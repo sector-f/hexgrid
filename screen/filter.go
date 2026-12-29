@@ -150,6 +150,10 @@ func addPairs(dst, a, b []float32, k float32) {
 	}
 }
 
+// blurReach is how far a blur reaches, in standard deviations. The light that is left out
+// beyond that is too weak to leave a visible edge.
+const blurReach = 4
+
 // gauss blurs p in place. sigma is the standard deviation in pixels. The picture
 // continues past its edges as its mirror image. scratch has the size of p, and
 // gauss changes its contents.
@@ -158,7 +162,7 @@ func (s workspace) gauss(p, scratch *plane, sigma float64) {
 	if sigma < 0.15 {
 		return
 	}
-	r := int(3*sigma + 1)
+	r := int(blurReach*sigma + 1)
 	kernel, sum := make([]float32, r+1), 0.0
 	for i := range kernel {
 		v := math.Exp(-float64(i*i) / (2 * sigma * sigma))

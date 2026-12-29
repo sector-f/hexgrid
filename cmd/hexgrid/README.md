@@ -663,8 +663,10 @@ These flags set the light, the glass, and the camera:
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--glow` | `1.25` | Strength of the light around the lit parts. |
-| `--spill` | `0.55` | Share of the wide glow that reaches the areas that give off no light, such as the gaps between panels, from 0 to 1. |
+| `--glow` | `0.6` | Strength of the light around the lit parts. |
+| `--glow-reach` | `0.6` | How far the glow spreads. A lower value keeps it closer to the lit parts. |
+| `--glow-saturation` | `0` | How much more colorful the glow is than the lit parts. |
+| `--black-depth` | `2` | How much the faint parts of the glow darken, which keeps the empty areas black. |
 | `--lines` | `0.9` | Extra light of thin lines, which would otherwise look weak beside the lamps. |
 | `--line-size` | `0.125` | Size of the largest solid hexagon that looks like a line, from its center to a corner. Lines are almost white, and larger shapes keep their color. With 0, every solid shape keeps its color, and some small hexagons have darker centers. |
 | `--all-lines` | `false` | Makes every solid shape look like a line. `--line-size` then has no effect. |

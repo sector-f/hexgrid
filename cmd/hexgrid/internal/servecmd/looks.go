@@ -27,17 +27,17 @@ var screenLooks = func() []screenLook {
 		}),
 		look("crt", "Old CRT", "Strong scan lines, soft focus, and separated colors", func(o *screen.Options) {
 			o.ScanLines, o.ScanLinePitch, o.Aberration, o.Blur = 0.9, 0.04, 0.018, 0.007
-			o.Exposure, o.Glow, o.Spill, o.Uneven, o.Grain = 1.3, 1.7, 0.7, 1.4, 1.5
+			o.Exposure, o.Glow, o.GlowReach, o.Uneven, o.Grain = 1.3, 0.8, 0.7, 1.4, 1.5
 		}),
 		look("dirty", "Dirty glass", "Smudges, dust, and reflections of a bright room", func(o *screen.Options) {
 			o.Grime, o.Ambient, o.Reflection, o.ReflectionDistance = 2, 7, 3, 0.14
 		}),
 		look("overdrive", "Overdrive", "Much brighter picture with a stronger glow", func(o *screen.Options) {
-			o.Exposure, o.Glow, o.Spill, o.Lines = 1.8, 2, 0.85, 1.6
+			o.Exposure, o.Glow, o.GlowReach, o.Lines = 1.8, 1, 0.8, 1.6
 			o.Aberration = 0.006
 		}),
 		look("dying", "Dying tube", "Dim, blurry, and uneven picture", func(o *screen.Options) {
-			o.Exposure, o.Glow, o.Blur, o.Aberration = 0.55, 1, 0.012, 0.03
+			o.Exposure, o.Glow, o.Blur, o.Aberration = 0.55, 0.5, 0.012, 0.03
 			o.ScanLines, o.Uneven, o.Grain = 0.8, 2, 4
 		}),
 	}

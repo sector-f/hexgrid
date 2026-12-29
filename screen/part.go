@@ -17,10 +17,8 @@ type Surroundings struct {
 	// gain is how bright the screen is, bulb is the light around each point, and large is
 	// 1 on the shapes that are too large to look like lines.
 	gain, bulb, large *plane
-	// panel is 1 in the areas that give off light. Only emit uses it.
-	panel *plane
-	// haze is the faint light between the lit parts, and far is the wide glow.
-	haze, far [3]*plane
+	// far is the wide glow.
+	far [3]*plane
 	// clear is the share of the light that the glass lets through, room is the light of
 	// the room that it reflects, and dust is the dirt on it.
 	clear, room, dust *plane
@@ -28,7 +26,7 @@ type Surroundings struct {
 
 // Bytes returns the size of the surroundings in memory.
 func (s *Surroundings) Bytes() int {
-	const planes = 12
+	const planes = 9
 	return planes * 4 * len(s.gain.pix)
 }
 
@@ -48,14 +46,14 @@ func (s *Surroundings) Options() Options { return s.o }
 // Area returns the pixels of the pictures that RenderPart needs for a part. The area is larger than the part, because the light of a pixel reaches the
 // pixels around it.
 func (s *Surroundings) Area(p Part) image.Rectangle {
-	// These lengths are in pixels at 300 DPI. Each blur reaches 3 standard deviations,
+	// These lengths are in pixels at 300 DPI. Each blur reaches blurReach standard deviations,
 	// and the renderer computes it from blocks of up to 8 pixels at 600 DPI. The
 	// blurs of solid and rims in emit decide how bright a pixel is.
 	const block = 12
-	reach := 3*7 + 3*8 + 2*block
+	reach := blurReach*7 + blurReach*8 + 2*block
 	// The near glow follows. The faults of the tube move the light, too.
-	tube := (3*s.o.Blur+s.o.Aberration)*lengthsDPI + 4
-	margin := int(math.Ceil((float64(reach) + max(3*8+block, tube)) * float64(p.DPI) / lengthsDPI))
+	tube := (blurReach*s.o.Blur+s.o.Aberration)*lengthsDPI + 4
+	margin := int(math.Ceil((float64(reach) + max(blurReach*8+block, tube)) * float64(p.DPI) / lengthsDPI))
 
 	area := p.Bounds
 	if s.o.Reflection > 0 {

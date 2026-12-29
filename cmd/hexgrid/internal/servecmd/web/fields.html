@@ -246,14 +246,16 @@ accentGlowFields do not name what glows, because the title of their section does
         <div class="fields">
           {{template "numberField" (number "Screen.Exposure" "Exposure" 0 100 0.1 4)}}
           {{template "numberField" (number "Screen.Glow" "Glow" 0 100 0.05 2)}}
-          {{template "numberField" (number "Screen.Spill" "Spill" 0 1 0.05)}}
+          {{template "numberField" (number "Screen.GlowReach" "Glow reach" 0 100 0.05 1)}}
+          {{template "numberField" (number "Screen.GlowSaturation" "Glow saturation" 0 100 0.1 2)}}
+          {{template "numberField" (number "Screen.BlackDepth" "Black depth" 0 100 0.1 5)}}
           {{template "numberField" (number "Screen.Lines" "Extra light of thin lines" 0 100 0.1 4)}}
           <div class="field check-field"><input id="Screen.AllLines" name="Screen.AllLines" type="checkbox"><label for="Screen.AllLines">Draw every shape like a line</label></div>
           <div class="fields" data-needs="!Screen.AllLines">{{template "plainNumberField" (number "Screen.LineSize" "Largest shape to draw like a line (in)" 0 100 0.005)}}</div>
           {{template "numberField" (number "Screen.Uneven" "Unevenness" 0 2 0.1)}}
           {{template "plainNumberField" (number "Screen.Seed" "Pattern number" 0 1000000 1)}}
         </div>
-        <div class="hint">Shapes that the page draws like a line are almost white. If a shape has a spot in its middle, increase the size of the largest shape. Spill sets how much of the glow reaches the dark areas. Change the pattern number to move the uneven areas and the marks on the glass.</div>
+        <div class="hint">Shapes that the page draws like a line are almost white. If a shape has a spot in its middle, increase the size of the largest shape. If the empty areas look washed out, increase the black depth or reduce the glow reach. Change the pattern number to move the uneven areas and the marks on the glass.</div>
         </section>
 
         <section class="section">

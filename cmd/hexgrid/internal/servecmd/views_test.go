@@ -96,7 +96,7 @@ func TestViewErrors(t *testing.T) {
 		status int
 	}{
 		"view must be":       {viewRequest("photo", ""), http.StatusBadRequest},
-		"spill must be":      {viewRequest("screen", `, "Screen": {"Spill": 2}`), http.StatusBadRequest},
+		"grime must be":      {viewRequest("screen", `, "Screen": {"Grime": 3}`), http.StatusBadRequest},
 		"multiple of 75":     {viewRequest("screen", `, "Screen": {"DPI": 80}`), http.StatusBadRequest},
 		"unknown field":      {viewRequest("screen", `, "Screen": {"Dirt": 2}`), http.StatusBadRequest},
 		"edge light must be": {viewRequest("light", `, "Light": {"Edges": 2}`), http.StatusBadRequest},
