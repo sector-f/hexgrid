@@ -24,6 +24,9 @@ func toward(angle, distance float64) Point {
 	return Point{X: distance * cos, Y: distance * sin}
 }
 
+// cross is positive if b points clockwise from a on the canvas, and 0 if they are parallel.
+func cross(a, b Point) float64 { return a.X*b.Y - a.Y*b.X }
+
 func angleOf(p Point) float64 { return math.Atan2(p.Y, p.X) }
 
 // arc returns a line that follows a circle. Its corners are too close together to be visible.

@@ -164,12 +164,12 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 	order := rng.Perm(len(b.cells))
 	if t.bordered {
 		// A row of pads shows the edge of the empty area. They come first, in the order around the
-		// area, so that the distances between them are even.
-		var middle Point
-		for _, corner := range t.walls[0] {
-			middle = add(middle, times(corner, 1/float64(len(t.walls[0]))))
-		}
+		// area, so that the distances between them are even. The corners come before the others.
+		middle := middleOf(t.walls[0])
 		place := func(i int) float64 {
+			if t.isCorner(i) {
+				return math.Inf(-1)
+			}
 			if b.steps[i] == t.moat {
 				return angleOf(sub(b.at[i], middle))
 			}
@@ -195,7 +195,7 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 		if t.bordered {
 			// Pads right behind the row would blur it.
 			const clear = 2
-			if b.steps[i] == t.moat && len(b.exits(t, i)) == 0 || b.steps[i] > t.moat && b.steps[i] <= t.moat+clear {
+			if b.steps[i] == t.moat && !t.isCorner(i) && len(b.exits(t, i)) == 0 || b.steps[i] > t.moat && b.steps[i] <= t.moat+clear {
 				continue
 			}
 		}
@@ -206,7 +206,9 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 			room += int(sparse * smooth(noise.Fbm(b.at[i].X*scale, b.at[i].Y*scale, 3), -0.15, 0.35))
 		}
 		free := true
-		if room < 10 {
+		if t.isCorner(i) {
+			// Every corner has a pad, even if the area is small.
+		} else if room < 10 {
 			b.around(i, room, func(cell int) bool {
 				free = !taken[cell]
 				return free
@@ -222,9 +224,12 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 		}
 	}
 	if t.bordered {
-		// The other traces would close the ways to the row of pads.
+		// The other traces would close the ways to the row of pads, and above all to its corners.
 		for _, pad := range pads {
-			if b.steps[pad] == t.moat {
+			switch {
+			case t.isCorner(pad):
+				priority[pad] = math.Inf(1)
+			case b.steps[pad] == t.moat:
 				priority[pad] += (b.o.Width + b.o.Height) / b.o.Pitch
 			}
 		}
@@ -255,4 +260,53 @@ func (b *board) exits(t *thing, cell int) []int {
 		}
 	}
 	return exits
+}
+
+// findCorners finds the corners of the row of pads around the empty area, and the cells beside them.
+func (b *board) findCorners(t *thing) {
+	if !t.bordered || t.shape == ShapeCircle {
+		return
+	}
+	t.corners = map[int]Point{}
+	middle := middleOf(t.walls[0])
+	for _, corner := range t.walls[0] {
+		out := sub(corner, middle)
+		out = times(out, 1/apart(corner, middle))
+		at := add(corner, times(out, t.edge()))
+		if b.o.edgeDistance(at) < 0 {
+			continue
+		}
+		// The cell lies a bit farther out than the corner, so that the trace arrives from outside.
+		beside, closest := add(at, out), -1
+		for i, p := range b.at {
+			if b.steps[i] == t.moat && (closest < 0 || apart(p, beside) < apart(b.at[closest], beside)) {
+				closest = i
+			}
+		}
+		if closest >= 0 {
+			t.corners[closest] = at
+		}
+	}
+}
+
+// cornerExits returns the directions in which a trace can leave the cell beside a corner. They lead
+// away from the empty area.
+func (b *board) cornerExits(t *thing, cell int) []int {
+	out := sub(t.corners[cell], middleOf(t.walls[0]))
+	var exits []int
+	for d, step := range b.step {
+		if dot(step, out) > 0.45*apart(step, Point{})*apart(out, Point{}) {
+			exits = append(exits, d)
+		}
+	}
+	return exits
+}
+
+// middleOf returns the middle of the corners of a polygon.
+func middleOf(polygon []Point) Point {
+	var middle Point
+	for _, corner := range polygon {
+		middle = add(middle, times(corner, 1/float64(len(polygon))))
+	}
+	return middle
 }

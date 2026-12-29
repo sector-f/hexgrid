@@ -65,7 +65,7 @@ With `--drain-from edge`, the distance starts at the edge or the corner where th
 
 If the void is empty, only the ends of the traces show where it is. `--shape` chooses a rectangle, a square, a circle, a hexagon, or a triangle. `--ending` chooses how the traces end:
 
-- With `stop`, the default, they end at a row of pads around the shape.
+- With `stop`, the default, they end at a row of pads around the shape. If the traces come from all edges, there is also a pad at each corner.
 - With `cut`, the board runs through the area, and the generator then erases everything inside the shape.
 
 | `--ending stop` | `--ending cut` |

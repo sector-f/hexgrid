@@ -50,7 +50,8 @@ func (p *picture) route(ctx context.Context) error {
 			border++
 		}
 	}
-	order, err := p.orderBorder(ctx, pads, border)
+	corners := p.orderCorners(pads)
+	order, err := p.orderBorder(ctx, pads, corners, border)
 	if err != nil {
 		return err
 	}
@@ -58,22 +59,49 @@ func (p *picture) route(ctx context.Context) error {
 	if e := p.thing.eclipse; e != nil {
 		p.routeBreaches(r, e)
 	}
+	add := func(way []int, bundle int, ok bool) {
+		if ok {
+			p.wires = append(p.wires, p.board.newWire(way, 1, bundle, -1))
+		}
+	}
+	r.connectCorners(corners, add)
 	for _, pad := range append(order, pads[border:]...) {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return err
 		}
-		if way, bundle, ok := r.connectPad(pad); ok {
-			p.wires = append(p.wires, p.board.newWire(way, 1, bundle, -1))
-		}
+		add(r.connectPad(pad))
 	}
 	return nil
 }
 
+// orderCorners returns the pads at the corners of the void in an order in which the router can connect
+// all of them, if it finds one. They get in each other's way if the void is small.
+func (p *picture) orderCorners(pads []int) []int {
+	order := slices.Clone(pads[:len(p.thing.corners)])
+	for range order {
+		var connected, failed []int
+		next := 0
+		p.startRouter(pads).connectCorners(order, func(_ []int, _ int, ok bool) {
+			if ok {
+				connected = append(connected, order[next])
+			} else {
+				failed = append(failed, order[next])
+			}
+			next++
+		})
+		if len(failed) == 0 {
+			break
+		}
+		order = append(failed, connected...)
+	}
+	return order
+}
+
 // orderBorder returns the first pads, which form the row around the void, in the order in which
-// the router can connect the most of them. The row shows the shape of the void, so it should have
+// the router can connect the most of them. It leaves out the corners, which always come first. The row shows the shape of the void, so it should have
 // few gaps.
-func (p *picture) orderBorder(ctx context.Context, pads []int, border int) ([]int, error) {
-	order := slices.Clone(pads[:border])
+func (p *picture) orderBorder(ctx context.Context, pads, corners []int, border int) ([]int, error) {
+	order := slices.Clone(pads[len(corners):border])
 	best, fewest := order, border+1
 	const attempts = 12
 	for range attempts {
@@ -84,6 +112,7 @@ func (p *picture) orderBorder(ctx context.Context, pads []int, border int) ([]in
 			return nil, err
 		}
 		r := p.startRouter(pads)
+		r.connectCorners(corners, func([]int, int, bool) {})
 		var connected, failed []int
 		for _, pad := range order {
 			if _, _, ok := r.connectPad(pad); ok {
@@ -108,6 +137,23 @@ func (p *picture) startRouter(pads []int) *router {
 		r.close(pad)
 	}
 	return r
+}
+
+// cornerBundle is the largest number of traces in a bundle that leads to a corner of the void. The
+// traces of a wide bundle run far from its cells, so they can miss the corner.
+const cornerBundle = 7
+
+// connectCorners connects the pads at the corners of the void with the edge of the canvas. Each of them
+// has its own bundle, so that they do not get in each other's way. The other traces can join later.
+func (r *router) connectCorners(corners []int, connected func(way []int, bundle int, ok bool)) {
+	for _, pad := range corners {
+		connected(r.connect(pad, r.cornerExits(r.thing, pad), 1, 1))
+	}
+	if len(corners) > 0 {
+		for bundle := range r.limits {
+			r.limits[bundle] = min(cornerBundle, r.o.MaxBundle)
+		}
+	}
 }
 
 // connectPad connects one pad with the edge of the canvas.
@@ -179,7 +225,11 @@ func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 				for j, q := range traces[0].Points {
 					line[j] = p.o.fromCanvas(q)
 				}
-				lines[i] = append(lines[i], p.o.fromOutside(line))
+				line = p.o.fromOutside(line, sub(p.o.position(w.Path[0]), p.o.position(w.Start)))
+				if corner, ok := p.cornerOf(w); ok {
+					line = aimed(line, corner, p.arrivals(w))
+				}
+				lines[i] = append(lines[i], line)
 				traces = traces[1:]
 			}
 		}
@@ -187,6 +237,7 @@ func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 		if len(crowded) == 0 {
 			return lines, nil
 		}
+		p.keepCorners(crowded)
 		// The other traces of a bundle move when one disappears, so the layout starts again.
 		kept := p.wires[:0]
 		for i, w := range p.wires {
@@ -198,15 +249,51 @@ func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 	}
 }
 
-// fromOutside returns a line that starts outside of the canvas. The outer traces of a very wide
-// bundle can start inside, so the line goes back in a straight line from there.
-func (o Options) fromOutside(line []Point) []Point {
-	back := sub(line[0], line[1])
-	back = times(back, 1/apart(back, Point{}))
+// fromOutside returns a line that starts outside of the canvas with the given heading. The outer traces
+// of a very wide bundle can start inside, so the line goes back in a straight line from there.
+func (o Options) fromOutside(line []Point, heading Point) []Point {
+	back := times(heading, -1/apart(heading, Point{}))
+	if dot(sub(line[0], line[1]), back) < 0 {
+		// The first bend of a wide bundle can lie before the start of its inner traces.
+		line[0] = add(line[1], back)
+	}
 	for o.edgeDistance(line[0]) > -2*drawnBeyond {
 		line[0] = add(line[0], back)
 	}
 	return line
+}
+
+// keepCorners replaces the wires to the corners of the void in a set of crowded wires. It adds half of
+// the other traces of their bundles instead, because a wire runs closer to its cells in a thin bundle.
+// If a wire is alone, the bundle of another corner is in its way.
+func (p *picture) keepCorners(crowded map[int]bool) {
+	// others holds the other traces of each bundle that leads to a corner, and all holds those of all
+	// these bundles. The wires to the corners come first.
+	leads, others := map[int]bool{}, map[int][]int{}
+	var all []int
+	for i, w := range p.wires {
+		if _, ok := p.cornerOf(w); ok {
+			leads[w.bundle] = true
+		} else if leads[w.bundle] {
+			others[w.bundle] = append(others[w.bundle], i)
+			all = append(all, i)
+		}
+	}
+	for i, w := range p.wires {
+		if _, ok := p.cornerOf(w); !ok || !crowded[i] {
+			continue
+		}
+		others := others[w.bundle]
+		if len(others) == 0 {
+			others = all
+		}
+		if len(others) > 0 {
+			delete(crowded, i)
+			for _, j := range others[len(others)/2:] {
+				crowded[j] = true
+			}
+		}
+	}
 }
 
 // wiring returns a scene with the wires as traces on the lattice.
@@ -312,16 +399,25 @@ func (p *picture) crowded(lines [][][]Point) map[int]bool {
 	all, room := segmentsOf(lines), p.o.padRoom()
 	closest := 0.9 * p.o.TraceSpacing / p.o.Pitch
 	crowded := map[int]bool{}
-	var row []Point
+	var row, corners []Point
 	for i, w := range p.wires {
+		corner, isCorner := p.cornerOf(w)
 		if w.breach < 0 {
 			pad := lines[i][0][len(lines[i][0])-1]
-			crowded[i] = all.anyNear(pad, func(s segment) bool { return s.wire != i && toSegment(pad, s.a, s.b) < room })
+			crowded[i] = all.anyNear(pad, func(s segment) bool {
+				// The pads at the corners stay, and the later traces beside them disappear.
+				return s.wire != i && (!isCorner || s.wire < i) && toSegment(pad, s.a, s.b) < room
+			})
 		}
+		crowded[i] = crowded[i] || isCorner && !p.reaches(lines[i][0], corner) || slices.ContainsFunc(corners, func(other Point) bool {
+			return slices.ContainsFunc(lines[i], func(line []Point) bool { return toLine(other, line) < room })
+		})
 		crowded[i] = crowded[i] || slices.ContainsFunc(lines[i], func(line []Point) bool {
 			return turnsBack(line) || all.touches(line, i, closest, crowded)
 		})
-		if !crowded[i] && p.isBorder(w) {
+		if !crowded[i] && isCorner {
+			row, corners = append(row, corner), append(corners, corner)
+		} else if !crowded[i] && p.isBorder(w) {
 			// The row of pads is even, although the traces run beside their cells.
 			at, ok := p.meetsEdge(lines[i][0])
 			crowded[i] = !ok || slices.ContainsFunc(row, func(other Point) bool { return apart(at, other) < 0.5*float64(p.o.PadSpacing) })

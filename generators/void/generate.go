@@ -101,6 +101,7 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	p.board = newBoard(o)
 	p.thing = p.newThing(stageRand(*o.Seed, stageThing))
 	p.board.measure(p.thing)
+	p.board.findCorners(p.thing)
 	if p.thing.kind == KindFull && o.Drain > 0 && o.DrainFrom == DrainFromVoid {
 		genopts.Notify(ctx, "There is no void, so the traces keep their power. To let them lose it far from the edge, choose the edge as the start of the power failure.")
 	}

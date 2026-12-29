@@ -18,6 +18,9 @@ type thing struct {
 	moat int
 	// bordered puts a row of pads along the edge of the empty area.
 	bordered bool
+	// corners holds the corners of that row. The index is the cell beside the corner, where the trace
+	// to its pad ends.
+	corners map[int]Point
 	// overlaid lays out the board as if there were no thing. The thing then breaks the traces that
 	// it touches.
 	overlaid bool
@@ -59,6 +62,12 @@ func (t *thing) edge() float64 {
 		return 0
 	}
 	return math.Sqrt(3) / 2 * float64(t.moat-1)
+}
+
+// isCorner reports whether the pad of a cell stands at a corner of the row around the empty area.
+func (t *thing) isCorner(cell int) bool {
+	_, ok := t.corners[cell]
+	return ok
 }
 
 // lineRoom is the room beside the lines of the thing that no trace can enter.

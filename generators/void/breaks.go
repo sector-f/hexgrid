@@ -50,7 +50,8 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 	var parts []part
 	for i, w := range p.wires {
 		for _, line := range lines[i] {
-			if p.isBorder(w) {
+			_, isCorner := p.cornerOf(w)
+			if p.isBorder(w) && !isCorner {
 				// The cells beside the edge do not lie in a straight line, but the edge does.
 				line = extended(line)
 			}
@@ -64,6 +65,9 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 			case w.breach >= 0:
 				// These lines cross the moat, and the eclipse continues them.
 				own = p.thing.split(line, 0)
+			case isCorner:
+				// The line already ends exactly at the corner.
+				own = []part{{line: line, brokenLast: true}}
 			case p.thing.overlaid:
 				own = p.thing.split(line, p.thing.gap())
 			default:
@@ -110,6 +114,78 @@ func extended(line []Point) []Point {
 // isBorder reports whether a wire ends at the row of pads around the empty area.
 func (p *picture) isBorder(w wire) bool {
 	return p.thing.bordered && w.breach < 0 && p.board.steps[p.board.index[w.end()]] == p.thing.moat
+}
+
+// cornerOf returns the corner of the empty area where the pad of a wire stands, if there is one.
+func (p *picture) cornerOf(w wire) (corner Point, ok bool) {
+	if w.breach >= 0 {
+		return Point{}, false
+	}
+	corner, ok = p.thing.corners[p.board.index[w.end()]]
+	return corner, ok
+}
+
+// arrivals returns the headings with which a trace can reach a corner.
+func (p *picture) arrivals(w wire) []Point {
+	var headings []Point
+	for _, d := range p.board.cornerExits(p.thing, p.board.index[w.end()]) {
+		step := p.board.step[d]
+		headings = append(headings, times(step, -1/apart(step, Point{})))
+	}
+	return headings
+}
+
+// aimed returns a line that ends exactly at a target instead of near it. The line leaves its old way
+// as late as possible, with a bend by 60 degrees, and arrives with one of the given headings. If there
+// is no such way, the whole line moves.
+func aimed(line []Point, target Point, headings []Point) []Point {
+	// least is the length of the shortest straight part, and beyond is how far a part can go on
+	// before it bends.
+	const least, beyond = 0.3, 4
+	for i := len(line) - 1; i > 0; i-- {
+		from, length := line[i-1], apart(line[i-1], line[i])
+		if length == 0 {
+			continue
+		}
+		along := times(sub(line[i], from), 1/length)
+		ahead := sub(target, from)
+		if math.Abs(cross(along, ahead)) < 1e-9 && dot(along, ahead) > least {
+			return append(slices.Clone(line[:i]), target)
+		}
+		var best []Point
+		shortest := math.Inf(1)
+		for _, heading := range headings {
+			turn := cross(along, heading)
+			if math.Abs(turn) < 0.1 || dot(along, heading) < 0.4 {
+				continue
+			}
+			before := cross(ahead, heading) / turn
+			bend := add(from, times(along, before))
+			after := dot(sub(target, bend), heading)
+			if before > least && before < length+beyond && after > least && after < shortest {
+				best, shortest = append(slices.Clone(line[:i]), bend, target), after
+			}
+		}
+		if best != nil {
+			return best
+		}
+	}
+	off := sub(target, line[len(line)-1])
+	moved := make([]Point, len(line))
+	for i, p := range line {
+		moved[i] = add(p, off)
+	}
+	return moved
+}
+
+// reaches reports whether a line ends at a corner without touching the empty area before.
+func (p *picture) reaches(line []Point, corner Point) bool {
+	if apart(line[len(line)-1], corner) > 1e-6 {
+		return false
+	}
+	const tolerance = 0.01
+	parts := p.thing.split(line, p.thing.edge()-tolerance)
+	return len(parts) > 0 && lengthOf(parts[0].line) > lengthOf(line)-tolerance
 }
 
 // meetsEdge returns the place where a trace of the border meets the edge of the empty area. A trace runs

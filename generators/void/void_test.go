@@ -334,6 +334,43 @@ func TestBorderPadsKeepApart(t *testing.T) {
 	}
 }
 
+// TestEveryCornerHasAPad checks that a pad stands exactly at each corner of an empty void, and that the
+// traces to the corners do not cross the void.
+func TestEveryCornerHasAPad(t *testing.T) {
+	for shape, corners := range map[string]int{ShapeRectangle: 4, ShapeSquare: 4, ShapeHexagon: 6, ShapeTriangle: 3} {
+		for _, orientation := range []string{"pointy", "flat"} {
+			for name, configure := range map[string]func(*Options){
+				"defaults":       func(*Options) {},
+				"wide spacing":   func(o *Options) { o.TraceSpacing = 0.05 },
+				"small void":     func(o *Options) { o.Size = 0.1 },
+				"single traces":  func(o *Options) { o.MaxBundle = 1 },
+				"few other pads": func(o *Options) { o.PadSpacing = 12 },
+			} {
+				t.Run(fmt.Sprintf("%s %s %s", shape, orientation, name), func(t *testing.T) {
+					t.Parallel()
+					for seed := range int64(6) {
+						p := draw(t, seed, func(o *Options) {
+							o.Kind, o.Shape, o.Orientation = KindNothing, shape, orientation
+							configure(o)
+						})
+						if len(p.thing.walls[0]) != corners {
+							t.Fatalf("the shape has %d corners, want %d", len(p.thing.walls[0]), corners)
+						}
+						parts := breakUpAgain(t, p)
+						for _, corner := range p.thing.walls[0] {
+							if !slices.ContainsFunc(parts, func(q part) bool {
+								return q.last.radius > 0 && apart(q.line[len(q.line)-1], corner) < 1e-6 && p.reaches(q.line, corner)
+							}) {
+								t.Errorf("seed %d: the corner at %v has no pad", seed, corner)
+							}
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
 // TestBorderPadsLieOnTheEdge checks that the pads around an empty void show its exact shape, and that
 // no trace ends there without a pad.
 func TestBorderPadsLieOnTheEdge(t *testing.T) {
