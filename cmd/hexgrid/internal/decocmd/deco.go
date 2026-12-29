@@ -51,6 +51,7 @@ func bindDecoFlags(flags *pflag.FlagSet) *decoFlags {
 	flags.Float64Var(&opts.Lit, "lit", opts.Lit, "About how many of the panels are lit, from 0 to 1. The panels in the middle of an image are always lit.")
 	flags.Float64Var(&opts.ImageShare, "image-share", opts.ImageShare, "About how many of the lit panels far from the middle of the image show a part of it, from 0 to 1.")
 	flags.Float64Var(&opts.Metal, "metal", opts.Metal, "How strongly the metal stands out from the background, from 0 to 1.")
+	flags.StringVar(&opts.MetalPattern, "metal-pattern", opts.MetalPattern, "Which panels have the same art deco design: 'random', 'uniform', 'rows', 'columns', 'chevrons', 'rings' around the middle of the image, or 'auto', which lets the seed choose.")
 
 	flags.Float64Var(&opts.Light.Metal, "metal-light", opts.Light.Metal, "Brightness of the metal in --light-output, from 0 to 1.")
 	flags.Float64Var(&opts.Light.Displays, "display-light", opts.Light.Displays, "Brightness of the displays in --light-output, from 0 to 1.")

@@ -85,8 +85,12 @@ type picture struct {
 	edge   convex
 	panels []*panel
 	// kind is the kind of the image, which is not ImageAuto. image is nil for ImageNone.
-	kind            string
-	image           *image
+	kind  string
+	image *image
+	// pattern is the pattern of the metal, which is not MetalPatternAuto. designs holds the
+	// indexes of the metal designs of this wall.
+	pattern         string
+	designs         []int
 	metal, displays hexgrid.Layer
 }
 
@@ -108,7 +112,7 @@ type panel struct {
 
 func newPicture(ctx context.Context, o Options) (*picture, error) {
 	p := &picture{
-		o: o, light: o.Light.orDefault(), kind: o.Image,
+		o: o, light: o.Light.orDefault(), kind: o.Image, pattern: o.MetalPattern,
 		colors: [4]string{o.AccentColor, o.SecondColor, o.ThirdColor, o.FourthColor},
 	}
 	p.strongest = "#ffffff"
@@ -128,7 +132,13 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 		p.kind = chosen
 	}
 	p.image = p.newImage(p.kind, images)
-	designs := images.Perm(len(metalDesigns))[:designsPerWall]
+	p.designs = images.Perm(len(metalDesigns))[:designsPerWall]
+	if chosen := metalPatterns[images.Intn(len(metalPatterns))]; p.pattern == MetalPatternAuto {
+		p.pattern = chosen
+	}
+	if p.pattern != MetalPatternRandom {
+		separateAlike(p.designs)
+	}
 	p.choosePanels(canvas, stageRand(*o.Seed, stageLit))
 
 	shown := map[slot]int{} // the kinds of the displays so far
@@ -151,7 +161,7 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 		}
 		switch {
 		case !panel.lit:
-			p.drawMetal(panel, designs, rng)
+			p.drawMetal(panel, rng)
 		case panel.part:
 			p.drawPart(panel)
 		default:

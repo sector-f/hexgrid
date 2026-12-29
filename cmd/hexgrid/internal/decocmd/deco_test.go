@@ -48,6 +48,7 @@ func TestDecoOptionsSupportsEveryOption(t *testing.T) {
 		"--lit=0.6",
 		"--image-share=0.7",
 		"--metal=0.4",
+		"--metal-pattern=rings",
 		"--metal-light=0.2",
 		"--display-light=0.7",
 		"--tile-light=0.1",
@@ -63,6 +64,7 @@ func TestDecoOptionsSupportsEveryOption(t *testing.T) {
 	want.SecondColor, want.ThirdColor, want.FourthColor = "#00ff00", "#0000ff", "#ffff00"
 	want.Image, want.Position = deco.ImageProcessor, deco.PositionTopLeft
 	want.Lit, want.ImageShare, want.Metal = 0.6, 0.7, 0.4
+	want.MetalPattern = deco.MetalPatternRings
 	want.Light = deco.Light{Metal: 0.2, Displays: 0.7, Tiles: 0.1}
 	want.Pitch, want.ShowBackgroundGrid = 0.3, true
 	want.Seed = new(int64(42))

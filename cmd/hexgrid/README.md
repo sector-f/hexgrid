@@ -590,6 +590,7 @@ Draws a wall of art deco panels and lit displays. See the [deco README](../../ge
 | `--lit` | `0.34` | About how many of the panels are lit, from 0 to 1. The panels in the middle of an image are always lit, and those that are mostly outside the canvas usually stay dark. |
 | `--image-share` | `0.5` | About how many of the lit panels far from the middle of the image show a part of it, from 0 to 1. |
 | `--metal` | `0.68` | How strongly the metal stands out from the background, from 0 to 1. |
+| `--metal-pattern` | `random` | Which panels have the same art deco design: `random`, `uniform`, `rows`, `columns`, `chevrons`, or `rings` around the middle of the image. With `auto`, the seed chooses. |
 | `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/deco/README.md#light). |
 | `--metal-light`, `--display-light`, `--tile-light` | `0.35`, `0.95`, `0.3` | Brightness of the parts of the picture in `--light-output`, from 0 to 1. |
 

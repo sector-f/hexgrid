@@ -3,6 +3,7 @@ package deco
 import (
 	"math"
 	"math/rand"
+	"slices"
 )
 
 // metalDesigns are the art deco designs of the panels that are not displays. All sizes in them are
@@ -49,6 +50,23 @@ var metalDesigns = []func(m metal){
 			low.band(a-0.05, a)
 		}
 	},
+}
+
+// framesDesign and shellDesign are the indexes of two metal designs that look alike from afar.
+const (
+	framesDesign = 2
+	shellDesign  = 5
+)
+
+// separateAlike changes the order of the designs of a wall so that the two that look alike do not
+// follow each other when the wall repeats the designs.
+func separateAlike(designs []int) {
+	frames, shell := slices.Index(designs, framesDesign), slices.Index(designs, shellDesign)
+	if frames < 0 || shell < 0 {
+		return
+	}
+	opposite := (frames + len(designs)/2) % len(designs)
+	designs[shell], designs[opposite] = designs[opposite], designs[shell]
 }
 
 // metalRing is the size of the line inside the frame of a panel that is not a display.
@@ -121,9 +139,24 @@ func (m metal) pin(from, to point) {
 }
 
 // drawMetal draws a panel that is not a display.
-func (p *picture) drawMetal(panel *panel, designs []int, rng *rand.Rand) {
+func (p *picture) drawMetal(panel *panel, rng *rand.Rand) {
 	m := metal{pen: p.pen(&p.metal, panel.slot, 1), look: p.metalLook(panel), middle: p.wall.center(panel.slot)}
 	m.band(0.88, 1)
 	m.ring(metalRing)
-	metalDesigns[designs[rng.Intn(len(designs))]](m)
+	metalDesigns[p.design(panel.slot, rng)](m)
+}
+
+// metalPatterns lists the patterns that MetalPatternAuto chooses from.
+var metalPatterns = []string{
+	MetalPatternRandom, MetalPatternUniform, MetalPatternRows, MetalPatternColumns, MetalPatternChevrons, MetalPatternRings,
+}
+
+// design returns the index of the metal design of a panel.
+func (p *picture) design(s slot, rng *rand.Rand) int {
+	count := len(p.designs)
+	if p.pattern == MetalPatternRandom {
+		return p.designs[rng.Intn(count)]
+	}
+	// The remainder of a negative number is negative.
+	return p.designs[(p.wall.group(p.pattern, s)%count+count)%count]
 }

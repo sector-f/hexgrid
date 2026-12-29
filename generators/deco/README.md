@@ -27,12 +27,21 @@ hexgrid deco --seed 42 --background '#04050a' -o deco.svg
 | --- | --- | --- |
 | ![Rings](examples/02-poster.svg) | ![A processor](examples/03-processor.svg) | ![Separate displays](examples/04-no-image.svg) |
 
+## The metal
+
+`--metal-pattern` chooses which panels have the same art deco design:
+
+| `--metal-pattern random` | `--metal-pattern rows` | `--metal-pattern rings` |
+| --- | --- | --- |
+| ![Random designs](examples/02-poster.svg) | ![Rows](examples/12-rows.svg) | ![Rings](examples/13-rings.svg) |
+
 ## Options to try first
 
 - **`--lit`** sets how many panels are displays. With an image, the panels in the middle are always lit, so this changes the rest of the wall. A panel at the edge of the canvas stays dark if less than 40% of its screen is visible. Above `--lit 0.6`, this limit falls, and with `--lit 1` every panel is lit.
 - **`--image-share`** sets how many of the displays far from the middle continue the image. At 0, the image ends near the middle. With `--lit 1 --image-share 1`, it fills the whole wall.
 - **`--position`** moves the middle of the image to one side or corner, such as `top` or `bottom-left`.
 - **`--scale`** sets how large the panels are. At 2, everything is twice as large, so fewer panels fit on the canvas.
+- **`--metal-pattern`** arranges the art deco designs. By default, each metal panel has a random one. With `rows`, `columns`, `chevrons`, or `rings`, the panels of a group share a design, and neighboring groups have different ones. The rings surround the middle of the image. With `uniform`, the whole wall has one design.
 - **`--metal`** sets how strongly the metal stands out from the background.
 - **`--orientation flat`** gives the panels flat tops.
 

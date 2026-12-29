@@ -29,6 +29,14 @@ dark='#04050a'
 
 ./hexgrid deco --seed 4 -W 12 -H 18 --background "$dark" --position top-left -o 11-corner.svg
 
+./hexgrid deco --seed 5 -W 12 -H 18 --background "$dark" \
+  --scale 0.7 --lit 0.2 --metal-pattern rows \
+  -o 12-rows.svg
+
+./hexgrid deco --seed 8 -W 12 -H 18 --background "$dark" \
+  --scale 0.7 --lit 0.1 --metal-pattern rings \
+  -o 13-rings.svg
+
 ./hexgrid deco --seed 14 --background "$dark" \
   --base-glow --accent-glow --accent-glow-style laser \
   -o 08-laser.svg

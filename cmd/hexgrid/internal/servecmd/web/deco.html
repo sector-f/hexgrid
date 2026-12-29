@@ -28,6 +28,7 @@
           {{template "numberField" (number "Lit" "Lit panels" 0 1 0.01)}}
           {{template "numberField" (number "ImageShare" "Lit panels that show the image" 0 1 0.05)}}
           {{template "numberField" (number "Metal" "Strength of the metal" 0 1 0.01)}}
+          <div class="field"><label for="metalPattern">Metal designs</label><select id="metalPattern" name="MetalPattern"><option value="auto">Chosen by the seed</option><option value="random">Random</option><option value="uniform">All the same</option><option value="rows">Rows</option><option value="columns">Columns</option><option value="chevrons">Chevrons</option><option value="rings">Rings around the image</option></select></div>
         </div>
         <div class="hint">The lit panels in the middle show the image together. Farther out, a lit panel shows either a part of the image or a display of its own. Without an image, every lit panel has its own display, and the position is where most of them are. To change the size of the panels, use the scale under Canvas.</div>
         </section>

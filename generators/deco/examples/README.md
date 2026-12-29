@@ -67,3 +67,15 @@ Dark lines on a light background suit a print on paper. `--scale` makes the pane
 With `--position top-left`, the middle of the image is near one corner.
 
 ![Corner](11-corner.svg)
+
+## Rows
+
+With `--metal-pattern rows`, all metal panels of a row have the same design.
+
+![Rows](12-rows.svg)
+
+## Rings
+
+With `--metal-pattern rings`, the metal designs form hexagonal rings around the image.
+
+![Rings](13-rings.svg)

@@ -4,6 +4,7 @@ package deco
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/sector-f/hexgrid"
@@ -36,6 +37,26 @@ const (
 	PositionTopRight    = "top-right"
 	PositionBottomLeft  = "bottom-left"
 	PositionBottomRight = "bottom-right"
+)
+
+// The ways to spread the art deco designs over the panels of a wall. A wall has a few designs, and
+// all patterns except MetalPatternRandom and MetalPatternUniform repeat them in the same order.
+const (
+	// MetalPatternAuto lets the seed choose one of the others.
+	MetalPatternAuto = "auto"
+	// MetalPatternRandom chooses the design of each panel on its own.
+	MetalPatternRandom = "random"
+	// MetalPatternUniform gives all panels the same design.
+	MetalPatternUniform = "uniform"
+	// MetalPatternRows gives each row of panels a design.
+	MetalPatternRows = "rows"
+	// MetalPatternColumns gives each column of panels a design.
+	MetalPatternColumns = "columns"
+	// MetalPatternChevrons gives a design to each row of panels that falls to both sides of
+	// the middle of the image.
+	MetalPatternChevrons = "chevrons"
+	// MetalPatternRings gives a design to each hexagonal ring around the middle of the image.
+	MetalPatternRings = "rings"
 )
 
 // Options contains the settings used to generate a wall. All dimensions are expressed in
@@ -76,6 +97,8 @@ type Options struct {
 	ImageShare float64
 	// Metal is how strongly the metal stands out from the background, from 0 to 1.
 	Metal float64
+	// MetalPattern is one of the MetalPattern constants.
+	MetalPattern string
 
 	// Light sets how bright the parts of the picture are in the output of
 	// hexgrid.RenderLight. It has no effect on the output of hexgrid.Render. The
@@ -125,12 +148,13 @@ func DefaultOptions() Options {
 			GridScale:       0.92,
 			TileOptions:     genopts.DefaultTileOptions(),
 		},
-		Image:      ImageSignal,
-		Position:   PositionAuto,
-		Lit:        0.34,
-		ImageShare: 0.5,
-		Metal:      0.68,
-		Light:      DefaultLight(),
+		Image:        ImageSignal,
+		Position:     PositionAuto,
+		Lit:          0.34,
+		ImageShare:   0.5,
+		Metal:        0.68,
+		MetalPattern: MetalPatternRandom,
+		Light:        DefaultLight(),
 	}
 }
 
@@ -168,6 +192,9 @@ func normalizeOptions(o Options) (Options, error) {
 	}
 	if _, ok := positions[o.Position]; !ok && o.Position != PositionAuto {
 		return o, fmt.Errorf("position must be %s, %s, %s, %s, %s, %s, %s, %s, %s, or %s", PositionAuto, PositionCenter, PositionTop, PositionBottom, PositionLeft, PositionRight, PositionTopLeft, PositionTopRight, PositionBottomLeft, PositionBottomRight)
+	}
+	if o.MetalPattern != MetalPatternAuto && !slices.Contains(metalPatterns, o.MetalPattern) {
+		return o, fmt.Errorf("metal pattern must be %s, or %s", strings.Join(metalPatterns, ", "), MetalPatternAuto)
 	}
 	for _, share := range []struct {
 		name  string

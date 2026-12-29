@@ -122,6 +122,7 @@ func TestValidateRejectsInvalidOptions(t *testing.T) {
 		{"zero width", func(o *Options) { o.Width = 0 }},
 		{"unknown image", func(o *Options) { o.Image = "cat" }},
 		{"unknown position", func(o *Options) { o.Position = "north" }},
+		{"unknown metal pattern", func(o *Options) { o.MetalPattern = "cat" }},
 		{"too many lit panels", func(o *Options) { o.Lit = 1.1 }},
 		{"negative image share", func(o *Options) { o.ImageShare = -0.1 }},
 		{"unknown strength of the metal", func(o *Options) { o.Metal = math.NaN() }},
@@ -264,6 +265,70 @@ func TestPanelsAtTheEdges(t *testing.T) {
 			if (dark == 0) != (test.lit == 1) {
 				t.Errorf("%s, lit %g: %d panels are dark", orientation, test.lit, dark)
 			}
+		}
+	}
+}
+
+// TestMetalPatterns checks which panels have the same metal design.
+func TestMetalPatterns(t *testing.T) {
+	for _, orientation := range []string{"pointy", "flat"} {
+		for _, pattern := range metalPatterns {
+			if pattern == MetalPatternRandom {
+				continue
+			}
+			for seed := range int64(5) {
+				p := draw(t, seed, func(o *Options) {
+					o.Orientation, o.Width, o.Height, o.MetalPattern = orientation, 12, 18, pattern
+				})
+				designs := map[int]int{} // of the groups
+				for _, panel := range p.panels {
+					group, design := p.wall.group(pattern, panel.slot), p.design(panel.slot, nil)
+					if other, ok := designs[group]; ok && other != design {
+						t.Errorf("%s, %s, seed %d: group %d has two designs", orientation, pattern, seed, group)
+					}
+					designs[group] = design
+				}
+				if (len(designs) == 1) != (pattern == MetalPatternUniform) {
+					t.Errorf("%s, %s, seed %d: the wall has %d groups", orientation, pattern, seed, len(designs))
+				}
+				for group, design := range designs {
+					next, ok := designs[group+1]
+					if ok && (next == design || next+design == framesDesign+shellDesign && (next == shellDesign || next == framesDesign)) {
+						t.Errorf("%s, %s, seed %d: the designs %d and %d of consecutive groups look alike", orientation, pattern, seed, design, next)
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestRings checks that the rings are closed and as symmetrical as a hexagon.
+func TestRings(t *testing.T) {
+	for _, orientation := range []string{"pointy", "flat"} {
+		w := draw(t, 1, func(o *Options) { o.Orientation = orientation }).wall
+		count := 0
+		for row := -12; row <= 12; row++ {
+			for column := -12; column <= 12; column++ {
+				s := slot{row, column}
+				ring := w.ring(s)
+				if (ring == 0) != (s == slot{}) {
+					t.Errorf("%s: the panel %v is in ring %d", orientation, s, ring)
+				}
+				if ring == 1 {
+					count++
+				}
+				mirrored := slot{row, -column - row&1}
+				if upside := (slot{-row, column}); w.ring(mirrored) != ring || w.ring(upside) != ring {
+					t.Errorf("%s: the panel %v is in ring %d, but its mirror images are not", orientation, s, ring)
+				}
+				// The panels of two rows that touch each other must not skip a ring.
+				if below := w.ring(slot{row + 1, column}); max(below-ring, ring-below) > 1 {
+					t.Errorf("%s: the panel %v is in ring %d, but the one below it is in ring %d", orientation, s, ring, below)
+				}
+			}
+		}
+		if count != 6 {
+			t.Errorf("%s: the first ring has %d panels, want 6", orientation, count)
 		}
 	}
 }

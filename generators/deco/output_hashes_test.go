@@ -45,6 +45,8 @@ func TestOutputHashesGolden(t *testing.T) {
 		{"auto", func(o *Options) { o.Image, o.Lit, o.ImageShare = ImageAuto, 0.6, 0.8 }},
 		{"flat", func(o *Options) { o.Orientation = "flat" }},
 		{"corner", func(o *Options) { o.Position = PositionBottomLeft }},
+		{"rows", func(o *Options) { o.MetalPattern = MetalPatternRows }},
+		{"rings", func(o *Options) { o.MetalPattern = MetalPatternRings }},
 		{"narrow-bottom", func(o *Options) { o.BottomWidth = 0.6 * o.Width }},
 		{"all-features", func(o *Options) {
 			o.Background = "#f2ead8"

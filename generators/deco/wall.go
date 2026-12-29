@@ -94,6 +94,33 @@ func (w wall) center(s slot) point {
 	}
 }
 
+// group returns the number of the row, the column, the chevron, or the ring that a panel belongs to.
+// Neighboring groups have consecutive numbers, and the panel at the focus is in group 0.
+func (w wall) group(pattern string, s slot) int {
+	// Every other row is moved by half a step, so columns are half a step apart.
+	column := 2*s.column + s.row&1
+	switch pattern {
+	case MetalPatternRows:
+		return s.row
+	case MetalPatternColumns:
+		return column
+	case MetalPatternChevrons:
+		return (s.row - max(column, -column)) / 2
+	case MetalPatternRings:
+		return w.ring(s)
+	}
+	return 0
+}
+
+// ring returns the number of the hexagonal ring around the focus that a panel belongs to.
+func (w wall) ring(s slot) int {
+	around := w.panel(w.center(slot{}), 0)
+	// The first ring consists of the panels that touch the one at the focus from above and below.
+	width := max(around.distance(w.center(slot{row: 1})), around.distance(w.center(slot{row: 2})))
+	const rounding = 1e-6
+	return int(math.Ceil(around.distance(w.center(s))/width - rounding))
+}
+
 // slots returns the panels that can be visible on a canvas, from top to bottom.
 func (w wall) slots(width, height float64) []slot {
 	origin := w.center(slot{})
