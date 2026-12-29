@@ -16,6 +16,7 @@ import (
 	"image/draw"
 	"math"
 	"math/rand/v2"
+	"slices"
 	"sync"
 
 	"github.com/sector-f/hexgrid/geometry"
@@ -87,9 +88,9 @@ type Options struct {
 	Lines float64
 	// LineSize is the size of the largest solid shape that the effect draws like a
 	// line, which is almost white. The size of a hexagon is the distance from its center
-	// to a corner, in inches. Larger shapes are lamps, which keep their color. With 0,
-	// every solid shape is a lamp, and the middles of small ones are darker than their
-	// sides.
+	// to a corner, in inches. Larger shapes are lamps, which keep their color. An area of
+	// dense parallel lines counts as one shape. With 0, every solid shape is a lamp, and
+	// the middles of small ones are darker than their sides.
 	LineSize float64
 	// AllLines makes the effect draw every shape like a line, so that LineSize has no
 	// effect.
@@ -438,13 +439,16 @@ func (r *renderer) surround() *Surroundings {
 	})
 
 	s.bulb = r.wide(coarseBrightness, 26)
-	s.large = r.largeShapes()
+	s.areas = r.largeShapes()
 	return s
 }
 
 // largeShapes returns a coarse picture that is 1 on the shapes that are larger than
 // LineSize and right beside them, and 0 elsewhere. It decides for a shape as a whole,
 // because a shape that is partly a lamp has a visible spot in its middle.
+//
+// An area full of dense parallel lines counts as one shape, whether or not the lines are
+// separate at the resolution of the picture.
 func (r *renderer) largeShapes() *plane {
 	brightness := brightest(r.light)
 	// covered is the share of each pixel that is lit, however dim the light is.
@@ -454,8 +458,10 @@ func (r *renderer) largeShapes() *plane {
 			dst[x] = smooth(v, 0.03, 0.12)
 		}
 	})
-	if r.o.LineSize == 0 || r.o.AllLines {
-		return adjust(covered, func(int, float32) float32 { return 1 })
+	w, h := covered.w, covered.h
+	large := newPlane(w, h)
+	if r.o.AllLines {
+		return large
 	}
 
 	// In the center of a circle with the radius a, a blur with the standard deviation s
@@ -463,15 +469,16 @@ func (r *renderer) largeShapes() *plane {
 	// same area. The blur here leaves the share core in the center of a hexagon of the
 	// size LineSize, so only larger shapes have pixels above that.
 	const core = 0.9
-	size := r.o.LineSize * coarseDPI
+	// Without a limit, emit does not ask for the sizes of solid shapes, but a few parallel
+	// lines are still not a dense area.
+	const smallestArea = 0.04 // in inches
+	size := max(r.o.LineSize, smallestArea) * coarseDPI
 	radius := size * math.Sqrt(1.5*math.Sqrt(3)/math.Pi)
 	sigma := radius / math.Sqrt(-2*math.Log(1-core))
-	w, h := covered.w, covered.h
 
-	// The cells of a solid area have narrow gaps between them. This step closes such gaps,
-	// so that the area counts as one shape.
-	r.gauss(covered, newPlane(w, h), 0.6)
-	adjust(covered, func(_ int, v float32) float32 { return smooth(v, 0.4, 0.75) })
+	// The cells of a solid area have narrow gaps between them, and so do the lines of a dense
+	// area. This step closes such gaps, so that the area counts as one shape.
+	adjust(covered, func(_ int, v float32) float32 { return smooth(v, 0.25, 0.55) })
 	blurred := r.shrink(w, h, r.blur(w, h, enlarge(covered, 1), sigma), 1)
 
 	// The area grows from the cores to the sides of their shapes. It follows the lit
@@ -487,7 +494,6 @@ func (r *renderer) largeShapes() *plane {
 	}
 	// A corner is farther from the core than a side. The added pixel allows for rounding.
 	reach := size + 1
-	large := newPlane(w, h)
 	for len(queue) > 0 {
 		at := queue[0]
 		queue = queue[1:]
@@ -506,6 +512,29 @@ func (r *renderer) largeShapes() *plane {
 		}
 	}
 	return large
+}
+
+// averageReach is how far averageLight looks for a brighter place, in coarse pixels.
+const averageReach = 3
+
+// averageLight returns a coarse picture of the light around each pixel, which mixes dense lines
+// with their gaps. A line that is separate from its neighbors is brighter than that. The edge of a
+// solid shape is not, because the picture shows the brightest average nearby.
+func (r *renderer) averageLight() *plane {
+	average := r.coarsely(brightest(r.light))
+	r.gauss(average, newPlane(average.w, average.h), 1)
+	result := newPlane(average.w, average.h)
+	r.rows(average.h, func() func(int) {
+		return func(y int) {
+			dst := result.row(y)
+			for x := range dst {
+				for near := max(y-averageReach, 0); near <= min(y+averageReach, average.h-1); near++ {
+					dst[x] = max(dst[x], slices.Max(average.row(near)[max(x-averageReach, 0):min(x+averageReach+1, average.w)]))
+				}
+			}
+		}
+	})
+	return result
 }
 
 // glass computes the dirt on the glass and the reflections of the room. clouds is a
@@ -542,6 +571,8 @@ func (o Options) glassAt(u, v, dirt float32) (clear, room, dust float32) {
 // emit computes the light that leaves the screen, and the glow around it.
 func (r *renderer) emit() {
 	lines := float32(r.o.Lines)
+	// denseLight is the light of the lines in a dense area, compared to that of a wide line.
+	const denseLight = 0.65
 	brightness := brightest(r.light)
 	first := r.around == nil
 	if first {
@@ -549,34 +580,54 @@ func (r *renderer) emit() {
 	}
 	gain, bulb := r.fine(r.around.gain), r.fine(r.around.bulb)
 
-	// A lamp is a solid area of light, so it stays bright if it is blurred. A line
-	// does not.
-	solid := r.blur(r.w, r.h, brightness, 7*r.scale)
-	solidity := func(low, high float32) source {
-		return func(y int, dst []float32) {
-			blurred := make([]float32, len(dst))
-			brightness(y, dst)
-			solid(y, blurred)
-			for x, v := range dst {
-				dst[x] = 0
-				if v > 0.12 {
-					dst[x] = smooth(blurred[x]/v, low, high) * smooth(v, 0.12, 0.3)
-				}
-			}
+	large := r.fine(r.around.areas)
+	// areas is 1 inside the large shapes.
+	areas := func(y int, dst []float32) {
+		large(y, dst)
+		for x, v := range dst {
+			// The value is 1/2 at the border of the area, which lies outside of the shape.
+			dst[x] = min(max(2*v, 0), 1)
 		}
 	}
-	large, partly := r.fine(r.around.large), solidity(0.55, 0.95)
+	average := enlarge(r.averageLight(), r.coarse)
+	// denseLines is 1 on the separate lines in the large shapes.
+	denseLines := func(y int, dst []float32) {
+		bright, averages := make([]float32, len(dst)), make([]float32, len(dst))
+		brightness(y, bright)
+		average(y, averages)
+		areas(y, dst)
+		for x, v := range bright {
+			if v <= averages[x] {
+				dst[x] = 0
+				continue
+			}
+			dst[x] *= smooth(v/averages[x], 1.1, 1.5)
+		}
+	}
+
+	// A lamp is a large solid area of light, or a line in a large area of dense lines. A solid
+	// area stays bright if it is blurred, and a line does not.
+	solid := r.blur(r.w, r.h, brightness, 7*r.scale)
 	lamps := func(y int, dst []float32) {
 		if r.o.AllLines {
 			clear(dst)
 			return
 		}
-		inside := make([]float32, len(dst))
-		partly(y, dst)
-		large(y, inside)
-		for x, v := range inside {
-			// The value is 1/2 at the border of the area, which lies outside of the shape.
-			dst[x] *= min(max(2*v, 0), 1)
+		blurred, inside, dense := make([]float32, len(dst)), make([]float32, len(dst)), make([]float32, len(dst))
+		brightness(y, dst)
+		solid(y, blurred)
+		areas(y, inside)
+		denseLines(y, dense)
+		for x, v := range dst {
+			dst[x] = 0
+			if v <= 0.12 {
+				continue
+			}
+			lamp := smooth(blurred[x]/v, 0.55, 0.95)
+			if r.o.LineSize > 0 {
+				lamp *= inside[x]
+			}
+			dst[x] = max(lamp, dense[x]) * smooth(v, 0.12, 0.3)
 		}
 	}
 	rims := r.blur(r.w, r.h, lamps, 8*r.scale)
@@ -594,14 +645,20 @@ func (r *renderer) emit() {
 	r.scratch = newPlane(r.w, r.h)
 	r.rows(r.h, func() func(int) {
 		bright, near, bulbs, gains := r.line(), r.line(), r.line(), r.line()
+		dense := r.line()
 		return func(y int) {
 			brightness(y, bright)
 			nearLamps(y, near)
 			bulb(y, bulbs)
 			gain(y, gains)
+			denseLines(y, dense)
 			for x, v := range bright {
 				middle := min(max(bulbs[x], 0), 1)
-				bright[x] = 1 + lines*smooth(v, 0.06, 0.2)*(1-near[x]) - near[x]*(0.2-0.75*middle*middle)
+				lamp := -0.2 + 0.75*middle*middle
+				// The separate lines of a dense area would be so bright that they lose their
+				// color, so they get less light than a solid area.
+				lamp += dense[x] * (denseLight - 1 - lamp)
+				bright[x] = 1 + lines*smooth(v, 0.06, 0.2)*(1-near[x]) + near[x]*lamp
 			}
 			for c := range 3 {
 				dst := r.picture[c].row(y)
@@ -622,23 +679,25 @@ func (r *renderer) emit() {
 	}
 
 	// The lines and the middles of the lamps are so bright that the photo shows
-	// them almost white. The parts reflect the room as far as they give off less light
+	// them almost white, except for the lines of a dense area. The parts reflect the room as far as they give off less light
 	// than their color has.
 	soft := r.shrink(r.w, r.h, brightness, 1)
 	r.gauss(soft, r.scratch, 1.2*r.scale)
 	ambient, background := 0.11*float32(r.o.Ambient), float32(r.o.Background)
 	r.rows(r.h, func() func(int) {
 		bright, near, bulbs, gains, lamp, shapes, own, behind := r.line(), r.line(), r.line(), r.line(), r.line(), r.line(), r.line(), r.line()
+		dense := r.line()
 		return func(y int) {
 			brightness(y, bright)
 			lamps(y, lamp)
+			denseLines(y, dense)
 			nearLamps(y, near)
 			bulb(y, bulbs)
 			gain(y, gains)
 			for x, v := range bright {
 				middle := min(max(1.15*bulbs[x], 0), 1)
 				middle *= middle
-				bright[x] = gains[x] * (soft.row(y)[x]*smooth(v, 0.06, 0.2)*(1-near[x])*0.42 + lamp[x]*middle*middle*v*0.7)
+				bright[x] = gains[x] * (soft.row(y)[x]*smooth(v, 0.06, 0.2)*(1-near[x])*0.42 + lamp[x]*(1-dense[x])*middle*middle*v*0.7)
 			}
 			for c := range 3 {
 				r.design[c](y, shapes)

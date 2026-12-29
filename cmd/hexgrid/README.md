@@ -686,7 +686,7 @@ These flags set the light, the glass, and the camera:
 | `--glow-saturation` | `0` | How much more colorful the glow is than the lit parts. |
 | `--black-depth` | `2` | How much the faint parts of the glow darken, which keeps the empty areas black. |
 | `--lines` | `0.9` | Extra light of thin lines, which would otherwise look weak beside the lamps. |
-| `--line-size` | `0.125` | Size of the largest solid hexagon that looks like a line, from its center to a corner. Lines are almost white, and larger shapes keep their color. With 0, every solid shape keeps its color, and some small hexagons have darker centers. |
+| `--line-size` | `0.125` | Size of the largest solid hexagon that looks like a line, from its center to a corner. Lines are almost white, and larger shapes keep their color. An area of dense parallel lines counts as one shape. With 0, every solid shape keeps its color, and some small hexagons have darker centers. |
 | `--all-lines` | `false` | Makes every solid shape look like a line. `--line-size` then has no effect. |
 | `--exposure` | `1` | Brightness of the lit parts. The brightest parts turn white. |
 | `--uneven` | `1` | How much the brightness drifts across the picture, from 0 to 2. |

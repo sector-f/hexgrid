@@ -16,9 +16,9 @@ import (
 type Surroundings struct {
 	// o holds the settings of the picture.
 	o Options
-	// gain is how bright the screen is, bulb is the light around each point, and large is
+	// gain is how bright the screen is, bulb is the light around each point, and areas is
 	// 1 on the shapes that are too large to look like lines.
-	gain, bulb, large *plane
+	gain, bulb, areas *plane
 	// far is the wide glow.
 	far [3]*plane
 	// clear is the share of the light that the glass lets through, room is the light of
@@ -60,7 +60,9 @@ func (s *Surroundings) Area(p Part) image.Rectangle {
 	// and the renderer computes it from blocks of up to 8 pixels at 600 DPI. The
 	// blurs of solid and rims in emit decide how bright a pixel is.
 	const block = 12
-	reach := blurReach*7 + blurReach*8 + 2*block
+	// The average light needs its reach, its blur, and the pixels that enlarge it.
+	const average = (averageReach + blurReach + 1 + 2) * lengthsDPI / coarseDPI
+	reach := max(blurReach*7+blurReach*8+2*block, average)
 	// The near glow follows. The faults of the tube move the light, too.
 	// The colors move farther up and down in a picture that is higher than it is wide.
 	shape := max(float64(p.Whole.Y)/float64(p.Whole.X), 1)

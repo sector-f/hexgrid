@@ -43,7 +43,7 @@ func bindScreenFlags(flags *pflag.FlagSet) *screenCLIOptions {
 	flags.Float64Var(&o.GlowSaturation, "glow-saturation", o.GlowSaturation, "How much more colorful the glow is than the lit parts.")
 	flags.Float64Var(&o.BlackDepth, "black-depth", o.BlackDepth, "How much the faint parts of the glow darken, which keeps the empty areas black.")
 	flags.Float64Var(&o.Lines, "lines", o.Lines, "Extra light of thin lines, which would otherwise look weak beside the lamps.")
-	flags.Float64Var(&o.LineSize, "line-size", o.LineSize, "Size of the largest solid hexagon that looks like a line, which is almost white, from its center to a corner. Larger shapes keep their color.")
+	flags.Float64Var(&o.LineSize, "line-size", o.LineSize, "Size of the largest solid hexagon that looks like a line, which is almost white, from its center to a corner. Larger shapes keep their color. An area of dense parallel lines counts as one shape.")
 	flags.BoolVar(&o.AllLines, "all-lines", o.AllLines, "Make every solid shape look like a line, whatever its size. --line-size then has no effect.")
 	flags.Float64Var(&o.Exposure, "exposure", o.Exposure, "Brightness of the lit parts.")
 	flags.Float64Var(&o.Uneven, "uneven", o.Uneven, "How much the brightness drifts across the picture, from 0 to 2.")

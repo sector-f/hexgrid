@@ -136,3 +136,87 @@ func TestEvenShapes(t *testing.T) {
 		}
 	}
 }
+
+// drawLines returns a picture of horizontal lines on black, which fill a rectangle of the given
+// height in the middle of a square with sides of 1.5 inches. The lines are as dense as those of
+// the deco generator.
+func drawLines(dpi int, height float64, c color.RGBA) *image.RGBA {
+	const side, width, pitch, samples = 1.5, 0.007, 0.012, 16
+	size := int(side * float64(dpi))
+	picture := image.NewRGBA(image.Rect(0, 0, size, size))
+	for y := range size {
+		count := 0
+		for i := range samples {
+			at := (float64(y)+(float64(i)+0.5)/samples)/float64(dpi) - (side-height)/2
+			if at >= 0 && at < height && math.Mod(at, pitch) < width {
+				count++
+			}
+		}
+		for x := range size {
+			line := color.RGBA{A: 255}
+			if x >= size/5 && x < size-size/5 {
+				share := func(v uint8) uint8 { return uint8(int(v) * count / samples) }
+				line = color.RGBA{share(c.R), share(c.G), share(c.B), 255}
+			}
+			picture.SetRGBA(x, y, line)
+		}
+	}
+	return picture
+}
+
+// TestDenseLines checks that a large area of dense lines keeps its color at every resolution,
+// and that a few parallel lines are almost white.
+func TestDenseLines(t *testing.T) {
+	red := color.RGBA{255, 68, 56, 255}
+	// paleness returns the green light in the middle of the lines, compared to the red light.
+	paleness := func(picture *image.RGBA, dpi int) float64 {
+		var sums [2]float64
+		middle := 3 * dpi / 4
+		for y := middle - dpi/75; y < middle+dpi/75; y++ {
+			c := picture.RGBAAt(middle, y)
+			sums[0], sums[1] = sums[0]+float64(linear[c.R]), sums[1]+float64(linear[c.G])
+		}
+		return sums[1] / sums[0]
+	}
+	options := func(dpi int) Options {
+		o := plainOptions(dpi)
+		o.Reflection, o.Blur, o.Glow = 0, 0, 0.1
+		return o
+	}
+	for _, dpi := range []int{75, 150, 225, 300, 600} {
+		area, few := drawLines(dpi, 0.6, red), drawLines(dpi, 0.034, red)
+		render := func(picture *image.RGBA) *image.RGBA {
+			result, err := Render(t.Context(), Pictures{Design: picture, Light: picture}, options(dpi))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return result
+		}
+		whole := render(area)
+		if pale := paleness(whole, dpi); pale > 0.15 {
+			t.Errorf("at %d DPI, the area has %.2f times as much green as red light, want at most 0.15", dpi, pale)
+		}
+		if pale := paleness(render(few), dpi); dpi >= 225 && pale < 0.4 {
+			t.Errorf("at %d DPI, a few lines have %.2f times as much green as red light, want at least 0.4", dpi, pale)
+		}
+		if dpi == 75 {
+			continue
+		}
+
+		// The editor shows a part at a high resolution with the surroundings from a low one.
+		low := drawLines(75, 0.6, red)
+		_, around, err := RenderWhole(t.Context(), Pictures{Design: low, Light: low}, options(75))
+		if err != nil {
+			t.Fatal(err)
+		}
+		part := Part{DPI: dpi, Whole: whole.Rect.Size(), Bounds: image.Rect(dpi/2, dpi/2, dpi, dpi)}
+		pixels := crop(area, around.Area(part))
+		picture, err := around.RenderPart(t.Context(), Pictures{Design: pixels, Light: pixels}, part)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if mean, _ := difference(picture, whole); mean > 6 {
+			t.Errorf("at %d DPI, a part with the surroundings from 75 DPI differs by %.2f on average", dpi, mean)
+		}
+	}
+}
