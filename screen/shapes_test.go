@@ -196,6 +196,18 @@ func TestDenseLines(t *testing.T) {
 		if pale := paleness(whole, dpi); pale > 0.15 {
 			t.Errorf("at %d DPI, the area has %.2f times as much green as red light, want at most 0.15", dpi, pale)
 		}
+		if dpi >= 300 {
+			// The outermost line must look like the others.
+			brightest := func(from, to float64) (peak uint8) {
+				for y := int(from * float64(dpi)); y < int(to*float64(dpi)); y++ {
+					peak = max(peak, whole.RGBAAt(3*dpi/4, y).G)
+				}
+				return peak
+			}
+			if outer, inner := brightest(0.445, 0.459), brightest(0.7, 0.8); outer > inner+8 {
+				t.Errorf("at %d DPI, the outermost line has %d green and the others %d, want about the same", dpi, outer, inner)
+			}
+		}
 		if pale := paleness(render(few), dpi); dpi >= 225 && pale < 0.4 {
 			t.Errorf("at %d DPI, a few lines have %.2f times as much green as red light, want at least 0.4", dpi, pale)
 		}

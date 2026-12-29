@@ -633,9 +633,12 @@ func (r *renderer) emit() {
 	rims := r.blur(r.w, r.h, lamps, 8*r.scale)
 	// nearLamps is 1 on the lamps and on their outlines.
 	nearLamps := func(y int, dst []float32) {
+		dense := make([]float32, len(dst))
 		rims(y, dst)
+		denseLines(y, dense)
 		for x, v := range dst {
-			dst[x] = min(max(2.5*v, 0), 1)
+			// The blur is weak at the outermost line of a dense area, because of the gaps.
+			dst[x] = max(min(2.5*v, 1), dense[x])
 		}
 	}
 
@@ -679,8 +682,8 @@ func (r *renderer) emit() {
 	}
 
 	// The lines and the middles of the lamps are so bright that the photo shows
-	// them almost white, except for the lines of a dense area. The parts reflect the room as far as they give off less light
-	// than their color has.
+	// them almost white, except for the lines of a dense area. The parts reflect the room as
+	// far as they give off less light than their color has.
 	soft := r.shrink(r.w, r.h, brightness, 1)
 	r.gauss(soft, r.scratch, 1.2*r.scale)
 	ambient, background := 0.11*float32(r.o.Ambient), float32(r.o.Background)
