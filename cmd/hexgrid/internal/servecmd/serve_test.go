@@ -39,7 +39,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		status int
 		want   []string
 	}{
-		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/motherboard"`, `href="/breakout"`, `href="/district"`, `href="/city"`, `href="/kowloon"`, `href="/console"`, `href="/stack"`, `href="/truchet"`, `href="/drainage"`, `href="/dendrite"`, `href="/vault"`, `href="/sigil"`, `href="/core"`, `href="/serpent"`, `href="/hive"`, `href="/contour"`, `href="/landscape"`, `href="/fault"`, `href="/rupture"`, `href="/containment"`, `href="/void"`, `href="/hardware"`, `href="/collision"`, `href="/pulse"`, `href="/virus"`, `href="/editor"`, "/images/circuit.svg"}},
+		{http.MethodGet, "/", "", http.StatusOK, []string{`href="/circuit"`, `href="/pcb"`, `href="/motherboard"`, `href="/breakout"`, `href="/district"`, `href="/city"`, `href="/kowloon"`, `href="/console"`, `href="/stack"`, `href="/truchet"`, `href="/drainage"`, `href="/dendrite"`, `href="/vault"`, `href="/sigil"`, `href="/core"`, `href="/serpent"`, `href="/hive"`, `href="/contour"`, `href="/landscape"`, `href="/fault"`, `href="/rupture"`, `href="/containment"`, `href="/void"`, `href="/deco"`, `href="/collision"`, `href="/pulse"`, `href="/virus"`, `href="/editor"`, "/images/circuit.svg"}},
 		{http.MethodGet, "/images/circuit.svg", "", http.StatusOK, []string{"<svg"}},
 		{http.MethodGet, "/images/missing.svg", "", http.StatusNotFound, nil},
 		{http.MethodGet, "/images/generate.sh", "", http.StatusNotFound, nil},
@@ -51,7 +51,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodGet, "/kowloon", "", http.StatusOK, []string{"<h1>Kowloon", `src="/static/kowloon.js"`}},
 		{http.MethodGet, "/rupture", "", http.StatusOK, []string{"<h1>Rupture", `src="/static/rupture.js"`}},
 		{http.MethodGet, "/console", "", http.StatusOK, []string{"<h1>Console", `src="/static/console.js"`}},
-		{http.MethodGet, "/hardware", "", http.StatusOK, []string{"<h1>Hardware", `src="/static/hardware.js"`}},
+		{http.MethodGet, "/deco", "", http.StatusOK, []string{"<h1>Deco", `src="/static/deco.js"`}},
 		{http.MethodGet, "/void", "", http.StatusOK, []string{"<h1>Void", `src="/static/void.js"`}},
 		{http.MethodGet, "/stack", "", http.StatusOK, []string{"<h1>Stack", `src="/static/stack.js"`}},
 		{http.MethodGet, "/breakout", "", http.StatusOK, []string{"<h1>Breakout", `src="/static/breakout.js"`}},
@@ -79,7 +79,7 @@ func TestServeMuxRoutes(t *testing.T) {
 		{http.MethodPost, "/api/kowloon/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/rupture/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/containment/generate", "{}", http.StatusOK, []string{`"svg"`}},
-		{http.MethodPost, "/api/hardware/generate", "{}", http.StatusOK, []string{`"svg"`}},
+		{http.MethodPost, "/api/deco/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/void/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/collision/generate", "{}", http.StatusOK, []string{`"svg"`}},
 		{http.MethodPost, "/api/console/generate", "{}", http.StatusOK, []string{`"svg"`}},
@@ -175,7 +175,7 @@ func TestGeneratorPagesMatchRoutesAndImages(t *testing.T) {
 
 func TestGenerateHandlersRejectOversizedBodies(t *testing.T) {
 	body := `{"seed":"` + strings.Repeat("1", maxRequestBody) + `"}`
-	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/motherboard/generate", "/api/breakout/generate", "/api/district/generate", "/api/city/generate", "/api/kowloon/generate", "/api/console/generate", "/api/stack/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate", "/api/core/generate", "/api/serpent/generate", "/api/hive/generate", "/api/contour/generate", "/api/landscape/generate", "/api/fault/generate", "/api/rupture/generate", "/api/containment/generate", "/api/void/generate", "/api/hardware/generate", "/api/collision/generate", "/api/pulse/generate", "/api/virus/generate", "/api/editor/render", "/api/editor/import"} {
+	for _, path := range []string{"/api/circuit/generate", "/api/pcb/generate", "/api/motherboard/generate", "/api/breakout/generate", "/api/district/generate", "/api/city/generate", "/api/kowloon/generate", "/api/console/generate", "/api/stack/generate", "/api/truchet/generate", "/api/drainage/generate", "/api/dendrite/generate", "/api/vault/generate", "/api/sigil/generate", "/api/core/generate", "/api/serpent/generate", "/api/hive/generate", "/api/contour/generate", "/api/landscape/generate", "/api/fault/generate", "/api/rupture/generate", "/api/containment/generate", "/api/void/generate", "/api/deco/generate", "/api/collision/generate", "/api/pulse/generate", "/api/virus/generate", "/api/editor/render", "/api/editor/import"} {
 		request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 		response := httptest.NewRecorder()
 
@@ -214,7 +214,7 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 		{"/kowloon", defaultKowloonRequest()},
 		{"/rupture", defaultRuptureRequest()},
 		{"/containment", defaultContainmentRequest()},
-		{"/hardware", defaultHardwareRequest()},
+		{"/deco", defaultDecoRequest()},
 		{"/void", defaultVoidRequest()},
 		{"/collision", defaultCollisionRequest()},
 		{"/console", defaultConsoleRequest()},
@@ -317,7 +317,7 @@ func TestGeneratorPagesNameEveryRequestField(t *testing.T) {
 var unusedFields = map[string][]string{
 	"breakout":    {"NodeRadius", "TerminalStyle"},
 	"console":     {"NodeRadius", "TerminalStyle"},
-	"hardware":    {"NodeRadius", "TerminalStyle", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},
+	"deco":        {"NodeRadius", "TerminalStyle", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},
 	"void":        {"NodeRadius", "TerminalStyle", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},
 	"containment": {"NodeRadius", "TerminalStyle", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},
 	"collision":   {"NodeRadius", "TerminalStyle", "TraceSpacing", "ComponentMiddleHexagonScale", "ComponentInnerHexagonScale"},

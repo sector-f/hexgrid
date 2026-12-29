@@ -145,10 +145,10 @@ dark='#0b0b16'
   --trace-stroke-width 0.014 --accent-glow --accent-glow-blur-radius 0.03 \
   -o collision.svg
 
-./hexgrid hardware --seed 5 -W 10 -H 6 --background "$dark" \
+./hexgrid deco --seed 5 -W 10 -H 6 --background "$dark" \
   --scale 0.86 --trace-stroke-width 0.0186 --trace-spacing 0.0315 \
   --accent-glow --accent-glow-blur-radius 0.035 \
-  -o hardware.svg
+  -o deco.svg
 
 ./hexgrid void --seed 11 -W 10 -H 6 --background "$dark" \
   --size 0.6 --breaches 2 --trace-stroke-width 0.011 --trace-spacing 0.023 --pitch 0.105 \

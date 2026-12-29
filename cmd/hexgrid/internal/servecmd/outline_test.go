@@ -44,8 +44,8 @@ func TestOutlineWidthsReachTheGenerators(t *testing.T) {
 			o, err := r.options()
 			return o.Canvas, err
 		},
-		"hardware": func() (genopts.Canvas, error) {
-			r, err := decodeHardwareRequest(strings.NewReader(body))
+		"deco": func() (genopts.Canvas, error) {
+			r, err := decodeDecoRequest(strings.NewReader(body))
 			if err != nil {
 				return genopts.Canvas{}, err
 			}

@@ -19,7 +19,7 @@ func TestEveryPageOffersTheTiles(t *testing.T) {
 		t.Skip("comparing the output of every generator gains nothing from the race detector, which makes it very slow")
 	}
 	for _, generator := range []string{
-		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "hardware", "hive", "kowloon",
+		"breakout", "circuit", "city", "console", "collision", "containment", "contour", "core", "dendrite", "district", "drainage", "fault", "deco", "hive", "kowloon",
 		"motherboard", "pcb", "pulse", "rupture", "serpent", "sigil", "stack", "truchet", "vault", "virus", "void",
 	} {
 		t.Run(generator, func(t *testing.T) {
@@ -53,7 +53,7 @@ func TestEveryPageOffersTheTiles(t *testing.T) {
 			if !strings.Contains(result.SVG, `<g id="background-tiles" opacity="0.3"`) {
 				t.Error("the SVG lacks the tiles")
 			}
-			if generator == "void" || generator == "hardware" {
+			if generator == "void" || generator == "deco" {
 				return // The editor cannot open these designs.
 			}
 			_, metadata, _ := strings.Cut(result.SVG, `<metadata id="hexgrid-generation">`)

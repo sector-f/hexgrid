@@ -64,12 +64,12 @@ Not every generator has every shared flag:
 
 - Every generator has the output, canvas, outline, background, frame, wear, and seed flags. Every generator except the PCB, motherboard, city, kowloon, console, stack, and containment generators can use both orientations. The city, kowloon, stack, and containment generators always use the flat orientation, and the other three always use the pointy one. The rupture and collision generators use the flat orientation by default.
 - The circuit generator draws in one color and always draws its background grid, so it has its own color and size flags instead of the shared ones.
-- The motherboard, breakout, kowloon, console, stack, core, rupture, containment, collision, serpent, void, and hardware generators draw no terminal pads, so `--terminal-style` has no effect there. The kowloon, stack, core, rupture, collision, and serpent generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
+- The motherboard, breakout, kowloon, console, stack, core, rupture, containment, collision, serpent, void, and deco generators draw no terminal pads, so `--terminal-style` has no effect there. The kowloon, stack, core, rupture, collision, and serpent generators draw no bundles either, so `--trace-spacing` has no effect there. The PCB generator draws pads only at the ends of its pad branches and its stub traces.
 - The kowloon generator has three more colors than the others, with the flags `--second-color`, `--third-color`, and `--lamp-color`. Its accent glow applies to everything that is lit.
 - The rupture generator has a third color with the flag `--second-color`, for some of the lines. The base glow also applies to it. It draws no double or triple components, so `--component-middle-hexagon-scale` and `--component-inner-hexagon-scale` have no effect there.
 - The containment and collision generators also have a third color with the flag `--second-color`, to which the base glow applies, and no double or triple components.
 - The void generator draws no double or triple components, so `--component-middle-hexagon-scale` and `--component-inner-hexagon-scale` have no effect there. It mixes the base color and the accent color where the light of the void reaches the traces.
-- The hardware generator has three more colors than the others, with the flags `--second-color`, `--third-color`, and `--fourth-color`. Its accent glow applies to all displays. It draws no double or triple components, so `--component-middle-hexagon-scale` and `--component-inner-hexagon-scale` have no effect there. Its panels do not follow the grid, so `--pitch` affects only the background grid and the tiles.
+- The deco generator has three more colors than the others, with the flags `--second-color`, `--third-color`, and `--fourth-color`. Its accent glow applies to all displays. It draws no double or triple components, so `--component-middle-hexagon-scale` and `--component-inner-hexagon-scale` have no effect there. Its panels do not follow the grid, so `--pitch` affects only the background grid and the tiles.
 - The landscape generator has four colors instead of a base color and an accent color, and it has no glow styles and no background tiles. Of the size flags, it has only `--pitch` and `--component-stroke-width`.
 - The hive and contour generators have no terminal pads, no double or triple components, and no background grid. Of the size flags, they have only `--pitch`, `--component-stroke-width`, `--trace-stroke-width`, and `--trace-spacing`.
 
@@ -101,7 +101,7 @@ Not every generator has every shared flag:
 | containment | 10 × 14 | `#1FD0F0` | `#FF2A86` | none | `0.08` |
 | collision | 10 × 14 | `#1FD0F0` | `#FF2A86` | none | `0.08` |
 | void | 16 × 9 | `#6468C8` | `#FFC070` | none | `0.085` |
-| hardware | 16 × 9 | `#CDB284` | `#FF2F7E` | none | `0.1` |
+| deco | 16 × 9 | `#CDB284` | `#FF2F7E` | none | `0.1` |
 | pulse | 10 × 8 | `#2B7A8C` | `#FF4D6D` | accent | `0.12` |
 | virus | 10 × 8 | `#1C71D8` | `#E01B24` | accent | `0.18` |
 
@@ -578,9 +578,9 @@ Draws a circuit board around an empty area. See the [void README](../../generato
 | `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/void/README.md#light). |
 | `--trace-light`, `--pad-light`, `--object-light`, `--tile-light` | `0.6`, `0.8`, `0.8`, `0.35` | Brightness of the parts of the picture in `--light-output`, from 0 to 1. |
 
-### `hexgrid hardware`
+### `hexgrid deco`
 
-Draws a wall of art deco panels and lit displays. See the [hardware README](../../generators/hardware/README.md).
+Draws a wall of art deco panels and lit displays. See the [deco README](../../generators/deco/README.md).
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -590,7 +590,7 @@ Draws a wall of art deco panels and lit displays. See the [hardware README](../.
 | `--lit` | `0.34` | About how many of the panels are lit, from 0 to 1. The panels in the middle of an image are always lit. |
 | `--image-share` | `0.5` | About how many of the lit panels far from the middle of the image show a part of it, from 0 to 1. |
 | `--metal` | `0.68` | How strongly the metal stands out from the background, from 0 to 1. |
-| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/hardware/README.md#light). |
+| `--light-output` | none | Also writes an SVG that shows only the light that each part gives off, to this file. See [Light](../../generators/deco/README.md#light). |
 | `--metal-light`, `--display-light`, `--tile-light` | `0.35`, `0.95`, `0.3` | Brightness of the parts of the picture in `--light-output`, from 0 to 1. |
 
 ### `hexgrid collision`
@@ -650,7 +650,7 @@ The labels need Fontconfig. The generator leaves out any label that would overla
 
 ## `hexgrid screen`
 
-`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, district, city, kowloon, breakout, stack, core, rupture, containment, collision, void, and hardware generators write the second one:
+`hexgrid screen` renders a design as if it were a photo of a lit screen behind glass, and it writes a JPEG or PNG file. It needs two SVGs: the design, and the light that its parts give off. Only the console, district, city, kowloon, breakout, stack, core, rupture, containment, collision, void, and deco generators write the second one:
 
 ```sh
 ./hexgrid console --seed 6 --background '#07070c' --background-tiles holo -o console.svg --light-output light.svg
@@ -720,7 +720,7 @@ A generator page redraws the preview shortly after you change a setting. Click o
 - **Color** has the palette and the glow of the drawing. When you choose a **Color preset**, the page replaces its colors and keeps the other settings. The Paper and Print presets have a cream background. They also give the mosaic and regions tiles a light color with little variation. The Black board, Blue board, and Green board presets look like a circuit board with white silkscreen and gold contacts. They also set the color of these tiles. The Default colors preset restores the generator's own colors. The kowloon page has its own presets because it has five colors.
 - **Backdrop** has the background, the grid, and the tiles.
 - **Canvas** has the size, the frame, and the wear. The **Made for** menu sets the size for a monitor, a phone, or a poster. A size for a screen also selects its number of pixels in the Export menu. Click *Turn the canvas* to swap the width and the height.
-- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts, the background light, and the pattern number. Only the console, district, city, kowloon, breakout, stack, core, rupture, containment, collision, void, and hardware pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
+- **Screen** has the brightness of the parts and the settings of [`hexgrid screen`](#hexgrid-screen). When you choose a look, the page replaces all of these settings except for the brightness of the parts, the background light, and the pattern number. Only the console, district, city, kowloon, breakout, stack, core, rupture, containment, collision, void, and deco pages and the [editor](#editor) have this group. The first page marks these generators with a Screen badge.
 
 When you change a setting, the page colors the name of the setting and shows a button that resets it. The page also puts a dot on the button of every group that contains a changed setting. If a setting has no effect at the moment, the page grays it out. For example, the page grays out the color of the grid while the grid is off. Each slider covers only the range of values that is usually useful. You can type a larger number into the field beside the slider. If the generator rejects a setting, the page shows the error below that setting.
 
@@ -731,7 +731,7 @@ The bar at the top has these controls:
 - **New** chooses a new seed, whether the lock is open or closed.
 - **Variations** draws the current settings with nine other seeds. Click one of these designs to use its seed.
 - **Open** loads the seed and all of the settings that an SVG records. You can open SVGs from the web interface and from the command line. If the SVG comes from another generator or from the editor, the browser goes to the page that can open it. SVGs from the command line and from older versions of the program do not record the settings under Screen. When you open such an SVG, the page keeps its current screen settings. If a different version of the generator made the SVG, the page warns you that the result can differ from the image.
-- **Open in editor** opens the image in the [editor](#editor) in a new tab. If the editor already has a drawing, it first stages that drawing as a version. The landscape, void, and hardware pages do not have this button. A landscape holds more dots than the editor can hold. The editor also cannot hold a void, because the traces of a void change color along the way, and its arcs do not follow the grid. The lines of a hardware image do not follow the grid either.
+- **Open in editor** opens the image in the [editor](#editor) in a new tab. If the editor already has a drawing, it first stages that drawing as a version. The landscape, void, and deco pages do not have this button. A landscape holds more dots than the editor can hold. The editor also cannot hold a void, because the traces of a void change color along the way, and its arcs do not follow the grid. The lines of a deco image do not follow the grid either.
 - **Export** opens a menu that saves the drawing as an SVG or as a PNG or JPG picture. If the page has the Screen group, the menu can also save a picture of the lit screen, and the light of the parts as the same SVG that `--light-output` writes. You can save each of these files no matter which preview you have chosen. The **Size** menu lists the common screens that have the shape of the canvas, four resolutions from 75 to 600 DPI, and *Other width*. The screen effect works at up to 600 DPI, so the menu turns off *Save screen* for a larger picture. A JPG file cannot be transparent, so the server gives a flat drawing without a background a dark one. The menu shows about how much memory the server uses at most while it renders the screen. The name of each file contains the seed.
 
 Drag the right edge of the settings to make them wider or narrower. Double-click the edge to restore the usual width. To hide the settings, click the button with the two arrows beside the search field, or drag the edge to the left side of the window. A thin bar then takes their place. Click it to show the settings again. The browser remembers the width for all pages.
@@ -827,7 +827,7 @@ The Frame and wear settings put a [frame](../../README.md#frame-and-wear) around
 
 The editor has the same Export menu as the pages of the generators. You can also stage and compare versions of a drawing in the same way. The SVG that you export also records the drawing. Click Open to load it back into the editor.
 
-You can also open an image from any generator except the landscape, void, and hardware generators. If you open an SVG from one of these three, the browser goes to the page of that generator instead. The server runs the generator again with the options and the seed that the SVG records. It then converts the result into layers. If a different version of the generator made the SVG, the editor warns you that the result can differ from the image. Some generators end traces at cells that hold no visible component. The editor then puts invisible components on those cells so that the traces still end where they ended in the image. These components are on a hidden layer named "Hidden anchors".
+You can also open an image from any generator except the landscape, void, and deco generators. If you open an SVG from one of these three, the browser goes to the page of that generator instead. The server runs the generator again with the options and the seed that the SVG records. It then converts the result into layers. If a different version of the generator made the SVG, the editor warns you that the result can differ from the image. Some generators end traces at cells that hold no visible component. The editor then puts invisible components on those cells so that the traces still end where they ended in the image. These components are on a hidden layer named "Hidden anchors".
 
 Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z) work for every change to the drawing, the layers, and the settings. Click Clear to erase the drawing and keep the settings. Click Reset to also restore the default settings and layers. You can undo both of these actions. The editor keeps the drawing in the browser's local storage. You can reload the page without losing it.
 
@@ -861,7 +861,7 @@ The circuit API differs in two ways. It takes `TrackCountWeights` as a comma-sep
 
 The response can also have a `notices` field, which lists the adjustments that the generator made, and a `frame` field, which lists the name and the automatic text of each label of the frame.
 
-The console, district, city, kowloon, breakout, stack, core, rupture, containment, collision, void, and hardware APIs and `POST /api/editor/render` also have these fields:
+The console, district, city, kowloon, breakout, stack, core, rupture, containment, collision, void, and deco APIs and `POST /api/editor/render` also have these fields:
 
 - `View` is `design`, `light`, or `screen`. The `light` view adds a `light` field to the response, which holds the SVG of the light. The `screen` view adds an `image` field, which holds a JPEG file in base64. The `svg` field always holds the design.
 - `Screen` is an object with the settings of the screen view, which have the names of the fields of `screen.Options`. If its `DPI` is 0, which is the default, the server chooses a resolution for a preview. The response then also has a `picture` field, which holds a name for the preview.
@@ -935,7 +935,7 @@ The lit screen is a JPEG file with a fixed resolution, so `picture.js` asks the 
 
 The looks of the Screen group are in `screenLooks` in [`looks.go`](internal/servecmd/looks.go).
 
-The color presets that the pages share are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). The kowloon and rupture pages have their own in [`kowloon.go`](internal/servecmd/kowloon.go) and [`rupture.go`](internal/servecmd/rupture.go), and the containment and collision pages share theirs in [`containment.go`](internal/servecmd/containment.go). The void page has its own in [`void.go`](internal/servecmd/void.go), and the hardware page has its own in [`hardware.go`](internal/servecmd/hardware.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
+The color presets that the pages share are defined in `sharedColorPresets` in [`presets.go`](internal/servecmd/presets.go). The kowloon and rupture pages have their own in [`kowloon.go`](internal/servecmd/kowloon.go) and [`rupture.go`](internal/servecmd/rupture.go), and the containment and collision pages share theirs in [`containment.go`](internal/servecmd/containment.go). The void page has its own in [`void.go`](internal/servecmd/void.go), and the deco page has its own in [`deco.go`](internal/servecmd/deco.go). Each page builds its Default colors preset from its generator's `DefaultOptions`.
 
 ### Add a generator
 

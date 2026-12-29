@@ -68,7 +68,7 @@ func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web interfaces of the generators",
-		Long:  "Serve the web interfaces of the circuit, pcb, motherboard, breakout, district, city, kowloon, console, stack, hardware, truchet, drainage, dendrite, vault, sigil, core, serpent, hive, contour, landscape, fault, rupture, containment, void, collision, pulse, and virus generators over HTTP, together with the editor, where you draw your own components and traces.",
+		Long:  "Serve the web interfaces of the circuit, pcb, motherboard, breakout, district, city, kowloon, console, stack, deco, truchet, drainage, dendrite, vault, sigil, core, serpent, hive, contour, landscape, fault, rupture, containment, void, collision, pulse, and virus generators over HTTP, together with the editor, where you draw your own components and traces.",
 		Args:  cobra.NoArgs,
 		RunE: func(*cobra.Command, []string) error {
 			// The server has no WriteTimeout, because that would also limit how long a
@@ -121,7 +121,7 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("GET /fault", handleFaultPage)
 	mux.HandleFunc("GET /rupture", handleRupturePage)
 	mux.HandleFunc("GET /containment", handleContainmentPage)
-	mux.HandleFunc("GET /hardware", handleHardwarePage)
+	mux.HandleFunc("GET /deco", handleDecoPage)
 	mux.HandleFunc("GET /void", handleVoidPage)
 	mux.HandleFunc("GET /collision", handleCollisionPage)
 	mux.HandleFunc("GET /pulse", handlePulsePage)
@@ -149,7 +149,7 @@ func newServeMux() *http.ServeMux {
 	mux.HandleFunc("POST /api/fault/generate", handleFaultGenerate)
 	mux.HandleFunc("POST /api/rupture/generate", handleRuptureGenerate)
 	mux.HandleFunc("POST /api/containment/generate", handleContainmentGenerate)
-	mux.HandleFunc("POST /api/hardware/generate", handleHardwareGenerate)
+	mux.HandleFunc("POST /api/deco/generate", handleDecoGenerate)
 	mux.HandleFunc("POST /api/void/generate", handleVoidGenerate)
 	mux.HandleFunc("POST /api/collision/generate", handleCollisionGenerate)
 	mux.HandleFunc("POST /api/pulse/generate", handlePulseGenerate)

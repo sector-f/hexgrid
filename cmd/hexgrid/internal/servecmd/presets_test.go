@@ -122,8 +122,8 @@ func TestPagesOfferEveryColorPreset(t *testing.T) {
 			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', grid: 'gridColor' }",
 		},
 		{
-			path:    "/hardware",
-			presets: hardwareColorPresets,
+			path:    "/deco",
+			presets: decoColorPresets,
 			literal: "{ base: 'baseColor', accent: 'accentColor', second: 'secondColor', third: 'thirdColor', fourth: 'fourthColor', grid: 'gridColor' }",
 		},
 		{

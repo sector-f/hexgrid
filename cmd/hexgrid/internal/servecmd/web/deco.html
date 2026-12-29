@@ -1,0 +1,46 @@
+{{template "generatorLayout" .}}
+
+{{define "title"}}Deco{{end}}
+{{define "subtitle"}}Cover a wall with art deco panels and let some of them light up.{{end}}
+{{define "accentColors"}}--accent: #cdb284;
+      --accent-hover: #e6d2ad;
+      --accent-border: #8a7652;
+      --accent-ink: #17130b;{{end}}
+{{define "previewAlt"}}Generated deco SVG preview{{end}}
+{{define "baseColorLabel"}}Metal color{{end}}
+{{define "accentColorLabel"}}First display color{{end}}
+
+{{define "lightHint"}}The metal around the middle of the image is a little brighter than the rest.{{end}}
+
+{{define "lightFields"}}{{template "numberField" (number "Light.Displays" "Displays" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Metal" "Metal" 0 1 0.05)}}
+          {{template "numberField" (number "Light.Tiles" "Tiles" 0 1 0.05)}}{{end}}
+{{define "baseGlowTitle"}}Metal glow{{end}}
+{{define "accentGlowTitle"}}Display glow{{end}}
+
+{{define "shapeSettings"}}
+        <section class="section">
+        <div class="section-title">Wall</div>
+        <div class="fields">
+          <div class="field"><label for="image">Image</label><select id="image" name="Image"><option value="auto">Chosen by the seed</option><option value="signal">Signal</option><option value="processor">Processor</option><option value="none">None</option></select></div>
+          <div class="field"><label for="position">Position</label><select id="position" name="Position"><option value="auto">Chosen by the seed</option><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option></select></div>
+          {{template "numberField" (number "Lit" "Lit panels" 0 1 0.01)}}
+          {{template "numberField" (number "ImageShare" "Lit panels that show the image" 0 1 0.05)}}
+          {{template "numberField" (number "Metal" "Strength of the metal" 0 1 0.01)}}
+        </div>
+        <div class="hint">The lit panels in the middle show the image together. Farther out, a lit panel shows either a part of the image or a display of its own. Without an image, every lit panel has its own display, and the position is where most of them are. To change the size of the panels, use the scale under Canvas.</div>
+        </section>
+
+        {{template "detailSection" .}}
+        {{template "advancedSection" (without "terminals" "hexagons")}}
+{{end}}
+
+{{define "detailHint"}}The pitch affects only the background grid and the tiles.{{end}}
+
+{{define "customBackground"}}#04050a{{end}}
+
+{{define "extraColorFields"}}<div class="field"><label for="secondColor">Second display color</label><input id="secondColor" name="SecondColor" type="color"></div>
+          <div class="field"><label for="thirdColor">Third display color</label><input id="thirdColor" name="ThirdColor" type="color"></div>
+          <div class="field"><label for="fourthColor">Fourth display color</label><input id="fourthColor" name="FourthColor" type="color"></div>{{end}}
+
+{{define "paletteHint"}}Choosing a preset replaces all of these colors, the grid color, and the background.{{end}}

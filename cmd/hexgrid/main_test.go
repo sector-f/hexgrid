@@ -23,7 +23,7 @@ func execute(args ...string) (stdout, stderr string, err error) {
 }
 
 func TestGeneratorSubcommandsWriteSVG(t *testing.T) {
-	for _, subcommand := range []string{"circuit", "pcb", "motherboard", "breakout", "district", "city", "kowloon", "console", "stack", "hardware", "truchet", "drainage", "dendrite", "vault", "sigil", "core", "serpent", "hive", "contour", "landscape", "fault", "rupture", "containment", "void", "collision", "pulse", "virus"} {
+	for _, subcommand := range []string{"circuit", "pcb", "motherboard", "breakout", "district", "city", "kowloon", "console", "stack", "deco", "truchet", "drainage", "dendrite", "vault", "sigil", "core", "serpent", "hive", "contour", "landscape", "fault", "rupture", "containment", "void", "collision", "pulse", "virus"} {
 		t.Run(subcommand, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "out.svg")
 			_, stderr, err := execute(subcommand, "--seed=42", "--output", path)
@@ -59,7 +59,7 @@ func TestRootCommandPrintsUsage(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", args, err)
 		}
-		for _, want := range []string{"Usage:", "circuit", "pcb", "motherboard", "breakout", "district", "city", "kowloon", "console", "stack", "hardware", "truchet", "drainage", "dendrite", "vault", "sigil", "core", "serpent", "hive", "contour", "landscape", "fault", "rupture", "containment", "void", "collision", "pulse", "virus", "screen", "serve"} {
+		for _, want := range []string{"Usage:", "circuit", "pcb", "motherboard", "breakout", "district", "city", "kowloon", "console", "stack", "deco", "truchet", "drainage", "dendrite", "vault", "sigil", "core", "serpent", "hive", "contour", "landscape", "fault", "rupture", "containment", "void", "collision", "pulse", "virus", "screen", "serve"} {
 			if !strings.Contains(stdout, want) {
 				t.Errorf("%q: usage text is missing %q:\n%s", args, want, stdout)
 			}
@@ -106,8 +106,8 @@ func TestExecuteRejectsInvalidCommandLines(t *testing.T) {
 		{"rupture", "--kind=crack"},
 		{"rupture", "--count=9"},
 		{"containment", "extra"},
-		{"hardware", "extra"},
-		{"hardware", "--image=cat"},
+		{"deco", "extra"},
+		{"deco", "--image=cat"},
 		{"void", "extra"},
 		{"void", "--width=-1"},
 		{"void", "--kind=cat"},

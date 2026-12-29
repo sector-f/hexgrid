@@ -17,11 +17,11 @@ import (
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/containmentcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/contourcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/corecmd"
+	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/decocmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/dendritecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/districtcmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/drainagecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/faultcmd"
-	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/hardwarecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/hivecmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/kowlooncmd"
 	"github.com/sector-f/hexgrid/cmd/hexgrid/internal/landscapecmd"
@@ -77,7 +77,7 @@ func newRootCommand() *cobra.Command {
 		rupturecmd.NewCommand(),
 		containmentcmd.NewCommand(),
 		voidcmd.NewCommand(),
-		hardwarecmd.NewCommand(),
+		decocmd.NewCommand(),
 		collisioncmd.NewCommand(),
 		pulsecmd.NewCommand(),
 		viruscmd.NewCommand(),
