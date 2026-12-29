@@ -29,7 +29,7 @@ hexgrid deco --seed 42 --background '#04050a' -o deco.svg
 
 ## Options to try first
 
-- **`--lit`** sets how many panels are displays. With an image, the panels in the middle are always lit, so this changes the rest of the wall.
+- **`--lit`** sets how many panels are displays. With an image, the panels in the middle are always lit, so this changes the rest of the wall. A panel at the edge of the canvas stays dark if less than 40% of its screen is visible. Above `--lit 0.6`, this limit falls, and with `--lit 1` every panel is lit.
 - **`--image-share`** sets how many of the displays far from the middle continue the image. At 0, the image ends near the middle. With `--lit 1 --image-share 1`, it fills the whole wall.
 - **`--position`** moves the middle of the image to one side or corner, such as `top` or `bottom-left`.
 - **`--scale`** sets how large the panels are. At 2, everything is twice as large, so fewer panels fit on the canvas.

@@ -3,6 +3,7 @@ package deco
 import (
 	"math"
 	"math/rand"
+	"slices"
 )
 
 // wall is the arrangement of the panels. Each row of panels covers the lower part of the one above
@@ -138,6 +139,31 @@ func (w wall) covers(s slot) []convex {
 		covers = append(covers, w.panel(middle, w.apothem+coverGap*w.unit))
 	}
 	return covers
+}
+
+// visible returns the share of the screen of a panel that is on the canvas, from 0 to 1. The parts that
+// other panels cover do not count.
+func (w wall) visible(s slot, canvas convex) float64 {
+	const steps = 60
+	c, covers := w.center(s), w.covers(s)
+	if canvas.distance(c) <= -w.radius {
+		return 1
+	}
+	window := w.panel(c, glass*w.apothem)
+	total, inside := 0, 0
+	for i := range steps {
+		for j := range steps {
+			at := add(c, point{X: w.radius * (2*(float64(i)+0.5)/steps - 1), Y: w.radius * (2*(float64(j)+0.5)/steps - 1)})
+			if window.distance(at) > 0 || slices.ContainsFunc(covers, func(cover convex) bool { return cover.distance(at) < 0 }) {
+				continue
+			}
+			total++
+			if canvas.distance(at) <= 0 {
+				inside++
+			}
+		}
+	}
+	return float64(inside) / float64(total)
 }
 
 // inFront returns the middles of the panels that cover parts of the given one.

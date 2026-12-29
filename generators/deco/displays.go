@@ -227,12 +227,11 @@ const (
 	screen = 0.835 // the display
 )
 
-// drawDisplay draws a lit panel that shows something of its own. It avoids the displays of the
-// panels around it, which are in taken.
-func (p *picture) drawDisplay(panel *panel, taken []int, rng *rand.Rand) {
+// chooseDisplay chooses the color of a display and a kind that is not among those of its neighbors, if
+// there is one left.
+func (p *picture) chooseDisplay(panel *panel, taken []int, rng *rand.Rand) {
 	// The first two colors are more frequent than the others.
-	color := p.colors[[]int{0, 0, 1, 1, 2, 3}[rng.Intn(6)]]
-	p.drawFrame(panel, color)
+	panel.color = p.colors[[]int{0, 0, 1, 1, 2, 3}[rng.Intn(6)]]
 	var kinds []int
 	for kind := range displayKinds {
 		if !slices.Contains(taken, kind) {
@@ -243,9 +242,13 @@ func (p *picture) drawDisplay(panel *panel, taken []int, rng *rand.Rand) {
 	if len(kinds) > 0 {
 		panel.kind = kinds[rng.Intn(len(kinds))]
 	}
-	panel.color = color
+}
+
+// drawDisplay draws the display that chooseDisplay chose.
+func (p *picture) drawDisplay(panel *panel, rng *rand.Rand) {
+	p.drawFrame(panel, panel.color)
 	displayKinds[panel.kind](display{
-		pen: p.pen(&p.displays, panel.slot, screen), rng: rng, color: color,
+		pen: p.pen(&p.displays, panel.slot, screen), rng: rng, color: panel.color,
 		middle: add(p.wall.center(panel.slot), p.wall.middle), unit: p.wall.unit,
 	})
 }

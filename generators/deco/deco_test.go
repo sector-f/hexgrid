@@ -238,3 +238,45 @@ func TestPosition(t *testing.T) {
 		t.Errorf("the focus is %g inches from the edge of the outline", -corner)
 	}
 }
+
+// TestPanelsAtTheEdges checks that a panel of which only a sliver is on the canvas stays dark, unless
+// most panels are lit.
+func TestPanelsAtTheEdges(t *testing.T) {
+	for _, orientation := range []string{"pointy", "flat"} {
+		for _, test := range []struct{ lit, needed float64 }{{0.5, 0.4}, {0.9, 0.1}, {1, 0}} {
+			dark := 0
+			for seed := range int64(5) {
+				p := draw(t, seed, func(o *Options) {
+					o.Orientation, o.Width, o.Height, o.Lit = orientation, 12, 18, test.lit
+				})
+				w, h := p.o.Width/2, p.o.Height/2
+				canvas := polygonArea([]point{{X: -w, Y: -h}, {X: w, Y: -h}, {X: w, Y: h}, {X: -w, Y: h}}, 0)
+				for _, panel := range p.panels {
+					visible := p.wall.visible(panel.slot, canvas)
+					if panel.lit && panel.far >= 2.05 && visible < test.needed {
+						t.Errorf("%s, lit %g, seed %d: a panel is lit, but only %.0f%% of it is visible", orientation, test.lit, seed, 100*visible)
+					}
+					if !panel.lit {
+						dark++
+					}
+				}
+			}
+			if (dark == 0) != (test.lit == 1) {
+				t.Errorf("%s, lit %g: %d panels are dark", orientation, test.lit, dark)
+			}
+		}
+	}
+}
+
+func TestVisible(t *testing.T) {
+	p := draw(t, 1, func(*Options) {})
+	s := slot{}
+	c := p.wall.center(s)
+	// The right side of the canvas goes through the middle of the panel, which is symmetrical.
+	half := convex{{normal: point{X: 1}, offset: c.X}}
+	for want, canvas := range map[float64]convex{1: p.edge, 0.5: half, 0: {{normal: point{X: 1}, offset: c.X - 2*p.wall.radius}}} {
+		if got := p.wall.visible(s, canvas); math.Abs(got-want) > 0.02 {
+			t.Errorf("%.2f of the panel is visible, want %g", got, want)
+		}
+	}
+}

@@ -5,7 +5,7 @@
      width="1152.000"
      height="1728.000"
      xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;deco&#34;,&#34;algorithmVersion&#34;:2,&#34;seed&#34;:4,&#34;options&#34;:{&#34;Width&#34;:12,&#34;Height&#34;:18,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;Background&#34;:&#34;#04050a&#34;,&#34;BaseColor&#34;:&#34;#CDB284&#34;,&#34;AccentColor&#34;:&#34;#FF2F7E&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.02,&#34;BaseGlowOpacity&#34;:0.3,&#34;AccentGlow&#34;:false,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.6,&#34;SecondColor&#34;:&#34;#22D3E8&#34;,&#34;ThirdColor&#34;:&#34;#FFAB2E&#34;,&#34;FourthColor&#34;:&#34;#8A5CFF&#34;,&#34;Pitch&#34;:0.1,&#34;ComponentStrokeWidth&#34;:0.008,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.0095,&#34;TraceSpacing&#34;:0.0165,&#34;NodeRadius&#34;:0.007,&#34;TerminalStyle&#34;:&#34;hollow&#34;,&#34;ShowBackgroundGrid&#34;:false,&#34;GridColor&#34;:&#34;&#34;,&#34;GridStrokeWidth&#34;:0.003,&#34;GridScale&#34;:0.92,&#34;Image&#34;:&#34;signal&#34;,&#34;Position&#34;:&#34;top-left&#34;,&#34;Lit&#34;:0.34,&#34;ImageShare&#34;:0.5,&#34;Metal&#34;:0.68,&#34;Seed&#34;:4}}</metadata>
+     xmlns:xlink="http://www.w3.org/1999/xlink"><metadata id="hexgrid-generation">{&#34;generator&#34;:&#34;deco&#34;,&#34;algorithmVersion&#34;:3,&#34;seed&#34;:4,&#34;options&#34;:{&#34;Width&#34;:12,&#34;Height&#34;:18,&#34;Orientation&#34;:&#34;pointy&#34;,&#34;Background&#34;:&#34;#04050a&#34;,&#34;BaseColor&#34;:&#34;#CDB284&#34;,&#34;AccentColor&#34;:&#34;#FF2F7E&#34;,&#34;BaseGlow&#34;:false,&#34;BaseGlowBlurRadius&#34;:0.02,&#34;BaseGlowOpacity&#34;:0.3,&#34;AccentGlow&#34;:false,&#34;AccentGlowBlurRadius&#34;:0.05,&#34;AccentGlowOpacity&#34;:0.6,&#34;SecondColor&#34;:&#34;#22D3E8&#34;,&#34;ThirdColor&#34;:&#34;#FFAB2E&#34;,&#34;FourthColor&#34;:&#34;#8A5CFF&#34;,&#34;Pitch&#34;:0.1,&#34;ComponentStrokeWidth&#34;:0.008,&#34;ComponentMiddleHexagonScale&#34;:0.6,&#34;ComponentInnerHexagonScale&#34;:0.34,&#34;TraceStrokeWidth&#34;:0.0095,&#34;TraceSpacing&#34;:0.0165,&#34;NodeRadius&#34;:0.007,&#34;TerminalStyle&#34;:&#34;hollow&#34;,&#34;ShowBackgroundGrid&#34;:false,&#34;GridColor&#34;:&#34;&#34;,&#34;GridStrokeWidth&#34;:0.003,&#34;GridScale&#34;:0.92,&#34;Image&#34;:&#34;signal&#34;,&#34;Position&#34;:&#34;top-left&#34;,&#34;Lit&#34;:0.34,&#34;ImageShare&#34;:0.5,&#34;Metal&#34;:0.68,&#34;Seed&#34;:4}}</metadata>
 <g id="background-fill" >
 <rect x="0" y="0" width="12000" height="18000" style="fill:#04050a;stroke:none" />
 </g>
@@ -1151,12 +1151,18 @@
 <polyline points="10240,8863 10240,8493 11600,7708 12100,7997" style="stroke:#847358" />
 <polyline points="10222,8852 10222,8483 11600,7688 12100,7977" style="stroke:#847358" />
 <polyline points="10205,8842 10205,8473 11600,7667 12100,7956" style="stroke:#847358" />
-<polyline points="-100,9502 307,9737 307,10106" style="stroke:#877659" />
-<polyline points="-100,9481 324,9726 324,10095" style="stroke:#877659" />
-<polyline points="-100,9461 342,9716 342,10085" style="stroke:#877659" />
-<polyline points="-100,9440 360,9706 360,10075" style="stroke:#877659" />
-<polyline points="-100,9420 378,9696 378,10065" style="stroke:#877659" />
+<polyline points="-100,9583 237,9777 237,10146" style="stroke:#877659" />
+<polyline points="-100,9564 253,9768 253,10137" style="stroke:#877659" />
+<polyline points="-100,9546 268,9759 268,10128" style="stroke:#877659" />
+<polyline points="-100,9528 284,9749 284,10119" style="stroke:#877659" />
+<polyline points="-100,9509 300,9740 300,10109" style="stroke:#877659" />
+<polyline points="-100,9491 316,9731 316,10100" style="stroke:#877659" />
+<polyline points="-100,9473 332,9722 332,10091" style="stroke:#877659" />
+<polyline points="-100,9454 348,9713 348,10082" style="stroke:#877659" />
+<polyline points="-100,9436 364,9704 364,10073" style="stroke:#877659" />
+<polyline points="-100,9418 379,9695 379,10064" style="stroke:#877659" />
 <polyline points="-100,9400 395,9685 395,10055" style="stroke:#877659" />
+<polyline points="-100,9685 148,9828 148,10197" style="stroke:#877659" />
 <polyline points="563,10146 563,9777 1800,9063 3037,9777 3037,10146" style="stroke:#89785b" />
 <polyline points="547,10137 547,9768 1800,9045 3053,9768 3053,10137" style="stroke:#89785b" />
 <polyline points="532,10128 532,9759 1800,9026 3068,9759 3068,10128" style="stroke:#89785b" />
@@ -1328,12 +1334,18 @@
 <polyline points="9259,10317 9259,9948 10200,9404 11141,9948 11141,10317" style="stroke:#847458" />
 <polyline points="9242,10307 9242,9938 10200,9385 11158,9938 11158,10307" style="stroke:#847458" />
 <polyline points="9225,10297 9225,9928 10200,9365 11175,9928 11175,10297" style="stroke:#847458" />
-<polyline points="11693,10106 11693,9737 12100,9502" style="stroke:#837357" />
-<polyline points="11676,10095 11676,9726 12100,9481" style="stroke:#837357" />
-<polyline points="11658,10085 11658,9716 12100,9461" style="stroke:#837357" />
-<polyline points="11640,10075 11640,9706 12100,9440" style="stroke:#837357" />
-<polyline points="11622,10065 11622,9696 12100,9420" style="stroke:#837357" />
+<polyline points="11763,10146 11763,9777 12100,9583" style="stroke:#837357" />
+<polyline points="11747,10137 11747,9768 12100,9564" style="stroke:#837357" />
+<polyline points="11732,10128 11732,9759 12100,9546" style="stroke:#837357" />
+<polyline points="11716,10119 11716,9749 12100,9528" style="stroke:#837357" />
+<polyline points="11700,10109 11700,9740 12100,9509" style="stroke:#837357" />
+<polyline points="11684,10100 11684,9731 12100,9491" style="stroke:#837357" />
+<polyline points="11668,10091 11668,9722 12100,9473" style="stroke:#837357" />
+<polyline points="11652,10082 11652,9713 12100,9454" style="stroke:#837357" />
+<polyline points="11636,10073 11636,9704 12100,9436" style="stroke:#837357" />
+<polyline points="11621,10064 11621,9695 12100,9418" style="stroke:#837357" />
 <polyline points="11605,10055 11605,9685 12100,9400" style="stroke:#837357" />
+<polyline points="11852,10197 11852,9828 12100,9685" style="stroke:#837357" />
 <polyline points="-100,10564 400,10275 1637,10989 1637,11359" style="stroke:#867559" />
 <polyline points="-100,10546 400,10257 1653,10980 1653,11349" style="stroke:#867559" />
 <polyline points="-100,10527 400,10239 1668,10971 1668,11340" style="stroke:#867559" />
@@ -1706,12 +1718,23 @@
 <polyline points="10646,12495 10734,12342" style="stroke:#847357" />
 <polyline points="10697,12524 10840,12276" style="stroke:#847357" />
 <polyline points="10748,12553 10945,12211" style="stroke:#847357" />
-<polyline points="11693,12531 11693,12161 12100,11927" style="stroke:#837257" />
-<polyline points="11676,12520 11676,12151 12100,11906" style="stroke:#837257" />
-<polyline points="11658,12510 11658,12141 12100,11886" style="stroke:#837257" />
-<polyline points="11640,12500 11640,12131 12100,11865" style="stroke:#837257" />
-<polyline points="11622,12490 11622,12121 12100,11845" style="stroke:#837257" />
+<polyline points="11763,12571 11763,12202 12100,12007" style="stroke:#837257" />
+<polyline points="11747,12562 11747,12193 12100,11989" style="stroke:#837257" />
+<polyline points="11732,12553 11732,12184 12100,11971" style="stroke:#837257" />
+<polyline points="11716,12544 11716,12174 12100,11952" style="stroke:#837257" />
+<polyline points="11700,12534 11700,12165 12100,11934" style="stroke:#837257" />
+<polyline points="11684,12525 11684,12156 12100,11916" style="stroke:#837257" />
+<polyline points="11668,12516 11668,12147 12100,11898" style="stroke:#837257" />
+<polyline points="11652,12507 11652,12138 12100,11879" style="stroke:#837257" />
+<polyline points="11636,12498 11636,12129 12100,11861" style="stroke:#837257" />
+<polyline points="11621,12489 11621,12119 12100,11843" style="stroke:#837257" />
 <polyline points="11605,12479 11605,12110 12100,11824" style="stroke:#837257" />
+<polyline points="11852,12622 11852,12253 12100,12110" style="stroke:#837257" />
+<polyline points="12093,12761 12093,12392 12100,12388" style="stroke:#837257" />
+<polyline points="12076,12752 12076,12382 12100,12369" style="stroke:#837257" />
+<polyline points="12059,12742 12059,12373 12100,12349" style="stroke:#837257" />
+<polyline points="12042,12732 12042,12363 12100,12329" style="stroke:#837257" />
+<polyline points="12025,12722 12025,12353 12100,12309" style="stroke:#837257" />
 <polyline points="-100,12908 400,12619 1707,13374 1707,13743" style="stroke:#847358" />
 <polyline points="-100,12888 400,12599 1724,13364 1724,13733" style="stroke:#847358" />
 <polyline points="-100,12867 400,12579 1742,13353 1742,13723" style="stroke:#847358" />
@@ -2439,12 +2462,19 @@
 <polyline points="39,18100 400,17891 761,18100" style="stroke:#837257" />
 <polyline points="4,18100 400,17872 796,18100" style="stroke:#837257" />
 <polyline points="-30,18100 400,17852 830,18100" style="stroke:#837257" />
-<polyline points="2107,18100 3200,17469 4293,18100" style="stroke:#837257" />
-<polyline points="2072,18100 3200,17449 4328,18100" style="stroke:#837257" />
-<polyline points="2037,18100 3200,17428 4363,18100" style="stroke:#837257" />
-<polyline points="2001,18100 3200,17408 4399,18100" style="stroke:#837257" />
-<polyline points="1966,18100 3200,17387 4434,18100" style="stroke:#837257" />
+<polyline points="2247,18100 3200,17550 4153,18100" style="stroke:#837257" />
+<polyline points="2216,18100 3200,17532 4184,18100" style="stroke:#837257" />
+<polyline points="2184,18100 3200,17513 4216,18100" style="stroke:#837257" />
+<polyline points="2152,18100 3200,17495 4248,18100" style="stroke:#837257" />
+<polyline points="2121,18100 3200,17477 4279,18100" style="stroke:#837257" />
+<polyline points="2089,18100 3200,17458 4311,18100" style="stroke:#837257" />
+<polyline points="2057,18100 3200,17440 4343,18100" style="stroke:#837257" />
+<polyline points="2025,18100 3200,17422 4375,18100" style="stroke:#837257" />
+<polyline points="1994,18100 3200,17404 4406,18100" style="stroke:#837257" />
+<polyline points="1962,18100 3200,17385 4438,18100" style="stroke:#837257" />
 <polyline points="1930,18100 3200,17367 4470,18100" style="stroke:#837257" />
+<polyline points="2425,18100 3200,17652 3975,18100" style="stroke:#837257" />
+<polyline points="2565,18100 3200,17733 3835,18100" style="stroke:#837257" />
 <polyline points="5047,18100 6000,17550 6953,18100" style="stroke:#837257" />
 <polyline points="5016,18100 6000,17532 6984,18100" style="stroke:#837257" />
 <polyline points="4984,18100 6000,17513 7016,18100" style="stroke:#837257" />
@@ -2483,12 +2513,19 @@
 <polyline points="8439,18100 8800,17891 9161,18100" style="stroke:#837257" />
 <polyline points="8404,18100 8800,17872 9196,18100" style="stroke:#837257" />
 <polyline points="8370,18100 8800,17852 9230,18100" style="stroke:#837257" />
-<polyline points="10507,18100 11600,17469 12100,17758" style="stroke:#837257" />
-<polyline points="10472,18100 11600,17449 12100,17737" style="stroke:#837257" />
-<polyline points="10437,18100 11600,17428 12100,17717" style="stroke:#837257" />
-<polyline points="10401,18100 11600,17408 12100,17696" style="stroke:#837257" />
-<polyline points="10366,18100 11600,17387 12100,17676" style="stroke:#837257" />
+<polyline points="10647,18100 11600,17550 12100,17839" style="stroke:#837257" />
+<polyline points="10616,18100 11600,17532 12100,17820" style="stroke:#837257" />
+<polyline points="10584,18100 11600,17513 12100,17802" style="stroke:#837257" />
+<polyline points="10552,18100 11600,17495 12100,17784" style="stroke:#837257" />
+<polyline points="10521,18100 11600,17477 12100,17765" style="stroke:#837257" />
+<polyline points="10489,18100 11600,17458 12100,17747" style="stroke:#837257" />
+<polyline points="10457,18100 11600,17440 12100,17729" style="stroke:#837257" />
+<polyline points="10425,18100 11600,17422 12100,17711" style="stroke:#837257" />
+<polyline points="10394,18100 11600,17404 12100,17692" style="stroke:#837257" />
+<polyline points="10362,18100 11600,17385 12100,17674" style="stroke:#837257" />
 <polyline points="10330,18100 11600,17367 12100,17656" style="stroke:#837257" />
+<polyline points="10825,18100 11600,17652 12100,17941" style="stroke:#837257" />
+<polyline points="10965,18100 11600,17733 12100,18022" style="stroke:#837257" />
 </g>
 <g id="metal-components" fill="none" stroke="#CDB284" stroke-width="8" stroke-linejoin="round" >
 <polygon points="5608,193 5622,201 5622,218 5608,226 5594,218 5594,201" style="fill:#907e5f;stroke:#907e5f" />
@@ -4812,14 +4849,6 @@
 <polyline points="11778,8913 11053,9332" style="stroke:#8A5CFF" />
 <polyline points="11778,8032 11778,8913" style="stroke:#8A5CFF" />
 <polyline points="12100,9352 11594,9644" style="stroke:#8A5CFF" />
-<polyline points="-100,9588 232,9780 232,10149" style="stroke:#16818f" />
-<polyline points="13,10276 -100,10211" style="stroke:#FFAB2E" />
-<polyline points="-4,10285 -100,10230" style="stroke:#FFAB2E" />
-<polyline points="-20,10295 -100,10249" style="stroke:#FFAB2E" />
-<polyline points="-37,10304 -100,10267" style="stroke:#FFAB2E" />
-<polyline points="-53,10313 -100,10286" style="stroke:#FFAB2E" />
-<polyline points="-70,10323 -100,10305" style="stroke:#FFAB2E" />
-<polyline points="-86,10332 -100,10324" style="stroke:#FFAB2E" />
 <polyline points="6168,10149 6168,9780 7400,9068 8632,9780 8632,10149" style="stroke:#FF2F7E" />
 <polyline points="7324,9228 7324,9301" style="stroke-width:32px;stroke:#FF2F7E" />
 <polyline points="7400,9228 7400,9301" style="stroke-width:32px;stroke:#FF2F7E" />
@@ -5004,7 +5033,6 @@
 <polyline points="7552,10592 7552,10665" style="stroke-width:32px;stroke:#8e1c4a" />
 <polyline points="7627,10592 7627,10665" style="stroke-width:32px;stroke:#8e1c4a" />
 <polyline points="7400,10744 7400,10816" style="stroke-width:32px;stroke:#FF2F7E" />
-<polyline points="11768,10149 11768,9780 12100,9588" style="stroke:#FF2F7E" />
 <polyline points="1968,11361 1968,10992 3200,10281 4432,10992 4432,11361" style="stroke:#8A5CFF" />
 <polyline points="4768,11361 4768,10992 6000,10281 7232,10992 7232,11361" style="stroke:#16818f" />
 <polyline points="6126,10426 4831,11174" style="stroke:#FFAB2E" />
@@ -5069,12 +5097,6 @@
 <polyline points="6540,11326 6103,11579" style="stroke:#8A5CFF" />
 <polyline points="6549,11341 6111,11593" style="stroke:#8A5CFF" />
 <polyline points="6557,11356 6120,11608" style="stroke:#8A5CFF" />
-<polyline points="11768,12574 11768,12205 12100,12013" style="stroke:#FFAB2E" />
-<polyline points="11844,12384 11844,12510" style="stroke-width:22px;stroke:#FFAB2E" />
-<polyline points="11897,12385 11897,12509" style="stroke-width:22px;stroke:#FFAB2E" />
-<polyline points="11949,12380 11949,12514" style="stroke-width:22px;stroke:#FFAB2E" />
-<polyline points="12002,12377 12002,12517" style="stroke-width:22px;stroke:#FFAB2E" />
-<polyline points="12054,12374 12054,12520" style="stroke-width:22px;stroke:#FFAB2E" />
 <polyline points="-100,12994 400,12706 1632,13417 1632,13786" style="stroke:#FFAB2E" />
 <polyline points="582,13764 400,13869 218,13764 218,13554 400,13449 582,13554 582,13764" style="stroke:#b47923" />
 <polyline points="764,13869 400,14079 36,13869 36,13449 400,13239 764,13449 764,13869" style="stroke:#b47923" />
@@ -5558,20 +5580,6 @@
 <polyline points="8451,17227 8451,17366" style="stroke-width:22px;stroke:#FF2F7E" />
 <polyline points="8503,17225 8503,17368" style="stroke-width:22px;stroke:#FF2F7E" />
 <polyline points="8556,17228 8556,17365" style="stroke-width:22px;stroke:#FF2F7E" />
-<polyline points="2257,18100 3200,17555 4143,18100" style="stroke:#FF2F7E" />
-<polyline points="10657,18100 11600,17555 12100,17844" style="stroke:#FFAB2E" />
-<polyline points="11524,17715 11524,17788" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11600,17715 11600,17788" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11676,17715 11676,17788" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11297,17867 11297,17939" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11373,17867 11373,17939" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11448,17867 11448,17939" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11524,17867 11524,17939" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11600,17867 11600,17939" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11676,17867 11676,17939" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11752,17867 11752,17939" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11827,17867 11827,17939" style="stroke-width:32px;stroke:#8e601e" />
-<polyline points="11903,17867 11903,17939" style="stroke-width:32px;stroke:#8e601e" />
 </g>
 <g id="displays-components" fill="none" stroke="#FF2F7E" stroke-width="8" stroke-linejoin="round" >
 <polygon points="822,491 849,506 849,538 822,554 795,538 795,506" style="fill:#FF2F7E;stroke:#FF2F7E" />
@@ -6464,14 +6472,6 @@
 <polygon points="11381,9394 11402,9406 11402,9430 11381,9442 11361,9430 11361,9406" style="fill:#FF2F7E;stroke:#FF2F7E" />
 <polygon points="11413,9449 11434,9461 11434,9485 11413,9496 11392,9485 11392,9461" style="fill:#FF2F7E;stroke:#FF2F7E" />
 <polygon points="11326,9425 11347,9437 11347,9461 11326,9473 11306,9461 11306,9437" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="98,9953 119,9965 119,9989 98,10001 78,9989 78,9965" style="fill:#8A5CFF;stroke:#8A5CFF" />
-<polygon points="67,10008 87,10020 87,10044 67,10056 46,10044 46,10020" style="fill:#8A5CFF;stroke:#8A5CFF" />
-<polygon points="35,10063 56,10075 56,10099 35,10111 15,10099 15,10075" style="fill:#8A5CFF;stroke:#8A5CFF" />
-<polygon points="75,9867 96,9879 96,9903 75,9915 55,9903 55,9879" style="fill:#8A5CFF;stroke:#8A5CFF" />
-<polygon points="44,9922 64,9934 64,9957 44,9969 23,9957 23,9934" style="fill:#8A5CFF;stroke:#8A5CFF" />
-<polygon points="21,9835 41,9847 41,9871 21,9883 0,9871 0,9847" style="fill:#8A5CFF;stroke:#8A5CFF" />
-<polygon points="-11,9890 10,9902 10,9926 -11,9938 -32,9926 -32,9902" style="fill:#8A5CFF;stroke:#8A5CFF" />
-<polygon points="-43,9945 -22,9957 -22,9981 -43,9993 -63,9981 -63,9957" style="fill:#8A5CFF;stroke:#8A5CFF" />
 <polygon points="3094,10467 3122,10483 3122,10515 3094,10531 3066,10515 3066,10483" style="fill:#6242b6;stroke:#6242b6" />
 <polygon points="3200,10467 3228,10483 3228,10515 3200,10531 3172,10515 3172,10483" style="fill:#6242b6;stroke:#6242b6" />
 <polygon points="3306,10467 3334,10483 3334,10515 3306,10531 3278,10515 3278,10483" style="fill:#6242b6;stroke:#6242b6" />
@@ -6966,36 +6966,6 @@
 <polygon points="2152,17600 2174,17613 2174,17639 2152,17652 2129,17639 2129,17613" style="fill:#22D3E8;stroke:#22D3E8" />
 <polygon points="2152,17669 2174,17682 2174,17708 2152,17721 2129,17708 2129,17682" style="fill:#22D3E8;stroke:#22D3E8" />
 <polygon points="2152,17737 2174,17750 2174,17777 2152,17790 2129,17777 2129,17750" style="fill:#22D3E8;stroke:#22D3E8" />
-<polygon points="3094,17741 3122,17757 3122,17790 3094,17806 3066,17790 3066,17757" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3200,17741 3228,17757 3228,17790 3200,17806 3172,17790 3172,17757" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3306,17741 3334,17757 3334,17790 3306,17806 3278,17790 3278,17757" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="2935,17833 2963,17849 2963,17882 2935,17898 2907,17882 2907,17849" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3041,17833 3069,17849 3069,17882 3041,17898 3013,17882 3013,17849" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3147,17833 3175,17849 3175,17882 3147,17898 3119,17882 3119,17849" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3253,17833 3281,17849 3281,17882 3253,17898 3225,17882 3225,17849" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3359,17833 3387,17849 3387,17882 3359,17898 3331,17882 3331,17849" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3465,17833 3493,17849 3493,17882 3465,17898 3437,17882 3437,17849" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="2776,17925 2804,17941 2804,17974 2776,17990 2748,17974 2748,17941" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="2882,17925 2910,17941 2910,17974 2882,17990 2854,17974 2854,17941" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="2988,17925 3016,17941 3016,17974 2988,17990 2960,17974 2960,17941" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3094,17925 3122,17941 3122,17974 3094,17990 3066,17974 3066,17941" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3200,17925 3228,17941 3228,17974 3200,17990 3172,17974 3172,17941" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3306,17925 3334,17941 3334,17974 3306,17990 3278,17974 3278,17941" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3412,17925 3440,17941 3440,17974 3412,17990 3384,17974 3384,17941" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="3518,17925 3546,17941 3546,17974 3518,17990 3490,17974 3490,17941" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="3624,17925 3652,17941 3652,17974 3624,17990 3596,17974 3596,17941" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="2617,18017 2645,18033 2645,18066 2617,18082 2588,18066 2588,18033" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="2723,18017 2751,18033 2751,18066 2723,18082 2695,18066 2695,18033" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="2829,18017 2857,18033 2857,18066 2829,18082 2801,18066 2801,18033" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="2935,18017 2963,18033 2963,18066 2935,18082 2907,18066 2907,18033" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="3041,18017 3069,18033 3069,18066 3041,18082 3013,18066 3013,18033" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="3147,18017 3175,18033 3175,18066 3147,18082 3119,18066 3119,18033" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3253,18017 3281,18033 3281,18066 3253,18082 3225,18066 3225,18033" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3359,18017 3387,18033 3387,18066 3359,18082 3331,18066 3331,18033" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="3465,18017 3493,18033 3493,18066 3465,18082 3437,18066 3437,18033" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3571,18017 3599,18033 3599,18066 3571,18082 3543,18066 3543,18033" style="fill:#b4225b;stroke:#b4225b" />
-<polygon points="3677,18017 3705,18033 3705,18066 3677,18082 3649,18066 3649,18033" style="fill:#FF2F7E;stroke:#FF2F7E" />
-<polygon points="3783,18017 3812,18033 3812,18066 3783,18082 3755,18066 3755,18033" style="fill:#FF2F7E;stroke:#FF2F7E" />
 </g>
 <g id="displays-component-labels" fill="#FF2F7E" stroke="none" >
 </g>

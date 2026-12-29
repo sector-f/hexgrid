@@ -96,6 +96,9 @@ type panel struct {
 	// far is the distance from the focus, as a multiple of the radius of a panel.
 	far float64
 	lit bool
+	// cropped reports whether a panel is dark only because too little of it is on the canvas. It
+	// still has a kind, so that the canvas does not change the displays beside it.
+	cropped bool
 	// part reports whether a lit panel shows a part of the image. If it does not, kind is the index
 	// of its display.
 	part  bool
@@ -117,7 +120,8 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 		corners = append(corners, point{X: c.X - o.Width/2, Y: c.Y - o.Height/2})
 	}
 	p.edge = polygonArea(corners, drawnBeyond)
-	p.wall = newWall(o, polygonArea(corners, 0), stageRand(*o.Seed, stageWall))
+	canvas := polygonArea(corners, 0)
+	p.wall = newWall(o, canvas, stageRand(*o.Seed, stageWall))
 
 	images := stageRand(*o.Seed, stageImage)
 	if chosen := []string{ImageNone, ImageSignal, ImageProcessor}[images.Intn(3)]; p.kind == ImageAuto {
@@ -125,20 +129,15 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	}
 	p.image = p.newImage(p.kind, images)
 	designs := images.Perm(len(metalDesigns))[:designsPerWall]
-	p.choosePanels(stageRand(*o.Seed, stageLit))
+	p.choosePanels(canvas, stageRand(*o.Seed, stageLit))
 
-	shown := map[slot]int{} // the displays that are finished
+	shown := map[slot]int{} // the kinds of the displays so far
 	for i, panel := range p.panels {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return nil, err
 		}
 		rng := stageRand(*o.Seed, stagePanels+i)
-		switch {
-		case !panel.lit:
-			p.drawMetal(panel, designs, rng)
-		case panel.part:
-			p.drawPart(panel)
-		default:
+		if (panel.lit || panel.cropped) && !panel.part {
 			var taken []int
 			for row := panel.row - 3; row <= panel.row; row++ {
 				for column := panel.column - 1; column <= panel.column+1; column++ {
@@ -147,8 +146,16 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 					}
 				}
 			}
-			p.drawDisplay(panel, taken, rng)
+			p.chooseDisplay(panel, taken, rng)
 			shown[panel.slot] = panel.kind
+		}
+		switch {
+		case !panel.lit:
+			p.drawMetal(panel, designs, rng)
+		case panel.part:
+			p.drawPart(panel)
+		default:
+			p.drawDisplay(panel, rng)
 		}
 	}
 	return p, genutil.CheckContext(ctx)
@@ -157,8 +164,12 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 // drawnBeyond is how far the lines run past the edge of the canvas, in inches.
 const drawnBeyond = 0.1
 
-// choosePanels chooses which panels are lit and which of them show the image.
-func (p *picture) choosePanels(rng *rand.Rand) {
+// choosePanels chooses which panels are lit and which of them show the image. canvas is the area that
+// the design fills.
+func (p *picture) choosePanels(canvas convex, rng *rand.Rand) {
+	// A display of which only a sliver is on the canvas looks like a mistake. If most of the panels
+	// are lit, a dark one at the edge would stand out more, so the limit falls to zero.
+	needed := min(0.4, 1-p.o.Lit)
 	for _, s := range p.wall.slots(p.o.Width, p.o.Height) {
 		panel := &panel{slot: s}
 		panel.far = dist(p.wall.center(s), p.wall.center(slot{})) / p.wall.radius
@@ -181,6 +192,9 @@ func (p *picture) choosePanels(rng *rand.Rand) {
 		}
 		panel.lit = light < lit
 		panel.part = panel.lit && share < part
+		if middle := p.image != nil && panel.far < 2.05; panel.lit && !middle && p.wall.visible(s, canvas) < needed {
+			panel.lit, panel.cropped = false, true
+		}
 		p.panels = append(p.panels, panel)
 	}
 }
