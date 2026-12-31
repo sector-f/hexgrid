@@ -363,7 +363,7 @@ func TestEveryCornerHasAPad(t *testing.T) {
 						parts := breakUpAgain(t, p)
 						for _, corner := range p.thing.walls[0] {
 							if !slices.ContainsFunc(parts, func(q part) bool {
-								return q.last.radius > 0 && apart(q.line[len(q.line)-1], corner) < 1e-6 && p.reaches(q.line, corner)
+								return q.last.radius > 0 && apart(q.line[len(q.line)-1], corner) < 1e-6 && p.reaches(q.line, q.wire)
 							}) {
 								t.Errorf("seed %d: the corner at %v has no pad", seed, corner)
 							}

@@ -18,8 +18,8 @@ type thing struct {
 	moat int
 	// bordered puts a row of pads along the edge of the empty area.
 	bordered bool
-	// corners holds the corners of that row. The index is the cell beside the corner, where the trace
-	// to its pad ends.
+	// corners holds the corners of that row, or of the area itself if the traces start there. The index
+	// is the cell beside the corner, where its trace ends or starts.
 	corners map[int]Point
 	// overlaid lays out the board as if there were no thing. The thing then breaks the traces that
 	// it touches.

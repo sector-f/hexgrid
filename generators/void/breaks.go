@@ -77,14 +77,14 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 				// These lines cross the moat, and the eclipse continues them.
 				own = p.thing.split(line, 0)
 			case isCorner:
-				// The line already ends exactly at the corner.
-				own = []part{{line: line, brokenLast: true}}
+				// The line already starts or ends exactly at the corner.
+				own = []part{{line: line, brokenFirst: w.fromCorner, brokenLast: !w.fromCorner}}
 			case p.thing.overlaid:
 				own = p.thing.split(line, p.thing.gap())
 			default:
 				own = p.thing.split(line, p.thing.edge())
 			}
-			if p.thing.emits && len(own) > 0 {
+			if p.thing.emits && len(own) > 0 && !isCorner {
 				if attached, ok := p.thing.attach(own[0].line, true); ok {
 					own[0].line = attached
 				}
@@ -144,10 +144,13 @@ func (p *picture) isBorder(w wire) bool {
 	return p.thing.bordered && w.breach < 0 && p.board.steps[p.board.index[w.end()]] == p.thing.moat
 }
 
-// cornerOf returns the corner of the empty area where the pad of a wire stands, if there is one.
+// cornerOf returns the corner of the empty area where a wire starts or where its pad stands, if there is one.
 func (p *picture) cornerOf(w wire) (corner Point, ok bool) {
-	if w.breach >= 0 {
+	if w.breach >= 0 || p.thing.emits && !w.fromCorner {
 		return Point{}, false
+	}
+	if w.fromCorner {
+		return p.thing.corners[w.start], true
 	}
 	corner, ok = p.thing.corners[p.board.index[w.end()]]
 	return corner, ok
@@ -206,8 +209,14 @@ func aimed(line []Point, target Point, headings []Point) []Point {
 	return moved
 }
 
-// reaches reports whether a line ends at a corner without touching the empty area before.
-func (p *picture) reaches(line []Point, corner Point) bool {
+// reaches reports whether the line of a wire ends or starts at its corner and touches the empty area nowhere
+// else.
+func (p *picture) reaches(line []Point, w wire) bool {
+	corner, _ := p.cornerOf(w)
+	if w.fromCorner {
+		line = slices.Clone(line)
+		slices.Reverse(line)
+	}
 	if apart(line[len(line)-1], corner) > 1e-6 {
 		return false
 	}

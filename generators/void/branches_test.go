@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -136,6 +137,50 @@ func TestUnusualCanvasesFromVoid(t *testing.T) {
 			o.Width, o.Height, o.Kind, o.From, o.Seed = size[0], size[1], kind, FromVoid, new(int64(5))
 			if _, err := Generate(o); err != nil {
 				t.Errorf("%s, %v: %v", kind, size, err)
+			}
+		}
+	}
+}
+
+// TestTraceFromEveryCorner checks that a trace starts exactly at each corner of an empty shape, and that it
+// does not cross the shape.
+func TestTraceFromEveryCorner(t *testing.T) {
+	for shape, corners := range map[string]int{ShapeRectangle: 4, ShapeSquare: 4, ShapeHexagon: 6, ShapeTriangle: 3} {
+		for _, orientation := range []string{"pointy", "flat"} {
+			for name, configure := range map[string]func(*Options){
+				"defaults":       func(*Options) {},
+				"full board":     func(o *Options) { o.Fill = 1 },
+				"cut":            func(o *Options) { o.Ending = EndingCut },
+				"wide spacing":   func(o *Options) { o.TraceSpacing = 0.05 },
+				"small void":     func(o *Options) { o.Size = 0.1 },
+				"large void":     func(o *Options) { o.Size = 0.7 },
+				"single traces":  func(o *Options) { o.MaxBundle = 1 },
+				"few other pads": func(o *Options) { o.PadSpacing = 40 },
+			} {
+				t.Run(fmt.Sprintf("%s %s %s", shape, orientation, name), func(t *testing.T) {
+					t.Parallel()
+					for seed := range int64(3) {
+						p := draw(t, seed, func(o *Options) {
+							fromVoid(KindNothing, shape, orientation)(o)
+							o.Fill = 0
+							configure(o)
+						})
+						if len(p.thing.walls[0]) != corners {
+							t.Fatalf("the shape has %d corners, want %d", len(p.thing.walls[0]), corners)
+						}
+						parts := breakUpAgain(t, p)
+						for _, corner := range p.thing.walls[0] {
+							if p.o.edgeDistance(corner) < 0 {
+								continue
+							}
+							if !slices.ContainsFunc(parts, func(q part) bool {
+								return apart(q.line[0], corner) < 1e-6 && p.reaches(q.line, q.wire) && (q.first.radius > 0) == p.thing.padded
+							}) {
+								t.Errorf("seed %d: no trace starts at the corner %v", seed, corner)
+							}
+						}
+					}
+				})
 			}
 		}
 	}

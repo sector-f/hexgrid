@@ -285,9 +285,10 @@ func (b *board) exits(t *thing, cell int) []int {
 	return exits
 }
 
-// findCorners finds the corners of the row of pads around the empty area, and the cells beside them.
+// findCorners finds the corners of the row of pads around the empty area, and the cells beside them. If the
+// traces start at the area, these are its own corners.
 func (b *board) findCorners(t *thing) {
-	if !t.bordered || t.shape == ShapeCircle {
+	if !t.bordered && !t.emits || t.kind != KindNothing || t.shape == ShapeCircle {
 		return
 	}
 	t.corners = map[int]Point{}

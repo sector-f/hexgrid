@@ -49,7 +49,7 @@ There is not enough room around the void for a trace to every pad. The other pad
 | --- | --- |
 | ![A full board around an eclipse](examples/13-from-void.svg) | ![A sparse board around a hexagon](examples/14-from-void-sparse.svg) |
 
-The traces start at the outermost ring of an eclipse, at the torn lines of a rift, or at the edge of an empty shape. With `--max-bundle 8` or less, more bundles have room side by side, so the edge of an empty shape is easier to see. If one side still has a gap, try another seed.
+The traces start at the outermost ring of an eclipse, at the torn lines of a rift, or at the edge of an empty shape. If the shape has corners, a trace starts at each corner inside the canvas. With `--max-bundle 8` or less, more bundles have room side by side, so the edge of an empty shape is easier to see. If one side still has a gap, try another seed.
 
 ## Breaches
 
