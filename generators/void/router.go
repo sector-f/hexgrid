@@ -61,6 +61,9 @@ const (
 	startCost = 14
 	// directedStartCost is the same for traces that have a direction. It makes their bundles wide.
 	directedStartCost = 20
+	// voidStartCost is the same for traces from the void. Many bundles have to start side by side, so
+	// that they show the shape of the void.
+	voidStartCost = 5
 	// shared is how much of the way along another trace counts.
 	shared = 0.6
 	// avoidCost is the cost of a cell that traces should stay away from.
@@ -100,7 +103,7 @@ func newRouter(b *board, t *thing, rng *rand.Rand) *router {
 		r.startCost = directedStartCost
 	}
 	if t.emits {
-		r.startCost = env("START", 5)
+		r.startCost = voidStartCost
 	}
 	perRow := math.Sqrt(3) * b.o.Pitch / b.o.TraceSpacing
 	const farthest = 4
@@ -121,23 +124,15 @@ func newRouter(b *board, t *thing, rng *rand.Rand) *router {
 		s.bundle = -1
 		s.ground = b.o.Wander * rng.ExpFloat64()
 		s.most = math.MaxInt
-		if !t.overlaid && t.kind != KindFull && b.o.From != FromVoid {
+		if !t.overlaid && t.kind != KindFull && !t.emits {
 			// Half of a bundle lies on each side of the cell. The traces can come a bit closer to
 			// the void than the moat.
 			space := t.distance(b.at[i]) - max(0, t.gap()-0.5)
 			s.most = max(1, int(1+2*space*b.o.Pitch/b.o.TraceSpacing))
 		}
-		if t.emits && t.eclipse == nil && b.steps[i] <= t.moat {
+		if t.emits && t.kind == KindNothing && t.shape != ShapeCircle && b.steps[i] <= t.moat {
 			// A bundle must not be wider than the side of the shape where it starts.
-			for _, d := range b.exits(t, i) {
-				toCorner := math.Inf(1)
-				for _, corner := range t.walls[0] {
-					toCorner = min(toCorner, math.Abs(cross(sub(corner, b.at[i]), b.step[d]))/apart(b.step[d], Point{}))
-				}
-				if t.shape != ShapeCircle {
-					s.most = max(1, int(2*toCorner*b.o.Pitch/b.o.TraceSpacing)-1)
-				}
-			}
+			s.most = b.mostAtSide(t, i)
 		}
 		// Traces with a direction can also run beside the canvas.
 		s.open = b.steps[i] >= t.kept() && (b.flow.directed() || b.toEdge[i] >= -startsBeyond)
@@ -147,6 +142,21 @@ func newRouter(b *board, t *thing, rng *rand.Rand) *router {
 		}
 	}
 	return r
+}
+
+// mostAtSide returns how many traces can start in a cell beside the empty area without passing a corner
+// of the area.
+func (b *board) mostAtSide(t *thing, cell int) int {
+	room := math.Inf(1)
+	for _, d := range b.exits(t, cell) {
+		for _, corner := range t.walls[0] {
+			room = min(room, math.Abs(cross(sub(corner, b.at[cell]), b.step[d]))/apart(b.step[d], Point{}))
+		}
+	}
+	if math.IsInf(room, 1) {
+		return math.MaxInt
+	}
+	return max(1, int(2*room*b.o.Pitch/b.o.TraceSpacing)-1)
 }
 
 // close keeps all other traces away from a pad.
@@ -340,12 +350,6 @@ func (r *router) finish(end visit, lines, limit int) (way []int, bundle int, ok 
 			if next >= 0 {
 				r.squares[next].started = true
 			}
-		}
-		if r.thing.emits {
-			r.around(end.cell, int(env("APART", 1)), func(cell int) bool {
-				r.squares[cell].started = true
-				return true
-			})
 		}
 	} else {
 		join := &r.squares[end.cell]

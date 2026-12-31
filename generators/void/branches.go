@@ -10,39 +10,49 @@ import (
 	"github.com/sector-f/hexgrid/internal/genutil"
 )
 
-// brancher connects the pads for which the void has no trace left. Their traces branch off from
-// another trace at a junction, as in the breakout generator.
+// branch is a trace that starts at a junction on another trace. The void has no room for a trace to
+// every pad, so these traces connect the others.
+type branch struct {
+	line []Point
+	pad  pad
+	// parent is the index of the trace from which this one branches off. The wires come first, and the
+	// branches follow in their order.
+	parent int
+}
+
+// The distances that a branch keeps from other things, in pitches.
+const (
+	// besideLine is the distance from a cell of a branch to the closest line. Between two cells, a
+	// branch can come a bit closer.
+	besideLine, besideLineBetween = 0.6, 0.45
+	// besidePoint is the distance to the closest pad or junction.
+	besidePoint = 0.8
+	// newPadToLine and newPadToPoint are the same for a new pad, and newJunctionToPoint is the distance
+	// from a new junction to the closest pad or junction.
+	newPadToLine, newPadToPoint, newJunctionToPoint = 0.75, 1.8, 1.6
+)
+
+// brancher finds the ways of the branches between the traces that are already there.
 type brancher struct {
 	*board
 	lines segments
-	// points are the pads and the junctions.
-	points []Point
+	// points holds the pads and the junctions by the square of the canvas where they are.
+	points map[area][]Point
 	ground []float64
+	// passed is the number of the last search that passed a cell in a direction.
+	passed [][6]int
+	search int
+	visits []visit
+	queue  queue
 }
 
-const (
-	// junctionRadius is the radius of the dot at a junction, in pitches.
-	junctionRadius = 0.17
-	// branchRoom is the distance between a branch and the other lines.
-	branchRoom = 0.6
-)
-
-func (all segments) insert(line []Point) {
-	for i := 1; i < len(line); i++ {
-		s := segment{line[i-1], line[i], 0}
-		last := area{math.MinInt, 0}
-		for _, p := range s.places() {
-			if at := squareOf(p); at != last {
-				all[at] = append(all[at], s)
-				last = at
-			}
-		}
+// branchOff connects pads that have no trace with the traces beside them. Fill sets how many of the
+// possible branches it returns. They are always the first ones, so a higher value only adds branches.
+func (p *picture) branchOff(ctx context.Context, lines [][][]Point, rng *rand.Rand) ([]branch, error) {
+	b := &brancher{
+		board: p.board, lines: segmentsOf(lines), points: map[area][]Point{},
+		ground: make([]float64, len(p.board.cells)), passed: make([][6]int, len(p.board.cells)),
 	}
-}
-
-// branch returns the traces that branch off from the given ones.
-func (p *picture) branch(ctx context.Context, lines [][][]Point, rng *rand.Rand) ([]part, error) {
-	b := &brancher{board: p.board, lines: segmentsOf(lines), ground: make([]float64, len(p.board.cells))}
 	for i := range b.ground {
 		b.ground[i] = p.o.Wander * rng.ExpFloat64()
 	}
@@ -50,157 +60,179 @@ func (p *picture) branch(ctx context.Context, lines [][][]Point, rng *rand.Rand)
 	for i, w := range p.wires {
 		connected[p.board.index[w.end()]] = true
 		for _, line := range lines[i] {
-			b.points = append(b.points, line[len(line)-1])
+			b.mark(line[len(line)-1])
 		}
 	}
-	var waiting []int
-	for _, pad := range p.allPads {
-		if !connected[pad] {
-			waiting = append(waiting, pad)
-		}
-	}
-	color := func(at Point, strength float64) string {
-		return p.wireColor(at, wire{bundle: -1, breach: -1}, strength)
-	}
-	var parts []part
-	// A pad can fail at first and find a branch of another pad later.
-	for range 3 {
+	waiting := slices.DeleteFunc(slices.Clone(p.places), func(cell int) bool { return connected[cell] })
+	// The order is random, so that a part of the branches spreads over the whole canvas.
+	rng.Shuffle(len(waiting), func(i, j int) { waiting[i], waiting[j] = waiting[j], waiting[i] })
+
+	var branches []branch
+	// If a pad finds no trace, it can still find a later branch of another pad.
+	const attempts = 2
+	for range attempts {
 		var failed []int
 		for _, cell := range waiting {
 			if err := genutil.CheckContext(ctx); err != nil {
 				return nil, err
 			}
-			line := b.connect(cell)
-			if line == nil {
+			line, parent, ok := b.connect(cell)
+			if !ok {
 				failed = append(failed, cell)
 				continue
 			}
-			b.lines.insert(line)
-			b.points = append(b.points, line[0], line[len(line)-1])
-			end := solidPad
-			if rng.Float64() < 0.3 {
-				end = ringPad
-			}
-			parts = append(parts, part{line: line, wire: wire{bundle: -1, breach: -1}, color: color, first: pad{radius: junctionRadius}, last: end})
+			b.lines.insert(line, len(p.wires)+len(branches))
+			b.mark(line[0])
+			b.mark(line[len(line)-1])
+			branches = append(branches, branch{line: line, pad: randomPad(rng), parent: parent})
 		}
 		waiting = failed
 	}
-	return parts, nil
+	return branches[:int(math.Round(p.o.Fill*float64(len(branches))))], nil
 }
 
-// free reports whether a branch can pass a place.
-func (b *brancher) free(at Point, room float64) bool {
-	if b.lines.anyNear(at, func(s segment) bool { return toSegment(at, s.a, s.b) < room }) {
-		return false
+// mark adds a pad or a junction.
+func (b *brancher) mark(p Point) { b.points[squareOf(p)] = append(b.points[squareOf(p)], p) }
+
+// nearPoint reports whether a pad or a junction is closer to a place than a distance of at most 2.
+func (b *brancher) nearPoint(at Point, distance float64) bool {
+	square := squareOf(at)
+	for x := square.x - 2; x <= square.x+2; x++ {
+		for y := square.y - 2; y <= square.y+2; y++ {
+			if slices.ContainsFunc(b.points[area{x, y}], func(p Point) bool { return apart(at, p) < distance }) {
+				return true
+			}
+		}
 	}
-	return !slices.ContainsFunc(b.points, func(q Point) bool { return apart(at, q) < 0.8 })
+	return false
 }
 
-// connect returns the line from a junction to a pad, or nil if there is none.
-func (b *brancher) connect(pad int) []Point {
-	const farthest = 60 // the highest cost of a branch
-	if !b.free(b.at[pad], 0.75) || slices.ContainsFunc(b.points, func(q Point) bool { return apart(b.at[pad], q) < 1.8 }) {
-		return nil
+func (b *brancher) nearLine(at Point, distance float64) bool {
+	return b.lines.anyNear(at, func(s segment) bool { return toSegment(at, s.a, s.b) < distance })
+}
+
+// free reports whether a branch can take the step between two neighboring cells.
+func (b *brancher) free(from, to Point) bool {
+	middle := between(from, to, 0.5)
+	return !b.nearLine(to, besideLine) && !b.nearPoint(to, besidePoint) &&
+		!b.nearLine(middle, besideLineBetween) && !b.nearPoint(middle, besidePoint)
+}
+
+func (b *brancher) push(v visit) {
+	b.visits = append(b.visits, v)
+	heap.Push(&b.queue, queued{visit: len(b.visits) - 1, cost: v.cost})
+}
+
+// connect returns the cheapest way from a junction to a pad, and the index of the trace at the junction.
+func (b *brancher) connect(pad int) (line []Point, parent int, ok bool) {
+	const (
+		// highest is the highest cost of a branch.
+		highest = 60
+		// toVoid is how much of the way from the junction to the void counts.
+		toVoid = 0.35
+	)
+	if b.nearLine(b.at[pad], newPadToLine) || b.nearPoint(b.at[pad], newPadToPoint) {
+		return nil, 0, false
 	}
-	var visits []visit
-	var open queue
-	push := func(v visit) {
-		visits = append(visits, v)
-		heap.Push(&open, queued{visit: len(visits) - 1, cost: v.cost})
-	}
+	b.search++
+	b.visits, b.queue = b.visits[:0], b.queue[:0]
 	for d := range 6 {
-		push(visit{cell: pad, direction: d, from: -1})
+		b.push(visit{cell: pad, direction: d, from: -1})
 	}
-	joints := map[int]Point{}
-	passed := map[[2]int]bool{}
-	for len(open) > 0 {
-		i := heap.Pop(&open).(queued).visit
-		v := visits[i]
-		if v.cost > farthest {
-			return nil
+	for len(b.queue) > 0 {
+		i := heap.Pop(&b.queue).(queued).visit
+		v := b.visits[i]
+		if v.cost > highest {
+			break
 		}
 		if v.arrived {
-			line := []Point{joints[i]}
-			for j := v.from; j >= 0; j = visits[j].from {
-				line = append(line, b.at[visits[j].cell])
+			last := b.visits[v.from].cell
+			at, parent, _ := b.junction(b.at[last], b.step[v.direction])
+			line = []Point{at}
+			for j := v.from; j >= 0; j = b.visits[j].from {
+				line = append(line, b.at[b.visits[j].cell])
 			}
-			return straightened(line)
+			return withoutFlatCorners(line), parent, true
 		}
-		key := [2]int{v.cell, v.direction}
-		if passed[key] {
+		if b.passed[v.cell][v.direction] == b.search {
 			continue
 		}
-		passed[key] = true
+		b.passed[v.cell][v.direction] = b.search
 		for turn := -1; turn <= 1; turn++ {
-			if turn != 0 && (turn == v.turned || v.from < 0) {
-				continue
-			}
-			next := visit{direction: (v.direction + turn + 6) % 6, from: i, turned: v.turned, cost: v.cost + 1}
-			if turn != 0 {
-				next.turned = turn
-				next.cost += turnCost
-			}
-			next.cell = b.next[v.cell][next.direction]
-			if next.cell < 0 || b.steps[next.cell] <= 2 {
-				continue
-			}
-			if at, ok := b.junction(b.at[v.cell], b.step[next.direction]); ok {
-				if v.from >= 0 {
-					next.arrived = true
-					next.cost += 0.35 * float64(b.steps[v.cell])
-					push(next)
-					joints[len(visits)-1] = at
-				}
-				continue
-			}
-			here := b.at[next.cell]
-			if b.free(here, branchRoom) && b.free(between(b.at[v.cell], here, 0.5), 0.45) {
-				next.cost += b.ground[next.cell]
-				push(next)
+			// The turns alternate between right and left, as those of the router do.
+			if turn == 0 || turn != v.turned && v.from >= 0 {
+				b.advance(i, turn, toVoid)
 			}
 		}
 	}
-	return nil
+	return nil, 0, false
 }
 
-// junction returns the place where a step from a cell meets another trace. The two run in a similar
-// direction from there to the void.
-func (b *brancher) junction(from, step Point) (Point, bool) {
-	const reach = 1.6
-	closest, ok := reach, false
+// advance goes one step on from a visit, after a turn by 60 degrees if turn is 1 or -1.
+func (b *brancher) advance(from, turn int, toVoid float64) {
+	v := b.visits[from]
+	direction := (v.direction + turn + 6) % 6
+	cell := b.next[v.cell][direction]
+	const clear = 2 // the number of steps between the void and a branch
+	if cell < 0 || b.steps[cell] <= clear {
+		return
+	}
+	next := visit{cell: cell, direction: direction, from: from, turned: v.turned, cost: v.cost + 1}
+	if turn != 0 {
+		next.turned = turn
+		next.cost += turnCost
+	}
+	if _, parent, ok := b.junction(b.at[v.cell], b.step[direction]); ok {
+		next.arrived = true
+		next.cost += toVoid * float64(b.steps[v.cell])
+		b.push(next)
+		return
+	} else if parent >= 0 {
+		return
+	}
+	if b.free(b.at[v.cell], b.at[cell]) {
+		next.cost += b.ground[cell]
+		b.push(next)
+	}
+}
+
+// junction finds the first trace in the way of a step from a cell and returns its index, or -1 if there
+// is none. It reports whether a branch can meet the trace there. From there to the void, the two have to
+// run in a similar direction.
+func (b *brancher) junction(from, step Point) (at Point, parent int, ok bool) {
+	const (
+		reach = 1.6
+		// toCorner is the distance from a junction to the next corner of the trace.
+		toCorner = 0.3
+	)
+	closest := reach
+	parent = -1
 	try := func(s segment) bool {
+		distance, crosses := meets(from, step, s.a, s.b)
+		if !crosses || distance >= closest {
+			return false
+		}
+		closest, parent = distance, s.wire
+		at = add(from, times(step, distance))
+		// Every line starts at the void, so a branch that goes back to the void goes against its direction.
+		// The two meet at an angle of 60 degrees.
 		along := sub(s.b, s.a)
-		length := apart(s.a, s.b)
-		turn := cross(step, along)
-		if length < 1e-9 || math.Abs(turn) < 1e-9 {
-			return false
-		}
-		off := sub(s.a, from)
-		at, on := cross(off, along)/turn, cross(off, step)/turn
-		if at <= 0 || at >= closest || on < 0 || on > 1 {
-			return false
-		}
-		// The lines lead away from the void, so a step toward the void goes against them.
-		angle := -dot(step, along) / (length * apart(step, Point{}))
-		closest, ok = at, angle > 0.4 && angle < 0.6 && on*length > 0.3 && (1-on)*length > 0.3
+		similar := -dot(step, along) / (apart(s.a, s.b) * apart(step, Point{}))
+		ok = math.Abs(similar-0.5) < 0.1 && apart(at, s.a) > toCorner && apart(at, s.b) > toCorner
 		return false
 	}
 	b.lines.anyNear(from, try)
 	b.lines.anyNear(add(from, step), try)
-	if !ok {
-		return Point{}, false
-	}
-	at := add(from, times(step, closest))
-	return at, !slices.ContainsFunc(b.points, func(q Point) bool { return apart(at, q) < 1.6 })
+	return at, parent, ok && !b.nearPoint(at, newJunctionToPoint)
 }
 
-// straightened returns a line without the points that lie between two others in a straight line.
-func straightened(line []Point) []Point {
-	result := line[:1:1]
+// withoutFlatCorners returns a line without the points between two parts with the same direction.
+func withoutFlatCorners(line []Point) []Point {
+	corners := line[:1:1]
 	for i := 1; i < len(line)-1; i++ {
-		if math.Abs(cross(sub(line[i], result[len(result)-1]), sub(line[i+1], line[i]))) > 1e-6 {
-			result = append(result, line[i])
+		if math.Abs(cross(sub(line[i], line[i-1]), sub(line[i+1], line[i]))) > 1e-6 {
+			corners = append(corners, line[i])
 		}
 	}
-	return append(result, line[len(line)-1])
+	return append(corners, line[len(line)-1])
 }

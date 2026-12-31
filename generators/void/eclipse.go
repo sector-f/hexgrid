@@ -58,6 +58,9 @@ type plug struct {
 // ringSpace is the distance between two neighboring rings.
 const ringSpace = 0.55
 
+// besideArc is the room that a trace needs beside the pad at the end of an arc.
+const besideArc = 0.4
+
 func (p *picture) newEclipse(center Point, radius float64, rng *rand.Rand) *eclipse {
 	e := &eclipse{center: center, radius: radius, light: 2 * math.Pi * rng.Float64(), turn: 1}
 	if rng.Intn(2) == 0 {
@@ -135,8 +138,8 @@ func (e *eclipse) arrive(p plug, radius float64) (Point, bool) {
 }
 
 // attach returns a line that starts at the outermost ring in its way instead of at the edge of the
-// disc. Where the crescent is thin, the line starts closer to the middle.
-// If touch is true, the ring closes its gap there.
+// disc. Where the crescent is thin, the line starts closer to the middle. If touch is
+// true, the ring closes its gap there.
 func (e *eclipse) attach(line []Point, touch bool) []Point {
 	back := times(sub(line[0], line[1]), 1/apart(line[0], line[1]))
 	for k := len(e.rings) - 1; k >= 0; k-- {
@@ -146,8 +149,7 @@ func (e *eclipse) attach(line []Point, touch bool) []Point {
 			break
 		}
 		angle := e.light + math.Remainder(angleOf(sub(at, e.center))-e.light, 2*math.Pi)
-		const beside = 0.4 // the room beside the pad at the end of an arc
-		if r.whole || angle > r.arcs[0].from-beside/r.radius && angle < r.arcs[len(r.arcs)-1].to+beside/r.radius {
+		if r.whole || angle > r.arcs[0].from-besideArc/r.radius && angle < r.arcs[len(r.arcs)-1].to+besideArc/r.radius {
 			if touch {
 				r.contacts = append(r.contacts, angle)
 			}
@@ -159,7 +161,6 @@ func (e *eclipse) attach(line []Point, touch bool) []Point {
 
 // joined returns the arcs of the ring without the gaps in which a trace starts.
 func (r ring) joined() []span {
-	const beside = 0.4
 	arcs := slices.Clone(r.arcs)
 	for _, c := range r.contacts {
 		arcs[0].from = min(arcs[0].from, c)
@@ -169,7 +170,7 @@ func (r ring) joined() []span {
 	for _, next := range arcs[1:] {
 		last := &joined[len(joined)-1]
 		if slices.ContainsFunc(r.contacts, func(c float64) bool {
-			return c > last.to-beside/r.radius && c < next.from+beside/r.radius
+			return c > last.to-besideArc/r.radius && c < next.from+besideArc/r.radius
 		}) {
 			last.to = next.to
 		} else {

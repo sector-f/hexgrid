@@ -53,6 +53,10 @@ func TestOutputHashesGolden(t *testing.T) {
 		{"directed-cut", func(o *Options) {
 			o.Kind, o.Shape, o.Ending, o.From, o.Sides = KindNothing, ShapeAuto, EndingCut, FromBottomRight, false
 		}},
+		{"from-void", func(o *Options) { o.Kind, o.Shape, o.From = KindAuto, ShapeAuto, FromVoid }},
+		{"from-void-sparse", func(o *Options) {
+			o.Kind, o.Shape, o.From, o.Fill, o.Drain, o.Orientation = KindAuto, ShapeAuto, FromVoid, 0.3, 25, "flat"
+		}},
 		{"flat", func(o *Options) { o.Kind, o.Orientation = KindAuto, "flat" }},
 		{"narrow-bottom", func(o *Options) { o.BottomWidth = 0.6 * o.Width }},
 		{"all-features", func(o *Options) {

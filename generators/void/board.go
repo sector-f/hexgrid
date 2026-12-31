@@ -4,9 +4,7 @@ import (
 	"cmp"
 	"math"
 	"math/rand"
-	"os"
 	"slices"
-	"strconv"
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
@@ -138,13 +136,6 @@ func (b *board) findStartsAtVoid(t *thing) {
 	}
 }
 
-func env(name string, usual float64) float64 {
-	if v, err := strconv.ParseFloat(os.Getenv(name), 64); err == nil {
-		return v
-	}
-	return usual
-}
-
 // clearOfVoid is the distance from the void to the closest pads of the traces that start there, in
 // steps. The bundles need this room to leave the void.
 const clearOfVoid = 7
@@ -208,18 +199,16 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 	// sparse is the largest number of extra empty cells around a pad.
 	sparse := 4.0
 	switch {
-	case b.flow.directed():
+	case b.flow.directed(), t.emits:
 		sparse = 2.5
 	case t.overlaid:
 		sparse = 0
-	case t.emits:
-		sparse = env("SPARSE", 2.5)
 	}
 	taken := make([]bool, len(b.cells))
 	var pads []int
 	priority := map[int]float64{}
 	for _, i := range order {
-		if b.steps[i] < t.kept() || b.toEdge[i] < -startsBeyond || b.o.From == FromVoid && b.steps[i] < clearOfVoid {
+		if b.steps[i] < t.kept() || b.toEdge[i] < -startsBeyond || t.emits && b.steps[i] < clearOfVoid {
 			continue
 		}
 		if t.bordered {
@@ -251,8 +240,8 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 			taken[i] = true
 			pads = append(pads, i)
 			depth := b.flow.depth(b.at[i])
-			if b.o.From == FromVoid {
-				depth = math.Pow(float64(b.steps[i]), env("POWER", 1))
+			if t.emits {
+				depth = float64(b.steps[i])
 			}
 			priority[i] = depth * (0.5 + rng.Float64())
 		}

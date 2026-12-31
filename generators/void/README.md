@@ -1,6 +1,6 @@
 # Void
 
-The `void` generator draws a circuit board whose traces come in from the edges of the canvas. In one area, the board stops. That area holds an eclipse, a rift, or nothing at all.
+The `void` generator draws a circuit board whose traces come in from the edges of the canvas. In one area, the board stops. That area is the void. It holds an eclipse, a rift, or nothing at all.
 
 ![An eclipse with two breaches](examples/02-breaches.svg)
 
@@ -35,6 +35,22 @@ Few of these traces reach the far part of the canvas, so other traces come in fr
 
 Traces are straight only if they are parallel to a direction of the lattice. Use `--orientation flat` for traces from the top or the bottom, and `--orientation pointy`, the default, for traces from the left or the right. With the other orientation, they zigzag.
 
+## Traces from the void
+
+With `--from void`, the traces start at the void and spread over the canvas:
+
+```sh
+hexgrid void --seed 1 --from void --position center --max-bundle 8 --spill 18 -o from-void.svg
+```
+
+There is not enough room around the void for a trace to every pad. The other pads connect to a trace nearby, and a small dot marks the junction. `--fill` sets how many of them there are, from 0 to 1. With the same seed, a higher value only adds traces.
+
+| `--fill 1` | `--fill 0.3` |
+| --- | --- |
+| ![A full board around an eclipse](examples/13-from-void.svg) | ![A sparse board around a hexagon](examples/14-from-void-sparse.svg) |
+
+The traces start at the outermost ring of an eclipse, at the torn lines of a rift, or at the edge of an empty shape. With `--max-bundle 8` or less, more bundles have room side by side, so the edge of an empty shape is easier to see. If one side still has a gap, try another seed.
+
 ## Breaches
 
 Usually, nothing touches the eclipse. With `--breaches`, some bundles have reached it. Their traces turn and run around the disc, and the color of the eclipse spreads outward along the bundles:
@@ -60,6 +76,8 @@ With `--drain-from edge`, the distance starts at the edge or the corner where th
 | No void | An empty circle |
 | --- | --- |
 | ![Traces that lose their power on the way down](examples/10-blackout.svg) | ![The same board around an empty circle](examples/11-blackout-void.svg) |
+
+If the traces come from the void, `--drain` always measures the distance from there, so the traces go dark on their way outward.
 
 ## Empty shapes
 

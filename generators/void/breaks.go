@@ -10,11 +10,15 @@ import (
 type pad struct {
 	radius float64
 	ring   bool
+	// junction reports that the pad only marks the place where a trace branches off from another one.
+	junction bool
 }
 
 var (
 	solidPad = pad{radius: dotRadius}
 	ringPad  = pad{radius: ringRadius, ring: true}
+	// junctionPad is the dot where a trace branches off from another one.
+	junctionPad = pad{radius: 0.17, junction: true}
 )
 
 // part is a part of a trace that the thing in the void has left, or the whole trace.
@@ -29,6 +33,14 @@ type part struct {
 	first, last             pad
 }
 
+// randomPad returns a solid pad or a ring.
+func randomPad(rng *rand.Rand) pad {
+	if rng.Float64() < 0.3 {
+		return ringPad
+	}
+	return solidPad
+}
+
 const (
 	// shortest is the length of the shortest part that the picture shows. A shorter one looks like
 	// dirt.
@@ -41,12 +53,9 @@ const (
 // thing breaks the traces in its way.
 func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 	d := newDrain(p, stageRand(*p.o.Seed, stageDrain))
-	newPad := func() pad {
-		if rng.Float64() < 0.3 {
-			return ringPad
-		}
-		return solidPad
-	}
+	newPad := func() pad { return randomPad(rng) }
+	// failures holds where each line loses its power, for the ones that branch off from it.
+	var failures []failure
 	var parts []part
 	for i, w := range p.wires {
 		for _, line := range lines[i] {
@@ -58,7 +67,9 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 			color := func(at Point, strength float64) string { return p.wireColor(at, w, strength) }
 			// The bundles of a breach keep their power, because it flows to the eclipse.
 			if p.o.Drain > 0 && !p.breached[w.bundle] {
-				color = d.fail(line, w).color
+				f := d.fail(line, w)
+				failures = append(failures, f)
+				color = f.color
 			}
 			var own []part
 			switch {
@@ -73,8 +84,10 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 			default:
 				own = p.thing.split(line, p.thing.edge())
 			}
-			if e := p.thing.eclipse; e != nil && p.thing.emits && len(own) > 0 {
-				own[0].line = e.attach(own[0].line, true)
+			if p.thing.emits && len(own) > 0 {
+				if attached, ok := p.thing.attach(own[0].line, true); ok {
+					own[0].line = attached
+				}
 			}
 			for _, t := range own {
 				t.wire, t.color = w, color
@@ -100,6 +113,18 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 				parts = append(parts, t)
 			}
 		}
+	}
+	for _, b := range p.branches {
+		w := wire{bundle: -1, breach: -1}
+		t := part{line: b.line, wire: w, first: junctionPad, last: b.pad}
+		t.color = func(at Point, strength float64) string { return p.wireColor(at, w, strength) }
+		if p.o.Drain > 0 {
+			// Every wire has one line here, because there are no breaches.
+			f := d.failBranch(b.line, failures[b.parent])
+			failures = append(failures, f)
+			t.color = f.color
+		}
+		parts = append(parts, t)
 	}
 	return parts
 }

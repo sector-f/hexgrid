@@ -26,7 +26,7 @@ type thing struct {
 	overlaid bool
 	// padded reports whether the traces that the thing breaks end at pads.
 	padded bool
-	// emits reports whether the traces start at the thing.
+	// emits reports whether the traces start at the thing instead of ending around it.
 	emits   bool
 	eclipse *eclipse
 	strands []strand
@@ -96,6 +96,43 @@ func (t *thing) distance(p Point) float64 {
 	return closest
 }
 
+// away returns how much farther from the thing a place is than the closest traces.
+func (t *thing) away(p Point) float64 {
+	if t.emits && t.covers(p) {
+		return 0
+	}
+	return max(0, t.distance(p)-t.gap())
+}
+
+// attach moves the start of a line that comes from inside the thing to one of the thing's own lines, and
+// it reports whether there is one. If touch is true, an eclipse closes a gap in a ring there.
+func (t *thing) attach(line []Point, touch bool) (attached []Point, ok bool) {
+	if !t.covers(line[0]) && !touch {
+		return nil, false
+	}
+	switch {
+	case t.eclipse != nil:
+		return t.eclipse.attach(line, touch), true
+	case len(t.lines) == 0:
+		return line, true
+	}
+	// The first line of a rift in the way back from the second corner is the outermost one.
+	const farthest = 4
+	back := times(sub(line[0], line[1]), 1/apart(line[0], line[1]))
+	from, closest := line[1], apart(line[0], line[1])+farthest
+	for _, l := range t.lines {
+		for i := 1; i < len(l); i++ {
+			if distance, ok := meets(from, back, l[i-1], l[i]); ok {
+				closest, attached = min(closest, distance), line
+			}
+		}
+	}
+	if attached == nil || closest == apart(line[0], line[1])+farthest {
+		return nil, false
+	}
+	return append([]Point{add(from, times(back, closest))}, line[1:]...), true
+}
+
 // brightness is that of the light that the thing sheds on a place, from 0 to 1.
 func (t *thing) brightness(p Point) float64 {
 	if t.eclipse != nil {
@@ -144,9 +181,11 @@ func (p *picture) newThing(rng *rand.Rand) *thing {
 		t = &thing{moat: max(3, int(math.Round(0.32*radius)))}
 		center := p.fit(place, arc(Point{}, radius, 0, 2*math.Pi), float64(t.moat)+4)
 		t.eclipse = p.newEclipse(center, radius, rng)
-		if o.From != FromVoid {
-			t.eclipse.open(p.board, o.Breaches, rng)
+		breaches := o.Breaches
+		if o.From == FromVoid {
+			breaches = 0
 		}
+		t.eclipse.open(p.board, breaches, rng)
 		t.walls = [][]Point{t.eclipse.disc()}
 	}
 	t.kind = kind

@@ -138,5 +138,17 @@ func stayApart(a, b []Point, distance float64) bool {
 	return !near(a, b) && !near(b, a)
 }
 
+// meets returns the distance from a place, in multiples of a step, to where the way in the direction of
+// the step crosses the line between a and b.
+func meets(from, step, a, b Point) (distance float64, ok bool) {
+	along, off := sub(b, a), sub(a, from)
+	turn := cross(step, along)
+	if math.Abs(turn) < 1e-9 {
+		return 0, false
+	}
+	distance, on := cross(off, along)/turn, cross(off, step)/turn
+	return distance, distance > 0 && on >= 0 && on <= 1
+}
+
 // closed returns the outline of a polygon as a line that ends where it starts.
 func closed(polygon []Point) []Point { return append(slices.Clone(polygon), polygon[0]) }

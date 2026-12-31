@@ -63,4 +63,11 @@ glowing --seed 4 --from top-left --kind nothing --shape hexagon --ending cut \
   --base-color '#4d86a3' --accent-color '#ff7a10' \
   -o 12-corner.svg
 
+glowing --seed 1 --from void --position center --max-bundle 8 --spill 18 -o 13-from-void.svg
+
+glowing --seed 4 --from void --fill 0.3 --kind nothing --shape hexagon \
+  --position center --max-bundle 8 --spill 18 \
+  --base-color '#3f7fa6' --accent-color '#e2f6ff' \
+  -o 14-from-void-sparse.svg
+
 rm hexgrid

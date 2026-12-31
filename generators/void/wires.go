@@ -3,10 +3,8 @@ package void
 import (
 	"context"
 	"errors"
-	"fmt"
 	"math"
 	"math/rand"
-	"os"
 	"slices"
 
 	"github.com/sector-f/hexgrid"
@@ -21,7 +19,7 @@ const (
 	ringRadius = 0.44
 )
 
-// wire is a trace from the edge of the canvas to a pad, or the parallel traces of a breach.
+// wire is a trace from the edge of the canvas or from the void to a pad, or the parallel traces of a breach.
 type wire struct {
 	hexgrid.GridTrace
 	bundle int
@@ -46,7 +44,7 @@ func (b *board) newWire(way []int, lines, bundle, breach int) wire {
 // route connects the breaches and the pads with the edge of the canvas.
 func (p *picture) route(ctx context.Context) error {
 	pads := p.board.placePads(p.thing, stageRand(*p.o.Seed, stagePads))
-	p.allPads = pads
+	p.places = pads
 	border := 0
 	if p.thing.bordered {
 		for border < len(pads) && p.board.steps[pads[border]] == p.thing.moat {
@@ -68,9 +66,6 @@ func (p *picture) route(ctx context.Context) error {
 		}
 	}
 	r.connectCorners(corners, add)
-	if os.Getenv("STATS") != "" {
-		defer func() { fmt.Fprintln(os.Stderr, "pads", len(pads), "routed", len(p.wires), "bundles", len(r.limits)) }()
-	}
 	for _, pad := range append(order, pads[border:]...) {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return err
@@ -209,9 +204,6 @@ func (b *board) nearest(p Point) int {
 
 // layOut returns the lines of each wire. It removes the wires that would touch others.
 func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
-	if os.Getenv("STATS") != "" {
-		defer func() { fmt.Fprintln(os.Stderr, "kept", len(p.wires)) }()
-	}
 	for {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return nil, err
@@ -248,17 +240,6 @@ func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 			}
 		}
 		crowded := p.crowded(lines)
-		if os.Getenv("STATS") != "" {
-			back, moat := 0, 0
-			for i := range crowded {
-				if turnsBack(lines[i][0]) {
-					back++
-				} else if p.entersMoat(lines[i][0]) {
-					moat++
-				}
-			}
-			fmt.Fprintln(os.Stderr, "  crowded", len(crowded), "turn", back, "moat", moat)
-		}
 		if len(crowded) == 0 {
 			return lines, nil
 		}
@@ -302,11 +283,12 @@ func (p *picture) fromVoid(line []Point, heading Point) []Point {
 		}
 		line[0] = add(line[0], back)
 	}
-	if e := p.thing.eclipse; e != nil && p.thing.covers(line[0]) {
-		// The lines get closer to each other inside the disc, so the layout has to know them.
-		return e.attach(line, false)
+	if attached, ok := p.thing.attach(line, false); ok {
+		// The lines can get closer to each other inside the void, so the layout has to know them.
+		return attached
 	}
-	return line
+	// The line does not start at the void, so it disappears later.
+	return line[len(line)-2:]
 }
 
 // keepCorners replaces the wires to the corners of the void in a set of crowded wires. It adds half of
@@ -405,19 +387,24 @@ func segmentsOf(lines [][][]Point) segments {
 	all := segments{}
 	for i, wire := range lines {
 		for _, line := range wire {
-			for j := 1; j < len(line); j++ {
-				s := segment{line[j-1], line[j], i}
-				last := area{math.MinInt, 0}
-				for _, p := range s.places() {
-					if at := squareOf(p); at != last {
-						all[at] = append(all[at], s)
-						last = at
-					}
-				}
-			}
+			all.insert(line, i)
 		}
 	}
 	return all
+}
+
+// insert adds the segments of a line of a wire.
+func (all segments) insert(line []Point, wire int) {
+	for j := 1; j < len(line); j++ {
+		s := segment{line[j-1], line[j], wire}
+		last := area{math.MinInt, 0}
+		for _, p := range s.places() {
+			if at := squareOf(p); at != last {
+				all[at] = append(all[at], s)
+				last = at
+			}
+		}
+	}
 }
 
 // anyNear reports whether a condition is true for a segment that comes closer to a place than
@@ -534,7 +521,6 @@ func (p *picture) drawBoard(lines [][][]Point, rng *rand.Rand) []plug {
 	if p.thing.padded {
 		p.sizePads(parts)
 	}
-	parts = append(parts, p.branches...)
 	var plugs []plug
 	for _, part := range parts {
 		if part.wire.breach >= 0 {
@@ -568,7 +554,9 @@ func (p *picture) drawPad(end pad, at Point, color func(at Point, strength float
 	if end.radius == 0 || p.o.edgeDistance(at) < -drawnBeyond {
 		return
 	}
-	p.pads++
+	if !end.junction {
+		p.pads++
+	}
 	component := hexgrid.FreeComponent{Center: at, Style: hexgrid.ComponentStyleFilled, RadiusScale: end.radius, Color: color(at, 1.6), Dimming: 1 - p.light.Pads}
 	if end.ring {
 		component.Style = hexgrid.ComponentStyleSingle
@@ -597,12 +585,7 @@ func (p *picture) spill(at Point) float64 {
 	if p.o.Spill == 0 {
 		return 0
 	}
-	// Even the closest traces are as far away as the moat is wide.
-	away := max(0, p.thing.distance(at)-p.thing.gap())
-	if p.thing.emits && p.thing.covers(at) {
-		away = 0
-	}
-	return level(p.thing.brightness(at) * math.Exp(-away/p.o.Spill))
+	return level(p.thing.brightness(at) * math.Exp(-p.thing.away(at)/p.o.Spill))
 }
 
 // litShare returns the amount of the accent color where the given light of the void falls on a trace.

@@ -86,9 +86,9 @@ type picture struct {
 	// breached reports which bundles belong to a breach.
 	breached map[int]bool
 	pads     int
-	// allPads are the cells where the board has room for pads.
-	allPads  []int
-	branches []part
+	// places holds the cells where the board has room for pads.
+	places   []int
+	branches []branch
 	object   hexgrid.Layer
 	circuits hexgrid.Layer
 }
@@ -106,7 +106,7 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	p.thing = p.newThing(stageRand(*o.Seed, stageThing))
 	p.board.measure(p.thing)
 	p.board.findCorners(p.thing)
-	if o.From == FromVoid {
+	if p.thing.emits {
 		p.board.findStartsAtVoid(p.thing)
 	}
 	if p.thing.kind == KindFull && o.Drain > 0 && o.DrainFrom == DrainFromVoid {
@@ -123,8 +123,8 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	if err != nil {
 		return nil, err
 	}
-	if p.thing.emits && env("BRANCH", 1) > 0 {
-		if p.branches, err = p.branch(ctx, lines, stageRand(*o.Seed, stageBranches)); err != nil {
+	if p.thing.emits && o.Fill > 0 {
+		if p.branches, err = p.branchOff(ctx, lines, stageRand(*o.Seed, stageBranches)); err != nil {
 			return nil, err
 		}
 	}
@@ -135,7 +135,9 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	for _, s := range p.thing.strands {
 		p.drawStrand(s)
 	}
-	if o.Breaches > 0 && p.thing.kind != KindEclipse {
+	if o.Breaches > 0 && p.thing.emits {
+		genopts.Notify(ctx, "The traces already start at the void, so this picture has no breaches.")
+	} else if o.Breaches > 0 && p.thing.kind != KindEclipse {
 		genopts.Notify(ctx, "Only an eclipse can have breaches, so this picture has none.")
 	} else if n := len(p.breached); n < o.Breaches {
 		genopts.Notify(ctx, fmt.Sprintf("There is room for only %d of the %d breaches.", n, o.Breaches))

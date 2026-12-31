@@ -37,14 +37,15 @@
         <section class="section">
         <div class="section-title">Traces</div>
         <div class="fields">
-          <div class="field"><label for="from">Come from</label><select id="from" name="From"><option value="edges">All edges</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="top-left">Top left corner</option><option value="top-right">Top right corner</option><option value="bottom-left">Bottom left corner</option><option value="bottom-right">Bottom right corner</option></select></div>
+          <div class="field"><label for="from">Come from</label><select id="from" name="From"><option value="edges">All edges</option><option value="void">The void</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="top-left">Top left corner</option><option value="top-right">Top right corner</option><option value="bottom-left">Bottom left corner</option><option value="bottom-right">Bottom right corner</option></select></div>
           <div class="hint" id="orientationHint" hidden></div>
           <div class="field check-field"><input id="sides" name="Sides" type="checkbox"><label for="sides">Add traces from the sides</label></div>
+          {{template "numberField" (number "Fill" "Fullness of the board" 0 1 0.05)}}
           {{template "numberField" (number "PadSpacing" "Pad spacing (steps)" 2 100 1 12)}}
           {{template "numberField" (number "MaxBundle" "Most traces in a bundle" 1 100 1 30)}}
           {{template "numberField" (number "Wander" "Wander" 0 5 0.05 1.5)}}
         </div>
-        <div class="hint">If the traces come from one side or corner, they run across the canvas, and the void breaks the ones in its way. The traces from the sides then fill the far part of the canvas. Set the wander to 0 to get the most direct routes.</div>
+        <div class="hint">If the traces come from one side or corner, they run across the canvas, and the void breaks the ones in its way. The traces from the sides then fill the far part of the canvas. If the traces come from the void, the fullness sets how many more traces branch off from them. Set the wander to 0 to get the most direct routes.</div>
         </section>
 
         <section class="section">

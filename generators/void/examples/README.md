@@ -73,3 +73,15 @@ This picture has the same board as the previous one. An empty circle has broken 
 With `--from top-left --ending cut`, the traces run across the canvas from one corner, and a hexagon cuts them off.
 
 ![From a corner](12-corner.svg)
+
+## From the void
+
+With `--from void`, the traces start at the rings of the eclipse and spread over the canvas.
+
+![From the void](13-from-void.svg)
+
+## From the void, with a sparse board
+
+With `--fill 0.3`, fewer traces branch off, so the bundles that leave the hexagon stand out.
+
+![From the void, with a sparse board](14-from-void-sparse.svg)

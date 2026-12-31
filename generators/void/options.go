@@ -1,5 +1,5 @@
 // Package void generates a circuit board whose traces come in from the edges of the
-// canvas and stop around an empty area. Something is in that area, or nothing is.
+// canvas and stop around an empty area, or start there. Something is in that area, or nothing is.
 package void
 
 import (
@@ -61,7 +61,7 @@ const (
 const (
 	// FromEdges lets the traces come from all edges and end around the void.
 	FromEdges = "edges"
-	// FromVoid lets the traces start at the void and end at pads all over the canvas.
+	// FromVoid lets the traces start at the void and end all over the canvas.
 	FromVoid = "void"
 	// With the other constants, the traces run across the canvas from one edge or corner, and the
 	// void breaks the ones in its way.
@@ -119,8 +119,12 @@ type Options struct {
 	// Sides adds traces from the edges beside From. They fill the part of the canvas that is far
 	// from it, and with DrainFromEdge, they have no power. FromEdges ignores Sides.
 	Sides bool
+	// Fill is how full the board is with FromVoid, from 0 to 1. At 0, it has only the traces that
+	// start at the void. Higher values add more and more traces that branch off from the others. The
+	// other From constants ignore Fill.
+	Fill float64
 	// Breaches is the number of bundles that have reached the eclipse, from 0 to 6. Only
-	// KindEclipse uses it.
+	// KindEclipse uses it. FromVoid ignores it.
 	Breaches int
 	// Position is one of the Position constants.
 	Position string
@@ -131,7 +135,7 @@ type Options struct {
 	// Moat is the distance between the traces and the thing in the void, in steps of the
 	// lattice. If it is 0, the generator chooses a distance that suits the kind.
 	// KindNothing ignores it if the traces have a direction or if they are cut off, because they
-	// then end at the edge of the shape.
+	// then end at the edge of the shape. FromVoid ignores it for every kind.
 	Moat int
 	// Spill is how far the accent color reaches into the traces, in steps of the lattice.
 	// At 0, all traces have the base color, except for those of a breach.
@@ -141,7 +145,8 @@ type Options struct {
 	// a breach. At 0, all traces keep their power.
 	Drain float64 `json:",omitzero"`
 	// DrainFrom is one of the DrainFrom constants. With DrainFromVoid, Spill has no effect on a
-	// picture with a Drain.
+	// picture with a Drain. FromVoid ignores DrainFrom: the traces then lose their power about Drain
+	// steps away from the void.
 	DrainFrom string
 	// DeadColor is the color of the traces without power, which are faint. If it is empty, they
 	// have the base color.
@@ -204,6 +209,7 @@ func DefaultOptions() Options {
 		Ending:     EndingStop,
 		From:       FromEdges,
 		Sides:      true,
+		Fill:       1,
 		Position:   PositionAuto,
 		Size:       0.46,
 		Spill:      7,
@@ -252,8 +258,11 @@ func normalizeOptions(o Options) (Options, error) {
 	default:
 		return o, fmt.Errorf("from must be %s, %s, %s, %s, %s, %s, %s, %s, %s, or %s", FromEdges, FromVoid, FromTop, FromBottom, FromLeft, FromRight, FromTopLeft, FromTopRight, FromBottomLeft, FromBottomRight)
 	}
-	if o.From == FromVoid && (o.Kind == KindFull || o.Kind == KindRift || o.Kind == KindAuto) {
-		return o, fmt.Errorf("traces from the void need the kind %s or %s", KindEclipse, KindNothing)
+	if o.From == FromVoid && o.Kind == KindFull {
+		return o, fmt.Errorf("the traces cannot come from the void if there is none; choose another kind than %s, or another place for the traces to come from", KindFull)
+	}
+	if !(o.Fill >= 0 && o.Fill <= 1) {
+		return o, errors.New("fill must be between 0 and 1")
 	}
 	switch o.DrainFrom {
 	case DrainFromVoid, DrainFromEdge:

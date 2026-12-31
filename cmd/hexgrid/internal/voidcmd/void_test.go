@@ -45,6 +45,7 @@ func TestVoidOptionsSupportsEveryOption(t *testing.T) {
 		"--ending=cut",
 		"--from=bottom-left",
 		"--sides=false",
+		"--fill=0.4",
 		"--breaches=2",
 		"--position=left",
 		"--size=0.6",
@@ -68,6 +69,7 @@ func TestVoidOptionsSupportsEveryOption(t *testing.T) {
 	want.AccentColor, want.AccentGlow = "#ff00ff", true
 	want.Kind, want.Shape, want.Ending = void.KindNothing, void.ShapeHexagon, void.EndingCut
 	want.From, want.Sides = void.FromBottomLeft, false
+	want.Fill = 0.4
 	want.DrainFrom, want.DeadColor = void.DrainFromEdge, "#8a93a6"
 	want.Breaches, want.Position, want.Size = 2, void.PositionLeft, 0.6
 	want.Moat, want.Spill, want.Drain = 5, 9.5, 20
