@@ -99,6 +99,9 @@ func newRouter(b *board, t *thing, rng *rand.Rand) *router {
 	if b.flow.directed() {
 		r.startCost = directedStartCost
 	}
+	if t.emits {
+		r.startCost = env("START", 5)
+	}
 	perRow := math.Sqrt(3) * b.o.Pitch / b.o.TraceSpacing
 	const farthest = 4
 	for steps := range farthest + 1 {
@@ -118,11 +121,23 @@ func newRouter(b *board, t *thing, rng *rand.Rand) *router {
 		s.bundle = -1
 		s.ground = b.o.Wander * rng.ExpFloat64()
 		s.most = math.MaxInt
-		if !t.overlaid && t.kind != KindFull {
+		if !t.overlaid && t.kind != KindFull && b.o.From != FromVoid {
 			// Half of a bundle lies on each side of the cell. The traces can come a bit closer to
 			// the void than the moat.
 			space := t.distance(b.at[i]) - max(0, t.gap()-0.5)
 			s.most = max(1, int(1+2*space*b.o.Pitch/b.o.TraceSpacing))
+		}
+		if t.emits && t.eclipse == nil && b.steps[i] <= t.moat {
+			// A bundle must not be wider than the side of the shape where it starts.
+			for _, d := range b.exits(t, i) {
+				toCorner := math.Inf(1)
+				for _, corner := range t.walls[0] {
+					toCorner = min(toCorner, math.Abs(cross(sub(corner, b.at[i]), b.step[d]))/apart(b.step[d], Point{}))
+				}
+				if t.shape != ShapeCircle {
+					s.most = max(1, int(2*toCorner*b.o.Pitch/b.o.TraceSpacing)-1)
+				}
+			}
 		}
 		// Traces with a direction can also run beside the canvas.
 		s.open = b.steps[i] >= t.kept() && (b.flow.directed() || b.toEdge[i] >= -startsBeyond)
@@ -325,6 +340,12 @@ func (r *router) finish(end visit, lines, limit int) (way []int, bundle int, ok 
 			if next >= 0 {
 				r.squares[next].started = true
 			}
+		}
+		if r.thing.emits {
+			r.around(end.cell, int(env("APART", 1)), func(cell int) bool {
+				r.squares[cell].started = true
+				return true
+			})
 		}
 	} else {
 		join := &r.squares[end.cell]

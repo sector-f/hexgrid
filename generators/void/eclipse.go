@@ -28,6 +28,8 @@ type ring struct {
 	// whole reports whether the ring has no gaps. arcs are its parts if it has some.
 	whole bool
 	arcs  []span
+	// contacts are the angles at which traces start at the ring.
+	contacts []float64
 }
 
 // span is a range of angles.
@@ -132,6 +134,51 @@ func (e *eclipse) arrive(p plug, radius float64) (Point, bool) {
 	return add(p.at, times(p.heading, -along-math.Sqrt(inside))), true
 }
 
+// attach returns a line that starts at the outermost ring in its way instead of at the edge of the
+// disc. Where the crescent is thin, the line starts closer to the middle.
+// If touch is true, the ring closes its gap there.
+func (e *eclipse) attach(line []Point, touch bool) []Point {
+	back := times(sub(line[0], line[1]), 1/apart(line[0], line[1]))
+	for k := len(e.rings) - 1; k >= 0; k-- {
+		r := &e.rings[k]
+		at, ok := e.arrive(plug{at: line[0], heading: back}, r.radius)
+		if !ok {
+			break
+		}
+		angle := e.light + math.Remainder(angleOf(sub(at, e.center))-e.light, 2*math.Pi)
+		const beside = 0.4 // the room beside the pad at the end of an arc
+		if r.whole || angle > r.arcs[0].from-beside/r.radius && angle < r.arcs[len(r.arcs)-1].to+beside/r.radius {
+			if touch {
+				r.contacts = append(r.contacts, angle)
+			}
+			return append([]Point{at}, line[1:]...)
+		}
+	}
+	return line
+}
+
+// joined returns the arcs of the ring without the gaps in which a trace starts.
+func (r ring) joined() []span {
+	const beside = 0.4
+	arcs := slices.Clone(r.arcs)
+	for _, c := range r.contacts {
+		arcs[0].from = min(arcs[0].from, c)
+		arcs[len(arcs)-1].to = max(arcs[len(arcs)-1].to, c)
+	}
+	joined := arcs[:1]
+	for _, next := range arcs[1:] {
+		last := &joined[len(joined)-1]
+		if slices.ContainsFunc(r.contacts, func(c float64) bool {
+			return c > last.to-beside/r.radius && c < next.from+beside/r.radius
+		}) {
+			last.to = next.to
+		} else {
+			joined = append(joined, next)
+		}
+	}
+	return joined
+}
+
 // draw returns the lines of the eclipse. The lines of the breaches turn into the inner rings and
 // run around the disc, and the arcs make room for them.
 func (e *eclipse) draw(c inks, plugs []plug, rng *rand.Rand) []strand {
@@ -197,7 +244,7 @@ func (e *eclipse) draw(c inks, plugs []plug, rng *rand.Rand) []strand {
 			strands = append(strands, strand{points: arc(e.center, r.radius, 0, 2*math.Pi), color: r.color})
 			continue
 		}
-		for _, s := range r.arcs {
+		for _, s := range r.joined() {
 			for _, free := range s.without(blocked[k], 1/r.radius) {
 				strands = append(strands, strand{points: arc(e.center, r.radius, free.from, free.to), color: r.color, padStart: true, padEnd: true, pad: 0.22})
 			}

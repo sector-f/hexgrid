@@ -4,7 +4,9 @@ import (
 	"cmp"
 	"math"
 	"math/rand"
+	"os"
 	"slices"
+	"strconv"
 
 	"github.com/sector-f/hexgrid"
 	"github.com/sector-f/hexgrid/internal/gridgeom"
@@ -121,6 +123,32 @@ func (b *board) findStarts() {
 	}
 }
 
+// findStartsAtVoid lets the bundles start at the void instead of outside of the canvas. They leave
+// it as directly as the lattice allows.
+func (b *board) findStartsAtVoid(t *thing) {
+	b.starts = make([][6]bool, len(b.cells))
+	for i := range b.cells {
+		if b.steps[i] != t.moat {
+			continue
+		}
+		for _, d := range b.exits(t, i) {
+			// The router follows the bundles back to the void.
+			b.starts[i][(d+3)%6] = true
+		}
+	}
+}
+
+func env(name string, usual float64) float64 {
+	if v, err := strconv.ParseFloat(os.Getenv(name), 64); err == nil {
+		return v
+	}
+	return usual
+}
+
+// clearOfVoid is the distance from the void to the closest pads of the traces that start there, in
+// steps. The bundles need this room to leave the void.
+const clearOfVoid = 7
+
 // around calls visit for all cells within a number of steps, including the cell itself, until
 // visit returns false.
 func (b *board) around(cell, reach int, visit func(cell int) bool) {
@@ -184,12 +212,14 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 		sparse = 2.5
 	case t.overlaid:
 		sparse = 0
+	case t.emits:
+		sparse = env("SPARSE", 2.5)
 	}
 	taken := make([]bool, len(b.cells))
 	var pads []int
 	priority := map[int]float64{}
 	for _, i := range order {
-		if b.steps[i] < t.kept() || b.toEdge[i] < -startsBeyond {
+		if b.steps[i] < t.kept() || b.toEdge[i] < -startsBeyond || b.o.From == FromVoid && b.steps[i] < clearOfVoid {
 			continue
 		}
 		if t.bordered {
@@ -220,7 +250,11 @@ func (b *board) placePads(t *thing, rng *rand.Rand) []int {
 		if free {
 			taken[i] = true
 			pads = append(pads, i)
-			priority[i] = b.flow.depth(b.at[i]) * (0.5 + rng.Float64())
+			depth := b.flow.depth(b.at[i])
+			if b.o.From == FromVoid {
+				depth = math.Pow(float64(b.steps[i]), env("POWER", 1))
+			}
+			priority[i] = depth * (0.5 + rng.Float64())
 		}
 	}
 	if t.bordered {

@@ -73,6 +73,9 @@ func (p *picture) breakUp(lines [][][]Point, rng *rand.Rand) []part {
 			default:
 				own = p.thing.split(line, p.thing.edge())
 			}
+			if e := p.thing.eclipse; e != nil && p.thing.emits && len(own) > 0 {
+				own[0].line = e.attach(own[0].line, true)
+			}
 			for _, t := range own {
 				t.wire, t.color = w, color
 				if p.breached[w.bundle] && t.brokenFirst {

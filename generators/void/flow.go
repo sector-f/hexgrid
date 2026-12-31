@@ -111,7 +111,7 @@ func (f flow) leadsBack(step Point) bool { return !f.directed() || dot(step, f.h
 // cost returns the extra cost of a step of the router.
 func (f flow) cost(step Point) float64 {
 	if !f.directed() {
-		if math.Abs(step.Y) < 1e-9 {
+		if math.Abs(step.Y) < 1e-9 && f.o.From != FromVoid {
 			return horizontalCost
 		}
 		return 0

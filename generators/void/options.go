@@ -61,6 +61,8 @@ const (
 const (
 	// FromEdges lets the traces come from all edges and end around the void.
 	FromEdges = "edges"
+	// FromVoid lets the traces start at the void and end at pads all over the canvas.
+	FromVoid = "void"
 	// With the other constants, the traces run across the canvas from one edge or corner, and the
 	// void breaks the ones in its way.
 	FromTop         = "top"
@@ -246,9 +248,12 @@ func normalizeOptions(o Options) (Options, error) {
 		return o, fmt.Errorf("kind must be %s, %s, %s, %s, or %s", KindAuto, KindEclipse, KindRift, KindNothing, KindFull)
 	}
 	switch o.From {
-	case FromEdges, FromTop, FromBottom, FromLeft, FromRight, FromTopLeft, FromTopRight, FromBottomLeft, FromBottomRight:
+	case FromEdges, FromVoid, FromTop, FromBottom, FromLeft, FromRight, FromTopLeft, FromTopRight, FromBottomLeft, FromBottomRight:
 	default:
-		return o, fmt.Errorf("from must be %s, %s, %s, %s, %s, %s, %s, %s, or %s", FromEdges, FromTop, FromBottom, FromLeft, FromRight, FromTopLeft, FromTopRight, FromBottomLeft, FromBottomRight)
+		return o, fmt.Errorf("from must be %s, %s, %s, %s, %s, %s, %s, %s, %s, or %s", FromEdges, FromVoid, FromTop, FromBottom, FromLeft, FromRight, FromTopLeft, FromTopRight, FromBottomLeft, FromBottomRight)
+	}
+	if o.From == FromVoid && (o.Kind == KindFull || o.Kind == KindRift || o.Kind == KindAuto) {
+		return o, fmt.Errorf("traces from the void need the kind %s or %s", KindEclipse, KindNothing)
 	}
 	switch o.DrainFrom {
 	case DrainFromVoid, DrainFromEdge:

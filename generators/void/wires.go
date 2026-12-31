@@ -3,8 +3,10 @@ package void
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"math/rand"
+	"os"
 	"slices"
 
 	"github.com/sector-f/hexgrid"
@@ -44,6 +46,7 @@ func (b *board) newWire(way []int, lines, bundle, breach int) wire {
 // route connects the breaches and the pads with the edge of the canvas.
 func (p *picture) route(ctx context.Context) error {
 	pads := p.board.placePads(p.thing, stageRand(*p.o.Seed, stagePads))
+	p.allPads = pads
 	border := 0
 	if p.thing.bordered {
 		for border < len(pads) && p.board.steps[pads[border]] == p.thing.moat {
@@ -65,6 +68,9 @@ func (p *picture) route(ctx context.Context) error {
 		}
 	}
 	r.connectCorners(corners, add)
+	if os.Getenv("STATS") != "" {
+		defer func() { fmt.Fprintln(os.Stderr, "pads", len(pads), "routed", len(p.wires), "bundles", len(r.limits)) }()
+	}
 	for _, pad := range append(order, pads[border:]...) {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return err
@@ -203,6 +209,9 @@ func (b *board) nearest(p Point) int {
 
 // layOut returns the lines of each wire. It removes the wires that would touch others.
 func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
+	if os.Getenv("STATS") != "" {
+		defer func() { fmt.Fprintln(os.Stderr, "kept", len(p.wires)) }()
+	}
 	for {
 		if err := genutil.CheckContext(ctx); err != nil {
 			return nil, err
@@ -225,7 +234,12 @@ func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 				for j, q := range traces[0].Points {
 					line[j] = p.o.fromCanvas(q)
 				}
-				line = p.o.fromOutside(line, sub(p.o.position(w.Path[0]), p.o.position(w.Start)))
+				heading := sub(p.o.position(w.Path[0]), p.o.position(w.Start))
+				if p.thing.emits {
+					line = p.fromVoid(line, heading)
+				} else {
+					line = p.o.fromOutside(line, heading)
+				}
 				if corner, ok := p.cornerOf(w); ok {
 					line = aimed(line, corner, p.arrivals(w))
 				}
@@ -234,6 +248,17 @@ func (p *picture) layOut(ctx context.Context) ([][][]Point, error) {
 			}
 		}
 		crowded := p.crowded(lines)
+		if os.Getenv("STATS") != "" {
+			back, moat := 0, 0
+			for i := range crowded {
+				if turnsBack(lines[i][0]) {
+					back++
+				} else if p.entersMoat(lines[i][0]) {
+					moat++
+				}
+			}
+			fmt.Fprintln(os.Stderr, "  crowded", len(crowded), "turn", back, "moat", moat)
+		}
 		if len(crowded) == 0 {
 			return lines, nil
 		}
@@ -259,6 +284,27 @@ func (o Options) fromOutside(line []Point, heading Point) []Point {
 	}
 	for o.edgeDistance(line[0]) > -2*drawnBeyond {
 		line[0] = add(line[0], back)
+	}
+	return line
+}
+
+// fromVoid returns a line that starts inside the void with the given heading, if the way back in a
+// straight line leads there.
+func (p *picture) fromVoid(line []Point, heading Point) []Point {
+	back := times(heading, -1/apart(heading, Point{}))
+	if dot(sub(line[0], line[1]), back) < 0 {
+		line[0] = add(line[1], times(back, 0.1))
+	}
+	const farthest = 8
+	for range farthest {
+		if p.thing.covers(line[0]) {
+			break
+		}
+		line[0] = add(line[0], back)
+	}
+	if e := p.thing.eclipse; e != nil && p.thing.covers(line[0]) {
+		// The lines get closer to each other inside the disc, so the layout has to know them.
+		return e.attach(line, false)
 	}
 	return line
 }
@@ -461,6 +507,11 @@ func (p *picture) entersMoat(line []Point) bool {
 	if p.thing.overlaid || p.thing.bordered || p.thing.kind == KindFull {
 		return false
 	}
+	if p.thing.emits {
+		// The line leaves the void once and never comes back.
+		parts := p.thing.split(line, 0)
+		return len(parts) != 1 || !parts[0].brokenFirst || parts[0].brokenLast
+	}
 	const tolerance = 1
 	return slices.ContainsFunc(p.thing.split(line, p.thing.gap()-tolerance), func(q part) bool { return q.brokenFirst || q.brokenLast })
 }
@@ -483,6 +534,7 @@ func (p *picture) drawBoard(lines [][][]Point, rng *rand.Rand) []plug {
 	if p.thing.padded {
 		p.sizePads(parts)
 	}
+	parts = append(parts, p.branches...)
 	var plugs []plug
 	for _, part := range parts {
 		if part.wire.breach >= 0 {
@@ -547,6 +599,9 @@ func (p *picture) spill(at Point) float64 {
 	}
 	// Even the closest traces are as far away as the moat is wide.
 	away := max(0, p.thing.distance(at)-p.thing.gap())
+	if p.thing.emits && p.thing.covers(at) {
+		away = 0
+	}
 	return level(p.thing.brightness(at) * math.Exp(-away/p.o.Spill))
 }
 

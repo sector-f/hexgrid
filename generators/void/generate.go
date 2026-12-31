@@ -68,6 +68,7 @@ const (
 	stageMarks
 	stageStrands
 	stageDrain
+	stageBranches
 )
 
 func stageRand(seed int64, stage int) *rand.Rand {
@@ -85,6 +86,9 @@ type picture struct {
 	// breached reports which bundles belong to a breach.
 	breached map[int]bool
 	pads     int
+	// allPads are the cells where the board has room for pads.
+	allPads  []int
+	branches []part
 	object   hexgrid.Layer
 	circuits hexgrid.Layer
 }
@@ -102,6 +106,9 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	p.thing = p.newThing(stageRand(*o.Seed, stageThing))
 	p.board.measure(p.thing)
 	p.board.findCorners(p.thing)
+	if o.From == FromVoid {
+		p.board.findStartsAtVoid(p.thing)
+	}
 	if p.thing.kind == KindFull && o.Drain > 0 && o.DrainFrom == DrainFromVoid {
 		genopts.Notify(ctx, "There is no void, so the traces keep their power. To let them lose it far from the edge, choose the edge as the start of the power failure.")
 	}
@@ -115,6 +122,11 @@ func newPicture(ctx context.Context, o Options) (*picture, error) {
 	lines, err := p.layOut(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if p.thing.emits && env("BRANCH", 1) > 0 {
+		if p.branches, err = p.branch(ctx, lines, stageRand(*o.Seed, stageBranches)); err != nil {
+			return nil, err
+		}
 	}
 	plugs := p.drawBoard(lines, stageRand(*o.Seed, stageMarks))
 	if e := p.thing.eclipse; e != nil {

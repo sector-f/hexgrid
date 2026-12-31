@@ -25,7 +25,9 @@ type thing struct {
 	// it touches.
 	overlaid bool
 	// padded reports whether the traces that the thing breaks end at pads.
-	padded  bool
+	padded bool
+	// emits reports whether the traces start at the thing.
+	emits   bool
 	eclipse *eclipse
 	strands []strand
 }
@@ -142,7 +144,9 @@ func (p *picture) newThing(rng *rand.Rand) *thing {
 		t = &thing{moat: max(3, int(math.Round(0.32*radius)))}
 		center := p.fit(place, arc(Point{}, radius, 0, 2*math.Pi), float64(t.moat)+4)
 		t.eclipse = p.newEclipse(center, radius, rng)
-		t.eclipse.open(p.board, o.Breaches, rng)
+		if o.From != FromVoid {
+			t.eclipse.open(p.board, o.Breaches, rng)
+		}
 		t.walls = [][]Point{t.eclipse.disc()}
 	}
 	t.kind = kind
@@ -156,6 +160,10 @@ func (p *picture) newThing(rng *rand.Rand) *thing {
 		t.overlaid, t.bordered = true, false
 	}
 	t.padded = !cut
+	if o.From == FromVoid {
+		t.emits, t.overlaid, t.bordered, t.moat = true, false, false, 1
+		t.padded = t.padded && kind == KindNothing
+	}
 	return t
 }
 
